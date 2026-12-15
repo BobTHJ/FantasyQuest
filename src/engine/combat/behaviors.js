@@ -67,10 +67,13 @@ export const BEHAVIORS = {
     about: (p) => `At ${p.hp ?? 40}% HP or less, use a healing card or item on itself.`,
     run: (dc, p) => (hpPct(dc.actor) > num(p.hp, 40) ? null : dc.tagged('Heal').find((o) => o.target == null || o.target === dc.actor.uid) ?? null) },
   avoidMelee: { group: 'survival', label: 'Avoid melee', params: [],
-    about: () => 'Never advances; if something is fighting it in melee and it has ranged attacks, it withdraws (once a round).',
+    about: () => 'Never advances; if it is in melee with its own target and has ranged attacks, it withdraws (once a round). Being closed in on never makes it leave the battle: it keeps shooting.',
     run: (dc) => {
       dc.flags.noAdvance = true;
-      const engaged = meleeAttackers(dc.battle, dc.actor).length > 0;
+      // Flee only withdraws a creature with a melee target of its own; one that was merely closed in on would leave
+      // the battle instead, so it stands and shoots (fleeing for real is "Flee when hurt").
+      if (!dc.actor.meleeTarget) return null;
+      const engaged = meleeAttackers(dc.battle, dc.actor).length > 0 || Boolean(dc.actor.meleeTarget);
       const ranged = dc.actor.attack?.ranged || dc.tagged('Ranged').length > 0;
       if (!engaged || !ranged || dc.actor.withdrewRound === dc.battle.round) return null;
       const flee = dc.basic('flee');

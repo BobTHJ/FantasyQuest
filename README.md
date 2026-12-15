@@ -182,7 +182,7 @@ whose list has no `fleeBelowHp` **never flees**: if nothing it can do reaches an
 
 | Group | Behaviors |
 |---|---|
-| Self-preservation | `fleeBelowHp` (hp %), `healSelf` (hp %), `avoidMelee` (never advances; withdraws from melee once a round if it has ranged attacks), `stanceWhenHurt` (hp %, stance), `keepStance` (stance, e.g. flyers back into Flying) |
+| Self-preservation | `fleeBelowHp` (hp %), `healSelf` (hp %), `avoidMelee` (never advances; withdraws from melee once a round if it has ranged attacks and a melee target of its own; being closed in on never makes it leave the battle), `stanceWhenHurt` (hp %, stance), `keepStance` (stance, e.g. flyers back into Flying) |
 | Choosing an action | `healAlly` (hp %, target), `buffAllies`, `debuffEnemy` (skip targets that already have it), `buffSelf` (a buff card or item on itself, if the buff isn't up), `useDefense` (a `defense` card, optionally only at or below an HP %), `useUtility` (a `utility` card), `useCard` (`card`: one chosen card, whenever it's in hand), `useTag` (tag, target), `specialAttack`, `basicAttack` |
 | Choosing a target | `engage` (target, switch): advance on an enemy, optionally leaving a fight for a better target |
 | Auto-battle (PCs/pets) | `stopBelowHp` (hp %), `stopAllyDown`, `stopTough` (elite/boss): hand control back to the player (each once per battle) |
