@@ -999,11 +999,6 @@ export function validate(db, { onRef = null } = {}) {
         warnings.push(`${at}: the connection to "${c.id}" isn't "Always available" and nothing unlocks it (no discovery (path) encounter or "openPath" effect, this way or back), so it can never be used`);
       }
       if (raw0(loc, c.id)?.oneWay !== undefined && typeof raw0(loc, c.id).oneWay !== 'boolean') errors.push(`${at}: "oneWay" on the connection to "${c.id}" should be true or false`);
-      const back = connectionsOf(db.locations[c.id]).find((x) => x.id === loc.id);
-      // (Travel out of a non-explorable place is always immediate, so its distances don't matter.)
-      if (back && back.distance !== c.distance && loc.id < c.id && loc.explorable !== false && db.locations[c.id]?.explorable !== false) {
-        warnings.push(`${at}: distance to "${c.id}" is ${c.distance}, but the way back is ${back.distance} (fine if that's on purpose)`);
-      }
     }
     if (loc.explorable !== undefined && typeof loc.explorable !== 'boolean') errors.push(`${at}: "explorable" should be true or false`);
     if (loc.explorable === false) {
