@@ -77,6 +77,12 @@ export const BEHAVIORS = {
       if (out) dc.actor.withdrewRound = dc.battle.round; // then it fights back until next round
       return out;
     } },
+  escape: { group: 'survival', label: 'Escape the battle', params: [],
+    about: () => 'Never fights: withdraws from melee if it has a melee target, then flees the battle (tries again if it fails).',
+    run: (dc) => {
+      if (dc.actor.meleeTarget) return dc.basic('withdraw') ?? { action: 'wait', target: null };
+      return dc.basic('flee') ?? dc.basic('withdraw') ?? { action: 'wait', target: null }; // can't leave (a challenge match): step back
+    } },
   stanceWhenHurt: { group: 'survival', label: 'Change stance when hurt', params: [hpParam(50), { key: 'stance', label: 'Stance', type: 'stance', default: 'defensive' }],
     about: (p) => `At ${p.hp ?? 50}% HP or less, shift into ${p.stance ?? 'defensive'}.`,
     run: (dc, p) => (hpPct(dc.actor) > num(p.hp, 50) || dc.actor.stance === (p.stance ?? 'defensive') ? null : dc.stance(p.stance ?? 'defensive')) },
@@ -244,7 +250,7 @@ export function chooseByBehaviors(battle, actor, db, state = null, list = actor.
 
   const own = Array.isArray(list) && list.length ? list : null;
   // A challenge match is non-lethal, so nobody runs: flee behaviors are skipped.
-  const FLEEING = ['fleeBelowHp'];
+  const FLEEING = ['fleeBelowHp']; // (Escape stays: in a challenge it only withdraws)
   for (const b of (own ?? DEFAULT_BEHAVIORS).filter((x) => !(battle.challenge && FLEEING.includes(x?.type)))) {
     const def = BEHAVIORS[b?.type];
     if (!def) continue;

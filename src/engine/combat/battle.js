@@ -178,6 +178,9 @@ export function startBattle(ctx, { monsters = [], foes: extra = [], allies: help
     dealCards(ally, creatureDeck(npc));
     const hp = state.party.followerHp?.[id];
     if (hp != null) ally.hp = Math.max(1, Math.min(hp, ally.maxHp));
+    // Followers aren't fighters: they get out of melee and flee rather than fight to the death. One who gets away is
+    // safe and still travels with the party afterwards.
+    ally.behaviors = [{ type: 'escape' }];
     return ally;
   });
 
