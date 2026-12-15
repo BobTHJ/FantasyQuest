@@ -252,7 +252,8 @@ export const effectTypes = {
   openPath: {
     apply(ctx, e) {
       const list = ((ctx.state.openedPaths ??= {})[e.from] ??= []);
-      if (!list.includes(e.to)) list.push(e.to);
+      if (list.includes(e.to)) return; // already open (directions heard twice): nothing new to say
+      list.push(e.to);
       discover(ctx, 'locations', e.to, { quiet: true });
       ctx.log(`A new path opens from ${label(ctx.db.locations?.[e.from], e.from)} to ${label(ctx.db.locations?.[e.to], e.to)}.`, 'reward', { kind: 'locations', id: e.to });
     },

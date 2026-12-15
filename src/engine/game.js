@@ -1192,6 +1192,11 @@ export function createGame(db, initialState, { onChange } = {}) {
     registerAllPieces(db, state);            // unique gear pieces (sockets, gems, taint, broken)
     normalizeGear(db, state);                // gear from older saves becomes pieces
     state.party.companions ??= [];   // summoned creatures (Call Companion)
+    // The trail to the Greenwood Forest used to be a discovery encounter; the Old Man's directions open it now.
+    if ((state.seen?.village_path_forest ?? 0) > 0 || (state.visits?.forest ?? 0) > 0) {
+      const opened = ((state.openedPaths ??= {}).village ??= []);
+      if (!opened.includes('forest')) opened.push('forest');
+    }
     state.party.members ??= [];      // companion PCs in the party (see party.js)
     state.companions ??= {};
     state.pets ??= {};

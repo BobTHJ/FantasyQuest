@@ -6,11 +6,16 @@
     "choices": [
       {
         "label": "Ask about the forest",
-        "text": "\"Follow the trail east. Mind your step.\"",
+        "text": "\"Follow the trail behind the last house, east into the trees. Mind your step.\"",
         "effects": [
           {
             "type": "setFlag",
             "flag": "heard_about_forest"
+          },
+          {
+            "type": "openPath",
+            "from": "village",
+            "to": "forest"
           }
         ]
       },
@@ -19,12 +24,6 @@
       }
     ],
     "npc": "old_man"
-  },
-  {
-    "id": "village_path_forest",
-    "type": "path",
-    "to": "forest",
-    "text": "Behind the last house, a worn trail leads toward a dark line of trees."
   },
   {
     "id": "village_shrine",
@@ -65,8 +64,17 @@
     "text": "A girl with a basket is peering down the forest trail, clearly working up her courage.",
     "conditions": [
       {
-        "type": "seen",
-        "encounter": "village_path_forest"
+        "type": "any",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "heard_about_forest"
+          },
+          {
+            "type": "visited",
+            "location": "forest"
+          }
+        ]
       },
       {
         "type": "not",
