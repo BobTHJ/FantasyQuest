@@ -2392,7 +2392,7 @@ function reputationPanel(g, edit, nav) {
       pic: icon(g.db, { kind: 'factions', id }), name: label(f, id),
       lines: [f.hideReputation ? el('div', { class: 'muted small-text' }, 'Standing unknown') : repBar(g.db, g.state, id), factionStatBars(g.db, g.state, id)],
       controls: edit && editButton(() => edit('factions', id)),
-      tip: [el('div', { class: 'tip-title' }, label(f, id)), f.description && el('div', { class: 'tip-text' }, f.description)],
+      tip: [el('div', { class: 'tip-title' }, label(f, id)), f.description && el('div', { class: 'tip-text' }, f.description), ...factionStatTips(g.db, g.state, id)],
       cls: 'rep-tile',
     });
   });
@@ -2416,6 +2416,13 @@ function repBar(db, state, factionId) {
       p.next && el('span', { class: 'muted small-text' }, ` — ${fmt(p.to - value)} to ${p.next.label}`),
       value <= -3000 && el('span', { class: 'rep-hostile' }, ' ⚔ hostile')),
     el('div', { class: 'meter rep-meter' }, el('div', { class: 'fill', style: `width: ${Math.round(Math.max(0, Math.min(1, p.share)) * 100)}%; background: ${p.rank.color}` })));
+}
+
+/** For a faction's tooltip: each tracked stat it shows, with its value and what it means. */
+function factionStatTips(db, state, factionId) {
+  return factionStats(db, state, factionId).map(({ def, value }) => el('div', { class: 'tip-text tip-stat' },
+    el('b', {}, `${def.icon ?? '•'} ${def.name ?? def.id}: ${value}${def.counter ? '' : ` / ${def.max ?? 100}`}`),
+    def.description && el('span', {}, ` — ${def.description}`)));
 }
 
 /** A faction's tracked stats (e.g. 👁️ Suspicion 35/100) under its reputation; red as it nears the top. */
