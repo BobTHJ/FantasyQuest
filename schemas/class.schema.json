@@ -1,0 +1,172 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Class file (one class, or a list)",
+  "oneOf": [
+    {
+      "$ref": "#/definitions/class"
+    },
+    {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/class"
+      }
+    }
+  ],
+  "definitions": {
+    "bonuses": {
+      "type": "object",
+      "properties": {
+        "hp": {
+          "type": "number"
+        },
+        "mp": {
+          "type": "number"
+        },
+        "accuracy": {
+          "type": "number"
+        },
+        "dodge": {
+          "type": "number"
+        },
+        "damage": {
+          "type": "number"
+        },
+        "attributes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    "class": {
+      "type": "object",
+      "required": [
+        "id",
+        "name"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/definitions/id"
+        },
+        "name": {
+          "type": "string"
+        },
+        "icon": {
+          "type": "string"
+        },
+        "image": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "maxLevel": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "0 = unlimited"
+        },
+        "attributePoints": {
+          "type": "array",
+          "description": "Gained every level",
+          "items": {
+            "type": "object",
+            "properties": {
+              "attribute": {
+                "type": "string"
+              },
+              "from": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "random": {
+                "type": "boolean"
+              },
+              "points": {
+                "type": "integer",
+                "minimum": 0,
+                "default": 1
+              }
+            }
+          }
+        },
+        "abilities": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "name"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "level": {
+                "type": "integer",
+                "minimum": 1,
+                "default": 1
+              },
+              "every": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Repeat every N levels"
+              },
+              "bonuses": {
+                "$ref": "#/definitions/bonuses"
+              },
+              "conditions": {
+                "$ref": "common.schema.json#/definitions/conditions"
+              },
+              "procs": {
+                "$ref": "common.schema.json#/definitions/procs"
+              },
+              "buffs": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "actions": {
+                "type": "array",
+                "items": {
+                  "oneOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "action"
+                      ],
+                      "properties": {
+                        "action": {
+                          "type": "string"
+                        },
+                        "count": {
+                          "type": "integer",
+                          "minimum": 1
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "tags": {
+          "$ref": "common.schema.json#/definitions/tags"
+        },
+        "conditions": {
+          "$ref": "common.schema.json#/definitions/conditions",
+          "description": "Trainers only train this class when these are met"
+        }
+      }
+    }
+  }
+}

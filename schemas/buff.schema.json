@@ -1,0 +1,126 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Buff / debuff file (one buff, or a list)",
+  "oneOf": [
+    {
+      "$ref": "#/definitions/buff"
+    },
+    {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/buff"
+      }
+    }
+  ],
+  "definitions": {
+    "buff": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "kind",
+        "duration"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/definitions/id"
+        },
+        "name": {
+          "type": "string"
+        },
+        "icon": {
+          "type": "string"
+        },
+        "image": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "buff",
+            "neutral",
+            "debuff"
+          ],
+          "description": "Icon border: green, yellow, red"
+        },
+        "stackLimit": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 1,
+          "description": "0 = unlimited"
+        },
+        "duration": {
+          "type": "object",
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "enum": [
+                "rounds",
+                "combats",
+                "time",
+                "ongoing"
+              ]
+            },
+            "amount": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "Rounds, combats, or minutes for time"
+            }
+          }
+        },
+        "onExpire": {
+          "enum": [
+            "stack",
+            "all"
+          ],
+          "default": "stack"
+        },
+        "bonuses": {
+          "type": "object",
+          "description": "Per stack",
+          "properties": {
+            "hp": {
+              "type": "number"
+            },
+            "mp": {
+              "type": "number"
+            },
+            "attributes": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "number"
+              }
+            },
+            "accuracy": {
+              "type": "number"
+            },
+            "dodge": {
+              "type": "number"
+            },
+            "damage": {
+              "type": "number"
+            }
+          }
+        },
+        "procs": {
+          "$ref": "common.schema.json#/definitions/procs"
+        },
+        "debuffType": {
+          "enum": [
+            "physical",
+            "magic"
+          ],
+          "default": "physical",
+          "description": "Debuffs: resisted with CON/200 (physical) or CHA/200 (magic)"
+        },
+        "tags": {
+          "$ref": "common.schema.json#/definitions/tags"
+        }
+      }
+    }
+  }
+}

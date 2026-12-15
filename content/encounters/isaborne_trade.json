@@ -1,0 +1,1540 @@
+[
+  {
+    "id": "trade_path_guild",
+    "type": "path",
+    "to": "trade_adventurers_guild",
+    "text": "Above a busy crossroads hangs a sign of a sword crossed with a quill, and the roar of voices spills out of a great timber hall: the Adventurers' Guild."
+  },
+  {
+    "id": "trade_path_merchants",
+    "type": "path",
+    "to": "trade_merchants_guildhall",
+    "text": "A golden scale gleams above the door of a handsome counting-house. Merchants with ledgers under their arms stream in and out: the Merchant's Guildhall."
+  },
+  {
+    "id": "trade_path_garrison",
+    "type": "path",
+    "to": "trade_city_garrison",
+    "text": "A squad of watchmen marches past with a prisoner in tow, and {party} follows them to a squat grey fortress: the City Garrison."
+  },
+  {
+    "id": "trade_krunks_barker",
+    "type": "path",
+    "to": "krunks",
+    "icon": "🎰",
+    "text": "A goblin in a checked suit so loud it hurts leaps in front of {leader} and shoves a flyer into {his} hand. \"Krunk's! Games! Glory! Gold! Casino, Arena, the Endless Dungeon, all under one roof! First prize ticket's FREE, friend, Krunk loves a winner!\" He points a cigar down a lantern-lit street and is gone.",
+    "effects": [
+      {
+        "type": "giveItem",
+        "item": "prize_ticket",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "trade_market_day",
+    "type": "story",
+    "icon": "🧺",
+    "text": "It's market day. The square is packed with stalls selling everything from cabbages to copper pots, and the air rings with the cries of traders. A spice-seller catches {leader}'s eye and names an outrageous price for a twist of saffron.",
+    "choices": [
+      {
+        "label": "Haggle with the spice-seller",
+        "text": "{Leader} folds {his} arms and names a counter-offer.",
+        "next": "market_haggle"
+      },
+      {
+        "label": "Browse and move on"
+      }
+    ]
+  },
+  {
+    "id": "market_haggle",
+    "type": "storyChallenge",
+    "name": "Haggling",
+    "icon": "🪙",
+    "text": "Talk the spice-seller down without insulting her.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Bargain",
+      "failureLabel": "Offended",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "open",
+        "name": "Opening offer",
+        "label": "Haggle",
+        "attribute": "charisma",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Start low, but not insultingly low.",
+        "onSuccess": {
+          "text": "She laughs and comes down a little."
+        },
+        "onFailure": {
+          "text": "\"Is that a joke?\" she snaps."
+        }
+      },
+      {
+        "id": "flaw",
+        "name": "Spot a flaw",
+        "label": "Inspect",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "same",
+        "text": "Find something wrong with the goods.",
+        "onSuccess": {
+          "text": "\"This bag's damp,\" {leader} points out. She sighs."
+        },
+        "onFailure": {
+          "text": "The saffron is perfect. Awkward."
+        }
+      },
+      {
+        "id": "walk",
+        "name": "Walk away",
+        "label": "Bluff",
+        "attribute": "wisdom",
+        "difficulty": "difficult",
+        "who": "same",
+        "text": "Pretend to leave.",
+        "onSuccess": {
+          "text": "\"Wait, wait!\" she calls after {leader}."
+        },
+        "onFailure": {
+          "text": "She lets {leader} go."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "{Leader} walks away with a twist of saffron at a fraction of the asking price. A Merchant's Guild inspector strolling the stalls gives an approving nod.",
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "saffron",
+          "count": 1
+        },
+        {
+          "type": "reputation",
+          "faction": "merchants_guild",
+          "amount": 75
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "The spice-seller turns her back on {leader}. A few neighbouring traders snigger."
+    }
+  },
+  {
+    "id": "trade_stop_thief",
+    "type": "story",
+    "icon": "🏃",
+    "text": "\"Stop, thief!\" A matron in a feathered hat points after a small, ragged boy darting through the crowd with her purse.",
+    "choices": [
+      {
+        "label": "Give chase",
+        "text": "{Party} sets off after him.",
+        "next": "thief_chase"
+      },
+      {
+        "label": "Let the Guard handle it"
+      }
+    ]
+  },
+  {
+    "id": "thief_chase",
+    "type": "storyChallenge",
+    "name": "Chase the Thief",
+    "icon": "🏃",
+    "text": "Weave through the market after the pickpocket.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Gaining",
+      "failureLabel": "Losing him",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "sprint",
+        "name": "Sprint",
+        "label": "Run",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Dodge the carts and the crowds.",
+        "onSuccess": {
+          "text": "Closing the gap."
+        },
+        "onFailure": {
+          "text": "A porter steps right into the way."
+        }
+      },
+      {
+        "id": "track",
+        "name": "Keep sight",
+        "label": "Watch",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "same",
+        "text": "He ducks under an awning.",
+        "onSuccess": {
+          "text": "There: under the cloth-seller's stall."
+        },
+        "onFailure": {
+          "text": "Where did he go?"
+        }
+      },
+      {
+        "id": "grab",
+        "name": "Grab him",
+        "label": "Tackle",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "same",
+        "text": "Bring him down.",
+        "onSuccess": {
+          "text": "Caught him by the collar."
+        },
+        "onFailure": {
+          "text": "He wriggles out of his coat and runs on."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "{Leader} hauls the thief up by his collar: a skinny boy of nine or so, with a gap-toothed grin he hasn't quite lost, even now. His eyes are sharp.",
+      "next": "thief_caught"
+    },
+    "onFailure": {
+      "text": "The thief is gone. The matron glares at {leader} as if it's {his} fault."
+    }
+  },
+  {
+    "id": "thief_caught",
+    "type": "story",
+    "icon": "🫵",
+    "text": "\"Let me go and you can keep half,\" the boy hisses. \"Or...\" he lowers his voice, \"you're good. Nestor's always looking for good people. I could put in a word.\"",
+    "choices": [
+      {
+        "label": "Hand him to the Guard",
+        "text": "A pair of watchmen take the boy away and return the purse to its grateful owner.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "city_guard",
+            "amount": 100
+          },
+          {
+            "type": "reputation",
+            "faction": "nestors_bandits",
+            "amount": -50
+          },
+          {
+            "type": "factionStat",
+            "faction": "nestors_bandits",
+            "stat": "suspicion",
+            "amount": 5
+          }
+        ]
+      },
+      {
+        "label": "Let him go for a cut",
+        "text": "{Leader} pockets half the coins and lets him slip away. The matron never sees her purse again.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 10
+          },
+          {
+            "type": "reputation",
+            "faction": "nestors_bandits",
+            "amount": 50
+          },
+          {
+            "type": "reputation",
+            "faction": "city_guard",
+            "amount": -50
+          }
+        ]
+      },
+      {
+        "label": "Hear him out about Nestor",
+        "text": "\"Ask for the Dice Man at the Rusty Crow, in the Slums. Say the Sparrow sent you. That's me.\" He grins, gap-toothed, and is gone, purse and all.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "nestors_bandits",
+            "amount": 25
+          },
+          {
+            "type": "setFlag",
+            "flag": "nestor_contact"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "trade_protection_racket",
+    "type": "story",
+    "icon": "🥖",
+    "text": "Outside a bakery, two of Nestor's men have the baker pinned against his own counter. \"Protection's gone up, Hob. Fire risk.\" One knocks a tray of loaves onto the cobbles.",
+    "choices": [
+      {
+        "label": "Step in",
+        "text": "\"Leave him be.\" The thugs turn, grinning, and reach for their weapons.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "merchants_guild",
+            "amount": 75
+          },
+          {
+            "type": "factionStat",
+            "faction": "nestors_bandits",
+            "stat": "suspicion",
+            "amount": 10
+          }
+        ],
+        "next": "racket_fight"
+      },
+      {
+        "label": "Pay them off (10 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 10
+          }
+        ],
+        "text": "{Leader} tosses them a purse. They shrug, pocket it, and stroll off. The baker presses a warm loaf into {leader}'s hands, near tears.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 10
+          },
+          {
+            "type": "reputation",
+            "faction": "merchants_guild",
+            "amount": 50
+          },
+          {
+            "type": "reputation",
+            "faction": "nestors_bandits",
+            "amount": 25
+          },
+          {
+            "type": "giveItem",
+            "item": "fresh_bread",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk past",
+        "text": "Not the party's business. Behind {party}, something else smashes."
+      }
+    ]
+  },
+  {
+    "id": "racket_fight",
+    "type": "battle",
+    "icon": "⚔️",
+    "provoked": true,
+    "text": "Nestor's men come at {party}.",
+    "monsters": [
+      {
+        "id": "nestor_enforcer",
+        "count": 1
+      },
+      {
+        "id": "nestor_knife_artist",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "trade_cheap_goods",
+    "type": "story",
+    "icon": "🧳",
+    "text": "A man with no stall licence has spread a blanket in an alley mouth, piled with weapons, armor and trinkets at half the market price. He keeps glancing toward the end of the street.",
+    "choices": [
+      {
+        "label": "Buy something (20 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 20
+          }
+        ],
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 20
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "text": "{Leader} picks out something decent. A bargain, as long as nobody asks where it came from.",
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "uncommon_gear"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "Just as the coin changes hands, a Merchant's Guild inspector rounds the corner. The trader bolts with the money, and the inspector takes {leader}'s name.",
+                "effects": [
+                  {
+                    "type": "reputation",
+                    "faction": "merchants_guild",
+                    "amount": -100
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Look closer at the goods",
+        "text": "{Leader} crouches and turns a few pieces over.",
+        "next": "cheap_goods_inspect"
+      },
+      {
+        "label": "Report him to the Merchant's Guild",
+        "text": "A Guild inspector gives thanks and sends for the Guard. The blanket and its owner are gone within the hour.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "merchants_guild",
+            "amount": 100
+          }
+        ]
+      },
+      {
+        "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "cheap_goods_inspect",
+    "type": "storyChallenge",
+    "name": "A Closer Look",
+    "icon": "🔍",
+    "text": "Something about this stock doesn't sit right.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Spotted",
+      "failureLabel": "Missed",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "look",
+        "name": "Check the goods",
+        "label": "Inspect",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Look for marks, crests, anything telling.",
+        "onSuccess": {
+          "text": "Scratched into a sword's ricochet: a thorn. And the trinkets bear the crests of merchant houses whose caravans went missing in the Greenwood."
+        },
+        "onFailure": {
+          "text": "It all looks ordinary enough."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "This is Thornfang loot, stolen on the forest road. The trader sees {leader}'s face and offers a \"special price\" to keep quiet.",
+      "effects": [
+        {
+          "type": "setFlag",
+          "flag": "thornfang_goods_seen"
+        },
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": 10
+        },
+        {
+          "type": "reputation",
+          "faction": "merchants_guild",
+          "amount": 25
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "Nothing unusual. {Party} leaves him to his customers."
+    }
+  },
+  {
+    "id": "trade_weighted_scales",
+    "type": "story",
+    "icon": "⚖️",
+    "text": "A Merchant's Guild inspector is checking the scales at a grain-seller's stall. While she squints at the balance, {leader} sees the merchant palm a hollow weight into his sleeve and swap in an honest one.",
+    "choices": [
+      {
+        "label": "Expose him",
+        "text": "{Leader} points out the hollow weight. The inspector confiscates his scales, writes him up, and gives warm thanks.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "merchants_guild",
+            "amount": 100
+          }
+        ]
+      },
+      {
+        "label": "Take his bribe to keep quiet",
+        "text": "The merchant catches {leader}'s eye and slides a few coins across the counter. {Leader} says nothing.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 15
+          },
+          {
+            "type": "reputation",
+            "faction": "nestors_bandits",
+            "amount": 25
+          },
+          {
+            "type": "reputation",
+            "faction": "merchants_guild",
+            "amount": -25
+          }
+        ]
+      },
+      {
+        "label": "Say nothing"
+      }
+    ]
+  },
+  {
+    "id": "trade_runaway_cart",
+    "type": "story",
+    "icon": "🛒",
+    "text": "With a crack and a scream, a heavy wagon of barrels tips over at a corner. The carter is pinned beneath the axle, and the crowd just stares.",
+    "choices": [
+      {
+        "label": "Lift the wagon",
+        "text": "{Leader} sets {his} shoulder to the wagon.",
+        "next": "cart_lift"
+      },
+      {
+        "label": "Fetch help and move on",
+        "text": "{Leader} shouts for help and someone runs for the Guard."
+      }
+    ]
+  },
+  {
+    "id": "cart_lift",
+    "type": "storyChallenge",
+    "name": "Lift the Wagon",
+    "icon": "💪",
+    "text": "Get the wagon off the carter before it crushes him.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Lifting",
+      "failureLabel": "Slipping",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "heave",
+        "name": "Heave",
+        "label": "Lift",
+        "attribute": "strength",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Lift the axle.",
+        "onSuccess": {
+          "text": "It shifts an inch, then another."
+        },
+        "onFailure": {
+          "text": "It won't budge."
+        }
+      },
+      {
+        "id": "hold",
+        "name": "Hold it",
+        "label": "Brace",
+        "attribute": "constitution",
+        "difficulty": "average",
+        "who": "same",
+        "text": "Hold it up while he's pulled free.",
+        "onSuccess": {
+          "text": "Arms burn, but the hold holds."
+        },
+        "onFailure": {
+          "text": "It sags back down."
+        }
+      },
+      {
+        "id": "organize",
+        "name": "Rally the crowd",
+        "label": "Shout",
+        "attribute": "charisma",
+        "difficulty": "average",
+        "who": "highest",
+        "text": "Get the onlookers to grab a corner.",
+        "onSuccess": {
+          "text": "Half a dozen people pitch in."
+        },
+        "onFailure": {
+          "text": "Nobody wants to get involved."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "Together they lift the wagon and drag the carter free, bruised but alive. His employer, a wine merchant, insists on a reward.",
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": 15
+        },
+        {
+          "type": "reputation",
+          "faction": "merchants_guild",
+          "amount": 75
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "It won't shift. The Guard arrives with levers and gets him out, but the carter's leg is badly broken."
+    }
+  },
+  {
+    "id": "trade_shell_game",
+    "type": "story",
+    "icon": "🥜",
+    "text": "On an upturned barrel, a grinning hustler shuffles three walnut shells over a pea. \"Find the pea, double your coin! Easy as breathing!\" A big man leans on the wall behind him, watching the crowd.",
+    "choices": [
+      {
+        "label": "Play (5 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 5
+          }
+        ],
+        "text": "{Leader} puts down a coin.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 5
+          }
+        ],
+        "next": "shell_game"
+      },
+      {
+        "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "shell_game",
+    "type": "storyChallenge",
+    "name": "The Shell Game",
+    "icon": "🥜",
+    "text": "Follow the pea, or catch the trick.",
+    "goal": {
+      "successes": 2,
+      "failures": 1,
+      "successLabel": "Following",
+      "failureLabel": "Lost it",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "follow",
+        "name": "Follow the shells",
+        "label": "Watch",
+        "attribute": "perception",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "The shells blur.",
+        "onSuccess": {
+          "text": "Eyes fixed on the right shell."
+        },
+        "onFailure": {
+          "text": "Was it the left? The middle?"
+        }
+      },
+      {
+        "id": "palm",
+        "name": "Catch the palm",
+        "label": "Spot",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "same",
+        "text": "Watch his hands, not the shells.",
+        "onSuccess": {
+          "text": "There: the pea is pinched between his fingers. It isn't under any shell."
+        },
+        "onFailure": {
+          "text": "His hands are too quick."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "Caught him cheating: the pea was never under a shell.",
+      "next": "shell_caught"
+    },
+    "onFailure": {
+      "text": "\"Ooh, so close!\" He sweeps up the coin."
+    }
+  },
+  {
+    "id": "shell_caught",
+    "type": "story",
+    "icon": "🫵",
+    "text": "The hustler sees that he's been seen. His big friend pushes off the wall.",
+    "choices": [
+      {
+        "label": "Call him out to the crowd",
+        "text": "\"He's palming the pea!\" The crowd turns ugly, and his minder comes at {leader}.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "city_guard",
+            "amount": 50
+          },
+          {
+            "type": "reputation",
+            "faction": "nestors_bandits",
+            "amount": -25
+          }
+        ],
+        "next": "shell_fight"
+      },
+      {
+        "label": "Take the hush money",
+        "text": "The hustler quietly presses the coin back into {leader}'s hand, plus a little more. \"No hard feelings, eh?\"",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 10
+          },
+          {
+            "type": "reputation",
+            "faction": "nestors_bandits",
+            "amount": 25
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "shell_fight",
+    "type": "battle",
+    "icon": "⚔️",
+    "provoked": true,
+    "text": "The minder cracks his knuckles.",
+    "monsters": [
+      {
+        "id": "nestor_bruiser",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "trade_caravan_arrives",
+    "type": "story",
+    "icon": "🐫",
+    "text": "A battered merchant caravan limps through the gate: wagons scorched, guards bandaged, half the goods missing. A shaken trader is telling anyone who'll listen that the Thornfang ambushed them on the forest road, \"and they knew exactly when we'd come, to the hour!\"",
+    "choices": [
+      {
+        "label": "Help unload the wagons",
+        "text": "{Party} spends an hour hauling crates. The trader gives thanks and promises to put in a good word at the Guild.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "merchants_guild",
+            "amount": 75
+          }
+        ]
+      },
+      {
+        "label": "Ask about the ambush",
+        "text": "\"Somebody sold them our route,\" the trader insists. \"Only the Guild and the palace customs office knew it.\" The palace, run by the Lord Chancellor's people.",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "caravan_leak_known"
+          }
+        ]
+      },
+      {
+        "label": "Tell him about the Chancellor's payments",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "chancellor_secret"
+          }
+        ],
+        "text": "The trader goes pale, then red. \"The Chancellor? Paying the Thornfang?\" He grips {leader}'s arm. \"The Guild must hear of this.\" Word will travel, and the Chamber will wonder who told.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "merchants_guild",
+            "amount": 150
+          },
+          {
+            "type": "factionStat",
+            "faction": "gilded_chamber",
+            "stat": "suspicion",
+            "amount": 10
+          },
+          {
+            "type": "setFlag",
+            "flag": "guild_knows_chancellor"
+          }
+        ]
+      },
+      {
+        "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "bounty_vosk_lair",
+    "type": "battle",
+    "icon": "📜",
+    "provoked": true,
+    "conditions": [
+      {
+        "type": "questGoal",
+        "quest": "bounty_vosk",
+        "goal": 1
+      }
+    ],
+    "text": "{Party} has tracked Scar-Eye Vosk down at last, in a back alley of the Slums. They see {party} coming.",
+    "monsters": [
+      {
+        "id": "bounty_scar_eye_vosk",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "bounty_gristle_lair",
+    "type": "battle",
+    "icon": "📜",
+    "provoked": true,
+    "conditions": [
+      {
+        "type": "questGoal",
+        "quest": "bounty_gristle",
+        "goal": 1
+      }
+    ],
+    "text": "{Party} has tracked Mother Gristle down at last, in a back alley of the Docks. They see {party} coming.",
+    "monsters": [
+      {
+        "id": "bounty_mother_gristle",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "bounty_weasel_lair",
+    "type": "battle",
+    "icon": "📜",
+    "provoked": true,
+    "conditions": [
+      {
+        "type": "questGoal",
+        "quest": "bounty_weasel",
+        "goal": 1
+      }
+    ],
+    "text": "{Party} has tracked The Weasel down at last, in a back alley of the Trade District. They see {party} coming.",
+    "monsters": [
+      {
+        "id": "bounty_the_weasel",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "slums_confront_silk",
+    "type": "story",
+    "icon": "🕸️",
+    "npc": "silk",
+    "conditions": [
+      {
+        "type": "questGoal",
+        "quest": "guild_black_market"
+      }
+    ],
+    "text": "{Party} finds Silk's back room behind a laundry: shelves of stolen goods, and Silk herself, smiling thinly. \"The Guild sent you. Of course they did. So: are you here to break my shelves, or to sell me a licence?\"",
+    "choices": [
+      {
+        "label": "Shut her down",
+        "text": "{Party} reports the back room to the Guild. Inspectors and watchmen arrive within the hour and cart everything away. Silk is gone by nightfall. Somewhere, Nestor is pleased: one fewer competitor.",
+        "effects": [
+          {
+            "type": "openPath",
+            "from": "isaborne_slums",
+            "to": "slums_silks_back_room"
+          },
+          {
+            "type": "setFlag",
+            "flag": "silk_shut_down"
+          },
+          {
+            "type": "questProgress",
+            "quest": "guild_black_market"
+          },
+          {
+            "type": "reputation",
+            "faction": "nestors_bandits",
+            "amount": 75
+          }
+        ]
+      },
+      {
+        "label": "Persuade her to go legitimate",
+        "text": "{Leader} makes the case.",
+        "next": "silk_persuade",
+        "effects": [
+          {
+            "type": "openPath",
+            "from": "isaborne_slums",
+            "to": "slums_silks_back_room"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "silk_persuade",
+    "type": "storyChallenge",
+    "name": "Persuading Silk",
+    "icon": "🕸️",
+    "text": "Convince Silk a licence is cheaper than a raid.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Convinced",
+      "failureLabel": "Unmoved",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "cost",
+        "name": "The cost of a raid",
+        "label": "Reason",
+        "attribute": "intelligence",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Lay out what she'd lose.",
+        "onSuccess": {
+          "text": "She frowns and does the arithmetic."
+        },
+        "onFailure": {
+          "text": "\"I can afford to lose a shelf or two.\""
+        }
+      },
+      {
+        "id": "charm",
+        "name": "A fair deal",
+        "label": "Persuade",
+        "attribute": "charisma",
+        "difficulty": "average",
+        "who": "same",
+        "text": "Make it sound like her idea.",
+        "onSuccess": {
+          "text": "\"Legitimate,\" she muses. \"How novel.\""
+        },
+        "onFailure": {
+          "text": "She laughs in {leader}'s face."
+        }
+      },
+      {
+        "id": "nestor",
+        "name": "Nestor's interest",
+        "label": "Warn",
+        "attribute": "wisdom",
+        "difficulty": "difficult",
+        "who": "same",
+        "text": "Point out that a licence puts her under the Guild's protection, not Nestor's mercy.",
+        "onSuccess": {
+          "text": "Her smile slips. She knows exactly what Nestor wants with her."
+        },
+        "onFailure": {
+          "text": "\"I can handle Nestor.\""
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "Silk sighs and pays for a licence. Her back room becomes a front room, the Guild gets its tariffs, and she's still in business. The Guild is pleased; Nestor rather less so.",
+      "effects": [
+        {
+          "type": "setFlag",
+          "flag": "silk_licensed"
+        },
+        {
+          "type": "questProgress",
+          "quest": "guild_black_market"
+        },
+        {
+          "type": "reputation",
+          "faction": "nestors_bandits",
+          "amount": -75
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "Silk won't hear of it. If the Guild wants her gone, {party} will have to shut her down."
+    }
+  },
+  {
+    "id": "nestor_penwick",
+    "type": "story",
+    "icon": "💸",
+    "conditions": [
+      {
+        "type": "questGoal",
+        "quest": "nestor_collect_debt"
+      }
+    ],
+    "text": "Master Penwick's cloth shop smells of lavender and fear. The little merchant goes white when {leader} mentions the Dice Man. \"I... I paid last month! Business has been terrible!\"",
+    "choices": [
+      {
+        "label": "Lean on him",
+        "text": "{Leader} looms. Penwick produces the forty gold from under a floorboard in record time. A passing watchman sees the whole thing and takes note of {leader}'s face.",
+        "effects": [
+          {
+            "type": "questProgress",
+            "quest": "nestor_collect_debt"
+          },
+          {
+            "type": "reputation",
+            "faction": "city_guard",
+            "amount": -75
+          },
+          {
+            "type": "factionStat",
+            "faction": "nestors_bandits",
+            "stat": "suspicion",
+            "amount": -10
+          }
+        ]
+      },
+      {
+        "label": "Talk him into paying",
+        "text": "{Leader} persuades Penwick, gently, that paying is cheaper than the alternative. He pays, grateful it wasn't someone worse who came.",
+        "effects": [
+          {
+            "type": "questProgress",
+            "quest": "nestor_collect_debt"
+          },
+          {
+            "type": "reputation",
+            "faction": "merchants_guild",
+            "amount": 25
+          }
+        ]
+      },
+      {
+        "label": "Pay his debt for him (40 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 40
+          }
+        ],
+        "text": "{Leader} counts out forty gold of the party's own. Penwick weeps with gratitude. The Dice Man gets his money either way.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 40
+          },
+          {
+            "type": "questProgress",
+            "quest": "nestor_collect_debt"
+          },
+          {
+            "type": "reputation",
+            "faction": "merchants_guild",
+            "amount": 100
+          }
+        ]
+      },
+      {
+        "label": "Report it to the Guard",
+        "text": "{Party} walks straight to a watch-post. The Guard puts a man on Penwick's door. The debt won't be collected, and the Dice Man will hear who talked.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "city_guard",
+            "amount": 150
+          },
+          {
+            "type": "factionStat",
+            "faction": "nestors_bandits",
+            "stat": "suspicion",
+            "amount": 25
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "trade_spilled_cart",
+    "type": "story",
+    "icon": "🍎",
+    "text": "A fruit cart hits a pothole and tips. Apples roll everywhere, and a pack of urchins swoops in to fill their shirts while the vendor wails.",
+    "choices": [
+      {
+        "label": "Help the vendor gather them",
+        "text": "{Party} rescues most of the load. The grateful vendor hands over a few of the best, and the Merchants' Guild hears about it.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "crisp_apple",
+            "count": 3
+          },
+          {
+            "type": "reputation",
+            "faction": "merchants_guild",
+            "amount": 25
+          }
+        ]
+      },
+      {
+        "label": "Grab some too",
+        "text": "{Party} fills {its} pockets along with the urchins. The vendor marks {its} face.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "crisp_apple",
+            "count": 5
+          },
+          {
+            "type": "reputation",
+            "faction": "merchants_guild",
+            "amount": -25
+          }
+        ]
+      },
+      {
+        "label": "Shoo the urchins off",
+        "text": "The urchins scatter, swearing. The vendor thanks {party} with an apple; the Rookery will remember.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "crisp_apple",
+            "count": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "merchants_guild",
+            "amount": 15
+          },
+          {
+            "type": "reputation",
+            "faction": "rookery_urchins",
+            "amount": -25
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "trade_haggling_contest",
+    "type": "story",
+    "icon": "🗣️",
+    "text": "A cloth merchant and a tailor's apprentice are shouting over the price of a bolt of linen. Both turn to {leader}. \"You decide! Is it worth twelve or not?\"",
+    "choices": [
+      {
+        "label": "Side with the merchant",
+        "text": "\"Twelve is fair.\" The apprentice pays up, sulking, and the merchant slips {leader} a cut.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 8
+          },
+          {
+            "type": "reputation",
+            "faction": "merchants_guild",
+            "amount": 10
+          }
+        ]
+      },
+      {
+        "label": "Side with the apprentice",
+        "text": "\"Eight, at most.\" The merchant gives in. The apprentice gives {leader} a couple of clean linen strips from her basket.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "linen_bandage",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "label": "Split the difference",
+        "next": "trade_haggling_split"
+      }
+    ]
+  },
+  {
+    "id": "trade_haggling_split",
+    "type": "storyChallenge",
+    "name": "Broker a Deal",
+    "icon": "🤝",
+    "text": "Getting both of them to agree on ten will take some talking.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s0",
+        "name": "Persuade",
+        "label": "Talk",
+        "attribute": "charisma",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Talk them both round.",
+        "onSuccess": {
+          "text": "Both grumble, and both shake on ten."
+        },
+        "onFailure": {
+          "text": "Now they're both shouting at {leader}."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The deal is struck. Each of them tips the go-between.",
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": 6
+        },
+        {
+          "type": "giveItem",
+          "item": "linen_bandage",
+          "count": 1
+        },
+        {
+          "type": "reputation",
+          "faction": "merchants_guild",
+          "amount": 25
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "They storm off in opposite directions, each telling the street what a meddler {leader} is.",
+      "effects": [
+        {
+          "type": "reputation",
+          "faction": "merchants_guild",
+          "amount": -10
+        }
+      ]
+    }
+  },
+  {
+    "id": "trade_street_auction",
+    "type": "story",
+    "icon": "🔨",
+    "text": "An auctioneer on a crate is selling off a dead man's belongings in sealed lots. \"Who knows what's inside? Could be treasure! Could be socks!\"",
+    "choices": [
+      {
+        "label": "Bid on a small lot (10 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 10
+          }
+        ],
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 10
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "text": "The lot holds something useful.",
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "common_gear"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "Socks. Old ones. The auctioneer warned {party}."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Bid on a good lot (25 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 25
+          }
+        ],
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 25
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 5,
+                "text": "The lot holds something useful.",
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "common_gear"
+                  }
+                ]
+              },
+              {
+                "weight": 3,
+                "text": "An odd little trinket is wrapped in the dead man's handkerchief.",
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "curious_trinkets"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "Nothing but broken crockery."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Bid on the prize lot (50 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 50
+          }
+        ],
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 50
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 7,
+                "text": "The prize lot lives up to its name.",
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "uncommon_gear"
+                  }
+                ]
+              },
+              {
+                "weight": 2,
+                "text": "A curious trinket, and a decent piece besides.",
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "curious_trinkets"
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "common_gear"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "An empty box with a false bottom. Also empty."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Just watch"
+      }
+    ]
+  },
+  {
+    "id": "bounty_velvet_forger_lair",
+    "type": "battle",
+    "icon": "📜",
+    "provoked": true,
+    "conditions": [
+      {
+        "type": "questGoal",
+        "quest": "bounty_velvet_forger",
+        "goal": 1
+      }
+    ],
+    "text": "A woman in borrowed silks is pressing a forged seal into hot wax in a quiet colonnade. It's Mirelle, the Velvet Forger, and she has seen {party} looking.",
+    "monsters": [
+      {
+        "id": "bounty_velvet_forger",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "bounty_sewer_king_lair",
+    "type": "battle",
+    "icon": "📜",
+    "provoked": true,
+    "conditions": [
+      {
+        "type": "questGoal",
+        "quest": "bounty_sewer_king",
+        "goal": 1
+      }
+    ],
+    "text": "Torchlight, a throne of stacked crates, and a huge orc lounging on it: Brakka, the Sewer King. His toll-men reach for their cudgels.",
+    "monsters": [
+      {
+        "id": "bounty_sewer_king",
+        "count": 1
+      },
+      {
+        "id": "nestor_enforcer",
+        "count": 2
+      }
+    ]
+  },
+  {
+    "id": "bounty_lamplighter_lair",
+    "type": "battle",
+    "icon": "📜",
+    "provoked": true,
+    "conditions": [
+      {
+        "type": "questGoal",
+        "quest": "bounty_lamplighter",
+        "goal": 1
+      }
+    ],
+    "text": "Smoke curls from a tenement doorway, and a figure with a lantern walks calmly away from it. The Lamplighter turns, smiling, and raises the lamp.",
+    "monsters": [
+      {
+        "id": "bounty_lamplighter",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "guild_recruit_waiting",
+    "type": "story",
+    "icon": "🪪",
+    "stranger": true,
+    "text": "At a corner table sits a young {race} {man} with a brand-new guild badge and an untouched mug of ale. The newcomer jumps up as {party} comes over. \"Halvard said someone might vouch for me. I'm {name}. I'll carry packs, I'll stand watch, I'll learn anything. Will you take me on?\"",
+    "choices": [
+      {
+        "label": "Take {name} on",
+        "text": "{name} grins from ear to ear, buckles on the sword and shoulders the nearest pack.",
+        "effects": [
+          {
+            "type": "recruitStranger",
+            "level": 0
+          },
+          {
+            "type": "setFlag",
+            "flag": "green_recruit_settled"
+          }
+        ]
+      },
+      {
+        "label": "Find {them} another company",
+        "text": "{Leader} has a word with Halvard. By evening {name} is signed on with a caravan guard, and the Guild remembers who made it happen.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "adventurers_guild",
+            "amount": 100
+          },
+          {
+            "type": "setFlag",
+            "flag": "green_recruit_settled"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "trade_path_auction_house",
+    "type": "path",
+    "to": "trade_auction_house",
+    "text": "A crier rings a handbell outside a tall hall of dark oak and brass off the market square: \"Lots closing! Lots closing!\" It's the Auction House."
+  },
+  {
+    "id": "trade_path_market_square",
+    "type": "path",
+    "to": "trade_market_square",
+    "text": "Following the smell of roasting nuts and the shouting, {party} comes out into the Market Square: rows of awnings around a fountain."
+  },
+  {
+    "id": "trade_path_kings_gate",
+    "type": "path",
+    "to": "isaborne_kings_gate",
+    "text": "At the eastern end of the Trade District, carts and caravans queue under a great arch: the King's Gate, where the King's Road leaves for the Kedric Valley."
+  },
+  {
+    "id": "trade_path_criers_press",
+    "type": "path",
+    "to": "trade_criers_press",
+    "text": "Ink-black fingers press a damp broadsheet into {leader}'s hand. \"Fresh off the Press!\" Down an alley behind the newsboy, a printing press is thumping away."
+  },
+  {
+    "id": "trade_path_crooked_alembic",
+    "type": "path",
+    "to": "trade_crooked_alembic",
+    "text": "Down a side street off the market, a puff of green steam rolls out of a doorway under a sign of a bent copper still: an apothecary."
+  }
+]

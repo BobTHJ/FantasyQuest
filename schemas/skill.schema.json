@@ -1,0 +1,92 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Skill file (one skill, or a list)",
+  "oneOf": [
+    {
+      "$ref": "#/definitions/skill"
+    },
+    {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/skill"
+      }
+    }
+  ],
+  "definitions": {
+    "skill": {
+      "type": "object",
+      "required": [
+        "id",
+        "name"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]+$"
+        },
+        "name": {
+          "type": "string"
+        },
+        "icon": {
+          "type": "string"
+        },
+        "image": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "gathering",
+            "combatGathering",
+            "crafting",
+            "other",
+            "passive"
+          ]
+        },
+        "tu": {
+          "type": "number",
+          "minimum": 0
+        },
+        "maxLevel": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "verb": {
+          "type": "string"
+        },
+        "use": {
+          "type": "object",
+          "description": "Other skills: what using it does",
+          "properties": {
+            "mp": {
+              "type": "number"
+            },
+            "chance": {
+              "type": "number"
+            },
+            "chancePerLevel": {
+              "type": "number"
+            },
+            "text": {
+              "type": "string"
+            },
+            "failText": {
+              "type": "string"
+            },
+            "effects": {
+              "type": "array"
+            }
+          }
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

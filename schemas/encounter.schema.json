@@ -1,0 +1,246 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Encounter file (one encounter, or a list of them)",
+  "oneOf": [
+    {
+      "$ref": "#/definitions/encounter"
+    },
+    {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/encounter"
+      }
+    }
+  ],
+  "definitions": {
+    "choice": {
+      "type": "object",
+      "required": [
+        "label"
+      ],
+      "properties": {
+        "label": {
+          "type": "string",
+          "description": "Button text"
+        },
+        "text": {
+          "type": "string",
+          "description": "Shown after the player picks this."
+        },
+        "effects": {
+          "$ref": "common.schema.json#/definitions/effects"
+        },
+        "conditions": {
+          "$ref": "common.schema.json#/definitions/conditions",
+          "description": "Choice only shows if these pass."
+        },
+        "next": {
+          "type": "string",
+          "description": "Encounter id to continue into."
+        }
+      }
+    },
+    "encounter": {
+      "type": "object",
+      "required": [
+        "id",
+        "type"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/definitions/id"
+        },
+        "type": {
+          "enum": [
+            "story",
+            "path",
+            "battle"
+          ]
+        },
+        "text": {
+          "type": "string"
+        },
+        "once": {
+          "type": "boolean",
+          "description": "Only ever happens once per playthrough."
+        },
+        "conditions": {
+          "$ref": "common.schema.json#/definitions/conditions"
+        },
+        "effects": {
+          "$ref": "common.schema.json#/definitions/effects",
+          "description": "Applied when the encounter starts."
+        },
+        "choices": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/choice"
+          }
+        },
+        "to": {
+          "type": "string",
+          "description": "path: the location id it leads to"
+        },
+        "monster": {
+          "type": "string",
+          "description": "battle (older format): a single monster id. Prefer \"monsters\"."
+        },
+        "icon": {
+          "type": "string",
+          "description": "Emoji shown when there's no image yet, e.g. \ud83c\udf32"
+        },
+        "image": {
+          "type": "string",
+          "description": "Path to a picture in the public/ folder, e.g. images/monsters/wolf.png. Shown at 50\u00d750 (square images look best)."
+        },
+        "npc": {
+          "type": "string",
+          "description": "story: NPC id. Shows their portrait (yellow frame) next to the text."
+        },
+        "monsters": {
+          "type": "array",
+          "description": "battle: the monsters in this fight.",
+          "items": {
+            "type": "object",
+            "required": [
+              "id"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 1,
+                "default": 1
+              }
+            }
+          }
+        },
+        "onVictory": {
+          "$ref": "common.schema.json#/definitions/effects",
+          "description": "battle: effects applied when the player wins."
+        },
+        "tags": {
+          "$ref": "common.schema.json#/definitions/tags"
+        },
+        "table": {
+          "type": "array",
+          "description": "battle: monsters rolled from the party's threat level",
+          "items": {
+            "type": "object",
+            "required": [
+              "id"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "weight": {
+                "type": "number",
+                "minimum": 0
+              }
+            }
+          }
+        },
+        "threatBonus": {
+          "type": "number",
+          "description": "battle tables: added to the threat level"
+        },
+        "first": {
+          "type": "string",
+          "description": "battle tables: a monster that always starts the fight (still costs threat)"
+        },
+        "gathering": {
+          "type": "array",
+          "description": "Gathering points: characters with the skill spend TU to roll the loot table",
+          "items": {
+            "type": "object",
+            "required": [
+              "skill"
+            ],
+            "properties": {
+              "skill": {
+                "type": "string"
+              },
+              "table": {
+                "type": "string"
+              },
+              "rolls": {
+                "type": "integer"
+              },
+              "extraRollChance": {
+                "type": "number"
+              },
+              "minLevel": {
+                "type": "integer"
+              },
+              "tu": {
+                "type": "number"
+              },
+              "label": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "path"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "to"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "story"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "text"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "battle"
+              }
+            }
+          },
+          "then": {
+            "anyOf": [
+              {
+                "required": [
+                  "monsters"
+                ]
+              },
+              {
+                "required": [
+                  "monster"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,478 @@
+[
+  {
+    "id": "village_rumor",
+    "type": "story",
+    "text": "An old man by the well waves {party} over. \"Heard the wolves are restless out in the forest.\"",
+    "choices": [
+      {
+        "label": "Ask about the forest",
+        "text": "\"Follow the trail east. Mind your step.\"",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "heard_about_forest"
+          }
+        ]
+      },
+      {
+        "label": "Nod and move on"
+      }
+    ],
+    "npc": "old_man"
+  },
+  {
+    "id": "village_path_forest",
+    "type": "path",
+    "to": "forest",
+    "text": "Behind the last house, a worn trail leads toward a dark line of trees."
+  },
+  {
+    "id": "village_shrine",
+    "type": "story",
+    "text": "A small shrine sits beside the well, a fresh offering of flowers at its base. Father Komen, the village priest, is sweeping its steps.",
+    "npc": "father_komen",
+    "choices": [
+      {
+        "label": "Pray",
+        "text": "A quiet warmth settles over {leader}.",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "blessed",
+            "party": true
+          }
+        ]
+      },
+      {
+        "label": "Splash some water from the well",
+        "text": "Bracing!",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "soaked"
+          }
+        ]
+      },
+      {
+        "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "village_ottilie",
+    "type": "story",
+    "npc": "ottilie",
+    "text": "A girl with a basket is peering down the forest trail, clearly working up her courage.",
+    "conditions": [
+      {
+        "type": "seen",
+        "encounter": "village_path_forest"
+      },
+      {
+        "type": "not",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "escort_ottilie",
+            "status": "active"
+          }
+        ]
+      },
+      {
+        "type": "not",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "escort_ottilie",
+            "status": "done"
+          }
+        ]
+      }
+    ],
+    "choices": [
+      {
+        "label": "Leave"
+      }
+    ]
+  },
+  {
+    "id": "village_feast",
+    "type": "story",
+    "icon": "🍲",
+    "text": "The villagers are holding a feast on the green, and someone waves {party} over to an empty seat. \"Friend of Greenwood! Sit, eat!\"",
+    "conditions": [
+      {
+        "type": "reputation",
+        "faction": "greenwood_village",
+        "min": "friendly"
+      }
+    ],
+    "choices": [
+      {
+        "label": "Join the feast",
+        "text": "{Party} eats {its} fill of roast meat, fresh bread and honey cakes, and leaves with a full belly.",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "well_fed",
+            "party": true
+          },
+          {
+            "type": "eatFood",
+            "food": "village_feast",
+            "name": "Village Feast",
+            "icon": "🍲",
+            "description": "Roast meat, fresh bread and honey cakes on the village green.",
+            "party": true
+          }
+        ]
+      },
+      {
+        "label": "Politely decline"
+      }
+    ]
+  },
+  {
+    "id": "village_market",
+    "type": "story",
+    "npc": "mara",
+    "text": "Mara the Merchant waves from her stall, which is piled high with potions, blades and odds and ends.",
+    "choices": [
+      {
+        "label": "Leave"
+      }
+    ]
+  },
+  {
+    "id": "village_pond",
+    "type": "story",
+    "icon": "🎣",
+    "text": "A quiet pond lies behind the mill. Fish rise lazily to the surface.",
+    "gathering": [
+      {
+        "skill": "fishing",
+        "table": "pond_fish",
+        "text": "{Leader} casts a line into the pond"
+      }
+    ],
+    "choices": [
+      {
+        "label": "Cast the Glowing Lure (Fishing 4+)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "glowing_lure",
+            "count": 1
+          },
+          {
+            "type": "skill",
+            "skill": "fishing",
+            "min": 4
+          }
+        ],
+        "text": "{Leader} casts the Glowing Lure into the deepest part of the pond. Its light sinks, and sinks, and stops. Then the whole pond lurches, and {his} rod bends nearly double.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "glowing_lure",
+            "count": 1
+          }
+        ],
+        "next": "pond_gnasher_haul"
+      },
+      {
+        "label": "Ask about the old pike",
+        "conditions": [
+          {
+            "type": "lacksItem",
+            "item": "glowing_lure",
+            "count": 1
+          }
+        ],
+        "text": "An old man fishing from the bank chuckles. \"Old Gnasher? Lives right there, in the deep bit. Fifty years, nobody's hooked him. He only bites at things that glow, they say. And you'd want to know what you were doing with a rod.\""
+      },
+      {
+        "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "village_trainer_tobin",
+    "type": "story",
+    "npc": "tobin",
+    "icon": "🏹",
+    "text": "Tobin is cleaning a skinning knife on the steps of his smokehouse, hides stretched on frames behind him. \"Waste nothing,\" Tobin says. \"Hide, meat, sinew. I can teach you to take the lot.\"",
+    "choices": [
+      {
+        "label": "Leave"
+      }
+    ]
+  },
+  {
+    "id": "village_trainer_ilse",
+    "type": "story",
+    "npc": "ilse",
+    "icon": "🧵",
+    "text": "Ilse sits outside her workshop with a half-stitched jerkin across her knees and a mouthful of pins. She takes the pins out of her mouth. \"Cloth or leather? I teach both, if you've the patience.\"",
+    "choices": [
+      {
+        "label": "Leave"
+      }
+    ]
+  },
+  {
+    "id": "village_trainer_hedda",
+    "type": "story",
+    "npc": "hedda",
+    "icon": "🌿",
+    "text": "A sweet, bitter smell drifts from Hedda's cottage, where bundles of herbs hang drying from every beam. \"Know what to pick, how to prepare it, and what it'll do to you,\" Hedda says. \"I can teach all three.\"",
+    "choices": [
+      {
+        "label": "Leave"
+      }
+    ]
+  },
+  {
+    "id": "village_trainer_dagny",
+    "type": "story",
+    "npc": "dagny",
+    "icon": "⚒️",
+    "text": "Hammer blows ring from Dagny's forge. She plunges a glowing blade into the quench tub in a cloud of steam. \"Ore, iron or gems?\" Dagny wipes her brow. \"I'll teach you any of them. Bring coin and sweat.\"",
+    "choices": [
+      {
+        "label": "Leave"
+      }
+    ],
+    "objects": [
+      "forge"
+    ]
+  },
+  {
+    "id": "village_trainer_osric",
+    "type": "story",
+    "npc": "osric",
+    "icon": "🪓",
+    "text": "Osric is planing a new door outside his workshop, ankle-deep in curls of fresh wood. \"There's more to wood than chopping,\" Osric grins. \"Though I'll teach you that too.\"",
+    "choices": [
+      {
+        "label": "Leave"
+      }
+    ]
+  },
+  {
+    "id": "village_trainer_bess",
+    "type": "story",
+    "npc": "bess",
+    "icon": "🍲",
+    "text": "Bess is gutting the morning's catch behind the inn while a pot bubbles on the kitchen fire. \"Catch it, cook it, eat it,\" Bess laughs. \"I'll teach you both ends of that.\"",
+    "choices": [
+      {
+        "label": "Leave"
+      }
+    ]
+  },
+  {
+    "id": "village_trainer_sergeant_holt",
+    "type": "story",
+    "npc": "sergeant_holt",
+    "icon": "🎖️",
+    "text": "Sergeant Holt is barking orders at a line of young villagers marching, badly, across the green. \"Anyone can swing a sword,\" Holt growls. \"Keeping a band of fools together in a fight takes leadership. I can teach it.\"",
+    "choices": [
+      {
+        "label": "Leave"
+      }
+    ]
+  },
+  {
+    "id": "woodcutters_grimbark",
+    "type": "battle",
+    "icon": "🌳",
+    "provoked": true,
+    "text": "The ground heaves. An oak at the edge of the clearing turns around. It has a face, and the face is furious. GRIMBARK has woken, and he has come for the people who took his trees.",
+    "monsters": [
+      {
+        "id": "grimbark",
+        "count": 1
+      },
+      {
+        "id": "treant_sapling",
+        "count": 2
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "Grimbark sinks to his knees and roots himself in the earth, slowly going still. Not dead: asleep again, and a little smaller. Foreman Ashgrove whistles. \"Right. We'll go easier on the old trees.\" And the deep wood seems to grow back faster where he lies."
+      },
+      {
+        "type": "record",
+        "record": "old_growth_felled",
+        "value": 0,
+        "mode": "set"
+      },
+      {
+        "type": "clearFlag",
+        "flag": "grimbark_awake"
+      },
+      {
+        "type": "clearFlag",
+        "flag": "grimbark_warned"
+      },
+      {
+        "type": "setFlag",
+        "flag": "grimbark_defeated"
+      },
+      {
+        "type": "record",
+        "record": "grimbark_defeats"
+      }
+    ],
+    "onDefeat": [
+      {
+        "type": "text",
+        "text": "Grimbark flings {party} out of his clearing like a sack of turnips. He's still awake, still angry, and still out there (Grimbark's Trail at the Woodcutters' Camp)."
+      }
+    ]
+  },
+  {
+    "id": "pond_gnasher_haul",
+    "type": "storyChallenge",
+    "name": "Hauling in Old Gnasher",
+    "icon": "🎣",
+    "text": "Something enormous is on the end of the line. Bring it in before it breaks free.",
+    "goal": {
+      "successes": 3,
+      "failures": 2,
+      "successLabel": "Line gained",
+      "failureLabel": "Line lost",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "hold",
+        "name": "Hold on",
+        "label": "Brace and hold",
+        "text": "He runs for the deep water, and the rod nearly flies away.",
+        "attribute": "strength",
+        "difficulty": "difficult",
+        "who": "choose",
+        "onSuccess": {
+          "text": "Holding. The line sings."
+        },
+        "onFailure": {
+          "text": "He drags his catcher to the very edge of the bank."
+        }
+      },
+      {
+        "id": "play",
+        "name": "Play him",
+        "label": "Give and take",
+        "text": "Too much pressure and the line snaps. Too little and he's gone.",
+        "attribute": "wisdom",
+        "difficulty": "difficult",
+        "who": "same",
+        "onSuccess": {
+          "text": "Give, take, give, take. He's tiring."
+        },
+        "onFailure": {
+          "text": "The line twangs horribly."
+        }
+      },
+      {
+        "id": "surface",
+        "name": "He surfaces",
+        "label": "Keep him coming",
+        "text": "A great green back breaks the surface, and an eye as big as a fist rolls to look up at the bank.",
+        "attribute": "dexterity",
+        "difficulty": "average",
+        "who": "same",
+        "onSuccess": {
+          "text": "Reeling like mad."
+        },
+        "onFailure": {
+          "text": "He dives again, peeling line off the reel."
+        }
+      },
+      {
+        "id": "bank",
+        "name": "The bank",
+        "label": "Haul him out",
+        "text": "One last heave.",
+        "attribute": "strength",
+        "difficulty": "difficult",
+        "who": "same",
+        "onSuccess": {
+          "text": "Old Gnasher slides up onto the bank in a wave of pond water."
+        },
+        "onFailure": {
+          "text": "Almost."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "Old Gnasher is on the bank, as long as a rowing boat, thrashing and snapping, and very, very angry.",
+      "next": "pond_old_gnasher"
+    },
+    "onFailure": {
+      "text": "The line parts with a crack like a whip, and the Glowing Lure sinks out of sight with Old Gnasher. Another lure, another day."
+    }
+  },
+  {
+    "id": "pond_old_gnasher",
+    "type": "battle",
+    "icon": "🐟",
+    "provoked": true,
+    "text": "Old Gnasher flops toward {party} on his belly, jaws snapping.",
+    "monsters": [
+      {
+        "id": "old_gnasher",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "Old Gnasher lies still at last. The whole village comes down to the pond to look."
+      },
+      {
+        "type": "record",
+        "record": "gnasher_catches"
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "gnasher_first_catch"
+          }
+        ],
+        "then": [
+          {
+            "type": "setFlag",
+            "flag": "gnasher_first_catch"
+          },
+          {
+            "type": "text",
+            "text": "The old man from the bank presses a chunk of jawbone into {leader}'s hands, bristling with fifty years of snapped hooks. \"You landed the big one. Wear that, and every fisher in the Greenwood will buy you a drink.\" (There's always a bigger fish: the pond will have a new Gnasher by the next time {party} brings a lure.)"
+          },
+          {
+            "type": "giveItem",
+            "item": "gnashers_jawbone"
+          }
+        ]
+      }
+    ],
+    "onDefeat": [
+      {
+        "type": "text",
+        "text": "Old Gnasher flops back into the pond with a tremendous splash and is gone. He'll be there next time {party} brings a lure."
+      }
+    ]
+  },
+  {
+    "id": "village_path_martas_cottage",
+    "type": "path",
+    "to": "village_martas_cottage",
+    "text": "At the edge of the village, washing flaps on a line beside a woodcutter's cottage with a stack of split logs by the door: Marta's Cottage."
+  }
+]

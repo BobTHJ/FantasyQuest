@@ -1,0 +1,597 @@
+[
+  {
+    "id": "cave_thornfang_patrol",
+    "type": "battle",
+    "icon": "🔥",
+    "text": "Torchlight swings around a bend in the tunnel. A Thornfang patrol spots {party} and draws steel.",
+    "table": [
+      {
+        "id": "thornfang_cutthroat",
+        "weight": 3
+      },
+      {
+        "id": "thornfang_lookout",
+        "weight": 2
+      },
+      {
+        "id": "thornfang_brute",
+        "weight": 2
+      },
+      {
+        "id": "thornfang_archer",
+        "weight": 2
+      },
+      {
+        "id": "thornfang_rogue",
+        "weight": 2
+      },
+      {
+        "id": "thornfang_cleric",
+        "weight": 1
+      },
+      {
+        "id": "thornfang_mage",
+        "weight": 1
+      }
+    ],
+    "threatBonus": 1,
+    "onVictory": [
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "thornfang_dominion_started"
+          }
+        ],
+        "then": [
+          {
+            "type": "setFlag",
+            "flag": "thornfang_dominion_started"
+          },
+          {
+            "type": "factionStat",
+            "faction": "thornfang_bandits",
+            "stat": "dominion",
+            "set": 0
+          }
+        ]
+      },
+      {
+        "type": "factionStat",
+        "faction": "thornfang_bandits",
+        "stat": "dominion",
+        "amount": -5
+      }
+    ]
+  },
+  {
+    "id": "cave_thornfang_captain",
+    "type": "battle",
+    "icon": "🎖️",
+    "text": "{Party} stumbles into a lamplit chamber where a Thornfang Captain is dividing up the take. \"Well, well. Visitors.\"",
+    "first": "thornfang_captain",
+    "table": [
+      {
+        "id": "thornfang_cutthroat",
+        "weight": 3
+      },
+      {
+        "id": "thornfang_lookout",
+        "weight": 2
+      },
+      {
+        "id": "thornfang_brute",
+        "weight": 2
+      },
+      {
+        "id": "thornfang_archer",
+        "weight": 2
+      },
+      {
+        "id": "thornfang_rogue",
+        "weight": 2
+      },
+      {
+        "id": "thornfang_cleric",
+        "weight": 1
+      },
+      {
+        "id": "thornfang_mage",
+        "weight": 1
+      }
+    ],
+    "threatBonus": 1,
+    "onVictory": [
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "thornfang_dominion_started"
+          }
+        ],
+        "then": [
+          {
+            "type": "setFlag",
+            "flag": "thornfang_dominion_started"
+          },
+          {
+            "type": "factionStat",
+            "faction": "thornfang_bandits",
+            "stat": "dominion",
+            "set": 0
+          }
+        ]
+      },
+      {
+        "type": "factionStat",
+        "faction": "thornfang_bandits",
+        "stat": "dominion",
+        "amount": -40
+      }
+    ]
+  },
+  {
+    "id": "cave_thornfang_hoard",
+    "type": "story",
+    "icon": "📦",
+    "oncePerDay": true,
+    "text": "Behind a hanging hide, {party} finds a side chamber stacked with stolen goods: crates, sacks and a strongbox with a broken lock.",
+    "choices": [
+      {
+        "label": "Take what's there",
+        "text": "{Leader} slips into the chamber. Now to get out with a full pack, without anyone noticing.",
+        "next": "cave_hoard_theft"
+      },
+      {
+        "label": "Leave it",
+        "text": "Better not. Stealing from the Thornfangs under their own roof is asking for trouble."
+      }
+    ]
+  },
+  {
+    "id": "cave_hoard_theft",
+    "type": "storyChallenge",
+    "name": "Robbing the Hoard",
+    "icon": "🤫",
+    "text": "Voices echo from the next chamber. Fill a pack quickly and quietly, and get out before someone looks in.",
+    "goal": {
+      "successes": 3,
+      "failures": 2,
+      "successLabel": "Unnoticed",
+      "failureLabel": "Noticed",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "listen",
+        "name": "Listen at the curtain",
+        "label": "Listen",
+        "text": "Wait for the voices to move away.",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "onSuccess": {
+          "text": "Footsteps fade down the tunnel. Now."
+        },
+        "onFailure": {
+          "text": "A misjudgement: someone is still right outside."
+        }
+      },
+      {
+        "id": "strongbox",
+        "name": "The strongbox",
+        "label": "Work the lock",
+        "text": "The strongbox lock is broken, but the lid sticks.",
+        "attribute": "dexterity",
+        "difficulty": "average",
+        "who": "same",
+        "onSuccess": {
+          "text": "The lid lifts without a creak."
+        },
+        "onFailure": {
+          "text": "The lid screeches on its hinges."
+        }
+      },
+      {
+        "id": "fill_pack",
+        "name": "Fill the pack",
+        "label": "Pack quietly",
+        "text": "Coins, trinkets, a bolt of silk. Don't let anything clink.",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "same",
+        "onSuccess": {
+          "text": "Everything goes into the pack without a sound."
+        },
+        "onFailure": {
+          "text": "A handful of coins spills and rings across the stone floor."
+        }
+      },
+      {
+        "id": "slip_out",
+        "name": "Slip out",
+        "label": "Sneak away",
+        "text": "Back out past the guard post.",
+        "attribute": "agility",
+        "difficulty": "difficult",
+        "who": "same",
+        "onSuccess": {
+          "text": "Past the guard post before anyone looks up."
+        },
+        "onFailure": {
+          "text": "\"Oi! What've you got there?\""
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "{Party} gets out with a full pack. When the Thornfangs find their hoard lighter, they'll have their suspicions.",
+      "effects": [
+        {
+          "type": "rollLoot",
+          "table": "thornfang_stash",
+          "rolls": 2
+        },
+        {
+          "type": "reputation",
+          "faction": "thornfang_bandits",
+          "amount": -200
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "\"Thief!\" The shout echoes through the caves, and bandits come running.",
+      "effects": [
+        {
+          "type": "reputation",
+          "faction": "thornfang_bandits",
+          "amount": -300
+        }
+      ],
+      "next": "cave_thornfang_caught"
+    }
+  },
+  {
+    "id": "cave_thornfang_caught",
+    "type": "battle",
+    "icon": "⚔️",
+    "provoked": true,
+    "text": "Caught red-handed, {party} is surrounded by angry Thornfangs.",
+    "table": [
+      {
+        "id": "thornfang_cutthroat",
+        "weight": 3
+      },
+      {
+        "id": "thornfang_brute",
+        "weight": 2
+      },
+      {
+        "id": "thornfang_archer",
+        "weight": 2
+      },
+      {
+        "id": "thornfang_rogue",
+        "weight": 2
+      },
+      {
+        "id": "thornfang_cleric",
+        "weight": 1
+      },
+      {
+        "id": "thornfang_mage",
+        "weight": 1
+      }
+    ],
+    "threatBonus": 1
+  },
+  {
+    "id": "cave_thornfang_welcome",
+    "type": "story",
+    "icon": "🍺",
+    "conditions": [
+      {
+        "type": "reputation",
+        "faction": "thornfang_bandits",
+        "min": "friendly"
+      }
+    ],
+    "text": "A knot of Thornfangs round a cookfire look up as {party} passes. Someone recognises {leader} and waves {it} over. \"Friend of the gang! Sit, have a bite.\"",
+    "choices": [
+      {
+        "label": "Share the fire",
+        "text": "Roast rabbit and stories until the fire burns low. Nobody here is going to bother the party.",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "well_fed",
+            "party": true
+          }
+        ]
+      },
+      {
+        "label": "Keep moving",
+        "text": "{Leader} nods thanks and moves on deeper into the caves."
+      }
+    ]
+  },
+  {
+    "id": "cave_bound_prisoner",
+    "type": "story",
+    "icon": "🪢",
+    "once": true,
+    "stranger": true,
+    "conditions": [
+      {
+        "type": "reputation",
+        "faction": "thornfang_bandits",
+        "max": "disliked"
+      }
+    ],
+    "text": "In a cold side passage, behind a stack of crates, {party} finds a {race} {man} tied hand and foot to an iron ring in the wall, gagged with a filthy rag. {Their} eyes go wide at the sight of someone who isn't a Thornfang.",
+    "choices": [
+      {
+        "label": "Untie {them}",
+        "text": "{Leader} cuts the ropes and pulls the gag free. \"{name},\" comes the hoarse reply, with a shaky smile. \"The Thornfangs took me on the road. I owe you my life. If you'll have me, I'll fight at your side.\"",
+        "effects": [
+          {
+            "type": "recruitStranger",
+            "level": 0
+          }
+        ]
+      },
+      {
+        "label": "Leave {them}",
+        "text": "{Party} leaves the prisoner where they are. Muffled pleading follows down the passage."
+      }
+    ]
+  },
+  {
+    "id": "cave_thornfang_mutiny",
+    "type": "story",
+    "icon": "⚔️",
+    "text": "Shouting echoes from a side-cavern. Two Thornfang lieutenants stand nose to nose over a chest of loot, each with a knot of bandits at their back: a scarred zealot who says the captain's share belongs to the gang, and a smooth-talking schemer who says it belongs to whoever is clever enough to take it. Both of them turn and see {party} at the same moment.",
+    "choices": [
+      {
+        "label": "Back the zealot",
+        "text": "\"Finally, someone with sense!\" the zealot roars. Steel comes out all round.",
+        "next": "cave_mutiny_back_zealot"
+      },
+      {
+        "label": "Back the schemer",
+        "text": "The schemer smiles thinly. \"A wise choice. Let's be quick about it.\"",
+        "next": "cave_mutiny_back_schemer"
+      },
+      {
+        "label": "Stir up the quarrel and slip away",
+        "text": "A few well-chosen words about who has been skimming from whom, and the argument turns into a brawl. {Party} leaves them to it. From the sound of it, the gang will be licking its wounds for the rest of the day.",
+        "effects": [
+          {
+            "type": "markToday",
+            "key": "thornfang_infighting"
+          },
+          {
+            "type": "giveXp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Settle it peacefully",
+        "conditions": [
+          {
+            "type": "reputation",
+            "faction": "thornfang_bandits",
+            "min": "friendly"
+          }
+        ],
+        "text": "Both of them know {leader}, and grudgingly let {him} split the chest down the middle. They each push a little of their share the party's way for the trouble, and the gang is the better for it.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 20
+          },
+          {
+            "type": "reputation",
+            "faction": "thornfang_bandits",
+            "amount": 150
+          },
+          {
+            "type": "giveXp",
+            "amount": 4
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cave_mutiny_back_zealot",
+    "type": "battle",
+    "icon": "🗝️",
+    "provoked": true,
+    "text": "The schemer's crew comes at {party} with knives out, and the schemer slips round the back to find someone weak.",
+    "first": "thornfang_schemer_lieutenant",
+    "table": [
+      {
+        "id": "thornfang_cutthroat",
+        "weight": 3
+      },
+      {
+        "id": "thornfang_brute",
+        "weight": 2
+      },
+      {
+        "id": "thornfang_archer",
+        "weight": 2
+      },
+      {
+        "id": "thornfang_rogue",
+        "weight": 1
+      }
+    ],
+    "allies": [
+      {
+        "id": "thornfang_zealot_lieutenant",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The zealot kicks the chest open and tosses {leader} a share. \"The gang's money, for a friend of the gang.\""
+      },
+      {
+        "type": "rollLoot",
+        "table": "thornfang_stash"
+      }
+    ]
+  },
+  {
+    "id": "cave_mutiny_back_schemer",
+    "type": "battle",
+    "icon": "🔥",
+    "provoked": true,
+    "text": "The zealot's crew charges, howling, and the zealot himself wades straight for the strongest of the party.",
+    "first": "thornfang_zealot_lieutenant",
+    "table": [
+      {
+        "id": "thornfang_cutthroat",
+        "weight": 3
+      },
+      {
+        "id": "thornfang_brute",
+        "weight": 2
+      },
+      {
+        "id": "thornfang_archer",
+        "weight": 2
+      },
+      {
+        "id": "thornfang_rogue",
+        "weight": 1
+      }
+    ],
+    "allies": [
+      {
+        "id": "thornfang_schemer_lieutenant",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The schemer counts out the party's share with great care, and only a little short."
+      },
+      {
+        "type": "rollLoot",
+        "table": "thornfang_stash"
+      }
+    ]
+  },
+  {
+    "id": "cave_thornfang_patrol_battered",
+    "type": "battle",
+    "icon": "🩹",
+    "text": "A Thornfang patrol limps around a bend in the tunnel, bandaged and bruised from the gang's own infighting. They draw steel anyway.",
+    "table": [
+      {
+        "id": "thornfang_cutthroat",
+        "weight": 3
+      },
+      {
+        "id": "thornfang_lookout",
+        "weight": 3
+      },
+      {
+        "id": "thornfang_rogue",
+        "weight": 1
+      }
+    ],
+    "threatBonus": -1
+  },
+  {
+    "id": "cave_fezzin_crispblade",
+    "type": "story",
+    "icon": "🗡️",
+    "oncePerDay": true,
+    "conditions": [
+      {
+        "type": "seen",
+        "encounter": "cave_thornfang_captain"
+      }
+    ],
+    "text": "Someone is whistling in the dark. A lean man in a red sash steps out of a side passage, flicking a saber that glows faintly orange along its edge. \"You're the one who embarrassed the captain? Fezzin Crispblade. I've been dying to meet you.\" He bows. \"Shall we?\"",
+    "choices": [
+      {
+        "label": "Cross blades with Fezzin",
+        "text": "\"Splendid!\" He laughs and comes at {leader} in a blur of steel.",
+        "next": "cave_fezzin_duel"
+      },
+      {
+        "label": "Not today",
+        "text": "\"Pity. I'll be around.\" He winks and is gone into the dark."
+      }
+    ]
+  },
+  {
+    "id": "cave_fezzin_duel",
+    "type": "battle",
+    "icon": "🗡️",
+    "provoked": true,
+    "text": "Fezzin Crispblade dances in, saber hissing. Against a bigger party, a few of his admirers join in.",
+    "table": [
+      {
+        "id": "thornfang_cutthroat",
+        "weight": 1
+      },
+      {
+        "id": "thornfang_rogue",
+        "weight": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "Fezzin staggers back, laughing, and salutes {leader} with his saber. \"Ha! Magnificent! Same time tomorrow?\" And he's gone into the dark, leaving a trail of blood and a dropped purse."
+      },
+      {
+        "type": "record",
+        "record": "fezzin_defeats"
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "duelist_hint"
+          }
+        ],
+        "then": [
+          {
+            "type": "setFlag",
+            "flag": "duelist_hint"
+          },
+          {
+            "type": "text",
+            "text": "🤺 Word of the duel travels fast. Before long, a note in a fine hand reaches {leader}: Maestro Ilario, fencing master of the Palace District, would be honoured to teach someone who bested Crispblade. His salle is on a quiet square off the Palace District."
+          },
+          {
+            "type": "openPath",
+            "from": "isaborne_palace_district",
+            "to": "palace_fencing_salle"
+          }
+        ]
+      }
+    ],
+    "onDefeat": [
+      {
+        "type": "text",
+        "text": "\"Too slow, friend. Come back when you've practised.\" Fezzin's laughter follows {party} out of the cave."
+      }
+    ],
+    "first": "fezzin_crispblade",
+    "threatBonus": 1
+  }
+]

@@ -1,0 +1,642 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Monster / item / NPC / mob type / zone file (one entry, or a list). Extra fields are allowed while systems are being built.",
+  "oneOf": [
+    {
+      "$ref": "#/definitions/entity"
+    },
+    {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/entity"
+      }
+    }
+  ],
+  "definitions": {
+    "entity": {
+      "type": "object",
+      "required": [
+        "id",
+        "name"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/definitions/id"
+        },
+        "name": {
+          "type": "string"
+        },
+        "icon": {
+          "type": "string",
+          "description": "Emoji shown when there's no image yet, e.g. 🌲"
+        },
+        "description": {
+          "type": "string"
+        },
+        "rewards": {
+          "$ref": "common.schema.json#/definitions/effects",
+          "description": "Monsters: effects applied when defeated."
+        },
+        "image": {
+          "type": "string",
+          "description": "Path to a picture in the public/ folder, e.g. images/monsters/wolf.png. Shown at 50×50 (square images look best)."
+        },
+        "rarity": {
+          "enum": [
+            "common",
+            "uncommon",
+            "rare",
+            "epic",
+            "legendary",
+            "mythical"
+          ],
+          "default": "common",
+          "description": "Items: sets the icon frame color (white, green, blue, purple, orange, red)."
+        },
+        "level": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Creatures: level (the player starts at 0)."
+        },
+        "mp": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Creatures: base mana points (scaled by Intelligence: ×1.25 at 30)."
+        },
+        "attributes": {
+          "type": "object",
+          "description": "Creatures: 10 weak · 20 average · 50 superhuman · 100 god-like. Missing ones count as 20.",
+          "properties": {
+            "strength": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "agility": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "dexterity": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "constitution": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "wisdom": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "intelligence": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "charisma": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "perception": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "additionalProperties": false
+        },
+        "attack": {
+          "type": "object",
+          "description": "Creatures: the Basic Attack.",
+          "properties": {
+            "name": {
+              "type": "string",
+              "examples": [
+                "Bite",
+                "Claw",
+                "Punch"
+              ]
+            },
+            "damage": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "minItems": 2,
+              "maxItems": 2,
+              "description": "[min, max] damage before the Strength bonus"
+            },
+            "damageType": {
+              "$ref": "common.schema.json#/definitions/damageType"
+            }
+          }
+        },
+        "ai": {
+          "type": "object",
+          "description": "Monsters: behavior in battle.",
+          "properties": {
+            "fleeBelow": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "description": "Flees when HP falls below this share, e.g. 0.25"
+            }
+          }
+        },
+        "type": {
+          "type": "string",
+          "description": "Items: gear, consumable, crafting, quest or misc. Monsters: a mob type id."
+        },
+        "slot": {
+          "type": "string",
+          "description": "Gear: head, neck, shoulders, chest, arms, main_hand, off_hand, legs, ring, feet, back"
+        },
+        "bonuses": {
+          "type": "object",
+          "description": "Gear: bonuses while equipped",
+          "properties": {
+            "hp": {
+              "type": "number",
+              "description": "Adds to Max HP (Max HP = constitution)"
+            },
+            "mp": {
+              "type": "number"
+            },
+            "attributes": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "number"
+              }
+            },
+            "accuracy": {
+              "type": "number",
+              "description": "+hit chance (0.01 = 1%)"
+            },
+            "dodge": {
+              "type": "number",
+              "description": "+dodge (0.01 = 1%)"
+            },
+            "damage": {
+              "type": "number",
+              "description": "flat extra damage"
+            }
+          }
+        },
+        "loot": {
+          "$ref": "common.schema.json#/definitions/lootCall",
+          "description": "Monsters: built-in loot. Mob types / zones: the table every monster of the type / in the zone rolls on."
+        },
+        "typeLootChance": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Monsters: override the mob type's loot chance"
+        },
+        "zoneLootChance": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Monsters: override the zone's loot chance"
+        },
+        "procs": {
+          "$ref": "common.schema.json#/definitions/procs"
+        },
+        "globalLootChance": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Monsters: override global loot tables' chance"
+        },
+        "buffs": {
+          "type": "array",
+          "description": "Gear: buffs granted while equipped. Monsters/NPCs: innate buffs.",
+          "items": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "required": [
+                  "id"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "stacks": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "tags": {
+          "$ref": "common.schema.json#/definitions/tags"
+        },
+        "trains": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "NPCs: class ids this NPC trains"
+        },
+        "deck": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "required": [
+                  "action"
+                ],
+                "properties": {
+                  "action": {
+                    "type": "string"
+                  },
+                  "count": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              }
+            ]
+          },
+          "description": "Monsters/NPCs: special actions in battle"
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "required": [
+                  "action"
+                ],
+                "properties": {
+                  "action": {
+                    "type": "string"
+                  },
+                  "count": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              }
+            ]
+          },
+          "description": "Gear: special actions for the wearer's deck"
+        },
+        "charges": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "description": "Items: uses before it runs out"
+        },
+        "consumable": {
+          "type": "boolean",
+          "description": "Items: destroyed at 0 charges (default true for type consumable)"
+        },
+        "use": {
+          "type": "object",
+          "description": "Items: Use ability",
+          "properties": {
+            "when": {
+              "enum": [
+                "anywhere",
+                "battle",
+                "outside"
+              ],
+              "default": "anywhere"
+            },
+            "target": {
+              "enum": [
+                "self",
+                "enemy",
+                "engaged"
+              ],
+              "default": "self"
+            },
+            "cost": {
+              "type": "number",
+              "minimum": 0,
+              "default": 5,
+              "description": "AP in battle"
+            },
+            "effects": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "type"
+                ]
+              },
+              "description": "Battle effects (heal, damage, restoreMp, gainAp, addBuff, removeBuff, text) or story effects"
+            }
+          }
+        },
+        "offersQuests": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "NPCs: quest ids this NPC offers"
+        },
+        "completesQuests": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "NPCs: quest ids turned in to this NPC (default: whoever offers it)"
+        },
+        "faction": {
+          "type": "string",
+          "description": "NPCs/monsters: faction id. NPCs of factions the party is Hated or worse with attack."
+        },
+        "reputation": {
+          "type": "array",
+          "description": "Reputation changes when killed",
+          "items": {
+            "type": "object",
+            "required": [
+              "faction",
+              "amount"
+            ],
+            "properties": {
+              "faction": {
+                "type": "string"
+              },
+              "amount": {
+                "type": "number"
+              }
+            }
+          }
+        },
+        "startingReputation": {
+          "type": "number",
+          "minimum": -10000,
+          "maximum": 10000,
+          "description": "Factions: reputation before any changes (default 0)"
+        },
+        "value": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Items: price in the main currency (Gold)"
+        },
+        "shop": {
+          "type": "object",
+          "description": "NPCs: makes them a shopkeeper",
+          "properties": {
+            "currency": {
+              "type": "string",
+              "description": "Currency item id (default gold)"
+            },
+            "buys": {
+              "type": "boolean",
+              "description": "Buys the party's items (default true)"
+            },
+            "sellRate": {
+              "type": "number",
+              "minimum": 0,
+              "description": "Share of value paid when buying from the party (default 0.5)"
+            },
+            "greeting": {
+              "type": "string"
+            },
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "item"
+                ],
+                "properties": {
+                  "item": {
+                    "type": "string"
+                  },
+                  "price": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "stock": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "conditions": {
+                    "$ref": "common.schema.json#/definitions/conditions"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "rank": {
+          "enum": [
+            "normal",
+            "elite",
+            "boss"
+          ],
+          "description": "Monsters: elite (×2) or boss (×5) HP, MP, XP, level gains; threat cost ×2/×5"
+        },
+        "unique": {
+          "type": "boolean",
+          "description": "Monsters: at most one per generated fight (bosses always)"
+        },
+        "repairSkill": {
+          "type": "string",
+          "description": "Crafting skill id that repairs this gear. Default by slot."
+        },
+        "breakChance": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Chance per battle that a worn piece breaks (default 0.005)."
+        },
+        "sockets": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "red",
+              "orange",
+              "yellow",
+              "green",
+              "blue",
+              "purple",
+              "white",
+              "black"
+            ]
+          },
+          "description": "Fixed gem socket colors. Omit for random sockets by rarity."
+        },
+        "gem": {
+          "type": "object",
+          "description": "Makes the item a gemstone (type gem).",
+          "required": [
+            "color"
+          ],
+          "properties": {
+            "color": {
+              "enum": [
+                "red",
+                "orange",
+                "yellow",
+                "green",
+                "blue",
+                "purple",
+                "white",
+                "black"
+              ]
+            },
+            "bonuses": {
+              "type": "object"
+            },
+            "weaponDamage": {
+              "type": "number"
+            },
+            "procChance": {
+              "type": "number"
+            },
+            "taintReduction": {
+              "type": "number"
+            },
+            "cutsInto": {
+              "type": "string",
+              "description": "Uncut gem: the cut gem Jewelcrafting turns it into."
+            },
+            "cutLevel": {
+              "type": "number"
+            }
+          }
+        },
+        "skillBonuses": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          },
+          "description": "Gear: extra skill levels while equipped, e.g. { \"foraging\": 1 }"
+        },
+        "skillLoot": {
+          "type": "object",
+          "description": "Mob types/monsters: per combat-gathering skill, a loot call rolled per creature killed",
+          "additionalProperties": {
+            "$ref": "common.schema.json#/definitions/lootCall"
+          }
+        },
+        "pattern": {
+          "type": "object",
+          "description": "Pattern items: a crafting recipe",
+          "required": [
+            "skill",
+            "result",
+            "components"
+          ],
+          "properties": {
+            "skill": {
+              "type": "string"
+            },
+            "level": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "result": {
+              "type": "string"
+            },
+            "count": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "successChance": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "components": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "item"
+                ],
+                "properties": {
+                  "item": {
+                    "type": "string"
+                  },
+                  "count": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              }
+            },
+            "optional": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "item"
+                ],
+                "properties": {
+                  "item": {
+                    "type": "string"
+                  },
+                  "count": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "charges": {
+                    "type": "integer"
+                  },
+                  "bonuses": {
+                    "type": "object"
+                  }
+                }
+              }
+            },
+            "masterwork": {
+              "type": "object",
+              "properties": {
+                "bonuses": {
+                  "type": "object"
+                },
+                "charges": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "damageTypes": {
+          "$ref": "common.schema.json#/definitions/damageTypes"
+        },
+        "stances": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Stances it teaches / knows (gear, class abilities, monsters, NPCs)"
+        },
+        "startingStance": {
+          "type": "string",
+          "description": "Alternate starting stance in battle"
+        },
+        "race": {
+          "type": "string",
+          "description": "Race id: base attributes, cards, bonuses and mob type."
+        },
+        "twoHanded": {
+          "type": "boolean",
+          "description": "Main-hand weapons only: needs both hands (nothing in the off hand)."
+        }
+      }
+    }
+  }
+}

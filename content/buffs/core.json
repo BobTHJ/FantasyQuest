@@ -1,0 +1,1783 @@
+[
+  {
+    "id": "poisoned",
+    "name": "Poisoned",
+    "icon": "🤢",
+    "kind": "debuff",
+    "stackLimit": 3,
+    "duration": {
+      "type": "rounds",
+      "amount": 3
+    },
+    "onExpire": "stack",
+    "procs": [
+      {
+        "name": "Venom",
+        "on": "round",
+        "effects": [
+          {
+            "type": "damage",
+            "amount": 1,
+            "target": "self",
+            "damageType": "poison"
+          }
+        ]
+      }
+    ],
+    "description": "Poison in the blood: 1 damage at the start of each round. Stacks up to 3; loses a stack every 3 rounds.",
+    "debuffType": "physical"
+  },
+  {
+    "id": "blessed",
+    "name": "Blessed",
+    "icon": "🙏",
+    "kind": "buff",
+    "stackLimit": 1,
+    "duration": {
+      "type": "time",
+      "amount": 30
+    },
+    "onExpire": "all",
+    "bonuses": {
+      "attributes": {
+        "strength": 2,
+        "constitution": 2
+      },
+      "damageTypes": {
+        "dark": {
+          "resistance": 0.5
+        },
+        "light": {
+          "bonus": 1
+        }
+      },
+      "luck": 0.05
+    },
+    "description": "A shrine's blessing, for 30 real-time minutes.",
+    "tags": [
+      "holy",
+      "magic"
+    ]
+  },
+  {
+    "id": "frenzy",
+    "name": "Blood Frenzy",
+    "icon": "😤",
+    "kind": "buff",
+    "stackLimit": 0,
+    "duration": {
+      "type": "combats",
+      "amount": 1
+    },
+    "onExpire": "all",
+    "bonuses": {
+      "attributes": {
+        "strength": 1
+      }
+    },
+    "description": "Blood up and rising: +1 STR per stack until the battle ends."
+  },
+  {
+    "id": "keen_eyes",
+    "name": "Keen Eyes",
+    "icon": "👁️",
+    "kind": "buff",
+    "duration": {
+      "type": "ongoing"
+    },
+    "bonuses": {
+      "attributes": {
+        "perception": 2
+      },
+      "critChance": 0.05
+    },
+    "description": "Sharper eyes: +2 PER and +5% crit chance."
+  },
+  {
+    "id": "soaked",
+    "name": "Soaked",
+    "icon": "💧",
+    "kind": "neutral",
+    "stackLimit": 1,
+    "duration": {
+      "type": "rounds",
+      "amount": 4
+    },
+    "bonuses": {
+      "attributes": {
+        "agility": -1,
+        "constitution": 1
+      }
+    },
+    "description": "Soaked to the skin: heavy and slow, but the chill toughens its bearer."
+  },
+  {
+    "id": "rage",
+    "name": "Rage",
+    "icon": "😡",
+    "kind": "buff",
+    "stackLimit": 1,
+    "duration": {
+      "type": "rounds",
+      "amount": 3
+    },
+    "onExpire": "all",
+    "bonuses": {
+      "attributes": {
+        "strength": 4
+      },
+      "damage": 1
+    },
+    "description": "Battle rage: +4 STR and +1 damage for 3 rounds."
+  },
+  {
+    "id": "dazed",
+    "name": "Dazed",
+    "icon": "💫",
+    "kind": "debuff",
+    "debuffType": "physical",
+    "stackLimit": 1,
+    "duration": {
+      "type": "rounds",
+      "amount": 2
+    },
+    "bonuses": {
+      "attributes": {
+        "agility": -4,
+        "dexterity": -4
+      }
+    },
+    "description": "Reeling and slow: −4 AGI and −4 DEX for 2 rounds."
+  },
+  {
+    "id": "braced",
+    "name": "Braced",
+    "icon": "🧱",
+    "description": "+10% dodge for a round.",
+    "kind": "buff",
+    "stackLimit": 5,
+    "duration": {
+      "type": "rounds",
+      "amount": 2
+    },
+    "bonuses": {
+      "dodge": 0.1,
+      "damageTypes": {
+        "physical": {
+          "reduction": 1
+        }
+      },
+      "attributes": {}
+    }
+  },
+  {
+    "id": "focused",
+    "name": "Focused",
+    "icon": "🎯",
+    "kind": "buff",
+    "stackLimit": 1,
+    "duration": {
+      "type": "rounds",
+      "amount": 2
+    },
+    "bonuses": {
+      "accuracy": 0.15
+    },
+    "description": "+15% hit chance for 2 rounds."
+  },
+  {
+    "id": "hamstrung",
+    "name": "Hamstrung",
+    "icon": "🦵",
+    "kind": "debuff",
+    "debuffType": "physical",
+    "description": "A torn tendon slows its bearer.",
+    "stackLimit": 1,
+    "duration": {
+      "type": "rounds",
+      "amount": 2
+    },
+    "bonuses": {
+      "attributes": {
+        "agility": -4,
+        "perception": -2
+      }
+    }
+  },
+  {
+    "id": "greymaw_fury",
+    "name": "Bloodied Fury",
+    "icon": "🔥",
+    "kind": "buff",
+    "description": "Bloodied and furious: the creature fights harder once it is badly hurt.",
+    "stackLimit": 1,
+    "duration": {
+      "type": "combats",
+      "amount": 1
+    },
+    "bonuses": {
+      "attributes": {
+        "strength": 8,
+        "agility": 6
+      },
+      "damage": 1
+    }
+  },
+  {
+    "id": "disorganized",
+    "name": "Disorganized",
+    "icon": "😵‍💫",
+    "kind": "debuff",
+    "stackLimit": 0,
+    "duration": {
+      "type": "ongoing"
+    },
+    "description": "The party has more characters than its best Leadership level: −1 to every attribute per stack. Raise Leadership or take fewer companions.",
+    "bonuses": {
+      "attributes": {
+        "strength": -1,
+        "agility": -1,
+        "dexterity": -1,
+        "constitution": -1,
+        "wisdom": -1,
+        "intelligence": -1,
+        "charisma": -1,
+        "perception": -1
+      }
+    }
+  },
+  {
+    "id": "rat_fever",
+    "name": "Rat Fever",
+    "icon": "🤒",
+    "kind": "debuff",
+    "debuffType": "physical",
+    "stackLimit": 3,
+    "duration": {
+      "type": "combats",
+      "amount": 2
+    },
+    "onExpire": "stack",
+    "description": "A festering fever from a filthy bite: −2 CON and −1 STR per stack (up to 3). Loses a stack after every 2 battles.",
+    "bonuses": {
+      "attributes": {
+        "constitution": -2,
+        "strength": -1
+      }
+    }
+  },
+  {
+    "id": "steady_aim",
+    "name": "Steady Aim",
+    "icon": "🎯",
+    "kind": "buff",
+    "stackLimit": 1,
+    "duration": {
+      "type": "combats",
+      "amount": 3
+    },
+    "description": "A calm, practised eye: +5% hit chance for the next 3 battles.",
+    "bonuses": {
+      "accuracy": 0.05
+    }
+  },
+  {
+    "id": "warmed_up",
+    "name": "Warmed Up",
+    "icon": "💪",
+    "kind": "buff",
+    "stackLimit": 1,
+    "duration": {
+      "type": "combats",
+      "amount": 2
+    },
+    "description": "Loose, limber muscles: +2 STR and +2 AGI for the next 2 battles.",
+    "bonuses": {
+      "attributes": {
+        "strength": 2,
+        "agility": 2
+      }
+    }
+  },
+  {
+    "id": "fae_luck",
+    "name": "Fae Luck",
+    "icon": "🍀",
+    "kind": "buff",
+    "stackLimit": 1,
+    "duration": {
+      "type": "combats",
+      "amount": 3
+    },
+    "description": "A little otherworldly luck: +5% luck for the next 3 battles.",
+    "bonuses": {
+      "luck": 0.05
+    }
+  },
+  {
+    "id": "moonlit_vigor",
+    "name": "Moonlit Vigor",
+    "icon": "🌙",
+    "kind": "buff",
+    "stackLimit": 1,
+    "duration": {
+      "type": "combats",
+      "amount": 3
+    },
+    "description": "Cool, steady strength: +5 max HP for the next 3 battles.",
+    "bonuses": {
+      "hp": 5
+    }
+  },
+  {
+    "id": "sylvan_grace",
+    "name": "Sylvan Grace",
+    "icon": "🍃",
+    "kind": "buff",
+    "stackLimit": 1,
+    "duration": {
+      "type": "combats",
+      "amount": 3
+    },
+    "description": "Light on the feet: +3 AGI and +2% dodge for the next 3 battles.",
+    "bonuses": {
+      "attributes": {
+        "agility": 3
+      },
+      "dodge": 0.02
+    }
+  },
+  {
+    "id": "greater_fae_luck",
+    "name": "Greater Fae Luck",
+    "icon": "🍀",
+    "kind": "buff",
+    "stackLimit": 1,
+    "duration": {
+      "type": "combats",
+      "amount": 6
+    },
+    "description": "Fortune smiles on its bearer: +10% luck for the next 6 battles.",
+    "bonuses": {
+      "luck": 0.1
+    }
+  },
+  {
+    "id": "heartwood_vigor",
+    "name": "Heartwood Vigor",
+    "icon": "🌳",
+    "kind": "buff",
+    "stackLimit": 1,
+    "duration": {
+      "type": "combats",
+      "amount": 6
+    },
+    "description": "Tough as old oak: +10 max HP and +2 CON for the next 6 battles.",
+    "bonuses": {
+      "hp": 10,
+      "attributes": {
+        "constitution": 2
+      }
+    }
+  },
+  {
+    "id": "starlit_grace",
+    "name": "Starlit Grace",
+    "icon": "✨",
+    "kind": "buff",
+    "stackLimit": 1,
+    "duration": {
+      "type": "combats",
+      "amount": 6
+    },
+    "description": "Quick hands and quicker feet: +4 AGI and +4 DEX for the next 6 battles.",
+    "bonuses": {
+      "attributes": {
+        "agility": 4,
+        "dexterity": 4
+      }
+    }
+  },
+  {
+    "id": "favor_of_the_ring",
+    "name": "Favor of the Ring",
+    "icon": "🍄",
+    "kind": "buff",
+    "stackLimit": 1,
+    "duration": {
+      "type": "combats",
+      "amount": 10
+    },
+    "description": "Something old has taken a liking to its bearer: +3 PER, +3 WIS and +5% luck for the next 10 battles.",
+    "bonuses": {
+      "attributes": {
+        "perception": 3,
+        "wisdom": 3
+      },
+      "luck": 0.05
+    }
+  },
+  {
+    "id": "fae_curse",
+    "name": "Fae Curse",
+    "icon": "🌀",
+    "kind": "debuff",
+    "debuffType": "magic",
+    "stackLimit": 1,
+    "duration": {
+      "type": "combats",
+      "amount": 3
+    },
+    "description": "Everything seems slightly wrong: −3 PER, −3 WIS and −5% luck for the next 3 battles.",
+    "bonuses": {
+      "attributes": {
+        "perception": -3,
+        "wisdom": -3
+      },
+      "luck": -0.05
+    }
+  },
+  {
+    "id": "well_fed",
+    "name": "Well Fed",
+    "icon": "🍗",
+    "kind": "buff",
+    "stackLimit": 1,
+    "duration": {
+      "type": "time",
+      "amount": 60
+    },
+    "bonuses": {
+      "hp": 3,
+      "attributes": {
+        "constitution": 2
+      }
+    },
+    "description": "A full belly: +3 Max HP and +2 CON for an hour (real time)."
+  },
+  {
+    "id": "storm_fury",
+    "name": "Storm Fury",
+    "icon": "🌩️",
+    "kind": "buff",
+    "stackLimit": 1,
+    "duration": {
+      "type": "combats",
+      "amount": 1
+    },
+    "bonuses": {
+      "damage": 2,
+      "accuracy": 0.05
+    },
+    "description": "Whipped into a frenzy: +2 damage and +5% hit chance for the rest of the battle."
+  },
+  {
+    "id": "rallied",
+    "name": "Rallied",
+    "icon": "📣",
+    "kind": "buff",
+    "stackLimit": 1,
+    "duration": {
+      "type": "rounds",
+      "amount": 3
+    },
+    "bonuses": {
+      "accuracy": 0.05,
+      "critChance": 0.05
+    },
+    "description": "Steadied by a rallying shout: +5% hit chance and +5% crit chance for 3 rounds."
+  },
+  {
+    "id": "battle_blessing",
+    "name": "Battle Blessing",
+    "icon": "✨",
+    "kind": "buff",
+    "stackLimit": 1,
+    "duration": {
+      "type": "rounds",
+      "amount": 3
+    },
+    "tags": [
+      "magic"
+    ],
+    "bonuses": {
+      "damage": 2,
+      "accuracy": 0.05
+    },
+    "description": "A blessed weapon: +2 damage and +5% hit chance for 3 rounds."
+  },
+  {
+    "id": "chilled",
+    "name": "Chilled",
+    "icon": "🥶",
+    "kind": "debuff",
+    "debuffType": "magic",
+    "stackLimit": 1,
+    "duration": {
+      "type": "rounds",
+      "amount": 2
+    },
+    "bonuses": {
+      "attributes": {
+        "agility": -3
+      },
+      "dodge": -0.05
+    },
+    "description": "Frozen stiff: −3 AGI and −5% dodge for 2 rounds."
+  },
+  {
+    "id": "entangled",
+    "name": "Entangled",
+    "icon": "🌱",
+    "kind": "debuff",
+    "debuffType": "magic",
+    "stackLimit": 1,
+    "duration": {
+      "type": "rounds",
+      "amount": 2
+    },
+    "bonuses": {
+      "attributes": {
+        "agility": -4
+      },
+      "dodge": -0.1
+    },
+    "description": "Roots or vines wrapped around the legs: −4 AGI and −10% dodge for 2 rounds."
+  },
+  {
+    "id": "lucky",
+    "name": "Lucky",
+    "icon": "🍀",
+    "kind": "buff",
+    "stackLimit": 1,
+    "duration": {
+      "type": "combats",
+      "amount": 3
+    },
+    "bonuses": {
+      "luck": 0.05
+    },
+    "description": "Fortune smiles on its bearer: +5% luck for the next 3 battles."
+  },
+  {
+    "id": "unlucky",
+    "name": "Unlucky",
+    "icon": "🐈‍⬛",
+    "kind": "debuff",
+    "stackLimit": 1,
+    "duration": {
+      "type": "combats",
+      "amount": 3
+    },
+    "bonuses": {
+      "luck": -0.05
+    },
+    "description": "A bad omen hangs over its bearer: −5% luck for the next 3 battles."
+  },
+  {
+    "id": "giants_strength",
+    "name": "Giant's Strength",
+    "icon": "💪",
+    "kind": "buff",
+    "stackLimit": 1,
+    "duration": {
+      "type": "time",
+      "amount": 30
+    },
+    "bonuses": {
+      "attributes": {
+        "strength": 3
+      }
+    },
+    "description": "+3 STR for 30 minutes (real time)."
+  },
+  {
+    "id": "cats_grace",
+    "name": "Cat's Grace",
+    "icon": "🐈",
+    "kind": "buff",
+    "stackLimit": 1,
+    "duration": {
+      "type": "time",
+      "amount": 30
+    },
+    "bonuses": {
+      "attributes": {
+        "agility": 3
+      },
+      "dodge": 0.03
+    },
+    "description": "+3 AGI and +3% dodge for 30 minutes (real time)."
+  },
+  {
+    "id": "ironskin",
+    "name": "Ironskin",
+    "icon": "🪨",
+    "kind": "buff",
+    "stackLimit": 1,
+    "duration": {
+      "type": "time",
+      "amount": 30
+    },
+    "bonuses": {
+      "damageTypes": {
+        "physical": {
+          "reduction": 1
+        }
+      },
+      "hp": 3
+    },
+    "description": "Skin as tough as bark: physical damage reduced by 1 and +3 Max HP for 30 minutes (real time)."
+  },
+  {
+    "id": "fire_ward",
+    "name": "Fire Ward",
+    "icon": "🧯",
+    "kind": "buff",
+    "stackLimit": 1,
+    "duration": {
+      "type": "time",
+      "amount": 30
+    },
+    "bonuses": {
+      "damageTypes": {
+        "fire": {
+          "resistance": 0.4
+        }
+      }
+    },
+    "description": "40% fire resistance for 30 minutes (real time)."
+  },
+  {
+    "id": "venom_ward",
+    "name": "Venom Ward",
+    "icon": "🩺",
+    "kind": "buff",
+    "stackLimit": 1,
+    "duration": {
+      "type": "time",
+      "amount": 30
+    },
+    "bonuses": {
+      "damageTypes": {
+        "poison": {
+          "resistance": 0.5
+        }
+      }
+    },
+    "description": "50% poison resistance for 30 minutes (real time)."
+  },
+  {
+    "id": "owls_insight",
+    "name": "Owl's Insight",
+    "icon": "🦉",
+    "kind": "buff",
+    "stackLimit": 1,
+    "duration": {
+      "type": "time",
+      "amount": 30
+    },
+    "bonuses": {
+      "attributes": {
+        "intelligence": 3,
+        "wisdom": 2
+      },
+      "mp": 4
+    },
+    "description": "+3 INT, +2 WIS and +4 Max MP for 30 minutes (real time)."
+  },
+  {
+    "id": "regenerating",
+    "name": "Regenerating",
+    "icon": "💚",
+    "kind": "buff",
+    "stackLimit": 1,
+    "duration": {
+      "type": "rounds",
+      "amount": 6
+    },
+    "procs": [
+      {
+        "name": "Regeneration",
+        "on": "round",
+        "effects": [
+          {
+            "type": "heal",
+            "amount": [
+              1,
+              2
+            ],
+            "target": "self"
+          }
+        ]
+      }
+    ],
+    "description": "Heals 1–2 HP at the start of each round for 6 rounds."
+  },
+  {
+    "id": "hearty_meal",
+    "name": "Hearty Meal",
+    "icon": "🥘",
+    "kind": "buff",
+    "stackLimit": 1,
+    "duration": {
+      "type": "time",
+      "amount": 60
+    },
+    "bonuses": {
+      "hp": 5,
+      "attributes": {
+        "strength": 1,
+        "constitution": 1
+      }
+    },
+    "description": "A rich, filling meal: +5 Max HP, +1 STR and +1 CON for an hour (real time)."
+  },
+  {
+    "id": "sea_legs",
+    "name": "Sea Legs",
+    "icon": "⚓",
+    "kind": "buff",
+    "stackLimit": 1,
+    "duration": {
+      "type": "time",
+      "amount": 60
+    },
+    "bonuses": {
+      "attributes": {
+        "agility": 2,
+        "constitution": 1
+      },
+      "damageTypes": {
+        "frost": {
+          "resistance": 0.15
+        }
+      }
+    },
+    "description": "A sailor's meal: +2 AGI, +1 CON and 15% frost resistance for an hour (real time)."
+  },
+  {
+    "id": "sweet_tooth",
+    "name": "Sweet Contentment",
+    "icon": "🍰",
+    "kind": "buff",
+    "stackLimit": 1,
+    "duration": {
+      "type": "time",
+      "amount": 60
+    },
+    "bonuses": {
+      "attributes": {
+        "charisma": 2,
+        "wisdom": 1
+      },
+      "luck": 0.02
+    },
+    "description": "Something sweet: +2 CHA, +1 WIS and a little luck for an hour (real time)."
+  },
+  {
+    "id": "feast_fortitude",
+    "name": "Feast Fortitude",
+    "icon": "🍖",
+    "kind": "buff",
+    "stackLimit": 1,
+    "duration": {
+      "type": "time",
+      "amount": 90
+    },
+    "bonuses": {
+      "hp": 8,
+      "attributes": {
+        "strength": 2,
+        "constitution": 2
+      },
+      "damageTypes": {
+        "physical": {
+          "reduction": 1
+        }
+      }
+    },
+    "description": "A true feast: +8 Max HP, +2 STR, +2 CON and 1 less physical damage for 90 minutes (real time)."
+  },
+  {
+    "id": "abyssal_clarity",
+    "name": "Abyssal Clarity",
+    "icon": "🐡",
+    "kind": "buff",
+    "stackLimit": 1,
+    "duration": {
+      "type": "time",
+      "amount": 90
+    },
+    "bonuses": {
+      "attributes": {
+        "perception": 3,
+        "intelligence": 2,
+        "wisdom": 2
+      },
+      "mp": 6,
+      "damageTypes": {
+        "dark": {
+          "resistance": 0.2
+        }
+      }
+    },
+    "description": "Eating something from the deep opens the eyes: +3 PER, +2 INT, +2 WIS, +6 Max MP and 20% dark resistance for 90 minutes (real time)."
+  },
+  {
+    "id": "attuned_fire",
+    "name": "Fire Attunement",
+    "icon": "🔥",
+    "kind": "buff",
+    "stackLimit": 5,
+    "duration": {
+      "type": "combats",
+      "amount": 1
+    },
+    "onExpire": "all",
+    "tags": [
+      "magic",
+      "attunement"
+    ],
+    "bonuses": {
+      "damageTypes": {
+        "fire": {
+          "resistance": 0.03,
+          "multiplier": 0.04
+        }
+      }
+    },
+    "description": "Elemental Attunement: in tune with fire magic. Each stack (up to 5) gives 3% fire resistance and 4% more fire damage, until the end of the battle. Some cards and gear spend stacks for a stronger effect."
+  },
+  {
+    "id": "attuned_frost",
+    "name": "Frost Attunement",
+    "icon": "❄️",
+    "kind": "buff",
+    "stackLimit": 5,
+    "duration": {
+      "type": "combats",
+      "amount": 1
+    },
+    "onExpire": "all",
+    "tags": [
+      "magic",
+      "attunement"
+    ],
+    "bonuses": {
+      "damageTypes": {
+        "frost": {
+          "resistance": 0.03,
+          "multiplier": 0.04
+        }
+      }
+    },
+    "description": "Elemental Attunement: in tune with frost magic. Each stack (up to 5) gives 3% frost resistance and 4% more frost damage, until the end of the battle. Some cards and gear spend stacks for a stronger effect."
+  },
+  {
+    "id": "attuned_shock",
+    "name": "Shock Attunement",
+    "icon": "⚡",
+    "kind": "buff",
+    "stackLimit": 5,
+    "duration": {
+      "type": "combats",
+      "amount": 1
+    },
+    "onExpire": "all",
+    "tags": [
+      "magic",
+      "attunement"
+    ],
+    "bonuses": {
+      "damageTypes": {
+        "shock": {
+          "resistance": 0.03,
+          "multiplier": 0.04
+        }
+      }
+    },
+    "description": "Elemental Attunement: in tune with shock magic. Each stack (up to 5) gives 3% shock resistance and 4% more shock damage, until the end of the battle. Some cards and gear spend stacks for a stronger effect."
+  },
+  {
+    "id": "attuned_wind",
+    "name": "Wind Attunement",
+    "icon": "🌪️",
+    "kind": "buff",
+    "stackLimit": 5,
+    "duration": {
+      "type": "combats",
+      "amount": 1
+    },
+    "onExpire": "all",
+    "tags": [
+      "magic",
+      "attunement"
+    ],
+    "bonuses": {
+      "damageTypes": {
+        "wind": {
+          "resistance": 0.03,
+          "multiplier": 0.04
+        }
+      }
+    },
+    "description": "Elemental Attunement: in tune with wind magic. Each stack (up to 5) gives 3% wind resistance and 4% more wind damage, until the end of the battle. Some cards and gear spend stacks for a stronger effect."
+  },
+  {
+    "id": "attuned_earth",
+    "name": "Earth Attunement",
+    "icon": "🪨",
+    "kind": "buff",
+    "stackLimit": 5,
+    "duration": {
+      "type": "combats",
+      "amount": 1
+    },
+    "onExpire": "all",
+    "tags": [
+      "magic",
+      "attunement"
+    ],
+    "bonuses": {
+      "damageTypes": {
+        "earth": {
+          "resistance": 0.03,
+          "multiplier": 0.04
+        }
+      }
+    },
+    "description": "Elemental Attunement: in tune with earth magic. Each stack (up to 5) gives 3% earth resistance and 4% more earth damage, until the end of the battle. Some cards and gear spend stacks for a stronger effect."
+  },
+  {
+    "id": "attuned_light",
+    "name": "Light Attunement",
+    "icon": "☀️",
+    "kind": "buff",
+    "stackLimit": 5,
+    "duration": {
+      "type": "combats",
+      "amount": 1
+    },
+    "onExpire": "all",
+    "tags": [
+      "magic",
+      "attunement"
+    ],
+    "bonuses": {
+      "damageTypes": {
+        "light": {
+          "resistance": 0.03,
+          "multiplier": 0.04
+        }
+      }
+    },
+    "description": "Elemental Attunement: in tune with light magic. Each stack (up to 5) gives 3% light resistance and 4% more light damage, until the end of the battle. Some cards and gear spend stacks for a stronger effect."
+  },
+  {
+    "id": "attuned_dark",
+    "name": "Dark Attunement",
+    "icon": "🌑",
+    "kind": "buff",
+    "stackLimit": 5,
+    "duration": {
+      "type": "combats",
+      "amount": 1
+    },
+    "onExpire": "all",
+    "tags": [
+      "magic",
+      "attunement"
+    ],
+    "bonuses": {
+      "damageTypes": {
+        "dark": {
+          "resistance": 0.03,
+          "multiplier": 0.04
+        }
+      }
+    },
+    "description": "Elemental Attunement: in tune with dark magic. Each stack (up to 5) gives 3% dark resistance and 4% more dark damage, until the end of the battle. Some cards and gear spend stacks for a stronger effect."
+  },
+  {
+    "id": "attuned_force",
+    "name": "Force Attunement",
+    "icon": "💥",
+    "kind": "buff",
+    "stackLimit": 5,
+    "duration": {
+      "type": "combats",
+      "amount": 1
+    },
+    "onExpire": "all",
+    "tags": [
+      "magic",
+      "attunement"
+    ],
+    "bonuses": {
+      "damageTypes": {
+        "force": {
+          "resistance": 0.03,
+          "multiplier": 0.04
+        }
+      }
+    },
+    "description": "Elemental Attunement: in tune with force magic. Each stack (up to 5) gives 3% force resistance and 4% more force damage, until the end of the battle. Some cards and gear spend stacks for a stronger effect."
+  },
+  {
+    "id": "fortune_favored",
+    "name": "Fortune's Favour",
+    "icon": "🎲",
+    "kind": "buff",
+    "stackLimit": 1,
+    "duration": {
+      "type": "combats",
+      "amount": 1
+    },
+    "onExpire": "all",
+    "bonuses": {
+      "accuracy": 0.03,
+      "critChance": 0.05,
+      "luck": 0.05
+    },
+    "description": "The dice came up sixes: +3% hit chance, +5% crit chance and +5% luck for this battle."
+  },
+  {
+    "id": "fortune_spurned",
+    "name": "Fortune's Scorn",
+    "icon": "🎲",
+    "kind": "neutral",
+    "stackLimit": 1,
+    "duration": {
+      "type": "combats",
+      "amount": 1
+    },
+    "onExpire": "all",
+    "bonuses": {
+      "accuracy": -0.03,
+      "dodge": -0.03
+    },
+    "description": "Snake eyes: −3% hit chance and −3% dodge for this battle."
+  },
+  {
+    "id": "shepherds_blessing",
+    "name": "Shepherd's Blessing",
+    "icon": "🔔",
+    "kind": "buff",
+    "duration": {
+      "type": "ongoing"
+    },
+    "bonuses": {
+      "hp": 3,
+      "attributes": {
+        "strength": 1,
+        "constitution": 1
+      }
+    },
+    "description": "A party member's Shepherd's Bell keeps the flock close: +3 Max HP, +1 STR and +1 CON (pets and hired companions)."
+  },
+  {
+    "id": "scorched",
+    "name": "Scorched",
+    "icon": "🔥",
+    "kind": "debuff",
+    "stackLimit": 1,
+    "duration": {
+      "type": "rounds",
+      "amount": 1
+    },
+    "description": "Burned bark and blistered hide: can't regenerate this round."
+  },
+  {
+    "id": "bleeding",
+    "name": "Bleeding",
+    "icon": "🩸",
+    "kind": "debuff",
+    "debuffType": "physical",
+    "stackLimit": 3,
+    "duration": {
+      "type": "rounds",
+      "amount": 3
+    },
+    "onExpire": "stack",
+    "procs": [
+      {
+        "name": "Bleeding",
+        "on": "round",
+        "effects": [
+          {
+            "type": "damage",
+            "amount": 1,
+            "damageType": "piercing",
+            "target": "self"
+          }
+        ]
+      }
+    ],
+    "description": "1 piercing damage at the start of each round. Stacks up to 3; loses a stack every 3 rounds."
+  },
+  {
+    "id": "en_garde",
+    "name": "En Garde",
+    "icon": "🤺",
+    "kind": "buff",
+    "stackLimit": 1,
+    "duration": {
+      "type": "rounds",
+      "amount": 1
+    },
+    "bonuses": {
+      "accuracy": 0.05,
+      "critChance": 0.08,
+      "dodge": 0.05
+    },
+    "description": "One on one, and perfectly poised: +5% hit, +8% crit chance, +5% dodge this round."
+  },
+  {
+    "id": "vanished",
+    "name": "Vanished",
+    "icon": "🌑",
+    "kind": "buff",
+    "stackLimit": 1,
+    "duration": {
+      "type": "rounds",
+      "amount": 1
+    },
+    "bonuses": {
+      "critChance": 1,
+      "dodge": 0.2
+    },
+    "description": "Out of sight: the next blow is a sure critical hit, and +20% dodge, this round."
+  },
+  {
+    "id": "flattered",
+    "name": "Flattered",
+    "icon": "🖼️",
+    "kind": "buff",
+    "stackLimit": 1,
+    "duration": {
+      "type": "time",
+      "amount": 60
+    },
+    "description": "Freshly admired and carrying it well: more charming for a while.",
+    "bonuses": {
+      "attributes": {
+        "charisma": 3
+      }
+    }
+  },
+  {
+    "id": "saffron_warmth",
+    "name": "Saffron Warmth",
+    "icon": "🍲",
+    "kind": "buff",
+    "stackLimit": 1,
+    "duration": {
+      "type": "time",
+      "amount": 60
+    },
+    "description": "A belly full of golden stew: extra health and a warmth the cold can't reach.",
+    "bonuses": {
+      "hp": 4,
+      "damageTypes": {
+        "frost": {
+          "resistance": 0.2
+        }
+      }
+    }
+  },
+  {
+    "id": "saffron_glow",
+    "name": "Saffron Glow",
+    "icon": "✨",
+    "kind": "buff",
+    "stackLimit": 1,
+    "duration": {
+      "type": "time",
+      "amount": 30
+    },
+    "description": "A warm golden flush and a quick tongue: more charming and a little luckier.",
+    "bonuses": {
+      "attributes": {
+        "charisma": 3
+      },
+      "luck": 0.03
+    }
+  },
+  {
+    "id": "pilgrims_blessing",
+    "name": "Pilgrim's Blessing",
+    "icon": "🕊️",
+    "kind": "buff",
+    "stackLimit": 1,
+    "duration": {
+      "type": "time",
+      "amount": 60
+    },
+    "description": "A pilgrim's blessing for the road: a little tougher and a little wiser for an hour.",
+    "bonuses": {
+      "hp": 3,
+      "attributes": {
+        "wisdom": 2
+      }
+    }
+  },
+  {
+    "id": "road_luck",
+    "name": "Road Luck",
+    "icon": "🍀",
+    "kind": "buff",
+    "stackLimit": 1,
+    "duration": {
+      "type": "time",
+      "amount": 60
+    },
+    "description": "An offering left at a wayside cairn: luck on the road for an hour.",
+    "bonuses": {
+      "luck": 0.04
+    }
+  },
+  {
+    "id": "full_belly",
+    "name": "Full Belly",
+    "icon": "🥧",
+    "kind": "buff",
+    "stackLimit": 1,
+    "duration": {
+      "type": "time",
+      "amount": 60
+    },
+    "description": "Stuffed with pie: +5 Max HP for an hour, and very slightly slower.",
+    "bonuses": {
+      "hp": 5,
+      "attributes": {
+        "agility": -1
+      }
+    }
+  },
+  {
+    "id": "sunken_curse",
+    "name": "Mire Rot",
+    "icon": "🦠",
+    "kind": "debuff",
+    "debuffType": "physical",
+    "stackLimit": 1,
+    "duration": {
+      "type": "combats",
+      "amount": 2
+    },
+    "description": "Black water in a wound: -3 Max HP for the next two battles.",
+    "bonuses": {
+      "hp": -3
+    }
+  },
+  {
+    "id": "arcane_shield",
+    "name": "Arcane Shield",
+    "icon": "🔷",
+    "kind": "buff",
+    "stackLimit": 1,
+    "duration": {
+      "type": "rounds",
+      "amount": 3
+    },
+    "bonuses": {
+      "damageTypes": {
+        "physical": {
+          "reduction": 2
+        }
+      }
+    },
+    "description": "A shimmering shield: 2 less damage from every physical hit for 3 rounds."
+  },
+  {
+    "id": "frost_armor",
+    "name": "Frost Armor",
+    "icon": "🧊",
+    "kind": "buff",
+    "stackLimit": 1,
+    "duration": {
+      "type": "rounds",
+      "amount": 4
+    },
+    "bonuses": {
+      "damageTypes": {
+        "physical": {
+          "reduction": 1
+        },
+        "fire": {
+          "resistance": 0.3
+        }
+      }
+    },
+    "description": "A skin of ice: 1 less physical damage per hit and 30% fire resistance for 4 rounds."
+  },
+  {
+    "id": "hasted",
+    "name": "Hasted",
+    "icon": "💨",
+    "kind": "buff",
+    "stackLimit": 1,
+    "duration": {
+      "type": "rounds",
+      "amount": 3
+    },
+    "bonuses": {
+      "attributes": {
+        "agility": 6
+      },
+      "dodge": 0.05
+    },
+    "description": "Moving like the wind: +6 AGI and +5% dodge for 3 rounds."
+  },
+  {
+    "id": "slowed",
+    "name": "Slowed",
+    "icon": "🐌",
+    "kind": "debuff",
+    "debuffType": "magic",
+    "stackLimit": 1,
+    "duration": {
+      "type": "rounds",
+      "amount": 3
+    },
+    "bonuses": {
+      "attributes": {
+        "agility": -6
+      }
+    },
+    "description": "Heavy limbs: −6 AGI for 3 rounds."
+  },
+  {
+    "id": "weakened",
+    "name": "Weakened",
+    "icon": "🥀",
+    "kind": "debuff",
+    "debuffType": "magic",
+    "stackLimit": 1,
+    "duration": {
+      "type": "rounds",
+      "amount": 3
+    },
+    "bonuses": {
+      "attributes": {
+        "strength": -6
+      }
+    },
+    "description": "Strength drained away: −6 STR for 3 rounds."
+  },
+  {
+    "id": "hallowed",
+    "name": "Hallowed",
+    "icon": "✨",
+    "kind": "debuff",
+    "debuffType": "magic",
+    "stackLimit": 1,
+    "duration": {
+      "type": "rounds",
+      "amount": 1
+    },
+    "description": "Struck by holy light: undead magic can't knit these wounds this round.",
+    "bonuses": {}
+  },
+  {
+    "id": "bear_form",
+    "name": "Bear Shape",
+    "icon": "🐻",
+    "kind": "buff",
+    "stackLimit": 1,
+    "duration": {
+      "type": "rounds",
+      "amount": 4
+    },
+    "bonuses": {
+      "attributes": {
+        "strength": 4,
+        "constitution": 4
+      },
+      "dodge": -0.1,
+      "damageTypes": {
+        "physical": {
+          "reduction": 1
+        }
+      }
+    },
+    "description": "In the shape of a great bear: +4 STR, +4 CON, 1 less physical damage per hit, −10% dodge."
+  },
+  {
+    "id": "heron_form",
+    "name": "Heron Shape",
+    "icon": "🪶",
+    "kind": "buff",
+    "stackLimit": 1,
+    "duration": {
+      "type": "rounds",
+      "amount": 4
+    },
+    "bonuses": {
+      "attributes": {
+        "agility": 5
+      },
+      "dodge": 0.1,
+      "accuracy": 0.05
+    },
+    "description": "In the shape of a grey heron: +5 AGI, +10% dodge, +5% hit."
+  },
+  {
+    "id": "herded",
+    "name": "Herded",
+    "icon": "🐕",
+    "kind": "buff",
+    "stackLimit": 1,
+    "duration": {
+      "type": "rounds",
+      "amount": 2
+    },
+    "bonuses": {
+      "dodge": 0.05
+    },
+    "description": "Kept moving by a good dog: +5% dodge."
+  },
+  {
+    "id": "harvest_blessing",
+    "name": "Harvest Blessing",
+    "icon": "🌾",
+    "kind": "buff",
+    "stackLimit": 1,
+    "duration": {
+      "type": "time",
+      "amount": 240
+    },
+    "bonuses": {
+      "hp": 6,
+      "luck": 0.05,
+      "attributes": {
+        "constitution": 2
+      }
+    },
+    "description": "Garlanded at the Harvest Faire: +6 Max HP, +2 CON and +5% luck for four hours."
+  },
+  {
+    "id": "starlit_mind",
+    "name": "Starlit Mind",
+    "icon": "🌠",
+    "kind": "buff",
+    "stackLimit": 1,
+    "duration": {
+      "type": "time",
+      "amount": 240
+    },
+    "bonuses": {
+      "mp": 6,
+      "attributes": {
+        "intelligence": 2,
+        "wisdom": 1
+      }
+    },
+    "description": "The comet overhead fills the air with ley-light: +6 Max MP, +2 INT, +1 WIS for four hours."
+  },
+  {
+    "id": "ancestors_blessing",
+    "name": "Ancestors' Blessing",
+    "icon": "🏮",
+    "kind": "buff",
+    "stackLimit": 1,
+    "duration": {
+      "type": "time",
+      "amount": 240
+    },
+    "bonuses": {
+      "luck": 0.05,
+      "hp": 4,
+      "attributes": {
+        "wisdom": 2
+      }
+    },
+    "description": "The dead are watching over {party}: +5% luck, +4 Max HP, +2 WIS for four hours."
+  },
+  {
+    "id": "parched",
+    "name": "Parched",
+    "icon": "🥵",
+    "kind": "debuff",
+    "irresistible": true,
+    "stackLimit": 1,
+    "duration": {
+      "type": "time",
+      "amount": 60
+    },
+    "onExpire": "all",
+    "bonuses": {
+      "attributes": {
+        "constitution": -3,
+        "agility": -2,
+        "wisdom": -2
+      },
+      "hp": -4
+    },
+    "description": "Out in the Saltreach heat without water: −3 CON, −2 AGI, −2 WIS and −4 Max HP for an hour, or until a drink of water."
+  },
+  {
+    "id": "strider_rented",
+    "name": "Riding a Strider",
+    "icon": "🦤",
+    "kind": "buff",
+    "stackLimit": 1,
+    "duration": {
+      "type": "time",
+      "amount": 240
+    },
+    "onExpire": "all",
+    "travelDiscount": {
+      "zones": [
+        "saltreach"
+      ],
+      "amount": 1
+    },
+    "bonuses": {
+      "dodge": 0.02
+    },
+    "description": "Riding a hired sand-strider: every route in the Saltreach takes 1 Explore less (never below 1), and +2% dodge, for one game day."
+  },
+  {
+    "id": "cool_head",
+    "name": "Cool Head",
+    "icon": "🧊",
+    "kind": "buff",
+    "stackLimit": 1,
+    "duration": {
+      "type": "time",
+      "amount": 120
+    },
+    "onExpire": "all",
+    "bonuses": {
+      "damageTypes": {
+        "fire": {
+          "resistance": 0.25
+        }
+      },
+      "attributes": {
+        "wisdom": 1
+      }
+    },
+    "description": "Cooled and steadied: 25% fire resistance and +1 WIS for two hours."
+  },
+  {
+    "id": "clan_welcome",
+    "name": "Clan Welcome",
+    "icon": "🫖",
+    "kind": "buff",
+    "stackLimit": 1,
+    "duration": {
+      "type": "time",
+      "amount": 120
+    },
+    "onExpire": "all",
+    "bonuses": {
+      "attributes": {
+        "perception": 2,
+        "agility": 1
+      },
+      "luck": 0.03
+    },
+    "description": "Three cups of Clan tea and a blessing for the road: +2 PER, +1 AGI and +3% luck for two hours."
+  },
+  {
+    "id": "veiled_in_dust",
+    "name": "Veiled in Dust",
+    "icon": "🌫️",
+    "kind": "buff",
+    "stackLimit": 1,
+    "duration": {
+      "type": "rounds",
+      "amount": 2
+    },
+    "bonuses": {
+      "dodge": 0.15,
+      "accuracy": 0.05
+    },
+    "description": "Hidden in a kicked-up cloud of dust: +15% dodge and +5% hit chance for 2 rounds."
+  },
+  {
+    "id": "lamplit",
+    "name": "Lamplit",
+    "icon": "🪔",
+    "kind": "buff",
+    "stackLimit": 1,
+    "duration": {
+      "type": "rounds",
+      "amount": 3
+    },
+    "bonuses": {
+      "damageTypes": {
+        "dark": {
+          "resistance": 0.3
+        }
+      },
+      "accuracy": 0.05
+    },
+    "procs": [
+      {
+        "name": "Lamplight",
+        "on": "round",
+        "effects": [
+          {
+            "type": "heal",
+            "amount": [
+              1,
+              3
+            ],
+            "target": "self"
+          }
+        ]
+      }
+    ],
+    "description": "Under a Lamplighter's light: heals 1–3 each round, 30% dark resistance, +5% hit chance, for 3 rounds."
+  },
+  {
+    "id": "sun_blinded",
+    "name": "Sun-Blinded",
+    "icon": "😵",
+    "kind": "debuff",
+    "stackLimit": 1,
+    "duration": {
+      "type": "rounds",
+      "amount": 2
+    },
+    "bonuses": {
+      "accuracy": -0.25,
+      "dodge": -0.1
+    },
+    "description": "Dazzled by reflected sunlight: −25% hit chance and −10% dodge for 2 rounds."
+  },
+  {
+    "id": "sunfire_edge",
+    "name": "Sunfire Edge",
+    "icon": "🌞",
+    "kind": "buff",
+    "stackLimit": 3,
+    "duration": {
+      "type": "rounds",
+      "amount": 3
+    },
+    "bonuses": {
+      "damageTypes": {
+        "light": {
+          "bonus": 1
+        },
+        "fire": {
+          "bonus": 1
+        }
+      }
+    },
+    "description": "The blade burns with captured sunlight: +1 light and fire damage per stack (up to 3) for 3 rounds."
+  },
+  {
+    "id": "mirage_step",
+    "name": "Mirage Step",
+    "icon": "🏝️",
+    "kind": "buff",
+    "stackLimit": 1,
+    "duration": {
+      "type": "time",
+      "amount": 60
+    },
+    "bonuses": {
+      "dodge": 0.08
+    },
+    "description": "Shimmering at the edges, like a heat-haze: +8% dodge for an hour."
+  },
+  {
+    "id": "strider_racer",
+    "name": "Strider Racer",
+    "icon": "🏁",
+    "kind": "buff",
+    "stackLimit": 1,
+    "duration": {
+      "type": "time",
+      "amount": 240
+    },
+    "bonuses": {
+      "attributes": {
+        "agility": 2
+      },
+      "dodge": 0.03
+    },
+    "description": "Still buzzing from the Great Strider Race: +2 AGI and +3% dodge for one game day."
+  },
+  {
+    "id": "shored_up",
+    "name": "Shored Up",
+    "icon": "🛡️",
+    "kind": "buff",
+    "stackLimit": 1,
+    "duration": {
+      "type": "rounds",
+      "amount": 2
+    },
+    "bonuses": {
+      "damageTypes": {
+        "physical": {
+          "reduction": 2
+        }
+      }
+    },
+    "description": "Straps tightened and plates set right: 2 less physical damage per hit for 2 rounds."
+  },
+  {
+    "id": "sundered",
+    "name": "Sundered",
+    "icon": "🔨",
+    "kind": "debuff",
+    "stackLimit": 1,
+    "duration": {
+      "type": "rounds",
+      "amount": 3
+    },
+    "bonuses": {
+      "dodge": -0.1,
+      "damageTypes": {
+        "physical": {
+          "resistance": -0.15
+        }
+      }
+    },
+    "description": "Armour split at the seams: takes 15% more physical damage and −10% dodge for 3 rounds."
+  },
+  {
+    "id": "echo_of_valor",
+    "name": "Echo of Valour",
+    "icon": "📜",
+    "kind": "buff",
+    "stackLimit": 1,
+    "duration": {
+      "type": "rounds",
+      "amount": 3
+    },
+    "bonuses": {
+      "damage": 2,
+      "accuracy": 0.1
+    },
+    "description": "Filled with the memory of an old hero: +2 damage and +10% hit chance for 3 rounds."
+  },
+  {
+    "id": "read_like_a_book",
+    "name": "Read",
+    "icon": "📖",
+    "kind": "debuff",
+    "stackLimit": 1,
+    "duration": {
+      "type": "rounds",
+      "amount": 3
+    },
+    "bonuses": {
+      "dodge": -0.1,
+      "damageTypes": {
+        "all": {
+          "resistance": -0.1
+        }
+      }
+    },
+    "description": "Its kind and its weaknesses are known from old accounts: −10% dodge and 10% less resistance to all damage for 3 rounds."
+  }
+]

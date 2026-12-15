@@ -1,0 +1,96 @@
+[
+  {
+    "id": "cemetery_undead",
+    "type": "battle",
+    "icon": "💀",
+    "text": "Cold mist curls between the headstones. The earth shifts, bones rattle, and the dead rise to drive out the living.",
+    "table": [
+      {
+        "id": "rattling_skeleton",
+        "weight": 3
+      },
+      {
+        "id": "shambling_corpse",
+        "weight": 3
+      },
+      {
+        "id": "skeleton_archer",
+        "weight": 2
+      },
+      {
+        "id": "restless_spirit",
+        "weight": 2
+      },
+      {
+        "id": "grave_wight",
+        "weight": 1
+      }
+    ]
+  },
+  {
+    "id": "cemetery_bone_shepherd",
+    "type": "battle",
+    "icon": "💀",
+    "provoked": true,
+    "text": "At midnight the oldest graves open like doors. A tall, robed skeleton walks out among them with a shepherd's crook, and the dead stand up and follow it like sheep. It turns its empty face toward {party}. \"More for the flock.\"",
+    "monsters": [
+      {
+        "id": "bone_shepherd",
+        "count": 1
+      },
+      {
+        "id": "grave_wight",
+        "count": 1
+      },
+      {
+        "id": "shambling_corpse",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The Bone Shepherd falls apart into a heap of bones and an empty robe, and the dead lie down again."
+      },
+      {
+        "type": "record",
+        "record": "bone_shepherd_defeats"
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "bone_shepherd_first"
+          }
+        ],
+        "then": [
+          {
+            "type": "setFlag",
+            "flag": "bone_shepherd_first"
+          },
+          {
+            "type": "factionStat",
+            "faction": "necromancer",
+            "stat": "clues",
+            "amount": 2
+          },
+          {
+            "type": "text",
+            "text": "🔍 Sewn into the lining of the Shepherd's robe is a scrap of black silk embroidered with a crowned skull, and a list of the Slums' dead, crossed off one by one. The Shepherd answers to the Hollow Crown. (+2 Clues)"
+          }
+        ]
+      },
+      {
+        "type": "text",
+        "text": "(Whatever the Shepherd is, it isn't gone. Some Solday it will walk again.)"
+      }
+    ],
+    "onDefeat": [
+      {
+        "type": "text",
+        "text": "{Party} wakes among the graves at dawn, cold to the bone. The Shepherd is gone. It will walk again next Solday."
+      }
+    ]
+  }
+]

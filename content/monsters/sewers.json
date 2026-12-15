@@ -1,0 +1,360 @@
+[
+  {
+    "id": "sewer_slime",
+    "name": "Sewer Slime",
+    "race": "slime",
+    "icon": "🟢",
+    "level": 1,
+    "description": "A knee-high blob of green ooze that slides toward anything warm.",
+    "attributes": {
+      "constitution": 16
+    },
+    "attack": {
+      "name": "Engulf",
+      "damage": [
+        1,
+        3
+      ],
+      "damageType": "poison"
+    },
+    "extraLoot": [
+      {
+        "table": "slime_remains",
+        "chance": 0.4
+      }
+    ],
+    "behaviors": [
+      {
+        "type": "engage",
+        "target": "random"
+      },
+      {
+        "type": "basicAttack",
+        "target": "myTarget"
+      }
+    ]
+  },
+  {
+    "id": "acid_slime",
+    "name": "Acid Slime",
+    "race": "slime",
+    "icon": "🟡",
+    "level": 3,
+    "description": "A sickly yellow slime that hisses where it touches stone. Its acid burns and lingers.",
+    "attributes": {
+      "constitution": 20
+    },
+    "attack": {
+      "name": "Acid touch",
+      "damage": [
+        2,
+        4
+      ],
+      "damageType": "poison"
+    },
+    "procs": [
+      {
+        "name": "Corrosive",
+        "on": "hit",
+        "chance": 0.3,
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "poisoned",
+            "target": "other"
+          }
+        ]
+      }
+    ],
+    "extraLoot": [
+      {
+        "table": "slime_remains",
+        "chance": 0.5
+      }
+    ],
+    "behaviors": [
+      {
+        "type": "engage",
+        "target": "strongest"
+      },
+      {
+        "type": "basicAttack",
+        "target": "myTarget"
+      }
+    ]
+  },
+  {
+    "id": "bloated_slime",
+    "name": "Bloated Slime",
+    "race": "slime",
+    "icon": "🫧",
+    "level": 2,
+    "description": "A slime so swollen it can barely hold together. Hit it hard enough and it splits in two.",
+    "attributes": {
+      "constitution": 24
+    },
+    "attack": {
+      "name": "Slam",
+      "damage": [
+        1,
+        4
+      ],
+      "damageType": "bludgeoning"
+    },
+    "procs": [
+      {
+        "name": "Splits",
+        "on": "bloodied",
+        "effects": [
+          {
+            "type": "summon",
+            "monster": "sewer_slime",
+            "count": 1,
+            "max": 4,
+            "text": "splits off from the Bloated Slime"
+          }
+        ]
+      }
+    ],
+    "extraLoot": [
+      {
+        "table": "slime_remains",
+        "chance": 0.6
+      }
+    ],
+    "behaviors": [
+      {
+        "type": "engage",
+        "target": "random"
+      },
+      {
+        "type": "basicAttack",
+        "target": "myTarget"
+      }
+    ]
+  },
+  {
+    "id": "sewer_roach",
+    "name": "Sewer Roach",
+    "race": "insect",
+    "icon": "🪳",
+    "level": 1,
+    "description": "A cockroach the size of a cat. Fast, filthy and very hard to squash.",
+    "attributes": {
+      "agility": 26,
+      "constitution": 8
+    },
+    "attack": {
+      "name": "Bite",
+      "damage": [
+        1,
+        2
+      ],
+      "damageType": "piercing"
+    },
+    "behaviors": [
+      {
+        "type": "fleeBelowHp",
+        "hp": 15
+      },
+      {
+        "type": "engage",
+        "target": "weakest"
+      },
+      {
+        "type": "basicAttack",
+        "target": "myTarget"
+      }
+    ]
+  },
+  {
+    "id": "brood_mother",
+    "name": "The Brood Mother",
+    "race": "insect",
+    "icon": "🪳",
+    "level": 5,
+    "rank": "boss",
+    "properName": true,
+    "description": "A cockroach as big as a cart, glossy black and ancient, nesting in the deepest sump of the Isaborne sewers. Sewermen whisper about her. Her children are everywhere.",
+    "attributes": {
+      "strength": 30,
+      "agility": 22,
+      "constitution": 42,
+      "perception": 20,
+      "dexterity": 18
+    },
+    "attack": {
+      "name": "Mandibles",
+      "damage": [
+        3,
+        6
+      ],
+      "damageType": "piercing"
+    },
+    "deck": [
+      {
+        "action": "power_strike",
+        "count": 2
+      }
+    ],
+    "damageTypes": {
+      "physical": {
+        "reduction": 2
+      },
+      "fire": {
+        "resistance": -0.25
+      }
+    },
+    "procs": [
+      {
+        "name": "Brood",
+        "on": "round",
+        "chance": 0.35,
+        "effects": [
+          {
+            "type": "summon",
+            "monster": "sewer_roach",
+            "count": 2,
+            "max": 4,
+            "text": "scuttles out of a crack in the wall"
+          }
+        ]
+      },
+      {
+        "name": "Frenzy",
+        "on": "bloodied",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "rage",
+            "stacks": 2,
+            "target": "self"
+          }
+        ]
+      }
+    ],
+    "extraLoot": [
+      {
+        "table": "brood_mother_spoils",
+        "chance": 0.5
+      },
+      {
+        "table": "brood_mother_nest",
+        "chance": 1
+      }
+    ],
+    "behaviors": [
+      {
+        "type": "engage",
+        "target": "strongest"
+      },
+      {
+        "type": "specialAttack",
+        "target": "myTarget"
+      },
+      {
+        "type": "basicAttack",
+        "target": "myTarget"
+      }
+    ]
+  },
+  {
+    "id": "arcane_slime",
+    "name": "Arcane Slime",
+    "race": "slime",
+    "icon": "🔵",
+    "level": 3,
+    "description": "A slime soaked in ley-charged runoff, crackling blue and humming with stolen magic. Its touch shocks.",
+    "attributes": {
+      "constitution": 20,
+      "intelligence": 20
+    },
+    "attack": {
+      "name": "Crackling touch",
+      "damage": [
+        2,
+        4
+      ],
+      "damageType": "shock"
+    },
+    "damageTypes": {
+      "shock": {
+        "resistance": 0.5
+      }
+    },
+    "procs": [
+      {
+        "name": "Discharge",
+        "on": "damaged",
+        "chance": 0.3,
+        "effects": [
+          {
+            "type": "damage",
+            "amount": [
+              1,
+              3
+            ],
+            "damageType": "shock",
+            "target": "other"
+          }
+        ]
+      }
+    ],
+    "extraLoot": [
+      {
+        "table": "slime_remains",
+        "chance": 0.5
+      },
+      {
+        "entries": [
+          {
+            "item": "ley_mote",
+            "weight": 1
+          }
+        ],
+        "chance": 0.3
+      }
+    ],
+    "behaviors": [
+      {
+        "type": "engage",
+        "target": "random"
+      },
+      {
+        "type": "basicAttack",
+        "target": "myTarget"
+      }
+    ]
+  },
+  {
+    "id": "young_watchman",
+    "name": "Young Watchman",
+    "race": "human",
+    "icon": "🛡️",
+    "level": 2,
+    "faction": "city_guard",
+    "description": "A nervous City Guard recruit with a dented helmet and a club he is still learning to swing.",
+    "attributes": {
+      "strength": 22,
+      "constitution": 22
+    },
+    "attack": {
+      "name": "Club",
+      "damage": [
+        1,
+        4
+      ],
+      "damageType": "bludgeoning"
+    },
+    "behaviors": [
+      {
+        "type": "engage",
+        "target": "random"
+      },
+      {
+        "type": "basicAttack",
+        "target": "myTarget"
+      }
+    ]
+  }
+]

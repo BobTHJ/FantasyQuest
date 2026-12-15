@@ -1,0 +1,145 @@
+// Encounter types. Each encounter in content has a "type" that picks a handler here.
+//
+// A handler's start(ctx, encounter) returns a scene:
+//   { text, icon?, effects?, choices? }
+// - text is shown in the story feed, next to icon ({ kind, id }; defaults to the encounter itself)
+// - effects are applied immediately
+// - choices become buttons; each choice is plain data:
+//     { label, text?, effects?, conditions?, next? }
+//   (text is shown when picked, effects applied, next = another encounter id to chain into)
+// If there are no choices, a "Continue" button is shown.
+//
+// Optional:
+//   implicitConditions(enc) -> extra conditions for when it can appear
+//   refs(enc) -> [[kind, id], ...] content this encounter points at (for the validator)
+//
+// To add a new kind of encounter (shop, puzzle, trap...), add a handler here.
+
+import { stateDistance } from './zoneStates.js';
+import { connectionsOf } from './travel.js';
+import { discover, label } from './effects.js';
+import { newChallenge } from './storyChallenge.js';
+import { describeThreat, generateMonsters } from './threat.js';
+import { rankOf } from './combat/rules.js';
+
+const hasArt = (entry) => Boolean(entry?.image || entry?.icon);
+
+export const encounterTypes = {
+  // Narration, events, and NPC conversations. Fully data-driven.
+  // Add  "npc": "<npc id>"  to show that NPC's portrait (yellow frame) and mark them as met.
+  story: {
+    refs: (enc) => (enc.npc ? [['npcs', enc.npc]] : []),
+    start(ctx, enc) {
+      if (enc.npc) discover(ctx, 'npcs', enc.npc, { quiet: true });
+      return {
+        text: enc.text,
+        icon: enc.npc ? { kind: 'npcs', id: enc.npc } : { kind: 'encounters', id: enc.id },
+        npc: enc.npc,
+        choices: enc.choices,
+      };
+    },
+  },
+
+  // Finding the way to a nearby location: it opens the connection from here (see travel.js), and stops appearing
+  // once it has happened.
+  path: {
+    implicitConditions: (enc) => [{ type: 'notSeen', encounter: enc.id }],
+    refs: (enc) => [['locations', enc.to]],
+    start(ctx, enc) {
+      const dest = ctx.db.locations[enc.to];
+      // On discovery the party can go straight there, however far it is. Later trips need the usual Explores.
+      const fc = connectionsOf(ctx.db.locations?.[ctx.state.location]).find((c) => c.id === enc.to);
+      const far = fc ? stateDistance(ctx.db, ctx.state, ctx.state.location, fc) : 0;
+      const laterText = far > 0
+        ? `\nYou can follow it now. On later visits it's a longer way: Explore here ${far} time${far === 1 ? '' : 's'} before travelling there.`
+        : '';
+      return {
+        text: (enc.text ?? `{Party} finds a path leading to ${label(dest, enc.to)}.`) + laterText,
+        // Uses the encounter's own image if it has one, otherwise the destination's.
+        icon: hasArt(enc) ? { kind: 'encounters', id: enc.id } : { kind: 'locations', id: enc.to },
+        effects: [{ type: 'discover', kind: 'locations', id: enc.to }],
+        choices: [
+          { label: `Travel to ${label(dest, enc.to)}`, effects: [{ type: 'travel', location: enc.to }] },
+          { label: 'Stay here' },
+        ],
+      };
+    },
+  },
+
+  // A Story Challenge: a run of attribute-check steps that succeeds or fails as a whole (see storyChallenge.js).
+  storyChallenge: {
+    refs: (enc) => [
+      ...(enc.npc ? [['npcs', enc.npc]] : []),
+      ...[enc.onSuccess?.next, enc.onFailure?.next, ...(enc.steps ?? []).flatMap((s) => [s?.onSuccess?.next, s?.onFailure?.next])].filter(Boolean).map((id) => ['encounters', id]),
+    ],
+    start(ctx, enc) {
+      return {
+        text: enc.text ?? `${enc.name ?? 'A challenge'} begins.`,
+        icon: enc.icon ? null : { kind: 'encounters', id: enc.id },
+        npc: enc.npc ?? null,
+        challenge: newChallenge(enc),
+      };
+    },
+  },
+
+  // A fight. Two ways to say who's in it:
+  //   "table": [{ "id": "wolf_pup", "weight": 3 }, …]  — built from the party's threat level (see threat.js):
+  //            how many monsters, which ones and their levels scale with the party. Optional "threatBonus".
+  //   "monsters": [{ "id": "wolf", "count": 2 }]       — a fixed fight (or the older single "monster": "wolf").
+  //   "npcs": ["drill_instructor"]                    — NPC opponents (alone or alongside monsters).
+  // Each defeated monster gives its "rewards"; winning also applies the encounter's "onVictory", losing its "onDefeat".
+  // "challenge": true makes it a challenge battle: afterwards everyone is restored to how they were before (see battle.js).
+  battle: {
+    refs: (enc) => [
+      ...[...new Set([...monsterList(enc), ...(enc.table ?? []).map((r) => r.id), ...(enc.first ? [enc.first] : [])])].map((id) => ['monsters', id]),
+      ...(enc.npcs ?? []).map((id) => ['npcs', id]),
+      ...allyList(enc).map((id) => ['monsters', id]),
+    ],
+    start(ctx, enc) {
+      const { db } = ctx;
+      const gen = enc.table?.length ? generateMonsters(db, ctx.state, enc) : null;
+      const spawns = gen ? gen.monsters : monsterList(enc).map((id) => ({ id, level: null }));
+      const ids = spawns.map((m) => m.id);
+      const npcs = (enc.npcs ?? []).filter((id) => db.npcs?.[id]);
+      // "2 × Grey Wolf, ★ Elite Pack Alpha (Lv 4)"
+      const groups = new Map();
+      for (const m of spawns) groups.set(m.id, [...(groups.get(m.id) ?? []), m]);
+      const names = [...groups].map(([id, list]) => {
+        const badge = rankOf(db.monsters[id]).badge;
+        const name = `${badge ? `${badge} ` : ''}${label(db.monsters[id], id)}`;
+        return list.length > 1 ? `${list.length} × ${name}` : name;
+      });
+      names.unshift(...npcs.map((id) => label(db.npcs[id], id)));
+      const many = spawns.length + npcs.length > 1;
+      const intro = enc.challenge ? `${names.join(', ')} ${many ? 'square' : 'squares'} off against {party}.` : `${names.join(', ')} ${many ? 'attack' : 'attacks'}!`;
+      const helpers = [...new Set(allyList(enc))].filter((id) => db.monsters?.[id]).map((id) => label(db.monsters[id], id));
+      const side = helpers.length ? ` ${helpers.join(', ')} ${helpers.length > 1 ? 'fight' : 'fights'} beside {party}.` : '';
+      return {
+        text: (enc.text ? `${enc.text}\n${intro}` : intro) + side,
+        icon: npcs.length ? { kind: 'npcs', id: npcs[0] } : { kind: 'monsters', id: ids[0] },
+        effects: [...new Set(ids)].map((id) => ({ type: 'discover', kind: 'monsters', id })),
+        battle: {
+          monsters: spawns.map((m) => (m.level == null ? m.id : m)),
+          foes: npcs.map((id) => ({ kind: 'npcs', id })),
+          threat: gen ? { level: gen.threat, party: gen.partyLevel, text: describeThreat(gen.breakdown) } : null,
+          challenge: Boolean(enc.challenge),
+          allies: allyList(enc),
+        },
+      };
+    },
+  },
+};
+
+/** Monsters fighting beside the party: "allies": [{ "id": "thornfang_bandit", "count": 2 }] (or plain ids). */
+export function allyList(enc) {
+  return (enc.allies ?? []).flatMap((a) => (typeof a === 'string' ? [a] : Array.from({ length: Math.max(1, a?.count ?? 1) }, () => a?.id))).filter(Boolean);
+}
+
+/** All monster ids in a battle encounter, repeated by count: ["wolf", "wolf", "bear"] */
+export function monsterList(enc) {
+  const ids = enc.monster ? [enc.monster] : [];
+  for (const m of enc.monsters ?? []) {
+    for (let i = 0; i < Math.max(1, m.count ?? 1); i++) ids.push(m.id);
+  }
+  return ids;
+}

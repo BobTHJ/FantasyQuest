@@ -1,0 +1,550 @@
+[
+  {
+    "id": "greenwood_village",
+    "name": "Greenwood Village",
+    "icon": "🏘️",
+    "description": "The farmers, guards and families of Greenwood Village. Helping them, and thinning out the wolves, raises the party's standing.",
+    "startingReputation": 0,
+    "stats": [
+      {
+        "id": "felling",
+        "name": "Felling",
+        "icon": "🪓",
+        "min": 0,
+        "max": 100,
+        "start": 0,
+        "decay": {
+          "amount": 1,
+          "per": "day"
+        },
+        "warnAt": 75,
+        "warnText": "Merchants' Guild surveyors have been seen marking trees in the deep Greenwood.",
+        "description": "How much of the Greenwood has been cut. Every load of timber at the Woodcutters' Camp adds to it (old growth far more); the forest grows back slowly (−1 a day). At 100 the Merchants' Guild buys the cutting rights to the whole forest."
+      }
+    ]
+  },
+  {
+    "id": "thornfang_bandits",
+    "name": "Thornfang Bandits",
+    "icon": "🗡️",
+    "description": "The bandit gang that rules the forest roads. They start out Disliking the party (−2000); anger them enough to become Hated and their members attack on sight.",
+    "peacefulAt": "friendly",
+    "startingReputation": -2000,
+    "stats": [
+      {
+        "id": "dominion",
+        "name": "Dominion",
+        "icon": "🗡️",
+        "min": 0,
+        "max": 100,
+        "start": 0,
+        "rise": {
+          "amount": 2,
+          "per": "day",
+          "whileFlag": "thornfang_dominion_started"
+        },
+        "warnAt": 75,
+        "warnText": "Thornfang bandits walk openly through Greenwood Village now.",
+        "description": "How tightly the Thornfang hold the Greenwood. It grows 2 a day once the party has crossed them; Thornfang Bounties (−30), the cave captain (−40) and beaten patrols (−5) push it back. At 100 the Thornfang rule the forest."
+      }
+    ]
+  },
+  {
+    "id": "gilded_chamber",
+    "name": "Gilded Chamber",
+    "icon": "👑",
+    "startingReputation": 0,
+    "description": "The old noble houses of Isaborne, led by Lord Chancellor Aurelian Vane, who governs in the ailing king's name. They mean to keep power in the old bloodlines through a regency council they control. Patronage, marriages, favors and blackmail are their tools; gold talks here.",
+    "stats": [
+      {
+        "id": "suspicion",
+        "name": "Suspicion",
+        "icon": "👁️",
+        "max": 100,
+        "start": 0,
+        "warnAt": 75,
+        "decay": {
+          "amount": 5,
+          "per": "day"
+        },
+        "description": "How strongly the Gilded Chamber suspects the party of working for its rivals. It rises when the party helps the other court factions and fades slowly (−5 a day). At 100 the party is exposed, and its standing with them is ruined.",
+        "warnText": "The Gilded Chamber is watching {party} very closely now. One more slip and they'll know {it} for a double-dealer.",
+        "limit": {
+          "text": "The Gilded Chamber has seen through {party}! The double-dealing is exposed, and all standing with them is lost.",
+          "effects": [
+            {
+              "type": "setReputation",
+              "faction": "gilded_chamber",
+              "value": -1000,
+              "onlyIfHigher": true
+            }
+          ],
+          "resetTo": 25
+        }
+      },
+      {
+        "id": "exposure",
+        "name": "Exposure",
+        "icon": "📰",
+        "counter": true,
+        "min": 0,
+        "max": 3,
+        "start": 0,
+        "description": "How many of the Gilded Chamber's three great secrets have been made public. At 2 the faction is discredited: it can no longer hope to rule Isaborne."
+      }
+    ]
+  },
+  {
+    "id": "azure_conclave",
+    "name": "Azure Conclave",
+    "icon": "🔮",
+    "startingReputation": 0,
+    "description": "The Magisterium's inner circle, led by the brilliant and impatient Archmagister Ysolde Marrow. They want royal funding, authority over the city's ley lines and, in time, a council of mages behind the throne. Knowledge is their currency: secrets, cures and enchantments in exchange for loyalty.",
+    "stats": [
+      {
+        "id": "suspicion",
+        "name": "Suspicion",
+        "icon": "👁️",
+        "max": 100,
+        "start": 0,
+        "warnAt": 75,
+        "decay": {
+          "amount": 5,
+          "per": "day"
+        },
+        "description": "How strongly the Azure Conclave suspects the party of working for its rivals. It rises when the party helps the other court factions and fades slowly (−5 a day). At 100 the party is exposed, and its standing with them is ruined.",
+        "warnText": "The Azure Conclave is watching {party} very closely now. One more slip and they'll know {it} for a double-dealer.",
+        "limit": {
+          "text": "The Azure Conclave has seen through {party}! The double-dealing is exposed, and all standing with them is lost.",
+          "effects": [
+            {
+              "type": "setReputation",
+              "faction": "azure_conclave",
+              "value": -1000,
+              "onlyIfHigher": true
+            }
+          ],
+          "resetTo": 25
+        }
+      },
+      {
+        "id": "exposure",
+        "name": "Exposure",
+        "icon": "📰",
+        "counter": true,
+        "min": 0,
+        "max": 3,
+        "start": 0,
+        "description": "How many of the Azure Conclave's three great secrets have been made public. At 2 the faction is discredited: it can no longer hope to rule Isaborne."
+      }
+    ]
+  },
+  {
+    "id": "radiant_order",
+    "name": "Radiant Order",
+    "icon": "☀️",
+    "startingReputation": 0,
+    "description": "The hierarchy of the Temple of Ozius, led by the stern High Hierophant Benedikt Hale and beloved by the common folk. They want a city ruled by Ozius's law: unsanctioned magic licensed or banned, the old faiths purged, the Thornfang stamped out. Sermons, charity and the power to name heresy are their weapons.",
+    "stats": [
+      {
+        "id": "suspicion",
+        "name": "Suspicion",
+        "icon": "👁️",
+        "max": 100,
+        "start": 0,
+        "warnAt": 75,
+        "decay": {
+          "amount": 5,
+          "per": "day"
+        },
+        "description": "How strongly the Radiant Order suspects the party of working for its rivals. It rises when the party helps the other court factions and fades slowly (−5 a day). At 100 the party is exposed, and its standing with them is ruined.",
+        "warnText": "The Radiant Order is watching {party} very closely now. One more slip and they'll know {it} for a double-dealer.",
+        "limit": {
+          "text": "The Radiant Order has seen through {party}! The double-dealing is exposed, and all standing with them is lost.",
+          "effects": [
+            {
+              "type": "setReputation",
+              "faction": "radiant_order",
+              "value": -1000,
+              "onlyIfHigher": true
+            }
+          ],
+          "resetTo": 25
+        }
+      },
+      {
+        "id": "exposure",
+        "name": "Exposure",
+        "icon": "📰",
+        "counter": true,
+        "min": 0,
+        "max": 3,
+        "start": 0,
+        "description": "How many of the Radiant Order's three great secrets have been made public. At 2 the faction is discredited: it can no longer hope to rule Isaborne."
+      }
+    ]
+  },
+  {
+    "id": "nestors_bandits",
+    "name": "Nestor's Bandits",
+    "icon": "🃏",
+    "startingReputation": 0,
+    "description": "Isaborne's underworld, run from the shadows by a man known only as Nestor. The Thornfang outside the walls pay him tribute, and every fence, smuggler and debt-collector in the city answers to him sooner or later. The court factions use his people when they need dirty work done, and Nestor uses the court right back.",
+    "stats": [
+      {
+        "id": "suspicion",
+        "name": "Suspicion",
+        "icon": "👁️",
+        "max": 100,
+        "start": 0,
+        "warnAt": 75,
+        "decay": {
+          "amount": 5,
+          "per": "day"
+        },
+        "description": "How strongly Nestor's people suspect the party of running to the City Guard. It rises when the party helps the Guard against them and fades slowly (−5 a day). At 100 they decide the party are rats.",
+        "warnText": "Word on the street is that {party} has been talking to the Guard. Nestor's people are watching.",
+        "limit": {
+          "text": "Nestor has decided {party} is a rat. All standing with the underworld is gone, and his people will be looking for {it}.",
+          "effects": [
+            {
+              "type": "setReputation",
+              "faction": "nestors_bandits",
+              "value": -3000,
+              "onlyIfHigher": true
+            }
+          ],
+          "resetTo": 25
+        }
+      }
+    ]
+  },
+  {
+    "id": "merchants_guild",
+    "name": "Merchant's Guild",
+    "icon": "💰",
+    "startingReputation": 0,
+    "description": "The guild of Isaborne's traders and shopkeepers. Less scheming than the court, but every licence, market stall and trade caravan in the city goes through them. They fight the black market hard, yet somehow never notice Nestor's \"official\" businesses. Good standing with the Guild means better prices and better wares at the city's vendors."
+  },
+  {
+    "id": "city_guard",
+    "name": "City Guard",
+    "icon": "🛡️",
+    "startingReputation": 0,
+    "description": "The watchmen of Isaborne, based at the City Garrison in the Trade District. Underpaid, overworked and not all of them honest, but they keep the streets mostly safe. Fighting townsfolk in the city lowers their opinion of the party; fighting bandits raises it. At Friendly they'll let the party enlist."
+  },
+  {
+    "id": "adventurers_guild",
+    "name": "Adventurers' Guild",
+    "icon": "⚔️",
+    "startingReputation": 0,
+    "description": "The great guild of Isaborne's sell-swords, monster-hunters and treasure-seekers, headquartered in the Trade District. Complete its contracts to rise through its ranks: Copper, Silver and Gold.",
+    "stats": [
+      {
+        "id": "contracts",
+        "name": "Contracts completed",
+        "icon": "📋",
+        "counter": true,
+        "min": 0,
+        "max": 9999,
+        "start": 0,
+        "description": "Guild contracts the party has completed. The Guildmaster promotes the party to Silver at 8 and Gold at 20."
+      }
+    ]
+  },
+  {
+    "id": "necromancer",
+    "name": "The Necromancer",
+    "icon": "🕯️",
+    "startingReputation": 0,
+    "hideReputation": true,
+    "description": "Someone in the Slums is raising the dead and quietly stirring up trouble. Nobody has seen his face. Gather clues to find out what he wants.",
+    "stats": [
+      {
+        "id": "clues",
+        "name": "Clues",
+        "icon": "🔍",
+        "counter": true,
+        "min": 0,
+        "max": 99,
+        "start": 0,
+        "description": "Evidence of the Necromancer found in the Slums."
+      },
+      {
+        "id": "dread",
+        "name": "Dread",
+        "icon": "💀",
+        "min": 0,
+        "max": 100,
+        "start": 0,
+        "rise": {
+          "amount": 2,
+          "per": "day",
+          "whileFlag": "necro_rites_begun"
+        },
+        "warnAt": 80,
+        "warnText": "The dead are restless all over Isaborne. The Necromancer's work is nearly done.",
+        "description": "How close the Necromancer is to his goal. It rises 2 every day once his Rites have begun. At 20, 40, 60, 80 and 100 another Rite is done, unless the party stopped it first: the Bones of Kings (20), the Poisoned Well (40), the Drowned Host (60), the Hollow Crown (80) and the King's Last Breath (100). If all five are done, the dead take the city."
+      }
+    ]
+  },
+  {
+    "id": "rookery_urchins",
+    "name": "The Rookery",
+    "icon": "🐦",
+    "startingReputation": 0,
+    "description": "The street urchins of the Slums, led by a sharp-eyed girl called Magpie. Win their trust and they become the party's eyes and ears in the city."
+  },
+  {
+    "id": "encampment",
+    "name": "The Encampment",
+    "icon": "⛺",
+    "startingReputation": 0,
+    "description": "Refugees from distant lands, camped against the inner wall of the Slums under the care of an eccentric lizardfolk named Hizard."
+  },
+  {
+    "id": "brine_choir",
+    "name": "The Brine Choir",
+    "icon": "🐙",
+    "startingReputation": 0,
+    "hideReputation": true,
+    "description": "A secret cult in the Docks that sings to Thalgorr, the Drowned Father, who sleeps beneath the harbour. They mean to wake him.",
+    "stats": [
+      {
+        "id": "omens",
+        "name": "Omens",
+        "icon": "🌊",
+        "counter": true,
+        "min": 0,
+        "max": 99,
+        "start": 0,
+        "description": "Signs of the Brine Choir uncovered in the Docks."
+      },
+      {
+        "id": "tide",
+        "name": "The Tide Rises",
+        "icon": "🌊",
+        "min": 0,
+        "max": 100,
+        "start": 0,
+        "warnAt": 75,
+        "warnText": "The sea is restless. The Brine Choir's hymn is nearly done. If the tide rises all the way, the drowned will come ashore.",
+        "rise": {
+          "amount": 5,
+          "per": "day",
+          "whileFlag": "brine_tide_started"
+        },
+        "description": "The Brine Choir's ritual: it rises every day. Disrupt their rituals to push it back. If it reaches 100, Drowned Night comes to the Docks."
+      }
+    ]
+  },
+  {
+    "id": "kings_guard",
+    "name": "King's Guard",
+    "icon": "🛡️",
+    "startingReputation": 0,
+    "description": "The arm of the City Guard that patrols the King's Road and the valley farms near Isaborne, keeping the caravans safe from goblins and bandits. Fighting travellers in the valley lowers their opinion of the party; fighting raiders raises it."
+  },
+  {
+    "id": "boars_teeth_tribes",
+    "name": "Boar's Teeth Tribes",
+    "icon": "👺",
+    "startingReputation": -3000,
+    "description": "Goblins, hobgoblins, bugbears and ogres from the Boar's Teeth mountains to the north. They come down into the valley to raid the caravans, and get blamed for a good deal they didn't do.",
+    "stats": [
+      {
+        "id": "war_drums",
+        "name": "War Drums",
+        "icon": "🥁",
+        "min": 0,
+        "max": 100,
+        "start": 0,
+        "rise": {
+          "amount": 3,
+          "per": "day",
+          "whileFlag": "kv_drums_started"
+        },
+        "warnAt": 75,
+        "warnText": "War drums echo down from the Boar's Teeth every night now. The tribes are gathering.",
+        "description": "How close the Boar's Teeth tribes are to rising in force. It grows 3 every day; storming the war camp at Lookout Rock (−20), beating Grukk (−30) and Guard goblin patrols (−10) push it back. At 100 the tribes come down out of the mountains."
+      }
+    ]
+  },
+  {
+    "id": "hissing_tide",
+    "name": "The Hissing Tide",
+    "icon": "💨",
+    "startingReputation": -1000,
+    "description": "The steam elementals of the Scalding Basin: scalding, restless spirits of boiling water, at endless war with the fire of the Cinder Court. Anyone who stumbles too close is an enemy, but a friend of the Tide might learn the secrets of steam.",
+    "stats": [
+      {
+        "id": "ascendancy",
+        "name": "Ascendancy",
+        "icon": "⚖️",
+        "min": 0,
+        "max": 100,
+        "start": 0,
+        "decay": {
+          "amount": 3,
+          "per": "day"
+        },
+        "warnAt": 75,
+        "warnText": "The Tide is close to overwhelming the Court. The whole basin will be theirs.",
+        "description": "How far the Tide has the upper hand in the Scalding Basin, from the party's help. It fades 3 a day. At 100, the Tide overwhelms the Court and the basin spills over into the valley."
+      }
+    ]
+  },
+  {
+    "id": "cinder_court",
+    "name": "The Cinder Court",
+    "icon": "🔥",
+    "startingReputation": -1000,
+    "description": "The fire elementals of the Scalding Basin, born of lava and burning stone, at endless war with the steam of the Hissing Tide. Proud and quick to burn, but a friend of the Court might learn the secrets of flame.",
+    "stats": [
+      {
+        "id": "ascendancy",
+        "name": "Ascendancy",
+        "icon": "⚖️",
+        "min": 0,
+        "max": 100,
+        "start": 0,
+        "decay": {
+          "amount": 3,
+          "per": "day"
+        },
+        "warnAt": 75,
+        "warnText": "The Court is close to overwhelming the Tide. The whole basin will be theirs.",
+        "description": "How far the Court has the upper hand in the Scalding Basin, from the party's help. It fades 3 a day. At 100, the Court overwhelms the Tide and the basin spills over into the valley."
+      }
+    ]
+  },
+  {
+    "id": "the_green_dragon",
+    "name": "Verdigrax",
+    "icon": "🐉",
+    "startingReputation": 0,
+    "hideReputation": true,
+    "description": "The green dragon of the Blackroot Mire, and how angry she is.",
+    "stats": [
+      {
+        "id": "wrath",
+        "name": "Wrath",
+        "icon": "🔥",
+        "min": 0,
+        "max": 100,
+        "start": 0,
+        "rise": {
+          "amount": 2,
+          "per": "day",
+          "whileFlag": "kv_wrath_started"
+        },
+        "warnAt": 75,
+        "warnText": "Verdigrax has been seen over the King's Road in daylight. She is growing bold.",
+        "description": "Verdigrax's wrath. It grows 2 every day, and much faster when her hoard is robbed (+15). Beating her sets it back to nothing. At 100 she stops hiding in her cave and hunts the whole valley."
+      }
+    ]
+  },
+  {
+    "id": "the_briar_court",
+    "name": "The Briar Court",
+    "icon": "🌹",
+    "startingReputation": 0,
+    "hideReputation": true,
+    "description": "The fae court of the Mushroom Ring, and how strongly its glamour lies over the Greenwood.",
+    "stats": [
+      {
+        "id": "enchantment",
+        "name": "Enchantment",
+        "icon": "✨",
+        "min": 0,
+        "max": 100,
+        "start": 0,
+        "decay": {
+          "amount": 2,
+          "per": "day"
+        },
+        "warnAt": 75,
+        "warnText": "The paths in the Greenwood don't always lead where they did yesterday.",
+        "description": "How strongly the Briar Court's glamour lies over the forest. Offerings at the Mushroom Ring (+8) and losing to the Briar Queen (+20) feed it; it fades 2 a day. At 100 the fae take the forest."
+      }
+    ]
+  },
+  {
+    "id": "well_council",
+    "name": "Halward's Well",
+    "icon": "💧",
+    "startingReputation": 0,
+    "description": "The townsfolk of Halward's Well, the oasis caravan town at the heart of the Saltreach, ruled by a council of water-wardens. Everything in the town begins and ends with the Well.",
+    "stats": [
+      {
+        "id": "drought",
+        "name": "Drought",
+        "icon": "🏜️",
+        "min": 0,
+        "max": 100,
+        "start": 0,
+        "rise": {
+          "amount": 4,
+          "per": "day",
+          "whileFlag": "well_failing"
+        },
+        "warnAt": 70,
+        "warnText": "Mother Ysolde has started rationing the Great Well. The queues reach the edge of town.",
+        "description": "How close the Great Well is to failing. It falls 4 a day once the party has seen it, until its fate is decided; at 100 the Well runs dry and the Dry Season begins."
+      }
+    ]
+  },
+  {
+    "id": "saltreach_company",
+    "name": "The Saltreach Company",
+    "icon": "🏭",
+    "startingReputation": 0,
+    "description": "The Saltreach Mining Company: chartered in Isaborne, backed by the Gilded Chamber, and run from the Salt House by Factor Brennic Vane. Rich, efficient, and very sure of itself."
+  },
+  {
+    "id": "sirocco_clans",
+    "name": "The Sirocco Clans",
+    "icon": "🦤",
+    "startingReputation": -500,
+    "description": "The nomad clans of the Saltreach, who ride long-legged sand-striders, guide the caravans and raid the Company's convoys. Proud, slow to trust, and never lost."
+  },
+  {
+    "id": "lamplighters",
+    "name": "The Lamplighters",
+    "icon": "🪔",
+    "startingReputation": 0,
+    "description": "The keepers of the Shrine of the Last Water: quiet priests of sun and water who keep the town's lamps lit and the old Solari lore, and who are afraid of what sleeps under the Glass Flats."
+  },
+  {
+    "id": "bonegnaw_gnolls",
+    "name": "The Bonegnaw Packs",
+    "icon": "🐾",
+    "startingReputation": -3000,
+    "description": "Gnoll war-packs driven north out of the deep desert by something they won't name, and uniting under a warlord called Gharrak the Laughing.",
+    "stats": [
+      {
+        "id": "bloodlust",
+        "name": "Bloodlust",
+        "icon": "🩸",
+        "min": 0,
+        "max": 100,
+        "start": 0,
+        "rise": {
+          "amount": 3,
+          "per": "day",
+          "whileFlag": "gnolls_stirring"
+        },
+        "warnAt": 75,
+        "warnText": "Gnoll war-drums sound every night from the Badlands now, and the caravans have stopped running after dark.",
+        "description": "How close Gharrak is to uniting the packs for a war on Halward's Well. It grows 3 a day once the gnolls have noticed the party, and with every caravan they take; burning war camps (−15), killing packs (−3) and beating Gharrak (−50) push it back. At 100 the horde marches."
+      }
+    ]
+  },
+  {
+    "id": "qasrimari_consulate",
+    "name": "The Qasrimari Consulate",
+    "icon": "🕌",
+    "startingReputation": 0,
+    "description": "The desert port of Qasrimar's consulate in Halward's Well: the Blue Tent, where caravan contracts are signed and the spice road is protected."
+  }
+]

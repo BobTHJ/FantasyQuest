@@ -1,0 +1,475 @@
+[
+  {
+    "tags": [
+      "beast",
+      "noisy"
+    ],
+    "reputation": [
+      {
+        "faction": "greenwood_village",
+        "amount": 10
+      }
+    ],
+    "id": "wolf_pup",
+    "name": "Wolf Pup",
+    "race": "wolf",
+    "icon": "🐕",
+    "description": "Wolf family: small and skittish. Bolts once it's hurt.",
+    "level": 1,
+    "attributes": {
+      "strength": 12,
+      "agility": 24,
+      "perception": 24,
+      "intelligence": 4,
+      "constitution": 6
+    },
+    "attack": {
+      "name": "Nip",
+      "damage": [
+        1,
+        1
+      ],
+      "damageType": "piercing"
+    },
+    "behaviors": [
+      {
+        "type": "fleeBelowHp",
+        "hp": 50
+      },
+      {
+        "type": "engage",
+        "target": "lowestHpShare"
+      },
+      {
+        "type": "specialAttack",
+        "target": "myTarget"
+      },
+      {
+        "type": "basicAttack",
+        "target": "myTarget"
+      }
+    ]
+  },
+  {
+    "tags": [
+      "beast",
+      "noisy"
+    ],
+    "reputation": [
+      {
+        "faction": "greenwood_village",
+        "amount": 25
+      }
+    ],
+    "id": "grey_wolf_darter",
+    "name": "Grey Wolf Darter",
+    "race": "wolf",
+    "icon": "🐺",
+    "description": "Wolf family: lean and fast. Darts in to hamstring its prey, slowing it down.",
+    "level": 2,
+    "attributes": {
+      "strength": 18,
+      "agility": 34,
+      "perception": 30,
+      "dexterity": 26,
+      "intelligence": 6,
+      "constitution": 10
+    },
+    "attack": {
+      "name": "Bite",
+      "damage": [
+        1,
+        2
+      ],
+      "damageType": "piercing"
+    },
+    "deck": [
+      {
+        "action": "hamstring",
+        "count": 2
+      }
+    ],
+    "bonuses": {
+      "critChance": 0.05
+    },
+    "startingStance": "offensive",
+    "behaviors": [
+      {
+        "type": "fleeBelowHp",
+        "hp": 20
+      },
+      {
+        "type": "debuffEnemy",
+        "target": "myTarget",
+        "chance": 40
+      },
+      {
+        "type": "engage",
+        "target": "lowestHpShare"
+      },
+      {
+        "type": "specialAttack",
+        "target": "myTarget"
+      },
+      {
+        "type": "basicAttack",
+        "target": "myTarget"
+      }
+    ]
+  },
+  {
+    "tags": [
+      "beast",
+      "noisy"
+    ],
+    "reputation": [
+      {
+        "faction": "greenwood_village",
+        "amount": 25
+      }
+    ],
+    "id": "scarfaced_wolf",
+    "name": "Scarfaced Wolf",
+    "race": "wolf",
+    "icon": "🐺",
+    "description": "Wolf family: a veteran of many fights. Tougher than most, and pain only makes it braver. Its scarred hide shrugs off some slashing damage.",
+    "level": 2,
+    "attributes": {
+      "strength": 24,
+      "agility": 22,
+      "perception": 26,
+      "intelligence": 6,
+      "constitution": 18
+    },
+    "attack": {
+      "name": "Bite",
+      "damage": [
+        1,
+        3
+      ],
+      "damageType": "piercing"
+    },
+    "procs": [
+      {
+        "name": "Old Scars",
+        "on": "damaged",
+        "chance": 0.25,
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "braced",
+            "target": "self"
+          }
+        ]
+      }
+    ],
+    "deck": [
+      {
+        "action": "howl",
+        "count": 1
+      },
+      {
+        "action": "savage_maul",
+        "count": 1
+      }
+    ],
+    "damageTypes": {
+      "slashing": {
+        "resistance": 0.2
+      }
+    },
+    "startingStance": "defensive",
+    "behaviors": [
+      {
+        "type": "fleeBelowHp",
+        "hp": 20
+      },
+      {
+        "type": "buffAllies",
+        "chance": 25
+      },
+      {
+        "type": "engage",
+        "target": "lowestHpShare"
+      },
+      {
+        "type": "specialAttack",
+        "target": "myTarget"
+      },
+      {
+        "type": "basicAttack",
+        "target": "myTarget"
+      }
+    ],
+    "skillLoot": {
+      "skinning": {
+        "table": "pack_leader_hides"
+      }
+    }
+  },
+  {
+    "tags": [
+      "beast",
+      "noisy"
+    ],
+    "reputation": [
+      {
+        "faction": "greenwood_village",
+        "amount": 25
+      }
+    ],
+    "id": "pack_alpha",
+    "name": "Pack Alpha",
+    "race": "wolf",
+    "icon": "🐺",
+    "rank": "elite",
+    "description": "Wolf family elite: the pack's leader. Rallies itself with a deep howl and grows fiercer with every kill.",
+    "level": 3,
+    "attributes": {
+      "strength": 26,
+      "agility": 26,
+      "perception": 30,
+      "intelligence": 8,
+      "constitution": 16
+    },
+    "attack": {
+      "name": "Rending Bite",
+      "damage": [
+        2,
+        3
+      ],
+      "damageType": "piercing"
+    },
+    "procs": [
+      {
+        "name": "Alpha's Fury",
+        "on": "kill",
+        "chance": 1,
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "rage",
+            "target": "self"
+          }
+        ]
+      },
+      {
+        "name": "Blood Frenzy",
+        "on": "hit",
+        "chance": 0.3,
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "frenzy",
+            "target": "self"
+          }
+        ]
+      },
+      {
+        "name": "Taste of Blood",
+        "on": "crit",
+        "chance": 1,
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "frenzy",
+            "target": "self"
+          }
+        ]
+      }
+    ],
+    "deck": [
+      {
+        "action": "savage_maul",
+        "count": 2
+      },
+      {
+        "action": "rallying_howl",
+        "count": 1
+      },
+      {
+        "action": "bowl_over",
+        "count": 1
+      }
+    ],
+    "bonuses": {
+      "critChance": 0.1
+    },
+    "extraLoot": [
+      {
+        "table": "pristine_wolf_pelt",
+        "chance": 0.25
+      },
+      {
+        "entries": [
+          {
+            "item": "bloodletters_fang"
+          }
+        ],
+        "chance": 0.12
+      }
+    ],
+    "behaviors": [
+      {
+        "type": "healSelf",
+        "hp": 40
+      },
+      {
+        "type": "useTag",
+        "tag": "Control",
+        "target": "myTarget",
+        "chance": 35
+      },
+      {
+        "type": "engage",
+        "target": "lowestHpShare"
+      },
+      {
+        "type": "specialAttack",
+        "target": "myTarget"
+      },
+      {
+        "type": "basicAttack",
+        "target": "myTarget"
+      }
+    ],
+    "skillLoot": {
+      "butchering": {
+        "table": "pack_leader_carcass"
+      },
+      "skinning": {
+        "table": "pack_leader_hides"
+      }
+    }
+  },
+  {
+    "tags": [
+      "beast",
+      "noisy"
+    ],
+    "reputation": [
+      {
+        "faction": "greenwood_village",
+        "amount": 500
+      }
+    ],
+    "id": "old_greymaw",
+    "name": "Old Greymaw",
+    "race": "wolf",
+    "icon": "🐺",
+    "rank": "boss",
+    "description": "Wolf family boss: an enormous, grizzled wolf, older than the village. Flies into a fury when wounded. Its thick hide reduces all physical damage.",
+    "level": 2,
+    "attributes": {
+      "strength": 28,
+      "agility": 24,
+      "perception": 32,
+      "dexterity": 24,
+      "intelligence": 10,
+      "constitution": 12
+    },
+    "attack": {
+      "name": "Crushing Jaws",
+      "damage": [
+        2,
+        4
+      ],
+      "damageType": "bludgeoning"
+    },
+    "procs": [
+      {
+        "name": "Greymaw's Fury",
+        "on": "bloodied",
+        "chance": 1,
+        "effects": [
+          {
+            "type": "text",
+            "text": "Old Greymaw's eyes burn red. It throws back its head and howls!"
+          },
+          {
+            "type": "addBuff",
+            "buff": "greymaw_fury",
+            "target": "self"
+          }
+        ]
+      },
+      {
+        "name": "Savage Bite",
+        "on": "hit",
+        "chance": 0.15,
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "hamstrung",
+            "target": "other"
+          }
+        ]
+      }
+    ],
+    "deck": [
+      {
+        "action": "savage_maul",
+        "count": 2
+      },
+      {
+        "action": "hamstring",
+        "count": 1
+      },
+      {
+        "action": "rallying_howl",
+        "count": 1
+      }
+    ],
+    "loot": {
+      "rolls": 1,
+      "entries": [
+        {
+          "item": "greymaw_fang",
+          "weight": 1
+        }
+      ]
+    },
+    "damageTypes": {
+      "physical": {
+        "reduction": 1
+      }
+    },
+    "bonuses": {
+      "critResist": 0.5,
+      "critAvoidance": 0.05
+    },
+    "startingStance": "offensive",
+    "stances": [
+      "planted"
+    ],
+    "extraLoot": [
+      {
+        "table": "pristine_wolf_pelt",
+        "chance": 0.5
+      }
+    ],
+    "behaviors": [
+      {
+        "type": "healSelf",
+        "hp": 40
+      },
+      {
+        "type": "debuffEnemy",
+        "target": "myTarget",
+        "chance": 40
+      },
+      {
+        "type": "engage",
+        "target": "lowestHpShare"
+      },
+      {
+        "type": "specialAttack",
+        "target": "myTarget"
+      },
+      {
+        "type": "basicAttack",
+        "target": "myTarget"
+      }
+    ]
+  }
+]

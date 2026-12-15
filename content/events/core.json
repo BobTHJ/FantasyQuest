@@ -1,0 +1,935 @@
+[
+  {
+    "id": "harvest_faire",
+    "name": "The Harvest Faire",
+    "icon": "🎪",
+    "zones": [
+      "greenwood"
+    ],
+    "conditions": [
+      {
+        "type": "reputation",
+        "faction": "greenwood_village",
+        "min": 1000
+      }
+    ],
+    "onlyInStates": {
+      "greenwood": [
+        "quiet_wood"
+      ]
+    },
+    "priceFactor": 0.85,
+    "triggers": [
+      {
+        "type": "season",
+        "months": [
+          "goldharvest"
+        ]
+      }
+    ],
+    "startText": "Bunting on every cottage: Greenwood Village is holding its Harvest Faire.",
+    "description": "All through Goldharvest, Greenwood Village holds its Harvest Faire, for friends of the village: contests, pies, travelling merchants and garlands. Prices are down. Any upheaval in the Greenwood cancels it."
+  },
+  {
+    "id": "wolf_winter",
+    "name": "The Wolf Winter",
+    "icon": "🐺",
+    "zones": [
+      "greenwood"
+    ],
+    "triggers": [
+      {
+        "type": "season",
+        "months": [
+          "mistwane",
+          "frostfall"
+        ],
+        "weather": {
+          "rainy": 1,
+          "thunderstorms": 3
+        },
+        "window": 16,
+        "min": 20
+      }
+    ],
+    "startText": "After weeks of rain, the starving packs have come down to the village.",
+    "endText": "The packs scatter back into the hills. The Wolf Winter is over for this year.",
+    "description": "A wet, stormy autumn has driven the starving packs down to the village. Wolf raids, a bounty on pelts, and a Hungry Alpha to hunt (killing it ends the Wolf Winter early). It ends at Hearthmoon."
+  },
+  {
+    "id": "bazaar_far_winds",
+    "name": "The Bazaar of the Far Winds",
+    "icon": "🐫",
+    "zones": [
+      "isaborne",
+      "kedric_valley",
+      "saltreach"
+    ],
+    "days": 5,
+    "cooldownDays": 20,
+    "triggers": [
+      {
+        "type": "random",
+        "chance": 0.04,
+        "conditions": [
+          {
+            "type": "discovered",
+            "kind": "locations",
+            "id": "isaborne_docks"
+          },
+          {
+            "type": "discovered",
+            "kind": "locations",
+            "id": "kedric_caravanserai"
+          }
+        ],
+        "modifiers": [
+          {
+            "conditions": [
+              {
+                "type": "flag",
+                "flag": "bazaar_wary"
+              }
+            ],
+            "factor": 0.5
+          }
+        ]
+      }
+    ],
+    "startText": "A great caravan from the far south has arrived: the Bazaar of the Far Winds is open behind the Trade District, and its traders are at the Kedric caravanserai.",
+    "endText": "The Far Winds caravan packs its tents and heads south again.",
+    "description": "A great caravan from beyond the desert: a bazaar behind the Trade District, its traders at the Kedric caravanserai, and its camel-trains on the King's Road. Rob it and it leaves early, and the next one is slower to come.",
+    "connections": [
+      {
+        "from": "isaborne_trade_district",
+        "to": "trade_far_winds_bazaar",
+        "distance": 1
+      }
+    ],
+    "places": {
+      "kedric_caravanserai": {
+        "npcs": [
+          "far_winds_trader"
+        ]
+      },
+      "kedric_kings_road": {
+        "encounters": [
+          {
+            "id": "bazaar_caravan_column",
+            "weight": 5
+          }
+        ]
+      },
+      "isaborne_trade_district": {
+        "encounters": [
+          {
+            "id": "bazaar_spice_tent",
+            "weight": 4
+          },
+          {
+            "id": "bazaar_pickpocket",
+            "weight": 3
+          }
+        ],
+        "description": "Camel bells and spice-smoke drift over the Trade District from the Bazaar of the Far Winds."
+      },
+      "well_blue_tent": {
+        "npcs": [
+          "far_winds_trader"
+        ]
+      },
+      "sunward_road": {
+        "encounters": [
+          {
+            "id": "bazaar_caravan_column",
+            "weight": 4
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "grand_tournament",
+    "name": "The Grand Tournament",
+    "icon": "🏆",
+    "zones": [
+      "isaborne"
+    ],
+    "days": 7,
+    "triggers": [
+      {
+        "type": "conditions",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "arena_champion"
+          },
+          {
+            "type": "notFlag",
+            "flag": "tourney_first_held"
+          }
+        ]
+      },
+      {
+        "type": "season",
+        "months": [
+          "highsun"
+        ],
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "arena_champion"
+          }
+        ]
+      }
+    ],
+    "onStart": [
+      {
+        "type": "resetStoryline",
+        "flagPrefixes": [
+          "tourney_round_"
+        ]
+      },
+      {
+        "type": "setFlag",
+        "flag": "tourney_first_held"
+      }
+    ],
+    "startText": "Krunk announces the Grand Tournament: champions from four lands, one bracket, and a golden laurel for the winner!",
+    "endText": "The Grand Tournament is over until next Highsun.",
+    "description": "Krunk's Grand Tournament: four foreign champions, one after another, in Krunk's Arena (the Tournament Bracket). The Trade District is packed, and the champions drink at the Sword & Stein.",
+    "places": {
+      "krunks_arena": {
+        "objects": [
+          "tourney_bracket"
+        ]
+      },
+      "isaborne_trade_district": {
+        "encounters": [
+          {
+            "id": "tourney_crowds",
+            "weight": 5
+          },
+          {
+            "id": "tourney_champions_drinking",
+            "weight": 3
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "falling_star",
+    "name": "The Falling Star",
+    "icon": "☄️",
+    "zones": [
+      "greenwood",
+      "kedric_valley",
+      "isaborne"
+    ],
+    "days": 7,
+    "cooldownDays": 120,
+    "triggers": [
+      {
+        "type": "random",
+        "chance": 0.01,
+        "conditions": [
+          {
+            "type": "weather",
+            "weather": [
+              "sunny"
+            ],
+            "zone": "greenwood"
+          }
+        ]
+      }
+    ],
+    "onStart": [
+      {
+        "type": "resetStoryline",
+        "flagPrefixes": [
+          "star_claimed_"
+        ]
+      }
+    ],
+    "endConditions": [
+      {
+        "type": "flag",
+        "flag": "star_claimed_star_crater_greenwood"
+      },
+      {
+        "type": "flag",
+        "flag": "star_claimed_star_crater_kedric"
+      },
+      {
+        "type": "flag",
+        "flag": "star_claimed_star_crater_mire"
+      }
+    ],
+    "startText": "A comet tears across the sky on a clear night, and pieces of it fall into the Greenwood and the Kedric Valley.",
+    "endText": "The comet fades from the sky, and the craters cool.",
+    "description": "A comet overhead, and star-metal fallen in three craters (the Greenwood, the hills above the King's Road and the Blackroot Mire), with rivals racing for each. Ezroth sells a starmetal sigil pattern, and the ley-light clears the mind.",
+    "connections": [
+      {
+        "from": "forest",
+        "to": "star_crater_greenwood",
+        "distance": 2
+      },
+      {
+        "from": "kedric_kings_road",
+        "to": "star_crater_kedric",
+        "distance": 2
+      },
+      {
+        "from": "blackroot_mire",
+        "to": "star_crater_mire",
+        "distance": 2
+      }
+    ],
+    "places": {
+      "isaborne_palace_district": {
+        "encounters": [
+          {
+            "id": "star_comet_watchers",
+            "weight": 4
+          }
+        ]
+      },
+      "isaborne_trade_district": {
+        "encounters": [
+          {
+            "id": "star_comet_watchers",
+            "weight": 4
+          }
+        ]
+      },
+      "village": {
+        "encounters": [
+          {
+            "id": "star_comet_watchers",
+            "weight": 4
+          }
+        ]
+      },
+      "derricks_mill": {
+        "encounters": [
+          {
+            "id": "star_comet_watchers",
+            "weight": 4
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "rat_fever",
+    "name": "The Rat Fever",
+    "icon": "🐀",
+    "zones": [
+      "isaborne",
+      "greenwood",
+      "kedric_valley"
+    ],
+    "cooldownDays": 60,
+    "triggers": [
+      {
+        "type": "random",
+        "chance": 0.015,
+        "conditions": [
+          {
+            "type": "discovered",
+            "kind": "locations",
+            "id": "isaborne_sewers"
+          }
+        ]
+      },
+      {
+        "type": "conditions",
+        "conditions": [
+          {
+            "type": "factionStat",
+            "faction": "necromancer",
+            "stat": "dread",
+            "min": 40
+          },
+          {
+            "type": "notFlag",
+            "flag": "rite_well_thwarted"
+          },
+          {
+            "type": "notFlag",
+            "flag": "rat_fever_from_well"
+          }
+        ]
+      }
+    ],
+    "onStart": [
+      {
+        "type": "clearFlag",
+        "flag": "rat_fever_cured"
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "factionStat",
+            "faction": "necromancer",
+            "stat": "dread",
+            "min": 40
+          },
+          {
+            "type": "notFlag",
+            "flag": "rite_well_thwarted"
+          }
+        ],
+        "then": [
+          {
+            "type": "setFlag",
+            "flag": "rat_fever_from_well"
+          }
+        ]
+      }
+    ],
+    "endConditions": [
+      {
+        "type": "flag",
+        "flag": "rat_fever_cured"
+      }
+    ],
+    "priceFactor": 1.1,
+    "dailyEffects": [
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "necro_rites_begun"
+          }
+        ],
+        "then": [
+          {
+            "type": "factionStat",
+            "faction": "necromancer",
+            "stat": "dread",
+            "amount": 1
+          }
+        ]
+      }
+    ],
+    "startText": "Fever in the Slums: the rat fever is spreading along the trade roads.",
+    "endText": "The rat fever is beaten. The fever-houses are empty at last.",
+    "description": "The rat fever, spreading from the Slums along the trade roads to Greenwood Village and Derrick's Mill: fever-houses, quarantines and quacks, and herbal prices up. Mother Brindle knows the cure. While it lasts, the Necromancer's Dread grows faster.",
+    "places": {
+      "isaborne_slums": {
+        "encounters": [
+          {
+            "id": "rf_fever_house",
+            "weight": 5
+          },
+          {
+            "id": "rf_quarantine",
+            "weight": 3
+          },
+          {
+            "id": "rf_plague_doctor",
+            "weight": 3
+          }
+        ],
+        "description": "Red crosses on half the doors. The rat fever is in the Slums."
+      },
+      "isaborne_docks": {
+        "encounters": [
+          {
+            "id": "rf_fever_house",
+            "weight": 3
+          }
+        ]
+      },
+      "village": {
+        "encounters": [
+          {
+            "id": "rf_fever_house",
+            "weight": 3
+          }
+        ]
+      },
+      "derricks_mill": {
+        "encounters": [
+          {
+            "id": "rf_fever_house",
+            "weight": 3
+          },
+          {
+            "id": "rf_plague_doctor",
+            "weight": 2
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "the_hatching",
+    "name": "The Hatching",
+    "icon": "🥚",
+    "zones": [
+      "kedric_valley"
+    ],
+    "days": 10,
+    "cooldownDays": 30,
+    "triggers": [
+      {
+        "type": "conditions",
+        "conditions": [
+          {
+            "type": "record",
+            "record": "verdigrax_defeats",
+            "min": 3
+          }
+        ]
+      }
+    ],
+    "notInStates": {
+      "kedric_valley": [
+        "green_terror"
+      ]
+    },
+    "onStart": [
+      {
+        "type": "record",
+        "record": "verdigrax_defeats",
+        "value": 0,
+        "mode": "set"
+      },
+      {
+        "type": "clearFlag",
+        "flag": "hatching_cleared"
+      }
+    ],
+    "endConditions": [
+      {
+        "type": "flag",
+        "flag": "hatching_cleared"
+      }
+    ],
+    "startText": "Verdigrax's revenge: her hidden clutch has hatched, and wyrmlings are loose in the Blackroot Mire.",
+    "endText": "The last wild wyrmlings vanish into the deep mire.",
+    "description": "Verdigrax's clutch has hatched: wild wyrmlings in the mire and on the King's Road, a kobold-guarded Nesting Grounds, and a rare chance to tame a hatchling. Clear the Nesting Grounds to end it.",
+    "connections": [
+      {
+        "from": "blackroot_mire",
+        "to": "mire_nesting_grounds",
+        "distance": 2
+      }
+    ],
+    "places": {
+      "blackroot_mire": {
+        "encounters": [
+          {
+            "id": "hatching_wyrmlings",
+            "weight": 5
+          },
+          {
+            "id": "hatching_lone_wyrmling",
+            "weight": 2
+          }
+        ]
+      },
+      "kedric_kings_road": {
+        "encounters": [
+          {
+            "id": "hatching_wyrmlings",
+            "weight": 3
+          },
+          {
+            "id": "hatching_farm_attack",
+            "weight": 2
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "night_of_lanterns",
+    "name": "The Night of Lanterns",
+    "icon": "🏮",
+    "zones": [
+      "isaborne",
+      "greenwood",
+      "kedric_valley",
+      "saltreach"
+    ],
+    "triggers": [
+      {
+        "type": "season",
+        "months": [
+          "dark_days"
+        ]
+      }
+    ],
+    "startText": "The Dark Days have come, and every window in the world is hung with red lanterns for the dead.",
+    "endText": "The lanterns go out one by one. A new year begins.",
+    "description": "All through the five Dark Days, lanterns are lit for the dead in every town. Friendly ghosts with secrets and lost treasures, lantern shrines at the old graves, and (where things are darkest) lanterns as defiance.",
+    "places": {
+      "isaborne_slums": {
+        "encounters": [
+          {
+            "id": "lantern_offering",
+            "weight": 4
+          },
+          {
+            "id": "lantern_ghost",
+            "weight": 3
+          }
+        ]
+      },
+      "isaborne_trade_district": {
+        "encounters": [
+          {
+            "id": "lantern_offering",
+            "weight": 4
+          },
+          {
+            "id": "lantern_ghost",
+            "weight": 3
+          }
+        ]
+      },
+      "isaborne_palace_district": {
+        "encounters": [
+          {
+            "id": "lantern_offering",
+            "weight": 4
+          },
+          {
+            "id": "lantern_ghost",
+            "weight": 3
+          },
+          {
+            "id": "lantern_defiance",
+            "weight": 6
+          }
+        ]
+      },
+      "isaborne_docks": {
+        "encounters": [
+          {
+            "id": "lantern_offering",
+            "weight": 3
+          },
+          {
+            "id": "lantern_ghost",
+            "weight": 3
+          }
+        ]
+      },
+      "village": {
+        "encounters": [
+          {
+            "id": "lantern_offering",
+            "weight": 4
+          },
+          {
+            "id": "lantern_ghost",
+            "weight": 3
+          },
+          {
+            "id": "lantern_message",
+            "weight": 2
+          },
+          {
+            "id": "lantern_fog",
+            "weight": 6
+          }
+        ]
+      },
+      "derricks_mill": {
+        "encounters": [
+          {
+            "id": "lantern_offering",
+            "weight": 4
+          },
+          {
+            "id": "lantern_message",
+            "weight": 2
+          }
+        ]
+      },
+      "kedric_kings_road": {
+        "encounters": [
+          {
+            "id": "lantern_ghost",
+            "weight": 3
+          }
+        ]
+      },
+      "woodland_cemetery": {
+        "objects": [
+          "ancestor_shrine"
+        ]
+      },
+      "ithnars_mausoleum": {
+        "objects": [
+          "ancestor_shrine"
+        ]
+      },
+      "halwards_well": {
+        "encounters": [
+          {
+            "id": "lantern_offering",
+            "weight": 4
+          },
+          {
+            "id": "lantern_ghost",
+            "weight": 3
+          }
+        ]
+      },
+      "hollowcliff": {
+        "objects": [
+          "ancestor_shrine"
+        ]
+      }
+    }
+  },
+  {
+    "id": "mirage_market",
+    "name": "The Mirage Market",
+    "icon": "🏝️",
+    "zones": [
+      "saltreach"
+    ],
+    "days": 1,
+    "cooldownDays": 6,
+    "triggers": [
+      {
+        "type": "random",
+        "chance": 0.12,
+        "conditions": [
+          {
+            "type": "weather",
+            "weather": [
+              "scorching",
+              "sunny"
+            ],
+            "zone": "saltreach"
+          },
+          {
+            "type": "season",
+            "seasons": [
+              "summer",
+              "spring",
+              "autumn"
+            ]
+          }
+        ]
+      }
+    ],
+    "startText": "On the Glass Flats, a bazaar of white pavilions has shimmered into being out of the heat-haze: the Mirage Market.",
+    "endText": "At sunset the Mirage Market fades into the haze, merchants and all.",
+    "description": "On hot days a phantom bazaar shimmers onto the Glass Flats, with shadowless merchants selling strange things, and fades away by the next day.",
+    "connections": [
+      {
+        "from": "glass_flats",
+        "to": "mirage_market",
+        "distance": 1
+      }
+    ]
+  },
+  {
+    "id": "the_uncovering",
+    "name": "The Uncovering",
+    "icon": "🏛️",
+    "zones": [
+      "saltreach"
+    ],
+    "days": 3,
+    "cooldownDays": 5,
+    "triggers": [
+      {
+        "type": "random",
+        "chance": 0.6,
+        "conditions": [
+          {
+            "type": "weather",
+            "weather": [
+              "dust_storm"
+            ],
+            "zone": "saltreach"
+          }
+        ]
+      }
+    ],
+    "startText": "A great dust storm has stripped the dunes from parts of Old Solace that haven't seen the sky in a thousand years.",
+    "endText": "The sand drifts back over Old Solace.",
+    "description": "After a great dust storm, wings of Old Solace lie uncovered for a few days: unopened tombs, whole streets, and whatever was buried with them.",
+    "places": {
+      "old_solace": {
+        "encounters": [
+          {
+            "id": "uncovered_tomb",
+            "weight": 5
+          },
+          {
+            "id": "uncovered_street",
+            "weight": 4
+          }
+        ],
+        "description": "The storm has stripped the dunes back: new streets and tombs stand open to the sky."
+      },
+      "glass_flats": {
+        "description": "The storm has scoured the Flats clean. Far off, more of Old Solace's columns stand out of the sand than anyone remembers."
+      }
+    }
+  },
+  {
+    "id": "flash_flood",
+    "name": "Flash Flood",
+    "icon": "🌊",
+    "zones": [
+      "saltreach"
+    ],
+    "days": 1,
+    "cooldownDays": 3,
+    "triggers": [
+      {
+        "type": "random",
+        "chance": 0.8,
+        "conditions": [
+          {
+            "type": "weather",
+            "weather": [
+              "rainy",
+              "thunderstorms"
+            ],
+            "zone": "saltreach"
+          }
+        ]
+      }
+    ],
+    "startText": "Rain in the Saltreach, for once, and the Kedra Gorge roars with a flash flood.",
+    "endText": "The flood in the Kedra Gorge has gone down.",
+    "description": "A rare rain sends a wall of brown water down the Kedra Gorge: the rope bridges are too dangerous to cross, and the flood leaves all sorts of things behind.",
+    "places": {
+      "kedra_gorge": {
+        "hideEncounters": [
+          "gorge_rope_bridge",
+          "gorge_cliff_swallows"
+        ],
+        "encounters": [
+          {
+            "id": "flood_washout",
+            "weight": 5
+          },
+          {
+            "id": "flood_rescue",
+            "weight": 3
+          }
+        ],
+        "description": "The gorge is a roaring brown torrent, and the rope bridges sway over it, soaked and dangerous."
+      }
+    }
+  },
+  {
+    "id": "great_strider_race",
+    "name": "The Great Strider Race",
+    "icon": "🏁",
+    "zones": [
+      "saltreach"
+    ],
+    "days": 5,
+    "triggers": [
+      {
+        "type": "season",
+        "months": [
+          "emberfield"
+        ],
+        "conditions": [
+          {
+            "type": "not",
+            "conditions": [
+              {
+                "type": "zoneState",
+                "zone": "saltreach",
+                "states": [
+                  "company_town",
+                  "laughing_horde",
+                  "glassfire"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "startText": "The Sirocco Clans have come to Halward's Well for the Great Strider Race!",
+    "endText": "The Great Strider Race is over for another year.",
+    "description": "Every Emberfield the Clans race their best sand-striders through Halward's Well and out round the Badlands. Anyone with the nerve can ride.",
+    "places": {
+      "halwards_well": {
+        "encounters": [
+          {
+            "id": "strider_race_start",
+            "weight": 6
+          }
+        ],
+        "description": "Clan banners on every roof, striders in every street: the Great Strider Race is on."
+      }
+    }
+  },
+  {
+    "id": "locust_swarm",
+    "name": "The Locust Swarm",
+    "icon": "🦗",
+    "zones": [
+      "saltreach"
+    ],
+    "days": 3,
+    "cooldownDays": 40,
+    "priceFactor": 1.2,
+    "triggers": [
+      {
+        "type": "random",
+        "chance": 0.02,
+        "conditions": [
+          {
+            "type": "season",
+            "seasons": [
+              "summer",
+              "autumn"
+            ]
+          }
+        ]
+      }
+    ],
+    "startText": "A locust swarm has come up out of the desert and settled on the Saltreach.",
+    "endText": "The locusts have moved on, leaving bare branches behind.",
+    "description": "A swarm of locusts settles on the oasis: the gardens are stripped, food prices jump, and the air roars.",
+    "places": {
+      "halwards_well": {
+        "encounters": [
+          {
+            "id": "locust_fields",
+            "weight": 5
+          }
+        ],
+        "description": "Locusts crunch underfoot in every street. The palms are bare."
+      },
+      "sunward_road": {
+        "encounters": [
+          {
+            "id": "locust_swarm_fight",
+            "weight": 3
+          }
+        ]
+      },
+      "scorchstone_badlands": {
+        "encounters": [
+          {
+            "id": "locust_swarm_fight",
+            "weight": 3
+          }
+        ]
+      }
+    }
+  }
+]

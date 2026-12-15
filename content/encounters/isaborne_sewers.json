@@ -1,0 +1,1351 @@
+[
+  {
+    "id": "city_empty_street",
+    "type": "story",
+    "icon": "🌫️",
+    "name": "An Empty Street",
+    "text": "For once the city is quiet. {Party} turns down a narrow side street with nobody in it at all: shuttered windows, a cat on a wall, washing hanging still. In the middle of the cobbles sits a heavy iron manhole cover.",
+    "objects": [
+      "sewer_manhole"
+    ],
+    "choices": [
+      {
+        "label": "Walk on",
+        "text": "{Party} walks on. When {leader} glances back, the street has filled with people again."
+      }
+    ]
+  },
+  {
+    "id": "sewers_rats",
+    "type": "battle",
+    "icon": "🐀",
+    "text": "Squealing fills the tunnel, and a tide of rats pours along the ledge toward {party}.",
+    "table": [
+      {
+        "id": "rat",
+        "weight": 3
+      },
+      {
+        "id": "giant_rat",
+        "weight": 3
+      },
+      {
+        "id": "plague_rat",
+        "weight": 2
+      },
+      {
+        "id": "swollen_rat",
+        "weight": 1
+      },
+      {
+        "id": "two_headed_rat",
+        "weight": 1
+      },
+      {
+        "id": "rat_matriarch",
+        "weight": 0.5
+      }
+    ]
+  },
+  {
+    "id": "sewers_slimes",
+    "type": "battle",
+    "icon": "🟢",
+    "text": "The sludge in the channel heaves, and something green and glistening oozes up onto the walkway.",
+    "table": [
+      {
+        "id": "sewer_slime",
+        "weight": 4
+      },
+      {
+        "id": "bloated_slime",
+        "weight": 2
+      },
+      {
+        "id": "acid_slime",
+        "weight": 1
+      }
+    ]
+  },
+  {
+    "id": "sewers_roaches",
+    "type": "battle",
+    "icon": "🪳",
+    "text": "The walls are moving. Cockroaches as big as cats come boiling out of every crack.",
+    "table": [
+      {
+        "id": "sewer_roach",
+        "weight": 3
+      },
+      {
+        "id": "giant_rat",
+        "weight": 1
+      }
+    ]
+  },
+  {
+    "id": "sewers_smugglers",
+    "type": "story",
+    "icon": "📦",
+    "text": "Lantern light ahead. A flat-bottomed punt glides along the main channel, stacked with crates, poled by two of Nestor's people. They haven't seen {party} yet.",
+    "choices": [
+      {
+        "label": "Call out a greeting (friend of Nestor's)",
+        "conditions": [
+          {
+            "type": "reputation",
+            "faction": "nestors_bandits",
+            "min": "friendly"
+          }
+        ],
+        "text": "The polers relax and raise a hand. \"Evening, friend. Nobody down here but us rats.\" One tosses {leader} a small purse as the punt slides by. \"For your discretion.\"",
+        "effects": [
+          {
+            "type": "rollLoot",
+            "table": "coin_purse"
+          },
+          {
+            "type": "reputation",
+            "faction": "nestors_bandits",
+            "amount": 25
+          }
+        ]
+      },
+      {
+        "label": "Ambush the punt",
+        "text": "{Party} drops onto the punt from the ledge.",
+        "effects": [
+          {
+            "type": "factionStat",
+            "faction": "nestors_bandits",
+            "stat": "suspicion",
+            "amount": 5
+          }
+        ],
+        "next": "sewers_smugglers_fight"
+      },
+      {
+        "label": "Keep to the shadows and let them pass",
+        "text": "The punt glides past close enough to touch. Nobody looks up."
+      }
+    ]
+  },
+  {
+    "id": "sewers_smugglers_fight",
+    "type": "battle",
+    "icon": "📦",
+    "provoked": true,
+    "text": "Nestor's smugglers drop their poles and draw knives.",
+    "monsters": [
+      {
+        "id": "nestor_enforcer",
+        "count": 1
+      },
+      {
+        "id": "nestor_knife_artist",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The crates are full of untaxed goods, and a few things nobody should be smuggling. {Party} helps {itself}."
+      },
+      {
+        "type": "rollLoot",
+        "table": "thornfang_contraband",
+        "rolls": 2
+      },
+      {
+        "type": "reputation",
+        "faction": "city_guard",
+        "amount": 50
+      }
+    ]
+  },
+  {
+    "id": "sewers_body_dump",
+    "type": "story",
+    "icon": "⚰️",
+    "text": "Voices echo from a side tunnel. Two of Nestor's heavies swing a long, heavy sack between them, count to three, and heave it into the deepest part of the channel. It sinks slowly. \"That's the last of Benno, then,\" one says.",
+    "choices": [
+      {
+        "label": "Look the other way (friend of Nestor's)",
+        "conditions": [
+          {
+            "type": "reputation",
+            "faction": "nestors_bandits",
+            "min": "friendly"
+          }
+        ],
+        "text": "{Leader} studies the brickwork until they've gone. Later, word reaches {party} that Nestor appreciates people who know when not to see things.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "nestors_bandits",
+            "amount": 50
+          }
+        ]
+      },
+      {
+        "label": "Step out and stop them",
+        "text": "\"Wrong tunnel, friend,\" says the bigger one, and cracks his knuckles.",
+        "effects": [
+          {
+            "type": "factionStat",
+            "faction": "nestors_bandits",
+            "stat": "suspicion",
+            "amount": 5
+          }
+        ],
+        "next": "sewers_body_dump_fight"
+      },
+      {
+        "label": "Wait until they've gone, then fish out the sack",
+        "text": "{Party} waits in the dark until their footsteps fade, then drags the sack out of the sludge. Poor Benno owed Nestor money, by the look of the ledger page stuffed in his pocket. He had a few coins left, too.",
+        "effects": [
+          {
+            "type": "rollLoot",
+            "table": "coin_purse"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sewers_body_dump_fight",
+    "type": "battle",
+    "icon": "⚰️",
+    "provoked": true,
+    "text": "Nestor's heavies come at {party}.",
+    "monsters": [
+      {
+        "id": "nestor_bruiser",
+        "count": 1
+      },
+      {
+        "id": "nestor_enforcer",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "{Party} pulls the sack out of the channel. It's a debtor called Benno, and he'll get a proper burial now. The City Guard will want to hear about this."
+      },
+      {
+        "type": "reputation",
+        "faction": "city_guard",
+        "amount": 75
+      }
+    ]
+  },
+  {
+    "id": "sewers_ladder",
+    "type": "story",
+    "icon": "🪜",
+    "text": "Daylight! A rusted iron ladder climbs the wall of a side shaft to a grate far above, where cart wheels rumble past.",
+    "choices": [
+      {
+        "label": "Climb up to the streets",
+        "text": "{Party} climbs the ladder, shoulders the grate aside, and comes up blinking into the city.",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 1,
+                "effects": [
+                  {
+                    "type": "travel",
+                    "location": "isaborne_palace_district"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "effects": [
+                  {
+                    "type": "travel",
+                    "location": "isaborne_docks"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "effects": [
+                  {
+                    "type": "travel",
+                    "location": "isaborne_slums"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "effects": [
+                  {
+                    "type": "travel",
+                    "location": "isaborne_trade_district"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Stay below",
+        "text": "{Party} leaves the ladder behind and goes deeper. There will be other ways up. Probably."
+      }
+    ]
+  },
+  {
+    "id": "sewers_brood_mother",
+    "type": "battle",
+    "icon": "🪳",
+    "provoked": true,
+    "text": "The tunnel opens into a vast, stinking sump. The floor is covered in shed shells, and in the middle of it all something enormous unfolds its legs: a cockroach the size of a cart. THE BROOD MOTHER. All around, her children start to chitter.",
+    "monsters": [
+      {
+        "id": "brood_mother",
+        "count": 1
+      },
+      {
+        "id": "sewer_roach",
+        "count": 2
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The Brood Mother crashes down into her nest of shells and lies still. Her children scatter into the walls. (Sewermen say she always comes back. There's always another Brood Mother.)"
+      },
+      {
+        "type": "record",
+        "record": "brood_mother_defeats"
+      }
+    ],
+    "onDefeat": [
+      {
+        "type": "text",
+        "text": "The Brood Mother's children swarm over {party}. Some time later, {party} wakes up somewhere far above, with no idea how. The Brood Mother is still down there."
+      }
+    ]
+  },
+  {
+    "id": "sewers_necro_chute",
+    "type": "story",
+    "icon": "💀",
+    "conditions": [
+      {
+        "type": "flag",
+        "flag": "necro_started"
+      }
+    ],
+    "text": "A rusted chute high in the tunnel wall coughs, and three wrapped bodies slither down into the sludge. Above, faint and far away, a cart rattles off. The chute runs straight up toward the Plague Pits.",
+    "choices": [
+      {
+        "label": "Search the bodies",
+        "text": "{Leader} cuts open the nearest wrapping. Inside, under the shroud, the dead man's hand is tied with black cord and stamped with chalk: a crowned skull. Then the wrapped shapes begin to move.",
+        "effects": [
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "notFlag",
+                "flag": "clue_sewer_chute"
+              }
+            ],
+            "then": [
+              {
+                "type": "setFlag",
+                "flag": "clue_sewer_chute"
+              },
+              {
+                "type": "factionStat",
+                "faction": "necromancer",
+                "stat": "clues",
+                "amount": 1
+              },
+              {
+                "type": "text",
+                "text": "🔍 The Necromancer is shipping bodies through the sewers, and every one is marked for the Hollow Crown. (+1 Clue)"
+              }
+            ],
+            "else": []
+          }
+        ],
+        "next": "sewers_necro_chute_dead"
+      },
+      {
+        "label": "Back away before they move",
+        "text": "{Party} backs away. Behind, the sludge begins to churn."
+      }
+    ]
+  },
+  {
+    "id": "sewers_necro_chute_dead",
+    "type": "battle",
+    "icon": "💀",
+    "provoked": true,
+    "text": "The dead tear free of their shrouds and lurch toward {party}.",
+    "monsters": [
+      {
+        "id": "shambling_corpse",
+        "count": 2
+      },
+      {
+        "id": "risen_rat",
+        "count": 2
+      }
+    ]
+  },
+  {
+    "id": "sewers_brine_rite",
+    "type": "story",
+    "icon": "🌊",
+    "conditions": [
+      {
+        "type": "flag",
+        "flag": "brine_started"
+      },
+      {
+        "type": "not",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "brine_choir_defeated"
+          }
+        ]
+      }
+    ],
+    "text": "The water in this channel is salt, and it's rising against the current. Green candle stubs bob on the surface. Ahead, three robed figures kneel on a ledge, singing to the water, and the water is singing back.",
+    "choices": [
+      {
+        "label": "Break up the rite",
+        "text": "{Party} charges along the ledge.",
+        "next": "sewers_brine_rite_fight"
+      },
+      {
+        "label": "Watch from the dark",
+        "text": "{Leader} listens until the hymn ends and the singers file away down a side tunnel toward the docks.",
+        "effects": [
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "notFlag",
+                "flag": "omen_sewer_rite"
+              }
+            ],
+            "then": [
+              {
+                "type": "setFlag",
+                "flag": "omen_sewer_rite"
+              },
+              {
+                "type": "factionStat",
+                "faction": "brine_choir",
+                "stat": "omens",
+                "amount": 1
+              },
+              {
+                "type": "text",
+                "text": "🌊 The Brine Choir is singing the sea up through the city's own drains. (+1 Omen)"
+              }
+            ],
+            "else": [
+              {
+                "type": "text",
+                "text": "The same hymn as before. The water rises a little higher every time."
+              }
+            ]
+          },
+          {
+            "type": "factionStat",
+            "faction": "brine_choir",
+            "stat": "tide",
+            "amount": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sewers_brine_rite_fight",
+    "type": "battle",
+    "icon": "🌊",
+    "provoked": true,
+    "text": "The acolytes break off their hymn, and something drowned climbs out of the salt water behind them.",
+    "monsters": [
+      {
+        "id": "brine_acolyte",
+        "count": 2
+      },
+      {
+        "id": "drowned_sailor",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "{Party} kicks the candles into the water. The salt tide drains away with a sigh."
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "omen_sewer_rite"
+          }
+        ],
+        "then": [
+          {
+            "type": "setFlag",
+            "flag": "omen_sewer_rite"
+          },
+          {
+            "type": "factionStat",
+            "faction": "brine_choir",
+            "stat": "omens",
+            "amount": 1
+          },
+          {
+            "type": "text",
+            "text": "🌊 The Brine Choir is singing the sea up through the city's own drains. (+1 Omen)"
+          }
+        ],
+        "else": []
+      },
+      {
+        "type": "factionStat",
+        "faction": "brine_choir",
+        "stat": "tide",
+        "amount": -5
+      }
+    ]
+  },
+  {
+    "id": "sewers_dice_vault",
+    "type": "story",
+    "icon": "🧱",
+    "text": "An alcove in the tunnel has been bricked up, and recently: the mortar is still pale. Scratched into one brick is a little crow, Nestor's mark. Behind it, something heavy clinks.",
+    "choices": [
+      {
+        "label": "Break the wall down and take what's inside",
+        "text": "{Party} knocks out the bricks. Inside: strongboxes, a ledger and a great deal of somebody else's money. Nestor will find out. Nestor always finds out.",
+        "effects": [
+          {
+            "type": "rollLoot",
+            "table": "thornfang_contraband",
+            "rolls": 2
+          },
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 60
+          },
+          {
+            "type": "reputation",
+            "faction": "nestors_bandits",
+            "amount": -300
+          },
+          {
+            "type": "factionStat",
+            "faction": "nestors_bandits",
+            "stat": "suspicion",
+            "amount": 25
+          }
+        ]
+      },
+      {
+        "label": "Report it to Captain Brannock",
+        "text": "{Leader} marks the spot and takes word to the Garrison. That night the Guard empties the vault, and Brannock is delighted. Somewhere, the Dice Man is asking questions.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "city_guard",
+            "amount": 150
+          },
+          {
+            "type": "factionStat",
+            "faction": "nestors_bandits",
+            "stat": "suspicion",
+            "amount": 15
+          }
+        ]
+      },
+      {
+        "label": "Leave it alone",
+        "text": "Some walls are best left standing."
+      }
+    ]
+  },
+  {
+    "id": "sewers_sparrow_shortcut",
+    "type": "story",
+    "icon": "🐦",
+    "text": "A small, grubby face peers down from a pipe overhead: one of Magpie's urchins, using the tunnels like a highway. \"Lost, are you?\"",
+    "choices": [
+      {
+        "label": "Follow the urchin (friend of the Rookery)",
+        "conditions": [
+          {
+            "type": "reputation",
+            "faction": "rookery_urchins",
+            "min": "friendly"
+          }
+        ],
+        "text": "\"Friends of Magpie don't get lost.\" The urchin leads {party} through a maze of pipes to a ladder, and is gone before {leader} can say thanks.",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 1,
+                "effects": [
+                  {
+                    "type": "travel",
+                    "location": "isaborne_palace_district"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "effects": [
+                  {
+                    "type": "travel",
+                    "location": "isaborne_docks"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "effects": [
+                  {
+                    "type": "travel",
+                    "location": "isaborne_slums"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "effects": [
+                  {
+                    "type": "travel",
+                    "location": "isaborne_trade_district"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Follow the urchin",
+        "conditions": [
+          {
+            "type": "not",
+            "conditions": [
+              {
+                "type": "reputation",
+                "faction": "rookery_urchins",
+                "min": "friendly"
+              }
+            ]
+          }
+        ],
+        "text": "The urchin grins and scampers off, and {party} follows, right into a nest of rats. Somewhere above, a child is laughing.",
+        "next": "sewers_rats"
+      },
+      {
+        "label": "Find the way alone",
+        "text": "The urchin shrugs and vanishes into the pipe."
+      }
+    ]
+  },
+  {
+    "id": "sewers_lost_patrol",
+    "type": "story",
+    "icon": "🛡️",
+    "text": "Two young City Guard watchmen stand back to back in a side tunnel, clubs raised at every shadow. \"We followed a smuggler down here,\" one admits. \"That was yesterday.\"",
+    "choices": [
+      {
+        "label": "Lead them out",
+        "text": "\"Stay close,\" says {leader}. They stay very close.",
+        "next": "sewers_lost_patrol_ambush"
+      },
+      {
+        "label": "Point them the right way and move on",
+        "text": "They hurry off in the direction {leader} points, and thank {party} over their shoulders.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "city_guard",
+            "amount": 10
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sewers_lost_patrol_ambush",
+    "type": "battle",
+    "icon": "🐀",
+    "text": "Halfway to the nearest ladder, the rats find them.",
+    "table": [
+      {
+        "id": "giant_rat",
+        "weight": 3
+      },
+      {
+        "id": "plague_rat",
+        "weight": 2
+      },
+      {
+        "id": "sewer_roach",
+        "weight": 2
+      }
+    ],
+    "allies": [
+      {
+        "id": "young_watchman",
+        "count": 2
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The watchmen know one thing about the sewers: where they came in. They lead {party} up a ladder to the streets, and Captain Brannock hears all about it."
+      },
+      {
+        "type": "reputation",
+        "faction": "city_guard",
+        "amount": 100
+      },
+      {
+        "type": "random",
+        "outcomes": [
+          {
+            "weight": 1,
+            "effects": [
+              {
+                "type": "travel",
+                "location": "isaborne_palace_district"
+              }
+            ]
+          },
+          {
+            "weight": 1,
+            "effects": [
+              {
+                "type": "travel",
+                "location": "isaborne_docks"
+              }
+            ]
+          },
+          {
+            "weight": 1,
+            "effects": [
+              {
+                "type": "travel",
+                "location": "isaborne_slums"
+              }
+            ]
+          },
+          {
+            "weight": 1,
+            "effects": [
+              {
+                "type": "travel",
+                "location": "isaborne_trade_district"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sewers_chancellor_courier",
+    "type": "story",
+    "icon": "📜",
+    "text": "By a junction lit by a single lantern, a well-dressed man with a gold signet ring hands a sealed satchel to a Thornfang cutthroat, who counts the coins inside twice. Neither of them has seen {party}.",
+    "choices": [
+      {
+        "label": "Intercept the satchel",
+        "text": "{Party} steps into the lantern light.",
+        "next": "sewers_chancellor_courier_fight"
+      },
+      {
+        "label": "Slip away and sell what the party saw",
+        "text": "{Leader} memorises the crest on the ring and slips away. The Azure Conclave pays handsomely for the story, and the Gilded Chamber begins to wonder who has been talking.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "azure_conclave",
+            "amount": 100
+          },
+          {
+            "type": "factionStat",
+            "faction": "gilded_chamber",
+            "stat": "suspicion",
+            "amount": 15
+          }
+        ]
+      },
+      {
+        "label": "Let it go",
+        "text": "Not the party's business. Not yet."
+      }
+    ]
+  },
+  {
+    "id": "sewers_chancellor_courier_fight",
+    "type": "battle",
+    "icon": "📜",
+    "provoked": true,
+    "text": "The courier shrieks, and the cutthroat draws steel.",
+    "monsters": [
+      {
+        "id": "chamber_informant",
+        "count": 1
+      },
+      {
+        "id": "thornfang_cutthroat",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "Inside the satchel: Thornfang pay, and orders in the Chancellor's own hand naming which caravans to rob next."
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "chancellor_secret"
+          }
+        ],
+        "then": [
+          {
+            "type": "setFlag",
+            "flag": "chancellor_secret"
+          },
+          {
+            "type": "text",
+            "text": "🗝️ The Chancellor has been paying the Thornfang to rob his rivals' caravans. Now the party has proof."
+          }
+        ],
+        "else": []
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 40
+      },
+      {
+        "type": "factionStat",
+        "faction": "gilded_chamber",
+        "stat": "suspicion",
+        "amount": 10
+      }
+    ]
+  },
+  {
+    "id": "sewers_krunk_escapee",
+    "type": "battle",
+    "icon": "🐺",
+    "provoked": true,
+    "text": "Gnawed bones litter the walkway, and something big has been sleeping here. It wakes: a scarred dire wolf wearing a broken spiked collar, escaped from Krunk's Arena and very, very hungry.",
+    "monsters": [
+      {
+        "id": "arena_dire_wolf",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The great wolf falls. Its collar is stamped KRUNK'S ARENA. Krunk will want to know."
+      },
+      {
+        "type": "giveItem",
+        "item": "arena_beast_collar"
+      }
+    ],
+    "conditions": [
+      {
+        "type": "lacksItem",
+        "item": "arena_beast_collar"
+      },
+      {
+        "type": "lacksItem",
+        "item": "arena_beast_collar"
+      }
+    ]
+  },
+  {
+    "id": "sewers_ley_runoff",
+    "type": "story",
+    "icon": "🔵",
+    "text": "A drain from the direction of the Magisterium Tower spills glowing blue water into the channel. Everything it touches hums. The slimes in this stretch have turned blue and are crackling with stolen magic.",
+    "gathering": [
+      {
+        "skill": "ley_draining",
+        "table": "magisterium_ley_well",
+        "text": "{Leader} draws off the ley-charged runoff before it can soak away"
+      }
+    ],
+    "choices": [
+      {
+        "label": "Clear out the arcane slimes",
+        "text": "{Party} wades in.",
+        "next": "sewers_ley_runoff_fight"
+      },
+      {
+        "label": "Report the leak quietly to the Magisterium",
+        "conditions": [
+          {
+            "type": "notDoneToday",
+            "key": "ley_runoff_report"
+          }
+        ],
+        "text": "A magister in blue cuffs listens, goes pale, and presses a few coins into {leader}'s hand. \"We'd be grateful if this stayed between us.\"",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "azure_conclave",
+            "amount": 75
+          },
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 15
+          },
+          {
+            "type": "markToday",
+            "key": "ley_runoff_report"
+          }
+        ]
+      },
+      {
+        "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "sewers_ley_runoff_fight",
+    "type": "battle",
+    "icon": "🔵",
+    "provoked": true,
+    "text": "The arcane slimes slide toward {party}, sparking.",
+    "table": [
+      {
+        "id": "arcane_slime",
+        "weight": 3
+      },
+      {
+        "id": "sewer_slime",
+        "weight": 1
+      }
+    ]
+  },
+  {
+    "id": "sewers_sump_hermit",
+    "type": "story",
+    "icon": "🧔",
+    "text": "A tiny fire burns on a dry ledge, and beside it sits an old man in a coat of patched oilskins, roasting something on a stick. \"Visitors! Thirty years down here and I still get visitors. Got any rat tails? I collect them. Don't ask.\"",
+    "choices": [
+      {
+        "label": "Trade 5 rat tails for one of his oddities",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "rat_tail",
+            "count": 5
+          }
+        ],
+        "text": "He counts the tails with enormous care, then rummages in his coat and hands over something he found in the water.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "rat_tail",
+            "count": 5
+          },
+          {
+            "type": "rollLoot",
+            "table": "sewer_salvage",
+            "rolls": 2
+          }
+        ]
+      },
+      {
+        "label": "Ask about the Brood Mother",
+        "text": "His face goes still. \"Her. She nests in the old sump under the Slums, where the three big drains meet. Follow the shed shells. And don't.\" He goes back to his roasting.",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "brood_lair_known"
+          },
+          {
+            "type": "text",
+            "text": "🪳 {Party} knows where the Brood Mother nests now: she'll be much easier to find."
+          }
+        ]
+      },
+      {
+        "label": "Wish him well and move on"
+      }
+    ]
+  },
+  {
+    "id": "sewers_brood_mother_lair",
+    "type": "battle",
+    "icon": "🪳",
+    "provoked": true,
+    "conditions": [
+      {
+        "type": "flag",
+        "flag": "brood_lair_known"
+      }
+    ],
+    "text": "Following the hermit's directions, {party} tracks the shed shells to the sump where the three great drains meet. The Brood Mother is home.",
+    "monsters": [
+      {
+        "id": "brood_mother",
+        "count": 1
+      },
+      {
+        "id": "sewer_roach",
+        "count": 2
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The Brood Mother crashes down into her nest and lies still. Her children scatter. (She always comes back.)"
+      },
+      {
+        "type": "record",
+        "record": "brood_mother_defeats"
+      }
+    ],
+    "onDefeat": [
+      {
+        "type": "text",
+        "text": "The Brood Mother's children swarm over {party}. Some time later, {party} wakes up far above, battered. She's still down there."
+      }
+    ]
+  },
+  {
+    "id": "sewers_fever_source",
+    "type": "storyChallenge",
+    "name": "The Fouled Outflow",
+    "icon": "🧪",
+    "oncePerDay": true,
+    "conditions": [
+      {
+        "type": "visited",
+        "location": "slums_encampment"
+      }
+    ],
+    "text": "A drain here is choked with rotting refuse and slime, and the backed-up filth is seeping into the Encampment's well. Hizard's people drink from that well. Clear it.",
+    "goal": {
+      "successes": 3,
+      "failures": 2,
+      "successLabel": "Cleared",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "haul",
+        "name": "Haul out the refuse",
+        "label": "Heave",
+        "text": "Rotten timber, sacks, a cart wheel and something that used to be a goat.",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "onSuccess": {
+          "text": "Out it comes, armful after armful."
+        },
+        "onFailure": {
+          "text": "It won't budge, and the smell is overwhelming."
+        }
+      },
+      {
+        "id": "find",
+        "name": "Find the blockage",
+        "label": "Search",
+        "text": "Somewhere down in the black water is whatever is really jamming the drain.",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "onSuccess": {
+          "text": "There: a jammed grate, half rusted through."
+        },
+        "onFailure": {
+          "text": "Groping blindly in the muck."
+        }
+      },
+      {
+        "id": "clear",
+        "name": "Break it free",
+        "label": "Wrench",
+        "text": "One last pull.",
+        "attribute": "strength",
+        "difficulty": "difficult",
+        "who": "choose",
+        "onSuccess": {
+          "text": "The grate tears free and the water rushes away clean."
+        },
+        "onFailure": {
+          "text": "Almost."
+        }
+      },
+      {
+        "id": "again",
+        "name": "One more try",
+        "label": "Try again",
+        "text": "Another go at it.",
+        "attribute": "constitution",
+        "difficulty": "average",
+        "who": "choose",
+        "onSuccess": {
+          "text": "With a groan, it gives."
+        },
+        "onFailure": {
+          "text": "No good."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The outflow runs clean. Up in the Encampment, Hizard's well will be sweet again by morning. Word gets around, the way it does down here.",
+      "effects": [
+        {
+          "type": "reputation",
+          "faction": "encampment",
+          "amount": 100
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "The disturbed filth stirs up something that was living in it.",
+      "next": "sewers_slimes"
+    }
+  },
+  {
+    "id": "sewers_lost_signet",
+    "type": "story",
+    "icon": "💍",
+    "text": "Something glints gold in the silt at the edge of the channel: a heavy signet ring, engraved with a noble house's crest.",
+    "choices": [
+      {
+        "label": "Fish it out",
+        "text": "{Leader} fishes it out and rubs it clean. Its owner would surely pay to have it back. Old Sallow would surely pay more.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "lost_noble_signet"
+          }
+        ]
+      },
+      {
+        "label": "Leave it"
+      }
+    ],
+    "conditions": [
+      {
+        "type": "lacksItem",
+        "item": "lost_noble_signet"
+      }
+    ]
+  },
+  {
+    "id": "sewers_flooded_chapel",
+    "type": "story",
+    "icon": "⛪",
+    "text": "Steps lead down from the tunnel into a forgotten crypt beneath the old temple, half drowned in black water. Saints' faces gaze down from the flooded walls, and a sunburst glints on a sunken altar. Bones stir in the water.",
+    "choices": [
+      {
+        "label": "Wade in for the relics",
+        "text": "{Party} wades into the crypt, and the dead rise to guard it.",
+        "next": "sewers_flooded_chapel_fight"
+      },
+      {
+        "label": "Leave the dead in peace"
+      }
+    ]
+  },
+  {
+    "id": "sewers_flooded_chapel_fight",
+    "type": "battle",
+    "icon": "⛪",
+    "provoked": true,
+    "text": "The crypt's dead rise from the black water.",
+    "monsters": [
+      {
+        "id": "grave_wight",
+        "count": 1
+      },
+      {
+        "id": "rattling_skeleton",
+        "count": 2
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "{Party} lifts the relics from the sunken altar. The Radiant Order will want them back."
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "flooded_chapel_relics"
+          }
+        ],
+        "then": [
+          {
+            "type": "setFlag",
+            "flag": "flooded_chapel_relics"
+          },
+          {
+            "type": "reputation",
+            "faction": "radiant_order",
+            "amount": 150
+          },
+          {
+            "type": "giveItem",
+            "item": "drowned_saints_medallion"
+          },
+          {
+            "type": "text",
+            "text": "Among the relics, a sunburst medallion still shines. Prelate Maudra will surely let the party keep that one."
+          }
+        ],
+        "else": [
+          {
+            "type": "reputation",
+            "faction": "radiant_order",
+            "amount": 25
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sewers_quiet_pickup",
+    "type": "storyChallenge",
+    "name": "The Quiet Pickup",
+    "icon": "📦",
+    "conditions": [
+      {
+        "type": "questGoal",
+        "quest": "dice_man_quiet_pickup",
+        "goal": 1
+      }
+    ],
+    "text": "The old cistern, just as the Dice Man said. In a dry niche sits an oilcloth package. But there are lanterns in the tunnel: a City Guard patrol is poking about down here tonight.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Unseen",
+      "failureLabel": "Noticed",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "creep",
+        "name": "Creep to the niche",
+        "label": "Sneak",
+        "text": "Lantern light sweeps the walkway.",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "onSuccess": {
+          "text": "Into the niche between sweeps of the light."
+        },
+        "onFailure": {
+          "text": "A boot scuffs. \"Did you hear that?\""
+        }
+      },
+      {
+        "id": "grab",
+        "name": "Take the package",
+        "label": "Lift it",
+        "text": "It's wedged in tight behind a loose brick.",
+        "attribute": "dexterity",
+        "difficulty": "average",
+        "who": "same",
+        "onSuccess": {
+          "text": "It slides free without a sound."
+        },
+        "onFailure": {
+          "text": "The brick clatters into the water."
+        }
+      },
+      {
+        "id": "away",
+        "name": "Slip away",
+        "label": "Back into the dark",
+        "text": "The patrol is turning this way.",
+        "attribute": "agility",
+        "difficulty": "difficult",
+        "who": "same",
+        "onSuccess": {
+          "text": "Gone before the lanterns arrive."
+        },
+        "onFailure": {
+          "text": "\"Oi! You there!\""
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The package is under {leader}'s coat and the patrol never knew anyone was there. The Dice Man will be pleased."
+    },
+    "onFailure": {
+      "text": "The patrol spots {party}, and {leader} has to drop the package and run. The drop will be restocked another night."
+    }
+  },
+  {
+    "id": "sewers_glowcap_lichen",
+    "type": "story",
+    "icon": "🍄",
+    "text": "On a damp brick arch above the channel, a patch of lichen glows a soft, cold green: glowcap, exactly as Aurelie described.",
+    "choices": [
+      {
+        "label": "Scrape some off carefully",
+        "effects": [
+          {
+            "type": "questProgress",
+            "quest": "potion_clean_distillate",
+            "goal": 1
+          }
+        ],
+        "text": "{Leader} scrapes a careful handful into a clean cloth. It glows faintly through the weave."
+      },
+      {
+        "label": "Leave it for now"
+      }
+    ],
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "potion_clean_distillate",
+        "status": "active"
+      },
+      {
+        "type": "questGoal",
+        "quest": "potion_clean_distillate",
+        "goal": 1,
+        "done": false
+      }
+    ]
+  }
+]

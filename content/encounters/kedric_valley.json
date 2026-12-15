@@ -1,0 +1,6666 @@
+[
+  {
+    "id": "kedric_path_derricks_mill",
+    "type": "path",
+    "to": "derricks_mill",
+    "text": "Where the King's Road meets the river, a great waterwheel turns beside a cluster of thatched roofs: Derrick's Mill."
+  },
+  {
+    "id": "kedric_path_hollin_farm",
+    "type": "path",
+    "to": "kedric_hollin_farm",
+    "text": "A painted sign by a gate reads \"HOLLIN DAIRY: MILK, CHEESE, NO GOBLINS\". Behind it, brown cows graze in the water meadows."
+  },
+  {
+    "id": "kedric_path_clover_meadow",
+    "type": "path",
+    "to": "kedric_clover_meadow",
+    "text": "A low hum carries across the fields. Following it, {party} finds a meadow of clover, a hive as tall as a cottage, and bees the size of sheepdogs."
+  },
+  {
+    "id": "kedric_path_ithnars_mausoleum",
+    "type": "path",
+    "to": "ithnars_mausoleum",
+    "text": "A goat track climbs away from the road into the foothills. At its end, a great stone door is set into the mountainside, glowing faintly with runes."
+  },
+  {
+    "id": "kedric_path_scalding_basin",
+    "type": "path",
+    "to": "scalding_basin",
+    "text": "Columns of steam rise beyond a ridge to the north. Over the top, the ground falls away into a basin of geysers and black lava rock."
+  },
+  {
+    "id": "derricks_path_blackroot_mire",
+    "type": "path",
+    "to": "blackroot_mire",
+    "text": "A boatman points downriver with his pole. \"Mire's that way. Black water, bad air, old stones. And the dragon, if you believe that.\""
+  },
+  {
+    "id": "kedric_beehive_harvest",
+    "type": "storyChallenge",
+    "name": "Raid the Giant Hive",
+    "icon": "🍯",
+    "text": "Smoke, a steady hand and no sudden moves.",
+    "goal": {
+      "successes": 2,
+      "failures": 1,
+      "successLabel": "Honey",
+      "failureLabel": "Bees roused",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "smoke",
+        "name": "Smoke the hive",
+        "label": "Smoke",
+        "attribute": "wisdom",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Enough smoke to calm them, not so much it angers them.",
+        "onSuccess": {
+          "text": "The humming drops to a drowsy murmur."
+        },
+        "onFailure": {
+          "text": "The humming rises to a roar."
+        }
+      },
+      {
+        "id": "cut",
+        "name": "Cut the comb",
+        "label": "Cut",
+        "attribute": "dexterity",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Slice out the comb without crushing a single bee.",
+        "onSuccess": {
+          "text": "A slab of dripping comb comes free."
+        },
+        "onFailure": {
+          "text": "A bee is crushed, and the whole hive smells it."
+        }
+      },
+      {
+        "id": "back_off",
+        "name": "Back away slowly",
+        "label": "Retreat",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Slowly. Slowly.",
+        "onSuccess": {
+          "text": "Out of the meadow without a sting."
+        },
+        "onFailure": {
+          "text": "A stumble, and the bees notice."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "{Party} gets away with armfuls of golden comb.",
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "honeycomb",
+          "count": [
+            2,
+            4
+          ]
+        },
+        {
+          "type": "random",
+          "outcomes": [
+            {
+              "weight": 3
+            },
+            {
+              "weight": 1,
+              "text": "Tucked in the deepest comb: a lump of royal jelly.",
+              "effects": [
+                {
+                  "type": "giveItem",
+                  "item": "royal_jelly"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "random",
+          "outcomes": [
+            {
+              "weight": 19
+            },
+            {
+              "weight": 1,
+              "text": "Tucked in the comb is a sealed brood cell, humming faintly.",
+              "effects": [
+                {
+                  "type": "giveItem",
+                  "item": "bee_drone_cell",
+                  "count": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "The hive erupts. Massive bees pour out, stings first.",
+      "next": "kedric_angry_bees"
+    }
+  },
+  {
+    "id": "kedric_angry_bees",
+    "type": "battle",
+    "icon": "🐝",
+    "provoked": true,
+    "text": "A cloud of massive bees comes at {party}.",
+    "monsters": [
+      {
+        "id": "kedric_giant_bee",
+        "count": 3
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "With the guards down, {party} helps {itself} to the hive."
+      },
+      {
+        "type": "giveItem",
+        "item": "honeycomb",
+        "count": [
+          2,
+          3
+        ]
+      }
+    ]
+  },
+  {
+    "id": "kedric_bees_smashed",
+    "type": "battle",
+    "icon": "🐝",
+    "provoked": true,
+    "text": "The hive splits open and the whole swarm comes out at once.",
+    "monsters": [
+      {
+        "id": "kedric_giant_bee",
+        "count": 4
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The meadow falls quiet. The broken hive is full of honey."
+      },
+      {
+        "type": "giveItem",
+        "item": "honeycomb",
+        "count": [
+          3,
+          5
+        ]
+      },
+      {
+        "type": "random",
+        "outcomes": [
+          {
+            "weight": 3
+          },
+          {
+            "weight": 2,
+            "text": "And in the royal cell: royal jelly.",
+            "effects": [
+              {
+                "type": "giveItem",
+                "item": "royal_jelly"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "kr_stuck_cart",
+    "type": "story",
+    "icon": "🛒",
+    "text": "A merchant's cart is sunk to its axles in a muddy rut, and the merchant is shoving at it while his mule watches.",
+    "choices": [
+      {
+        "label": "Put a shoulder to the wheel",
+        "next": "kr_stuck_cart_push"
+      },
+      {
+        "label": "Help yourselves to the cargo",
+        "text": "While the merchant curses, {party} lifts a bale of goods off the back and walks away. A King's Guard patrol hears about it before nightfall.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "caravan_trade_goods",
+            "count": 1
+          },
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 12
+          },
+          {
+            "type": "reputation",
+            "faction": "kings_guard",
+            "amount": -150
+          },
+          {
+            "type": "reputation",
+            "faction": "merchants_guild",
+            "amount": -50
+          }
+        ]
+      },
+      {
+        "label": "Ride on"
+      }
+    ]
+  },
+  {
+    "id": "kr_stuck_cart_push",
+    "type": "storyChallenge",
+    "name": "Push the Cart",
+    "icon": "🛒",
+    "text": "One big shove, all together.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s0",
+        "name": "Push",
+        "label": "Push",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Heave!",
+        "onSuccess": {
+          "text": "The wheel lurches up out of the rut."
+        },
+        "onFailure": {
+          "text": "Feet slip, and {leader} lands face first in the mud."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The merchant pumps {leader}'s hand. \"The Guild will hear of this!\" He pays for the help, too.",
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": 10
+        },
+        {
+          "type": "reputation",
+          "faction": "merchants_guild",
+          "amount": 25
+        },
+        {
+          "type": "giveXp",
+          "amount": 2
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "Muddy and bruised. The merchant gets it out himself in the end, and tosses {party} a coin for trying.",
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            1,
+            2
+          ],
+          "damageType": "bludgeoning"
+        },
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "kr_pilgrims",
+    "type": "story",
+    "icon": "🕊️",
+    "text": "A band of pilgrims in grey travelling cloaks is walking the King's Road toward the Wayside Shrine at Derrick's Mill, singing as they go.",
+    "choices": [
+      {
+        "label": "Walk with them a while",
+        "text": "{Party} walks with the pilgrims for a few miles. At the parting, the eldest lays a hand on {leader}'s head and blesses the journey.",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "pilgrims_blessing",
+            "party": true
+          },
+          {
+            "type": "reputation",
+            "faction": "radiant_order",
+            "amount": 25
+          },
+          {
+            "type": "giveXp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Share some food",
+        "conditions": [
+          {
+            "type": "hasItemOfType",
+            "tag": "food"
+          }
+        ],
+        "text": "The pilgrims are hungrier than they let on. They bless {party} warmly, and word reaches the Radiant Order.",
+        "effects": [
+          {
+            "type": "takeItemOfType",
+            "tag": "food",
+            "prefer": "cheapest"
+          },
+          {
+            "type": "addBuff",
+            "buff": "pilgrims_blessing",
+            "party": true
+          },
+          {
+            "type": "reputation",
+            "faction": "radiant_order",
+            "amount": 50
+          }
+        ]
+      },
+      {
+        "label": "Wish them well"
+      }
+    ]
+  },
+  {
+    "id": "kr_painted_wagons",
+    "type": "story",
+    "icon": "🎻",
+    "text": "A line of brightly painted wagons has stopped by a stream. Travelling folk are cooking, mending harness and playing fiddles, and an old woman with gold rings beckons {party} over.",
+    "choices": [
+      {
+        "label": "Have your fortune told (5 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 5
+          }
+        ],
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 5
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "text": "\"Luck rides with you on this road.\" She folds the cards away.",
+                "effects": [
+                  {
+                    "type": "addBuff",
+                    "buff": "road_luck",
+                    "party": true
+                  }
+                ]
+              },
+              {
+                "weight": 2,
+                "text": "\"The next fight goes your way, I think.\" She smiles.",
+                "effects": [
+                  {
+                    "type": "addBuff",
+                    "buff": "fortune_favored",
+                    "party": true
+                  }
+                ]
+              },
+              {
+                "weight": 2,
+                "text": "\"A good wind at your back.\" The cards are kind.",
+                "effects": [
+                  {
+                    "type": "addBuff",
+                    "buff": "lucky",
+                    "party": true
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Buy a curio (30 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 30
+          }
+        ],
+        "text": "A young man unwraps a cloth full of odd little things from far-off places.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 30
+          },
+          {
+            "type": "rollLoot",
+            "table": "curious_trinkets"
+          }
+        ]
+      },
+      {
+        "label": "Join the dance",
+        "next": "kr_wagon_dance"
+      },
+      {
+        "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "kr_wagon_dance",
+    "type": "storyChallenge",
+    "name": "Dance by the Wagons",
+    "icon": "💃",
+    "text": "The fiddles speed up. Keep up, and keep the crowd on your side.",
+    "goal": {
+      "successes": 2,
+      "failures": 1,
+      "successLabel": "Cheers",
+      "failureLabel": "Stumbles",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "feet",
+        "name": "Keep the step",
+        "label": "Dance",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Faster and faster.",
+        "onSuccess": {
+          "text": "Light on the feet!"
+        },
+        "onFailure": {
+          "text": "A trip, and a laugh from the crowd."
+        }
+      },
+      {
+        "id": "flair",
+        "name": "Play to the crowd",
+        "label": "Flourish",
+        "attribute": "charisma",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "A bow, a spin, a grin.",
+        "onSuccess": {
+          "text": "The crowd roars."
+        },
+        "onFailure": {
+          "text": "Polite clapping."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The dance ends in cheers. The travellers press coins and a lucky ribbon on {party}.",
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": 10
+        },
+        {
+          "type": "addBuff",
+          "buff": "road_luck",
+          "party": true
+        },
+        {
+          "type": "giveXp",
+          "amount": 3
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "Everyone laughs, {party} included. They share their supper anyway.",
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "fresh_bread",
+          "count": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "kr_great_caravan",
+    "type": "story",
+    "icon": "🐫",
+    "text": "A great caravan rolls into view: forty wagons, camels from the deserts, outriders and a caravan master in a tall hat, shouting for guards. \"The road's been bad all season. Good coin for good swords!\"",
+    "choices": [
+      {
+        "label": "Sign on as guards",
+        "text": "{Party} falls in alongside the wagons.",
+        "next": "kr_caravan_run_1"
+      },
+      {
+        "label": "Not today"
+      }
+    ]
+  },
+  {
+    "id": "kr_caravan_run_1",
+    "type": "battle",
+    "icon": "🐫",
+    "provoked": true,
+    "text": "A mile on, goblins pour out of a ditch at the lead wagon.",
+    "monsters": [
+      {
+        "id": "bt_goblin_raider",
+        "count": 3
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The goblins scatter. The caravan rolls on, and a few miles later, the hedges move again..."
+      },
+      {
+        "type": "startEncounter",
+        "encounter": "kr_caravan_run_2"
+      }
+    ]
+  },
+  {
+    "id": "kr_caravan_run_2",
+    "type": "battle",
+    "icon": "🐫",
+    "provoked": true,
+    "text": "A bugbear crashes out of the hedge with goblin slingers behind it.",
+    "monsters": [
+      {
+        "id": "bt_bugbear",
+        "count": 1
+      },
+      {
+        "id": "bt_goblin_slinger",
+        "count": 2
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "At dusk, as the wagons circle for the night, a hobgoblin leads a last rush on the camp."
+      },
+      {
+        "type": "startEncounter",
+        "encounter": "kr_caravan_run_3"
+      }
+    ]
+  },
+  {
+    "id": "kr_caravan_run_3",
+    "type": "battle",
+    "icon": "🐫",
+    "provoked": true,
+    "text": "Torches in the dark: a hobgoblin and his raiders.",
+    "monsters": [
+      {
+        "id": "bt_hobgoblin",
+        "count": 1
+      },
+      {
+        "id": "bt_goblin_raider",
+        "count": 2
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The caravan master pays every coin he promised, and adds a bale of goods. \"Ride with us any time.\""
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 60
+      },
+      {
+        "type": "giveItem",
+        "item": "caravan_trade_goods",
+        "count": 1
+      },
+      {
+        "type": "reputation",
+        "faction": "merchants_guild",
+        "amount": 100
+      },
+      {
+        "type": "reputation",
+        "faction": "kings_guard",
+        "amount": 50
+      }
+    ]
+  },
+  {
+    "id": "kr_goblin_raid",
+    "type": "battle",
+    "icon": "👺",
+    "provoked": true,
+    "text": "Goblins are swarming a merchant's cart while a hobgoblin barks orders. The merchant is up on the cart's roof, swinging a frying pan.",
+    "monsters": [
+      {
+        "id": "bt_goblin_raider",
+        "count": 2
+      },
+      {
+        "id": "bt_goblin_slinger",
+        "count": 1
+      },
+      {
+        "id": "bt_hobgoblin",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The merchant climbs down, frying pan still in hand. \"You've saved my stock and my neck.\""
+      },
+      {
+        "type": "random",
+        "outcomes": [
+          {
+            "weight": 1,
+            "effects": [
+              {
+                "type": "giveItem",
+                "item": "gold",
+                "count": 15
+              }
+            ]
+          },
+          {
+            "weight": 1,
+            "effects": [
+              {
+                "type": "giveItem",
+                "item": "caravan_trade_goods",
+                "count": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "reputation",
+        "faction": "kings_guard",
+        "amount": 50
+      }
+    ]
+  },
+  {
+    "id": "kr_bugbear_ambush",
+    "type": "storyChallenge",
+    "name": "Hedgerow Ambush",
+    "icon": "🐻",
+    "text": "The hedgerow beside the road is too quiet. No birds at all.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s0",
+        "name": "Look",
+        "label": "Look",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Look closer.",
+        "onSuccess": {
+          "text": "There: yellow eyes in the hawthorn. {Party} gets ready before they jump."
+        },
+        "onFailure": {
+          "text": "The hedge explodes."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "Ready for them!",
+      "effects": [
+        {
+          "type": "addBuff",
+          "buff": "keen_eyes",
+          "party": true
+        }
+      ],
+      "next": "kr_bugbear_fight"
+    },
+    "onFailure": {
+      "text": "A morningstar comes out of the leaves before anyone can react.",
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            2,
+            4
+          ],
+          "damageType": "bludgeoning"
+        }
+      ],
+      "next": "kr_bugbear_fight"
+    }
+  },
+  {
+    "id": "kr_bugbear_fight",
+    "type": "battle",
+    "icon": "🐻",
+    "provoked": true,
+    "text": "A bugbear and its goblins charge out of the hedgerow.",
+    "monsters": [
+      {
+        "id": "bt_bugbear",
+        "count": 1
+      },
+      {
+        "id": "bt_goblin_slinger",
+        "count": 2
+      }
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "kr_masked_raiders",
+    "type": "battle",
+    "icon": "🎭",
+    "provoked": true,
+    "text": "\"Goblins!\" shouts a carter, and three figures in goblin masks charge out of the trees. Tall goblins. Very tall.",
+    "monsters": [
+      {
+        "id": "masked_raider",
+        "count": 3
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "One of the masks comes away in {leader}'s hand. Underneath is an ordinary, unshaven human face, and in the raider's purse, a Nestor tally coin. Someone is dressing up as goblins."
+      },
+      {
+        "type": "setFlag",
+        "flag": "kv_saw_masks"
+      }
+    ]
+  },
+  {
+    "id": "kr_kings_guard_patrol",
+    "type": "story",
+    "icon": "🛡️",
+    "text": "A patrol of the King's Guard rides up in blue and steel. \"Papers, travellers, and your business on the road.\"",
+    "choices": [
+      {
+        "label": "Show your papers",
+        "conditions": [
+          {
+            "type": "reputation",
+            "faction": "city_guard",
+            "min": -2999
+          },
+          {
+            "type": "reputation",
+            "faction": "kings_guard",
+            "max": 999
+          }
+        ],
+        "text": "The corporal checks them, nods, and shares the news: goblins seen near the mountain track, bandits near the mill. \"Keep your eyes open.\"",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "kings_guard",
+            "amount": 10
+          },
+          {
+            "type": "giveXp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Greet them as friends",
+        "conditions": [
+          {
+            "type": "reputation",
+            "faction": "kings_guard",
+            "min": 1000
+          }
+        ],
+        "text": "\"Ah, it's you!\" The patrol shares its rations and the latest reports from the road.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "hunters_stew",
+            "count": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "kings_guard",
+            "amount": 10
+          },
+          {
+            "type": "giveXp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Run for it",
+        "conditions": [
+          {
+            "type": "reputation",
+            "faction": "city_guard",
+            "max": -3000
+          }
+        ],
+        "text": "The corporal checks the wanted list, and draws his sword.",
+        "next": "kr_patrol_arrest"
+      }
+    ]
+  },
+  {
+    "id": "kr_patrol_arrest",
+    "type": "battle",
+    "icon": "🛡️",
+    "provoked": true,
+    "text": "The patrol closes in to make the arrest.",
+    "monsters": [
+      {
+        "id": "young_watchman",
+        "count": 3
+      }
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "kr_ogre_toll",
+    "type": "story",
+    "icon": "👹",
+    "text": "An ogre is sitting on the parapet of a little stone bridge, picking his teeth with a fence post. \"Bridge is mine. Toll is twenty gold. Or I eat you.\"",
+    "choices": [
+      {
+        "label": "Pay the toll (20 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 20
+          }
+        ],
+        "text": "The ogre bites each coin and waves {party} across.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 20
+          }
+        ]
+      },
+      {
+        "label": "Outwit him",
+        "next": "kr_ogre_riddle"
+      },
+      {
+        "label": "Fight",
+        "next": "kr_ogre_fight"
+      }
+    ]
+  },
+  {
+    "id": "kr_ogre_riddle",
+    "type": "storyChallenge",
+    "name": "Outwit the Ogre",
+    "icon": "🧠",
+    "text": "Ogres are strong. Ogres are not clever.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s0",
+        "name": "Trick",
+        "label": "Trick",
+        "attribute": "intelligence",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Convince him the toll is already paid. Or that the bridge belongs to someone bigger.",
+        "onSuccess": {
+          "text": "The ogre frowns, counts on his fingers, and lets {party} past. He even hands over his \"toll box\"."
+        },
+        "onFailure": {
+          "text": "The ogre thinks very hard, and decides he's being tricked."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "Over the bridge, with the ogre's takings.",
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": 15
+        },
+        {
+          "type": "giveXp",
+          "amount": 4
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "\"Liar! Now I eat you.\"",
+      "next": "kr_ogre_fight"
+    }
+  },
+  {
+    "id": "kr_ogre_fight",
+    "type": "battle",
+    "icon": "👹",
+    "provoked": true,
+    "text": "The ogre heaves himself off the parapet, club in hand.",
+    "monsters": [
+      {
+        "id": "bt_ogre",
+        "count": 1
+      }
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "kr_runaway_heifer",
+    "type": "storyChallenge",
+    "name": "Runaway Heifer",
+    "icon": "🐄",
+    "text": "A brown heifer with a Hollin ear-tag is galloping down the King's Road with half a fence around her neck.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s0",
+        "name": "Catch",
+        "label": "Catch",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Head her off before she reaches the river.",
+        "onSuccess": {
+          "text": "A sprint, a grab, and the heifer is caught."
+        },
+        "onFailure": {
+          "text": "The heifer is faster, and heavier, than she looks."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The Hollins are delighted to get her back, and load {party} up with milk and cheese.",
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "fresh_milk",
+          "count": 2
+        },
+        {
+          "type": "giveItem",
+          "item": "valley_cheese",
+          "count": 1
+        },
+        {
+          "type": "giveXp",
+          "amount": 2
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "{Leader} is knocked flat and the heifer trots off home on her own.",
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            1,
+            3
+          ],
+          "damageType": "bludgeoning"
+        }
+      ]
+    }
+  },
+  {
+    "id": "kr_road_shrine",
+    "type": "story",
+    "icon": "🪨",
+    "text": "A cairn of white stones stands by the road, hung with ribbons and scattered with copper coins left by travellers for luck.",
+    "choices": [
+      {
+        "label": "Leave an offering (2 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 2
+          }
+        ],
+        "text": "{Leader} adds a coin to the cairn. The road ahead looks a little brighter.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 2
+          },
+          {
+            "type": "addBuff",
+            "buff": "road_luck",
+            "party": true
+          }
+        ]
+      },
+      {
+        "label": "Take the coins",
+        "text": "{Party} scoops up the offerings. A cold wind blows down the road.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": [
+              6,
+              12
+            ]
+          },
+          {
+            "type": "addBuff",
+            "buff": "unlucky",
+            "party": true
+          }
+        ]
+      },
+      {
+        "label": "Walk on"
+      }
+    ]
+  },
+  {
+    "id": "kr_abandoned_wagon",
+    "type": "story",
+    "icon": "🛞",
+    "text": "An overturned wagon lies in the ditch, its cargo slashed open and goblin arrows stuck in the boards. The horses are gone.",
+    "choices": [
+      {
+        "label": "Search the wreck",
+        "text": "The raiders missed a few things.",
+        "effects": [
+          {
+            "type": "rollLoot",
+            "table": "goblin_raider_loot"
+          }
+        ]
+      },
+      {
+        "label": "Follow the tracks",
+        "next": "kr_wagon_tracks"
+      }
+    ],
+    "conditions": [
+      {
+        "type": "lacksItem",
+        "item": "crude_goblin_mask"
+      }
+    ]
+  },
+  {
+    "id": "kr_wagon_tracks",
+    "type": "storyChallenge",
+    "name": "Follow the Tracks",
+    "icon": "👣",
+    "text": "Small feet... and big boots. Boots don't belong to goblins.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s0",
+        "name": "Track",
+        "label": "Track",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Follow the boot prints.",
+        "onSuccess": {
+          "text": "The prints lead to a hollow oak: a raiders' stash, with a goblin mask hanging on a nail."
+        },
+        "onFailure": {
+          "text": "The tracks vanish on the stony ground."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "Inside: stolen coin, and a crude goblin mask made for a human face.",
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": [
+            20,
+            35
+          ]
+        },
+        {
+          "type": "giveItem",
+          "item": "crude_goblin_mask",
+          "count": 1
+        },
+        {
+          "type": "setFlag",
+          "flag": "kv_saw_masks"
+        },
+        {
+          "type": "if",
+          "conditions": [
+            {
+              "type": "quest",
+              "quest": "kv_masks_of_nestor",
+              "status": "active"
+            }
+          ],
+          "then": [
+            {
+              "type": "questProgress",
+              "quest": "kv_masks_of_nestor"
+            }
+          ]
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "Nothing but a cold trail."
+    }
+  },
+  {
+    "id": "dm_lost_ring",
+    "type": "story",
+    "icon": "💍",
+    "text": "The miller's daughter is crying on the bank. \"My ring! It fell in the millrace, it was my gran's!\"",
+    "choices": [
+      {
+        "label": "Fish for it",
+        "conditions": [
+          {
+            "type": "skill",
+            "skill": "fishing",
+            "min": 1
+          }
+        ],
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "text": "Third cast, and the ring comes up hooked on a weed. She hugs {leader}, then runs to fetch a reward.",
+                "effects": [
+                  {
+                    "type": "giveItem",
+                    "item": "gold",
+                    "count": 15
+                  },
+                  {
+                    "type": "giveItem",
+                    "item": "river_trout",
+                    "count": 1
+                  }
+                ]
+              },
+              {
+                "weight": 2,
+                "text": "Only weed and an old boot. The ring is lost.",
+                "effects": [
+                  {
+                    "type": "giveItem",
+                    "item": "old_boot",
+                    "count": 1
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Reach in after it",
+        "next": "dm_ring_reach"
+      },
+      {
+        "label": "Sympathise and move on"
+      }
+    ]
+  },
+  {
+    "id": "dm_ring_reach",
+    "type": "storyChallenge",
+    "name": "Into the Millrace",
+    "icon": "💍",
+    "text": "The water is fast and cold, and the wheel is close.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s0",
+        "name": "Grab",
+        "label": "Grab",
+        "attribute": "dexterity",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Feel along the stones.",
+        "onSuccess": {
+          "text": "Fingers close on a little gold ring."
+        },
+        "onFailure": {
+          "text": "The current shoves {leader} under the wheel's spray."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The girl's family can't thank {party} enough.",
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": 15
+        },
+        {
+          "type": "giveXp",
+          "amount": 2
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "Soaked to the bone, and no ring.",
+      "effects": [
+        {
+          "type": "addBuff",
+          "buff": "soaked"
+        }
+      ]
+    }
+  },
+  {
+    "id": "dm_mill_rats",
+    "type": "battle",
+    "icon": "🐀",
+    "provoked": true,
+    "text": "Squealing in the grain store: giant rats, fat on stolen flour, and they don't want to leave.",
+    "monsters": [
+      {
+        "id": "giant_rat",
+        "count": 3
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "Mirabel Derrick pays in loaves still warm from the oven."
+      },
+      {
+        "type": "giveItem",
+        "item": "fresh_bread",
+        "count": 2
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 5
+      }
+    ]
+  },
+  {
+    "id": "dm_market_day",
+    "type": "story",
+    "icon": "🧺",
+    "text": "It's market day at the mill. Farmers have set up stalls of cheese, milk and wool by the waterwheel, and a pedlar from a passing caravan has a tray of odd goods.",
+    "choices": [
+      {
+        "label": "Buy milk and cheese (6 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 6
+          }
+        ],
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 6
+          },
+          {
+            "type": "giveItem",
+            "item": "fresh_milk",
+            "count": 2
+          },
+          {
+            "type": "giveItem",
+            "item": "valley_cheese",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "label": "Buy wool (4 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 4
+          }
+        ],
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 4
+          },
+          {
+            "type": "giveItem",
+            "item": "wool_bundle",
+            "count": 3
+          }
+        ]
+      },
+      {
+        "label": "Haggle with the pedlar (20 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 20
+          }
+        ],
+        "next": "dm_pedlar_haggle"
+      },
+      {
+        "label": "Just browse"
+      }
+    ]
+  },
+  {
+    "id": "dm_pedlar_haggle",
+    "type": "storyChallenge",
+    "name": "Haggle with the Pedlar",
+    "icon": "🗣️",
+    "text": "He wants twenty. It's worth fifteen. Maybe.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s0",
+        "name": "Haggle",
+        "label": "Haggle",
+        "attribute": "charisma",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Point out every scratch.",
+        "onSuccess": {
+          "text": "He sighs and throws something extra in."
+        },
+        "onFailure": {
+          "text": "He won't budge an inch."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "A bargain, and a bit more besides.",
+      "effects": [
+        {
+          "type": "takeItem",
+          "item": "gold",
+          "count": 20
+        },
+        {
+          "type": "rollLoot",
+          "table": "caravanserai_wares"
+        },
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": 5
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "Full price, then.",
+      "effects": [
+        {
+          "type": "takeItem",
+          "item": "gold",
+          "count": 20
+        },
+        {
+          "type": "rollLoot",
+          "table": "caravanserai_wares"
+        }
+      ]
+    }
+  },
+  {
+    "id": "dm_toll_dispute",
+    "type": "storyChallenge",
+    "name": "The Bridge Toll",
+    "icon": "🌉",
+    "text": "Two carters have their wagons nose to nose on the bridge, each insisting the other pays the toll. A queue is building.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s0",
+        "name": "Settle it",
+        "label": "Settle it",
+        "attribute": "charisma",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Find a fair answer before they come to blows.",
+        "onSuccess": {
+          "text": "Split the toll and both go first. They grumble and agree."
+        },
+        "onFailure": {
+          "text": "Now they're both shouting at {leader}."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "Both carters tip {party}, and the queue cheers.",
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": 8
+        },
+        {
+          "type": "reputation",
+          "faction": "merchants_guild",
+          "amount": 25
+        },
+        {
+          "type": "giveXp",
+          "amount": 2
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "They push past in the end. Somebody remembers {leader} as a busybody.",
+      "effects": [
+        {
+          "type": "reputation",
+          "faction": "merchants_guild",
+          "amount": -10
+        }
+      ]
+    }
+  },
+  {
+    "id": "dm_waterwheel_jam",
+    "type": "storyChallenge",
+    "name": "The Jammed Wheel",
+    "icon": "⚙️",
+    "text": "The great waterwheel has groaned to a halt with something tangled in its paddles. The whole mill is waiting.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s0",
+        "name": "Heave",
+        "label": "Heave",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Haul the tangle free.",
+        "onSuccess": {
+          "text": "With a crack, the wheel turns again."
+        },
+        "onFailure": {
+          "text": "The tangle won't budge, and {leader} ends up in the river."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The mill rumbles back to life.",
+      "effects": [
+        {
+          "type": "giveXp",
+          "amount": 3
+        },
+        {
+          "type": "random",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "It was only driftwood and an old boot.",
+              "effects": [
+                {
+                  "type": "giveItem",
+                  "item": "old_boot",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "It was a drowned goblin, still with its loot sack.",
+              "effects": [
+                {
+                  "type": "rollLoot",
+                  "table": "goblin_raider_loot"
+                },
+                {
+                  "type": "giveItem",
+                  "item": "gold",
+                  "count": 6
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "Mirabel fetches a long pole and does it herself, shaking her head.",
+      "effects": [
+        {
+          "type": "addBuff",
+          "buff": "soaked"
+        }
+      ]
+    }
+  },
+  {
+    "id": "dm_pie_contest",
+    "type": "story",
+    "icon": "🥧",
+    "text": "The Millwheel Inn is holding its pie-eating contest. \"Three gold to enter, ten for the winner, and all the pie you can eat!\"",
+    "choices": [
+      {
+        "label": "Enter (3 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 3
+          }
+        ],
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 3
+          }
+        ],
+        "next": "dm_pie_eat"
+      },
+      {
+        "label": "Watch"
+      }
+    ]
+  },
+  {
+    "id": "dm_pie_eat",
+    "type": "storyChallenge",
+    "name": "The Pie Contest",
+    "icon": "🥧",
+    "text": "Pie after pie after pie.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s0",
+        "name": "Eat",
+        "label": "Eat",
+        "attribute": "constitution",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Pace yourself. Or don't.",
+        "onSuccess": {
+          "text": "One last crust, and the bell rings!"
+        },
+        "onFailure": {
+          "text": "One pie too many."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "Champion pie-eater of Derrick's Mill!",
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": 10
+        },
+        {
+          "type": "addBuff",
+          "buff": "full_belly",
+          "party": true
+        },
+        {
+          "type": "giveXp",
+          "amount": 2
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "Beaten by a farmer's boy half {leader}'s size, but very, very full.",
+      "effects": [
+        {
+          "type": "addBuff",
+          "buff": "full_belly",
+          "party": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "dm_aldric_muster",
+    "type": "story",
+    "icon": "💂",
+    "oncePerDay": true,
+    "text": "Sergeant Aldric has the village lads drilling on the green with spears and pitchforks. \"You there! Show these farmers how it's done.\"",
+    "choices": [
+      {
+        "label": "Join the drill",
+        "text": "An hour of drill, and the farmers are standing a little straighter. So is {leader}.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "amount": 3
+          },
+          {
+            "type": "reputation",
+            "faction": "kings_guard",
+            "amount": 25
+          },
+          {
+            "type": "addBuff",
+            "buff": "steady_aim",
+            "party": true
+          }
+        ]
+      },
+      {
+        "label": "Another time"
+      }
+    ]
+  },
+  {
+    "id": "dm_rue_errand",
+    "type": "story",
+    "icon": "🌿",
+    "text": "Gammer Rue is hobbling along the riverbank with a basket. \"Three good herbs, quick as you can, before my kettle boils dry. I'll make it worth your while.\"",
+    "choices": [
+      {
+        "label": "Give her 3 herbs",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "herb",
+            "count": 3
+          }
+        ],
+        "text": "\"Good, good.\" She sorts them in a blink and gives {party} some of her own best, with a tip about where the chamomile grows thickest.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "herb",
+            "count": 3
+          },
+          {
+            "type": "giveItem",
+            "item": "chamomile",
+            "count": 2
+          },
+          {
+            "type": "giveItem",
+            "item": "frostmint",
+            "count": 1
+          },
+          {
+            "type": "giveXp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Haven't got any"
+      }
+    ]
+  },
+  {
+    "id": "dm_drunk_pilgrim",
+    "type": "story",
+    "icon": "🍷",
+    "text": "A pilgrim who has clearly found the Millwheel's ale is singing hymns to a horse trough.",
+    "choices": [
+      {
+        "label": "Walk him back to the shrine",
+        "text": "Sister Anwen sighs, thanks {party}, and blesses everyone, the trough included.",
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 0.25
+          },
+          {
+            "type": "reputation",
+            "faction": "radiant_order",
+            "amount": 25
+          }
+        ]
+      },
+      {
+        "label": "Lighten his purse",
+        "text": "{Party} relieves him of a few coins. Somewhere, a bell tolls disapprovingly.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 8
+          },
+          {
+            "type": "reputation",
+            "faction": "radiant_order",
+            "amount": -25
+          }
+        ]
+      },
+      {
+        "label": "Leave him to it"
+      }
+    ]
+  },
+  {
+    "id": "dm_fishing_contest",
+    "type": "story",
+    "icon": "🎣",
+    "oncePerDay": true,
+    "text": "Anglers line the riverbank for the Derrick's Mill fishing contest. \"Biggest fish by the noon bell wins the prize!\"",
+    "choices": [
+      {
+        "label": "Enter the contest",
+        "next": "dm_fishing_run"
+      },
+      {
+        "label": "Watch"
+      }
+    ]
+  },
+  {
+    "id": "dm_fishing_run",
+    "type": "storyChallenge",
+    "name": "The Fishing Contest",
+    "icon": "🎣",
+    "text": "Cast, wait, and hope.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "angler",
+        "name": "Fish (skilled)",
+        "label": "Fish",
+        "attribute": "perception",
+        "difficulty": "easy",
+        "who": "choose",
+        "conditions": [
+          {
+            "type": "skill",
+            "skill": "fishing",
+            "min": 3
+          }
+        ],
+        "text": "An angler knows where the big ones lie.",
+        "onSuccess": {
+          "text": "A monster pike!"
+        },
+        "onFailure": {
+          "text": "Only tiddlers today."
+        }
+      },
+      {
+        "id": "novice",
+        "name": "Fish",
+        "label": "Fish",
+        "attribute": "perception",
+        "difficulty": "difficult",
+        "who": "choose",
+        "conditions": [
+          {
+            "type": "not",
+            "conditions": [
+              {
+                "type": "skill",
+                "skill": "fishing",
+                "min": 3
+              }
+            ]
+          }
+        ],
+        "text": "Beginner's luck?",
+        "onSuccess": {
+          "text": "Beginner's luck! A huge pike."
+        },
+        "onFailure": {
+          "text": "Not a nibble."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The biggest fish of the day!",
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "pike",
+          "count": 1
+        },
+        {
+          "type": "if",
+          "conditions": [
+            {
+              "type": "notFlag",
+              "flag": "kv_angler_champion"
+            }
+          ],
+          "then": [
+            {
+              "type": "text",
+              "text": "Mirabel hangs the champion's prize around {leader}'s neck: a carved wooden fish."
+            },
+            {
+              "type": "giveItem",
+              "item": "anglers_charm",
+              "count": 1
+            },
+            {
+              "type": "setFlag",
+              "flag": "kv_angler_champion"
+            }
+          ],
+          "else": [
+            {
+              "type": "giveItem",
+              "item": "gold",
+              "count": 15
+            }
+          ]
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "Mirabel Derrick wins again, as she does most years.",
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "pond_perch",
+          "count": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "dm_goblin_spy",
+    "type": "storyChallenge",
+    "name": "A Goblin in the Loft",
+    "icon": "👀",
+    "text": "A little face peers down from the mill's grain loft, then ducks out of sight.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s0",
+        "name": "Search",
+        "label": "Search",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Search the loft.",
+        "onSuccess": {
+          "text": "{Leader} hauls a goblin scout out from behind the sacks. It has a map of the village, with the bridge circled."
+        },
+        "onFailure": {
+          "text": "Only sacks and dust. A small figure slips away along the river."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "Sergeant Aldric takes one look at the map and goes pale. \"They're coming for the bridge.\" He'll want to talk to {party}.",
+      "effects": [
+        {
+          "type": "setFlag",
+          "flag": "kv_goblin_spy_caught"
+        },
+        {
+          "type": "reputation",
+          "faction": "kings_guard",
+          "amount": 50
+        },
+        {
+          "type": "giveXp",
+          "amount": 3
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "It's gone. It might be back."
+    }
+  },
+  {
+    "id": "dm_flood_warning",
+    "type": "storyChallenge",
+    "name": "The River Rises",
+    "icon": "🌊",
+    "text": "After a night of rain the river is climbing the bank toward the houses. The villagers are filling sandbags.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s0",
+        "name": "Haul",
+        "label": "Haul",
+        "attribute": "constitution",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Carry sandbags until the wall is high enough.",
+        "onSuccess": {
+          "text": "The wall holds, and the water turns aside."
+        },
+        "onFailure": {
+          "text": "Exhausted, and the water still came in at the inn."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The village cheers {party} and brings out bread and cheese.",
+      "effects": [
+        {
+          "type": "giveXp",
+          "amount": 4
+        },
+        {
+          "type": "giveItem",
+          "item": "valley_cheese",
+          "count": 1
+        },
+        {
+          "type": "giveItem",
+          "item": "fresh_bread",
+          "count": 1
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "Wet, muddy and worn out.",
+      "effects": [
+        {
+          "type": "addBuff",
+          "buff": "soaked"
+        },
+        {
+          "type": "hurt",
+          "amount": [
+            1,
+            2
+          ],
+          "damageType": "bludgeoning"
+        }
+      ]
+    }
+  },
+  {
+    "id": "bm_leeches",
+    "type": "battle",
+    "icon": "🪱",
+    "provoked": true,
+    "text": "Something brushes {leader}'s leg under the black water. Then something else. Bog leeches, as long as an arm.",
+    "monsters": [
+      {
+        "id": "bog_leech",
+        "count": 3
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "skill",
+            "skill": "herbalism",
+            "min": 1
+          }
+        ],
+        "then": [
+          {
+            "type": "text",
+            "text": "{Leader} packs the bites with crushed bog myrtle. The bleeding stops."
+          },
+          {
+            "type": "removeBuff",
+            "buff": "bleeding",
+            "party": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "bm_wisps",
+    "type": "story",
+    "icon": "✨",
+    "text": "Blue lights bob over the water ahead, drifting away whenever {party} gets close, as if beckoning.",
+    "choices": [
+      {
+        "label": "Follow the lights",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 2,
+                "text": "The lights lead to a dry hummock thick with rare plants, then wink out.",
+                "effects": [
+                  {
+                    "type": "giveItem",
+                    "item": "moonpetal",
+                    "count": 1
+                  },
+                  {
+                    "type": "giveItem",
+                    "item": "bloodmoss",
+                    "count": 2
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "The lights lead straight into a sinkhole. {Party} drags {itself} out, filthy and bruised.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      2,
+                      4
+                    ],
+                    "damageType": "bludgeoning"
+                  },
+                  {
+                    "type": "addBuff",
+                    "buff": "soaked",
+                    "party": true
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Catch one",
+        "next": "bm_wisp_fight"
+      },
+      {
+        "label": "Look away"
+      }
+    ]
+  },
+  {
+    "id": "bm_wisp_fight",
+    "type": "battle",
+    "icon": "✨",
+    "provoked": true,
+    "text": "The lights flare and turn on {party}, crackling.",
+    "monsters": [
+      {
+        "id": "mire_wisp",
+        "count": 2
+      }
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "bm_lizardfolk",
+    "type": "story",
+    "icon": "🦎",
+    "text": "Two tall lizardfolk rise out of the reeds with bone spears levelled, hissing. These are their hunting grounds.",
+    "choices": [
+      {
+        "label": "Offer to trade",
+        "next": "bm_lizard_trade"
+      },
+      {
+        "label": "Fight",
+        "next": "bm_lizard_fight"
+      },
+      {
+        "label": "Back away slowly"
+      }
+    ]
+  },
+  {
+    "id": "bm_lizard_trade",
+    "type": "storyChallenge",
+    "name": "Trade with the Lizardfolk",
+    "icon": "🤝",
+    "text": "Gestures, a shared word or two, and a lot of patience.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s0",
+        "name": "Bargain",
+        "label": "Bargain",
+        "attribute": "charisma",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Show them peaceful intent and something worth trading.",
+        "onSuccess": {
+          "text": "The hunters lower their spears and swap mire herbs for a trinket."
+        },
+        "onFailure": {
+          "text": "A misread gesture. The spears come up."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "They leave {party} a bundle of mire herbs and melt back into the reeds.",
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "bloodmoss",
+          "count": 2
+        },
+        {
+          "type": "giveItem",
+          "item": "mandrake_root",
+          "count": 1
+        },
+        {
+          "type": "giveXp",
+          "amount": 3
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "The hunters attack.",
+      "next": "bm_lizard_fight"
+    }
+  },
+  {
+    "id": "bm_lizard_fight",
+    "type": "battle",
+    "icon": "🦎",
+    "provoked": true,
+    "text": "The lizardfolk hunters close in.",
+    "monsters": [
+      {
+        "id": "lizardfolk_hunter",
+        "count": 2
+      }
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "bm_sunken_statue",
+    "type": "story",
+    "icon": "🗿",
+    "text": "A great stone statue lies half-sunk in the mire: a crowned king of the old city, his face worn smooth by the water.",
+    "choices": [
+      {
+        "label": "Dig around its base",
+        "conditions": [
+          {
+            "type": "skill",
+            "skill": "archaeology",
+            "min": 1
+          }
+        ],
+        "text": "{Leader} digs in the soft mud around the plinth.",
+        "effects": [
+          {
+            "type": "rollLoot",
+            "table": "sunken_ruins_dig"
+          },
+          {
+            "type": "giveXp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Study the statue",
+        "text": "Words are carved on the plinth, in the same old script as Ithnar's door: \"HERE THE KINGS KEPT FAITH WITH THE DOOR\".",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "kv_statue_read"
+          },
+          {
+            "type": "giveXp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Wade on"
+      }
+    ]
+  },
+  {
+    "id": "bm_drowned_dead",
+    "type": "battle",
+    "icon": "🧟",
+    "provoked": true,
+    "text": "Pale shapes rise out of the black water, streaming weed: the drowned dead of the old city.",
+    "monsters": [
+      {
+        "id": "drowned_dead",
+        "count": 3
+      }
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "bm_crocodile",
+    "type": "battle",
+    "icon": "🐊",
+    "provoked": true,
+    "text": "A log in the shallows opens its eyes, then its jaws.",
+    "monsters": [
+      {
+        "id": "mire_crocodile",
+        "count": 1
+      }
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "bm_bog_witch",
+    "type": "story",
+    "icon": "🧙",
+    "text": "A hut on stilts stands over the black water, hung with bones and bottles. An old woman with moss in her hair leans out of the door. \"Visitors! Come up, come up. Old Mother Sloe has potions, and curses, and fortunes, all for a price.\"",
+    "choices": [
+      {
+        "label": "Buy potions (15 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 15
+          }
+        ],
+        "text": "She ladles something green into two bottles. It works, mostly.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 15
+          },
+          {
+            "type": "giveItem",
+            "item": "healing_draught",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "label": "Ask her to bless your weapons (10 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 10
+          }
+        ],
+        "text": "She spits on {leader}'s blade and mutters. \"Your next foe will regret it.\"",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 10
+          },
+          {
+            "type": "addBuff",
+            "buff": "fortune_favored",
+            "party": true
+          }
+        ]
+      },
+      {
+        "label": "Laugh at her",
+        "text": "\"Laugh, will you?\" She flicks a bone at {leader}. A chill runs down {its} spine.",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "unlucky",
+            "party": true
+          }
+        ]
+      },
+      {
+        "label": "Leave"
+      }
+    ]
+  },
+  {
+    "id": "bm_quagmire",
+    "type": "storyChallenge",
+    "name": "The Quagmire",
+    "icon": "🫧",
+    "text": "The ground gives way: {leader} is sinking fast in sucking black mud.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Free",
+      "failureLabel": "Sinking",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "pull",
+        "name": "Haul them out",
+        "label": "Haul",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Grab an arm and pull.",
+        "onSuccess": {
+          "text": "Inch by inch."
+        },
+        "onFailure": {
+          "text": "The mud pulls back harder."
+        }
+      },
+      {
+        "id": "branch",
+        "name": "Reach a branch",
+        "label": "Reach",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "A root, a branch, anything.",
+        "onSuccess": {
+          "text": "A good grip on a mangrove root."
+        },
+        "onFailure": {
+          "text": "The root snaps."
+        }
+      },
+      {
+        "id": "calm",
+        "name": "Keep still",
+        "label": "Stay calm",
+        "attribute": "wisdom",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Struggling makes it worse.",
+        "onSuccess": {
+          "text": "Still, slow, steady."
+        },
+        "onFailure": {
+          "text": "Panic, and deeper."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "{Party} gets out, coated to the waist in black mud.",
+      "effects": [
+        {
+          "type": "giveXp",
+          "amount": 2
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "{Party} gets free in the end, but a purse and a pack strap went down into the mud for good.",
+      "effects": [
+        {
+          "type": "if",
+          "conditions": [
+            {
+              "type": "hasItem",
+              "item": "gold",
+              "count": 10
+            }
+          ],
+          "then": [
+            {
+              "type": "takeItem",
+              "item": "gold",
+              "count": 10
+            }
+          ],
+          "else": [
+            {
+              "type": "hurt",
+              "amount": [
+                2,
+                4
+              ],
+              "damageType": "bludgeoning"
+            }
+          ]
+        },
+        {
+          "type": "addBuff",
+          "buff": "soaked",
+          "party": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "bm_dragons_shadow",
+    "type": "storyChallenge",
+    "name": "The Dragon's Shadow",
+    "icon": "🐉",
+    "text": "A vast shadow sweeps over the mire, and the birds fall silent. High above, a green dragon circles, looking for something shiny.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s0",
+        "name": "Hide",
+        "label": "Hide",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Get under cover, now!",
+        "onSuccess": {
+          "text": "Flat in the reeds, nobody breathes. The shadow passes."
+        },
+        "onFailure": {
+          "text": "Too slow. The dragon stoops."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The dragon flies off toward the edge of the mire. So Verdigrax is real.",
+      "effects": [
+        {
+          "type": "setFlag",
+          "flag": "kv_dragon_seen"
+        },
+        {
+          "type": "giveXp",
+          "amount": 3
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "Claws rake the ground and the dragon snatches a glittering purse before rising away, laughing.",
+      "effects": [
+        {
+          "type": "setFlag",
+          "flag": "kv_dragon_seen"
+        },
+        {
+          "type": "if",
+          "conditions": [
+            {
+              "type": "hasItem",
+              "item": "gold",
+              "count": 15
+            }
+          ],
+          "then": [
+            {
+              "type": "takeItem",
+              "item": "gold",
+              "count": 15
+            }
+          ],
+          "else": [
+            {
+              "type": "hurt",
+              "amount": [
+                3,
+                6
+              ],
+              "damageType": "slashing"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "bm_poison_fog",
+    "type": "story",
+    "icon": "🌫️",
+    "text": "A bank of yellow-green fog lies across the path, smelling of rot. Breathing it would be unwise.",
+    "choices": [
+      {
+        "label": "Push straight through",
+        "next": "bm_fog_push"
+      },
+      {
+        "label": "Find a way around",
+        "next": "bm_fog_around"
+      }
+    ]
+  },
+  {
+    "id": "bm_fog_push",
+    "type": "storyChallenge",
+    "name": "Through the Fog",
+    "icon": "🌫️",
+    "text": "Hold your breath and go.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s0",
+        "name": "Endure",
+        "label": "Endure",
+        "attribute": "constitution",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Cloth over the mouth, and keep moving.",
+        "onSuccess": {
+          "text": "Out the far side, coughing."
+        },
+        "onFailure": {
+          "text": "The fog gets into the lungs."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "Through, and quicker than going round.",
+      "effects": [
+        {
+          "type": "giveXp",
+          "amount": 2
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "Retching and dizzy.",
+      "effects": [
+        {
+          "type": "addBuff",
+          "buff": "poisoned",
+          "party": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "bm_fog_around",
+    "type": "storyChallenge",
+    "name": "Around the Fog",
+    "icon": "🧭",
+    "text": "There must be a way round.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s0",
+        "name": "Read the land",
+        "label": "Read the land",
+        "attribute": "wisdom",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Watch which way the fog drifts, and find the high ground.",
+        "onSuccess": {
+          "text": "A ridge of dry ground skirts the fog."
+        },
+        "onFailure": {
+          "text": "A dead end, and the fog drifts in."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "Around safely, and with a few herbs picked on the way.",
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "bloodmoss",
+          "count": 1
+        },
+        {
+          "type": "giveXp",
+          "amount": 2
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "Caught at the edge of it.",
+      "effects": [
+        {
+          "type": "addBuff",
+          "buff": "poisoned",
+          "party": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "bm_path_sunken_ruins",
+    "type": "path",
+    "to": "blackroot_sunken_ruins",
+    "text": "Where the mire is deepest, a great arch rises out of the water: the gate of a drowned city, its streets running down under the black surface."
+  },
+  {
+    "id": "bm_kobold_cultists",
+    "type": "story",
+    "icon": "🦎",
+    "text": "A line of little scaled figures in green rags is wading through the mire, carrying baskets of stolen goods and chanting \"Ver-di-grax! Ver-di-grax!\"",
+    "choices": [
+      {
+        "label": "Follow them",
+        "next": "bm_follow_kobolds"
+      },
+      {
+        "label": "Attack",
+        "next": "bm_kobold_fight"
+      },
+      {
+        "label": "Let them pass"
+      }
+    ]
+  },
+  {
+    "id": "bm_follow_kobolds",
+    "type": "storyChallenge",
+    "name": "Follow the Kobolds",
+    "icon": "👣",
+    "text": "Keep low and keep up.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s0",
+        "name": "Sneak",
+        "label": "Sneak",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "From tussock to tussock, out of sight.",
+        "onSuccess": {
+          "text": "The kobolds lead {party} to a dark cave at the mire's edge, wreathed in green fumes."
+        },
+        "onFailure": {
+          "text": "A kobold turns, and shrieks."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The Dragon's Cave: now {party} knows the way.",
+      "effects": [
+        {
+          "type": "openPath",
+          "from": "blackroot_mire",
+          "to": "blackroot_dragon_cave"
+        },
+        {
+          "type": "setFlag",
+          "flag": "kv_dragon_seen"
+        },
+        {
+          "type": "giveXp",
+          "amount": 3
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "They drop their baskets and attack!",
+      "next": "bm_kobold_fight"
+    }
+  },
+  {
+    "id": "sb_geyser",
+    "type": "storyChallenge",
+    "name": "Geyser!",
+    "icon": "⛲",
+    "text": "The ground rumbles underfoot, and a hiss rises to a shriek.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s0",
+        "name": "Dive",
+        "label": "Dive",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Throw yourself clear!",
+        "onSuccess": {
+          "text": "A column of boiling water roars up where {leader} was standing."
+        },
+        "onFailure": {
+          "text": "Too late."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "Clear, by a hair. In the steaming pool left behind, something glints.",
+      "effects": [
+        {
+          "type": "giveXp",
+          "amount": 1
+        },
+        {
+          "type": "random",
+          "outcomes": [
+            {
+              "weight": 2
+            },
+            {
+              "weight": 1,
+              "effects": [
+                {
+                  "type": "giveItem",
+                  "item": "steam_essence",
+                  "count": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "Scalded and drenched.",
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            2,
+            5
+          ],
+          "damageType": "fire"
+        },
+        {
+          "type": "addBuff",
+          "buff": "soaked",
+          "party": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "sb_skirmish",
+    "type": "story",
+    "icon": "⚔️",
+    "text": "A column of steam and a pillar of fire are locked together in a hissing, roaring struggle across a field of black rock. Neither notices {party}... yet.",
+    "choices": [
+      {
+        "label": "Help the steam elemental",
+        "text": "{Party} wades in against the fire.",
+        "next": "sb_help_steam"
+      },
+      {
+        "label": "Help the fire elemental",
+        "text": "{Party} wades in against the steam.",
+        "next": "sb_help_fire"
+      },
+      {
+        "label": "Stay well out of it"
+      }
+    ]
+  },
+  {
+    "id": "sb_help_steam",
+    "type": "battle",
+    "icon": "💨",
+    "provoked": true,
+    "text": "The fire elemental turns its fury on {party}.",
+    "monsters": [
+      {
+        "id": "fire_elemental",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The steam elemental hisses something that might be thanks, and drifts away to tell the Tide."
+      },
+      {
+        "type": "reputation",
+        "faction": "hissing_tide",
+        "amount": 100
+      },
+      {
+        "type": "factionStat",
+        "faction": "hissing_tide",
+        "stat": "ascendancy",
+        "amount": 5
+      }
+    ]
+  },
+  {
+    "id": "sb_help_fire",
+    "type": "battle",
+    "icon": "🔥",
+    "provoked": true,
+    "text": "The steam elemental turns its fury on {party}.",
+    "monsters": [
+      {
+        "id": "steam_elemental",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The fire elemental crackles approvingly and stalks off to tell the Court."
+      },
+      {
+        "type": "reputation",
+        "faction": "cinder_court",
+        "amount": 100
+      },
+      {
+        "type": "factionStat",
+        "faction": "cinder_court",
+        "stat": "ascendancy",
+        "amount": 5
+      }
+    ]
+  },
+  {
+    "id": "sb_lava_flow",
+    "type": "storyChallenge",
+    "name": "The Lava Flow",
+    "icon": "🌋",
+    "text": "A river of slow, glowing lava blocks the way. Beyond it, the rock glitters with obsidian.",
+    "goal": {
+      "successes": 2,
+      "failures": 1,
+      "successLabel": "Across",
+      "failureLabel": "Burned",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "read",
+        "name": "Read the flow",
+        "label": "Study",
+        "attribute": "wisdom",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Where has the crust cooled enough?",
+        "onSuccess": {
+          "text": "There: a dark, cooled path."
+        },
+        "onFailure": {
+          "text": "The crust looks solid. It isn't."
+        }
+      },
+      {
+        "id": "jump",
+        "name": "Cross",
+        "label": "Leap",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Stone to stone, quickly.",
+        "onSuccess": {
+          "text": "Across without a blister."
+        },
+        "onFailure": {
+          "text": "A foot goes through the crust."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "On the far side, the obsidian is there for the taking.",
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "obsidian_shard",
+          "count": 2
+        },
+        {
+          "type": "giveItem",
+          "item": "sulfur",
+          "count": 1
+        },
+        {
+          "type": "giveXp",
+          "amount": 3
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "Burned and smoking, {party} scrambles back.",
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            3,
+            6
+          ],
+          "damageType": "fire"
+        },
+        {
+          "type": "addBuff",
+          "buff": "scorched",
+          "party": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "sb_salamanders",
+    "type": "battle",
+    "icon": "🦎",
+    "provoked": true,
+    "text": "Glowing lizards slither out of a lava pool, hissing.",
+    "monsters": [
+      {
+        "id": "fire_salamander",
+        "count": 3
+      }
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "sb_scalding_wisps",
+    "type": "story",
+    "icon": "♨️",
+    "text": "Little sprites of steam are dancing around a vent, giggling in hisses.",
+    "choices": [
+      {
+        "label": "Trap one in a flask",
+        "conditions": [
+          {
+            "type": "skill",
+            "skill": "ley_draining",
+            "min": 1
+          }
+        ],
+        "text": "{Leader} draws one in with a trickle of power and stoppers the flask.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "steam_essence",
+            "count": [
+              1,
+              2
+            ]
+          },
+          {
+            "type": "reputation",
+            "faction": "hissing_tide",
+            "amount": -20
+          }
+        ]
+      },
+      {
+        "label": "Drive them off",
+        "next": "sb_wisp_fight"
+      },
+      {
+        "label": "Leave them be"
+      }
+    ]
+  },
+  {
+    "id": "sb_wisp_fight",
+    "type": "battle",
+    "icon": "♨️",
+    "provoked": true,
+    "text": "The wisps shriek and swarm.",
+    "monsters": [
+      {
+        "id": "scalding_wisp",
+        "count": 3
+      }
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "sb_captive_elemental",
+    "type": "story",
+    "icon": "⛓️",
+    "text": "A steam elemental is pinned under a slab of black rock, wailing thinly. Scorch marks all around say the Cinder Court put it there.",
+    "choices": [
+      {
+        "label": "Lift the slab",
+        "next": "sb_free_captive"
+      },
+      {
+        "label": "Leave it"
+      }
+    ]
+  },
+  {
+    "id": "sb_free_captive",
+    "type": "storyChallenge",
+    "name": "Free the Captive",
+    "icon": "💪",
+    "text": "The slab is heavy, and hot.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s0",
+        "name": "Lift",
+        "label": "Lift",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Heave!",
+        "onSuccess": {
+          "text": "The slab tips over and the elemental billows free."
+        },
+        "onFailure": {
+          "text": "Burned hands, and the slab drops back."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The steam elemental wraps around {party} like a warm fog, and rushes off to tell the Tide.",
+      "effects": [
+        {
+          "type": "reputation",
+          "faction": "hissing_tide",
+          "amount": 200
+        },
+        {
+          "type": "reputation",
+          "faction": "cinder_court",
+          "amount": -50
+        },
+        {
+          "type": "giveXp",
+          "amount": 3
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "It's too heavy.",
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            1,
+            3
+          ],
+          "damageType": "fire"
+        }
+      ]
+    }
+  },
+  {
+    "id": "sb_cinder_herald",
+    "type": "story",
+    "icon": "🔥",
+    "conditions": [
+      {
+        "type": "reputation",
+        "faction": "cinder_court",
+        "min": -999
+      }
+    ],
+    "text": "A herald of the Cinder Court rises out of a lava pool, crowned with flame. \"The Court has noticed you, mortal. Prove yourself: defeat the Tide's champion, and the Court will call you friend.\"",
+    "choices": [
+      {
+        "label": "Accept the trial",
+        "next": "sb_court_trial"
+      },
+      {
+        "label": "Decline"
+      }
+    ]
+  },
+  {
+    "id": "sb_court_trial",
+    "type": "battle",
+    "icon": "🌊",
+    "provoked": true,
+    "text": "The Tide's champion rises out of a boiling spring to meet the challenge.",
+    "monsters": [
+      {
+        "id": "tide_champion",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The herald blazes with approval. \"The Court remembers.\""
+      },
+      {
+        "type": "reputation",
+        "faction": "cinder_court",
+        "amount": 250
+      },
+      {
+        "type": "giveItem",
+        "item": "fire_essence",
+        "count": 1
+      },
+      {
+        "type": "factionStat",
+        "faction": "cinder_court",
+        "stat": "ascendancy",
+        "amount": 15
+      }
+    ]
+  },
+  {
+    "id": "sb_tide_envoy",
+    "type": "story",
+    "icon": "💨",
+    "conditions": [
+      {
+        "type": "reputation",
+        "faction": "hissing_tide",
+        "min": -999
+      }
+    ],
+    "text": "A whirl of steam forms into a tall, veiled figure: an envoy of the Hissing Tide. \"The Tide has watched you. Quench the Court's champion, and you will be our friend.\"",
+    "choices": [
+      {
+        "label": "Accept the trial",
+        "next": "sb_tide_trial"
+      },
+      {
+        "label": "Decline"
+      }
+    ]
+  },
+  {
+    "id": "sb_tide_trial",
+    "type": "battle",
+    "icon": "🌋",
+    "provoked": true,
+    "text": "The Court's champion heaves itself out of the lava to meet the challenge.",
+    "monsters": [
+      {
+        "id": "cinder_champion",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The envoy hisses softly. \"The Tide remembers.\""
+      },
+      {
+        "type": "reputation",
+        "faction": "hissing_tide",
+        "amount": 250
+      },
+      {
+        "type": "giveItem",
+        "item": "steam_essence",
+        "count": 1
+      },
+      {
+        "type": "factionStat",
+        "faction": "hissing_tide",
+        "stat": "ascendancy",
+        "amount": 15
+      }
+    ]
+  },
+  {
+    "id": "sb_sulfur_pools",
+    "type": "story",
+    "icon": "🟡",
+    "text": "Bright yellow crusts of sulfur ring a cluster of bubbling pools. The fumes sting the eyes.",
+    "choices": [
+      {
+        "label": "Mine the crust",
+        "conditions": [
+          {
+            "type": "skill",
+            "skill": "mining",
+            "min": 1
+          }
+        ],
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "sulfur",
+            "count": [
+              2,
+              3
+            ]
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 2
+              },
+              {
+                "weight": 1,
+                "text": "The fumes catch {leader} for a moment.",
+                "effects": [
+                  {
+                    "type": "addBuff",
+                    "buff": "poisoned"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Scrape some by hand",
+        "text": "A little sulfur, and a lungful of fumes.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "sulfur",
+            "count": 1
+          },
+          {
+            "type": "addBuff",
+            "buff": "poisoned"
+          }
+        ]
+      },
+      {
+        "label": "Keep clear"
+      }
+    ]
+  },
+  {
+    "id": "sb_prospector",
+    "type": "storyChallenge",
+    "name": "The Fallen Prospector",
+    "icon": "⛏️",
+    "text": "A dwarf prospector is slumped by a vent, overcome by the fumes, his pick still in his hand.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s0",
+        "name": "Carry",
+        "label": "Carry",
+        "attribute": "constitution",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Drag him upwind to clean air.",
+        "onSuccess": {
+          "text": "He coughs, splutters, and sits up."
+        },
+        "onFailure": {
+          "text": "The fumes are too thick; {leader} has to back off and try again, coughing."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "\"Saved my life, you did.\" Brogan Deepvein shares the best ore from his sack, and tells {party} which seams in the basin are worth working.",
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "iron_ore",
+          "count": 2
+        },
+        {
+          "type": "giveItem",
+          "item": "silver_ore",
+          "count": 1
+        },
+        {
+          "type": "rollLoot",
+          "table": "gem_finds"
+        },
+        {
+          "type": "giveXp",
+          "amount": 3
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "In the end he crawls out himself, and stumbles off without a word.",
+      "effects": [
+        {
+          "type": "addBuff",
+          "buff": "poisoned"
+        }
+      ]
+    }
+  },
+  {
+    "id": "sb_elemental_rift",
+    "type": "battle",
+    "icon": "🌀",
+    "provoked": true,
+    "text": "The air tears open with a scream of fire and steam. Out of the rift pours a tangle of elementals, all of them maddened, all of them turning on {party}.",
+    "monsters": [
+      {
+        "id": "steam_elemental",
+        "count": 1
+      },
+      {
+        "id": "fire_elemental",
+        "count": 1
+      },
+      {
+        "id": "scalding_wisp",
+        "count": 1
+      },
+      {
+        "id": "fire_salamander",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The rift closes with a thunderclap, leaving scorched treasure behind."
+      },
+      {
+        "type": "rollLoot",
+        "table": "uncommon_gear"
+      },
+      {
+        "type": "giveItem",
+        "item": "fire_essence",
+        "count": 1
+      },
+      {
+        "type": "giveItem",
+        "item": "steam_essence",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "sb_path_parley_stone",
+    "type": "path",
+    "to": "basin_parley_stone",
+    "text": "In the very middle of the basin, where neither steam nor fire quite reaches, stands a tall pillar of grey basalt, carved all over. Neither side's warriors come near it."
+  },
+  {
+    "id": "sb_path_hissing_springs",
+    "type": "path",
+    "to": "basin_hissing_springs",
+    "conditions": [
+      {
+        "type": "reputation",
+        "faction": "hissing_tide",
+        "min": 0
+      }
+    ],
+    "text": "A veiled figure of steam beckons {party} toward a valley of white pools: the Hissing Springs, home of the Tide."
+  },
+  {
+    "id": "sb_path_cinder_throne",
+    "type": "path",
+    "to": "basin_cinder_throne",
+    "conditions": [
+      {
+        "type": "reputation",
+        "faction": "cinder_court",
+        "min": 0
+      }
+    ],
+    "text": "A herald of flame gestures toward a cone of black rock glowing from within: the Cinder Throne, seat of the Court."
+  },
+  {
+    "id": "kr_path_waypost",
+    "type": "path",
+    "to": "kings_guard_waypost",
+    "text": "A stockade and a watchtower flying the King's blue: a waypost of the King's Guard."
+  },
+  {
+    "id": "kr_path_caravanserai",
+    "type": "path",
+    "to": "kedric_caravanserai",
+    "text": "Camel bells and cookfire smoke: a walled caravanserai stands beside the road, full of the noise of a dozen languages."
+  },
+  {
+    "id": "kr_path_lookout_rock",
+    "type": "path",
+    "to": "goblin_lookout_rock",
+    "text": "A goblin trail leads up from the road into the foothills, toward a smoky crag: Lookout Rock, where the raiders watch the road."
+  },
+  {
+    "id": "kr_raider_den",
+    "type": "battle",
+    "icon": "🎭",
+    "provoked": true,
+    "text": "Smoke from a hollow among the trees: the masked raiders' camp. Raider Captain Voss pulls down his goblin mask and draws his cutlass. \"You should have minded your own business.\"",
+    "monsters": [
+      {
+        "id": "masked_captain",
+        "count": 1
+      },
+      {
+        "id": "masked_raider",
+        "count": 2
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "In Voss's tent: a chest of goblin masks, and orders signed with Nestor's mark. That's the end of the \"goblin\" raids."
+      }
+    ],
+    "conditions": [
+      {
+        "type": "questGoal",
+        "quest": "kv_raiders_den",
+        "goal": 1
+      }
+    ]
+  },
+  {
+    "id": "bm_caravan_wreck",
+    "type": "story",
+    "icon": "🛞",
+    "text": "Half-sunk in the mire are the wagons of the lost Silk Caravan, their cargo torn open and their oxen gone. The ground is churned by huge clawed feet, and a trail of green slime leads toward the mire's edge.",
+    "choices": [
+      {
+        "label": "Follow the trail",
+        "text": "The trail leads to a cave mouth wreathed in green fumes: the dragon's lair.",
+        "effects": [
+          {
+            "type": "questProgress",
+            "quest": "kv_lost_caravan"
+          },
+          {
+            "type": "openPath",
+            "from": "blackroot_mire",
+            "to": "blackroot_dragon_cave"
+          },
+          {
+            "type": "setFlag",
+            "flag": "kv_dragon_seen"
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "type": "questGoal",
+        "quest": "kv_lost_caravan"
+      }
+    ]
+  },
+  {
+    "id": "dm_war_party",
+    "type": "story",
+    "icon": "📯",
+    "text": "Horns from the hills! A goblin war party is coming down the river road toward Derrick's Mill, and at its head, wearing a crown of hammered cooking pots, rides an ogre. Sergeant Aldric is shouting the village to arms. \"To the bridge!\"",
+    "choices": [
+      {
+        "label": "To the bridge!",
+        "next": "dm_defence_1"
+      },
+      {
+        "label": "Not yet"
+      }
+    ]
+  },
+  {
+    "id": "dm_defence_1",
+    "type": "battle",
+    "icon": "👺",
+    "provoked": true,
+    "text": "The first wave: goblins charging the bridge.",
+    "monsters": [
+      {
+        "id": "bt_goblin_raider",
+        "count": 3
+      },
+      {
+        "id": "bt_goblin_slinger",
+        "count": 2
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The goblins break, but the hobgoblins are already forming up behind them."
+      },
+      {
+        "type": "startEncounter",
+        "encounter": "dm_defence_2"
+      }
+    ]
+  },
+  {
+    "id": "dm_defence_2",
+    "type": "battle",
+    "icon": "👹",
+    "provoked": true,
+    "text": "The second wave: hobgoblins and a bugbear crash against the barricade.",
+    "monsters": [
+      {
+        "id": "bt_hobgoblin",
+        "count": 2
+      },
+      {
+        "id": "bt_bugbear",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The barricade holds! Then the ground shakes: the ogre warlord himself is coming."
+      },
+      {
+        "type": "startEncounter",
+        "encounter": "dm_defence_3"
+      }
+    ]
+  },
+  {
+    "id": "dm_defence_3",
+    "type": "battle",
+    "icon": "👑",
+    "provoked": true,
+    "text": "Grukk Bonebreaker swings a millstone on a chain and roars.",
+    "monsters": [
+      {
+        "id": "bt_ogre_warlord",
+        "count": 1
+      },
+      {
+        "id": "bt_hobgoblin",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "Grukk Bonebreaker falls in the river with a splash that soaks the whole village, and the war party flees for the mountains. Derrick's Mill is saved!"
+      },
+      {
+        "type": "setFlag",
+        "flag": "kv_mill_defended"
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "kv_drums_started"
+          }
+        ],
+        "then": [
+          {
+            "type": "setFlag",
+            "flag": "kv_drums_started"
+          },
+          {
+            "type": "factionStat",
+            "faction": "boars_teeth_tribes",
+            "stat": "war_drums",
+            "set": 0
+          }
+        ],
+        "else": []
+      }
+    ]
+  },
+  {
+    "id": "kv_lookout_assault",
+    "type": "battle",
+    "icon": "🏕️",
+    "provoked": true,
+    "text": "Over the palisade! Snaggletooth the chief shrieks for his warriors.",
+    "monsters": [
+      {
+        "id": "bt_goblin_chieftain",
+        "count": 1
+      },
+      {
+        "id": "bt_goblin_raider",
+        "count": 2
+      },
+      {
+        "id": "bt_goblin_slinger",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The camp burns. In the chief's tent, a war map shows Derrick's Mill, circled again and again."
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "kv_smoke_on_mountain",
+            "status": "active"
+          }
+        ],
+        "then": [
+          {
+            "type": "questProgress",
+            "quest": "kv_smoke_on_mountain"
+          }
+        ]
+      },
+      {
+        "type": "reputation",
+        "faction": "kings_guard",
+        "amount": 50
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "kv_drums_started"
+          }
+        ],
+        "then": [
+          {
+            "type": "setFlag",
+            "flag": "kv_drums_started"
+          },
+          {
+            "type": "factionStat",
+            "faction": "boars_teeth_tribes",
+            "stat": "war_drums",
+            "set": 0
+          }
+        ],
+        "else": [
+          {
+            "type": "factionStat",
+            "faction": "boars_teeth_tribes",
+            "stat": "war_drums",
+            "amount": -20
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "kv_grukk_rematch",
+    "type": "battle",
+    "icon": "👑",
+    "provoked": true,
+    "text": "Grukk Bonebreaker roars and swings his millstone.",
+    "monsters": [
+      {
+        "id": "bt_ogre_warlord",
+        "count": 1
+      },
+      {
+        "id": "bt_hobgoblin",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "factionStat",
+        "faction": "boars_teeth_tribes",
+        "stat": "war_drums",
+        "amount": -30
+      }
+    ]
+  },
+  {
+    "id": "kv_verdigrax_fight",
+    "type": "battle",
+    "icon": "🐉",
+    "provoked": true,
+    "text": "Verdigrax uncoils from her hoard, eyes like green lamps. \"Thieves, in MY house?\" Her kobolds scatter, then rally.",
+    "monsters": [
+      {
+        "id": "verdigrax",
+        "count": 1
+      },
+      {
+        "id": "kobold_cultist",
+        "count": 2
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "Verdigrax the Green crashes down onto her hoard. The mire falls silent."
+      },
+      {
+        "type": "setFlag",
+        "flag": "kv_verdigrax_slain"
+      },
+      {
+        "type": "setFlag",
+        "flag": "kv_wrath_started"
+      },
+      {
+        "type": "factionStat",
+        "faction": "the_green_dragon",
+        "stat": "wrath",
+        "set": 0
+      },
+      {
+        "type": "record",
+        "record": "verdigrax_defeats",
+        "value": 1
+      }
+    ]
+  },
+  {
+    "id": "kv_hoard_heist",
+    "type": "storyChallenge",
+    "name": "Rob the Dragon",
+    "icon": "💰",
+    "text": "She sleeps. Mostly.",
+    "goal": {
+      "successes": 3,
+      "failures": 1,
+      "successLabel": "Loot",
+      "failureLabel": "She stirs",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "creep",
+        "name": "Creep in",
+        "label": "Sneak",
+        "attribute": "agility",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Over the bones, not on them.",
+        "onSuccess": {
+          "text": "Not a sound."
+        },
+        "onFailure": {
+          "text": "A bone snaps."
+        }
+      },
+      {
+        "id": "pick",
+        "name": "Pick the best",
+        "label": "Choose",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "What's worth taking, and what's cursed?",
+        "onSuccess": {
+          "text": "A gem, a scale, a purse."
+        },
+        "onFailure": {
+          "text": "A heap of coins slides with a crash."
+        }
+      },
+      {
+        "id": "out",
+        "name": "Get out",
+        "label": "Retreat",
+        "attribute": "dexterity",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Slowly, arms full.",
+        "onSuccess": {
+          "text": "Out into the daylight."
+        },
+        "onFailure": {
+          "text": "A green eye opens."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "Out of the cave with pockets full and the dragon none the wiser.",
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": [
+            40,
+            80
+          ]
+        },
+        {
+          "type": "rollLoot",
+          "table": "gem_finds"
+        },
+        {
+          "type": "random",
+          "outcomes": [
+            {
+              "weight": 2
+            },
+            {
+              "weight": 1,
+              "effects": [
+                {
+                  "type": "giveItem",
+                  "item": "green_dragon_scale",
+                  "count": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "conditions": [
+            {
+              "type": "notFlag",
+              "flag": "kv_wrath_started"
+            }
+          ],
+          "then": [
+            {
+              "type": "setFlag",
+              "flag": "kv_wrath_started"
+            },
+            {
+              "type": "factionStat",
+              "faction": "the_green_dragon",
+              "stat": "wrath",
+              "set": 0
+            }
+          ]
+        },
+        {
+          "type": "factionStat",
+          "faction": "the_green_dragon",
+          "stat": "wrath",
+          "amount": 15
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "Verdigrax wakes, and she is not pleased.",
+      "next": "kv_verdigrax_fight"
+    }
+  },
+  {
+    "id": "kv_drowned_hall_fight",
+    "type": "battle",
+    "icon": "⚔️",
+    "provoked": true,
+    "text": "The drowned knight rises from his throne, and the dead of the old city rise with him.",
+    "monsters": [
+      {
+        "id": "drowned_knight",
+        "count": 1
+      },
+      {
+        "id": "drowned_dead",
+        "count": 2
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "rollLoot",
+        "table": "sunken_ruins_dig"
+      }
+    ]
+  },
+  {
+    "id": "kv_second_seal",
+    "type": "storyChallenge",
+    "name": "The Second Seal",
+    "icon": "🔯",
+    "text": "Deep inside Ithnar's door a second seal glows: fire on one side, water on the other, locked together in stone. Three seal fragments, a flask of fire and a flask of steam might undo what Ithnar bound.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Unbound",
+      "failureLabel": "Backlash",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "read",
+        "name": "Read the binding",
+        "label": "Read the binding",
+        "attribute": "intelligence",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Follow the runes to where fire and water meet.",
+        "onSuccess": {
+          "text": "There: the knot that holds them."
+        },
+        "onFailure": {
+          "text": "The runes swim before the eyes."
+        }
+      },
+      {
+        "id": "balance",
+        "name": "Balance the elements",
+        "label": "Balance the elements",
+        "attribute": "wisdom",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Pour fire and steam in together, neither faster than the other.",
+        "onSuccess": {
+          "text": "They meet, and hiss, and still."
+        },
+        "onFailure": {
+          "text": "Too much fire: the seal flares."
+        }
+      },
+      {
+        "id": "hold",
+        "name": "Hold the seal",
+        "label": "Hold the seal",
+        "attribute": "constitution",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Press the fragments in and hold them through the backlash.",
+        "onSuccess": {
+          "text": "The stone stops shaking."
+        },
+        "onFailure": {
+          "text": "A jolt runs up the arms."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "Fire and water let go of each other with a sigh. The second seal cracks and falls away, and steps lead down into the cold: Ithnar's Tomb.",
+      "effects": [
+        {
+          "type": "takeItem",
+          "item": "sunken_seal_fragment",
+          "count": 3
+        },
+        {
+          "type": "takeItem",
+          "item": "fire_essence",
+          "count": 1
+        },
+        {
+          "type": "takeItem",
+          "item": "steam_essence",
+          "count": 1
+        },
+        {
+          "type": "setFlag",
+          "flag": "ithnar_tomb_open"
+        },
+        {
+          "type": "openPath",
+          "from": "ithnars_mausoleum",
+          "to": "ithnars_tomb"
+        },
+        {
+          "type": "giveXp",
+          "amount": 20
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "The seal throws {party} back with a crack of force. The fragments are still whole; try again when ready.",
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            3,
+            6
+          ],
+          "damageType": "force"
+        }
+      ]
+    }
+  },
+  {
+    "id": "kv_ithnar_fight",
+    "type": "battle",
+    "icon": "💀",
+    "provoked": true,
+    "text": "Ithnar rises from his bier, drawing the black-ice sword. \"Who breaks my seals?\"",
+    "monsters": [
+      {
+        "id": "ithnar_lich_knight",
+        "count": 1
+      },
+      {
+        "id": "drowned_dead",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The Lich-Knight crumbles back onto his bier. By next Solday night he will rise again."
+      },
+      {
+        "type": "record",
+        "record": "ithnar_defeats",
+        "value": 1
+      },
+      {
+        "type": "setFlag",
+        "flag": "ithnar_laid_to_rest"
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "factionStat",
+            "faction": "necromancer",
+            "stat": "clues",
+            "min": 1
+          },
+          {
+            "type": "notFlag",
+            "flag": "clue_ithnar_crown"
+          }
+        ],
+        "then": [
+          {
+            "type": "text",
+            "text": "🔍 Behind the bier is an empty niche, its dust still marked with the shape of a circlet. Scratched beside it: the crowned skull. Whoever wants the Hollow Crown took it from here, from a tomb they could not have opened alone."
+          },
+          {
+            "type": "setFlag",
+            "flag": "clue_ithnar_crown"
+          },
+          {
+            "type": "factionStat",
+            "faction": "necromancer",
+            "stat": "clues",
+            "amount": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "bm_gloam_wisps",
+    "type": "story",
+    "icon": "🔵",
+    "text": "A cold blue light, not like the other wisps, hangs over the water and waits. When {party} looks at it, it drifts deeper into the mire.",
+    "choices": [
+      {
+        "label": "Follow the blue light",
+        "next": "bm_gloam_trail"
+      },
+      {
+        "label": "Ignore it",
+        "text": "The light gutters out. The trail, if there was one, is lost.",
+        "effects": [
+          {
+            "type": "record",
+            "record": "gloam_trail",
+            "value": 0,
+            "mode": "set"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "bm_gloam_trail",
+    "type": "storyChallenge",
+    "name": "The Blue Light",
+    "icon": "🔵",
+    "text": "The light leads on, always just ahead.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Following",
+      "failureLabel": "Lost",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "watch",
+        "name": "Keep it in sight",
+        "label": "Keep it in sight",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Don't blink.",
+        "onSuccess": {
+          "text": "Still there, ahead."
+        },
+        "onFailure": {
+          "text": "Gone, and the mire all looks the same."
+        }
+      },
+      {
+        "id": "wade",
+        "name": "Keep up",
+        "label": "Keep up",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Through the reeds and over the roots.",
+        "onSuccess": {
+          "text": "Close behind it."
+        },
+        "onFailure": {
+          "text": "Stuck fast, and the light slips away."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The light leads further than ever before.",
+      "effects": [
+        {
+          "type": "record",
+          "record": "gloam_trail",
+          "value": 1
+        },
+        {
+          "type": "if",
+          "conditions": [
+            {
+              "type": "record",
+              "record": "gloam_trail",
+              "min": 3
+            }
+          ],
+          "then": [
+            {
+              "type": "text",
+              "text": "The third light stops over a hut on stilts, deep in the mire, and goes out. Mother Gloam's hut."
+            },
+            {
+              "type": "openPath",
+              "from": "blackroot_mire",
+              "to": "gloams_hut"
+            },
+            {
+              "type": "setFlag",
+              "flag": "kv_gloam_found"
+            }
+          ],
+          "else": [
+            {
+              "type": "text",
+              "text": "Then it winks out. Next time, it may lead further. (Follow the blue lights three times in a row.)"
+            }
+          ]
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "Lost in the mire. The trail starts again from nothing.",
+      "effects": [
+        {
+          "type": "record",
+          "record": "gloam_trail",
+          "value": 0,
+          "mode": "set"
+        },
+        {
+          "type": "addBuff",
+          "buff": "soaked",
+          "party": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "kv_gloam_fight",
+    "type": "battle",
+    "icon": "🧙",
+    "provoked": true,
+    "text": "Mother Gloam cackles, and the bottles hanging from her roof begin to glow.",
+    "monsters": [
+      {
+        "id": "mother_gloam",
+        "count": 1
+      },
+      {
+        "id": "mire_wisp",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The hag melts into black water with a shriek. \"Next dark moon, my dears!\" The hut stands empty, for now."
+      },
+      {
+        "type": "record",
+        "record": "gloam_defeats",
+        "value": 1
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "kv_mire_circle_open"
+          }
+        ],
+        "then": [
+          {
+            "type": "text",
+            "text": "In the hut's rafters is a bundle of twigs bound with green thread and a map of the mire marking a ring of standing stones. Someone out there was keeping Gloam penned in."
+          },
+          {
+            "type": "setFlag",
+            "flag": "kv_mire_circle_open"
+          },
+          {
+            "type": "openPath",
+            "from": "blackroot_mire",
+            "to": "mire_circle"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dm_path_toll_bridge",
+    "type": "path",
+    "to": "old_toll_bridge",
+    "text": "A cart track leads upriver from the mill to an old stone bridge. A sign nailed to a post reads: TOL. PAY TROL."
+  },
+  {
+    "id": "kv_brokkar_riddle",
+    "type": "storyChallenge",
+    "name": "The Troll's Riddle",
+    "icon": "❓",
+    "text": "\"RIDDLE?\" Brokkar heaves himself up onto the bridge. \"Good riddle, you cross free. Bad riddle, I eat you.\"",
+    "goal": {
+      "successes": 2,
+      "failures": 1,
+      "successLabel": "Laughs",
+      "failureLabel": "Hungry",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "pose",
+        "name": "Pose a riddle",
+        "label": "Pose a riddle",
+        "attribute": "intelligence",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Something a troll can't answer.",
+        "onSuccess": {
+          "text": "Brokkar scratches his head for a long time."
+        },
+        "onFailure": {
+          "text": "He answers it at once, and licks his lips."
+        }
+      },
+      {
+        "id": "charm",
+        "name": "Sell it",
+        "label": "Sell it",
+        "attribute": "charisma",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Tell it with flair.",
+        "onSuccess": {
+          "text": "He chuckles like a rockslide."
+        },
+        "onFailure": {
+          "text": "He isn't amused."
+        }
+      },
+      {
+        "id": "patience",
+        "name": "Wait him out",
+        "label": "Wait him out",
+        "attribute": "wisdom",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Trolls think slowly. Let him.",
+        "onSuccess": {
+          "text": "At last he gives up, delighted."
+        },
+        "onFailure": {
+          "text": "He gets bored and hungry."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "\"GOOD riddle!\" Brokkar slaps the parapet and tosses {leader} a handful of his toll money. \"Come back with another.\"",
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": [
+            15,
+            30
+          ]
+        },
+        {
+          "type": "giveXp",
+          "amount": 4
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "\"BAD riddle.\" Brokkar climbs up over the parapet.",
+      "next": "kv_brokkar_fight"
+    }
+  },
+  {
+    "id": "kv_brokkar_fight",
+    "type": "battle",
+    "icon": "🧌",
+    "provoked": true,
+    "text": "Brokkar heaves himself onto the bridge, cracking his knuckles. \"Dinner.\"",
+    "monsters": [
+      {
+        "id": "brokkar",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "Brokkar topples off the bridge into the river with a mighty splash. He'll crawl back under the arches by tomorrow, sulking."
+      },
+      {
+        "type": "record",
+        "record": "brokkar_defeats",
+        "value": 1
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "kv_toll_ledger_found"
+          }
+        ],
+        "then": [
+          {
+            "type": "text",
+            "text": "Washed up under the bridge: the troll's toll ledger. Some of the entries are signed with Nestor's mark."
+          },
+          {
+            "type": "setFlag",
+            "flag": "kv_toll_ledger_found"
+          },
+          {
+            "type": "giveItem",
+            "item": "brokkars_toll_ledger",
+            "count": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "kv_matriarch_fight",
+    "type": "battle",
+    "icon": "🦎",
+    "provoked": true,
+    "text": "The Ashen Matriarch uncoils from her clutch, and the eggs begin to crack.",
+    "monsters": [
+      {
+        "id": "ashen_matriarch",
+        "count": 1
+      },
+      {
+        "id": "fire_salamander",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The Matriarch sinks into the glowing rock to heal. The Tide will be very pleased; the Court will be furious."
+      },
+      {
+        "type": "record",
+        "record": "matriarch_defeats",
+        "value": 1
+      },
+      {
+        "type": "reputation",
+        "faction": "hissing_tide",
+        "amount": 150
+      },
+      {
+        "type": "reputation",
+        "faction": "cinder_court",
+        "amount": -150
+      },
+      {
+        "type": "factionStat",
+        "faction": "hissing_tide",
+        "stat": "ascendancy",
+        "amount": 40
+      }
+    ]
+  },
+  {
+    "id": "kv_wheel_wakes",
+    "type": "story",
+    "icon": "⚙️",
+    "text": "With a shriek of iron the great wheel tears itself loose from its axle. Beams, cogs and millstones heave together into a giant shape, and the river roars through its chest. Mirabel screams for everyone to get out. Grandfather Wheel is awake.",
+    "choices": [
+      {
+        "label": "Divert the millrace first",
+        "text": "{Party} runs for the sluice gates.",
+        "next": "kv_wheel_sluice"
+      },
+      {
+        "label": "Face it now",
+        "next": "kv_wheel_fight"
+      }
+    ]
+  },
+  {
+    "id": "kv_wheel_sluice",
+    "type": "storyChallenge",
+    "name": "The Sluice Gates",
+    "icon": "🌊",
+    "text": "If the river stops turning it, the old spirit will be weaker. The sluice gates are stiff with rust.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Shut",
+      "failureLabel": "Stuck",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "heave",
+        "name": "Heave the gates",
+        "label": "Heave the gates",
+        "attribute": "strength",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Put a shoulder to the wheel, literally.",
+        "onSuccess": {
+          "text": "The gates grind shut."
+        },
+        "onFailure": {
+          "text": "They won't budge."
+        }
+      },
+      {
+        "id": "lever",
+        "name": "Find the lever",
+        "label": "Find the lever",
+        "attribute": "intelligence",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "There must be a release somewhere.",
+        "onSuccess": {
+          "text": "A rusted lever, and a clunk."
+        },
+        "onFailure": {
+          "text": "Wrong lever: the gates open wider."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The water drops, and the Wheel staggers. Its loose cogs fall still.",
+      "next": "kv_wheel_fight_weak"
+    },
+    "onFailure": {
+      "text": "The river roars on, and so does Grandfather Wheel.",
+      "next": "kv_wheel_fight"
+    }
+  },
+  {
+    "id": "kv_wheel_fight",
+    "type": "battle",
+    "icon": "⚙️",
+    "provoked": true,
+    "text": "Grandfather Wheel grinds toward {party}, millstones turning.",
+    "monsters": [
+      {
+        "id": "grandfather_wheel",
+        "count": 1
+      },
+      {
+        "id": "cog_sprite",
+        "count": 2
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The Wheel collapses back into the wheelhouse in a heap of beams, and the river turns it gently once more. It will sleep, until the mill is worked too hard again."
+      },
+      {
+        "type": "record",
+        "record": "wheel_defeats",
+        "value": 1
+      },
+      {
+        "type": "record",
+        "record": "mill_sacks_ground",
+        "value": 0,
+        "mode": "set"
+      },
+      {
+        "type": "giveItem",
+        "item": "flour_sack",
+        "count": 3
+      }
+    ]
+  },
+  {
+    "id": "kv_wheel_fight_weak",
+    "type": "battle",
+    "icon": "⚙️",
+    "provoked": true,
+    "text": "Without the river, Grandfather Wheel grinds slowly toward {party}.",
+    "monsters": [
+      {
+        "id": "grandfather_wheel",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The Wheel collapses back into the wheelhouse. Mirabel opens the sluices again, and it turns as gently as ever."
+      },
+      {
+        "type": "record",
+        "record": "wheel_defeats",
+        "value": 1
+      },
+      {
+        "type": "record",
+        "record": "mill_sacks_ground",
+        "value": 0,
+        "mode": "set"
+      },
+      {
+        "type": "giveItem",
+        "item": "flour_sack",
+        "count": 3
+      }
+    ]
+  },
+  {
+    "id": "kv_elsie",
+    "type": "story",
+    "icon": "💌",
+    "text": "Elsie Derrick is sitting on a crate outside a guard's tent, mending a saddle-strap, flour still under her fingernails. She looks up and sighs. \"Mum sent you, didn't she.\"",
+    "choices": [
+      {
+        "label": "Talk her into coming home",
+        "next": "kv_elsie_talk"
+      },
+      {
+        "label": "Tell her you'll say she's safe",
+        "text": "\"Tell her I'll write. Every caravan.\" Elsie hugs {leader}, quick and fierce.",
+        "effects": [
+          {
+            "type": "questProgress",
+            "quest": "kv_millers_daughter"
+          },
+          {
+            "type": "setFlag",
+            "flag": "kv_elsie_left"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "kv_elsie_talk",
+    "type": "storyChallenge",
+    "name": "Elsie",
+    "icon": "🗣️",
+    "text": "She folds her arms.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s0",
+        "name": "Persuade",
+        "label": "Persuade",
+        "attribute": "charisma",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "The mill, her mother, the guard's wages.",
+        "onSuccess": {
+          "text": "\"...Fine. But I'm bringing him to supper.\""
+        },
+        "onFailure": {
+          "text": "\"No. And you can tell her that.\""
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "Elsie packs her bag. The caravan guard comes too, looking terrified of meeting Mirabel.",
+      "effects": [
+        {
+          "type": "questProgress",
+          "quest": "kv_millers_daughter"
+        },
+        {
+          "type": "setFlag",
+          "flag": "kv_elsie_home"
+        },
+        {
+          "type": "giveXp",
+          "amount": 3
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "She won't budge. At least she's safe, and {party} can tell Mirabel so.",
+      "effects": [
+        {
+          "type": "questProgress",
+          "quest": "kv_millers_daughter"
+        },
+        {
+          "type": "setFlag",
+          "flag": "kv_elsie_left"
+        }
+      ]
+    }
+  },
+  {
+    "id": "kv_farids_wagon",
+    "type": "story",
+    "icon": "📦",
+    "text": "Under the bright silks on Farid's wagon are bolts of dyed cotton, a pot of gilt paint and a stamp that copies the Merchants' Guild seal.",
+    "choices": [
+      {
+        "label": "Expose him to the King's Guard",
+        "text": "Farid is marched off to the Waypost, shouting about his rights. His real goods go to the people he cheated.",
+        "effects": [
+          {
+            "type": "questProgress",
+            "quest": "kv_forgers_crate"
+          },
+          {
+            "type": "reputation",
+            "faction": "kings_guard",
+            "amount": 150
+          },
+          {
+            "type": "reputation",
+            "faction": "merchants_guild",
+            "amount": 150
+          },
+          {
+            "type": "setFlag",
+            "flag": "kv_farid_exposed"
+          }
+        ]
+      },
+      {
+        "label": "Take a cut to keep quiet",
+        "text": "Farid smiles, sweating, and counts out sixty gold. \"Friends, yes? Friends.\"",
+        "effects": [
+          {
+            "type": "questProgress",
+            "quest": "kv_forgers_crate"
+          },
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 60
+          },
+          {
+            "type": "reputation",
+            "faction": "merchants_guild",
+            "amount": -100
+          },
+          {
+            "type": "setFlag",
+            "flag": "kv_farid_bribed"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "kv_scarecrow_fight",
+    "type": "battle",
+    "icon": "🎃",
+    "provoked": true,
+    "text": "The scarecrow lurches out of the wheat, sickle raised.",
+    "monsters": [
+      {
+        "id": "walking_scarecrow",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The scarecrow goes up in a crackle of straw. Something sighs as it burns."
+      },
+      {
+        "type": "questProgress",
+        "quest": "kv_haunted_scarecrow"
+      },
+      {
+        "type": "setFlag",
+        "flag": "kv_scarecrow_settled"
+      }
+    ]
+  },
+  {
+    "id": "kv_scarecrow_spirit",
+    "type": "storyChallenge",
+    "name": "The Spirit in the Straw",
+    "icon": "👻",
+    "text": "Something old is wearing the scarecrow. It turns its turnip face toward {leader} and waits.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s0",
+        "name": "Listen",
+        "label": "Listen",
+        "attribute": "wisdom",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Ask it what it wants, and listen to the answer.",
+        "onSuccess": {
+          "text": "It was the first Hollin, who cleared this field. He just wanted to see the harvest in."
+        },
+        "onFailure": {
+          "text": "The straw stiffens, and the sickle comes up."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The old farmer's ghost looks over the wheat one last time, and goes. The scarecrow is only straw.",
+      "effects": [
+        {
+          "type": "questProgress",
+          "quest": "kv_haunted_scarecrow"
+        },
+        {
+          "type": "setFlag",
+          "flag": "kv_scarecrow_settled"
+        },
+        {
+          "type": "addBuff",
+          "buff": "pilgrims_blessing",
+          "party": true
+        },
+        {
+          "type": "giveXp",
+          "amount": 3
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "The scarecrow attacks!",
+      "next": "kv_scarecrow_fight"
+    }
+  },
+  {
+    "id": "kv_catch_ram",
+    "type": "storyChallenge",
+    "name": "Catch Old Thunder",
+    "icon": "🐏",
+    "text": "Old Thunder has opinions about being caught.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Caught",
+      "failureLabel": "Butted",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "corner",
+        "name": "Corner him",
+        "label": "Corner him",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Into the angle of the hedge.",
+        "onSuccess": {
+          "text": "Cornered."
+        },
+        "onFailure": {
+          "text": "He goes straight through the hedge."
+        }
+      },
+      {
+        "id": "coax",
+        "name": "Coax him",
+        "label": "Coax him",
+        "attribute": "charisma",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Clover, a soft voice and no sudden moves.",
+        "onSuccess": {
+          "text": "He stops to eat out of {leader}'s hand."
+        },
+        "onFailure": {
+          "text": "He butts {leader} into the clover."
+        }
+      },
+      {
+        "id": "grab",
+        "name": "Grab the horns",
+        "label": "Grab the horns",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Hold on!",
+        "onSuccess": {
+          "text": "Got him."
+        },
+        "onFailure": {
+          "text": "He drags {leader} across the meadow."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "Old Thunder gives up and lets himself be led home.",
+      "effects": [
+        {
+          "type": "questProgress",
+          "quest": "kv_prize_ram"
+        },
+        {
+          "type": "giveXp",
+          "amount": 3
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "The ram bolts, straight toward a pair of goblins with a sack.",
+      "next": "kv_ram_goblins"
+    }
+  },
+  {
+    "id": "kv_ram_goblins",
+    "type": "battle",
+    "icon": "👺",
+    "provoked": true,
+    "text": "Two Boar's Teeth goblins have got a rope round Old Thunder's horns.",
+    "monsters": [
+      {
+        "id": "bt_goblin_raider",
+        "count": 2
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The goblins flee, and Old Thunder trots home on his own, very pleased with himself."
+      },
+      {
+        "type": "questProgress",
+        "quest": "kv_prize_ram"
+      }
+    ]
+  },
+  {
+    "id": "kv_calm_hive",
+    "type": "storyChallenge",
+    "name": "Calm the Hive",
+    "icon": "🐝",
+    "text": "The giant bees hum around {leader}, landing on {their} arms, tasting {them}.",
+    "goal": {
+      "successes": 2,
+      "failures": 1,
+      "successLabel": "Calm",
+      "failureLabel": "Stung",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "still",
+        "name": "Keep still",
+        "label": "Keep still",
+        "attribute": "wisdom",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Breathe slow. Don't flinch.",
+        "onSuccess": {
+          "text": "The bees settle."
+        },
+        "onFailure": {
+          "text": "A flinch, and a sting."
+        }
+      },
+      {
+        "id": "smoke",
+        "name": "Use the smoke",
+        "label": "Use the smoke",
+        "attribute": "dexterity",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "A gentle puff from the smoker.",
+        "onSuccess": {
+          "text": "The hum softens."
+        },
+        "onFailure": {
+          "text": "Too much smoke: the bees boil out."
+        }
+      },
+      {
+        "id": "hum",
+        "name": "Hum to them",
+        "label": "Hum to them",
+        "attribute": "charisma",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Gammer Rue's old song.",
+        "onSuccess": {
+          "text": "The hive hums along."
+        },
+        "onFailure": {
+          "text": "They don't like the tune."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The bees drift back into the hive, calm. Gammer Rue will hear about it.",
+      "effects": [
+        {
+          "type": "questProgress",
+          "quest": "kv_queens_favour"
+        },
+        {
+          "type": "giveXp",
+          "amount": 2
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "Stung, badly. That one doesn't count. Try again tomorrow.",
+      "effects": [
+        {
+          "type": "addBuff",
+          "buff": "poisoned",
+          "party": true
+        },
+        {
+          "type": "hurt",
+          "amount": [
+            1,
+            3
+          ],
+          "damageType": "piercing"
+        }
+      ]
+    }
+  },
+  {
+    "id": "kv_honey_thieves",
+    "type": "battle",
+    "icon": "🐻",
+    "provoked": true,
+    "text": "Two bugbears are elbow-deep in the hive, honey running down their fur. They snarl.",
+    "monsters": [
+      {
+        "id": "bt_bugbear",
+        "count": 2
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The bugbears run for the hills, licking their paws."
+      },
+      {
+        "type": "giveItem",
+        "item": "honeycomb",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "bm_drowned_bell",
+    "type": "story",
+    "icon": "🔔",
+    "text": "Something green and round sticks up out of the black water: the rim of a great bronze bell, sunk where the old chapel stood.",
+    "choices": [
+      {
+        "label": "Haul it out",
+        "next": "bm_raise_bell"
+      },
+      {
+        "label": "Fish it out with a line and hook",
+        "conditions": [
+          {
+            "type": "skill",
+            "skill": "fishing",
+            "min": 2
+          }
+        ],
+        "text": "{Leader} hooks the bell's crown and works it free inch by inch.",
+        "effects": [
+          {
+            "type": "questProgress",
+            "quest": "kv_drowned_bell"
+          },
+          {
+            "type": "giveXp",
+            "amount": 3
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "type": "questGoal",
+        "quest": "kv_drowned_bell"
+      }
+    ]
+  },
+  {
+    "id": "bm_raise_bell",
+    "type": "storyChallenge",
+    "name": "Raise the Bell",
+    "icon": "💪",
+    "text": "It's heavy, and the mire doesn't want to let go.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s0",
+        "name": "Heave",
+        "label": "Heave",
+        "attribute": "strength",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "All together, now!",
+        "onSuccess": {
+          "text": "The mire lets go with a great sucking sound."
+        },
+        "onFailure": {
+          "text": "It slides back under."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The drowned bell, raised.",
+      "effects": [
+        {
+          "type": "questProgress",
+          "quest": "kv_drowned_bell"
+        },
+        {
+          "type": "giveXp",
+          "amount": 3
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "Exhausted and filthy. It'll have to be another day.",
+      "effects": [
+        {
+          "type": "addBuff",
+          "buff": "soaked",
+          "party": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "bm_kobold_deserter",
+    "type": "story",
+    "icon": "🦎",
+    "stranger": {
+      "races": [
+        "kobold"
+      ]
+    },
+    "conditions": [
+      {
+        "type": "questGoal",
+        "quest": "kv_kobold_deserter"
+      },
+      {
+        "type": "notFlag",
+        "flag": "kobold_deserter_settled"
+      }
+    ],
+    "text": "A small kobold in green rags is hiding in a hollow log, clutching a sack. It squeaks in terror, then sees {party} is not the cult. \"Please! {name} doesn't want to serve the dragon any more! Help {name} get away!\" Chanting echoes across the water: the cult is close.",
+    "choices": [
+      {
+        "label": "Get {them} out of the mire",
+        "next": "bm_kobold_escape"
+      },
+      {
+        "label": "Not today",
+        "text": "{name} burrows back into the log, shaking."
+      }
+    ]
+  },
+  {
+    "id": "bm_kobold_escape",
+    "type": "storyChallenge",
+    "name": "Out of the Mire",
+    "icon": "👣",
+    "text": "Out of the mire, and away from the cult hunters.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s0",
+        "name": "Slip away",
+        "label": "Slip away",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Low and quiet through the reeds.",
+        "onSuccess": {
+          "text": "The chanting fades behind."
+        },
+        "onFailure": {
+          "text": "Shouts! The cultists have seen the party."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "Safe on dry ground, {name} sits down hard and looks up at {leader}. \"{name} can carry things. {name} can set traps. {name} can fight, a little. Can {name} come with you?\"",
+      "next": "bm_kobold_join"
+    },
+    "onFailure": {
+      "text": "Cultists burst out of the reeds! {Party} fights them off in a running battle through the mire, and comes out bruised and bitten, with {name} still safe.",
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            3,
+            6
+          ],
+          "damageType": "piercing"
+        }
+      ],
+      "next": "bm_kobold_join"
+    }
+  },
+  {
+    "id": "bm_kobold_join",
+    "type": "story",
+    "icon": "🦎",
+    "text": "\"{name} is small, but {name} is clever. Please?\"",
+    "choices": [
+      {
+        "label": "Welcome {them} to the party",
+        "text": "{name} hops up and down, then shoulders the heaviest pack without being asked.",
+        "effects": [
+          {
+            "type": "recruitStranger",
+            "level": 0
+          },
+          {
+            "type": "questProgress",
+            "quest": "kv_kobold_deserter"
+          },
+          {
+            "type": "setFlag",
+            "flag": "kobold_deserter_settled"
+          }
+        ]
+      },
+      {
+        "label": "Find {them} a place at the Millwheel",
+        "text": "Wilf Tunney takes one look and puts {name} to work in the kitchen. \"Small hands. Good for washing up.\"",
+        "effects": [
+          {
+            "type": "questProgress",
+            "quest": "kv_kobold_deserter"
+          },
+          {
+            "type": "setFlag",
+            "flag": "kobold_deserter_settled"
+          },
+          {
+            "type": "reputation",
+            "faction": "kings_guard",
+            "amount": 50
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "kr_stuck_wagon",
+    "type": "storyChallenge",
+    "name": "The Last Wagon",
+    "icon": "🛞",
+    "text": "A wagon sits axle-deep in the ruts of the King's Road, a family huddled under a blanket in the back. The sky to the north is white with snow.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Moving",
+      "failureLabel": "Stuck",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "lift",
+        "name": "Lift the wagon",
+        "label": "Lift the wagon",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Shoulders under the bed.",
+        "onSuccess": {
+          "text": "Up, and out of the rut."
+        },
+        "onFailure": {
+          "text": "It sinks back in."
+        }
+      },
+      {
+        "id": "axle",
+        "name": "Lash the axle",
+        "label": "Lash the axle",
+        "attribute": "dexterity",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Rope and a stout branch.",
+        "onSuccess": {
+          "text": "That'll hold to the Caravanserai."
+        },
+        "onFailure": {
+          "text": "The lashing slips."
+        }
+      },
+      {
+        "id": "ox",
+        "name": "Calm the ox",
+        "label": "Calm the ox",
+        "attribute": "wisdom",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "A frightened ox goes nowhere.",
+        "onSuccess": {
+          "text": "The ox leans into the yoke."
+        },
+        "onFailure": {
+          "text": "The ox just lies down."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The wagon rolls, and the family rolls with it, waving.",
+      "effects": [
+        {
+          "type": "questProgress",
+          "quest": "kv_last_wagon"
+        },
+        {
+          "type": "giveXp",
+          "amount": 3
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "Frozen hands and no progress. Try again before the snow gets worse.",
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            1,
+            3
+          ],
+          "damageType": "frost"
+        },
+        {
+          "type": "addBuff",
+          "buff": "chilled",
+          "party": true
+        }
+      ]
+    },
+    "conditions": [
+      {
+        "type": "questGoal",
+        "quest": "kv_last_wagon"
+      }
+    ]
+  },
+  {
+    "id": "kv_lost_page",
+    "type": "story",
+    "icon": "🗺️",
+    "text": "A water-stained page is caught on a thornbush, covered in neat little maps and the initials T.R.",
+    "choices": [
+      {
+        "label": "Take it",
+        "text": "Another of old Tamsin's pages.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "cartographer_page",
+            "count": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "kr_stowaway",
+    "type": "story",
+    "icon": "📦",
+    "stranger": true,
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "kv_caravan_escort",
+        "status": "active"
+      },
+      {
+        "type": "notFlag",
+        "flag": "caravan_stowaway_settled"
+      }
+    ],
+    "text": "At the noon halt, one of Odalys's crates sneezes. Inside, folded up among the silks, is a {race} {man} with straw in {their} hair and no ticket. \"{name}. I'm {name}. I just... wanted to get away. I can work. Please don't give me to the Guard.\"",
+    "choices": [
+      {
+        "label": "Hand {them} over to the King's Guard",
+        "text": "The Guard takes {name} away to the Waypost. Odalys nods. \"Rules of the road.\"",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "kings_guard",
+            "amount": 50
+          },
+          {
+            "type": "setFlag",
+            "flag": "caravan_stowaway_settled"
+          }
+        ]
+      },
+      {
+        "label": "Pay Odalys for the passage and take {them} on (40 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 40
+          }
+        ],
+        "text": "Odalys pockets the coins and shrugs. \"Your problem now.\" {name} looks at {party} as if {they} can't believe it.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 40
+          },
+          {
+            "type": "recruitStranger",
+            "level": 0
+          },
+          {
+            "type": "setFlag",
+            "flag": "caravan_stowaway_settled"
+          }
+        ]
+      },
+      {
+        "label": "Let {them} slip away",
+        "text": "{name} vanishes into the trees with a grateful look. A little silver is missing from a purse that night.",
+        "effects": [
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "hasItem",
+                "item": "gold",
+                "count": 5
+              }
+            ],
+            "then": [
+              {
+                "type": "takeItem",
+                "item": "gold",
+                "count": 5
+              }
+            ]
+          },
+          {
+            "type": "setFlag",
+            "flag": "caravan_stowaway_settled"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dm_night_guard",
+    "type": "story",
+    "icon": "🏮",
+    "stranger": true,
+    "text": "Mirabel's night guard is waiting by the millstones: {name}, a {race} {man} who was on the bridge the day the goblins came, and in the wheelhouse when Grandfather Wheel woke. \"I've guarded flour long enough. I want to guard people. Sergeant Aldric says he'll vouch for me. Will you have me?\"",
+    "choices": [
+      {
+        "label": "See what {they}'re made of",
+        "next": "dm_night_guard_test"
+      },
+      {
+        "label": "Not yet",
+        "text": "\"I'll be here,\" says {name}."
+      }
+    ]
+  },
+  {
+    "id": "dm_night_guard_test",
+    "type": "storyChallenge",
+    "name": "The Night Guard",
+    "icon": "💪",
+    "text": "{name} picks up a sack of flour in each hand and grins.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s0",
+        "name": "Spar",
+        "label": "Spar",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "A friendly bout among the sacks.",
+        "onSuccess": {
+          "text": "{name} is strong and quick, and laughs when knocked flat among the sacks."
+        },
+        "onFailure": {
+          "text": "{name} puts {leader} on the floor. Fair's fair: {they}'ll wait for {party} to come back."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "\"Then I'm with you.\" Mirabel hugs {name} and fills a bag with bread for the road.",
+      "effects": [
+        {
+          "type": "recruitStranger",
+          "level": 0
+        },
+        {
+          "type": "setFlag",
+          "flag": "mill_guard_settled"
+        },
+        {
+          "type": "giveItem",
+          "item": "fresh_bread",
+          "count": 3
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "\"Come back when you're ready,\" {name} says, not unkindly.",
+      "effects": []
+    }
+  },
+  {
+    "id": "kr_royal_courier",
+    "type": "story",
+    "icon": "📯",
+    "conditions": [
+      {
+        "type": "discovered",
+        "kind": "locations",
+        "id": "isaborne_palace_gates"
+      },
+      {
+        "type": "quest",
+        "quest": "kv_kings_remedy",
+        "status": "none"
+      }
+    ],
+    "text": "A rider in the King's blue reins in hard beside {party}, mud to the knees. \"You know the Basin? The King's physician needs a Sunbloom from the springs, quickly and quietly. The court doesn't trust its own people to fetch it.\"",
+    "choices": [
+      {
+        "label": "Take the letter",
+        "text": "The courier presses a sealed letter on {leader} and gallops back toward the city.",
+        "effects": [
+          {
+            "type": "startQuest",
+            "quest": "kv_kings_remedy"
+          }
+        ]
+      },
+      {
+        "label": "Not {party}'s business"
+      }
+    ]
+  },
+  {
+    "id": "sb_sunbloom",
+    "type": "story",
+    "icon": "🌼",
+    "conditions": [
+      {
+        "type": "any",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "kv_kings_remedy",
+            "status": "active"
+          },
+          {
+            "type": "quest",
+            "quest": "restore_kings_remains",
+            "status": "active"
+          }
+        ]
+      },
+      {
+        "type": "lacksItem",
+        "item": "basin_sunbloom"
+      }
+    ],
+    "text": "On the warm white rim of a spring, out of reach of the boiling water, a single golden flower turns toward the steam: a Sunbloom.",
+    "choices": [
+      {
+        "label": "Pick it carefully",
+        "next": "sb_pick_sunbloom"
+      }
+    ]
+  },
+  {
+    "id": "sb_pick_sunbloom",
+    "type": "storyChallenge",
+    "name": "The Sunbloom",
+    "icon": "🌼",
+    "text": "The rim is crumbling and the water below is boiling.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s0",
+        "name": "Pick",
+        "label": "Pick",
+        "attribute": "dexterity",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Lean out, and don't look down.",
+        "onSuccess": {
+          "text": "Got it, roots and all."
+        },
+        "onFailure": {
+          "text": "The rim crumbles: a scald, and the flower is still there."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The Sunbloom, safe in a wet cloth.",
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "basin_sunbloom",
+          "count": 1
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "Scalded. Try again another time.",
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            2,
+            4
+          ],
+          "damageType": "fire"
+        }
+      ]
+    }
+  },
+  {
+    "id": "kr_grave_robbers",
+    "type": "story",
+    "icon": "⚰️",
+    "conditions": [
+      {
+        "type": "factionStat",
+        "faction": "necromancer",
+        "stat": "clues",
+        "min": 1
+      },
+      {
+        "type": "any",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "clue_ithnar_robbers"
+          },
+          {
+            "type": "all",
+            "conditions": [
+              {
+                "type": "flag",
+                "flag": "necro_rites_begun"
+              },
+              {
+                "type": "factionStat",
+                "faction": "necromancer",
+                "stat": "dread",
+                "max": 19
+              },
+              {
+                "type": "notFlag",
+                "flag": "rite_bones_thwarted"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "text": "Three figures with shovels and sacks are coming down the track from Ithnar's Mausoleum at dusk. One has a crowned skull inked on his wrist.",
+    "choices": [
+      {
+        "label": "Stop them",
+        "next": "kr_grave_robbers_fight"
+      },
+      {
+        "label": "Follow them",
+        "next": "kr_grave_robbers_follow"
+      }
+    ]
+  },
+  {
+    "id": "kr_grave_robbers_fight",
+    "type": "battle",
+    "icon": "⚰️",
+    "provoked": true,
+    "text": "The robbers drop their sacks and come at {party} with shovels.",
+    "monsters": [
+      {
+        "id": "grave_robber",
+        "count": 3
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "🔍 In their sacks: bones from the mausoleum's outer crypts, and a note: \"The old king's bones will answer better than the city's paupers. Bring all you can. The Crown needs them.\" The Necromancer is reaching out of the city."
+      },
+      {
+        "type": "setFlag",
+        "flag": "clue_ithnar_robbers"
+      },
+      {
+        "type": "factionStat",
+        "faction": "necromancer",
+        "stat": "clues",
+        "amount": 1
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "necro_rites_begun"
+          },
+          {
+            "type": "factionStat",
+            "faction": "necromancer",
+            "stat": "dread",
+            "max": 19
+          },
+          {
+            "type": "notFlag",
+            "flag": "rite_bones_thwarted"
+          }
+        ],
+        "then": [
+          {
+            "type": "setFlag",
+            "flag": "rite_bones_thwarted"
+          },
+          {
+            "type": "text",
+            "text": "💀 The stolen bones of the old kings go back into their crypts. One of the Necromancer's Rites (The Bones of Kings) will never be finished now."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "kr_grave_robbers_follow",
+    "type": "storyChallenge",
+    "name": "Follow the Robbers",
+    "icon": "👣",
+    "text": "Keep to the trees.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s0",
+        "name": "Shadow them",
+        "label": "Shadow them",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Out of sight, all the way to the road.",
+        "onSuccess": {
+          "text": "They meet a cart on the King's Road, bound for the city."
+        },
+        "onFailure": {
+          "text": "A shovel stops scraping. \"Who's there?\""
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "🔍 The cart has the same corpse-carter's mark as the Body Road in the Greenwood. The Necromancer's reach goes further than anyone thought.",
+      "effects": [
+        {
+          "type": "setFlag",
+          "flag": "clue_ithnar_robbers"
+        },
+        {
+          "type": "factionStat",
+          "faction": "necromancer",
+          "stat": "clues",
+          "amount": 1
+        },
+        {
+          "type": "giveXp",
+          "amount": 4
+        },
+        {
+          "type": "if",
+          "conditions": [
+            {
+              "type": "flag",
+              "flag": "necro_rites_begun"
+            },
+            {
+              "type": "factionStat",
+              "faction": "necromancer",
+              "stat": "dread",
+              "max": 19
+            },
+            {
+              "type": "notFlag",
+              "flag": "rite_bones_thwarted"
+            }
+          ],
+          "then": [
+            {
+              "type": "setFlag",
+              "flag": "rite_bones_thwarted"
+            },
+            {
+              "type": "text",
+              "text": "💀 The Guard seizes the corpse cart at the city gate. One of the Necromancer's Rites (The Bones of Kings) will never be finished now."
+            }
+          ]
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "They turn on {party}!",
+      "next": "kr_grave_robbers_fight"
+    }
+  },
+  {
+    "id": "bm_choir_cell",
+    "type": "story",
+    "icon": "🌊",
+    "conditions": [
+      {
+        "type": "flag",
+        "flag": "brine_started"
+      },
+      {
+        "type": "notFlag",
+        "flag": "brine_choir_defeated"
+      },
+      {
+        "type": "notFlag",
+        "flag": "omen_mire_altar"
+      }
+    ],
+    "text": "Salt in the air, far from the sea. In the drowned chapel's ruins, cultists of the Brine Choir are singing the Drowned Father's hymn over a stone altar crusted with salt.",
+    "choices": [
+      {
+        "label": "Break up the service",
+        "next": "bm_choir_fight"
+      },
+      {
+        "label": "Sing the counter-verse",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "brine_song_learned"
+          }
+        ],
+        "text": "{Leader} sings the counter-verse learned at the Singing Stone. The hymn falters, the altar cracks, and the cultists flee in terror.",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "omen_mire_altar"
+          },
+          {
+            "type": "factionStat",
+            "faction": "brine_choir",
+            "stat": "omens",
+            "amount": 1
+          },
+          {
+            "type": "factionStat",
+            "faction": "brine_choir",
+            "stat": "tide",
+            "amount": -10
+          },
+          {
+            "type": "giveXp",
+            "amount": 6
+          }
+        ]
+      },
+      {
+        "label": "Leave quietly"
+      }
+    ]
+  },
+  {
+    "id": "bm_choir_fight",
+    "type": "battle",
+    "icon": "🌊",
+    "provoked": true,
+    "text": "The cultists draw hooked knives.",
+    "monsters": [
+      {
+        "id": "brine_acolyte",
+        "count": 2
+      },
+      {
+        "id": "brine_cultist",
+        "count": 2
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "🌊 The salt altar is smashed. Carved on its base: a map of the coast, the mire and the city, all linked by water. The Brine Choir is spreading inland."
+      },
+      {
+        "type": "setFlag",
+        "flag": "omen_mire_altar"
+      },
+      {
+        "type": "factionStat",
+        "faction": "brine_choir",
+        "stat": "omens",
+        "amount": 1
+      },
+      {
+        "type": "factionStat",
+        "faction": "brine_choir",
+        "stat": "tide",
+        "amount": -10
+      }
+    ]
+  },
+  {
+    "id": "bm_kobold_fight",
+    "type": "battle",
+    "icon": "🦎",
+    "provoked": true,
+    "text": "The kobolds shriek and charge, their priest calling on the dragon.",
+    "monsters": [
+      {
+        "id": "kobold_cultist",
+        "count": 3
+      },
+      {
+        "id": "kobold_shaman",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "Among the tribute baskets is a crude map scratched on bark: a cave at the mire's edge, marked with a dragon."
+      },
+      {
+        "type": "openPath",
+        "from": "blackroot_mire",
+        "to": "blackroot_dragon_cave"
+      },
+      {
+        "type": "setFlag",
+        "flag": "kv_dragon_seen"
+      }
+    ]
+  },
+  {
+    "id": "kv_thunder_spirits",
+    "type": "story",
+    "icon": "⚡",
+    "conditions": [
+      {
+        "type": "weather",
+        "weather": [
+          "thunderstorms"
+        ]
+      }
+    ],
+    "text": "Lightning strikes the same hilltop again and again, and doesn't go out. Shapes of living lightning are dancing there in the rain, crackling and laughing in thunder: Thunder Spirits, come down out of the storm.",
+    "choices": [
+      {
+        "label": "Join the dance",
+        "next": "kv_thunder_dance"
+      },
+      {
+        "label": "Catch the lightning",
+        "conditions": [
+          {
+            "type": "skill",
+            "skill": "ley_draining",
+            "min": 1
+          }
+        ],
+        "text": "{Leader} raises a drawing-rod into the storm and pulls the spirits' spilled power down into a flask, between the strikes.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "static_wisp",
+            "count": [
+              2,
+              3
+            ]
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3
+              },
+              {
+                "weight": 1,
+                "text": "A strike hits the rod. {Leader}'s hair stands on end for an hour.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      2,
+                      5
+                    ],
+                    "damageType": "shock"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Fight them",
+        "next": "kv_thunder_fight"
+      },
+      {
+        "label": "Take shelter until the storm passes"
+      }
+    ]
+  },
+  {
+    "id": "kv_thunder_dance",
+    "type": "storyChallenge",
+    "name": "Dance with the Storm",
+    "icon": "⚡",
+    "text": "The spirits whirl around {party}, daring them to keep up.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "In step",
+      "failureLabel": "Shocked",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "step",
+        "name": "Keep the rhythm",
+        "label": "Keep the rhythm",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Step with the thunder, not against it.",
+        "onSuccess": {
+          "text": "Light on the feet, between the bolts."
+        },
+        "onFailure": {
+          "text": "A bolt lands where {leader} just stepped."
+        }
+      },
+      {
+        "id": "nerve",
+        "name": "Don't flinch",
+        "label": "Don't flinch",
+        "attribute": "constitution",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "The lightning comes close. Closer.",
+        "onSuccess": {
+          "text": "Not a flinch."
+        },
+        "onFailure": {
+          "text": "A jolt runs through every bone."
+        }
+      },
+      {
+        "id": "laugh",
+        "name": "Laugh with them",
+        "label": "Laugh with them",
+        "attribute": "charisma",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "The spirits love a bold laugh.",
+        "onSuccess": {
+          "text": "The spirits roar with delight."
+        },
+        "onFailure": {
+          "text": "They don't like being laughed AT."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The spirits whirl away up into the clouds, and leave a charge in {party} that won't fade until the next fight.",
+      "effects": [
+        {
+          "type": "addBuff",
+          "buff": "storm_fury",
+          "party": true
+        },
+        {
+          "type": "giveItem",
+          "item": "static_wisp",
+          "count": 1
+        },
+        {
+          "type": "giveXp",
+          "amount": 4
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "Struck! The spirits crackle with laughter and vanish into the clouds.",
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            3,
+            6
+          ],
+          "damageType": "shock"
+        },
+        {
+          "type": "addBuff",
+          "buff": "dazed",
+          "party": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "kv_thunder_fight",
+    "type": "battle",
+    "icon": "⚡",
+    "provoked": true,
+    "text": "The spirits turn on {party}, crackling with fury.",
+    "monsters": [
+      {
+        "id": "thunder_spirit",
+        "count": 3
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The last spirit bursts in a clap of thunder. The storm rolls on without it."
+      }
+    ]
+  },
+  {
+    "id": "kr_path_barrows",
+    "type": "path",
+    "to": "barrow_of_first_kings",
+    "conditions": [
+      {
+        "type": "any",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "hollow_crown_revealed"
+          },
+          {
+            "type": "factionStat",
+            "faction": "necromancer",
+            "stat": "clues",
+            "min": 10
+          }
+        ]
+      }
+    ],
+    "text": "Up in the hills above the road, crows circle a green mound with its door broken open: the barrows of Kedric, where the Necromancer's letter pointed."
+  },
+  {
+    "id": "barrow_crown_heist",
+    "type": "storyChallenge",
+    "name": "The Hollow Crown",
+    "icon": "👑",
+    "text": "The Crown lies on a stone cushion between two risen kings who never blink.",
+    "goal": {
+      "successes": 2,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "creep",
+        "name": "Creep in",
+        "label": "Creep in",
+        "attribute": "agility",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Between the dead.",
+        "onSuccess": {
+          "text": "Not a creak of bone."
+        },
+        "onFailure": {
+          "text": "A skull turns."
+        }
+      },
+      {
+        "id": "ward",
+        "name": "Break the ward",
+        "label": "Break the ward",
+        "attribute": "intelligence",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Green runes ring the cushion.",
+        "onSuccess": {
+          "text": "The runes fade."
+        },
+        "onFailure": {
+          "text": "The runes flare."
+        }
+      },
+      {
+        "id": "grab",
+        "name": "Take it",
+        "label": "Take it",
+        "attribute": "dexterity",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Quickly.",
+        "onSuccess": {
+          "text": "Cold in the hand: the Hollow Crown."
+        },
+        "onFailure": {
+          "text": "It slips."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "Out with the Hollow Crown, and the Necromancer's casebook from the same shelf.",
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "the_hollow_crown",
+          "count": 1
+        },
+        {
+          "type": "giveItem",
+          "item": "morcants_casebook",
+          "count": 1
+        },
+        {
+          "type": "factionStat",
+          "faction": "necromancer",
+          "stat": "clues",
+          "amount": 1
+        },
+        {
+          "type": "giveXp",
+          "amount": 20
+        },
+        {
+          "type": "if",
+          "conditions": [
+            {
+              "type": "flag",
+              "flag": "necro_rites_begun"
+            },
+            {
+              "type": "factionStat",
+              "faction": "necromancer",
+              "stat": "dread",
+              "max": 79
+            },
+            {
+              "type": "notFlag",
+              "flag": "rite_crown_thwarted"
+            }
+          ],
+          "then": [
+            {
+              "type": "setFlag",
+              "flag": "rite_crown_thwarted"
+            },
+            {
+              "type": "text",
+              "text": "💀 The Hollow Crown is out of the Necromancer's reach. One of the Necromancer's Rites (The Hollow Crown) will never be finished now."
+            }
+          ]
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "The dead kings wake!",
+      "next": "barrow_crown_fight"
+    }
+  },
+  {
+    "id": "barrow_crown_fight",
+    "type": "battle",
+    "icon": "👑",
+    "provoked": true,
+    "text": "The risen kings draw their ancient swords.",
+    "monsters": [
+      {
+        "id": "risen_king",
+        "count": 2
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The kings fall back into their niches. On the cushion, the Hollow Crown; on the shelf, a black casebook."
+      },
+      {
+        "type": "giveItem",
+        "item": "the_hollow_crown",
+        "count": 1
+      },
+      {
+        "type": "giveItem",
+        "item": "morcants_casebook",
+        "count": 1
+      },
+      {
+        "type": "factionStat",
+        "faction": "necromancer",
+        "stat": "clues",
+        "amount": 1
+      },
+      {
+        "type": "giveXp",
+        "amount": 20
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "necro_rites_begun"
+          },
+          {
+            "type": "factionStat",
+            "faction": "necromancer",
+            "stat": "dread",
+            "max": 79
+          },
+          {
+            "type": "notFlag",
+            "flag": "rite_crown_thwarted"
+          }
+        ],
+        "then": [
+          {
+            "type": "setFlag",
+            "flag": "rite_crown_thwarted"
+          },
+          {
+            "type": "text",
+            "text": "💀 The Hollow Crown is out of the Necromancer's reach. One of the Necromancer's Rites (The Hollow Crown) will never be finished now."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "barrow_vault_fight",
+    "type": "battle",
+    "icon": "⚔️",
+    "provoked": true,
+    "text": "The dead kings rise to defend their barrow.",
+    "monsters": [
+      {
+        "id": "risen_king",
+        "count": 1
+      },
+      {
+        "id": "drowned_dead",
+        "count": 2
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "rollLoot",
+        "table": "sunken_ruins_dig"
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "morcant_unmasked"
+          },
+          {
+            "type": "not",
+            "conditions": [
+              {
+                "type": "hasItem",
+                "item": "morcants_casebook",
+                "count": 1
+              }
+            ]
+          }
+        ],
+        "then": [
+          {
+            "type": "text",
+            "text": "On a shelf: a black casebook in a neat physician's hand."
+          },
+          {
+            "type": "giveItem",
+            "item": "morcants_casebook",
+            "count": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "barrow_morcant_fight",
+    "type": "battle",
+    "icon": "💀",
+    "provoked": true,
+    "text": "Morcant spreads his hands, and the green fire roars.",
+    "monsters": [
+      {
+        "id": "morcant_necromancer",
+        "count": 1
+      },
+      {
+        "id": "risen_king",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "Morcant falls, and the green fire gutters out. All over Isaborne, the dead lie down. (Something of him lingers in the barrow's altar-fire: the Hollow Crown's maker does not die easily.)"
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "necromancer_defeated"
+          }
+        ],
+        "then": [
+          {
+            "type": "setFlag",
+            "flag": "necromancer_defeated"
+          },
+          {
+            "type": "clearFlag",
+            "flag": "necro_rites_begun"
+          },
+          {
+            "type": "factionStat",
+            "faction": "necromancer",
+            "stat": "dread",
+            "set": 0
+          },
+          {
+            "type": "giveXp",
+            "amount": 60
+          },
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 300
+          },
+          {
+            "type": "reputation",
+            "faction": "radiant_order",
+            "amount": 500
+          },
+          {
+            "type": "reputation",
+            "faction": "azure_conclave",
+            "amount": 500
+          },
+          {
+            "type": "reputation",
+            "faction": "city_guard",
+            "amount": 500
+          }
+        ]
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "zoneState",
+            "zone": "kedric_valley",
+            "states": [
+              "barrows_wake"
+            ]
+          }
+        ],
+        "then": [
+          {
+            "type": "setZoneState",
+            "zone": "kedric_valley",
+            "state": "kings_peace"
+          }
+        ]
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "zoneState",
+            "zone": "greenwood",
+            "states": [
+              "grey_blight"
+            ]
+          }
+        ],
+        "then": [
+          {
+            "type": "setZoneState",
+            "zone": "greenwood",
+            "state": "quiet_wood"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "derricks_path_inn",
+    "type": "path",
+    "to": "derricks_millwheel_inn",
+    "text": "Laughter and the smell of roasting meat drift from a low building by the river, its sign a painted waterwheel: the Millwheel Inn."
+  },
+  {
+    "id": "derricks_path_supplies",
+    "type": "path",
+    "to": "derricks_brasks_supplies",
+    "text": "A shop front piled high with rope, lanterns, pots and pans, under a sign reading BRASK'S SUPPLIES. EVERYTHING. PROBABLY."
+  },
+  {
+    "id": "derricks_path_great_mill",
+    "type": "path",
+    "to": "derricks_great_mill",
+    "text": "The great waterwheel turns beside a tall stone mill, its doors open and flour dust drifting out into the sunlight."
+  },
+  {
+    "id": "derricks_path_shrine",
+    "type": "path",
+    "to": "derricks_wayside_shrine",
+    "text": "By the bridge, pilgrims kneel at a little stone shrine with an herb garden behind it, where an old woman is weeding."
+  },
+  {
+    "id": "derricks_path_far_bank",
+    "type": "path",
+    "to": "derricks_far_bank",
+    "text": "Across the bridge, the road leaves the village for lands beyond the valley, and at the far end King's Guards have set up a barricade."
+  }
+]

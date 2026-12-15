@@ -1,0 +1,62 @@
+import { addDamageMods, describeDamageMods } from './combat/damageTypes.js';
+
+// Stat bonuses shared by gear, buffs and class abilities:
+//   { "attributes": { "strength": 2 }, "hp": 2, "mp": 0, "accuracy": 0.02, "dodge": 0.01, "damage": 1 }
+//   hp       adds to Max HP (Max HP = CON)
+//   mp       adds to max MP (which starts at INT)
+//   accuracy adds to hit chance (0.01 = +1 percentage point)
+//   dodge    adds to dodge, so attackers' hit chance drops (0.01 = 1 point)
+//   damage   flat extra damage on Basic Attack / weapon hits
+//   critChance     +chance of critical hits (0.05 = +5 points; everyone starts at 5%)
+//   critDamage     +crit damage (0.25 = 225% instead of 200%)
+//   critResist     subtracted from attackers' crit damage (0.5 = their 200% crits do 150%)
+//   critAvoidance  subtracted from attackers' crit chance (0.03 = −3 points)
+//   luck           chance of an extra roll on loot (0.05 = 5%)
+//   xpGain         more XP from everything (0.05 = +5%; races like Human)
+//   threat         added to every fight's threat roll (more/tougher enemies); a drawback on strong gear, or negative for stealth
+//   fleeChance     added to the chance of fleeing a battle (0.1 = +10 points; see the Flee action)
+//   handSize       extra cards in the opening hand of every battle
+//   exploreBonus   chance an Explore counts twice toward travel distances (the party's best)
+//   damageTypes  per damage type: { "fire": { "bonus", "multiplier", "resistance", "reduction" } } (see combat/damageTypes.js)
+
+export const MOD_KEYS = ['accuracy', 'dodge', 'damage', 'critChance', 'critDamage', 'critResist', 'critAvoidance', 'luck', 'xpGain', 'threat', 'fleeChance', 'handSize', 'exploreBonus'];
+
+export const emptyMods = () => Object.fromEntries(MOD_KEYS.map((k) => [k, 0]));
+
+/** Add bonuses × times to a sheet-in-progress { attributes, hpBonus, mp, mods } (mutates it). */
+export function addBonuses(target, b = {}, times = 1) {
+  if (!b || !times) return target;
+  target.attributes ??= {};
+  target.mods ??= emptyMods();
+  for (const [k, v] of Object.entries(b.attributes ?? {})) target.attributes[k] = Number(target.attributes[k] ?? 20) + Number(v) * times;
+  target.hpBonus = Number(target.hpBonus ?? 0) + Number(b.hp ?? 0) * times;
+  target.mp = Number(target.mp ?? 0) + Number(b.mp ?? 0) * times;
+  for (const k of MOD_KEYS) target.mods[k] = Number(target.mods[k] ?? 0) + Number(b[k] ?? 0) * times;
+  if (b.damageTypes) target.damageTypes = addDamageMods(target.damageTypes ?? {}, b.damageTypes, times);
+  return target;
+}
+
+/** ["+2 STR", "+2 Max HP", "+3% hit chance", "+1 damage"] for bonuses × times. */
+export function describeBonusParts(b = {}, times = 1, shortNames = {}) {
+  if (!b) return [];
+  const sign = (v) => (v > 0 ? `+${v}` : `−${Math.abs(v)}`);
+  const pct = (v) => `${sign(Math.round(v * 1000) / 10)}%`;
+  const parts = Object.entries(b.attributes ?? {}).filter(([, v]) => v).map(([k, v]) => `${sign(v * times)} ${shortNames[k] ?? k}`);
+  if (b.hp) parts.push(`${sign(b.hp * times)} Max HP`);
+  if (b.mp) parts.push(`${sign(b.mp * times)} MP`);
+  if (b.accuracy) parts.push(`${pct(b.accuracy * times)} hit chance`);
+  if (b.dodge) parts.push(`${pct(b.dodge * times)} dodge`);
+  if (b.damage) parts.push(`${sign(b.damage * times)} damage`);
+  if (b.critChance) parts.push(`${pct(b.critChance * times)} crit chance`);
+  if (b.critDamage) parts.push(`${pct(b.critDamage * times)} crit damage`);
+  if (b.critResist) parts.push(`${pct(b.critResist * times)} crit resist`);
+  if (b.critAvoidance) parts.push(`${pct(b.critAvoidance * times)} crit avoidance`);
+  if (b.luck) parts.push(`${pct(b.luck * times)} luck`);
+  if (b.xpGain) parts.push(`${pct(b.xpGain * times)} XP gained`);
+  if (b.fleeChance) parts.push(`${pct(b.fleeChance * times)} chance to flee`);
+  if (b.handSize) parts.push(`${sign(b.handSize * times)} card${Math.abs(b.handSize * times) === 1 ? '' : 's'} in the opening hand`);
+  if (b.exploreBonus) parts.push(`${pct(b.exploreBonus * times)} chance an Explore counts twice toward travel`);
+  if (b.threat) parts.push(`${b.threat * times > 0 ? '+' : '−'}${Math.abs(b.threat * times)} Threat (${b.threat > 0 ? 'more' : 'fewer'} enemies)`);
+  parts.push(...describeDamageMods(b.damageTypes, times));
+  return parts;
+}

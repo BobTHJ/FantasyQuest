@@ -1,0 +1,5005 @@
+[
+  {
+    "id": "sunward_path_well",
+    "type": "path",
+    "to": "halwards_well",
+    "text": "At the bottom of the last switchback the road runs out across the plain to a green smudge of palms and white walls: an oasis town. A signpost reads HALWARD'S WELL. WATER. SHADE. NO GNOLLS."
+  },
+  {
+    "id": "sunward_path_cave",
+    "type": "path",
+    "to": "sunward_smugglers_cave",
+    "text": "A thin thread of smoke rises from a ledge high above the switchbacks, and a goat path, too well-worn for goats, climbs toward it."
+  },
+  {
+    "id": "sunward_scorpion",
+    "type": "battle",
+    "icon": "🦂",
+    "provoked": false,
+    "text": "The sand by the road heaves, and a giant scorpion pulls itself out, claws open.",
+    "monsters": [
+      {
+        "id": "giant_scorpion",
+        "count": 1
+      }
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "sunward_scorpions",
+    "type": "battle",
+    "icon": "🦂",
+    "provoked": false,
+    "text": "Two giant scorpions scuttle out from under a slab of red rock, stingers high.",
+    "monsters": [
+      {
+        "id": "giant_scorpion",
+        "count": 2
+      }
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "sunward_gnoll_scouts",
+    "type": "battle",
+    "icon": "🐺",
+    "provoked": false,
+    "text": "A giggle from the rocks above, then another. Gnoll scouts, with their hyenas.",
+    "monsters": [
+      {
+        "id": "gnoll_scout",
+        "count": 1
+      },
+      {
+        "id": "spotted_hyena",
+        "count": 2
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "reputation",
+        "faction": "well_council",
+        "amount": 50
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "gnolls_stirring"
+          }
+        ],
+        "then": [
+          {
+            "type": "setFlag",
+            "flag": "gnolls_stirring"
+          },
+          {
+            "type": "factionStat",
+            "faction": "bonegnaw_gnolls",
+            "stat": "bloodlust",
+            "set": 0
+          }
+        ]
+      },
+      {
+        "type": "factionStat",
+        "faction": "bonegnaw_gnolls",
+        "stat": "bloodlust",
+        "amount": -2
+      }
+    ]
+  },
+  {
+    "id": "sunward_smugglers",
+    "type": "battle",
+    "icon": "🥷",
+    "provoked": false,
+    "text": "Three figures step out of a dust cloud with knives out. \"Toll,\" says one. \"For the road. Very reasonable.\"",
+    "monsters": [
+      {
+        "id": "sunward_smuggler",
+        "count": 2
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "reputation",
+        "faction": "kings_guard",
+        "amount": 50
+      }
+    ]
+  },
+  {
+    "id": "sunward_dust_devils",
+    "type": "battle",
+    "icon": "🌪️",
+    "provoked": false,
+    "text": "The dust storm thickens into whirling shapes that come at {party} howling.",
+    "monsters": [
+      {
+        "id": "dust_devil",
+        "count": 2
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "giveItem",
+        "item": "glass_sand",
+        "count": 2
+      }
+    ]
+  },
+  {
+    "id": "sunward_dagan_fight",
+    "type": "battle",
+    "icon": "🥷",
+    "provoked": true,
+    "text": "Dagan Sixfingers rises from a pile of cushions, a knife in each six-fingered hand. \"Customers! Or are you tax men? I can never tell.\"",
+    "monsters": [
+      {
+        "id": "smuggler_boss_dagan",
+        "count": 1
+      },
+      {
+        "id": "sunward_smuggler",
+        "count": 2
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "Dagan goes down laughing, and his smugglers scatter down the goat path."
+      },
+      {
+        "type": "setFlag",
+        "flag": "dagan_beaten"
+      },
+      {
+        "type": "record",
+        "record": "dagan_defeats",
+        "value": 1
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 40
+      },
+      {
+        "type": "rollLoot",
+        "table": "curious_trinkets"
+      }
+    ]
+  },
+  {
+    "id": "sunward_caravan",
+    "type": "story",
+    "icon": "🐪",
+    "text": "A long caravan grinds up the switchbacks: camels, wagons, sweating guards and a caravan master shouting for water. One of the wagons has lost a wheel on the hairpin.",
+    "choices": [
+      {
+        "label": "Help lift the wagon back on its wheel",
+        "next": "sunward_caravan_wheel"
+      },
+      {
+        "label": "Share a waterskin with the guards",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "waterskin",
+            "count": 1
+          }
+        ],
+        "text": "The guards drink, gasp and grin. The caravan master tosses {leader} a twist of spice.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "waterskin",
+            "count": 1
+          },
+          {
+            "type": "giveItem",
+            "item": "qasrimar_spices",
+            "count": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "qasrimari_consulate",
+            "amount": 75
+          }
+        ]
+      },
+      {
+        "label": "Keep going"
+      }
+    ]
+  },
+  {
+    "id": "sunward_caravan_wheel",
+    "type": "storyChallenge",
+    "name": "The Broken Wheel",
+    "icon": "🛞",
+    "text": "The wagon is heavy, the road is steep, and the drop is long.",
+    "goal": {
+      "successes": 2,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "lift",
+        "name": "Lift",
+        "label": "Lift",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Shoulder under the axle.",
+        "onSuccess": {
+          "text": "Up it comes!"
+        },
+        "onFailure": {
+          "text": "It slips back with a crunch."
+        }
+      },
+      {
+        "id": "fit",
+        "name": "Fit the wheel",
+        "label": "Fit the wheel",
+        "attribute": "dexterity",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Line it up while the others hold.",
+        "onSuccess": {
+          "text": "It slides home."
+        },
+        "onFailure": {
+          "text": "Fingers nearly lost."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The wheel is back on and the caravan rolls on. The caravan master pays well, and remembers faces.",
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": [
+            15,
+            25
+          ]
+        },
+        {
+          "type": "reputation",
+          "faction": "qasrimari_consulate",
+          "amount": 100
+        },
+        {
+          "type": "giveXp",
+          "amount": 4
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "The wheel won't go. The caravan unloads the wagon and carries on without it, grumbling.",
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            2,
+            4
+          ],
+          "damageType": "bludgeoning"
+        }
+      ]
+    }
+  },
+  {
+    "id": "sunward_mirage",
+    "type": "story",
+    "icon": "🏝️",
+    "text": "Ahead, across the shimmering rock, a lake of blue water with palms and a white pavilion. It is not there, of course. It looks very much as though it is.",
+    "choices": [
+      {
+        "label": "Walk toward it anyway",
+        "next": "sunward_mirage_walk"
+      },
+      {
+        "label": "Look away and trust the road",
+        "text": "The lake fades as {party} keeps to the road. Steady heads, in the Saltreach, are worth more than gold.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "amount": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sunward_mirage_walk",
+    "type": "storyChallenge",
+    "name": "The Mirage",
+    "icon": "🏝️",
+    "text": "The lake stays always just ahead.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "notice",
+        "name": "See through it",
+        "label": "See through it",
+        "attribute": "wisdom",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Something about the reflections is wrong.",
+        "onSuccess": {
+          "text": "It isn't water. It's sky."
+        },
+        "onFailure": {
+          "text": "It's so close now."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "Where the \"lake\" was: a dead traveller's pack, half buried in sand. Somebody else believed it.",
+      "effects": [
+        {
+          "type": "rollLoot",
+          "table": "saltreach_finds"
+        },
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": [
+            5,
+            15
+          ]
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "An hour of walking, no water, and the road a long way back.",
+      "effects": [
+        {
+          "type": "addBuff",
+          "buff": "parched",
+          "party": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "sunward_prospector",
+    "type": "story",
+    "icon": "⛏️",
+    "text": "A sun-blackened prospector sits in the shade of his mule, both of them out of water. \"Found salt,\" he croaks. \"Found glass. Can't drink either of them.\"",
+    "choices": [
+      {
+        "label": "Give him a waterskin",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "waterskin",
+            "count": 1
+          }
+        ],
+        "text": "He drinks half, gives the rest to the mule, and presses a lump of yellow glass into {leader}'s hand. \"Bring that to Ishaq, in the Well. Tell him old Mott sent you.\"",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "waterskin",
+            "count": 1
+          },
+          {
+            "type": "giveItem",
+            "item": "desert_glass",
+            "count": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "well_council",
+            "amount": 50
+          },
+          {
+            "type": "giveXp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Point him toward the Dust Gate",
+        "text": "\"Uphill,\" he says sadly. \"Of course it's uphill.\""
+      }
+    ]
+  },
+  {
+    "id": "sunward_wind_shrine",
+    "type": "story",
+    "icon": "🗿",
+    "text": "A little roadside shrine has been carved into the rock: a sun with a drop of water at its heart, polished by a thousand travellers' thumbs.",
+    "choices": [
+      {
+        "label": "Touch it for luck",
+        "conditions": [
+          {
+            "type": "notDoneToday",
+            "key": "wind_shrine"
+          }
+        ],
+        "text": "The stone is warm. The road feels a little shorter.",
+        "effects": [
+          {
+            "type": "markToday",
+            "key": "wind_shrine"
+          },
+          {
+            "type": "addBuff",
+            "buff": "lucky",
+            "party": true
+          }
+        ]
+      },
+      {
+        "label": "Leave a date as an offering",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "desert_dates",
+            "count": 1
+          }
+        ],
+        "text": "A Lamplighter custom. Somewhere, someone notices.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "desert_dates",
+            "count": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "lamplighters",
+            "amount": 50
+          }
+        ]
+      },
+      {
+        "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "sunward_strider_herd",
+    "type": "story",
+    "icon": "🦤",
+    "text": "A herd of wild sand-striders thunders across the road, long legs flashing. Behind them, a Clan rider whoops and cracks a whip, then reins in to look {party} over.",
+    "choices": [
+      {
+        "label": "Help turn the stragglers",
+        "next": "sunward_strider_turn"
+      },
+      {
+        "label": "Wave and let them pass",
+        "text": "The rider raises a hand, unsmiling, and gallops after the herd."
+      }
+    ]
+  },
+  {
+    "id": "sunward_strider_turn",
+    "type": "storyChallenge",
+    "name": "Turn the Herd",
+    "icon": "🦤",
+    "text": "A dozen angry birds, each taller than a man.",
+    "goal": {
+      "successes": 2,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "flank",
+        "name": "Flank them",
+        "label": "Flank them",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Run wide.",
+        "onSuccess": {
+          "text": "The stragglers veer back toward the herd."
+        },
+        "onFailure": {
+          "text": "A strider kicks."
+        }
+      },
+      {
+        "id": "shout",
+        "name": "Shout them round",
+        "label": "Shout them round",
+        "attribute": "charisma",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Arms wide, voice big.",
+        "onSuccess": {
+          "text": "They turn!"
+        },
+        "onFailure": {
+          "text": "They scatter."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The rider laughs for the first time. \"Not bad, for valley folk.\" She pours {party} a cup of tea from a flask at her saddle.",
+      "effects": [
+        {
+          "type": "reputation",
+          "faction": "sirocco_clans",
+          "amount": 150
+        },
+        {
+          "type": "addBuff",
+          "buff": "clan_welcome",
+          "party": true
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "A strider plants a big foot in {leader}'s chest. The rider shakes her head and rides off.",
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            3,
+            5
+          ],
+          "damageType": "bludgeoning"
+        }
+      ]
+    }
+  },
+  {
+    "id": "well_water_line",
+    "type": "story",
+    "icon": "💧",
+    "text": "A long, quiet queue snakes back from the water-seller's stall. A Company clerk is moving down the line, handing out paper chits. \"Company scrip,\" he announces. \"Good for water. Sign here for a week's work at the Brine Works.\"",
+    "choices": [
+      {
+        "label": "Ask the queue what's going on",
+        "text": "\"Well's falling,\" says a woman with a baby. \"Water costs double. The Company pays in scrip. And the scrip only buys water from the Company.\" She shrugs. \"What can you do?\"",
+        "effects": [
+          {
+            "type": "giveXp",
+            "amount": 2
+          },
+          {
+            "type": "setFlag",
+            "flag": "saltreach_scrip_seen"
+          }
+        ]
+      },
+      {
+        "label": "Buy water for the family at the front (5 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 5
+          }
+        ],
+        "text": "The woman stares, then hugs {leader} hard.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 5
+          },
+          {
+            "type": "reputation",
+            "faction": "well_council",
+            "amount": 100
+          }
+        ]
+      },
+      {
+        "label": "Walk on"
+      }
+    ]
+  },
+  {
+    "id": "well_market_thief",
+    "type": "story",
+    "icon": "🫳",
+    "text": "A boy darts out of the crowd with a waterskin under his arm, a stallholder bellowing behind him.",
+    "choices": [
+      {
+        "label": "Catch him",
+        "next": "well_market_thief_catch"
+      },
+      {
+        "label": "Pay the stallholder for it (5 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 5
+          }
+        ],
+        "text": "\"Water's for the thirsty,\" {leader} says. The stallholder grumbles, but takes the coin. The boy is long gone.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 5
+          },
+          {
+            "type": "reputation",
+            "faction": "well_council",
+            "amount": 50
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "well_market_thief_catch",
+    "type": "storyChallenge",
+    "name": "Stop, Thief!",
+    "icon": "🫳",
+    "text": "He's quick, but small.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "chase",
+        "name": "Chase",
+        "label": "Chase",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Through the stalls.",
+        "onSuccess": {
+          "text": "Got him by the collar."
+        },
+        "onFailure": {
+          "text": "Gone into the alleys."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The waterskin goes back to its stall. The boy says his family's well ran dry last week. {Leader} gives him a date, at least.",
+      "effects": [
+        {
+          "type": "reputation",
+          "faction": "well_council",
+          "amount": 50
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "Lost him in the alleys.",
+      "effects": []
+    }
+  },
+  {
+    "id": "well_company_bullies",
+    "type": "story",
+    "icon": "🏭",
+    "text": "Two Company men in grey coats are kicking over a Clan stall, scattering tea and cups. \"No permit,\" says one. \"No trading.\"",
+    "choices": [
+      {
+        "label": "Step in",
+        "next": "well_company_bullies_fight"
+      },
+      {
+        "label": "Ask to see the permit rule",
+        "next": "well_company_bullies_talk"
+      },
+      {
+        "label": "Walk on"
+      }
+    ]
+  },
+  {
+    "id": "well_company_bullies_talk",
+    "type": "storyChallenge",
+    "name": "The Permit",
+    "icon": "📜",
+    "text": "Bluff, or law.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "talk",
+        "name": "Argue it",
+        "label": "Argue it",
+        "attribute": "intelligence",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "There's no such rule. Is there?",
+        "onSuccess": {
+          "text": "They mumble, and leave."
+        },
+        "onFailure": {
+          "text": "They laugh in {leader}'s face."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The Company men back off. The Clan trader bows, and pours {leader} tea.",
+      "effects": [
+        {
+          "type": "reputation",
+          "faction": "sirocco_clans",
+          "amount": 100
+        },
+        {
+          "type": "reputation",
+          "faction": "saltreach_company",
+          "amount": -50
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "The Company men shove past, and the stall stays kicked over.",
+      "effects": []
+    }
+  },
+  {
+    "id": "well_company_bullies_fight",
+    "type": "battle",
+    "icon": "🏭",
+    "provoked": true,
+    "text": "The Company men draw cudgels.",
+    "monsters": [
+      {
+        "id": "company_enforcer",
+        "count": 2
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "reputation",
+        "faction": "sirocco_clans",
+        "amount": 150
+      },
+      {
+        "type": "reputation",
+        "faction": "well_council",
+        "amount": 50
+      },
+      {
+        "type": "reputation",
+        "faction": "saltreach_company",
+        "amount": -150
+      }
+    ]
+  },
+  {
+    "id": "well_storyteller",
+    "type": "story",
+    "icon": "🔥",
+    "text": "At dusk, an old Clan storyteller sits by a fire in the square, telling children about the Solari: sun-kings who made glass from sand with a jewel of living fire, until the fire woke and ate their city.",
+    "choices": [
+      {
+        "label": "Listen to the end",
+        "text": "\"And the fire went to sleep under the glass,\" the old man finishes, \"and it is sleeping still. So walk softly on the Flats, little ones.\" The children giggle. The old man doesn't.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "amount": 3
+          },
+          {
+            "type": "setFlag",
+            "flag": "heard_solari_tale"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sr_caravan_ambush",
+    "type": "battle",
+    "icon": "🐪",
+    "provoked": true,
+    "text": "Halfway down the switchbacks, a dust cloud boils up ahead of the caravan, and out of it come Nestor's smugglers, with a gnoll scout and his hyenas: odd allies, but the wagons are worth it.",
+    "monsters": [
+      {
+        "id": "sunward_smuggler",
+        "count": 2
+      },
+      {
+        "id": "gnoll_scout",
+        "count": 1
+      },
+      {
+        "id": "spotted_hyena",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The ambush breaks. The caravan rolls on down the road, the guards cheering."
+      },
+      {
+        "type": "setFlag",
+        "flag": "first_caravan_ambushed"
+      },
+      {
+        "type": "reputation",
+        "faction": "qasrimari_consulate",
+        "amount": 100
+      }
+    ],
+    "conditions": [
+      {
+        "type": "questGoal",
+        "quest": "sr_first_caravan",
+        "goal": 1
+      }
+    ]
+  },
+  {
+    "id": "well_path_badlands",
+    "type": "path",
+    "to": "scorchstone_badlands",
+    "text": "East of town the road forks: one way to the caravan route, the other into a maze of red mesas. A Clan rider, watering her strider, nods at it. \"Badlands. Gnoll country now. Don't go in after dark.\""
+  },
+  {
+    "id": "well_path_flats",
+    "type": "path",
+    "to": "glass_flats",
+    "text": "South of town the palms give way to a sheet of white that runs to the edge of the world, glittering. The Glass Flats."
+  },
+  {
+    "id": "flats_path_brine_works",
+    "type": "path",
+    "to": "brine_works",
+    "text": "A hammering carries across the Flats, regular as a heartbeat. Following it, {party} finds iron sheds, glittering pans and a tall pump-house: the Company's Brine Works."
+  },
+  {
+    "id": "badlands_path_spire",
+    "type": "path",
+    "to": "bone_spire",
+    "text": "The war camp's map is crude but clear: up the dry riverbed, left at the skull-cairn, to a dead-end canyon and a spire hung with bones."
+  },
+  {
+    "id": "badlands_pack",
+    "type": "battle",
+    "icon": "🐺",
+    "provoked": false,
+    "text": "Laughter echoes down the canyon, then comes round the corner: a gnoll pack, glaives up.",
+    "monsters": [
+      {
+        "id": "gnoll_raider",
+        "count": 2
+      },
+      {
+        "id": "spotted_hyena",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "gnolls_stirring"
+          }
+        ],
+        "then": [
+          {
+            "type": "setFlag",
+            "flag": "gnolls_stirring"
+          },
+          {
+            "type": "factionStat",
+            "faction": "bonegnaw_gnolls",
+            "stat": "bloodlust",
+            "set": 0
+          }
+        ]
+      },
+      {
+        "type": "factionStat",
+        "faction": "bonegnaw_gnolls",
+        "stat": "bloodlust",
+        "amount": -3
+      },
+      {
+        "type": "reputation",
+        "faction": "well_council",
+        "amount": 50
+      }
+    ]
+  },
+  {
+    "id": "badlands_bonecaller",
+    "type": "battle",
+    "icon": "🦴",
+    "provoked": false,
+    "text": "A bonecaller rattles its skull of teeth on a ledge above, and its pack comes howling.",
+    "monsters": [
+      {
+        "id": "gnoll_bonecaller",
+        "count": 1
+      },
+      {
+        "id": "gnoll_raider",
+        "count": 1
+      },
+      {
+        "id": "spotted_hyena",
+        "count": 2
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "gnolls_stirring"
+          }
+        ],
+        "then": [
+          {
+            "type": "setFlag",
+            "flag": "gnolls_stirring"
+          },
+          {
+            "type": "factionStat",
+            "faction": "bonegnaw_gnolls",
+            "stat": "bloodlust",
+            "set": 0
+          }
+        ]
+      },
+      {
+        "type": "factionStat",
+        "faction": "bonegnaw_gnolls",
+        "stat": "bloodlust",
+        "amount": -3
+      },
+      {
+        "type": "reputation",
+        "faction": "well_council",
+        "amount": 75
+      }
+    ]
+  },
+  {
+    "id": "badlands_brute",
+    "type": "battle",
+    "icon": "🐗",
+    "provoked": false,
+    "text": "A gnoll brute steps out of a canyon mouth and roars a challenge, its pack fanning out behind.",
+    "monsters": [
+      {
+        "id": "gnoll_brute",
+        "count": 1
+      },
+      {
+        "id": "gnoll_raider",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "gnolls_stirring"
+          }
+        ],
+        "then": [
+          {
+            "type": "setFlag",
+            "flag": "gnolls_stirring"
+          },
+          {
+            "type": "factionStat",
+            "faction": "bonegnaw_gnolls",
+            "stat": "bloodlust",
+            "set": 0
+          }
+        ]
+      },
+      {
+        "type": "factionStat",
+        "faction": "bonegnaw_gnolls",
+        "stat": "bloodlust",
+        "amount": -5
+      },
+      {
+        "type": "reputation",
+        "faction": "well_council",
+        "amount": 100
+      }
+    ]
+  },
+  {
+    "id": "badlands_scorpions",
+    "type": "battle",
+    "icon": "🦂",
+    "provoked": false,
+    "text": "A whole nest of giant scorpions boils out of a crack in the canyon floor.",
+    "monsters": [
+      {
+        "id": "giant_scorpion",
+        "count": 3
+      }
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "badlands_war_camp",
+    "type": "story",
+    "icon": "🔥",
+    "text": "In a box canyon, a gnoll war camp: hide tents, cook-fires, piles of loot from the caravans, and a dozen gnolls sleeping off a feast.",
+    "choices": [
+      {
+        "label": "Sneak in and fire the tents",
+        "next": "badlands_war_camp_fire"
+      },
+      {
+        "label": "Attack openly",
+        "next": "badlands_war_camp_fight"
+      },
+      {
+        "label": "Back away quietly"
+      }
+    ]
+  },
+  {
+    "id": "badlands_war_camp_fire",
+    "type": "storyChallenge",
+    "name": "Fire the Camp",
+    "icon": "🔥",
+    "text": "Quiet, then very loud.",
+    "goal": {
+      "successes": 2,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "sneak",
+        "name": "Creep in",
+        "label": "Creep in",
+        "attribute": "agility",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Between the sleeping gnolls.",
+        "onSuccess": {
+          "text": "Not one stirs."
+        },
+        "onFailure": {
+          "text": "A hyena lifts its head."
+        }
+      },
+      {
+        "id": "fire",
+        "name": "Light the tents",
+        "label": "Light the tents",
+        "attribute": "dexterity",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Oil, flint, run.",
+        "onSuccess": {
+          "text": "The camp goes up like dry grass."
+        },
+        "onFailure": {
+          "text": "The tinder won't catch."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The camp burns. Gnolls scatter howling into the canyons, and among the ashes is a crude map scratched on a hide: the way to the Bone Spire.",
+      "effects": [
+        {
+          "type": "if",
+          "conditions": [
+            {
+              "type": "notFlag",
+              "flag": "gnolls_stirring"
+            }
+          ],
+          "then": [
+            {
+              "type": "setFlag",
+              "flag": "gnolls_stirring"
+            },
+            {
+              "type": "factionStat",
+              "faction": "bonegnaw_gnolls",
+              "stat": "bloodlust",
+              "set": 0
+            }
+          ]
+        },
+        {
+          "type": "factionStat",
+          "faction": "bonegnaw_gnolls",
+          "stat": "bloodlust",
+          "amount": -15
+        },
+        {
+          "type": "setFlag",
+          "flag": "spire_located"
+        },
+        {
+          "type": "if",
+          "conditions": [
+            {
+              "type": "quest",
+              "quest": "sr_laughing_king",
+              "status": "active"
+            }
+          ],
+          "then": [
+            {
+              "type": "questProgress",
+              "quest": "sr_laughing_king"
+            }
+          ]
+        },
+        {
+          "type": "reputation",
+          "faction": "well_council",
+          "amount": 150
+        },
+        {
+          "type": "rollLoot",
+          "table": "saltreach_finds"
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "The camp wakes.",
+      "next": "badlands_war_camp_fight"
+    }
+  },
+  {
+    "id": "badlands_war_camp_fight",
+    "type": "battle",
+    "icon": "🔥",
+    "provoked": true,
+    "text": "The whole camp comes awake, laughing and snarling.",
+    "monsters": [
+      {
+        "id": "gnoll_brute",
+        "count": 1
+      },
+      {
+        "id": "gnoll_raider",
+        "count": 2
+      },
+      {
+        "id": "gnoll_bonecaller",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The camp falls, and {party} burns it. Among the loot is a hide map: the way to the Bone Spire."
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "gnolls_stirring"
+          }
+        ],
+        "then": [
+          {
+            "type": "setFlag",
+            "flag": "gnolls_stirring"
+          },
+          {
+            "type": "factionStat",
+            "faction": "bonegnaw_gnolls",
+            "stat": "bloodlust",
+            "set": 0
+          }
+        ]
+      },
+      {
+        "type": "factionStat",
+        "faction": "bonegnaw_gnolls",
+        "stat": "bloodlust",
+        "amount": -15
+      },
+      {
+        "type": "setFlag",
+        "flag": "spire_located"
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "sr_laughing_king",
+            "status": "active"
+          }
+        ],
+        "then": [
+          {
+            "type": "questProgress",
+            "quest": "sr_laughing_king"
+          }
+        ]
+      },
+      {
+        "type": "reputation",
+        "faction": "well_council",
+        "amount": 150
+      }
+    ]
+  },
+  {
+    "id": "badlands_lost_caravan",
+    "type": "story",
+    "icon": "🐪",
+    "text": "Smoke ahead: a caravan caught in a canyon, wagons circled, gnolls all around it laughing. The guards won't last long.",
+    "choices": [
+      {
+        "label": "Go to their aid",
+        "next": "badlands_lost_caravan_fight"
+      },
+      {
+        "label": "It's too many. Leave them",
+        "text": "The laughter goes on for a long time. Somewhere in the Badlands, the packs grow bolder.",
+        "effects": [
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "notFlag",
+                "flag": "gnolls_stirring"
+              }
+            ],
+            "then": [
+              {
+                "type": "setFlag",
+                "flag": "gnolls_stirring"
+              },
+              {
+                "type": "factionStat",
+                "faction": "bonegnaw_gnolls",
+                "stat": "bloodlust",
+                "set": 0
+              }
+            ]
+          },
+          {
+            "type": "factionStat",
+            "faction": "bonegnaw_gnolls",
+            "stat": "bloodlust",
+            "amount": 10
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "badlands_lost_caravan_fight",
+    "type": "battle",
+    "icon": "🐪",
+    "provoked": true,
+    "text": "{Party} hits the gnolls from behind.",
+    "monsters": [
+      {
+        "id": "gnoll_raider",
+        "count": 2
+      },
+      {
+        "id": "gnoll_scout",
+        "count": 1
+      },
+      {
+        "id": "spotted_hyena",
+        "count": 2
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The gnolls break. The caravan master weeps, and pays everything she has left."
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "gnolls_stirring"
+          }
+        ],
+        "then": [
+          {
+            "type": "setFlag",
+            "flag": "gnolls_stirring"
+          },
+          {
+            "type": "factionStat",
+            "faction": "bonegnaw_gnolls",
+            "stat": "bloodlust",
+            "set": 0
+          }
+        ]
+      },
+      {
+        "type": "factionStat",
+        "faction": "bonegnaw_gnolls",
+        "stat": "bloodlust",
+        "amount": -5
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          30,
+          50
+        ]
+      },
+      {
+        "type": "reputation",
+        "faction": "qasrimari_consulate",
+        "amount": 200
+      },
+      {
+        "type": "reputation",
+        "faction": "well_council",
+        "amount": 100
+      }
+    ]
+  },
+  {
+    "id": "badlands_rockslide",
+    "type": "storyChallenge",
+    "name": "Rockslide!",
+    "icon": "🪨",
+    "text": "A rumble overhead, and the canyon wall starts coming down.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "dodge",
+        "name": "Run",
+        "label": "Run",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Which way?",
+        "onSuccess": {
+          "text": "Clear!"
+        },
+        "onFailure": {
+          "text": "Too slow."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The dust settles. Where the slide sheared the wall, a seam of something glitters: sunstone.",
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "sunstone",
+          "count": 1
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "A rock the size of a barrel clips {leader}.",
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            4,
+            8
+          ],
+          "damageType": "bludgeoning"
+        }
+      ]
+    }
+  },
+  {
+    "id": "badlands_claim",
+    "type": "story",
+    "icon": "⛏️",
+    "text": "A prospector's claim marker, and next to it, the prospector: dead a day, gnoll arrows in his back. His pick is still in a seam of copper.",
+    "choices": [
+      {
+        "label": "Bury him and take the ore",
+        "text": "{Party} buries him under a cairn and finishes his work.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "copper_ore",
+            "count": 3
+          },
+          {
+            "type": "giveItem",
+            "item": "silver_ore",
+            "count": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "well_council",
+            "amount": 50
+          }
+        ]
+      },
+      {
+        "label": "Leave him be"
+      }
+    ]
+  },
+  {
+    "id": "badlands_hoodoo_echo",
+    "type": "story",
+    "icon": "🗿",
+    "text": "In a ring of wind-carved hoodoos the echoes do strange things: a word spoken comes back changed, in an older voice.",
+    "choices": [
+      {
+        "label": "Speak a question into the stones",
+        "text": "The stones answer in a language {party} doesn't know, then once more in one {party} does: \"THEY FLEE THE ONE BENEATH THE DUNES.\" Then only wind.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "amount": 4
+          },
+          {
+            "type": "setFlag",
+            "flag": "heard_dune_whisper"
+          }
+        ]
+      },
+      {
+        "label": "Leave quietly"
+      }
+    ]
+  },
+  {
+    "id": "flats_salt_wraiths",
+    "type": "battle",
+    "icon": "👻",
+    "provoked": false,
+    "text": "At the hottest hour the salt crust stirs, and pale shapes rise out of it with dead travellers' faces.",
+    "monsters": [
+      {
+        "id": "salt_wraith",
+        "count": 2
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "giveItem",
+        "item": "salt_crystal",
+        "count": 2
+      }
+    ]
+  },
+  {
+    "id": "flats_sand_drake",
+    "type": "battle",
+    "icon": "🦎",
+    "provoked": false,
+    "text": "The crust bulges, cracks, and a sand drake bursts up under {party} jaws first.",
+    "monsters": [
+      {
+        "id": "sand_drake",
+        "count": 1
+      }
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "flats_drakes",
+    "type": "battle",
+    "icon": "🦎",
+    "provoked": false,
+    "text": "Two ridges of sand race toward {party} across the Flats, closing fast.",
+    "monsters": [
+      {
+        "id": "sand_drake",
+        "count": 2
+      }
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "flats_convoy_raid",
+    "type": "story",
+    "icon": "🦤",
+    "text": "A Company salt convoy grinds across the Flats, and out of the glare come Clan riders, spears lowered. The convoy guards scramble.",
+    "choices": [
+      {
+        "label": "Help the convoy guards",
+        "next": "flats_convoy_defend"
+      },
+      {
+        "label": "Help the Clan riders",
+        "next": "flats_convoy_raid_fight"
+      },
+      {
+        "label": "Stay out of it",
+        "text": "The riders take two carts and vanish into the glare."
+      }
+    ],
+    "conditions": [
+      {
+        "type": "zoneState",
+        "zone": "saltreach",
+        "states": [
+          "long_road"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "flats_convoy_defend",
+    "type": "battle",
+    "icon": "🏭",
+    "provoked": true,
+    "text": "The riders wheel to meet {party}.",
+    "monsters": [
+      {
+        "id": "clan_raider",
+        "count": 3
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "reputation",
+        "faction": "saltreach_company",
+        "amount": 150
+      },
+      {
+        "type": "reputation",
+        "faction": "sirocco_clans",
+        "amount": -150
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 20
+      }
+    ]
+  },
+  {
+    "id": "flats_convoy_raid_fight",
+    "type": "battle",
+    "icon": "🦤",
+    "provoked": true,
+    "text": "The Company guards turn their cudgels on {party}.",
+    "monsters": [
+      {
+        "id": "company_enforcer",
+        "count": 3
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "reputation",
+        "faction": "sirocco_clans",
+        "amount": 200
+      },
+      {
+        "type": "reputation",
+        "faction": "saltreach_company",
+        "amount": -200
+      },
+      {
+        "type": "giveItem",
+        "item": "salt_crystal",
+        "count": 4
+      }
+    ]
+  },
+  {
+    "id": "flats_glass_field",
+    "type": "story",
+    "icon": "✨",
+    "text": "Here the Flats are glass, smooth and green-gold, and beneath the surface, like flies in amber, are shapes: a hand, a wheel, the curve of a tower. Something burned a city here, long ago.",
+    "choices": [
+      {
+        "label": "Chip out a piece",
+        "text": "It comes away in a curl, warm.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "desert_glass",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "label": "Look closer",
+        "text": "Deep under the glass, something vast and coiled. Then it's just a trick of the light. Probably.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "amount": 3
+          },
+          {
+            "type": "setFlag",
+            "flag": "saw_the_coil"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "flats_lost_miner",
+    "type": "story",
+    "icon": "⛑️",
+    "text": "A Company miner wanders out of the glare, half-blind, babbling. \"Down in the deep shaft. Glass men. Glass men with spears of light, and water running everywhere.\"",
+    "choices": [
+      {
+        "label": "Give him water and lead him to the Works",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "waterskin",
+            "count": 1
+          }
+        ],
+        "text": "Foreman Durna takes him in. She looks hard at {leader}. \"You didn't hear any of that.\"",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "waterskin",
+            "count": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "saltreach_company",
+            "amount": 100
+          },
+          {
+            "type": "setFlag",
+            "flag": "heard_of_glass_men"
+          }
+        ]
+      },
+      {
+        "label": "Point him toward the Brine Works",
+        "text": "He stumbles off, still talking about glass men.",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "heard_of_glass_men"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "spire_gharrak",
+    "type": "battle",
+    "icon": "👑",
+    "provoked": true,
+    "text": "Gharrak the Laughing rises from his throne of ribs, flail swinging, and laughs. Behind him, the war-drums start up.",
+    "monsters": [
+      {
+        "id": "gharrak_the_laughing",
+        "count": 1
+      },
+      {
+        "id": "gnoll_bonecaller",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "Gharrak goes down, still laughing. As the packs scatter, a dying bonecaller gasps: \"Fools. We do not come north to fight you. We come north to get away from it.\""
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "gnolls_stirring"
+          }
+        ],
+        "then": [
+          {
+            "type": "setFlag",
+            "flag": "gnolls_stirring"
+          },
+          {
+            "type": "factionStat",
+            "faction": "bonegnaw_gnolls",
+            "stat": "bloodlust",
+            "set": 0
+          }
+        ]
+      },
+      {
+        "type": "factionStat",
+        "faction": "bonegnaw_gnolls",
+        "stat": "bloodlust",
+        "amount": -50
+      },
+      {
+        "type": "record",
+        "record": "gharrak_defeats",
+        "value": 1
+      },
+      {
+        "type": "giveItem",
+        "item": "gharraks_bone_crown",
+        "count": 1
+      },
+      {
+        "type": "setFlag",
+        "flag": "gharrak_beaten"
+      },
+      {
+        "type": "setFlag",
+        "flag": "heard_dune_whisper"
+      }
+    ]
+  },
+  {
+    "id": "shaft_sentinels",
+    "type": "battle",
+    "icon": "🗿",
+    "provoked": true,
+    "text": "At the bottom of the shaft the Company's tunnel ends in a broken wall, and beyond it is a vault of blue tile and running water, and three faceless figures of green glass that turn, slowly, to look.",
+    "monsters": [
+      {
+        "id": "glass_sentinel",
+        "count": 3
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The sentinels shatter. Beyond them, the Company's tunnel has broken clean through into an ancient cistern: arches of blue tile, channels of running water, all of it draining away into the dark. The Well's water. {Leader} pries a glazed tile loose as proof."
+      },
+      {
+        "type": "giveItem",
+        "item": "solari_cistern_shard",
+        "count": 1
+      },
+      {
+        "type": "setFlag",
+        "flag": "solari_vaults_found"
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "sr_under_the_salt",
+            "status": "active"
+          }
+        ],
+        "then": [
+          {
+            "type": "questProgress",
+            "quest": "sr_under_the_salt"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "shaft_sentinels_again",
+    "type": "battle",
+    "icon": "🗿",
+    "provoked": true,
+    "text": "The glass sentinels in the broken vault have been mended, somehow, and stand their posts again.",
+    "monsters": [
+      {
+        "id": "glass_sentinel",
+        "count": 3
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "giveItem",
+        "item": "desert_glass",
+        "count": 2
+      },
+      {
+        "type": "random",
+        "outcomes": [
+          {
+            "weight": 2
+          },
+          {
+            "weight": 1,
+            "text": "In the rubble: a sunstone.",
+            "effects": [
+              {
+                "type": "giveItem",
+                "item": "sunstone",
+                "count": 1
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "brine_sabotage",
+    "type": "storyChallenge",
+    "name": "Stop the Pumps",
+    "icon": "⚙️",
+    "text": "Valves, gears and a lot of very angry steam.",
+    "goal": {
+      "successes": 2,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "valve",
+        "name": "Close the main valve",
+        "label": "Close the main valve",
+        "attribute": "strength",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "It hasn't been closed in years.",
+        "onSuccess": {
+          "text": "It groans shut."
+        },
+        "onFailure": {
+          "text": "It won't budge."
+        }
+      },
+      {
+        "id": "gears",
+        "name": "Jam the gears",
+        "label": "Jam the gears",
+        "attribute": "dexterity",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "A crowbar in the right place.",
+        "onSuccess": {
+          "text": "The pistons shudder and stop."
+        },
+        "onFailure": {
+          "text": "The crowbar spins away."
+        }
+      },
+      {
+        "id": "escape",
+        "name": "Get clear",
+        "label": "Get clear",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Before the boiler blows.",
+        "onSuccess": {
+          "text": "Clear!"
+        },
+        "onFailure": {
+          "text": "Scalded."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The pumps fall silent for the first time in three years. Then the pump-house doors slam open, and the war-golem stamps out, hissing steam.",
+      "next": "brine_war_golem_fight"
+    },
+    "onFailure": {
+      "text": "Steam everywhere, alarm bells, and the war-golem stamping out of the pump-house.",
+      "next": "brine_war_golem_fight"
+    }
+  },
+  {
+    "id": "brine_war_golem_fight",
+    "type": "battle",
+    "icon": "🤖",
+    "provoked": true,
+    "text": "The Brine Works War-Golem stamps forward, piston-fist rising.",
+    "monsters": [
+      {
+        "id": "brine_war_golem",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The war-golem crashes down, venting steam. Around the Works, the pumps are silent."
+      },
+      {
+        "type": "setFlag",
+        "flag": "pumps_sabotaged"
+      },
+      {
+        "type": "record",
+        "record": "war_golem_defeats",
+        "value": 1
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "sr_shut_the_mine",
+            "status": "active"
+          }
+        ],
+        "then": [
+          {
+            "type": "questProgress",
+            "quest": "sr_shut_the_mine"
+          }
+        ]
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "sr_water_rights",
+            "status": "active"
+          }
+        ],
+        "then": [
+          {
+            "type": "questProgress",
+            "quest": "sr_water_rights"
+          }
+        ]
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "sr_clan_war",
+            "status": "active"
+          }
+        ],
+        "then": [
+          {
+            "type": "questProgress",
+            "quest": "sr_clan_war"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "brine_golem_rematch",
+    "type": "battle",
+    "icon": "🤖",
+    "provoked": true,
+    "text": "The Company has rebuilt the war-golem, bigger. It stamps out of the pump-house to meet {party}.",
+    "monsters": [
+      {
+        "id": "brine_war_golem",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "record",
+        "record": "war_golem_defeats",
+        "value": 1
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 30
+      }
+    ]
+  },
+  {
+    "id": "water_share_talks",
+    "type": "storyChallenge",
+    "name": "The Water-Share",
+    "icon": "🤝",
+    "text": "Factor Vane, Mother Ysolde and Rakim Dune-Strider at one table, under the palms, with a pitcher of water nobody touches.",
+    "goal": {
+      "successes": 3,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "facts",
+        "name": "Lay out the facts",
+        "label": "Lay out the facts",
+        "attribute": "intelligence",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "The tile. The cistern. The numbers.",
+        "onSuccess": {
+          "text": "Vane goes quiet. The numbers are the numbers."
+        },
+        "onFailure": {
+          "text": "Vane picks the numbers apart."
+        }
+      },
+      {
+        "id": "appeal",
+        "name": "Appeal to the Clans' pride",
+        "label": "Appeal to the Clans' pride",
+        "attribute": "charisma",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "\"The Clans have never let a well die.\"",
+        "onSuccess": {
+          "text": "Rakim nods, slowly."
+        },
+        "onFailure": {
+          "text": "Rakim spits."
+        }
+      },
+      {
+        "id": "compromise",
+        "name": "Find the middle",
+        "label": "Find the middle",
+        "attribute": "wisdom",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Shallower pumps, Clan guards, Council meters.",
+        "onSuccess": {
+          "text": "Ysolde almost smiles."
+        },
+        "onFailure": {
+          "text": "Everyone starts shouting."
+        }
+      },
+      {
+        "id": "seal",
+        "name": "Seal it with water",
+        "label": "Seal it with water",
+        "attribute": "charisma",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Pour three cups from one pitcher.",
+        "onSuccess": {
+          "text": "They drink."
+        },
+        "onFailure": {
+          "text": "Nobody drinks."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The Company will seal the deep shaft and pump shallow, under Council meters, with Clan riders guarding the convoys for pay. Three cups are drunk from one pitcher. It is the first time in three years the three have agreed on anything.",
+      "effects": [
+        {
+          "type": "if",
+          "conditions": [
+            {
+              "type": "quest",
+              "quest": "sr_water_share",
+              "status": "active"
+            }
+          ],
+          "then": [
+            {
+              "type": "questProgress",
+              "quest": "sr_water_share"
+            }
+          ]
+        },
+        {
+          "type": "setFlag",
+          "flag": "water_pact"
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "The talks collapse in shouting. Try again another day.",
+      "effects": []
+    }
+  },
+  {
+    "id": "horde_marches",
+    "type": "story",
+    "icon": "🥁",
+    "text": "The war-drums from the Badlands don't stop at dawn. By noon the horizon is a line of dust, and by evening Halward's Well is surrounded: Gharrak has united the packs, and the Laughing Horde has come for the Well.",
+    "choices": [
+      {
+        "label": "To the walls!",
+        "effects": [
+          {
+            "type": "setZoneState",
+            "zone": "saltreach",
+            "state": "laughing_horde"
+          },
+          {
+            "type": "factionStat",
+            "faction": "bonegnaw_gnolls",
+            "stat": "bloodlust",
+            "set": 0
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "type": "zoneState",
+        "zone": "saltreach",
+        "states": [
+          "long_road"
+        ]
+      },
+      {
+        "type": "factionStat",
+        "faction": "bonegnaw_gnolls",
+        "stat": "bloodlust",
+        "min": 100
+      }
+    ]
+  },
+  {
+    "id": "well_runs_dry",
+    "type": "story",
+    "icon": "🏜️",
+    "text": "At dawn Mother Ysolde lowers her measuring rope into the Great Well, and it comes up dry. She stands there a long time, holding it. By noon the Company's water-carts are in the square, selling by the cup.",
+    "choices": [
+      {
+        "label": "Watch the queue form",
+        "effects": [
+          {
+            "type": "setZoneState",
+            "zone": "saltreach",
+            "state": "dry_season"
+          },
+          {
+            "type": "clearFlag",
+            "flag": "well_failing"
+          },
+          {
+            "type": "factionStat",
+            "faction": "well_council",
+            "stat": "drought",
+            "set": 0
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "type": "zoneState",
+        "zone": "saltreach",
+        "states": [
+          "long_road"
+        ]
+      },
+      {
+        "type": "factionStat",
+        "faction": "well_council",
+        "stat": "drought",
+        "min": 100
+      },
+      {
+        "type": "not",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "well_fate_decided"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "gilded_charter_arrives",
+    "type": "story",
+    "icon": "📜",
+    "text": "A rider in gilded livery gallops in from the north with a sealed charter from Isaborne: the Gilded Chamber now rules the city, and the Saltreach Company is granted the Saltreach \"to administer for the Crown\". Company men nail copies to every door by sunset.",
+    "choices": [
+      {
+        "label": "Read the charter",
+        "effects": [
+          {
+            "type": "setZoneState",
+            "zone": "saltreach",
+            "state": "company_town"
+          },
+          {
+            "type": "setFlag",
+            "flag": "company_town_by_charter"
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "type": "zoneState",
+        "zone": "saltreach",
+        "states": [
+          "long_road"
+        ]
+      },
+      {
+        "type": "zoneState",
+        "zone": "isaborne",
+        "states": [
+          "gilded_throne"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "charter_revoked",
+    "type": "story",
+    "icon": "📜",
+    "text": "A rider from Isaborne, in plain King's Guard blue this time: the Gilded Chamber has fallen, and the Company's charter is revoked. Rakim Dune-Strider rides back into town at the head of fifty Clan riders, and nobody stops him.",
+    "choices": [
+      {
+        "label": "Good riddance",
+        "effects": [
+          {
+            "type": "setZoneState",
+            "zone": "saltreach",
+            "state": "long_road"
+          },
+          {
+            "type": "clearFlag",
+            "flag": "company_town_by_charter"
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "type": "zoneState",
+        "zone": "saltreach",
+        "states": [
+          "company_town"
+        ]
+      },
+      {
+        "type": "flag",
+        "flag": "company_town_by_charter"
+      },
+      {
+        "type": "zoneState",
+        "zone": "isaborne",
+        "states": [
+          "restoration",
+          "crowned",
+          "fragile_peace"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "flats_clan_raiders",
+    "type": "battle",
+    "icon": "🦤",
+    "provoked": true,
+    "text": "Clan riders come out of the glare at a gallop, spears lowered: word has got round whose side {party} is on.",
+    "monsters": [
+      {
+        "id": "clan_raider",
+        "count": 2
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "reputation",
+        "faction": "saltreach_company",
+        "amount": 100
+      }
+    ],
+    "conditions": [
+      {
+        "type": "questGoal",
+        "quest": "sr_company_charter",
+        "goal": 1
+      }
+    ]
+  },
+  {
+    "id": "clans_on_the_water",
+    "type": "story",
+    "icon": "🦤",
+    "text": "Rakim spits in the sand. \"The Clans don't steal water. The Clans don't steal anything a man needs to live. Ask the Company why their brine comes up warm. Salt doesn't come up warm, valley friend. Not unless it comes from somewhere very deep.\"",
+    "choices": [
+      {
+        "label": "Thank him",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "sirocco_clans",
+            "amount": 50
+          }
+        ]
+      }
+    ],
+    "npc": "rakim_dune_strider"
+  },
+  {
+    "id": "lamplighters_on_the_water",
+    "type": "story",
+    "icon": "🪔",
+    "text": "Ilyas trims a lamp before he answers. \"The Solari built a city on the Flats, with a cistern beneath it that held a lake. When their city burned, the cistern was sealed and forgotten. If someone has dug into it…\" He sets the lamp down very carefully. \"Then the Well is pouring into a lake that has been empty for a thousand years. And they may have woken its keepers.\"",
+    "choices": [
+      {
+        "label": "Keepers?",
+        "text": "\"Glass and light. They do not sleep. They wait.\" He will say no more.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "lamplighters",
+            "amount": 50
+          }
+        ]
+      }
+    ],
+    "npc": "lamplighter_ilyas"
+  },
+  {
+    "id": "horde_assault",
+    "type": "battle",
+    "icon": "🥁",
+    "provoked": true,
+    "text": "Drums, laughter, and the horde comes at the walls of Halward's Well in a howling wave.",
+    "monsters": [
+      {
+        "id": "gnoll_brute",
+        "count": 1
+      },
+      {
+        "id": "gnoll_raider",
+        "count": 2
+      },
+      {
+        "id": "spotted_hyena",
+        "count": 2
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The wave breaks on the walls and falls back, laughing still."
+      },
+      {
+        "type": "reputation",
+        "faction": "well_council",
+        "amount": 100
+      }
+    ]
+  },
+  {
+    "id": "horde_wounded",
+    "type": "story",
+    "icon": "🩹",
+    "text": "The Shrine has become an infirmary. Lamplighters move between the wounded with water and lamps, and there are not enough of either.",
+    "choices": [
+      {
+        "label": "Help tend the wounded",
+        "conditions": [
+          {
+            "type": "notDoneToday",
+            "key": "horde_wounded"
+          }
+        ],
+        "text": "Hours of water, bandages and holding hands.",
+        "effects": [
+          {
+            "type": "markToday",
+            "key": "horde_wounded"
+          },
+          {
+            "type": "reputation",
+            "faction": "lamplighters",
+            "amount": 150
+          },
+          {
+            "type": "reputation",
+            "faction": "well_council",
+            "amount": 100
+          },
+          {
+            "type": "giveXp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Give healing draughts (2)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "healing_draught",
+            "count": 2
+          }
+        ],
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "healing_draught",
+            "count": 2
+          },
+          {
+            "type": "reputation",
+            "faction": "lamplighters",
+            "amount": 200
+          }
+        ]
+      },
+      {
+        "label": "Leave them to it"
+      }
+    ]
+  },
+  {
+    "id": "horde_outriders",
+    "type": "battle",
+    "icon": "🐺",
+    "provoked": true,
+    "text": "Gnoll outriders on the road, cutting the Well off from the north.",
+    "monsters": [
+      {
+        "id": "gnoll_raider",
+        "count": 2
+      },
+      {
+        "id": "gnoll_scout",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "reputation",
+        "faction": "kings_guard",
+        "amount": 100
+      }
+    ]
+  },
+  {
+    "id": "dry_water_riot",
+    "type": "story",
+    "icon": "💢",
+    "text": "A crowd has surrounded a Company water-cart, shouting. A Company man stands on the cart with a cudgel. Someone throws a stone.",
+    "choices": [
+      {
+        "label": "Calm the crowd",
+        "next": "dry_water_riot_calm"
+      },
+      {
+        "label": "Help them take the cart",
+        "next": "dry_water_riot_fight"
+      },
+      {
+        "label": "Stay out of it"
+      }
+    ]
+  },
+  {
+    "id": "dry_water_riot_calm",
+    "type": "storyChallenge",
+    "name": "Calm the Crowd",
+    "icon": "💢",
+    "text": "Before somebody dies over a cup of water.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "voice",
+        "name": "Speak up",
+        "label": "Speak up",
+        "attribute": "charisma",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Loud and steady.",
+        "onSuccess": {
+          "text": "The crowd hesitates."
+        },
+        "onFailure": {
+          "text": "Nobody hears."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The crowd backs off. The Company man, white-faced, hands out a free cup each. Nobody thanks him.",
+      "effects": [
+        {
+          "type": "reputation",
+          "faction": "well_council",
+          "amount": 100
+        },
+        {
+          "type": "reputation",
+          "faction": "saltreach_company",
+          "amount": 50
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "The stones fly.",
+      "next": "dry_water_riot_fight"
+    }
+  },
+  {
+    "id": "dry_water_riot_fight",
+    "type": "battle",
+    "icon": "💢",
+    "provoked": true,
+    "text": "The Company guards wade in with cudgels.",
+    "monsters": [
+      {
+        "id": "company_enforcer",
+        "count": 2
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "reputation",
+        "faction": "well_council",
+        "amount": 200
+      },
+      {
+        "type": "reputation",
+        "faction": "saltreach_company",
+        "amount": -200
+      },
+      {
+        "type": "giveItem",
+        "item": "waterskin",
+        "count": 3
+      }
+    ]
+  },
+  {
+    "id": "dry_company_water",
+    "type": "story",
+    "icon": "🚰",
+    "text": "A Company water-cart, with a price board: ONE CUP, TWO GOLD. COMPANY SCRIP ACCEPTED.",
+    "choices": [
+      {
+        "label": "Buy water (2 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 2
+          }
+        ],
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 2
+          },
+          {
+            "type": "giveItem",
+            "item": "waterskin",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk on"
+      }
+    ]
+  },
+  {
+    "id": "company_patrol",
+    "type": "story",
+    "icon": "💂",
+    "text": "A Company patrol stops {party} in the street. \"Papers. Travel permit. Water permit. Trade permit.\"",
+    "choices": [
+      {
+        "label": "Pay the \"permit fee\" (10 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 10
+          }
+        ],
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 10
+          },
+          {
+            "type": "reputation",
+            "faction": "saltreach_company",
+            "amount": 25
+          }
+        ]
+      },
+      {
+        "label": "Refuse",
+        "next": "company_patrol_fight"
+      }
+    ]
+  },
+  {
+    "id": "company_patrol_fight",
+    "type": "battle",
+    "icon": "💂",
+    "provoked": true,
+    "text": "The patrol reaches for its cudgels.",
+    "monsters": [
+      {
+        "id": "company_enforcer",
+        "count": 3
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "reputation",
+        "faction": "saltreach_company",
+        "amount": -200
+      },
+      {
+        "type": "reputation",
+        "faction": "sirocco_clans",
+        "amount": 150
+      }
+    ]
+  },
+  {
+    "id": "clan_outlaws",
+    "type": "story",
+    "icon": "🦤",
+    "text": "A veiled Clan rider slips out of an alley and presses a scrap of indigo cloth into {leader}'s hand. \"The Clans remember their friends. When the time comes, ride with us.\"",
+    "choices": [
+      {
+        "label": "Ride with the Clans",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "sr_clan_uprising",
+            "status": "none"
+          }
+        ],
+        "text": "\"Good. Meet my people at the Brine Works, behind the pans, when the moon is down.\"",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "sirocco_clans",
+            "amount": 100
+          },
+          {
+            "type": "startQuest",
+            "quest": "sr_clan_uprising"
+          }
+        ]
+      },
+      {
+        "label": "Keep the scarf, and say nothing",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "sirocco_clans",
+            "amount": 100
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "type": "notFlag",
+        "flag": "company_town_by_charter"
+      }
+    ]
+  },
+  {
+    "id": "company_town_prison_break",
+    "type": "battle",
+    "icon": "⛓️",
+    "provoked": true,
+    "text": "Behind the evaporation pans, Clan riders sit chained in an iron shed, under guard.",
+    "monsters": [
+      {
+        "id": "company_enforcer",
+        "count": 3
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The chains come off. The freed riders take up the guards' cudgels."
+      },
+      {
+        "type": "reputation",
+        "faction": "sirocco_clans",
+        "amount": 300
+      }
+    ]
+  },
+  {
+    "id": "clan_toll",
+    "type": "story",
+    "icon": "🦤",
+    "text": "Clan riders bar the road with lowered spears. \"The Pact's toll. Five gold a head, or turn round.\"",
+    "choices": [
+      {
+        "label": "Pay the toll",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 5
+          }
+        ],
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 5
+          },
+          {
+            "type": "reputation",
+            "faction": "sirocco_clans",
+            "amount": 25
+          }
+        ]
+      },
+      {
+        "label": "Show the Clan scarf",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "clan_riders_scarf",
+            "count": 1
+          }
+        ],
+        "text": "The riders raise their spears and wave {party} through, grinning.",
+        "effects": []
+      },
+      {
+        "label": "Talk past them",
+        "next": "clan_toll_talk"
+      }
+    ]
+  },
+  {
+    "id": "clan_toll_talk",
+    "type": "storyChallenge",
+    "name": "The Clan Toll",
+    "icon": "🦤",
+    "text": "The riders look bored.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "talk",
+        "name": "Argue",
+        "label": "Argue",
+        "attribute": "charisma",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Friends of the Clans don't pay.",
+        "onSuccess": {
+          "text": "They let {party} through."
+        },
+        "onFailure": {
+          "text": "Spears come up."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "Through without paying.",
+      "effects": []
+    },
+    "onFailure": {
+      "text": "Pay or turn back. {Party} pays.",
+      "effects": [
+        {
+          "type": "if",
+          "conditions": [
+            {
+              "type": "hasItem",
+              "item": "gold",
+              "count": 5
+            }
+          ],
+          "then": [
+            {
+              "type": "takeItem",
+              "item": "gold",
+              "count": 5
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "company_raiders",
+    "type": "story",
+    "icon": "🏭",
+    "text": "A gang of out-of-work Company men has taken to raiding Clan herds by night. One of them recognises {leader}. \"You. You're the one who ruined us.\"",
+    "choices": [
+      {
+        "label": "Stand ready",
+        "next": "company_raiders_fight"
+      }
+    ]
+  },
+  {
+    "id": "company_raiders_fight",
+    "type": "battle",
+    "icon": "🏭",
+    "provoked": true,
+    "text": "They come at {party} with cudgels.",
+    "monsters": [
+      {
+        "id": "company_enforcer",
+        "count": 3
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "reputation",
+        "faction": "sirocco_clans",
+        "amount": 150
+      }
+    ]
+  },
+  {
+    "id": "pact_delegation",
+    "type": "battle",
+    "icon": "📜",
+    "provoked": true,
+    "text": "Halfway across the square, a band of hot-headed Clan riders decides the Company delegation will not reach the Pens.",
+    "monsters": [
+      {
+        "id": "clan_raider",
+        "count": 3
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The delegation reaches the Strider Pens shaken, but alive."
+      },
+      {
+        "type": "reputation",
+        "faction": "qasrimari_consulate",
+        "amount": 200
+      }
+    ],
+    "conditions": [
+      {
+        "type": "questGoal",
+        "quest": "sr_company_returns",
+        "goal": 1
+      }
+    ]
+  },
+  {
+    "id": "well_path_gorge",
+    "type": "path",
+    "to": "kedra_gorge",
+    "text": "West of town the plain ends without warning at a cliff edge. A thousand feet below, the river from Derrick's Mill roars brown through a red canyon: the Kedra Gorge."
+  },
+  {
+    "id": "gorge_path_hollowcliff",
+    "type": "path",
+    "to": "hollowcliff",
+    "text": "Smoke drifts from windows cut straight into the far cliff face, and ladders and rope lifts zigzag between them: a village in the rock. A sign at the bridge reads HOLLOWCLIFF."
+  },
+  {
+    "id": "gorge_path_stair",
+    "type": "path",
+    "to": "weeping_stair",
+    "text": "Following the chalk marks downriver, {party} comes to an ancient stair cut into the gorge wall, wet with spray, going down to the water."
+  },
+  {
+    "id": "gorge_reavers",
+    "type": "battle",
+    "icon": "🛶",
+    "provoked": false,
+    "text": "Two canoes shoot out from under an overhang, and their crews leap for the ledge with boat hooks.",
+    "monsters": [
+      {
+        "id": "gorge_reaver",
+        "count": 3
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "reputation",
+        "faction": "well_council",
+        "amount": 50
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          5,
+          15
+        ]
+      }
+    ]
+  },
+  {
+    "id": "gorge_crocodile_attack",
+    "type": "battle",
+    "icon": "🐊",
+    "provoked": false,
+    "text": "A log in a brown pool opens its eyes.",
+    "monsters": [
+      {
+        "id": "gorge_crocodile",
+        "count": 1
+      }
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "gorge_drowned",
+    "type": "battle",
+    "icon": "🧟",
+    "provoked": false,
+    "text": "Figures climb out of the river onto the ledge, grey and dripping, chalk marks on their brows, and turn toward {party}.",
+    "monsters": [
+      {
+        "id": "drowned_walker",
+        "count": 3
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "sr_painted_doors",
+            "status": "active"
+          }
+        ],
+        "then": [
+          {
+            "type": "questProgress",
+            "quest": "sr_painted_doors"
+          }
+        ]
+      },
+      {
+        "type": "reputation",
+        "faction": "encampment",
+        "amount": 50
+      }
+    ]
+  },
+  {
+    "id": "gorge_rope_bridge",
+    "type": "storyChallenge",
+    "name": "The Rope Bridge",
+    "icon": "🌉",
+    "text": "A rope bridge sways across the gorge, missing slats. The wind is picking up.",
+    "goal": {
+      "successes": 2,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "balance",
+        "name": "Cross carefully",
+        "label": "Cross carefully",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "One slat at a time.",
+        "onSuccess": {
+          "text": "Across!"
+        },
+        "onFailure": {
+          "text": "A slat snaps."
+        }
+      },
+      {
+        "id": "nerve",
+        "name": "Don't look down",
+        "label": "Don't look down",
+        "attribute": "wisdom",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Eyes on the far side.",
+        "onSuccess": {
+          "text": "Steady."
+        },
+        "onFailure": {
+          "text": "There's a long way to fall."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "Over, and on the far side someone has left a tin of cliff-swallow eggs as an offering to the bridge.",
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "herb",
+          "count": 2
+        },
+        {
+          "type": "giveXp",
+          "amount": 2
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "A slat gives way and {leader} dangles over nothing before scrambling back.",
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            3,
+            6
+          ],
+          "damageType": "bludgeoning"
+        }
+      ]
+    }
+  },
+  {
+    "id": "gorge_chalk_mark",
+    "type": "story",
+    "icon": "🖍️",
+    "text": "Painted on a rock where the trail meets the river: a spiral inside an open hand, in grey chalk. It hasn't faded at all in the spray.",
+    "choices": [
+      {
+        "label": "Make a rubbing of it",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "sr_painted_doors",
+            "status": "active"
+          },
+          {
+            "type": "not",
+            "conditions": [
+              {
+                "type": "hasItem",
+                "item": "chalk_rubbing",
+                "count": 1
+              }
+            ]
+          }
+        ],
+        "text": "{Leader} takes a rubbing. The paper feels cold.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "chalk_rubbing",
+            "count": 1
+          },
+          {
+            "type": "questProgress",
+            "quest": "sr_painted_doors"
+          }
+        ]
+      },
+      {
+        "label": "Scrub it off",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "sr_painted_doors",
+            "status": "active"
+          }
+        ],
+        "text": "It takes a long time, and the rock stays cold where it was.",
+        "effects": [
+          {
+            "type": "questProgress",
+            "quest": "sr_painted_doors"
+          }
+        ]
+      },
+      {
+        "label": "Leave it"
+      }
+    ],
+    "conditions": [
+      {
+        "type": "questGoal",
+        "quest": "sr_painted_doors"
+      }
+    ]
+  },
+  {
+    "id": "gorge_exiles",
+    "type": "story",
+    "icon": "🦎",
+    "text": "A line of lizardfolk comes up the gorge trail, carrying everything they own in reed baskets. An old one stops to look {party} over. \"Is it far now, to Hollowcliff? We have walked from the marshes.\"",
+    "choices": [
+      {
+        "label": "Show them the way and share water",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "waterskin",
+            "count": 1
+          }
+        ],
+        "text": "They drink, and bow. The old one presses a smooth river stone into {leader}'s hand. \"For luck. It has seen the sea.\"",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "waterskin",
+            "count": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "encampment",
+            "amount": 150
+          },
+          {
+            "type": "giveItem",
+            "item": "desert_dates",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "label": "Point the way",
+        "text": "\"Thank you.\" They walk on, very slowly.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "encampment",
+            "amount": 25
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "gorge_cliff_swallows",
+    "type": "story",
+    "icon": "🐦",
+    "text": "Thousands of swallows nest in the gorge wall, in little mud cups. Old Hollowcliff ropes hang beside them, for the egg-gatherers.",
+    "choices": [
+      {
+        "label": "Climb for eggs",
+        "next": "gorge_cliff_climb"
+      },
+      {
+        "label": "Watch them wheel",
+        "text": "For a moment the whole gorge is full of wings.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "amount": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "gorge_cliff_climb",
+    "type": "storyChallenge",
+    "name": "The Swallow Cliff",
+    "icon": "🧗",
+    "text": "Up an old rope.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "climb",
+        "name": "Climb",
+        "label": "Climb",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Hand over hand.",
+        "onSuccess": {
+          "text": "Up to the nests."
+        },
+        "onFailure": {
+          "text": "The rope burns."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "A hatful of speckled eggs. Hollowcliff pays for them.",
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": [
+            8,
+            14
+          ]
+        },
+        {
+          "type": "reputation",
+          "faction": "well_council",
+          "amount": 25
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "A long slide down an old rope.",
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            2,
+            4
+          ],
+          "damageType": "bludgeoning"
+        }
+      ]
+    }
+  },
+  {
+    "id": "stair_chalk_pilgrim",
+    "type": "battle",
+    "icon": "🖍️",
+    "provoked": true,
+    "text": "An old man in a grey pilgrim's robe comes down the Weeping Stair, humming. He stops at the edge of the circle and smiles at {party}. \"Ah. Hizard's friends. He always was a curious boy.\" Behind him, the river gives up its dead.",
+    "monsters": [
+      {
+        "id": "chalk_pilgrim",
+        "count": 1
+      },
+      {
+        "id": "drowned_walker",
+        "count": 2
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The Chalk Pilgrim falls, and lies still at last, smiling. \"My teacher waits in the south,\" he whispers, \"and my student in the north. You are standing in the middle.\" Then the chalk on his fingers crumbles away."
+      },
+      {
+        "type": "setFlag",
+        "flag": "chalk_pilgrim_beaten"
+      },
+      {
+        "type": "record",
+        "record": "chalk_pilgrim_defeats",
+        "value": 1
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "sr_chalk_pilgrim",
+            "status": "active"
+          }
+        ],
+        "then": [
+          {
+            "type": "questProgress",
+            "quest": "sr_chalk_pilgrim"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "stair_pilgrim_returns",
+    "type": "battle",
+    "icon": "🖍️",
+    "provoked": true,
+    "text": "The Chalk Pilgrim comes down the Weeping Stair again, grey and smiling, with the river's dead behind him. \"Did you think I would stay down? Nothing stays down, child. That is the lesson.\"",
+    "monsters": [
+      {
+        "id": "chalk_pilgrim",
+        "count": 1
+      },
+      {
+        "id": "drowned_walker",
+        "count": 2
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "record",
+        "record": "chalk_pilgrim_defeats",
+        "value": 1
+      },
+      {
+        "type": "text",
+        "text": "He falls again. The circle is already drawing itself again."
+      }
+    ]
+  },
+  {
+    "id": "hizard_visits_kin",
+    "type": "story",
+    "icon": "🦎",
+    "text": "A familiar figure in a coat of many patches is sitting by the reed camp's fire: Hizard, come all the way from Isaborne. Elder Sesh sits beside him, and neither of them is saying anything at all, very contentedly.",
+    "choices": [
+      {
+        "label": "Join them",
+        "text": "After a long silence, Hizard holds out a smooth stone with a hole worn through it. \"From the marshes. It has seen the sea, and the dead, and now Hollowcliff. Keep it.\" He looks at {leader}. \"Thank you for my aunt.\"",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "seeing_stone_marsh",
+            "count": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "encampment",
+            "amount": 300
+          },
+          {
+            "type": "setFlag",
+            "flag": "hizard_visited_kin"
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "sr_chalk_pilgrim",
+        "status": "done"
+      },
+      {
+        "type": "notFlag",
+        "flag": "hizard_visited_kin"
+      }
+    ]
+  },
+  {
+    "id": "recruit_clan_scout",
+    "type": "story",
+    "icon": "🦤",
+    "text": "A young Clan rider, {name}, is waiting by {party}'s gear with {their} strider. \"My mother says you are a friend of the Clans. I want to see the world beyond the Flats. Let me ride with you.\"",
+    "choices": [
+      {
+        "label": "Welcome {them} aboard",
+        "effects": [
+          {
+            "type": "recruitStranger",
+            "level": 4
+          },
+          {
+            "type": "setFlag",
+            "flag": "recruited_clan_scout"
+          }
+        ],
+        "text": "{name} grins, swings into the saddle, and is somehow already in charge of the water."
+      },
+      {
+        "label": "Not now"
+      }
+    ],
+    "stranger": {
+      "races": [
+        "human"
+      ]
+    },
+    "conditions": [
+      {
+        "type": "reputation",
+        "faction": "sirocco_clans",
+        "min": 3000
+      },
+      {
+        "type": "notFlag",
+        "flag": "recruited_clan_scout"
+      }
+    ]
+  },
+  {
+    "id": "recruit_lamplighter",
+    "type": "story",
+    "icon": "🪔",
+    "text": "A young Lamplighter, {name}, carrying a little brass lamp, stops {party} at the shrine door. \"Ilyas says I should see the world before I tend its lamps. He says you'd keep me alive. Mostly.\"",
+    "choices": [
+      {
+        "label": "Welcome {them} aboard",
+        "effects": [
+          {
+            "type": "recruitStranger",
+            "level": 4
+          },
+          {
+            "type": "setFlag",
+            "flag": "recruited_lamplighter"
+          }
+        ],
+        "text": "{name} trims {their} lamp and falls in step."
+      },
+      {
+        "label": "Not now"
+      }
+    ],
+    "stranger": {
+      "races": [
+        "human",
+        "elf"
+      ]
+    },
+    "conditions": [
+      {
+        "type": "reputation",
+        "faction": "lamplighters",
+        "min": 3000
+      },
+      {
+        "type": "notFlag",
+        "flag": "recruited_lamplighter"
+      }
+    ]
+  },
+  {
+    "id": "recruit_reed_warden",
+    "type": "story",
+    "icon": "🦎",
+    "text": "A tall young lizardfolk, {name}, with a barbed fishing spear, bows low. \"Elder Sesh says I owe you a life. My people pay their debts. I will walk with you, if you will have me.\"",
+    "choices": [
+      {
+        "label": "Welcome {them} aboard",
+        "effects": [
+          {
+            "type": "recruitStranger",
+            "level": 4
+          },
+          {
+            "type": "setFlag",
+            "flag": "recruited_reed_warden"
+          }
+        ],
+        "text": "{name} falls in step, silent and watchful."
+      },
+      {
+        "label": "Not now"
+      }
+    ],
+    "stranger": {
+      "races": [
+        "lizardfolk"
+      ]
+    },
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "sr_chalk_pilgrim",
+        "status": "done"
+      },
+      {
+        "type": "notFlag",
+        "flag": "recruited_reed_warden"
+      }
+    ]
+  },
+  {
+    "id": "sphinx_riddle_steps",
+    "type": "story",
+    "icon": "🦁",
+    "text": "The Sphinx speaks: \"The more of me you take, the more of me you leave behind. What am I?\"",
+    "choices": [
+      {
+        "label": "\"Footsteps.\"",
+        "text": "The Sphinx inclines her head. \"Correct.\"",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 1,
+                "effects": [
+                  {
+                    "type": "startEncounter",
+                    "encounter": "sphinx_riddle_glass"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "effects": [
+                  {
+                    "type": "startEncounter",
+                    "encounter": "sphinx_riddle_river"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "\"A breath.\"",
+        "text": "The Sphinx's eyes go cold. \"No.\"",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "sphinx_fight"
+          }
+        ]
+      },
+      {
+        "label": "\"Time.\"",
+        "text": "The Sphinx's eyes go cold. \"No.\"",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "sphinx_fight"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sphinx_riddle_echo",
+    "type": "story",
+    "icon": "🦁",
+    "text": "The Sphinx speaks: \"I have no voice, yet I answer every question asked in my canyon. What am I?\"",
+    "choices": [
+      {
+        "label": "\"A sphinx.\"",
+        "text": "The Sphinx's eyes go cold. \"No.\"",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "sphinx_fight"
+          }
+        ]
+      },
+      {
+        "label": "\"An echo.\"",
+        "text": "The Sphinx inclines her head. \"Correct.\"",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 1,
+                "effects": [
+                  {
+                    "type": "startEncounter",
+                    "encounter": "sphinx_riddle_glass"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "effects": [
+                  {
+                    "type": "startEncounter",
+                    "encounter": "sphinx_riddle_river"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "\"The wind.\"",
+        "text": "The Sphinx's eyes go cold. \"No.\"",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "sphinx_fight"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sphinx_riddle_glass",
+    "type": "story",
+    "icon": "🦁",
+    "text": "The Sphinx speaks: \"Born of sand, shaped by breath, I hold the sun and show your face. What am I?\"",
+    "choices": [
+      {
+        "label": "\"A pearl.\"",
+        "text": "The Sphinx's eyes go cold. \"No.\"",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "sphinx_fight"
+          }
+        ]
+      },
+      {
+        "label": "\"Glass.\"",
+        "text": "The Sphinx inclines her head. \"Correct.\"",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 1,
+                "effects": [
+                  {
+                    "type": "startEncounter",
+                    "encounter": "sphinx_riddle_nothing"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "effects": [
+                  {
+                    "type": "startEncounter",
+                    "encounter": "sphinx_riddle_man"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "\"A mirror of silver.\"",
+        "text": "The Sphinx's eyes go cold. \"No.\"",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "sphinx_fight"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sphinx_riddle_river",
+    "type": "story",
+    "icon": "🦁",
+    "text": "The Sphinx speaks: \"I run but never walk, I have a mouth but never eat, I have a bed but never sleep. What am I?\"",
+    "choices": [
+      {
+        "label": "\"A road.\"",
+        "text": "The Sphinx's eyes go cold. \"No.\"",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "sphinx_fight"
+          }
+        ]
+      },
+      {
+        "label": "\"A dragon.\"",
+        "text": "The Sphinx's eyes go cold. \"No.\"",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "sphinx_fight"
+          }
+        ]
+      },
+      {
+        "label": "\"A river.\"",
+        "text": "The Sphinx inclines her head. \"Correct.\"",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 1,
+                "effects": [
+                  {
+                    "type": "startEncounter",
+                    "encounter": "sphinx_riddle_nothing"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "effects": [
+                  {
+                    "type": "startEncounter",
+                    "encounter": "sphinx_riddle_man"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sphinx_riddle_nothing",
+    "type": "story",
+    "icon": "🦁",
+    "text": "The Sphinx speaks: \"The poor have it, the rich need it, and if you eat it you will die. What is it?\"",
+    "choices": [
+      {
+        "label": "\"Nothing.\"",
+        "text": "The Sphinx inclines her head. \"Correct.\"",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "sphinx_yields"
+          }
+        ]
+      },
+      {
+        "label": "\"Salt.\"",
+        "text": "The Sphinx's eyes go cold. \"No.\"",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "sphinx_fight"
+          }
+        ]
+      },
+      {
+        "label": "\"Gold.\"",
+        "text": "The Sphinx's eyes go cold. \"No.\"",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "sphinx_fight"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sphinx_riddle_man",
+    "type": "story",
+    "icon": "🦁",
+    "text": "The Sphinx speaks: \"What walks on four legs in the morning, two at noon, and three in the evening?\"",
+    "choices": [
+      {
+        "label": "\"A shadow.\"",
+        "text": "The Sphinx's eyes go cold. \"No.\"",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "sphinx_fight"
+          }
+        ]
+      },
+      {
+        "label": "\"A strider.\"",
+        "text": "The Sphinx's eyes go cold. \"No.\"",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "sphinx_fight"
+          }
+        ]
+      },
+      {
+        "label": "\"A person, over a lifetime.\"",
+        "text": "The Sphinx inclines her head. \"Correct.\"",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "sphinx_yields"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sphinx_fight",
+    "type": "battle",
+    "icon": "🦁",
+    "provoked": true,
+    "text": "The Sphinx rises, wings spreading across the ring of doors. \"Then stay.\"",
+    "monsters": [
+      {
+        "id": "sphinx_of_the_door",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The Sphinx sinks down, cracked and panting, and laughs a low stone laugh. \"Strong, if not wise. Pass, then. Today.\" The seventh door swings open."
+      },
+      {
+        "type": "setFlag",
+        "flag": "sphinx_passed"
+      },
+      {
+        "type": "record",
+        "record": "sphinx_defeats",
+        "value": 1
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "sr_glass_wyrm",
+            "status": "active"
+          }
+        ],
+        "then": [
+          {
+            "type": "questProgress",
+            "quest": "sr_glass_wyrm"
+          }
+        ]
+      },
+      {
+        "type": "openPath",
+        "from": "solace_seventh_door",
+        "to": "solace_sun_vaults"
+      }
+    ]
+  },
+  {
+    "id": "sphinx_yields",
+    "type": "story",
+    "icon": "🦁",
+    "text": "The Sphinx is silent a long while. Then she bows her great golden head, and the seventh door swings open on golden light. \"Three of three. It has been two hundred years.\" She plucks a feather from her wing. \"Take it. And when you are done with what lies beyond, come back. I have more to teach than riddles.\"",
+    "choices": [
+      {
+        "label": "Take the feather and pass",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "sphinx_passed"
+          },
+          {
+            "type": "setFlag",
+            "flag": "sphinx_answered"
+          },
+          {
+            "type": "record",
+            "record": "sphinx_riddles_won",
+            "value": 1
+          },
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "quest",
+                "quest": "sr_glass_wyrm",
+                "status": "active"
+              }
+            ],
+            "then": [
+              {
+                "type": "questProgress",
+                "quest": "sr_glass_wyrm"
+              }
+            ]
+          },
+          {
+            "type": "openPath",
+            "from": "solace_seventh_door",
+            "to": "solace_sun_vaults"
+          },
+          {
+            "type": "rollLoot",
+            "table": "sphinx_gifts"
+          },
+          {
+            "type": "reputation",
+            "faction": "lamplighters",
+            "amount": 200
+          },
+          {
+            "type": "giveXp",
+            "amount": 20
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "flats_path_solace",
+    "type": "path",
+    "to": "old_solace",
+    "text": "Far out on the Flats, where the salt gives way to dunes, the tops of golden columns poke up out of the sand like fingers. Old Solace, the Buried City."
+  },
+  {
+    "id": "solace_path_door",
+    "type": "path",
+    "to": "solace_seventh_door",
+    "text": "A great stair leads down into the dark at the city's heart, past murals of a sun-king holding up a burning jewel. At the bottom, light glints on gold: a ring of doors."
+  },
+  {
+    "id": "solace_scarabs",
+    "type": "battle",
+    "icon": "🪲",
+    "provoked": false,
+    "text": "A clicking rises from every crack in the street, and bronze scarabs pour out in a glittering tide.",
+    "monsters": [
+      {
+        "id": "bronze_scarab",
+        "count": 4
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "giveItem",
+        "item": "copper_ore",
+        "count": 2
+      }
+    ]
+  },
+  {
+    "id": "solace_sentinels",
+    "type": "battle",
+    "icon": "🗿",
+    "provoked": false,
+    "text": "Glass sentinels step out of alcoves on either side of a colonnade, spears of light rising.",
+    "monsters": [
+      {
+        "id": "glass_sentinel",
+        "count": 2
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "giveItem",
+        "item": "desert_glass",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "solace_courtiers",
+    "type": "battle",
+    "icon": "🧟",
+    "provoked": false,
+    "text": "Down a hall of crumbling frescoes, sand-dried courtiers in tarnished gold turn to see who has come to court.",
+    "monsters": [
+      {
+        "id": "solari_mummy",
+        "count": 3
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "rollLoot",
+        "table": "solace_finds"
+      }
+    ]
+  },
+  {
+    "id": "solace_drakes",
+    "type": "battle",
+    "icon": "🦎",
+    "provoked": false,
+    "text": "The sand in a sunken plaza ripples, and two sand drakes surge up out of it.",
+    "monsters": [
+      {
+        "id": "sand_drake",
+        "count": 2
+      }
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "solace_mural",
+    "type": "story",
+    "icon": "🖼️",
+    "text": "A great mural, half buried: the Solari sun-king holding a burning jewel over a city of glass, and beneath the city, coiled around its roots, a dragon of brass and light, its eyes closed. In the last panel the jewel is gone, the dragon's eyes are open, and the city is burning.",
+    "choices": [
+      {
+        "label": "Study it",
+        "text": "The old story is true, then: the Sunheart is the dragon's heart, and while it sits in its cradle she sleeps.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "amount": 5
+          },
+          {
+            "type": "setFlag",
+            "flag": "saw_solace_mural"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "solace_treasury",
+    "type": "story",
+    "icon": "💰",
+    "text": "A side room the sand has only just let go of: chests of crumbling wood, and the glint of gold.",
+    "choices": [
+      {
+        "label": "Search it",
+        "conditions": [
+          {
+            "type": "notDoneToday",
+            "key": "solace_treasury"
+          }
+        ],
+        "text": "A thousand-year-old treasury, mostly emptied by thieves, but not entirely.",
+        "effects": [
+          {
+            "type": "markToday",
+            "key": "solace_treasury"
+          },
+          {
+            "type": "rollLoot",
+            "table": "solace_finds"
+          },
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": [
+              20,
+              40
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave it"
+      }
+    ]
+  },
+  {
+    "id": "solace_shifting_sands",
+    "type": "storyChallenge",
+    "name": "The Sands Shift",
+    "icon": "🏜️",
+    "text": "The floor tilts, and sand starts pouring down into the dark below.",
+    "goal": {
+      "successes": 1,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "run",
+        "name": "Scramble out",
+        "label": "Scramble out",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Up the slope!",
+        "onSuccess": {
+          "text": "Out!"
+        },
+        "onFailure": {
+          "text": "Sliding down."
+        }
+      },
+      {
+        "id": "grab",
+        "name": "Grab something",
+        "label": "Grab something",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "A column, a beam, anything.",
+        "onSuccess": {
+          "text": "Holding on."
+        },
+        "onFailure": {
+          "text": "It crumbles."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "Clear. Where the sand drained away, a new passage has opened.",
+      "effects": [
+        {
+          "type": "rollLoot",
+          "table": "solace_finds"
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "A long slide into the dark, and a long climb out.",
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            4,
+            8
+          ],
+          "damageType": "bludgeoning"
+        }
+      ]
+    }
+  },
+  {
+    "id": "solace_lost_scarab",
+    "type": "story",
+    "icon": "🪲",
+    "text": "A lone bronze scarab sits in a corner, ticking slowly, running down. It turns its little head toward {party} and clicks hopefully.",
+    "choices": [
+      {
+        "label": "Wind it up",
+        "next": "solace_scarab_wind"
+      },
+      {
+        "label": "Leave it"
+      }
+    ],
+    "conditions": [
+      {
+        "type": "not",
+        "conditions": [
+          {
+            "type": "hasPet"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "solace_scarab_wind",
+    "type": "storyChallenge",
+    "name": "Wind the Scarab",
+    "icon": "🪲",
+    "text": "There's a key-hole under its wing.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "wind",
+        "name": "Wind it, gently",
+        "label": "Wind it, gently",
+        "attribute": "dexterity",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Not too tight.",
+        "onSuccess": {
+          "text": "It whirrs, and clicks, and climbs onto {leader}'s boot."
+        },
+        "onFailure": {
+          "text": "Sproing."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The scarab has decided whose it is.",
+      "effects": [
+        {
+          "type": "gainPet",
+          "pet": "bronze_scarab"
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "Something goes sproing inside it. It'll need another try another day.",
+      "effects": []
+    }
+  },
+  {
+    "id": "vault_solithra",
+    "type": "battle",
+    "icon": "🐉",
+    "provoked": true,
+    "text": "The glass wyrm uncoils from the walls, slowly, gold light pouring from the cracks in her scales, and lowers her head to look at {party} with eyes like suns.",
+    "monsters": [
+      {
+        "id": "solithra",
+        "count": 1
+      },
+      {
+        "id": "glass_wyrmspawn",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "Solithra sinks back around the walls with a sound like cooling glass, too tired to fight on, and closes her eyes again."
+      },
+      {
+        "type": "record",
+        "record": "solithra_defeats",
+        "value": 1
+      },
+      {
+        "type": "giveXp",
+        "amount": 20
+      }
+    ]
+  },
+  {
+    "id": "glassfire_hunt",
+    "type": "battle",
+    "icon": "🔥",
+    "provoked": true,
+    "text": "Solithra comes down out of the white sky in a storm of fire, and only the mirror shield's flash makes her flinch.",
+    "monsters": [
+      {
+        "id": "solithra_ascendant",
+        "count": 1
+      },
+      {
+        "id": "glass_wyrmspawn",
+        "count": 2
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The Sun Unbound crashes into the Flats and lies there, glowing, too spent to rise. Now the Sunheart can go back to its cradle."
+      },
+      {
+        "type": "setFlag",
+        "flag": "solithra_ascendant_beaten"
+      },
+      {
+        "type": "record",
+        "record": "solithra_ascendant_defeats",
+        "value": 1
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "sr_glassfire",
+            "status": "active"
+          }
+        ],
+        "then": [
+          {
+            "type": "questProgress",
+            "quest": "sr_glassfire"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "badlands_fox_kit",
+    "type": "story",
+    "icon": "🦊",
+    "text": "A sand fox kit, all ears, is stuck in a crevice, yipping. Its mother is nowhere to be seen.",
+    "choices": [
+      {
+        "label": "Free it",
+        "next": "badlands_fox_free"
+      },
+      {
+        "label": "Leave it"
+      }
+    ],
+    "conditions": [
+      {
+        "type": "not",
+        "conditions": [
+          {
+            "type": "hasPet"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "badlands_fox_free",
+    "type": "storyChallenge",
+    "name": "The Fox Kit",
+    "icon": "🦊",
+    "text": "Gently, or it'll bite.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "free",
+        "name": "Ease it out",
+        "label": "Ease it out",
+        "attribute": "dexterity",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Slowly.",
+        "onSuccess": {
+          "text": "It's out, and it doesn't run."
+        },
+        "onFailure": {
+          "text": "It bites, and scrambles off."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The kit sniffs {leader}'s hand, climbs into {his} pack and goes to sleep.",
+      "effects": [
+        {
+          "type": "gainPet",
+          "pet": "sand_fox"
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "A sharp little bite, and a flash of tail.",
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            1,
+            2
+          ],
+          "damageType": "piercing"
+        }
+      ]
+    }
+  },
+  {
+    "id": "glassfire_wyrmspawn",
+    "type": "battle",
+    "icon": "✨",
+    "provoked": false,
+    "text": "Molten glass rains out of the white sky and hardens into whirling, snapping shards.",
+    "monsters": [
+      {
+        "id": "glass_wyrmspawn",
+        "count": 2
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "giveItem",
+        "item": "desert_glass",
+        "count": 2
+      }
+    ]
+  },
+  {
+    "id": "glassfire_shadow",
+    "type": "story",
+    "icon": "🔥",
+    "text": "A shadow sweeps across the Flats, and the sand where it passes smokes and turns to glass. Overhead, Solithra wheels against the sun, hunting.",
+    "choices": [
+      {
+        "label": "Take cover",
+        "next": "glassfire_cover"
+      }
+    ]
+  },
+  {
+    "id": "glassfire_cover",
+    "type": "storyChallenge",
+    "name": "Take Cover!",
+    "icon": "🔥",
+    "text": "Where?",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "cover",
+        "name": "Dive for cover",
+        "label": "Dive for cover",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Behind anything.",
+        "onSuccess": {
+          "text": "The fire passes over."
+        },
+        "onFailure": {
+          "text": "Caught in the edge of it."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The fire passes. The sand all around is glass.",
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "desert_glass",
+          "count": 1
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "Scorched.",
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            6,
+            10
+          ],
+          "damageType": "fire"
+        }
+      ]
+    }
+  },
+  {
+    "id": "glassfire_refugees",
+    "type": "story",
+    "icon": "🏃",
+    "text": "Families from the outlying farms stream into Halward's Well with their goats and carts, faces blistered. \"The sky is on fire,\" a girl says. \"The sky is on fire.\"",
+    "choices": [
+      {
+        "label": "Help them find shelter",
+        "text": "The Shrine opens its doors. The Lamplighters look at {party} with something that isn't quite forgiveness.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "well_council",
+            "amount": 100
+          },
+          {
+            "type": "reputation",
+            "faction": "lamplighters",
+            "amount": 100
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "uncovered_tomb",
+    "type": "story",
+    "icon": "⚱️",
+    "text": "The great storm has stripped the sand from a Solari tomb that hasn't seen the sky in a thousand years. Its doors stand open. Something inside is already awake.",
+    "choices": [
+      {
+        "label": "Go in",
+        "next": "uncovered_tomb_fight"
+      },
+      {
+        "label": "Leave it to the sand"
+      }
+    ]
+  },
+  {
+    "id": "uncovered_tomb_fight",
+    "type": "battle",
+    "icon": "⚱️",
+    "provoked": true,
+    "text": "The tomb's keepers rise from their niches.",
+    "monsters": [
+      {
+        "id": "solari_mummy",
+        "count": 2
+      },
+      {
+        "id": "glass_sentinel",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "rollLoot",
+        "table": "solace_finds"
+      },
+      {
+        "type": "rollLoot",
+        "table": "solace_finds"
+      },
+      {
+        "type": "giveItem",
+        "item": "sunstone",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "uncovered_street",
+    "type": "story",
+    "icon": "🏛️",
+    "text": "The storm has uncovered a whole street of Old Solace: shopfronts, a fountain, a child's toy cart of bronze, all perfect under the glass-fused sand.",
+    "choices": [
+      {
+        "label": "Search the shops",
+        "conditions": [
+          {
+            "type": "notDoneToday",
+            "key": "uncovered_street"
+          }
+        ],
+        "effects": [
+          {
+            "type": "markToday",
+            "key": "uncovered_street"
+          },
+          {
+            "type": "rollLoot",
+            "table": "solace_finds"
+          },
+          {
+            "type": "giveItem",
+            "item": "desert_glass",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk on"
+      }
+    ]
+  },
+  {
+    "id": "flood_washout",
+    "type": "story",
+    "icon": "🌊",
+    "text": "The flash flood has torn through the gorge and gone, leaving the ledges strewn with driftwood, dead fish, and things from upriver: a cart wheel, a barrel, a lockbox.",
+    "choices": [
+      {
+        "label": "Pick through it",
+        "conditions": [
+          {
+            "type": "notDoneToday",
+            "key": "flood_washout"
+          }
+        ],
+        "effects": [
+          {
+            "type": "markToday",
+            "key": "flood_washout"
+          },
+          {
+            "type": "rollLoot",
+            "table": "saltreach_finds"
+          },
+          {
+            "type": "giveItem",
+            "item": "gorge_catfish",
+            "count": 2
+          },
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": [
+              5,
+              20
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "flood_rescue",
+    "type": "story",
+    "icon": "🌊",
+    "text": "A Hollowcliff family is stranded on a rock in the middle of the brown flood, the water still rising.",
+    "choices": [
+      {
+        "label": "Throw them a rope",
+        "next": "flood_rescue_try"
+      },
+      {
+        "label": "Run for help",
+        "text": "By the time help comes, the water has gone down. They're cold and frightened, but alive."
+      }
+    ]
+  },
+  {
+    "id": "flood_rescue_try",
+    "type": "storyChallenge",
+    "name": "The Flood",
+    "icon": "🌊",
+    "text": "One good throw, one hard pull.",
+    "goal": {
+      "successes": 2,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "throw",
+        "name": "Throw the rope",
+        "label": "Throw the rope",
+        "attribute": "dexterity",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Into the wind.",
+        "onSuccess": {
+          "text": "Caught!"
+        },
+        "onFailure": {
+          "text": "Short."
+        }
+      },
+      {
+        "id": "haul",
+        "name": "Haul them in",
+        "label": "Haul them in",
+        "attribute": "strength",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Against the current.",
+        "onSuccess": {
+          "text": "Ashore!"
+        },
+        "onFailure": {
+          "text": "The rope burns."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "All four ashore, soaked and sobbing. Hollowcliff will not forget it.",
+      "effects": [
+        {
+          "type": "reputation",
+          "faction": "well_council",
+          "amount": 300
+        },
+        {
+          "type": "giveXp",
+          "amount": 6
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "Hollowcliff ropes do the rest, eventually.",
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            2,
+            5
+          ],
+          "damageType": "bludgeoning"
+        }
+      ]
+    }
+  },
+  {
+    "id": "locust_swarm_fight",
+    "type": "battle",
+    "icon": "🦗",
+    "provoked": false,
+    "text": "The sky goes dark, and the air roars: the locusts are here.",
+    "monsters": [
+      {
+        "id": "locust_cloud",
+        "count": 2
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "giveItem",
+        "item": "locust_crisps",
+        "count": 3
+      }
+    ]
+  },
+  {
+    "id": "locust_fields",
+    "type": "story",
+    "icon": "🦗",
+    "text": "The oasis gardens are a seething mass of locusts. Townsfolk beat pots and wave burning brands, hopelessly.",
+    "choices": [
+      {
+        "label": "Help drive them off",
+        "next": "locust_swarm_fight"
+      },
+      {
+        "label": "Help gather the fallen ones for frying",
+        "text": "Fried locusts for everyone. It's something.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "locust_crisps",
+            "count": 4
+          },
+          {
+            "type": "reputation",
+            "faction": "well_council",
+            "amount": 50
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "strider_race_start",
+    "type": "story",
+    "icon": "🏁",
+    "text": "The whole of Halward's Well has turned out for the Great Strider Race: Clan riders on their best birds, bookmakers shouting odds, children on the walls. A rider is short. \"You. Valley folk. Can you ride?\"",
+    "choices": [
+      {
+        "label": "Ride in the race",
+        "next": "strider_race_run"
+      },
+      {
+        "label": "Bet on Rakim's niece (10 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 10
+          },
+          {
+            "type": "notDoneToday",
+            "key": "strider_bet"
+          }
+        ],
+        "effects": [
+          {
+            "type": "markToday",
+            "key": "strider_bet"
+          },
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 10
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 1,
+                "text": "She wins by a beak! The bookmaker pays, sulkily.",
+                "effects": [
+                  {
+                    "type": "giveItem",
+                    "item": "gold",
+                    "count": 30
+                  }
+                ]
+              },
+              {
+                "weight": 2,
+                "text": "She comes in third."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Just watch",
+        "text": "Dust, thunder, and a finish too close to call.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "sirocco_clans",
+            "amount": 25
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "strider_race_run",
+    "type": "storyChallenge",
+    "name": "The Great Strider Race",
+    "icon": "🦤",
+    "text": "Twenty birds, one course, no rules.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "start",
+        "name": "Get away clean",
+        "label": "Get away clean",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "When the drum goes.",
+        "onSuccess": {
+          "text": "Off like an arrow!"
+        },
+        "onFailure": {
+          "text": "Left in the dust."
+        }
+      },
+      {
+        "id": "turn",
+        "name": "Take the canyon turn",
+        "label": "Take the canyon turn",
+        "attribute": "dexterity",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Inside line.",
+        "onSuccess": {
+          "text": "Past three riders on the turn!"
+        },
+        "onFailure": {
+          "text": "Wide, and losing ground."
+        }
+      },
+      {
+        "id": "finish",
+        "name": "Drive for the line",
+        "label": "Drive for the line",
+        "attribute": "constitution",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Everything left.",
+        "onSuccess": {
+          "text": "Over the line!"
+        },
+        "onFailure": {
+          "text": "Out of breath."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "A winner's finish! The Clans roar, Rakim himself pours the cup, and for a day {party} is the toast of the Saltreach.",
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": 50
+        },
+        {
+          "type": "reputation",
+          "faction": "sirocco_clans",
+          "amount": 400
+        },
+        {
+          "type": "addBuff",
+          "buff": "strider_racer",
+          "party": true
+        },
+        {
+          "type": "record",
+          "record": "strider_race_wins",
+          "value": 1
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "Somewhere in the middle of the pack. The Clans cheer anyway: valley folk finishing at all is a story.",
+      "effects": [
+        {
+          "type": "reputation",
+          "faction": "sirocco_clans",
+          "amount": 150
+        }
+      ]
+    }
+  },
+  {
+    "id": "snowbound_caravans",
+    "type": "story",
+    "icon": "❄️",
+    "text": "No caravans have come down the Sunward Road in weeks: the Long Winter has the valley snowed in. Dunya's ale is running out, and Old Tamsin is rationing flour.",
+    "choices": [
+      {
+        "label": "Sell the Jackal some of the party's food (a food item)",
+        "conditions": [
+          {
+            "type": "hasItemOfType",
+            "itemType": "food"
+          }
+        ],
+        "text": "Dunya pays double, and means it.",
+        "effects": [
+          {
+            "type": "takeItemOfType",
+            "itemType": "food",
+            "count": 1
+          },
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 12
+          },
+          {
+            "type": "reputation",
+            "faction": "well_council",
+            "amount": 75
+          }
+        ]
+      },
+      {
+        "label": "Commiserate",
+        "text": "\"Snow,\" Dunya says, staring north. \"In the valley. While we cook.\" She laughs, without much humour."
+      }
+    ],
+    "conditions": [
+      {
+        "type": "zoneState",
+        "zone": "kedric_valley",
+        "states": [
+          "long_winter"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sunward_path_dust_gate",
+    "type": "path",
+    "to": "sunward_dust_gate",
+    "text": "Where the switchbacks end, a squat fort of red stone stands across the road with a toll-gate and a water tank on its roof: the Dust Gate."
+  },
+  {
+    "id": "well_path_great_well",
+    "type": "path",
+    "to": "well_the_well",
+    "text": "All the town's streets lead to its heart: a great round well of carved stone, with worn steps going down to the water, and an old woman measuring it."
+  },
+  {
+    "id": "well_path_bazaar",
+    "type": "path",
+    "to": "well_cistern_bazaar",
+    "text": "A long, cool market hall built over an old cistern, full of stalls and the roar of a glassblower's furnace: the Cistern Bazaar."
+  },
+  {
+    "id": "well_path_jackal",
+    "type": "path",
+    "to": "well_thirsty_jackal",
+    "text": "Music, dice and the smell of date wine spill out of a low doorway hung with carpets. The sign shows a jackal with its tongue out: the Thirsty Jackal."
+  },
+  {
+    "id": "well_path_shrine",
+    "type": "path",
+    "to": "well_shrine",
+    "text": "A whitewashed dome glows from inside with a hundred little lamps: the Shrine of the Last Water."
+  },
+  {
+    "id": "well_path_pens",
+    "type": "path",
+    "to": "well_strider_pens",
+    "text": "At the edge of town, tall long-legged birds glare over the rails of shaded pens: the Clans' Strider Pens."
+  },
+  {
+    "id": "well_path_blue_tent",
+    "type": "path",
+    "to": "well_blue_tent",
+    "text": "A great pavilion of indigo silk stands among the mud-brick houses, flying the banner of Qasrimar: the Blue Tent, the consulate."
+  },
+  {
+    "id": "well_path_salt_house",
+    "type": "path",
+    "to": "well_salt_house",
+    "text": "The only building in town with glass windows, and the Gilded Chamber's seal over its door: the Salt House, office of the Saltreach Company."
+  }
+]

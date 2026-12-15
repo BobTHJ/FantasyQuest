@@ -1,0 +1,953 @@
+[
+  {
+    "id": "arena_bout_goblins",
+    "type": "battle",
+    "icon": "🏟️",
+    "challenge": true,
+    "provoked": true,
+    "text": "The Goblin Champions cartwheel into the Arena to roaring cheers: Gutz the Grinner, Snikkit and Boomba.",
+    "monsters": [
+      {
+        "id": "gutz_the_grinner",
+        "count": 1
+      },
+      {
+        "id": "snikkit_slinger",
+        "count": 1
+      },
+      {
+        "id": "boomba_brute",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "record",
+        "record": "arena_wins"
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "arena_rank_1"
+          }
+        ],
+        "then": [
+          {
+            "type": "text",
+            "text": "{Party} beats the Goblin Champions and climbs to rung 1 of the Arena ladder!"
+          },
+          {
+            "type": "setFlag",
+            "flag": "arena_rank_1"
+          },
+          {
+            "type": "giveItem",
+            "item": "prize_ticket",
+            "count": 5
+          },
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 25
+          }
+        ],
+        "else": [
+          {
+            "type": "text",
+            "text": "A rematch win against the Goblin Champions! The crowd throws flowers (and a few cabbages)."
+          },
+          {
+            "type": "giveItem",
+            "item": "prize_ticket",
+            "count": 2
+          },
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 10
+          }
+        ]
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "arena_bet"
+          }
+        ],
+        "then": [
+          {
+            "type": "text",
+            "text": "The bet on the party pays out at 2 to 1!"
+          },
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 100
+          },
+          {
+            "type": "clearFlag",
+            "flag": "arena_bet"
+          }
+        ]
+      }
+    ],
+    "onDefeat": [
+      {
+        "type": "text",
+        "text": "The Goblin Champions take the bout. Krunk's healers patch {party} up."
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "arena_bet"
+          }
+        ],
+        "then": [
+          {
+            "type": "text",
+            "text": "The bet is lost."
+          },
+          {
+            "type": "clearFlag",
+            "flag": "arena_bet"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "arena_bout_grim",
+    "type": "battle",
+    "icon": "🏟️",
+    "challenge": true,
+    "provoked": true,
+    "text": "Three grim-faced brothers stride across the sand: Gorm with his axe, Garm with his spear, and young Gim with his bow.",
+    "monsters": [
+      {
+        "id": "brother_grim_eldest",
+        "count": 1
+      },
+      {
+        "id": "brother_grim_middle",
+        "count": 1
+      },
+      {
+        "id": "brother_grim_youngest",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "record",
+        "record": "arena_wins"
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "arena_rank_2"
+          }
+        ],
+        "then": [
+          {
+            "type": "text",
+            "text": "{Party} beats the Three Brothers Grim and climbs to rung 2 of the Arena ladder!"
+          },
+          {
+            "type": "setFlag",
+            "flag": "arena_rank_2"
+          },
+          {
+            "type": "giveItem",
+            "item": "prize_ticket",
+            "count": 8
+          },
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 40
+          }
+        ],
+        "else": [
+          {
+            "type": "text",
+            "text": "A rematch win against the Three Brothers Grim! The crowd throws flowers (and a few cabbages)."
+          },
+          {
+            "type": "giveItem",
+            "item": "prize_ticket",
+            "count": 2
+          },
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 10
+          }
+        ]
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "arena_bet"
+          }
+        ],
+        "then": [
+          {
+            "type": "text",
+            "text": "The bet on the party pays out at 3 to 1!"
+          },
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 150
+          },
+          {
+            "type": "clearFlag",
+            "flag": "arena_bet"
+          }
+        ]
+      }
+    ],
+    "onDefeat": [
+      {
+        "type": "text",
+        "text": "The Three Brothers Grim take the bout. Krunk's healers patch {party} up."
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "arena_bet"
+          }
+        ],
+        "then": [
+          {
+            "type": "text",
+            "text": "The bet is lost."
+          },
+          {
+            "type": "clearFlag",
+            "flag": "arena_bet"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "arena_bout_menagerie",
+    "type": "battle",
+    "icon": "🏟️",
+    "challenge": true,
+    "provoked": true,
+    "text": "Madame Mortis cracks her whip, and the cages open: a snarling wolf and a shrieking roc burst out onto the sand.",
+    "monsters": [
+      {
+        "id": "madame_mortis",
+        "count": 1
+      },
+      {
+        "id": "pack_alpha",
+        "count": 1
+      },
+      {
+        "id": "roc",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "record",
+        "record": "arena_wins"
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "arena_rank_3"
+          }
+        ],
+        "then": [
+          {
+            "type": "text",
+            "text": "{Party} beats Madame Mortis's Menagerie and climbs to rung 3 of the Arena ladder!"
+          },
+          {
+            "type": "setFlag",
+            "flag": "arena_rank_3"
+          },
+          {
+            "type": "giveItem",
+            "item": "prize_ticket",
+            "count": 12
+          },
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 60
+          }
+        ],
+        "else": [
+          {
+            "type": "text",
+            "text": "A rematch win against Madame Mortis's Menagerie! The crowd throws flowers (and a few cabbages)."
+          },
+          {
+            "type": "giveItem",
+            "item": "prize_ticket",
+            "count": 2
+          },
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 10
+          }
+        ]
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "arena_bet"
+          }
+        ],
+        "then": [
+          {
+            "type": "text",
+            "text": "The bet on the party pays out at 3 to 1!"
+          },
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 150
+          },
+          {
+            "type": "clearFlag",
+            "flag": "arena_bet"
+          }
+        ]
+      }
+    ],
+    "onDefeat": [
+      {
+        "type": "text",
+        "text": "Madame Mortis's Menagerie take the bout. Krunk's healers patch {party} up."
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "arena_bet"
+          }
+        ],
+        "then": [
+          {
+            "type": "text",
+            "text": "The bet is lost."
+          },
+          {
+            "type": "clearFlag",
+            "flag": "arena_bet"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "arena_bout_iron_petals",
+    "type": "battle",
+    "icon": "🏟️",
+    "challenge": true,
+    "provoked": true,
+    "text": "The crowd goes wild as the Iron Petals march out in perfect step, shields locked. Sigrun Ironpetal points her sword at {leader} and smiles.",
+    "npcs": [
+      "sigrun_ironpetal"
+    ],
+    "monsters": [
+      {
+        "id": "iron_petal_shieldmaiden",
+        "count": 2
+      },
+      {
+        "id": "iron_petal_healer",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "record",
+        "record": "arena_wins"
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "arena_rank_4"
+          }
+        ],
+        "then": [
+          {
+            "type": "text",
+            "text": "{Party} beats the Iron Petals and climbs to rung 4 of the Arena ladder!"
+          },
+          {
+            "type": "setFlag",
+            "flag": "arena_rank_4"
+          },
+          {
+            "type": "giveItem",
+            "item": "prize_ticket",
+            "count": 20
+          },
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 100
+          },
+          {
+            "type": "setFlag",
+            "flag": "arena_champion"
+          },
+          {
+            "type": "text",
+            "text": "KRUNK'S ARENA CHAMPION! Krunk himself climbs into the pit to hang a crimson sash around {leader}'s neck, and presses a gilded card into {his} hand. \"Krunk loves a winner!\""
+          },
+          {
+            "type": "giveItem",
+            "item": "arena_champions_sash"
+          },
+          {
+            "type": "giveItem",
+            "item": "krunks_vip_card"
+          }
+        ],
+        "else": [
+          {
+            "type": "text",
+            "text": "A rematch win against the Iron Petals! The crowd throws flowers (and a few cabbages)."
+          },
+          {
+            "type": "giveItem",
+            "item": "prize_ticket",
+            "count": 2
+          },
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 10
+          }
+        ]
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "arena_bet"
+          }
+        ],
+        "then": [
+          {
+            "type": "text",
+            "text": "The bet on the party pays out at 4 to 1!"
+          },
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 200
+          },
+          {
+            "type": "clearFlag",
+            "flag": "arena_bet"
+          }
+        ]
+      }
+    ],
+    "onDefeat": [
+      {
+        "type": "text",
+        "text": "The Iron Petals take the bout. Krunk's healers patch {party} up."
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "arena_bet"
+          }
+        ],
+        "then": [
+          {
+            "type": "text",
+            "text": "The bet is lost."
+          },
+          {
+            "type": "clearFlag",
+            "flag": "arena_bet"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "arena_beast_night",
+    "type": "battle",
+    "icon": "🐺",
+    "challenge": true,
+    "provoked": true,
+    "text": "The gates rattle up and beasts pour onto the sand: it's Beast Night at Krunk's!",
+    "table": [
+      {
+        "id": "wolf_pup",
+        "weight": 3
+      },
+      {
+        "id": "grey_wolf_darter",
+        "weight": 3
+      },
+      {
+        "id": "scarfaced_wolf",
+        "weight": 2
+      },
+      {
+        "id": "giant_rat",
+        "weight": 2
+      },
+      {
+        "id": "roc_chick",
+        "weight": 2
+      },
+      {
+        "id": "pack_alpha",
+        "weight": 1
+      }
+    ],
+    "threatBonus": 2,
+    "onVictory": [
+      {
+        "type": "record",
+        "record": "arena_wins"
+      },
+      {
+        "type": "text",
+        "text": "{Party} wins Beast Night!"
+      },
+      {
+        "type": "giveItem",
+        "item": "prize_ticket",
+        "count": 4
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 10
+      }
+    ],
+    "onDefeat": [
+      {
+        "type": "text",
+        "text": "The crowd boos, then cheers the next fight."
+      }
+    ]
+  },
+  {
+    "id": "arena_bone_night",
+    "type": "battle",
+    "icon": "💀",
+    "challenge": true,
+    "provoked": true,
+    "text": "Krunk's necromancer-for-hire waves his hands, and the dead climb out of the sand. Bone Night!",
+    "table": [
+      {
+        "id": "rattling_skeleton",
+        "weight": 4
+      },
+      {
+        "id": "skeleton_archer",
+        "weight": 3
+      },
+      {
+        "id": "shambling_corpse",
+        "weight": 3
+      },
+      {
+        "id": "restless_spirit",
+        "weight": 2
+      }
+    ],
+    "threatBonus": 2,
+    "onVictory": [
+      {
+        "type": "record",
+        "record": "arena_wins"
+      },
+      {
+        "type": "text",
+        "text": "{Party} wins Bone Night!"
+      },
+      {
+        "type": "giveItem",
+        "item": "prize_ticket",
+        "count": 4
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 10
+      }
+    ],
+    "onDefeat": [
+      {
+        "type": "text",
+        "text": "The crowd boos, then cheers the next fight."
+      }
+    ]
+  },
+  {
+    "id": "arena_goblin_night",
+    "type": "battle",
+    "icon": "👺",
+    "challenge": true,
+    "provoked": true,
+    "text": "Every goblin in Isaborne seems to have turned out for Goblin Night, and half of them are coming over the barrier at {party}.",
+    "table": [
+      {
+        "id": "goblin_sneak",
+        "weight": 4
+      },
+      {
+        "id": "goblin_slinger",
+        "weight": 3
+      },
+      {
+        "id": "goblin_brute",
+        "weight": 2
+      },
+      {
+        "id": "goblin_hexer",
+        "weight": 2
+      }
+    ],
+    "threatBonus": 2,
+    "onVictory": [
+      {
+        "type": "record",
+        "record": "arena_wins"
+      },
+      {
+        "type": "text",
+        "text": "{Party} wins Goblin Night!"
+      },
+      {
+        "type": "giveItem",
+        "item": "prize_ticket",
+        "count": 4
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 10
+      }
+    ],
+    "onDefeat": [
+      {
+        "type": "text",
+        "text": "The crowd boos, then cheers the next fight."
+      }
+    ]
+  },
+  {
+    "id": "arena_grand_melee",
+    "type": "battle",
+    "icon": "⚔️",
+    "challenge": true,
+    "provoked": true,
+    "text": "The Grand Melee! Everyone against everyone, and somehow everyone ends up against {party}.",
+    "table": [
+      {
+        "id": "thornfang_brute",
+        "weight": 3
+      },
+      {
+        "id": "nestor_bruiser",
+        "weight": 2
+      },
+      {
+        "id": "goblin_brute",
+        "weight": 2
+      },
+      {
+        "id": "scarfaced_wolf",
+        "weight": 2
+      },
+      {
+        "id": "brother_grim_middle",
+        "weight": 1
+      },
+      {
+        "id": "iron_petal_shieldmaiden",
+        "weight": 1
+      }
+    ],
+    "threatBonus": 4,
+    "onVictory": [
+      {
+        "type": "record",
+        "record": "arena_wins"
+      },
+      {
+        "type": "text",
+        "text": "{Party} wins the Grand Melee!"
+      },
+      {
+        "type": "giveItem",
+        "item": "prize_ticket",
+        "count": 8
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 10
+      }
+    ],
+    "onDefeat": [
+      {
+        "type": "text",
+        "text": "The crowd boos, then cheers the next fight."
+      }
+    ]
+  },
+  {
+    "id": "casino_poker_hand",
+    "type": "storyChallenge",
+    "name": "Goblin Poker",
+    "icon": "🃏",
+    "text": "Five cards, three goblins and a pot of gold. Win two hands before losing two.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Hands won",
+      "failureLabel": "Hands lost",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "odds",
+        "name": "Play the odds",
+        "label": "Calculate",
+        "attribute": "intelligence",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Count the cards and play the percentages.",
+        "onSuccess": {
+          "text": "Fold the bad hands, bet the good ones. The pot comes {leader}'s way."
+        },
+        "onFailure": {
+          "text": "The river card is a disaster."
+        }
+      },
+      {
+        "id": "tells",
+        "name": "Read the table",
+        "label": "Watch",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "same",
+        "text": "Every goblin has a tell. Find it.",
+        "onSuccess": {
+          "text": "The goblin on {leader}'s left twitches his ear when he's bluffing. {Leader} calls."
+        },
+        "onFailure": {
+          "text": "Their faces give away nothing at all."
+        }
+      },
+      {
+        "id": "bluff",
+        "name": "Bluff",
+        "label": "Bluff",
+        "attribute": "charisma",
+        "difficulty": "difficult",
+        "who": "same",
+        "text": "Bet big on nothing.",
+        "onSuccess": {
+          "text": "They fold, one by one. {Leader} shows nothing. They howl."
+        },
+        "onFailure": {
+          "text": "Someone calls. {Leader} has a pair of twos."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "{Leader} rakes in the pot. Fizzwick nods, impressed, and hands over a prize ticket.",
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": 50
+        },
+        {
+          "type": "giveItem",
+          "item": "prize_ticket",
+          "count": 1
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "The goblins split the buy-in between them, cackling."
+    }
+  },
+  {
+    "id": "krunks_private_game",
+    "type": "storyChallenge",
+    "name": "Krunk's Private Game",
+    "icon": "👑",
+    "npc": "krunk",
+    "text": "Krunk shuffles a gold-edged deck. \"Krunk plays for keeps. Win three hands before Krunk wins two.\"",
+    "goal": {
+      "successes": 3,
+      "failures": 2,
+      "successLabel": "Hands won",
+      "failureLabel": "Hands lost",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "read",
+        "name": "Read Krunk",
+        "label": "Watch",
+        "attribute": "perception",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Krunk's gold tooth glints when he's pleased. Or is that what he wants people to think?",
+        "onSuccess": {
+          "text": "{Leader} catches the glint, and calls his bluff."
+        },
+        "onFailure": {
+          "text": "Krunk grins. He had it all along."
+        }
+      },
+      {
+        "id": "nerve",
+        "name": "Hold steady",
+        "label": "Steady",
+        "attribute": "wisdom",
+        "difficulty": "difficult",
+        "who": "same",
+        "text": "The pot is huge. Don't flinch.",
+        "onSuccess": {
+          "text": "{Leader} doesn't blink. Krunk does."
+        },
+        "onFailure": {
+          "text": "{Leader} folds too early. Krunk shows a pair of threes."
+        }
+      },
+      {
+        "id": "cards",
+        "name": "Play the cards",
+        "label": "Calculate",
+        "attribute": "intelligence",
+        "difficulty": "difficult",
+        "who": "same",
+        "text": "Do the sums faster than a goblin can.",
+        "onSuccess": {
+          "text": "The numbers fall {leader}'s way."
+        },
+        "onFailure": {
+          "text": "Krunk does the sums faster."
+        }
+      },
+      {
+        "id": "charm",
+        "name": "Talk him off his game",
+        "label": "Banter",
+        "attribute": "charisma",
+        "difficulty": "difficult",
+        "who": "same",
+        "text": "Get Krunk laughing and he stops concentrating.",
+        "onSuccess": {
+          "text": "Krunk roars with laughter and misplays a card."
+        },
+        "onFailure": {
+          "text": "\"Krunk is never distracted.\" He was not."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "Krunk throws down his cards and roars with delight. \"Krunk LOVES a winner!\" He pushes a mountain of gold and a fistful of tickets across the table.",
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": 300
+        },
+        {
+          "type": "giveItem",
+          "item": "prize_ticket",
+          "count": 10
+        },
+        {
+          "type": "record",
+          "record": "krunk_beaten"
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "Krunk sweeps the buy-in into his pile. \"Come back tomorrow. Krunk will be here. Krunk is always here.\""
+    }
+  },
+  {
+    "id": "arena_petals_vs_mages",
+    "type": "battle",
+    "icon": "🌸",
+    "provoked": true,
+    "challenge": true,
+    "text": "\"IN THIS CORNER: the IRON PETALS, plus one!\" Bellows roars. \"AND IN THIS CORNER: three of the finest battle-mages money can buy!\"",
+    "monsters": [
+      {
+        "id": "arena_pyromancer",
+        "count": 1
+      },
+      {
+        "id": "arena_stormcaller",
+        "count": 1
+      },
+      {
+        "id": "arena_frost_warden",
+        "count": 1
+      }
+    ],
+    "allies": [
+      {
+        "id": "iron_petal_shieldmaiden",
+        "count": 1
+      },
+      {
+        "id": "iron_petal_healer",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The last mage yields, and the crowd goes wild."
+      },
+      {
+        "type": "record",
+        "record": "arena_wins"
+      }
+    ]
+  }
+]

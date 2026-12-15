@@ -1,0 +1,2526 @@
+[
+  {
+    "id": "warrior",
+    "name": "Warrior",
+    "icon": "⚔️",
+    "description": "A sturdy front-line fighter.",
+    "maxLevel": 10,
+    "attributePoints": [
+      {
+        "attribute": "strength",
+        "points": 1
+      },
+      {
+        "from": [
+          "constitution",
+          "strength",
+          "agility"
+        ],
+        "points": 1
+      }
+    ],
+    "abilities": [
+      {
+        "name": "Shield Training",
+        "level": 1,
+        "actions": [
+          {
+            "action": "shield_bash",
+            "count": 1
+          }
+        ],
+        "description": "Adds Shield Bash to the deck.",
+        "bonuses": {
+          "attributes": {}
+        }
+      },
+      {
+        "name": "Toughness",
+        "level": 1,
+        "every": 3,
+        "bonuses": {
+          "hp": 2,
+          "attributes": {}
+        },
+        "description": "Battle-hardened: +2 Max HP, again every 3 levels."
+      },
+      {
+        "name": "Rage",
+        "level": 2,
+        "description": "Pain fuels its bearer.",
+        "procs": [
+          {
+            "name": "Rage",
+            "on": "damaged",
+            "chance": 0.1,
+            "effects": [
+              {
+                "type": "addBuff",
+                "buff": "rage"
+              }
+            ]
+          }
+        ],
+        "bonuses": {
+          "attributes": {}
+        }
+      },
+      {
+        "name": "Weapon Training",
+        "level": 4,
+        "bonuses": {
+          "accuracy": 0.03,
+          "damage": 1,
+          "attributes": {}
+        },
+        "description": "Better aim and heavier blows."
+      },
+      {
+        "name": "Field Dressing",
+        "level": 2,
+        "skills": [
+          {
+            "skill": "butchering",
+            "levels": 1
+          }
+        ],
+        "description": "Butchering skill +1",
+        "bonuses": {
+          "attributes": {}
+        }
+      },
+      {
+        "name": "Sword Training",
+        "level": 3,
+        "every": 3,
+        "bonuses": {
+          "damageTypes": {
+            "slashing": {
+              "bonus": 1
+            }
+          },
+          "attributes": {}
+        },
+        "description": "+1 to slashing damage, again every 3 levels."
+      },
+      {
+        "name": "Battle Ready",
+        "level": 4,
+        "startingStance": "offensive",
+        "description": "Begin battles in the Offensive stance.",
+        "bonuses": {
+          "attributes": {}
+        }
+      },
+      {
+        "name": "Taunt",
+        "level": 5,
+        "actions": [
+          {
+            "action": "taunt",
+            "count": 1
+          }
+        ],
+        "description": "Adds Taunt to the deck: draws an enemy's attacks onto the user."
+      }
+    ]
+  },
+  {
+    "id": "scout",
+    "name": "Scout",
+    "icon": "🏹",
+    "maxLevel": 0,
+    "description": "Quick and watchful: a scout lives by sharp eyes, light feet and a well-aimed shot. Unlimited levels. Training requires being Friendly with Greenwood Village.",
+    "attributePoints": [
+      {
+        "attribute": "agility",
+        "points": 1
+      },
+      {
+        "random": true,
+        "points": 1
+      }
+    ],
+    "abilities": [
+      {
+        "name": "Marksmanship",
+        "level": 1,
+        "every": 4,
+        "actions": [
+          {
+            "action": "aimed_shot",
+            "count": 1
+          }
+        ],
+        "description": "An Aimed Shot card, and another every 4 levels."
+      },
+      {
+        "name": "Keen Senses",
+        "level": 1,
+        "every": 2,
+        "bonuses": {
+          "attributes": {
+            "perception": 1
+          }
+        },
+        "description": "+1 PER at levels 1, 3, 5…"
+      },
+      {
+        "name": "Thrown Weapon Practice",
+        "level": 3,
+        "every": 3,
+        "bonuses": {
+          "accuracy": 0.01
+        },
+        "conditions": [
+          {
+            "type": "equippedTag",
+            "tag": "thrown"
+          }
+        ],
+        "description": "+1% hit chance with thrown weapons, again every 3 levels."
+      },
+      {
+        "name": "Light Feet",
+        "level": 5,
+        "bonuses": {
+          "dodge": 0.03
+        },
+        "description": "Harder to hit."
+      },
+      {
+        "name": "Woodcraft",
+        "level": 1,
+        "every": 3,
+        "skills": [
+          {
+            "skill": "foraging",
+            "levels": 1
+          },
+          {
+            "skill": "skinning",
+            "levels": 1
+          }
+        ],
+        "description": "Foraging and Skinning, +1 level each every 3 Scout levels."
+      },
+      {
+        "name": "Sharpshooter",
+        "level": 2,
+        "every": 2,
+        "bonuses": {
+          "damageTypes": {
+            "piercing": {
+              "multiplier": 0.05
+            }
+          },
+          "critChance": 0.02
+        },
+        "description": "+5% piercing damage and +2% crit chance, again every 2 levels."
+      },
+      {
+        "name": "Sidestep",
+        "level": 3,
+        "procs": [
+          {
+            "name": "Sidestep",
+            "on": "dodge",
+            "chance": 0.3,
+            "effects": [
+              {
+                "type": "setStance",
+                "stance": "overextended",
+                "target": "other"
+              }
+            ]
+          }
+        ],
+        "description": "30% chance when an attack is dodged: the attacker is left Overextended."
+      }
+    ],
+    "conditions": [
+      {
+        "type": "reputation",
+        "faction": "greenwood_village",
+        "min": "friendly"
+      }
+    ]
+  },
+  {
+    "id": "mage",
+    "name": "Mage",
+    "icon": "🔮",
+    "maxLevel": 10,
+    "description": "A student of the arcane: commands fire and frost, at the cost of mana. Trained by the wizard Ezroth once the party has earned his trust.",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "ezroth_rare_ingredient",
+        "status": "done"
+      }
+    ],
+    "attributePoints": [
+      {
+        "attribute": "intelligence",
+        "points": 1
+      },
+      {
+        "from": [
+          "intelligence",
+          "wisdom",
+          "charisma"
+        ],
+        "points": 1
+      }
+    ],
+    "abilities": [
+      {
+        "name": "Spellcraft",
+        "level": 1,
+        "bonuses": {
+          "mp": 4
+        },
+        "actions": [
+          {
+            "action": "firebolt",
+            "count": 1
+          }
+        ],
+        "description": "A first spell: a Firebolt card, and +4 max MP on top of INT."
+      },
+      {
+        "name": "Arcane Study",
+        "level": 1,
+        "every": 2,
+        "bonuses": {
+          "attributes": {
+            "intelligence": 1
+          }
+        },
+        "description": "+1 INT at levels 1, 3, 5…"
+      },
+      {
+        "name": "Frost Shard",
+        "level": 2,
+        "every": 4,
+        "actions": [
+          {
+            "action": "frost_shard",
+            "count": 1
+          }
+        ],
+        "description": "A Frost Shard card at level 2, and another every 4 levels."
+      },
+      {
+        "name": "Mana Well",
+        "level": 3,
+        "every": 3,
+        "bonuses": {
+          "mp": 3
+        },
+        "description": "+3 max MP at levels 3, 6, 9."
+      },
+      {
+        "name": "Arcane Discipline",
+        "level": 2,
+        "every": 3,
+        "skills": [
+          {
+            "skill": "arcane_mastery",
+            "levels": 1
+          }
+        ],
+        "description": "+1 Arcane Mastery (arcana limit) at levels 2, 5, 8."
+      },
+      {
+        "name": "Spell Focus",
+        "level": 4,
+        "every": 4,
+        "bonuses": {
+          "damageTypes": {
+            "magical": {
+              "multiplier": 0.05
+            }
+          }
+        },
+        "description": "+5% magical damage at level 4, and again every 4 levels."
+      },
+      {
+        "name": "Firestorm",
+        "level": 6,
+        "actions": [
+          {
+            "action": "firebolt",
+            "count": 1
+          }
+        ],
+        "description": "A second Firebolt card."
+      },
+      {
+        "name": "Elemental Attunement",
+        "level": 5,
+        "procs": [
+          {
+            "name": "Elemental Attunement",
+            "on": "battleStart",
+            "effects": [
+              {
+                "type": "addBuff",
+                "buff": "attuned_fire",
+                "stacks": 1,
+                "target": "self"
+              },
+              {
+                "type": "addBuff",
+                "buff": "attuned_frost",
+                "stacks": 1,
+                "target": "self"
+              }
+            ]
+          }
+        ],
+        "description": "At the start of every battle, gain a stack of Fire Attunement and a stack of Frost Attunement."
+      }
+    ]
+  },
+  {
+    "id": "cleric",
+    "name": "Cleric",
+    "icon": "⛑️",
+    "maxLevel": 10,
+    "description": "A servant of the gods who mends wounds, blesses allies and smites foes with holy light, at the cost of mana. Trained by Father Komen once the party has helped him cleanse the Greenwood.",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "shrine_water",
+        "status": "done"
+      }
+    ],
+    "attributePoints": [
+      {
+        "attribute": "wisdom",
+        "points": 1
+      },
+      {
+        "from": [
+          "wisdom",
+          "charisma",
+          "constitution"
+        ],
+        "points": 1
+      }
+    ],
+    "abilities": [
+      {
+        "name": "Devotion",
+        "level": 1,
+        "bonuses": {
+          "mp": 4
+        },
+        "actions": [
+          {
+            "action": "mending_prayer",
+            "count": 1
+          }
+        ],
+        "description": "A first prayer: a Mending Prayer card, and +4 max MP on top of INT."
+      },
+      {
+        "name": "Faith",
+        "level": 1,
+        "every": 2,
+        "bonuses": {
+          "attributes": {
+            "wisdom": 1
+          }
+        },
+        "description": "+1 WIS at levels 1, 3, 5…"
+      },
+      {
+        "name": "Smite",
+        "level": 2,
+        "every": 4,
+        "actions": [
+          {
+            "action": "smite",
+            "count": 1
+          }
+        ],
+        "description": "A Smite card at level 2, and another every 4 levels."
+      },
+      {
+        "name": "Blessing",
+        "level": 3,
+        "actions": [
+          {
+            "action": "battle_blessing",
+            "count": 1
+          }
+        ],
+        "description": "A Battle Blessing card: make an ally's weapon strike harder and truer."
+      },
+      {
+        "name": "Deep Faith",
+        "level": 3,
+        "every": 3,
+        "bonuses": {
+          "mp": 3
+        },
+        "description": "+3 max MP at levels 3, 6, 9."
+      },
+      {
+        "name": "Sacred Discipline",
+        "level": 4,
+        "every": 4,
+        "skills": [
+          {
+            "skill": "arcane_mastery",
+            "levels": 1
+          }
+        ],
+        "description": "+1 Arcane Mastery (arcana limit) at levels 4 and 8."
+      },
+      {
+        "name": "Holy Light",
+        "level": 5,
+        "every": 5,
+        "bonuses": {
+          "damageTypes": {
+            "light": {
+              "multiplier": 0.1
+            }
+          }
+        },
+        "description": "+10% light damage at levels 5 and 10."
+      },
+      {
+        "name": "Mending Grace",
+        "level": 6,
+        "actions": [
+          {
+            "action": "mending_prayer",
+            "count": 1
+          }
+        ],
+        "description": "A second Mending Prayer card."
+      },
+      {
+        "name": "Radiant Attunement",
+        "level": 4,
+        "procs": [
+          {
+            "name": "Radiant Attunement",
+            "on": "kill",
+            "chance": 0.5,
+            "effects": [
+              {
+                "type": "addBuff",
+                "buff": "attuned_light",
+                "stacks": 1,
+                "target": "self"
+              }
+            ]
+          }
+        ],
+        "description": "Each time the character defeats a creature, 50% chance to gain a stack of Light Attunement."
+      }
+    ]
+  },
+  {
+    "id": "duelist",
+    "name": "Duelist",
+    "icon": "🤺",
+    "maxLevel": 5,
+    "description": "A master of single combat: poised, precise and deadly one on one, much less so when surrounded. Taught by Maestro Ilario, at his fencing salle off the Palace District, to those who have bested the Thornfang's famous duelist, Fezzin Crispblade.",
+    "conditions": [
+      {
+        "type": "record",
+        "record": "fezzin_defeats",
+        "min": 1
+      }
+    ],
+    "attributePoints": [
+      {
+        "attribute": "dexterity",
+        "points": 1
+      },
+      {
+        "from": [
+          "agility",
+          "dexterity",
+          "perception"
+        ],
+        "points": 1
+      }
+    ],
+    "abilities": [
+      {
+        "name": "En Garde",
+        "level": 1,
+        "actions": [
+          {
+            "action": "feint",
+            "count": 1
+          }
+        ],
+        "procs": [
+          {
+            "name": "En Garde",
+            "on": "round",
+            "conditions": [
+              {
+                "type": "meleeAttackers",
+                "max": 1
+              }
+            ],
+            "effects": [
+              {
+                "type": "addBuff",
+                "buff": "en_garde",
+                "stacks": 1,
+                "target": "self"
+              }
+            ]
+          }
+        ],
+        "description": "Each round with no more than one enemy on the Duelist: En Garde (+5% hit, +8% crit, +5% dodge). And a Feint card."
+      },
+      {
+        "name": "Footwork",
+        "level": 1,
+        "every": 2,
+        "bonuses": {
+          "attributes": {
+            "dexterity": 1
+          }
+        },
+        "description": "+1 DEX at levels 1, 3, 5."
+      },
+      {
+        "name": "Riposte",
+        "level": 2,
+        "procs": [
+          {
+            "name": "Riposte",
+            "on": "dodge",
+            "chance": 0.5,
+            "effects": [
+              {
+                "type": "damage",
+                "amount": [
+                  2,
+                  4
+                ],
+                "damageType": "slashing",
+                "target": "other"
+              }
+            ]
+          }
+        ],
+        "description": "When an attack misses the Duelist: 50% chance to strike back for 2–4."
+      },
+      {
+        "name": "Flourish",
+        "level": 3,
+        "actions": [
+          {
+            "action": "flourish",
+            "count": 2
+          }
+        ],
+        "description": "Two Flourish cards."
+      },
+      {
+        "name": "Blade Dancer",
+        "level": 4,
+        "bonuses": {
+          "dodge": 0.03,
+          "critChance": 0.03
+        },
+        "description": "+3% dodge and +3% crit chance."
+      },
+      {
+        "name": "Searing Edge",
+        "level": 5,
+        "procs": [
+          {
+            "name": "Searing Edge",
+            "on": "hit",
+            "chance": 0.25,
+            "effects": [
+              {
+                "type": "damage",
+                "amount": [
+                  2,
+                  3
+                ],
+                "damageType": "fire",
+                "target": "other"
+              }
+            ]
+          }
+        ],
+        "description": "Fezzin's trick, finally understood: 25% chance on a hit of 2–3 extra fire damage."
+      }
+    ]
+  },
+  {
+    "id": "houndmaster",
+    "name": "Houndmaster",
+    "icon": "🐕",
+    "maxLevel": 8,
+    "description": "An animal handler who fights with their pet as one. Every level makes the pet stronger and gives the Houndmaster ways to command it, and a master Houndmaster can keep a second pet. Taught by Grisk, Krunk's beast-handler, to anyone with a pet who passes her trial.",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "houndmaster_trial",
+        "status": "done"
+      }
+    ],
+    "attributePoints": [
+      {
+        "from": [
+          "wisdom",
+          "charisma"
+        ],
+        "points": 1
+      },
+      {
+        "from": [
+          "strength",
+          "constitution",
+          "wisdom"
+        ],
+        "points": 1
+      }
+    ],
+    "abilities": [
+      {
+        "name": "Pack Bond",
+        "level": 1,
+        "every": 1,
+        "petBonuses": {
+          "hp": 3,
+          "attributes": {
+            "strength": 1
+          }
+        },
+        "description": "The Houndmaster's pet gets +3 Max HP and +1 STR for every Houndmaster level."
+      },
+      {
+        "name": "Sic 'Em",
+        "level": 1,
+        "actions": [
+          {
+            "action": "sic_em",
+            "count": 2
+          }
+        ],
+        "description": "Two Sic 'Em cards: the pet pounces on any enemy."
+      },
+      {
+        "name": "Heel",
+        "level": 2,
+        "actions": [
+          {
+            "action": "heel",
+            "count": 1
+          }
+        ],
+        "description": "A Heel! card: call the pet back to recover."
+      },
+      {
+        "name": "Sharp Teeth",
+        "level": 3,
+        "every": 3,
+        "petBonuses": {
+          "damage": 1
+        },
+        "description": "The pet does +1 damage at levels 3 and 6."
+      },
+      {
+        "name": "Pack Howl",
+        "level": 4,
+        "actions": [
+          {
+            "action": "pack_howl",
+            "count": 1
+          }
+        ],
+        "description": "A Pack Howl card: the whole side is Rallied."
+      },
+      {
+        "name": "Hunting Partner",
+        "level": 6,
+        "petBonuses": {
+          "dodge": 0.05,
+          "critChance": 0.05
+        },
+        "description": "The pet gets +5% dodge and +5% crit chance."
+      },
+      {
+        "name": "Pack Leader",
+        "level": 8,
+        "petBonuses": {
+          "hp": 10,
+          "attributes": {
+            "strength": 3,
+            "agility": 3
+          }
+        },
+        "procs": [
+          {
+            "name": "Pack Leader",
+            "on": "battleStart",
+            "effects": [
+              {
+                "type": "addBuff",
+                "buff": "rallied",
+                "target": "allies"
+              }
+            ]
+          }
+        ],
+        "description": "A second pet slot: the Houndmaster can keep two pets at once (both fight; Sic 'Em sends whichever is standing). The pets get +10 Max HP, +3 STR and +3 AGI, and every battle starts with the whole side Rallied.",
+        "petSlots": 1
+      }
+    ]
+  },
+  {
+    "id": "iron_petal",
+    "name": "Iron Petal",
+    "icon": "🌸",
+    "maxLevel": 4,
+    "description": "A shieldmaiden of the Iron Petals, the arena's most famous adventuring sisterhood: she stands in front of her friends and holds the line. Taught by Sigrun Ironpetal to those who have stood against the Petals and earned the Oath.",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "iron_petals_challenge",
+        "status": "done"
+      }
+    ],
+    "attributePoints": [
+      {
+        "attribute": "constitution",
+        "points": 1
+      },
+      {
+        "from": [
+          "strength",
+          "constitution"
+        ],
+        "points": 1
+      }
+    ],
+    "abilities": [
+      {
+        "name": "Shield Wall",
+        "level": 1,
+        "actions": [
+          {
+            "action": "shield_wall",
+            "count": 2
+          }
+        ],
+        "bonuses": {
+          "hp": 3,
+          "critResist": 0.1
+        },
+        "description": "Two Shield Wall cards (whole side Braced; needs a shield), +3 Max HP and 10% crit resist."
+      },
+      {
+        "name": "Intercept",
+        "level": 2,
+        "actions": [
+          {
+            "action": "intercept",
+            "count": 1
+          }
+        ],
+        "description": "An Intercept card: draw an enemy's attacks and brace for them."
+      },
+      {
+        "name": "Iron Skin",
+        "level": 3,
+        "bonuses": {
+          "hp": 4,
+          "damageTypes": {
+            "physical": {
+              "reduction": 1
+            }
+          }
+        },
+        "description": "+4 Max HP and 1 less damage from every physical hit."
+      },
+      {
+        "name": "Sisterhood",
+        "level": 4,
+        "procs": [
+          {
+            "name": "Sisterhood",
+            "on": "battleStart",
+            "effects": [
+              {
+                "type": "addBuff",
+                "buff": "braced",
+                "target": "allies"
+              }
+            ]
+          }
+        ],
+        "description": "Every battle starts with the whole side Braced."
+      }
+    ]
+  },
+  {
+    "id": "gravecaller",
+    "name": "Gravecaller",
+    "icon": "🧟",
+    "maxLevel": 0,
+    "description": "A forbidden art: draining the warmth from the living and raising the dead to fight. Taught in secret by a disgraced magister hiding in a forgotten ossuary off the Plague Pits, who will speak to those who have learned enough about the risen dead. The Radiant Order frowns on every lesson.",
+    "conditions": [
+      {
+        "type": "factionStat",
+        "faction": "necromancer",
+        "stat": "clues",
+        "min": 5
+      }
+    ],
+    "onTrain": [
+      {
+        "type": "factionStat",
+        "faction": "radiant_order",
+        "stat": "suspicion",
+        "amount": 5
+      }
+    ],
+    "attributePoints": [
+      {
+        "attribute": "intelligence",
+        "points": 1
+      },
+      {
+        "from": [
+          "intelligence",
+          "wisdom"
+        ],
+        "points": 1
+      }
+    ],
+    "abilities": [
+      {
+        "name": "Grave Drain",
+        "level": 1,
+        "actions": [
+          {
+            "action": "grave_drain",
+            "count": 1
+          }
+        ],
+        "bonuses": {
+          "mp": 3
+        },
+        "description": "A Grave Drain card and +3 max MP."
+      },
+      {
+        "name": "Cold Study",
+        "level": 1,
+        "every": 2,
+        "bonuses": {
+          "attributes": {
+            "intelligence": 1
+          }
+        },
+        "description": "+1 INT at levels 1, 3, 5…"
+      },
+      {
+        "name": "Raise the Fallen",
+        "level": 2,
+        "actions": [
+          {
+            "action": "raise_fallen",
+            "count": 1
+          }
+        ],
+        "description": "A Raise the Fallen card: call a shambling corpse to fight."
+      },
+      {
+        "name": "Soul Siphon",
+        "level": 3,
+        "every": 3,
+        "procs": [
+          {
+            "name": "Soul Siphon",
+            "on": "hit",
+            "chance": 0.2,
+            "effects": [
+              {
+                "type": "heal",
+                "amount": [
+                  1,
+                  3
+                ],
+                "target": "self"
+              }
+            ]
+          }
+        ],
+        "description": "20% chance on a hit to heal 1–3 (gained at level 3, stacking every 3 levels)."
+      },
+      {
+        "name": "Shepherd of Bones",
+        "level": 4,
+        "procs": [
+          {
+            "name": "Shepherd of Bones",
+            "on": "kill",
+            "chance": 0.35,
+            "effects": [
+              {
+                "type": "summon",
+                "monster": "shambling_corpse",
+                "count": 1,
+                "max": 2,
+                "text": "rises from the fallen to serve the Gravecaller"
+              }
+            ]
+          }
+        ],
+        "description": "35% chance that a creature the Gravecaller kills rises to fight for them."
+      },
+      {
+        "name": "Grave Chill",
+        "level": 5,
+        "procs": [
+          {
+            "name": "Grave Chill",
+            "on": "battleStart",
+            "effects": [
+              {
+                "type": "addBuff",
+                "buff": "attuned_dark",
+                "stacks": 1,
+                "target": "self"
+              }
+            ]
+          }
+        ],
+        "description": "Every battle starts with a stack of Dark Attunement."
+      },
+      {
+        "name": "Deathly Focus",
+        "level": 5,
+        "every": 5,
+        "bonuses": {
+          "damageTypes": {
+            "dark": {
+              "multiplier": 0.05
+            }
+          }
+        },
+        "description": "+5% dark damage at level 5, and again every 5 levels."
+      },
+      {
+        "name": "Grave Touch",
+        "level": 6,
+        "every": 6,
+        "actions": [
+          {
+            "action": "grave_touch",
+            "count": 1
+          }
+        ],
+        "description": "A Grave Touch card at level 6, and another every 6 levels."
+      }
+    ]
+  },
+  {
+    "id": "shadow",
+    "name": "Shadow",
+    "icon": "🌑",
+    "maxLevel": 0,
+    "description": "One of Nestor's quiet people: knives in the back, poison on the blade and a hand in every purse. Taught by a hooded tutor in the Rusty Crow's back room to those the Dice Man trusts. The City Guard thinks less of the party with every lesson.",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "dice_man_quiet_pickup",
+        "status": "done"
+      }
+    ],
+    "onTrain": [
+      {
+        "type": "reputation",
+        "faction": "city_guard",
+        "amount": -50
+      }
+    ],
+    "attributePoints": [
+      {
+        "attribute": "agility",
+        "points": 1
+      },
+      {
+        "from": [
+          "agility",
+          "dexterity",
+          "charisma"
+        ],
+        "points": 1
+      }
+    ],
+    "abilities": [
+      {
+        "name": "Backstab",
+        "level": 1,
+        "actions": [
+          {
+            "action": "backstab",
+            "count": 1
+          }
+        ],
+        "procs": [
+          {
+            "name": "Poisoned Blades",
+            "on": "hit",
+            "chance": 0.15,
+            "effects": [
+              {
+                "type": "addBuff",
+                "buff": "poisoned",
+                "target": "other"
+              }
+            ]
+          }
+        ],
+        "description": "A Backstab card, and 15% chance on a hit to poison the target."
+      },
+      {
+        "name": "Quick Hands",
+        "level": 1,
+        "every": 2,
+        "bonuses": {
+          "attributes": {
+            "agility": 1
+          }
+        },
+        "description": "+1 AGI at levels 1, 3, 5…"
+      },
+      {
+        "name": "Vanish",
+        "level": 2,
+        "actions": [
+          {
+            "action": "vanish",
+            "count": 1
+          }
+        ],
+        "description": "A Vanish card: out of melee, and the next blow is a sure crit."
+      },
+      {
+        "name": "Slippery",
+        "level": 2,
+        "every": 3,
+        "bonuses": {
+          "fleeChance": 0.05
+        },
+        "description": "+5% chance to flee at level 2, and again every 3 levels."
+      },
+      {
+        "name": "Light Fingers",
+        "level": 3,
+        "procs": [
+          {
+            "name": "Light Fingers",
+            "on": "hit",
+            "chance": 0.15,
+            "effects": [
+              {
+                "type": "stealGold",
+                "amount": [
+                  1,
+                  4
+                ]
+              }
+            ]
+          }
+        ],
+        "description": "15% chance on a hit to lift 1–4 gold from the target."
+      },
+      {
+        "name": "Killer's Eye",
+        "level": 4,
+        "every": 4,
+        "bonuses": {
+          "critChance": 0.03
+        },
+        "description": "+3% crit chance at level 4, and again every 4 levels."
+      },
+      {
+        "name": "Twin Knives",
+        "level": 6,
+        "actions": [
+          {
+            "action": "backstab",
+            "count": 1
+          }
+        ],
+        "description": "A second Backstab card."
+      }
+    ]
+  },
+  {
+    "id": "tidecaller",
+    "name": "Tidecaller",
+    "icon": "💨",
+    "maxLevel": 4,
+    "description": "A friend of the Hissing Tide who has learned to call scalding steam: to burn and soak enemies, and to heal friends with cleansing mists. Taught by Vashe of the Tide at the Hissing Springs to those the Tide calls Friendly.",
+    "conditions": [
+      {
+        "type": "any",
+        "conditions": [
+          {
+            "type": "reputation",
+            "faction": "hissing_tide",
+            "min": 1000
+          },
+          {
+            "type": "zoneState",
+            "zone": "kedric_valley",
+            "states": [
+              "concord"
+            ]
+          }
+        ]
+      }
+    ],
+    "attributePoints": [
+      {
+        "attribute": "wisdom",
+        "points": 1
+      },
+      {
+        "from": [
+          "intelligence",
+          "wisdom"
+        ],
+        "points": 1
+      }
+    ],
+    "abilities": [
+      {
+        "name": "Scalding Mist",
+        "level": 1,
+        "actions": [
+          {
+            "action": "scalding_mist",
+            "count": 2
+          }
+        ],
+        "bonuses": {
+          "mp": 3
+        },
+        "description": "Two Scalding Mist cards (fire damage, Soaked) and +3 Max MP."
+      },
+      {
+        "name": "Cleansing Steam",
+        "level": 2,
+        "actions": [
+          {
+            "action": "cleansing_steam",
+            "count": 1
+          }
+        ],
+        "description": "A Cleansing Steam card: heal an ally and wash out poison and burns."
+      },
+      {
+        "name": "Child of the Springs",
+        "level": 3,
+        "bonuses": {
+          "mp": 4,
+          "damageTypes": {
+            "fire": {
+              "resistance": 0.2
+            }
+          }
+        },
+        "description": "+4 Max MP and 20% fire resistance."
+      },
+      {
+        "name": "Steam Veil",
+        "level": 4,
+        "procs": [
+          {
+            "name": "Steam Veil",
+            "on": "battleStart",
+            "effects": [
+              {
+                "type": "addBuff",
+                "buff": "soaked",
+                "target": "enemies"
+              }
+            ]
+          }
+        ],
+        "description": "Every battle starts with the enemy side Soaked."
+      }
+    ]
+  },
+  {
+    "id": "cinderborn",
+    "name": "Cinderborn",
+    "icon": "🔥",
+    "maxLevel": 4,
+    "description": "A friend of the Cinder Court who has learned to call living flame: to lash and scorch enemies, and to ward friends against fire. Taught by Ignar of the Court at the Cinder Throne to those the Court calls Friendly.",
+    "conditions": [
+      {
+        "type": "any",
+        "conditions": [
+          {
+            "type": "reputation",
+            "faction": "cinder_court",
+            "min": 1000
+          },
+          {
+            "type": "zoneState",
+            "zone": "kedric_valley",
+            "states": [
+              "concord"
+            ]
+          }
+        ]
+      }
+    ],
+    "attributePoints": [
+      {
+        "attribute": "intelligence",
+        "points": 1
+      },
+      {
+        "from": [
+          "intelligence",
+          "strength"
+        ],
+        "points": 1
+      }
+    ],
+    "abilities": [
+      {
+        "name": "Cinder Lash",
+        "level": 1,
+        "actions": [
+          {
+            "action": "cinder_lash",
+            "count": 2
+          }
+        ],
+        "bonuses": {
+          "mp": 3
+        },
+        "description": "Two Cinder Lash cards (fire damage, Scorched) and +3 Max MP."
+      },
+      {
+        "name": "Flame Ward",
+        "level": 2,
+        "actions": [
+          {
+            "action": "flame_ward",
+            "count": 1
+          }
+        ],
+        "description": "A Flame Ward card: ward an ally against fire."
+      },
+      {
+        "name": "Child of the Throne",
+        "level": 3,
+        "bonuses": {
+          "mp": 4,
+          "damageTypes": {
+            "fire": {
+              "resistance": 0.25
+            }
+          }
+        },
+        "description": "+4 Max MP and 25% fire resistance."
+      },
+      {
+        "name": "Kindling",
+        "level": 4,
+        "procs": [
+          {
+            "name": "Kindling",
+            "on": "hit",
+            "chance": 0.2,
+            "effects": [
+              {
+                "type": "addBuff",
+                "buff": "scorched",
+                "target": "other"
+              }
+            ]
+          }
+        ],
+        "description": "20% on hit: the target is Scorched."
+      }
+    ]
+  },
+  {
+    "id": "wayfarer",
+    "name": "Wayfarer",
+    "icon": "🧭",
+    "maxLevel": 4,
+    "description": "A road warden of the King's Guard: steady in a shield line, wise to every ambush on the King's Road, and lucky on the long miles. Lieutenant Corra teaches it at the Waypost to those the Guard calls Friendly who have walked five patrols.",
+    "conditions": [
+      {
+        "type": "reputation",
+        "faction": "kings_guard",
+        "min": 1000
+      },
+      {
+        "type": "record",
+        "record": "kv_patrols_done",
+        "min": 5
+      }
+    ],
+    "attributePoints": [
+      {
+        "attribute": "constitution",
+        "points": 1
+      },
+      {
+        "from": [
+          "strength",
+          "perception"
+        ],
+        "points": 1
+      }
+    ],
+    "abilities": [
+      {
+        "name": "Hold the Line",
+        "level": 1,
+        "actions": [
+          {
+            "action": "hold_the_line",
+            "count": 2
+          }
+        ],
+        "bonuses": {
+          "hp": 3
+        },
+        "description": "Two Hold the Line cards (an ally is Braced) and +3 Max HP."
+      },
+      {
+        "name": "Road-Wise",
+        "level": 2,
+        "bonuses": {
+          "exploreBonus": 0.1,
+          "fleeChance": 0.1
+        },
+        "actions": [
+          {
+            "action": "road_warden_strike",
+            "count": 1
+          }
+        ],
+        "description": "Finds more on the road (+10% exploring) and knows when to get out (+10% flee chance). A Warden's Strike card."
+      },
+      {
+        "name": "Seasoned Escort",
+        "level": 3,
+        "bonuses": {
+          "hp": 4,
+          "critResist": 0.05
+        },
+        "description": "+4 Max HP and +5% crit resistance."
+      },
+      {
+        "name": "Luck of the Road",
+        "level": 4,
+        "procs": [
+          {
+            "name": "Luck of the Road",
+            "on": "battleStart",
+            "effects": [
+              {
+                "type": "addBuff",
+                "buff": "lucky",
+                "target": "self"
+              },
+              {
+                "type": "addBuff",
+                "buff": "braced",
+                "target": "allies"
+              }
+            ]
+          }
+        ],
+        "description": "Every battle starts with the Wayfarer Lucky and the whole side Braced."
+      }
+    ]
+  },
+  {
+    "id": "beekeeper",
+    "name": "Beekeeper",
+    "icon": "🐝",
+    "maxLevel": 4,
+    "description": "The old craft of the giant hives: smoke, patience, honey for wounds and a swarm for enemies. Gammer Rue teaches it at the Wayside Shrine to those who have earned the Queen's Favour.",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "kv_queens_favour",
+        "status": "done"
+      }
+    ],
+    "attributePoints": [
+      {
+        "attribute": "wisdom",
+        "points": 1
+      },
+      {
+        "from": [
+          "dexterity",
+          "wisdom"
+        ],
+        "points": 1
+      }
+    ],
+    "abilities": [
+      {
+        "name": "Swarm Cloud",
+        "level": 1,
+        "actions": [
+          {
+            "action": "swarm_cloud",
+            "count": 2
+          }
+        ],
+        "description": "Two Swarm Cloud cards: stings for every enemy, and one is Poisoned."
+      },
+      {
+        "name": "Honeyed Salve",
+        "level": 2,
+        "actions": [
+          {
+            "action": "honeyed_salve",
+            "count": 1
+          }
+        ],
+        "description": "A Honeyed Salve card: heal an ally, who Regenerates."
+      },
+      {
+        "name": "Stingproof",
+        "level": 3,
+        "bonuses": {
+          "damageTypes": {
+            "poison": {
+              "resistance": 0.3
+            }
+          },
+          "attributes": {
+            "wisdom": 1
+          }
+        },
+        "description": "30% poison resistance and +1 WIS."
+      },
+      {
+        "name": "Call the Swarm",
+        "level": 4,
+        "actions": [
+          {
+            "action": "call_the_swarm",
+            "count": 1
+          }
+        ],
+        "description": "A Call the Swarm card: a bee swarm fights alongside."
+      }
+    ]
+  },
+  {
+    "id": "druid_of_the_mire",
+    "name": "Druid of the Mire",
+    "icon": "🌿",
+    "maxLevel": 0,
+    "description": "The old rites of the Mire Circle, who kept the hags penned in the Blackroot for a thousand years: the bite of the bog, the mending of moss, and the shapes of bear and heron. Old Moss teaches it at the Mire Circle to those who have beaten Mother Gloam and passed the Circle's trial. The Radiant Order calls it heathen magic.",
+    "conditions": [
+      {
+        "type": "record",
+        "record": "gloam_defeats",
+        "min": 1
+      },
+      {
+        "type": "quest",
+        "quest": "kv_mire_circle_trial",
+        "status": "done"
+      }
+    ],
+    "onTrain": [
+      {
+        "type": "factionStat",
+        "faction": "radiant_order",
+        "stat": "suspicion",
+        "amount": 5
+      }
+    ],
+    "attributePoints": [
+      {
+        "attribute": "wisdom",
+        "points": 1
+      },
+      {
+        "from": [
+          "wisdom",
+          "constitution"
+        ],
+        "points": 1
+      }
+    ],
+    "abilities": [
+      {
+        "name": "Bog Bite",
+        "level": 1,
+        "actions": [
+          {
+            "action": "bog_bite",
+            "count": 2
+          }
+        ],
+        "bonuses": {
+          "mp": 3
+        },
+        "description": "Two Bog Bite cards and +3 Max MP."
+      },
+      {
+        "name": "Deep Roots",
+        "level": 1,
+        "every": 2,
+        "bonuses": {
+          "attributes": {
+            "wisdom": 1
+          }
+        },
+        "description": "+1 WIS at levels 1, 3, 5…"
+      },
+      {
+        "name": "Mire Grasp",
+        "level": 2,
+        "actions": [
+          {
+            "action": "mire_grasp",
+            "count": 1
+          },
+          {
+            "action": "mire_mending",
+            "count": 1
+          }
+        ],
+        "description": "A Mire Grasp card (Entangle an enemy) and a Mire Mending card (heal and Regenerate an ally)."
+      },
+      {
+        "name": "Bear Shape",
+        "level": 3,
+        "actions": [
+          {
+            "action": "bear_shape",
+            "count": 1
+          }
+        ],
+        "description": "A Bear Shape card: big, tough and slow for 4 rounds."
+      },
+      {
+        "name": "Familiar",
+        "level": 3,
+        "every": 1,
+        "petBonuses": {
+          "hp": 2,
+          "attributes": {
+            "wisdom": 1
+          }
+        },
+        "description": "The druid's pet gets +2 Max HP and +1 WIS for every Druid level from 3."
+      },
+      {
+        "name": "Heron Shape",
+        "level": 4,
+        "actions": [
+          {
+            "action": "heron_shape",
+            "count": 1
+          }
+        ],
+        "description": "A Heron Shape card: quick and hard to hit for 4 rounds."
+      },
+      {
+        "name": "Child of the Mire",
+        "level": 5,
+        "bonuses": {
+          "damageTypes": {
+            "poison": {
+              "resistance": 0.25
+            },
+            "earth": {
+              "multiplier": 0.1
+            }
+          }
+        },
+        "description": "25% poison resistance and +10% earth damage."
+      },
+      {
+        "name": "Mire Bloom",
+        "level": 6,
+        "every": 6,
+        "actions": [
+          {
+            "action": "mire_mending",
+            "count": 1
+          }
+        ],
+        "description": "Another Mire Mending card at level 6, and every 6 levels after."
+      }
+    ]
+  },
+  {
+    "id": "chronomancer",
+    "name": "Chronomancer",
+    "icon": "🕰️",
+    "maxLevel": 3,
+    "description": "Ithnar's lost art of bending time: more hours in each day, and stolen moments in battle. Taught only by Horologist Quillon in the Stilled Hour, a room outside of time behind Ithnar's Tomb (wind a Stopped Pocketwatch there), and only to those who have slain all seven of the Kedric Valley's great foes.",
+    "conditions": [
+      {
+        "type": "achievement",
+        "achievement": "kv_crowns_of_the_kedric"
+      }
+    ],
+    "attributePoints": [
+      {
+        "attribute": "intelligence",
+        "points": 1
+      },
+      {
+        "from": [
+          "intelligence",
+          "wisdom",
+          "agility"
+        ],
+        "points": 1
+      }
+    ],
+    "abilities": [
+      {
+        "name": "Longer Days",
+        "level": 1,
+        "every": 1,
+        "skills": [
+          {
+            "skill": "timebending",
+            "levels": 1
+          }
+        ],
+        "description": "Timebending +1 at every Chronomancer level: one more TU a day each."
+      },
+      {
+        "name": "Borrowed Moment",
+        "level": 1,
+        "actions": [
+          {
+            "action": "borrowed_moment",
+            "count": 1
+          }
+        ],
+        "bonuses": {
+          "mp": 3
+        },
+        "description": "A Borrowed Moment card (gain AP) and +3 Max MP."
+      },
+      {
+        "name": "Stop the Clock",
+        "level": 2,
+        "actions": [
+          {
+            "action": "stop_the_clock",
+            "count": 1
+          }
+        ],
+        "description": "A Stop the Clock card: an enemy is Slowed and Dazed."
+      },
+      {
+        "name": "Ahead of Time",
+        "level": 3,
+        "procs": [
+          {
+            "name": "Ahead of Time",
+            "on": "battleStart",
+            "effects": [
+              {
+                "type": "addBuff",
+                "buff": "hasted",
+                "target": "self"
+              },
+              {
+                "type": "gainAp",
+                "amount": 3,
+                "target": "self"
+              }
+            ]
+          }
+        ],
+        "description": "Every battle starts with the Chronomancer Hasted and 3 AP ahead."
+      }
+    ]
+  },
+  {
+    "id": "wind_rider",
+    "name": "Wind Rider",
+    "icon": "🦤",
+    "maxLevel": 5,
+    "description": "A Sirocco Clan rider's art: hit hard, ride away, and never be where the enemy swings. Taught by Rakim Dune-Strider at the Strider Pens to friends of the Clans.",
+    "conditions": [
+      {
+        "type": "reputation",
+        "faction": "sirocco_clans",
+        "min": 3000
+      }
+    ],
+    "attributePoints": [
+      {
+        "attribute": "agility",
+        "points": 1
+      },
+      {
+        "from": [
+          "agility",
+          "dexterity",
+          "perception"
+        ],
+        "points": 1
+      }
+    ],
+    "abilities": [
+      {
+        "name": "Strider Charge",
+        "level": 1,
+        "actions": [
+          {
+            "action": "strider_charge",
+            "count": 2
+          }
+        ],
+        "description": "Two Strider Charge cards: a hard strike at any enemy, then back out of melee."
+      },
+      {
+        "name": "Light in the Saddle",
+        "level": 1,
+        "every": 2,
+        "bonuses": {
+          "attributes": {
+            "agility": 1
+          }
+        },
+        "description": "+1 AGI at levels 1, 3, 5."
+      },
+      {
+        "name": "Dust Veil",
+        "level": 2,
+        "actions": [
+          {
+            "action": "dust_veil",
+            "count": 1
+          }
+        ],
+        "description": "A Dust Veil card: +15% dodge and +5% hit for 2 rounds."
+      },
+      {
+        "name": "Born to the Saddle",
+        "level": 3,
+        "bonuses": {
+          "dodge": 0.03,
+          "accuracy": 0.03
+        },
+        "description": "+3% dodge and +3% hit chance."
+      },
+      {
+        "name": "Desert Hardy",
+        "level": 4,
+        "bonuses": {
+          "damageTypes": {
+            "fire": {
+              "resistance": 0.2
+            }
+          },
+          "hp": 4
+        },
+        "description": "20% fire resistance and +4 Max HP."
+      },
+      {
+        "name": "Wind at the Back",
+        "level": 5,
+        "procs": [
+          {
+            "name": "Wind at the Back",
+            "on": "dodge",
+            "chance": 0.4,
+            "effects": [
+              {
+                "type": "addBuff",
+                "buff": "veiled_in_dust",
+                "stacks": 1,
+                "target": "self"
+              }
+            ]
+          }
+        ],
+        "description": "When an attack misses the Wind Rider: 40% chance to be Veiled in Dust."
+      }
+    ]
+  },
+  {
+    "id": "lamplighter",
+    "name": "Lamplighter",
+    "icon": "🪔",
+    "maxLevel": 5,
+    "description": "The Lamplighters' quiet craft of light and water: healing, warding against the dark, and a lamp that flares white when it must. Taught by Lamplighter Ilyas at the Shrine of the Last Water to friends of the Shrine.",
+    "conditions": [
+      {
+        "type": "reputation",
+        "faction": "lamplighters",
+        "min": 3000
+      }
+    ],
+    "attributePoints": [
+      {
+        "attribute": "wisdom",
+        "points": 1
+      },
+      {
+        "from": [
+          "wisdom",
+          "intelligence",
+          "charisma"
+        ],
+        "points": 1
+      }
+    ],
+    "abilities": [
+      {
+        "name": "Raise the Lamp",
+        "level": 1,
+        "actions": [
+          {
+            "action": "raise_the_lamp",
+            "count": 2
+          }
+        ],
+        "description": "Two Raise the Lamp cards: the whole side is Lamplit (heals 1–3 a round, 30% dark resistance, +5% hit) for 3 rounds."
+      },
+      {
+        "name": "Keeper of Lamps",
+        "level": 1,
+        "every": 2,
+        "bonuses": {
+          "attributes": {
+            "wisdom": 1
+          },
+          "mp": 2
+        },
+        "description": "+1 WIS and +2 Max MP at levels 1, 3, 5."
+      },
+      {
+        "name": "Lantern Flare",
+        "level": 2,
+        "actions": [
+          {
+            "action": "lantern_flare",
+            "count": 2
+          }
+        ],
+        "description": "Two Lantern Flare cards: 3–6 light damage to any enemy, which is left Sun-Blinded."
+      },
+      {
+        "name": "The Last Water",
+        "level": 3,
+        "actions": [
+          {
+            "action": "circle_of_mending",
+            "count": 1
+          }
+        ],
+        "description": "A Circle of Mending card."
+      },
+      {
+        "name": "Warded",
+        "level": 4,
+        "bonuses": {
+          "damageTypes": {
+            "dark": {
+              "resistance": 0.2
+            },
+            "magical": {
+              "resistance": 0.05
+            }
+          }
+        },
+        "description": "20% dark resistance and 5% magical resistance."
+      },
+      {
+        "name": "Every Lamp a Promise",
+        "level": 5,
+        "procs": [
+          {
+            "name": "Every Lamp a Promise",
+            "on": "battleStart",
+            "effects": [
+              {
+                "type": "addBuff",
+                "buff": "lamplit",
+                "target": "allies"
+              }
+            ]
+          }
+        ],
+        "description": "At the start of every battle, the whole side is Lamplit."
+      }
+    ]
+  },
+  {
+    "id": "sunblade",
+    "name": "Sunblade",
+    "icon": "🌞",
+    "maxLevel": 5,
+    "description": "The sword-art of the Solari sun-guard, forgotten for a thousand years: blades that burn with captured sunlight. Taught only by the Sphinx of the Seventh Door, to those who answered all three of her riddles and stood before the Sunheart.",
+    "conditions": [
+      {
+        "type": "flag",
+        "flag": "sphinx_answered"
+      },
+      {
+        "type": "quest",
+        "quest": "sr_glass_wyrm",
+        "status": "done"
+      }
+    ],
+    "attributePoints": [
+      {
+        "attribute": "strength",
+        "points": 1
+      },
+      {
+        "from": [
+          "strength",
+          "wisdom",
+          "dexterity"
+        ],
+        "points": 1
+      }
+    ],
+    "abilities": [
+      {
+        "name": "Solar Edge",
+        "level": 1,
+        "actions": [
+          {
+            "action": "solar_edge",
+            "count": 2
+          }
+        ],
+        "description": "Two Solar Edge cards: 2 stacks of Sunfire Edge (+1 light and fire damage each) for 3 rounds."
+      },
+      {
+        "name": "Sun-Guard's Training",
+        "level": 1,
+        "every": 2,
+        "bonuses": {
+          "attributes": {
+            "strength": 1
+          }
+        },
+        "description": "+1 STR at levels 1, 3, 5."
+      },
+      {
+        "name": "Noonday",
+        "level": 2,
+        "procs": [
+          {
+            "name": "Noonday",
+            "on": "crit",
+            "effects": [
+              {
+                "type": "addBuff",
+                "buff": "sunfire_edge",
+                "stacks": 1,
+                "target": "self"
+              }
+            ]
+          }
+        ],
+        "description": "Every critical hit: a stack of Sunfire Edge."
+      },
+      {
+        "name": "Glassfire Strike",
+        "level": 3,
+        "actions": [
+          {
+            "action": "glassfire_strike",
+            "count": 2
+          }
+        ],
+        "description": "Two Glassfire Strike cards: a heavy fire strike that leaves the target Sun-Blinded."
+      },
+      {
+        "name": "Sunborn",
+        "level": 4,
+        "bonuses": {
+          "damageTypes": {
+            "fire": {
+              "resistance": 0.25
+            },
+            "light": {
+              "resistance": 0.25
+            }
+          },
+          "critChance": 0.03
+        },
+        "description": "25% fire and light resistance, +3% crit chance."
+      },
+      {
+        "name": "The Sun at Its Height",
+        "level": 5,
+        "procs": [
+          {
+            "name": "Sun at Its Height",
+            "on": "hit",
+            "chance": 0.2,
+            "effects": [
+              {
+                "type": "damage",
+                "amount": [
+                  3,
+                  6
+                ],
+                "damageType": "light",
+                "target": "other"
+              }
+            ]
+          }
+        ],
+        "description": "20% chance on a hit of 3–6 extra light damage."
+      }
+    ]
+  },
+  {
+    "id": "potionmaker",
+    "name": "Potionmaker",
+    "icon": "🧪",
+    "maxLevel": 5,
+    "description": "The apothecary's art: brewing stronger, making more from less, and a flask thrown when it counts. Every level teaches Alchemy, so no other training is needed. Taught by Mistress Aurelie Vance at the Crooked Alembic in Isaborne's Trade District, to those who have brought her a clean distillate.",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "potion_clean_distillate",
+        "status": "done"
+      }
+    ],
+    "attributePoints": [
+      {
+        "attribute": "wisdom",
+        "points": 1
+      },
+      {
+        "from": [
+          "wisdom",
+          "intelligence",
+          "dexterity"
+        ],
+        "points": 1
+      }
+    ],
+    "abilities": [
+      {
+        "name": "Brewer's Training",
+        "level": 1,
+        "every": 1,
+        "skills": [
+          {
+            "skill": "alchemy",
+            "levels": 1
+          }
+        ],
+        "description": "Alchemy +1 at every Potionmaker level."
+      },
+      {
+        "name": "Steady Hands",
+        "level": 1,
+        "perks": {
+          "craft": {
+            "alchemy": {
+              "success": 0.1
+            }
+          }
+        },
+        "description": "+10% success chance when crafting with Alchemy."
+      },
+      {
+        "name": "Volatile Flask",
+        "level": 1,
+        "actions": [
+          {
+            "action": "volatile_flask",
+            "count": 2
+          }
+        ],
+        "description": "Two Volatile Flask cards: 3–5 fire, or 3–5 poison and Poisoned, at any enemy (flyers included)."
+      },
+      {
+        "name": "Reagent Lore",
+        "level": 2,
+        "every": 2,
+        "skills": [
+          {
+            "skill": "herbalism",
+            "levels": 1
+          }
+        ],
+        "description": "Herbalism +1 at levels 2 and 4."
+      },
+      {
+        "name": "Double Batch",
+        "level": 2,
+        "perks": {
+          "craft": {
+            "alchemy": {
+              "extra": 0.25
+            }
+          }
+        },
+        "description": "25% chance an Alchemy craft makes one extra."
+      },
+      {
+        "name": "Potent Draughts",
+        "level": 3,
+        "perks": {
+          "potionPotency": 0.5
+        },
+        "description": "Potions the Potionmaker uses in battle (on themself or an ally) heal or restore MP 50% more."
+      },
+      {
+        "name": "Iron Stomach",
+        "level": 4,
+        "bonuses": {
+          "damageTypes": {
+            "poison": {
+              "resistance": 0.25
+            },
+            "fire": {
+              "resistance": 0.1
+            }
+          }
+        },
+        "description": "25% poison resistance and 10% fire resistance."
+      },
+      {
+        "name": "Master's Reserve",
+        "level": 5,
+        "perks": {
+          "craft": {
+            "alchemy": {
+              "masterwork": 0.1
+            }
+          }
+        },
+        "procs": [
+          {
+            "name": "Master's Reserve",
+            "on": "battleStart",
+            "effects": [
+              {
+                "type": "addCards",
+                "card": "field_draught",
+                "count": 1,
+                "into": "hand",
+                "target": "self"
+              }
+            ]
+          }
+        ],
+        "description": "Every battle starts with a Field Draught card in hand (heal an ally 4–7); +10% masterwork chance on Alchemy."
+      }
+    ]
+  },
+  {
+    "id": "master_armorsmith",
+    "name": "Master Armorsmith",
+    "icon": "🛡️",
+    "maxLevel": 5,
+    "description": "Keeps the whole party's armour in one piece, and knows exactly where to hit someone else's. Every level teaches Blacksmithing, so no other training is needed. Taught by Master-Armourer Ulrike Stahl at Isaborne's City Garrison, to friends of the City Guard.",
+    "conditions": [
+      {
+        "type": "reputation",
+        "faction": "city_guard",
+        "min": "friendly"
+      }
+    ],
+    "attributePoints": [
+      {
+        "attribute": "strength",
+        "points": 1
+      },
+      {
+        "from": [
+          "strength",
+          "constitution",
+          "dexterity"
+        ],
+        "points": 1
+      }
+    ],
+    "abilities": [
+      {
+        "name": "Smith's Training",
+        "level": 1,
+        "every": 1,
+        "skills": [
+          {
+            "skill": "blacksmithing",
+            "levels": 1
+          }
+        ],
+        "description": "Blacksmithing +1 at every Master Armorsmith level."
+      },
+      {
+        "name": "Hammer and Anvil",
+        "level": 1,
+        "perks": {
+          "repair": {
+            "chance": 0.15,
+            "noDestroy": true
+          }
+        },
+        "description": "+15% repair chance, and a failed repair never destroys the item."
+      },
+      {
+        "name": "Shore Up",
+        "level": 1,
+        "actions": [
+          {
+            "action": "shore_up",
+            "count": 2
+          }
+        ],
+        "description": "Two Shore Up cards: an ally is Shored Up (2 less physical damage per hit) and Braced for 2 rounds."
+      },
+      {
+        "name": "Leatherwork",
+        "level": 2,
+        "every": 2,
+        "skills": [
+          {
+            "skill": "leatherworking",
+            "levels": 1
+          }
+        ],
+        "description": "Leatherworking +1 at levels 2 and 4."
+      },
+      {
+        "name": "Well Fitted",
+        "level": 2,
+        "perks": {
+          "partyBreakFactor": 0.5
+        },
+        "description": "Gear the whole party wears is half as likely to break after a battle."
+      },
+      {
+        "name": "Sunder",
+        "level": 3,
+        "actions": [
+          {
+            "action": "sunder",
+            "count": 2
+          }
+        ],
+        "description": "Two Sunder cards: a strike that leaves the target Sundered (15% more physical damage taken, −10% dodge)."
+      },
+      {
+        "name": "Masterwork Plate",
+        "level": 4,
+        "perks": {
+          "craft": {
+            "blacksmithing": {
+              "masterwork": 0.1
+            },
+            "leatherworking": {
+              "masterwork": 0.1
+            }
+          }
+        },
+        "description": "+10% masterwork chance with Blacksmithing and Leatherworking."
+      },
+      {
+        "name": "Living Bulwark",
+        "level": 5,
+        "perks": {
+          "noTaintOnBreak": true
+        },
+        "bonuses": {
+          "damageTypes": {
+            "physical": {
+              "reduction": 1
+            }
+          },
+          "critResist": 0.05
+        },
+        "description": "1 less physical damage per hit, +5% crit resistance, and the Armorsmith's own gear gains no Taint when it breaks."
+      }
+    ]
+  },
+  {
+    "id": "mystic_historian",
+    "name": "Mystic Historian",
+    "icon": "📜",
+    "maxLevel": 5,
+    "description": "Reads the past to strengthen the present: relics dug from old ruins, scrolls copied from forgotten hands, and the echoes of heroes long dead called back to fight. Every level teaches Archaeology, so no other training is needed. Taught by Ottoline Marsh, Antiquarian, at Isaborne's Auction House, once a Solari sun-disc from the Sun Vaults has passed through her hands.",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "mh_provenance",
+        "status": "done"
+      }
+    ],
+    "attributePoints": [
+      {
+        "attribute": "intelligence",
+        "points": 1
+      },
+      {
+        "from": [
+          "intelligence",
+          "wisdom",
+          "perception"
+        ],
+        "points": 1
+      }
+    ],
+    "abilities": [
+      {
+        "name": "Field Training",
+        "level": 1,
+        "every": 1,
+        "skills": [
+          {
+            "skill": "archaeology",
+            "levels": 1
+          }
+        ],
+        "description": "Archaeology +1 at every Mystic Historian level."
+      },
+      {
+        "name": "Trained Eye",
+        "level": 1,
+        "perks": {
+          "gather": {
+            "archaeology": {
+              "extraRoll": 0.2
+            }
+          }
+        },
+        "description": "Each Archaeology dig has a 20% chance of a second find."
+      },
+      {
+        "name": "Echo of the Fallen",
+        "level": 1,
+        "actions": [
+          {
+            "action": "echo_of_the_fallen",
+            "count": 2
+          }
+        ],
+        "description": "Two Echo of the Fallen cards: an ally gets +2 damage and +10% hit for 3 rounds."
+      },
+      {
+        "name": "Old Scripts",
+        "level": 2,
+        "every": 2,
+        "skills": [
+          {
+            "skill": "scribing",
+            "levels": 1
+          }
+        ],
+        "description": "Scribing +1 at levels 2 and 4."
+      },
+      {
+        "name": "Copyist's Hand",
+        "level": 2,
+        "perks": {
+          "craft": {
+            "scribing": {
+              "extra": 0.25
+            }
+          }
+        },
+        "description": "25% chance a Scribing craft makes one extra."
+      },
+      {
+        "name": "Lore of Ruin",
+        "level": 3,
+        "procs": [
+          {
+            "name": "Lore of Ruin",
+            "on": "hit",
+            "conditions": [
+              {
+                "type": "creatureRace",
+                "races": [
+                  "skeleton",
+                  "risen_corpse",
+                  "spirit",
+                  "wisp",
+                  "construct"
+                ],
+                "target": "other"
+              }
+            ],
+            "effects": [
+              {
+                "type": "damage",
+                "amount": [
+                  1,
+                  3
+                ],
+                "damageType": "force",
+                "target": "other"
+              }
+            ]
+          }
+        ],
+        "description": "Every hit against the undead, spirits and constructs deals 1–3 extra force damage: the old accounts say where they are weak."
+      },
+      {
+        "name": "Call the Honoured Dead",
+        "level": 4,
+        "actions": [
+          {
+            "action": "call_the_honoured_dead",
+            "count": 1
+          }
+        ],
+        "description": "A Call the Honoured Dead card: a Spectral Guardian fights alongside the party for the rest of the battle."
+      },
+      {
+        "name": "Living History",
+        "level": 5,
+        "procs": [
+          {
+            "name": "Living History",
+            "on": "battleStart",
+            "effects": [
+              {
+                "type": "addBuff",
+                "buff": "read_like_a_book",
+                "target": "enemies"
+              }
+            ]
+          }
+        ],
+        "description": "At the start of every battle, every enemy is Read: −10% dodge and 10% less resistance to all damage for 3 rounds."
+      }
+    ]
+  }
+]

@@ -1,0 +1,4169 @@
+[
+  {
+    "id": "slums_path_rusty_crow",
+    "type": "path",
+    "to": "slums_rusty_crow",
+    "text": "At the bottom of a crooked stair {party} finds a smoky tavern with a crow painted on its door: the Rusty Crow. A licence nailed above the bar says it's an entirely honest business."
+  },
+  {
+    "id": "slums_path_paupers_gate",
+    "type": "path",
+    "to": "slums_paupers_gate",
+    "text": "The lanes widen into a muddy square before a huge, rusting gate in the city wall: the Pauper's Gate. Beyond it, the road to the Kedric Valley."
+  },
+  {
+    "id": "slums_path_encampment",
+    "type": "path",
+    "to": "slums_encampment",
+    "text": "Woodsmoke and the smell of strange spices lead {party} to a sprawl of patched tents against the inner wall: the refugee Encampment."
+  },
+  {
+    "id": "slums_path_soup_kitchen",
+    "type": "path",
+    "to": "slums_soup_kitchen",
+    "text": "A long line of hungry people snakes out of an old chapel. A hand-painted sign reads MOTHER BRINDLE'S: SOUP FOR ALL."
+  },
+  {
+    "id": "slums_path_pawnshop",
+    "type": "path",
+    "to": "slums_pawnshop",
+    "text": "Three tarnished brass balls hang over a narrow door on Gutter Row: a pawnshop, crammed to the ceiling with other people's things."
+  },
+  {
+    "id": "slums_path_the_pit",
+    "type": "path",
+    "to": "slums_the_pit",
+    "text": "Roars of a crowd come up through a grating in the street. Following the noise, {party} finds stairs down into a flooded cellar where men fight for coin: the Pit."
+  },
+  {
+    "id": "slums_path_rookery",
+    "type": "path",
+    "to": "slums_rookery",
+    "text": "A small hand tugs {leader}'s sleeve: one of the urchins the party has helped. \"Magpie says you can come up.\" They lead {party} through a hole in a wall into a ruined tenement full of ropes and ladders: the Rookery.",
+    "conditions": [
+      {
+        "type": "reputation",
+        "faction": "rookery_urchins",
+        "min": 150
+      }
+    ]
+  },
+  {
+    "id": "slums_pickpocket",
+    "type": "story",
+    "icon": "🏃",
+    "text": "A small child bumps into {leader}, mumbles \"sorry, mister\", and darts away. {Leader}'s purse feels lighter.",
+    "choices": [
+      {
+        "label": "Grab them!",
+        "next": "pickpocket_grab"
+      },
+      {
+        "label": "Let it go",
+        "text": "Five gold lighter. Well, they probably need it more.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 5
+          },
+          {
+            "type": "reputation",
+            "faction": "rookery_urchins",
+            "amount": 25
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pickpocket_grab",
+    "type": "storyChallenge",
+    "name": "Catch the Pickpocket",
+    "icon": "🏃",
+    "text": "Catch the child before they vanish into the lanes.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s0",
+        "name": "Grab",
+        "label": "Grab",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Lunge for the collar.",
+        "onSuccess": {
+          "text": "A fistful of ragged shirt, caught."
+        },
+        "onFailure": {
+          "text": "They slip free like an eel."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "Got them.",
+      "next": "pickpocket_caught"
+    },
+    "onFailure": {
+      "text": "They're gone, along with five of the party's gold.",
+      "effects": [
+        {
+          "type": "takeItem",
+          "item": "gold",
+          "count": 5
+        }
+      ]
+    }
+  },
+  {
+    "id": "pickpocket_caught",
+    "type": "story",
+    "icon": "🧒",
+    "text": "A skinny urchin, maybe nine years old, glares up at {leader}, clutching the coins.",
+    "choices": [
+      {
+        "label": "Hand them to the Guard",
+        "text": "A watchman drags the child off. The urchins on the rooftops watch {party} go, and remember.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "city_guard",
+            "amount": 50
+          },
+          {
+            "type": "reputation",
+            "faction": "rookery_urchins",
+            "amount": -100
+          }
+        ]
+      },
+      {
+        "label": "Let them keep a coin",
+        "text": "{Leader} takes the purse back and presses a coin into the grubby hand. The child stares, then grins and is gone.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "rookery_urchins",
+            "amount": 100
+          }
+        ]
+      },
+      {
+        "label": "Let them go with a warning",
+        "text": "\"Don't let me catch you again.\" They're gone before {leader} finishes the sentence.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "rookery_urchins",
+            "amount": 25
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "slums_alley_body",
+    "type": "story",
+    "icon": "⚰️",
+    "text": "A body lies in a doorway, half-covered with sacking. Passers-by step around it without looking.",
+    "choices": [
+      {
+        "label": "Search the body",
+        "effects": [
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "notFlag",
+                "flag": "clue_hands"
+              }
+            ],
+            "then": [
+              {
+                "type": "if",
+                "conditions": [
+                  {
+                    "type": "notFlag",
+                    "flag": "clue_hands"
+                  }
+                ],
+                "then": [
+                  {
+                    "type": "text",
+                    "text": "🔍 The body's hands are gone, cut off cleanly at the wrist, and there's no blood. None at all."
+                  },
+                  {
+                    "type": "setFlag",
+                    "flag": "clue_hands"
+                  },
+                  {
+                    "type": "factionStat",
+                    "faction": "necromancer",
+                    "stat": "clues",
+                    "amount": 1
+                  },
+                  {
+                    "type": "if",
+                    "conditions": [
+                      {
+                        "type": "notFlag",
+                        "flag": "necro_started"
+                      }
+                    ],
+                    "then": [
+                      {
+                        "type": "setFlag",
+                        "flag": "necro_started"
+                      },
+                      {
+                        "type": "startQuest",
+                        "quest": "necro_main"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "else": [
+              {
+                "type": "text",
+                "text": "Just a poor soul who died in the cold. A few coppers in a pocket."
+              },
+              {
+                "type": "giveItem",
+                "item": "gold",
+                "count": 2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Report it to the Guard",
+        "text": "The watchman sighs and writes it down. \"Third this week. We'll send the collectors.\"",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "city_guard",
+            "amount": 25
+          }
+        ]
+      },
+      {
+        "label": "Walk on",
+        "text": "{Party} steps around it, like everyone else."
+      }
+    ]
+  },
+  {
+    "id": "slums_eviction",
+    "type": "story",
+    "icon": "🏚️",
+    "text": "Two of Nestor's bruisers, hired by a landlord, are throwing a family's belongings into the street. A mother holds a crying baby; the father argues, uselessly.",
+    "choices": [
+      {
+        "label": "Pay their rent (30 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 30
+          }
+        ],
+        "text": "The thugs pocket the money, shrug and leave. The family can't stop giving thanks.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 30
+          },
+          {
+            "type": "reputation",
+            "faction": "rookery_urchins",
+            "amount": 75
+          }
+        ]
+      },
+      {
+        "label": "Scare the thugs off",
+        "next": "eviction_intimidate"
+      },
+      {
+        "label": "Fight the thugs",
+        "text": "{Leader} steps between them and the family.",
+        "next": "eviction_fight"
+      },
+      {
+        "label": "Walk on",
+        "text": "It's none of the party's business. That's what {leader} tells {himself}."
+      }
+    ]
+  },
+  {
+    "id": "eviction_intimidate",
+    "type": "storyChallenge",
+    "name": "Scare Them Off",
+    "icon": "😠",
+    "text": "Make them think twice.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s0",
+        "name": "Loom",
+        "label": "Intimidate",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Crack some knuckles and stand very close.",
+        "onSuccess": {
+          "text": "They exchange a look and decide it's not worth it."
+        },
+        "onFailure": {
+          "text": "They laugh in {leader}'s face."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The thugs back off, muttering. The family gathers their things and goes back inside.",
+      "effects": [
+        {
+          "type": "reputation",
+          "faction": "rookery_urchins",
+          "amount": 50
+        },
+        {
+          "type": "factionStat",
+          "faction": "nestors_bandits",
+          "stat": "suspicion",
+          "amount": 3
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "\"Walk on, hero,\" they say, and finish the job."
+    }
+  },
+  {
+    "id": "eviction_fight",
+    "type": "battle",
+    "icon": "👊",
+    "provoked": true,
+    "text": "The bruisers drop the furniture and come at {party}.",
+    "monsters": [
+      {
+        "id": "nestor_bruiser",
+        "count": 2
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The thugs limp away. The family carries their things back inside."
+      },
+      {
+        "type": "reputation",
+        "faction": "rookery_urchins",
+        "amount": 75
+      },
+      {
+        "type": "factionStat",
+        "faction": "nestors_bandits",
+        "stat": "suspicion",
+        "amount": 5
+      }
+    ]
+  },
+  {
+    "id": "slums_rat_catcher",
+    "type": "story",
+    "icon": "🐀",
+    "text": "A rat-catcher with a squirming sack over his shoulder tips his hat. \"Rat tails, guv? I pay three coppers a tail. Don't ask what for.\"",
+    "choices": [
+      {
+        "label": "Sell him 5 rat tails (6 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "rat_tail",
+            "count": 5
+          }
+        ],
+        "text": "He counts them twice, then pays up.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "rat_tail",
+            "count": 5
+          },
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 6
+          }
+        ]
+      },
+      {
+        "label": "Ask what they're for",
+        "text": "\"Ask no questions, guv. Though between you and me, there's a gent been buying 'em by the bucket. Pays in silver. Cold hands.\""
+      },
+      {
+        "label": "No thanks"
+      }
+    ]
+  },
+  {
+    "id": "slums_stoop_dice",
+    "type": "story",
+    "icon": "🎲",
+    "text": "Three old men play bones for coppers on a doorstep. \"Want in? Two coppers a throw.\"",
+    "choices": [
+      {
+        "label": "Throw the bones (2 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 2
+          }
+        ],
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 2
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 55,
+                "text": "Snake-eyes. The old men cackle."
+              },
+              {
+                "weight": 40,
+                "text": "A winner! Four coppers.",
+                "effects": [
+                  {
+                    "type": "giveItem",
+                    "item": "gold",
+                    "count": 4
+                  }
+                ]
+              },
+              {
+                "weight": 5,
+                "text": "Double sixes! The old men groan and pay up.",
+                "effects": [
+                  {
+                    "type": "giveItem",
+                    "item": "gold",
+                    "count": 10
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Just watch",
+        "text": "{Leader} watches a few throws. One of the old men is definitely cheating. The others definitely know."
+      }
+    ]
+  },
+  {
+    "id": "slums_fever_house",
+    "type": "story",
+    "icon": "🤒",
+    "text": "A tenement door is marked with a chalk plague cross. From inside, someone coughs and calls weakly for water.",
+    "choices": [
+      {
+        "label": "Go in and help",
+        "text": "{Leader} fetches water, opens a window and sits with an old man until his fever breaks, and doesn't feel so well afterwards.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "rookery_urchins",
+            "amount": 50
+          },
+          {
+            "type": "giveXp",
+            "amount": 4
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 60,
+                "text": "A fever takes hold.",
+                "effects": [
+                  {
+                    "type": "addBuff",
+                    "buff": "rat_fever"
+                  }
+                ]
+              },
+              {
+                "weight": 40,
+                "text": "Luckily, nobody catches it."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave some bread by the door",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "fresh_bread"
+          }
+        ],
+        "text": "{Leader} leaves a loaf on the step and knocks.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "fresh_bread"
+          },
+          {
+            "type": "reputation",
+            "faction": "rookery_urchins",
+            "amount": 25
+          }
+        ]
+      },
+      {
+        "label": "Walk on"
+      }
+    ]
+  },
+  {
+    "id": "slums_bridge_toll",
+    "type": "story",
+    "icon": "🌉",
+    "conditions": [
+      {
+        "type": "reputation",
+        "faction": "nestors_bandits",
+        "max": "neutral"
+      }
+    ],
+    "text": "Two of Nestor's men lean on the rail of a rickety footbridge over the sewer channel. \"Toll's five gold. Nestor's orders.\"",
+    "choices": [
+      {
+        "label": "Pay the toll (5 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 5
+          }
+        ],
+        "text": "They wave {party} across.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 5
+          },
+          {
+            "type": "reputation",
+            "faction": "nestors_bandits",
+            "amount": 10
+          }
+        ]
+      },
+      {
+        "label": "Talk a way across",
+        "next": "bridge_talk"
+      },
+      {
+        "label": "Fight a way across",
+        "next": "bridge_fight"
+      },
+      {
+        "label": "Go the long way round",
+        "text": "It takes a while, but it's free."
+      }
+    ]
+  },
+  {
+    "id": "bridge_talk",
+    "type": "storyChallenge",
+    "name": "Talk a Way Across",
+    "icon": "🗣️",
+    "text": "Convince them the party isn't worth stopping.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s0",
+        "name": "Fast talk",
+        "label": "Persuade",
+        "attribute": "charisma",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "\"Nestor knows me. Ask him.\"",
+        "onSuccess": {
+          "text": "They hesitate, then let {party} pass. Better safe than sorry."
+        },
+        "onFailure": {
+          "text": "\"Never heard of you.\" They hold out their hands."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "{Party} strolls across the bridge."
+    },
+    "onFailure": {
+      "text": "\"Five gold, or swim.\""
+    }
+  },
+  {
+    "id": "bridge_fight",
+    "type": "battle",
+    "icon": "🌉",
+    "provoked": true,
+    "text": "They push off the rail and draw knives.",
+    "monsters": [
+      {
+        "id": "nestor_enforcer",
+        "count": 2
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The bridge is free, for now."
+      },
+      {
+        "type": "factionStat",
+        "faction": "nestors_bandits",
+        "stat": "suspicion",
+        "amount": 5
+      }
+    ]
+  },
+  {
+    "id": "slums_bridge_friendly",
+    "type": "story",
+    "icon": "🌉",
+    "conditions": [
+      {
+        "type": "reputation",
+        "faction": "nestors_bandits",
+        "min": "friendly"
+      }
+    ],
+    "text": "The toll-men on the footbridge see {party} coming and straighten up. \"Morning! Go on through, friend of Nestor's.\""
+  },
+  {
+    "id": "slums_shakedown",
+    "type": "story",
+    "icon": "🥖",
+    "text": "Two of Nestor's men have a baker pinned against his own oven. \"Protection money, Hob. Or would you like to find out what you need protecting from?\"",
+    "choices": [
+      {
+        "label": "Step in",
+        "text": "\"Leave him alone.\"",
+        "next": "shakedown_fight"
+      },
+      {
+        "label": "Join in",
+        "text": "{Leader} leans on the oven too. Hob pays, white-faced, and Nestor's men slip {leader} a share.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 10
+          },
+          {
+            "type": "reputation",
+            "faction": "nestors_bandits",
+            "amount": 100
+          },
+          {
+            "type": "reputation",
+            "faction": "city_guard",
+            "amount": -50
+          }
+        ]
+      },
+      {
+        "label": "Keep walking"
+      }
+    ]
+  },
+  {
+    "id": "shakedown_fight",
+    "type": "battle",
+    "icon": "🥖",
+    "provoked": true,
+    "text": "\"Your funeral.\"",
+    "monsters": [
+      {
+        "id": "nestor_enforcer",
+        "count": 1
+      },
+      {
+        "id": "nestor_bruiser",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "Hob presses a warm loaf into {leader}'s hands, and tries to press another, and another."
+      },
+      {
+        "type": "giveItem",
+        "item": "fresh_bread",
+        "count": 2
+      },
+      {
+        "type": "reputation",
+        "faction": "merchants_guild",
+        "amount": 50
+      },
+      {
+        "type": "factionStat",
+        "faction": "nestors_bandits",
+        "stat": "suspicion",
+        "amount": 5
+      }
+    ]
+  },
+  {
+    "id": "slums_recruitment",
+    "type": "story",
+    "icon": "🤝",
+    "conditions": [
+      {
+        "type": "notFlag",
+        "flag": "nestor_contact"
+      },
+      {
+        "type": "reputation",
+        "faction": "nestors_bandits",
+        "min": "neutral"
+      },
+      {
+        "type": "notSeen",
+        "encounter": "slums_recruitment"
+      }
+    ],
+    "text": "A wiry woman with a crow tattooed on her wrist falls into step beside {leader}. \"You handle yourself well. Nestor likes people who handle themselves well. Interested in work?\"",
+    "choices": [
+      {
+        "label": "Say the party is interested",
+        "text": "\"Rusty Crow. Tell the man at the back door the Dice Man's expecting you.\" She's gone before {leader} can ask more.",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "nestor_contact"
+          },
+          {
+            "type": "reputation",
+            "faction": "nestors_bandits",
+            "amount": 50
+          }
+        ]
+      },
+      {
+        "label": "Not interested",
+        "text": "She shrugs. \"Offer stands.\""
+      }
+    ]
+  },
+  {
+    "id": "slums_nestor_justice",
+    "type": "story",
+    "icon": "⚖️",
+    "text": "A crowd watches as two of Nestor's men hold a thief by the arms. \"He robbed Widow Coyle,\" one says. \"Nobody robs Nestor's people.\" They make him give everything back, then throw him in the sewer channel. The crowd cheers.",
+    "choices": [
+      {
+        "label": "Ask why Nestor cares about a widow",
+        "text": "\"Nestor looks after his own,\" says an old man. \"Guard never did.\"",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "nestors_bandits",
+            "amount": 10
+          }
+        ]
+      },
+      {
+        "label": "Watch, and move on"
+      }
+    ]
+  },
+  {
+    "id": "slums_guard_patrol",
+    "type": "story",
+    "icon": "💂",
+    "conditions": [
+      {
+        "type": "flag",
+        "flag": "guard_enlisted"
+      }
+    ],
+    "text": "Two nervous young watchmen hurry down the lane, hands on their clubs. They brighten when they see the Guard tabard. \"Thank the gods. Could you walk the beat for us? We're overdue at the gate.\"",
+    "choices": [
+      {
+        "label": "Take the beat (1 TU)",
+        "tu": 1,
+        "text": "{Party} walks the lanes for an hour. Nobody causes any trouble on {its} watch. The sergeant hears about it.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "city_guard",
+            "amount": 50
+          },
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 5
+          }
+        ]
+      },
+      {
+        "label": "Not today"
+      }
+    ]
+  },
+  {
+    "id": "slums_wanted_hidden",
+    "type": "story",
+    "icon": "🫣",
+    "conditions": [
+      {
+        "type": "reputation",
+        "faction": "city_guard",
+        "max": "disliked"
+      }
+    ],
+    "text": "A window shutter bangs, and an old woman hisses at {leader}: \"Guard's coming! In here, quick!\" She hides {party} under a heap of washing while a patrol clatters past.",
+    "choices": [
+      {
+        "label": "Thank her",
+        "text": "\"We don't hand anyone to the Guard down here, love.\" She hands over a slice of bread for the road.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "fresh_bread"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "slums_noble_agent",
+    "type": "story",
+    "icon": "🎩",
+    "conditions": [
+      {
+        "type": "notSeen",
+        "encounter": "noble_job_printer"
+      }
+    ],
+    "text": "A man in a fine cloak and a cheap mask is hiring toughs on a street corner. \"Easy coin. One printer, one message. Twenty gold.\"",
+    "choices": [
+      {
+        "label": "Take the job",
+        "next": "noble_job_printer"
+      },
+      {
+        "label": "Refuse",
+        "text": "\"Suit yourself.\" He hires someone else."
+      },
+      {
+        "label": "Tell the Guard",
+        "text": "The watch sergeant sighs. \"Masked man, fine cloak? We know. We can't touch them.\"",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "city_guard",
+            "amount": 25
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "noble_job_printer",
+    "type": "story",
+    "icon": "🖨️",
+    "text": "The printer's shop is full of pamphlets: THE PALACE FEASTS WHILE THE SLUMS STARVE. The printer, a thin young man, goes pale when he sees {party}. \"Who sent you? The Chamber?\"",
+    "choices": [
+      {
+        "label": "Deliver the message (smash the press)",
+        "text": "{Party} smashes the press and scatters the type. The masked man pays up in a dark doorway.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 20
+          },
+          {
+            "type": "reputation",
+            "faction": "gilded_chamber",
+            "amount": 100
+          },
+          {
+            "type": "reputation",
+            "faction": "rookery_urchins",
+            "amount": -75
+          }
+        ]
+      },
+      {
+        "label": "Warn him and leave",
+        "text": "\"Someone in a gold mask wants you quiet. Move the press.\" He nods, shaking. The masked man will not be pleased.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "rookery_urchins",
+            "amount": 75
+          },
+          {
+            "type": "factionStat",
+            "faction": "gilded_chamber",
+            "stat": "suspicion",
+            "amount": 15
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "slums_vessaline_charity",
+    "type": "story",
+    "icon": "🍞",
+    "text": "A liveried steward of Lady Vessaline's hands out bread from a cart, with a little speech about her ladyship's boundless generosity. A crowd jostles for loaves.",
+    "choices": [
+      {
+        "label": "Take a loaf",
+        "text": "\"Remember who feeds you,\" the steward says, handing it over.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "fresh_bread"
+          }
+        ]
+      },
+      {
+        "label": "Watch the steward",
+        "next": "vessaline_watch"
+      }
+    ]
+  },
+  {
+    "id": "vessaline_watch",
+    "type": "storyChallenge",
+    "name": "Watch the Steward",
+    "icon": "👀",
+    "text": "There's more going on here than bread.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s0",
+        "name": "Observe",
+        "label": "Watch",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Keep an eye on the steward's hands.",
+        "onSuccess": {
+          "text": "When the crowd thins, the steward slips a fat purse to a wiry man in a battered hat. It's Rocco."
+        },
+        "onFailure": {
+          "text": "Just a man handing out bread."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "Rocco tucks the purse away and saunters off whistling. Interesting.",
+      "effects": [
+        {
+          "type": "setFlag",
+          "flag": "saw_rocco_paid"
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "Nothing out of the ordinary."
+    }
+  },
+  {
+    "id": "slums_missing_footman",
+    "type": "story",
+    "icon": "👵",
+    "conditions": [
+      {
+        "type": "notSeen",
+        "encounter": "footman_found"
+      }
+    ],
+    "text": "An old woman grabs {leader}'s arm. \"My son Wil, he's a footman at the Palace. He came home white as a sheet last week, said he'd seen something he shouldn't, and now he's gone. And there's a man in a mask asking after him too. Please!\"",
+    "choices": [
+      {
+        "label": "Help her look",
+        "next": "footman_search"
+      },
+      {
+        "label": "Sorry, there's no time to help",
+        "text": "She lets go of {leader}'s arm."
+      }
+    ]
+  },
+  {
+    "id": "footman_search",
+    "type": "storyChallenge",
+    "name": "Search for Wil",
+    "icon": "🔎",
+    "text": "Find the missing footman before the man in the mask does.",
+    "goal": {
+      "successes": 1,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s0",
+        "name": "Ask around",
+        "label": "Ask",
+        "attribute": "charisma",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Ask the neighbours.",
+        "onSuccess": {
+          "text": "A neighbour saw him heading for the old tenements."
+        },
+        "onFailure": {
+          "text": "Doors close in {leader}'s face."
+        }
+      },
+      {
+        "id": "s1",
+        "name": "Track",
+        "label": "Search",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "same",
+        "text": "Look for signs of someone hiding.",
+        "onSuccess": {
+          "text": "Fresh footprints lead into a collapsed building."
+        },
+        "onFailure": {
+          "text": "The trail goes cold."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "Found him.",
+      "next": "footman_found"
+    },
+    "onFailure": {
+      "text": "No sign of Wil. Maybe another day."
+    }
+  },
+  {
+    "id": "footman_found",
+    "type": "story",
+    "icon": "🧍",
+    "text": "Wil the footman is hiding in a cellar, shaking. \"I saw a lord of the Chamber pay a man with grey skin. A dead man! He'll kill me if he finds me.\"",
+    "choices": [
+      {
+        "label": "Hand him to the man in the mask",
+        "text": "The masked man pays well and leads Wil away. Nobody sees Wil again.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 60
+          },
+          {
+            "type": "reputation",
+            "faction": "gilded_chamber",
+            "amount": 150
+          },
+          {
+            "type": "reputation",
+            "faction": "rookery_urchins",
+            "amount": -100
+          }
+        ]
+      },
+      {
+        "label": "Get him out of the city",
+        "text": "{Party} smuggles Wil out through the Pauper's Gate under a load of turnips. His mother weeps with relief. The Chamber will wonder where he went.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "rookery_urchins",
+            "amount": 150
+          },
+          {
+            "type": "reputation",
+            "faction": "encampment",
+            "amount": 50
+          },
+          {
+            "type": "factionStat",
+            "faction": "gilded_chamber",
+            "stat": "suspicion",
+            "amount": 15
+          },
+          {
+            "type": "giveXp",
+            "amount": 6
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "slums_refugee_brawl",
+    "type": "story",
+    "icon": "😤",
+    "text": "In the market square, a crowd of locals is shouting at a group of refugees. \"Taking our work! Taking our food!\" Someone picks up a cobblestone.",
+    "choices": [
+      {
+        "label": "Calm everyone down",
+        "next": "brawl_calm"
+      },
+      {
+        "label": "Side with the locals",
+        "text": "The refugees retreat under a hail of insults. The locals slap {leader} on the back.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "encampment",
+            "amount": -150
+          },
+          {
+            "type": "reputation",
+            "faction": "rookery_urchins",
+            "amount": 25
+          }
+        ]
+      },
+      {
+        "label": "Stand with the refugees",
+        "text": "{Party} stands in front of the refugees. The crowd thinks better of it, slowly, and drifts away.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "encampment",
+            "amount": 150
+          },
+          {
+            "type": "reputation",
+            "faction": "rookery_urchins",
+            "amount": -25
+          }
+        ]
+      },
+      {
+        "label": "Stay out of it"
+      }
+    ]
+  },
+  {
+    "id": "brawl_calm",
+    "type": "storyChallenge",
+    "name": "Calm the Crowd",
+    "icon": "🕊️",
+    "text": "Talk them down before someone gets hurt.",
+    "goal": {
+      "successes": 1,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s0",
+        "name": "Speak up",
+        "label": "Persuade",
+        "attribute": "charisma",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Remind them who their real enemies are.",
+        "onSuccess": {
+          "text": "\"The Palace keeps you poor, not these folk.\" A few heads nod."
+        },
+        "onFailure": {
+          "text": "Nobody's listening."
+        }
+      },
+      {
+        "id": "s1",
+        "name": "Read the crowd",
+        "label": "Watch",
+        "attribute": "wisdom",
+        "difficulty": "average",
+        "who": "same",
+        "text": "Find the troublemaker and deal with him.",
+        "onSuccess": {
+          "text": "{Leader} spots the ringleader and makes sure he sees {him} watching. He slinks off."
+        },
+        "onFailure": {
+          "text": "There are too many angry faces."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The crowd breaks up, grumbling. Both sides look at {party} differently now.",
+      "effects": [
+        {
+          "type": "reputation",
+          "faction": "encampment",
+          "amount": 100
+        },
+        {
+          "type": "reputation",
+          "faction": "rookery_urchins",
+          "amount": 50
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "A stone flies; someone's bleeding; the Guard arrives late as usual."
+    }
+  },
+  {
+    "id": "slums_storied_stone",
+    "type": "story",
+    "icon": "🪨",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "hizard_stone",
+        "status": "active"
+      },
+      {
+        "type": "not",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "storied_stone"
+          }
+        ]
+      }
+    ],
+    "text": "In the gutter by an old well lies a smooth grey stone with a hole worn clean through it. {Leader} picks it up, and for a moment there seem to be voices, very far away. Hizard was right: there was no mistaking it.",
+    "effects": [
+      {
+        "type": "giveItem",
+        "item": "storied_stone"
+      }
+    ]
+  },
+  {
+    "id": "encampment_waiting_pot",
+    "type": "storyChallenge",
+    "name": "The Waiting Pot",
+    "icon": "🍲",
+    "text": "Hizard sits down across a small pot of water and stares at it. {Leader} does the same. Neither may look away.",
+    "goal": {
+      "successes": 2,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s0",
+        "name": "Watch",
+        "label": "Endure",
+        "attribute": "wisdom",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Watch the pot. Just watch it.",
+        "onSuccess": {
+          "text": "The water doesn't boil. Eyes stay fixed on it."
+        },
+        "onFailure": {
+          "text": "A child shrieks somewhere behind. A glance round..."
+        }
+      },
+      {
+        "id": "s1",
+        "name": "Keep watching",
+        "label": "Endure",
+        "attribute": "constitution",
+        "difficulty": "average",
+        "who": "same",
+        "text": "Eyes water. Keep watching.",
+        "onSuccess": {
+          "text": "Hizard's eyelids flicker. Lizardfolk don't blink, but his eyelids flicker."
+        },
+        "onFailure": {
+          "text": "A sneeze."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "After an hour, Hizard looks up. \"Enough. You win.\"",
+      "effects": [
+        {
+          "type": "questProgress",
+          "quest": "hizard_pot"
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "Hizard nods gravely. \"You looked away. Come back when you are ready.\""
+    },
+    "conditions": [
+      {
+        "type": "questGoal",
+        "quest": "hizard_pot"
+      }
+    ]
+  },
+  {
+    "id": "encampment_hizard_riddle",
+    "type": "story",
+    "icon": "❓",
+    "npc": "hizard",
+    "conditions": [
+      {
+        "type": "questGoal",
+        "quest": "hizard_riddle"
+      }
+    ],
+    "text": "Hizard finds {party} among the tents. \"My riddle: The rich and the poor both carry me. The more of me there is, the less you see. What am I?\"",
+    "choices": [
+      {
+        "label": "Darkness",
+        "text": "Hizard's tongue flicks in delight.",
+        "effects": [
+          {
+            "type": "questProgress",
+            "quest": "hizard_riddle"
+          }
+        ]
+      },
+      {
+        "label": "Gold",
+        "text": "\"No. Gold you see very well, when you have it.\""
+      },
+      {
+        "label": "A secret",
+        "text": "\"Clever. Wrong, but clever. Think more.\""
+      },
+      {
+        "label": "Debt",
+        "text": "\"Ha! In this city, perhaps. But no.\""
+      }
+    ]
+  },
+  {
+    "id": "encampment_hizard_symbols",
+    "type": "story",
+    "icon": "🦎",
+    "npc": "hizard",
+    "conditions": [
+      {
+        "type": "flag",
+        "flag": "clue_chalk"
+      },
+      {
+        "type": "notFlag",
+        "flag": "clue_hizard"
+      },
+      {
+        "type": "record",
+        "record": "hizard_tests",
+        "min": 3
+      }
+    ],
+    "text": "{Leader} describes the chalk symbols to Hizard. His scales flatten, and for once he doesn't answer with a proverb.",
+    "effects": [
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "clue_hizard"
+          }
+        ],
+        "then": [
+          {
+            "type": "text",
+            "text": "🔍 \"I have seen these before. In my country. They were painted on our doors the year the dead walked out of the marshes. We are here because of the one who paints them.\" He is very quiet for a long time."
+          },
+          {
+            "type": "setFlag",
+            "flag": "clue_hizard"
+          },
+          {
+            "type": "factionStat",
+            "faction": "necromancer",
+            "stat": "clues",
+            "amount": 1
+          },
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "notFlag",
+                "flag": "necro_started"
+              }
+            ],
+            "then": [
+              {
+                "type": "setFlag",
+                "flag": "necro_started"
+              },
+              {
+                "type": "startQuest",
+                "quest": "necro_main"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "encampment_storyteller",
+    "type": "story",
+    "icon": "🔥",
+    "text": "An old refugee tells stories by the fire to a ring of children: of a homeland of rivers and reed-houses, and of the winter the dead came out of the marshes and drove everyone north. The children shiver happily. The adults don't.",
+    "choices": [
+      {
+        "label": "Sit and listen",
+        "text": "The story ends with the refugees arriving at the Pauper's Gate. \"And here we are,\" the old man says. \"Safe.\" Nobody looks convinced.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "encampment",
+            "amount": 25
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "encampment_children",
+    "type": "story",
+    "icon": "🧒",
+    "text": "Refugee children and urchins from the Rookery are playing a game of tag between the tents, a dozen languages shouting the same rules.",
+    "choices": [
+      {
+        "label": "Join in",
+        "text": "{Leader} is 'it' for most of the game. Everyone agrees this is the funniest thing that has ever happened.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "encampment",
+            "amount": 25
+          },
+          {
+            "type": "reputation",
+            "faction": "rookery_urchins",
+            "amount": 25
+          }
+        ]
+      },
+      {
+        "label": "Watch, smiling"
+      }
+    ]
+  },
+  {
+    "id": "slums_black_candles",
+    "type": "story",
+    "icon": "🕯️",
+    "conditions": [
+      {
+        "type": "notFlag",
+        "flag": "clue_candle"
+      }
+    ],
+    "text": "In a niche at the end of a blind alley, someone has built a little shrine: a ring of black candles around a bowl of grave dirt. The candles are still warm.",
+    "choices": [
+      {
+        "label": "Examine it",
+        "effects": [
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "notFlag",
+                "flag": "clue_candle"
+              }
+            ],
+            "then": [
+              {
+                "type": "text",
+                "text": "🔍 The grave dirt is fresh, and pressed into it are a dozen finger-bones arranged in a spiral. Someone is working magic here: old, bad magic."
+              },
+              {
+                "type": "setFlag",
+                "flag": "clue_candle"
+              },
+              {
+                "type": "factionStat",
+                "faction": "necromancer",
+                "stat": "clues",
+                "amount": 1
+              },
+              {
+                "type": "if",
+                "conditions": [
+                  {
+                    "type": "notFlag",
+                    "flag": "necro_started"
+                  }
+                ],
+                "then": [
+                  {
+                    "type": "setFlag",
+                    "flag": "necro_started"
+                  },
+                  {
+                    "type": "startQuest",
+                    "quest": "necro_main"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Snuff out the candles",
+        "effects": [
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "notFlag",
+                "flag": "clue_candle"
+              }
+            ],
+            "then": [
+              {
+                "type": "text",
+                "text": "🔍 {Leader} pinches out the candles one by one. As the last one dies, every hair on {his} neck stands up: someone is watching."
+              },
+              {
+                "type": "setFlag",
+                "flag": "clue_candle"
+              },
+              {
+                "type": "factionStat",
+                "faction": "necromancer",
+                "stat": "clues",
+                "amount": 1
+              },
+              {
+                "type": "if",
+                "conditions": [
+                  {
+                    "type": "notFlag",
+                    "flag": "necro_started"
+                  }
+                ],
+                "then": [
+                  {
+                    "type": "setFlag",
+                    "flag": "necro_started"
+                  },
+                  {
+                    "type": "startQuest",
+                    "quest": "necro_main"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "giveXp",
+            "amount": 3
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "slums_risen_rat",
+    "type": "battle",
+    "icon": "🐀",
+    "provoked": true,
+    "conditions": [
+      {
+        "type": "notFlag",
+        "flag": "clue_rat"
+      }
+    ],
+    "text": "A rat drags itself out of the gutter. Its back is broken and its eyes are milky white, but it keeps coming, and so does the one behind it.",
+    "monsters": [
+      {
+        "id": "risen_rat",
+        "count": 2
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "clue_rat"
+          }
+        ],
+        "then": [
+          {
+            "type": "text",
+            "text": "🔍 Up close, the rats have been dead for days. Something made them get up again."
+          },
+          {
+            "type": "setFlag",
+            "flag": "clue_rat"
+          },
+          {
+            "type": "factionStat",
+            "faction": "necromancer",
+            "stat": "clues",
+            "amount": 1
+          },
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "notFlag",
+                "flag": "necro_started"
+              }
+            ],
+            "then": [
+              {
+                "type": "setFlag",
+                "flag": "necro_started"
+              },
+              {
+                "type": "startQuest",
+                "quest": "necro_main"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "slums_chalk_symbols",
+    "type": "storyChallenge",
+    "name": "Chalk Symbols",
+    "icon": "✍️",
+    "text": "Faint chalk marks on a doorway catch {leader}'s eye: spirals, crossed lines, a crowned skull.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s0",
+        "name": "Study",
+        "label": "Study",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Look closely at the marks.",
+        "onSuccess": {
+          "text": "They're on every doorway on the street, all the houses where someone died this month."
+        },
+        "onFailure": {
+          "text": "Just children's scribbles. Probably."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "{Leader} copies the symbols down.",
+      "effects": [
+        {
+          "type": "if",
+          "conditions": [
+            {
+              "type": "notFlag",
+              "flag": "clue_chalk"
+            }
+          ],
+          "then": [
+            {
+              "type": "text",
+              "text": "🔍 The symbols mark the houses of the recently dead. Someone is keeping a list."
+            },
+            {
+              "type": "setFlag",
+              "flag": "clue_chalk"
+            },
+            {
+              "type": "factionStat",
+              "faction": "necromancer",
+              "stat": "clues",
+              "amount": 1
+            },
+            {
+              "type": "if",
+              "conditions": [
+                {
+                  "type": "notFlag",
+                  "flag": "necro_started"
+                }
+              ],
+              "then": [
+                {
+                  "type": "setFlag",
+                  "flag": "necro_started"
+                },
+                {
+                  "type": "startQuest",
+                  "quest": "necro_main"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "They make no sense. Not yet."
+    },
+    "conditions": [
+      {
+        "type": "notFlag",
+        "flag": "clue_chalk"
+      }
+    ]
+  },
+  {
+    "id": "slums_investigators",
+    "type": "story",
+    "icon": "🔎",
+    "conditions": [
+      {
+        "type": "factionStat",
+        "faction": "necromancer",
+        "stat": "clues",
+        "min": 3
+      },
+      {
+        "type": "notFlag",
+        "flag": "necro_ally_chosen"
+      }
+    ],
+    "text": "Two strangers are arguing over the body in a doorway: a stern man with a Radiant Order sunburst, and an elegant elf with the blue cuffs of the Magisterium. They both turn to {leader}. \"You've been asking questions about the dead,\" says the inquisitor. \"So have we,\" says the magister. \"Share what you know. With me.\"",
+    "choices": [
+      {
+        "label": "Work with Inquisitor Calder (Radiant Order)",
+        "text": "\"The Light thanks you. Find me at Mother Brindle's.\" The magister sniffs and walks away.",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "necro_ally_chosen"
+          },
+          {
+            "type": "setFlag",
+            "flag": "necro_ally_radiant"
+          },
+          {
+            "type": "reputation",
+            "faction": "radiant_order",
+            "amount": 200
+          },
+          {
+            "type": "reputation",
+            "faction": "azure_conclave",
+            "amount": -100
+          }
+        ]
+      },
+      {
+        "label": "Work with Magister Venn (Azure Conclave)",
+        "text": "\"Splendid. I'll be at the soup kitchen; it's the only place down here with chairs.\" The inquisitor glares.",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "necro_ally_chosen"
+          },
+          {
+            "type": "setFlag",
+            "flag": "necro_ally_azure"
+          },
+          {
+            "type": "reputation",
+            "faction": "azure_conclave",
+            "amount": 200
+          },
+          {
+            "type": "reputation",
+            "faction": "radiant_order",
+            "amount": -100
+          }
+        ]
+      },
+      {
+        "label": "Keep the findings private",
+        "text": "\"Suit yourself,\" they say, almost together, and go back to glaring at each other.",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "necro_ally_chosen"
+          },
+          {
+            "type": "setFlag",
+            "flag": "necro_alone"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "slums_corpse_cart",
+    "type": "story",
+    "icon": "🛒",
+    "conditions": [
+      {
+        "type": "factionStat",
+        "faction": "necromancer",
+        "stat": "clues",
+        "min": 3
+      },
+      {
+        "type": "notFlag",
+        "flag": "clue_cart"
+      }
+    ],
+    "text": "After dark, two corpse collectors in leather masks push a creaking cart down Cutler's Lane. Three bodies under the tarpaulin, and they aren't heading for the cemetery.",
+    "choices": [
+      {
+        "label": "Follow the cart",
+        "next": "corpse_cart_follow"
+      },
+      {
+        "label": "Let them go"
+      }
+    ]
+  },
+  {
+    "id": "corpse_cart_follow",
+    "type": "storyChallenge",
+    "name": "Follow the Corpse Cart",
+    "icon": "👣",
+    "text": "Follow without being seen.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s0",
+        "name": "Shadow",
+        "label": "Sneak",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Keep to the shadows.",
+        "onSuccess": {
+          "text": "They never look back."
+        },
+        "onFailure": {
+          "text": "A loose cobble clatters. They stop and stare into the dark."
+        }
+      },
+      {
+        "id": "s1",
+        "name": "Track",
+        "label": "Watch",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "same",
+        "text": "Don't lose them in the maze of lanes.",
+        "onSuccess": {
+          "text": "They turn into the yard of a boarded-up chapel."
+        },
+        "onFailure": {
+          "text": "Lost at a crossroads."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The collectors wheel the cart into the yard of the old plague chapel, open a hatch in the ground and tip the bodies in. When they've gone, {party} finds steps leading down: the old Plague Pits, sealed for forty years. Not any more.",
+      "effects": [
+        {
+          "type": "openPath",
+          "from": "isaborne_slums",
+          "to": "slums_plague_pits"
+        },
+        {
+          "type": "if",
+          "conditions": [
+            {
+              "type": "notFlag",
+              "flag": "clue_cart"
+            }
+          ],
+          "then": [
+            {
+              "type": "text",
+              "text": "🔍 The corpse collectors are delivering the dead to the old Plague Pits."
+            },
+            {
+              "type": "setFlag",
+              "flag": "clue_cart"
+            },
+            {
+              "type": "factionStat",
+              "faction": "necromancer",
+              "stat": "clues",
+              "amount": 1
+            },
+            {
+              "type": "if",
+              "conditions": [
+                {
+                  "type": "notFlag",
+                  "flag": "necro_started"
+                }
+              ],
+              "then": [
+                {
+                  "type": "setFlag",
+                  "flag": "necro_started"
+                },
+                {
+                  "type": "startQuest",
+                  "quest": "necro_main"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "The cart is lost in the dark. Next time."
+    }
+  },
+  {
+    "id": "slums_stash_raid",
+    "type": "story",
+    "icon": "📦",
+    "conditions": [
+      {
+        "type": "factionStat",
+        "faction": "necromancer",
+        "stat": "clues",
+        "min": 4
+      },
+      {
+        "type": "notFlag",
+        "flag": "clue_stash"
+      }
+    ],
+    "text": "Screams from a Nestor warehouse. The doors are buckling inwards, and the hands pushing them are grey and dead. Nestor's men inside are barricading for their lives.",
+    "choices": [
+      {
+        "label": "Help Nestor's men",
+        "next": "stash_raid_fight"
+      },
+      {
+        "label": "Leave them to it",
+        "text": "By morning, the warehouse is a ruin. Nestor will want to know who did this, and who watched.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "nestors_bandits",
+            "amount": -50
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "stash_raid_fight",
+    "type": "battle",
+    "icon": "📦",
+    "provoked": true,
+    "text": "The dead turn towards {party}.",
+    "table": [
+      {
+        "id": "shambling_corpse",
+        "weight": 3
+      },
+      {
+        "id": "rattling_skeleton",
+        "weight": 3
+      },
+      {
+        "id": "plague_ghoul",
+        "weight": 2
+      }
+    ],
+    "threatBonus": 2,
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "Nestor's men stagger out, shaking {leader}'s hand."
+      },
+      {
+        "type": "reputation",
+        "faction": "nestors_bandits",
+        "amount": 150
+      },
+      {
+        "type": "factionStat",
+        "faction": "nestors_bandits",
+        "stat": "suspicion",
+        "amount": -10
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "clue_stash"
+          }
+        ],
+        "then": [
+          {
+            "type": "text",
+            "text": "🔍 Someone sent the dead against Nestor's warehouse: someone who wants Nestor to blame the Guard, and start a war."
+          },
+          {
+            "type": "setFlag",
+            "flag": "clue_stash"
+          },
+          {
+            "type": "factionStat",
+            "faction": "necromancer",
+            "stat": "clues",
+            "amount": 1
+          },
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "notFlag",
+                "flag": "necro_started"
+              }
+            ],
+            "then": [
+              {
+                "type": "setFlag",
+                "flag": "necro_started"
+              },
+              {
+                "type": "startQuest",
+                "quest": "necro_main"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "slums_rumour_monger",
+    "type": "story",
+    "icon": "🗣️",
+    "conditions": [
+      {
+        "type": "factionStat",
+        "faction": "necromancer",
+        "stat": "clues",
+        "min": 4
+      },
+      {
+        "type": "notFlag",
+        "flag": "clue_rumour"
+      }
+    ],
+    "text": "A man in a good coat stands on a barrel, shouting to a growing crowd. \"The refugees brought the sickness! The refugees are stealing your bread! Drive them out!\" The crowd is turning ugly.",
+    "choices": [
+      {
+        "label": "Drag him off the barrel",
+        "next": "rumour_monger_fight"
+      },
+      {
+        "label": "Argue with him",
+        "next": "brawl_calm"
+      },
+      {
+        "label": "Walk on"
+      }
+    ]
+  },
+  {
+    "id": "rumour_monger_fight",
+    "type": "battle",
+    "icon": "🗣️",
+    "provoked": true,
+    "text": "{Leader} grabs his arm. It's cold as ice. He turns his head, and his eyes don't blink.",
+    "monsters": [
+      {
+        "id": "cold_skinned_agitator",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "reputation",
+        "faction": "encampment",
+        "amount": 100
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "clue_rumour"
+          }
+        ],
+        "then": [
+          {
+            "type": "text",
+            "text": "🔍 The agitator was a dead man, set to stir up the Slums against the refugees. Someone wants this city at its own throat."
+          },
+          {
+            "type": "setFlag",
+            "flag": "clue_rumour"
+          },
+          {
+            "type": "factionStat",
+            "faction": "necromancer",
+            "stat": "clues",
+            "amount": 1
+          },
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "notFlag",
+                "flag": "necro_started"
+              }
+            ],
+            "then": [
+              {
+                "type": "setFlag",
+                "flag": "necro_started"
+              },
+              {
+                "type": "startQuest",
+                "quest": "necro_main"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "encampment_poisoned_well",
+    "type": "storyChallenge",
+    "name": "The Encampment Well",
+    "icon": "💧",
+    "text": "Refugees are falling sick, and they say the well water tastes of ashes. Find out why.",
+    "goal": {
+      "successes": 1,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s0",
+        "name": "Examine",
+        "label": "Investigate",
+        "attribute": "intelligence",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Draw a bucket and look closely.",
+        "onSuccess": {
+          "text": "There's grey dust in the water, and bone fragments in the silt."
+        },
+        "onFailure": {
+          "text": "It just looks like dirty water."
+        }
+      },
+      {
+        "id": "s1",
+        "name": "Taste the air",
+        "label": "Sense",
+        "attribute": "wisdom",
+        "difficulty": "average",
+        "who": "same",
+        "text": "Something is wrong here. Trust instinct.",
+        "onSuccess": {
+          "text": "There's a chalk spiral on the well-stone, half-scrubbed off."
+        },
+        "onFailure": {
+          "text": "Nothing. No feeling at all."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "{Leader} hauls out a sack of grave-dust weighted with stones. The refugees cheer and scrub the well clean.",
+      "effects": [
+        {
+          "type": "reputation",
+          "faction": "encampment",
+          "amount": 200
+        },
+        {
+          "type": "if",
+          "conditions": [
+            {
+              "type": "notFlag",
+              "flag": "clue_well"
+            }
+          ],
+          "then": [
+            {
+              "type": "text",
+              "text": "🔍 Someone poisoned the Encampment's well with grave-dust, to make the refugees sick and the locals afraid of them."
+            },
+            {
+              "type": "setFlag",
+              "flag": "clue_well"
+            },
+            {
+              "type": "factionStat",
+              "faction": "necromancer",
+              "stat": "clues",
+              "amount": 1
+            },
+            {
+              "type": "if",
+              "conditions": [
+                {
+                  "type": "notFlag",
+                  "flag": "necro_started"
+                }
+              ],
+              "then": [
+                {
+                  "type": "setFlag",
+                  "flag": "necro_started"
+                },
+                {
+                  "type": "startQuest",
+                  "quest": "necro_main"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "There's no telling what's wrong with it. Not yet."
+    },
+    "conditions": [
+      {
+        "type": "factionStat",
+        "faction": "necromancer",
+        "stat": "clues",
+        "min": 4
+      },
+      {
+        "type": "notFlag",
+        "flag": "clue_well"
+      }
+    ]
+  },
+  {
+    "id": "pits_dead_rise",
+    "type": "battle",
+    "icon": "☣️",
+    "text": "Bones clatter together in the dark. The dead of the plague pits are getting up.",
+    "table": [
+      {
+        "id": "shambling_corpse",
+        "weight": 3
+      },
+      {
+        "id": "rattling_skeleton",
+        "weight": 3
+      },
+      {
+        "id": "plague_ghoul",
+        "weight": 3
+      },
+      {
+        "id": "restless_spirit",
+        "weight": 2
+      },
+      {
+        "id": "risen_rat",
+        "weight": 2
+      }
+    ],
+    "threatBonus": 1
+  },
+  {
+    "id": "pits_necro_notes",
+    "type": "story",
+    "icon": "📓",
+    "conditions": [
+      {
+        "type": "notFlag",
+        "flag": "clue_notes"
+      }
+    ],
+    "text": "In a dry alcove {party} finds a writing desk, of all things, with a cold lamp and a stack of notes in a cramped, elegant hand: lists of names, streets, dates of death. And a sketch map of the city with the Palace, the Garrison and Nestor's warehouses circled.",
+    "effects": [
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "clue_notes"
+          }
+        ],
+        "then": [
+          {
+            "type": "text",
+            "text": "🔍 The Necromancer has been watching the Palace, the Guard and Nestor. He's playing all three against each other."
+          },
+          {
+            "type": "setFlag",
+            "flag": "clue_notes"
+          },
+          {
+            "type": "factionStat",
+            "faction": "necromancer",
+            "stat": "clues",
+            "amount": 1
+          },
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "notFlag",
+                "flag": "necro_started"
+              }
+            ],
+            "then": [
+              {
+                "type": "setFlag",
+                "flag": "necro_started"
+              },
+              {
+                "type": "startQuest",
+                "quest": "necro_main"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pits_bone_altar",
+    "type": "story",
+    "icon": "🦴",
+    "text": "An altar of stacked skulls stands in a side-chamber, a black candle burning on top. The air around it is freezing.",
+    "choices": [
+      {
+        "label": "Smash the altar",
+        "text": "The skulls crash down and the candle gutters out. The cold lifts, and the air feels lighter.",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "blessed"
+          },
+          {
+            "type": "giveXp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Leave it alone"
+      }
+    ]
+  },
+  {
+    "id": "plague_pits_abomination",
+    "type": "battle",
+    "icon": "☣️",
+    "provoked": true,
+    "text": "The seal cracks. Chains snap. Out of the dark lurches something stitched together from a dozen plague dead.",
+    "first": "plague_pit_abomination",
+    "table": [
+      {
+        "id": "plague_ghoul",
+        "weight": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The abomination collapses into a heap of bones. Behind it, the sealed room holds a cold brazier, a cot, and on the cot a letter sealed with black wax: a crowned skull. The Necromancer has gone. But now {party} knows what he wants."
+      },
+      {
+        "type": "giveItem",
+        "item": "necromancers_letter"
+      },
+      {
+        "type": "setFlag",
+        "flag": "necro_pits_cleared"
+      },
+      {
+        "type": "questProgress",
+        "quest": "necro_main"
+      },
+      {
+        "type": "giveXp",
+        "amount": 20
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "necro_rites_begun"
+          },
+          {
+            "type": "notFlag",
+            "flag": "necromancer_defeated"
+          }
+        ],
+        "then": [
+          {
+            "type": "setFlag",
+            "flag": "necro_rites_begun"
+          },
+          {
+            "type": "factionStat",
+            "faction": "necromancer",
+            "stat": "dread",
+            "set": 0
+          },
+          {
+            "type": "text",
+            "text": "💀 Somewhere, the Necromancer has begun his great work. Dread will rise every day now, and with it, one by one, his Rites will be done, unless {party} stops them."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pit_bout_novice",
+    "type": "battle",
+    "icon": "🥊",
+    "provoked": true,
+    "text": "A sweaty dockhand climbs down into the water and raises his fists.",
+    "monsters": [
+      {
+        "id": "pit_novice",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "Knuckles Mallory counts out 15 gold. The crowd throws coppers."
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 15
+      },
+      {
+        "type": "reputation",
+        "faction": "nestors_bandits",
+        "amount": 25
+      },
+      {
+        "type": "record",
+        "record": "pit_wins"
+      }
+    ]
+  },
+  {
+    "id": "pit_bout_bruiser",
+    "type": "battle",
+    "icon": "🥊",
+    "provoked": true,
+    "text": "A scarred orc drops into the Pit with a splash. The crowd roars.",
+    "monsters": [
+      {
+        "id": "pit_bruiser",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "Knuckles Mallory counts out 50 gold. The crowd throws coppers."
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 50
+      },
+      {
+        "type": "reputation",
+        "faction": "nestors_bandits",
+        "amount": 50
+      },
+      {
+        "type": "record",
+        "record": "pit_wins"
+      }
+    ]
+  },
+  {
+    "id": "pit_bout_hesk",
+    "type": "battle",
+    "icon": "🥊",
+    "provoked": true,
+    "text": "The crowd chants HESK! HESK! HESK! as the champion lowers himself into the water and grins with his iron jaw.",
+    "monsters": [
+      {
+        "id": "iron_jaw_hesk",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "Knuckles Mallory counts out 150 gold. The crowd throws coppers."
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 150
+      },
+      {
+        "type": "reputation",
+        "faction": "nestors_bandits",
+        "amount": 100
+      },
+      {
+        "type": "record",
+        "record": "pit_wins"
+      },
+      {
+        "type": "setFlag",
+        "flag": "pit_beat_hesk"
+      },
+      {
+        "type": "text",
+        "text": "{Leader} beats Iron-Jaw Hesk! Nobody has ever knocked him down before. The Pit goes absolutely mad."
+      }
+    ]
+  },
+  {
+    "id": "slums_sindras_bakery",
+    "type": "story",
+    "icon": "🥐",
+    "npc": "sindra",
+    "conditions": [
+      {
+        "type": "not",
+        "conditions": [
+          {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "quest",
+                "quest": "sindra_honey_cake",
+                "status": "active"
+              },
+              {
+                "type": "quest",
+                "quest": "sindra_trout_pasty",
+                "status": "active"
+              },
+              {
+                "type": "quest",
+                "quest": "sindra_custard_tart",
+                "status": "active"
+              },
+              {
+                "type": "quest",
+                "quest": "sindra_meat_pie",
+                "status": "active"
+              },
+              {
+                "type": "quest",
+                "quest": "sindra_chamomile_bun",
+                "status": "active"
+              },
+              {
+                "type": "quest",
+                "quest": "sindra_silverleaf_scone",
+                "status": "active"
+              },
+              {
+                "type": "quest",
+                "quest": "sindra_bloodmoss_loaf",
+                "status": "active"
+              },
+              {
+                "type": "quest",
+                "quest": "sindra_moonpetal_macaron",
+                "status": "active"
+              },
+              {
+                "type": "quest",
+                "quest": "sindra_golden_fishcake",
+                "status": "active"
+              },
+              {
+                "type": "quest",
+                "quest": "sindra_fairy_cake",
+                "status": "active"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "text": "The smell of warm baking pulls {party} down a back lane to a tiny bakery with a crooked chimney. Through the steamy window, a flour-dusted halfling is kneading dough and singing loudly. A chalkboard by the door reads: SINDRA'S BAKERY: TODAY'S BAKE, ASK INSIDE!"
+  },
+  {
+    "id": "slums_sindras_bakery_return",
+    "type": "story",
+    "icon": "🥐",
+    "npc": "sindra",
+    "conditions": [
+      {
+        "type": "any",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "sindra_honey_cake",
+            "status": "active"
+          },
+          {
+            "type": "quest",
+            "quest": "sindra_trout_pasty",
+            "status": "active"
+          },
+          {
+            "type": "quest",
+            "quest": "sindra_custard_tart",
+            "status": "active"
+          },
+          {
+            "type": "quest",
+            "quest": "sindra_meat_pie",
+            "status": "active"
+          },
+          {
+            "type": "quest",
+            "quest": "sindra_chamomile_bun",
+            "status": "active"
+          },
+          {
+            "type": "quest",
+            "quest": "sindra_silverleaf_scone",
+            "status": "active"
+          },
+          {
+            "type": "quest",
+            "quest": "sindra_bloodmoss_loaf",
+            "status": "active"
+          },
+          {
+            "type": "quest",
+            "quest": "sindra_moonpetal_macaron",
+            "status": "active"
+          },
+          {
+            "type": "quest",
+            "quest": "sindra_golden_fishcake",
+            "status": "active"
+          },
+          {
+            "type": "quest",
+            "quest": "sindra_fairy_cake",
+            "status": "active"
+          }
+        ]
+      }
+    ],
+    "text": "{Party} follows the smell back down the lane to Sindra's Bakery. She looks up from her oven. \"There you are! Did you get them?\""
+  },
+  {
+    "id": "pits_gravedigger",
+    "type": "story",
+    "icon": "🏮",
+    "text": "An old gravedigger with a lantern and a spade is working alone at the edge of the pits, burying the unclaimed plague dead one by one. He straightens up as {party} passes. \"There's more of them than there is of me. Lend a hand?\"",
+    "choices": [
+      {
+        "label": "Help him dig (1 TU)",
+        "tu": 1,
+        "text": "{Party} digs until backs ache and hands blister, and lays a dozen of the city's forgotten dead to rest. The old man works alongside without a word, and nods when it's done.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "amount": 3
+          },
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "notFlag",
+                "flag": "gravedigger_lantern_given"
+              }
+            ],
+            "then": [
+              {
+                "type": "text",
+                "text": "\"Here. I've another at home.\" He presses his lantern into {leader}'s hands. \"Keep it lit down here. The restless ones don't like the light.\""
+              },
+              {
+                "type": "giveItem",
+                "item": "gravediggers_lantern"
+              },
+              {
+                "type": "setFlag",
+                "flag": "gravedigger_lantern_given"
+              }
+            ]
+          },
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "notFlag",
+                "flag": "clue_grave"
+              },
+              {
+                "type": "chance",
+                "chance": 0.5
+              }
+            ],
+            "then": [
+              {
+                "type": "if",
+                "conditions": [
+                  {
+                    "type": "notFlag",
+                    "flag": "clue_grave"
+                  }
+                ],
+                "then": [
+                  {
+                    "type": "text",
+                    "text": "🔍 One of the older graves is open, and the earth is heaped outward around it. Nobody dug this one up. Whatever was buried here climbed out by itself, and someone helped it along: there's a chalk sigil on the coffin lid."
+                  },
+                  {
+                    "type": "setFlag",
+                    "flag": "clue_grave"
+                  },
+                  {
+                    "type": "factionStat",
+                    "faction": "necromancer",
+                    "stat": "clues",
+                    "amount": 1
+                  },
+                  {
+                    "type": "if",
+                    "conditions": [
+                      {
+                        "type": "notFlag",
+                        "flag": "necro_started"
+                      }
+                    ],
+                    "then": [
+                      {
+                        "type": "setFlag",
+                        "flag": "necro_started"
+                      },
+                      {
+                        "type": "startQuest",
+                        "quest": "necro_main"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Ask about the dead",
+        "text": "\"Plague took most of them, years back. Lately, though…\" He leans on his spade. \"Lately I bury the same faces twice. Folk I put in the ground come shambling back up out of the dark end of the pits. Somebody down there doesn't want them resting, and I'd look for him where the old seal is.\""
+      },
+      {
+        "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "sallow_audit_bribe",
+    "type": "story",
+    "icon": "💰",
+    "npc": "old_sallow",
+    "text": "Old Sallow peers at {leader} through his thick spectacles, then slides a heavy purse across the counter. \"Fifty gold says those other two ledgers were never here. Odile never needs to know. What do you say?\"",
+    "choices": [
+      {
+        "label": "Report him to Odile",
+        "text": "{Leader} tucks the ledgers under {his} arm. Sallow sighs. \"Can't blame a man for trying.\"",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "audit_exposed_sallow"
+          }
+        ]
+      },
+      {
+        "label": "Take the bribe",
+        "text": "The purse is heavy. Sallow beams and pours {leader} a drink.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 50
+          },
+          {
+            "type": "setFlag",
+            "flag": "audit_bribed_by_sallow"
+          },
+          {
+            "type": "reputation",
+            "faction": "nestors_bandits",
+            "amount": 50
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "brindle_sparrow_caught",
+    "type": "story",
+    "icon": "🐦",
+    "npc": "the_sparrow",
+    "text": "\"Let go! It's not for me!\" The Sparrow stops struggling. \"It's for Tobiah. In the Encampment. He's sick and he can't eat anything but bread, and the kitchen's closed when he's hungriest.\" His lip wobbles. \"Please don't give me to the Guard.\"",
+    "choices": [
+      {
+        "label": "Take him to Sergeant Holloway",
+        "text": "Sergeant Holloway sighs at the sight of the Sparrow. \"Again, lad?\" He lets him off with a warning and a cuff round the ear, but the boy won't look at {leader}, and word gets round the Rookery fast.",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "sparrow_turned_in"
+          },
+          {
+            "type": "reputation",
+            "faction": "city_guard",
+            "amount": 150
+          },
+          {
+            "type": "reputation",
+            "faction": "rookery_urchins",
+            "amount": -200
+          }
+        ]
+      },
+      {
+        "label": "Cover for him, and help his friend",
+        "text": "{Leader} lets go of his collar. \"Show me this Tobiah.\" The Sparrow beams.",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "sparrow_covered"
+          },
+          {
+            "type": "startQuest",
+            "quest": "encampment_fever_cure"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pits_path_hideaway",
+    "type": "path",
+    "to": "pits_corvanes_hideaway",
+    "conditions": [
+      {
+        "type": "factionStat",
+        "faction": "necromancer",
+        "stat": "clues",
+        "min": 5
+      }
+    ],
+    "text": "Candlelight flickers where no candle should be. Following it past a wall of stacked skulls, {party} finds a dry ossuary where a gaunt man in a torn Magisterium robe looks up from his books. \"Ah. You've been following the dead too.\""
+  },
+  {
+    "id": "slums_laundry_thief",
+    "type": "story",
+    "icon": "👕",
+    "text": "A boy is yanking shirts off a washing line strung between two tenements. Above, a washerwoman leans out of a window, shrieking.",
+    "choices": [
+      {
+        "label": "Chase him",
+        "next": "slums_laundry_chase"
+      },
+      {
+        "label": "Let him go",
+        "text": "The boy flashes {leader} a gap-toothed grin as he passes. The Rookery hears about the grown-up who looked the other way.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "rookery_urchins",
+            "amount": 25
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "slums_laundry_chase",
+    "type": "storyChallenge",
+    "name": "Laundry Chase",
+    "icon": "👕",
+    "text": "The boy is quick, and he knows every alley.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s0",
+        "name": "Run",
+        "label": "Run",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "After him!",
+        "onSuccess": {
+          "text": "{Leader} corners him in a dead end, and he drops the shirts and bolts."
+        },
+        "onFailure": {
+          "text": "A slick cobble, a hard fall, and the boy is gone."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The washerwoman pays for the rescue in pies, still warm.",
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "meat_pie",
+          "count": 2
+        },
+        {
+          "type": "giveXp",
+          "amount": 2
+        },
+        {
+          "type": "reputation",
+          "faction": "rookery_urchins",
+          "amount": -10
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "{Leader} limps back empty-handed, bruised from the fall.",
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            1,
+            3
+          ],
+          "damageType": "bludgeoning"
+        }
+      ]
+    }
+  },
+  {
+    "id": "slums_hedge_witch",
+    "type": "story",
+    "icon": "🔮",
+    "text": "An old woman on a doorstep shuffles a greasy deck of cards. \"Your fortune, dearies? Three coppers. The cards never lie... much.\"",
+    "choices": [
+      {
+        "label": "Have the fortune read (3 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 3
+          }
+        ],
+        "text": "She turns three cards and taps the last one.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 3
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 4,
+                "text": "\"The Wheel, upright. Luck rides with you.\"",
+                "effects": [
+                  {
+                    "type": "addBuff",
+                    "buff": "lucky",
+                    "party": true
+                  }
+                ]
+              },
+              {
+                "weight": 2,
+                "text": "\"The Star! Fortune smiles on your next fight.\"",
+                "effects": [
+                  {
+                    "type": "addBuff",
+                    "buff": "fortune_favored",
+                    "party": true
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "\"The Wheel... reversed.\" She won't meet {leader}'s eye.",
+                "effects": [
+                  {
+                    "type": "addBuff",
+                    "buff": "unlucky",
+                    "party": true
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Refuse",
+        "text": "\"Suit yourself.\" She spits on the step as {party} walks off. Probably just a habit.",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 4
+              },
+              {
+                "weight": 1,
+                "text": "Somehow it feels like a curse.",
+                "effects": [
+                  {
+                    "type": "addBuff",
+                    "buff": "unlucky",
+                    "party": true
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "slums_stray_dogs",
+    "type": "story",
+    "icon": "🐕",
+    "text": "Three mangy dogs block a narrow alley, hackles up and growling.",
+    "choices": [
+      {
+        "label": "Throw them some food",
+        "conditions": [
+          {
+            "type": "hasItemOfType",
+            "tag": "food"
+          }
+        ],
+        "text": "The dogs fall on the food. One trots after {party} afterwards and noses a dropped purse out of the gutter.",
+        "effects": [
+          {
+            "type": "takeItemOfType",
+            "tag": "food",
+            "prefer": "cheapest"
+          },
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 4
+          }
+        ]
+      },
+      {
+        "label": "Fight",
+        "next": "slums_stray_dogs_fight"
+      },
+      {
+        "label": "Back off"
+      }
+    ]
+  },
+  {
+    "id": "slums_stray_dogs_fight",
+    "type": "battle",
+    "icon": "🐕",
+    "provoked": true,
+    "text": "The pack rushes in, snapping.",
+    "monsters": [
+      {
+        "id": "stray_dog",
+        "count": 3
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The alley is clear. The neighbours, who've been losing chickens for weeks, are grateful."
+      },
+      {
+        "type": "reputation",
+        "faction": "city_guard",
+        "amount": 10
+      }
+    ]
+  },
+  {
+    "id": "slums_path_silks_back_room",
+    "type": "path",
+    "to": "slums_silks_back_room",
+    "conditions": [
+      {
+        "type": "notFlag",
+        "flag": "silk_shut_down"
+      }
+    ],
+    "text": "A laundry on Soapwater Lane is busier than any laundry should be: people go in with sacks and come out without them. Behind the steaming tubs, a curtain of wet sheets hides a door to a back room."
+  },
+  {
+    "id": "encampment_debt_collectors",
+    "type": "story",
+    "icon": "💰",
+    "conditions": [
+      {
+        "type": "questGoal",
+        "quest": "encampment_refugee_debt"
+      },
+      {
+        "type": "not",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "encampment_refugee_debt",
+            "status": "ready"
+          }
+        ]
+      }
+    ],
+    "text": "Two of Nestor's collectors stroll between the tents with a ledger, stopping at each fire. They reach the refugee who owes them, and one taps the ledger. \"Eighty gold, friend. Today.\"",
+    "choices": [
+      {
+        "label": "Pay the debt (80 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 80
+          }
+        ],
+        "text": "{Leader} counts the coins into the collector's hand. He makes a note, tears out the page and hands it over. \"Pleasure doing business.\"",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 80
+          },
+          {
+            "type": "questProgress",
+            "quest": "encampment_refugee_debt"
+          },
+          {
+            "type": "reputation",
+            "faction": "nestors_bandits",
+            "amount": 25
+          }
+        ]
+      },
+      {
+        "label": "Mention the Dice Man",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "nestor_contact"
+          }
+        ],
+        "next": "encampment_debt_talk"
+      },
+      {
+        "label": "Run them off",
+        "next": "encampment_debt_fight"
+      },
+      {
+        "label": "Not now"
+      }
+    ]
+  },
+  {
+    "id": "encampment_debt_talk",
+    "type": "storyChallenge",
+    "name": "Talk Down the Debt",
+    "icon": "🗣️",
+    "text": "The collectors know the Dice Man's name. Whether they care is another matter.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Persuaded",
+      "failureLabel": "Annoyed",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "name",
+        "name": "Drop the name",
+        "label": "Persuade",
+        "attribute": "charisma",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "\"The Dice Man won't thank you for squeezing my friends.\"",
+        "onSuccess": {
+          "text": "The collectors exchange a look."
+        },
+        "onFailure": {
+          "text": "\"Everybody knows the Dice Man. Doesn't pay the debt.\""
+        }
+      },
+      {
+        "id": "ledger",
+        "name": "Check the ledger",
+        "label": "Read",
+        "attribute": "intelligence",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "The figures in that ledger look creative.",
+        "onSuccess": {
+          "text": "The \"interest\" has been added twice. The collector shrugs."
+        },
+        "onFailure": {
+          "text": "The numbers swim. It all looks legal enough."
+        }
+      },
+      {
+        "id": "stare",
+        "name": "Hold their stare",
+        "label": "Stare",
+        "attribute": "wisdom",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Let the silence do the work.",
+        "onSuccess": {
+          "text": "The first collector looks away."
+        },
+        "onFailure": {
+          "text": "He laughs in {leader}'s face."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The collector draws a line through the name in his ledger. \"Call it a favour to the Dice Man. Don't make it a habit.\"",
+      "effects": [
+        {
+          "type": "questProgress",
+          "quest": "encampment_refugee_debt"
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "\"Enough talk.\" The collectors draw their cudgels.",
+      "next": "encampment_debt_fight"
+    }
+  },
+  {
+    "id": "encampment_debt_fight",
+    "type": "battle",
+    "icon": "💰",
+    "provoked": true,
+    "text": "The collectors drop the ledger and reach for their cudgels.",
+    "monsters": [
+      {
+        "id": "nestor_enforcer",
+        "count": 2
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The collectors limp off between the tents. Someone throws the ledger on a cooking fire. The debt is gone, though Nestor's people won't forget the faces."
+      },
+      {
+        "type": "questProgress",
+        "quest": "encampment_refugee_debt"
+      }
+    ]
+  },
+  {
+    "id": "encampment_refugee_joins",
+    "type": "story",
+    "icon": "⛺",
+    "stranger": true,
+    "text": "Hizard comes back with a {race} {man} carrying a whole life in one patched bag. \"This is {name},\" he says. \"Now {name} lifts {their} own stones.\"",
+    "choices": [
+      {
+        "label": "Welcome {name} to the party",
+        "text": "{name} bows, then grins, and shoulders the bag.",
+        "effects": [
+          {
+            "type": "recruitStranger",
+            "level": 0
+          },
+          {
+            "type": "setFlag",
+            "flag": "refugee_debt_settled"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pits_gravecrone",
+    "type": "battle",
+    "icon": "🧙",
+    "text": "Between two burial mounds an old woman crouches over a fire of bones, crooning to the corpses around her. She looks up at {party} with milky eyes and starts to mutter.",
+    "monsters": [
+      {
+        "id": "pit_gravecrone",
+        "count": 1
+      },
+      {
+        "id": "shambling_corpse",
+        "count": 2
+      }
+    ]
+  },
+  {
+    "id": "nestor_gate_captain",
+    "type": "storyChallenge",
+    "name": "The Gate Captain",
+    "icon": "🏰",
+    "text": "The West Gate captain has taken Nestor's silver for years. Make him say so.",
+    "goal": {
+      "successes": 1,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "evidence",
+        "name": "Lay out the evidence",
+        "label": "Lay out the evidence",
+        "attribute": "intelligence",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "The tribute ledger, the road tax, the wagons.",
+        "onSuccess": {
+          "text": "He sees there's no way out."
+        },
+        "onFailure": {
+          "text": "\"Prove it.\""
+        }
+      },
+      {
+        "id": "scare",
+        "name": "Lean on him",
+        "label": "Lean on him",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Close the door first.",
+        "onSuccess": {
+          "text": "He sweats, and talks."
+        },
+        "onFailure": {
+          "text": "He shouts for his men."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The captain signs a confession and is marched off to the Garrison. He names the way in: a hidden door under the Rusty Crow's cellar.",
+      "effects": [
+        {
+          "type": "setFlag",
+          "flag": "nestor_gate_captain_taken"
+        },
+        {
+          "type": "setFlag",
+          "flag": "nestor_counting_house_found"
+        },
+        {
+          "type": "giveItem",
+          "item": "west_gate_confession",
+          "count": 1
+        },
+        {
+          "type": "questProgress",
+          "quest": "nestor_end_rat_king"
+        },
+        {
+          "type": "factionStat",
+          "faction": "nestors_bandits",
+          "stat": "suspicion",
+          "amount": 30
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "His men pile in. {Party} has to fight out.",
+      "next": "nestor_gate_captain_fight"
+    }
+  },
+  {
+    "id": "nestor_gate_captain_fight",
+    "type": "battle",
+    "icon": "⚔️",
+    "provoked": true,
+    "text": "The gate captain's bought men draw steel.",
+    "monsters": [
+      {
+        "id": "nestor_enforcer",
+        "count": 2
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The captain surrenders and signs the confession. He names Nestor's hidden door under the Rusty Crow."
+      },
+      {
+        "type": "setFlag",
+        "flag": "nestor_gate_captain_taken"
+      },
+      {
+        "type": "setFlag",
+        "flag": "nestor_counting_house_found"
+      },
+      {
+        "type": "giveItem",
+        "item": "west_gate_confession",
+        "count": 1
+      },
+      {
+        "type": "questProgress",
+        "quest": "nestor_end_rat_king"
+      }
+    ]
+  },
+  {
+    "id": "nestor_raid",
+    "type": "story",
+    "icon": "🗝️",
+    "text": "Watch Captain Brannock and a dozen guards crowd the cellar stairs behind {party}. \"On your word,\" she whispers.",
+    "choices": [
+      {
+        "label": "Kick in the door",
+        "next": "nestor_raid_fight"
+      },
+      {
+        "label": "Not yet",
+        "text": "\"We'll wait,\" says Brannock."
+      }
+    ]
+  },
+  {
+    "id": "nestor_raid_fight",
+    "type": "battle",
+    "icon": "🐀",
+    "provoked": true,
+    "text": "Nestor looks up from his abacus and sighs. \"I did warn the Dice Man about you.\" His knives are already in his hands.",
+    "monsters": [
+      {
+        "id": "nestor_rat_king",
+        "count": 1
+      },
+      {
+        "id": "nestor_bruiser",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "Nestor goes down among his ledgers, and the Guard drags him away in chains. The Slums wake up the next morning without a king of rats. (He'll buy his way out in time. Men like Nestor always do.)"
+      },
+      {
+        "type": "setFlag",
+        "flag": "nestor_broken"
+      },
+      {
+        "type": "questProgress",
+        "quest": "nestor_end_rat_king"
+      }
+    ]
+  },
+  {
+    "id": "nestor_rematch_fight",
+    "type": "battle",
+    "icon": "🐀",
+    "provoked": true,
+    "text": "Nestor smiles. \"You again.\"",
+    "monsters": [
+      {
+        "id": "nestor_rat_king",
+        "count": 1
+      },
+      {
+        "id": "nestor_knife_artist",
+        "count": 1
+      }
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "nestor_guard_raid_repelled",
+    "type": "battle",
+    "icon": "🛡️",
+    "provoked": true,
+    "text": "Boots on the cellar stairs: the City Guard, come for Nestor. {Party} stands in their way.",
+    "monsters": [
+      {
+        "id": "city_guardsman",
+        "count": 3
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The Guard falls back up the stairs. Nestor's people will remember who held the door."
+      },
+      {
+        "type": "factionStat",
+        "faction": "nestors_bandits",
+        "stat": "suspicion",
+        "amount": -40
+      }
+    ]
+  },
+  {
+    "id": "city_nestors_coup",
+    "type": "story",
+    "icon": "🐀",
+    "text": "Bells, and shouting, and smoke over the palace. With the Chamber, the Conclave and the Order all disgraced, the city has no one left to hold it, and someone has picked it up. Men in stolen Guard tabards are nailing a proclamation to every door: by order of KING PELL, rightful heir of the late King Aldric, the city is under the protection of \"the Brotherhood\". Everyone knows whose brotherhood.",
+    "choices": [
+      {
+        "label": "Stand with Nestor",
+        "conditions": [
+          {
+            "type": "reputation",
+            "faction": "nestors_bandits",
+            "min": 1000
+          }
+        ],
+        "text": "On the palace balcony, Nestor stands just behind the new King's shoulder, and gives {party} a small nod. The city is his.",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "king_dead"
+          },
+          {
+            "type": "setZoneState",
+            "zone": "isaborne",
+            "state": "anarchy"
+          },
+          {
+            "type": "reputation",
+            "faction": "nestors_bandits",
+            "amount": 1000
+          },
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "zoneState",
+                "zone": "kedric_valley",
+                "states": [
+                  "kings_peace",
+                  "long_winter",
+                  "concord"
+                ]
+              }
+            ],
+            "then": [
+              {
+                "type": "setZoneState",
+                "zone": "kedric_valley",
+                "state": "nestors_road"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Fight your way to the Guard",
+        "text": "{Party} fights through the streets to the Garrison, but the Garrison is empty. Brannock's guards have gone underground. The city is Nestor's.",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "king_dead"
+          },
+          {
+            "type": "setZoneState",
+            "zone": "isaborne",
+            "state": "anarchy"
+          },
+          {
+            "type": "reputation",
+            "faction": "city_guard",
+            "amount": 300
+          },
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "zoneState",
+                "zone": "kedric_valley",
+                "states": [
+                  "kings_peace",
+                  "long_winter",
+                  "concord"
+                ]
+              }
+            ],
+            "then": [
+              {
+                "type": "setZoneState",
+                "zone": "kedric_valley",
+                "state": "nestors_road"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Keep your head down",
+        "text": "By nightfall it's over. Isaborne has a new king, and everyone knows who pulls his strings.",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "king_dead"
+          },
+          {
+            "type": "setZoneState",
+            "zone": "isaborne",
+            "state": "anarchy"
+          },
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "zoneState",
+                "zone": "kedric_valley",
+                "states": [
+                  "kings_peace",
+                  "long_winter",
+                  "concord"
+                ]
+              }
+            ],
+            "then": [
+              {
+                "type": "setZoneState",
+                "zone": "kedric_valley",
+                "state": "nestors_road"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "type": "zoneState",
+        "zone": "isaborne",
+        "states": [
+          "fragile_peace"
+        ]
+      },
+      {
+        "type": "factionStat",
+        "faction": "gilded_chamber",
+        "stat": "exposure",
+        "min": 2
+      },
+      {
+        "type": "factionStat",
+        "faction": "azure_conclave",
+        "stat": "exposure",
+        "min": 2
+      },
+      {
+        "type": "factionStat",
+        "faction": "radiant_order",
+        "stat": "exposure",
+        "min": 2
+      },
+      {
+        "type": "notFlag",
+        "flag": "king_dead"
+      }
+    ]
+  },
+  {
+    "id": "encampment_well_watch",
+    "type": "story",
+    "icon": "💧",
+    "text": "Hizard catches {leader}'s sleeve. \"They poisoned the well before. Someone has been seen at it again, at night, with a bucket of something black. Will you watch it with me?\"",
+    "choices": [
+      {
+        "label": "Keep watch tonight",
+        "next": "encampment_well_vigil"
+      },
+      {
+        "label": "Not tonight"
+      }
+    ],
+    "conditions": [
+      {
+        "type": "flag",
+        "flag": "necro_rites_begun"
+      },
+      {
+        "type": "factionStat",
+        "faction": "necromancer",
+        "stat": "dread",
+        "max": 39
+      },
+      {
+        "type": "notFlag",
+        "flag": "rite_well_thwarted"
+      }
+    ]
+  },
+  {
+    "id": "encampment_well_vigil",
+    "type": "storyChallenge",
+    "name": "The Night Watch",
+    "icon": "🌙",
+    "text": "Midnight. The camp sleeps. Something shuffles toward the well.",
+    "goal": {
+      "successes": 2,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "wake",
+        "name": "Stay awake",
+        "label": "Stay awake",
+        "attribute": "constitution",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Pinch yourself.",
+        "onSuccess": {
+          "text": "Eyes open."
+        },
+        "onFailure": {
+          "text": "Head nods..."
+        }
+      },
+      {
+        "id": "spot",
+        "name": "Spot them",
+        "label": "Spot them",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "There, by the well.",
+        "onSuccess": {
+          "text": "A cloaked figure and two shambling corpses with buckets."
+        },
+        "onFailure": {
+          "text": "A shape by the well, then gone."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "Caught in the act!",
+      "next": "encampment_well_fight"
+    },
+    "onFailure": {
+      "text": "By morning the water tastes of ashes again. Try again before it's too late.",
+      "effects": [
+        {
+          "type": "reputation",
+          "faction": "encampment",
+          "amount": -50
+        }
+      ]
+    }
+  },
+  {
+    "id": "encampment_well_fight",
+    "type": "battle",
+    "icon": "💀",
+    "provoked": true,
+    "text": "The poisoner drops his bucket and draws a bone knife.",
+    "monsters": [
+      {
+        "id": "grave_robber",
+        "count": 1
+      },
+      {
+        "id": "shambling_corpse",
+        "count": 2
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The bucket is full of grave-water and black salts. Hizard smashes it."
+      },
+      {
+        "type": "reputation",
+        "faction": "encampment",
+        "amount": 200
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "necro_rites_begun"
+          },
+          {
+            "type": "factionStat",
+            "faction": "necromancer",
+            "stat": "dread",
+            "max": 39
+          },
+          {
+            "type": "notFlag",
+            "flag": "rite_well_thwarted"
+          }
+        ],
+        "then": [
+          {
+            "type": "setFlag",
+            "flag": "rite_well_thwarted"
+          },
+          {
+            "type": "text",
+            "text": "💀 The Encampment's well stays clean. One of the Necromancer's Rites (The Poisoned Well) will never be finished now."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "city_siege_of_isaborne",
+    "type": "story",
+    "icon": "💀",
+    "text": "The bells ring backwards. Out of the hills to the east comes an army that makes no sound: the first kings in rusted crowns, the drowned dead, the paupers of the Plague Pits, thousands of them. The gates open on their own. And on the palace balcony stands King Aldric, the Hollow Crown on his brow and nothing behind his eyes, and beside him, patient and kind, his Physician-Royal.",
+    "choices": [
+      {
+        "label": "Fight!",
+        "text": "{Party} fights until there is nothing to fight for. By dawn, the city belongs to the dead.",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "king_dead"
+          },
+          {
+            "type": "setFlag",
+            "flag": "hollow_king_risen"
+          },
+          {
+            "type": "setZoneState",
+            "zone": "isaborne",
+            "state": "enslaved"
+          },
+          {
+            "type": "hurt",
+            "amount": [
+              5,
+              10
+            ],
+            "damageType": "dark"
+          },
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "zoneState",
+                "zone": "kedric_valley",
+                "states": [
+                  "kings_peace",
+                  "long_winter",
+                  "concord",
+                  "nestors_road"
+                ]
+              }
+            ],
+            "then": [
+              {
+                "type": "setZoneState",
+                "zone": "kedric_valley",
+                "state": "barrows_wake"
+              }
+            ]
+          },
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "zoneState",
+                "zone": "greenwood",
+                "states": [
+                  "quiet_wood"
+                ]
+              }
+            ],
+            "then": [
+              {
+                "type": "setZoneState",
+                "zone": "greenwood",
+                "state": "grey_blight"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Flee into the sewers",
+        "text": "{Party} runs with the living into the dark. Above, the dead march through the streets until morning.",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "king_dead"
+          },
+          {
+            "type": "setFlag",
+            "flag": "hollow_king_risen"
+          },
+          {
+            "type": "setZoneState",
+            "zone": "isaborne",
+            "state": "enslaved"
+          },
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "zoneState",
+                "zone": "kedric_valley",
+                "states": [
+                  "kings_peace",
+                  "long_winter",
+                  "concord",
+                  "nestors_road"
+                ]
+              }
+            ],
+            "then": [
+              {
+                "type": "setZoneState",
+                "zone": "kedric_valley",
+                "state": "barrows_wake"
+              }
+            ]
+          },
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "zoneState",
+                "zone": "greenwood",
+                "states": [
+                  "quiet_wood"
+                ]
+              }
+            ],
+            "then": [
+              {
+                "type": "setZoneState",
+                "zone": "greenwood",
+                "state": "grey_blight"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "type": "not",
+        "conditions": [
+          {
+            "type": "zoneState",
+            "zone": "isaborne",
+            "states": [
+              "enslaved"
+            ]
+          }
+        ]
+      },
+      {
+        "type": "factionStat",
+        "faction": "necromancer",
+        "stat": "dread",
+        "min": 100
+      },
+      {
+        "type": "not",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "rite_bones_thwarted"
+          }
+        ]
+      },
+      {
+        "type": "not",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "rite_well_thwarted"
+          }
+        ]
+      },
+      {
+        "type": "not",
+        "conditions": [
+          {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "flag",
+                "flag": "rite_drowned_thwarted"
+              },
+              {
+                "type": "flag",
+                "flag": "brine_choir_defeated"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "not",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "rite_crown_thwarted"
+          }
+        ]
+      },
+      {
+        "type": "not",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "rite_breath_thwarted"
+          }
+        ]
+      },
+      {
+        "type": "notFlag",
+        "flag": "necromancer_defeated"
+      }
+    ]
+  },
+  {
+    "id": "encampment_path_central_fire",
+    "type": "path",
+    "to": "encampment_central_fire",
+    "text": "Between the tents, a big communal fire burns, with refugees cooking around it and a lizardfolk in a patched coat holding court from a battered chair."
+  },
+  {
+    "id": "pits_path_sealed_door",
+    "type": "path",
+    "to": "pits_sealed_door",
+    "text": "At the very bottom of the pits, the air turns bitterly cold, and in the gloom there is an iron door sealed with black wax and chalk."
+  },
+  {
+    "id": "pits_gravebloom",
+    "type": "story",
+    "icon": "🥀",
+    "text": "On an old plague grave, a single pale flower has pushed up through the lime: gravebloom, which only grows where the dead lie thick.",
+    "choices": [
+      {
+        "label": "Pick it, roots and all",
+        "effects": [
+          {
+            "type": "questProgress",
+            "quest": "potion_clean_distillate",
+            "goal": 3
+          }
+        ],
+        "text": "{Leader} lifts it out with the roots and soil intact. It smells faintly of rain on stone."
+      },
+      {
+        "label": "Leave it for now"
+      }
+    ],
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "potion_clean_distillate",
+        "status": "active"
+      },
+      {
+        "type": "questGoal",
+        "quest": "potion_clean_distillate",
+        "goal": 3,
+        "done": false
+      }
+    ]
+  }
+]

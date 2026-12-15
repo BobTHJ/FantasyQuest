@@ -1,0 +1,2972 @@
+[
+  {
+    "id": "palace_path_gates",
+    "type": "path",
+    "to": "isaborne_palace_gates",
+    "text": "A broad avenue lined with statues ends at a pair of towering gilded gates. Beyond them, at the top of a long rise, stands the Royal Palace."
+  },
+  {
+    "id": "palace_path_magisterium",
+    "type": "path",
+    "to": "isaborne_magisterium_tower",
+    "text": "Above the rooftops rises a tower of blue-grey stone crowned with a copper dome. Students in robes stream toward it: the Magisterium."
+  },
+  {
+    "id": "palace_path_temple",
+    "type": "path",
+    "to": "isaborne_temple_grounds",
+    "text": "Bells ring out across a wide square, and {party} follows the sound to white marble steps beneath a blazing golden sunburst: the Temple of Ozius."
+  },
+  {
+    "id": "palace_heralds_proclamation",
+    "type": "story",
+    "icon": "📯",
+    "text": "A herald in royal blue climbs onto the rim of a fountain, unrolls a scroll and clears his throat. \"Hear ye! By order of the Crown: His Majesty King Aldric rests and recovers, and will not hold court until he is well. Until then, the Lord Chancellor speaks with the King's voice in all matters!\" A murmur runs through the crowd. The herald moves on to the city notices.",
+    "effects": [
+      {
+        "type": "random",
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "\"Notice: the North Gate will close at dusk each night this week for repairs to the portcullis.\""
+          },
+          {
+            "weight": 1,
+            "text": "\"Notice: an envoy of the Principality of Vashti arrives within the month. The Crown expects all citizens to be courteous to our guests.\""
+          },
+          {
+            "weight": 1,
+            "text": "\"Notice: the Temple of Ozius will celebrate the Feast of the Dawn at the next new moon. Alms will be given at the Temple steps.\""
+          },
+          {
+            "weight": 1,
+            "text": "\"Notice: the Magisterium will hold an open lecture on the Nature of Ley Lines. All curious citizens are welcome.\""
+          },
+          {
+            "weight": 1,
+            "text": "\"Notice: by order of the City Watch, a curfew is in force in the Slums after midnight.\""
+          },
+          {
+            "weight": 1,
+            "text": "\"Notice: a grand tournament is to be held in His Majesty's honor. The date will be proclaimed in due course.\""
+          }
+        ]
+      }
+    ],
+    "choices": [
+      {
+        "label": "Listen to the crowd",
+        "text": "All around, the crowd mutters. A noble's liveried servant looks smugly pleased: \"About time the Chancellor had the reins.\" A young woman in Magisterium robes scoffs: \"Rests? Nobody's seen him in a month.\" An acolyte in temple white is praying under her breath for the King's health, and glaring at the robed girl.",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "court_factions_heard"
+          }
+        ]
+      },
+      {
+        "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "palace_sermon_spectacle",
+    "type": "story",
+    "icon": "🎭",
+    "once": true,
+    "text": "A crowd has gathered in the plaza. On one side, a Magisterium apprentice is delighting children with illusions: glowing butterflies, a tiny dragon made of light. On the other, a preacher of Ozius in white robes is shouting him down. \"Sorcery! Unsanctioned witchcraft before innocent eyes!\" The children's parents look uneasy, and someone in the crowd picks up a stone.",
+    "choices": [
+      {
+        "label": "Side with the preacher",
+        "text": "{Leader} steps forward and agrees loudly that such tricks have no place before children. The preacher beams; the apprentice snatches up his things and flees to jeers.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "radiant_order",
+            "amount": 150
+          },
+          {
+            "type": "reputation",
+            "faction": "azure_conclave",
+            "amount": -100
+          },
+          {
+            "type": "factionStat",
+            "faction": "azure_conclave",
+            "stat": "suspicion",
+            "amount": 10
+          }
+        ]
+      },
+      {
+        "label": "Defend the apprentice",
+        "text": "{Leader} stands between the apprentice and the crowd and reminds them that the boy has hurt no one. The preacher calls down Ozius's judgement on {leader}, but the stone drops, and the apprentice gives warm thanks.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "azure_conclave",
+            "amount": 150
+          },
+          {
+            "type": "reputation",
+            "faction": "radiant_order",
+            "amount": -100
+          },
+          {
+            "type": "factionStat",
+            "faction": "radiant_order",
+            "stat": "suspicion",
+            "amount": 10
+          }
+        ]
+      },
+      {
+        "label": "Try to calm everyone down",
+        "text": "{Leader} raises {his} hands and steps into the middle of it.",
+        "next": "sermon_defuse"
+      },
+      {
+        "label": "Walk away",
+        "text": "Not the party's fight. Behind {party}, the shouting grows louder."
+      }
+    ]
+  },
+  {
+    "id": "sermon_defuse",
+    "type": "storyChallenge",
+    "name": "Calming the Crowd",
+    "icon": "🕊️",
+    "text": "Talk the preacher down, soothe the apprentice, and get the crowd to see sense before someone gets hurt.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Calmed",
+      "failureLabel": "Inflamed",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "preacher",
+        "name": "Reason with the preacher",
+        "label": "Persuade",
+        "attribute": "charisma",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Appeal to Ozius's mercy toward children.",
+        "onSuccess": {
+          "text": "The preacher hesitates, then lowers his finger. \"Ozius is merciful,\" he allows."
+        },
+        "onFailure": {
+          "text": "\"Do not lecture me on Ozius!\" he thunders, louder than ever."
+        }
+      },
+      {
+        "id": "apprentice",
+        "name": "Calm the apprentice",
+        "label": "Reassure",
+        "attribute": "wisdom",
+        "difficulty": "average",
+        "who": "same",
+        "text": "Get the boy to put the illusions away before he panics.",
+        "onSuccess": {
+          "text": "The apprentice lets the light-dragon fade and nods gratefully."
+        },
+        "onFailure": {
+          "text": "The frightened boy's illusion flares into a burst of light, and someone screams."
+        }
+      },
+      {
+        "id": "crowd",
+        "name": "Address the crowd",
+        "label": "Speak",
+        "attribute": "charisma",
+        "difficulty": "difficult",
+        "who": "same",
+        "text": "Remind them they're neighbors, not a mob.",
+        "onSuccess": {
+          "text": "A few people laugh sheepishly. The stone drops."
+        },
+        "onFailure": {
+          "text": "Someone shoves someone else, and it nearly turns into a brawl."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The crowd breaks up, grumbling but peaceful. The preacher and the apprentice both give {leader} a grudging nod: neither got what he wanted, but nobody got hurt.",
+      "effects": [
+        {
+          "type": "reputation",
+          "faction": "radiant_order",
+          "amount": 75
+        },
+        {
+          "type": "reputation",
+          "faction": "azure_conclave",
+          "amount": 75
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "The crowd scatters in a flurry of shoving and curses. Both the preacher and the apprentice blame {leader} for the scene.",
+      "effects": [
+        {
+          "type": "reputation",
+          "faction": "radiant_order",
+          "amount": -50
+        },
+        {
+          "type": "reputation",
+          "faction": "azure_conclave",
+          "amount": -50
+        }
+      ]
+    }
+  },
+  {
+    "id": "slums_meet_rocco",
+    "type": "story",
+    "icon": "🎩",
+    "npc": "rocco",
+    "conditions": [
+      {
+        "type": "notFlag",
+        "flag": "met_rocco"
+      }
+    ],
+    "text": "A wiry man in a battered hat falls into step beside {leader} and tips it. \"New faces get noticed down here, friend. Name's Rocco. If you ever find something that needs selling quiet-like, or need to know who's who in this city, you ask for Rocco. Everyone knows where to find me.\" He winks and melts back into the crowd.",
+    "effects": [
+      {
+        "type": "setFlag",
+        "flag": "met_rocco"
+      }
+    ],
+    "choices": [
+      {
+        "label": "Remember the name"
+      }
+    ]
+  },
+  {
+    "id": "palace_dropped_letter",
+    "type": "story",
+    "icon": "✉️",
+    "conditions": [
+      {
+        "type": "flag",
+        "flag": "met_rocco"
+      },
+      {
+        "type": "not",
+        "conditions": [
+          {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "quest",
+                "quest": "the_dropped_letter",
+                "status": "active"
+              },
+              {
+                "type": "quest",
+                "quest": "the_dropped_letter",
+                "status": "done"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "text": "A courier in noble livery hurries past and is jostled by a porter. Neither notices the envelope that slips from the courier's satchel and lands at {leader}'s feet: heavy cream paper, sealed in gold wax with a noble crest. By the time {leader} looks up, the courier is gone.",
+    "choices": [
+      {
+        "label": "Pick up the letter",
+        "text": "{Leader} tucks the letter away. Rocco, down in the Slums, will know what it's worth.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "sealed_letter"
+          },
+          {
+            "type": "startQuest",
+            "quest": "the_dropped_letter"
+          }
+        ]
+      },
+      {
+        "label": "Leave it",
+        "text": "{Leader} leaves the letter where it lies. Someone else will find it."
+      }
+    ]
+  },
+  {
+    "id": "reseal_the_letter",
+    "type": "storyChallenge",
+    "name": "Reading the Letter",
+    "icon": "🕯️",
+    "text": "In a quiet corner, {leader} warms a thin knife over a candle. Lift the seal, read quickly, reseal it without a trace.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Undetected",
+      "failureLabel": "Marks left",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "lift",
+        "name": "Lift the seal",
+        "label": "Lift",
+        "attribute": "dexterity",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Slide the warm blade under the wax without cracking it.",
+        "onSuccess": {
+          "text": "The seal lifts cleanly in one piece."
+        },
+        "onFailure": {
+          "text": "A hairline crack runs through the wax."
+        }
+      },
+      {
+        "id": "read",
+        "name": "Read it",
+        "label": "Read",
+        "attribute": "perception",
+        "difficulty": "easy",
+        "who": "same",
+        "text": "Read it quickly and remember every word.",
+        "onSuccess": {
+          "text": "The Chancellor's hand: payments of gold, every month, to \"our friends in the Greenwood\", to keep certain caravans unlucky."
+        },
+        "onFailure": {
+          "text": "Footsteps! A panicked skim, and a thumb smudges the ink."
+        }
+      },
+      {
+        "id": "reseal",
+        "name": "Reseal it",
+        "label": "Reseal",
+        "attribute": "dexterity",
+        "difficulty": "difficult",
+        "who": "same",
+        "text": "Press the warm wax back down exactly as it was.",
+        "onSuccess": {
+          "text": "Not a mark. No one could tell."
+        },
+        "onFailure": {
+          "text": "The wax sets crooked. It might pass a quick glance."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The letter looks untouched, and {party} knows the Chancellor's secret: he's been paying the Thornfang to rob his rivals' caravans.",
+      "effects": [
+        {
+          "type": "setFlag",
+          "flag": "letter_opened"
+        },
+        {
+          "type": "setFlag",
+          "flag": "chancellor_secret"
+        },
+        {
+          "type": "questProgress",
+          "quest": "letter_read_between_lines"
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "Enough to get the gist: the Chancellor is paying someone in the Greenwood. But the seal is plainly marked. Master Vale will notice.",
+      "effects": [
+        {
+          "type": "setFlag",
+          "flag": "letter_opened"
+        },
+        {
+          "type": "setFlag",
+          "flag": "chancellor_secret"
+        },
+        {
+          "type": "factionStat",
+          "faction": "gilded_chamber",
+          "stat": "suspicion",
+          "amount": 30
+        },
+        {
+          "type": "questProgress",
+          "quest": "letter_read_between_lines"
+        }
+      ]
+    }
+  },
+  {
+    "id": "followed_gilded_chamber",
+    "type": "story",
+    "icon": "👣",
+    "conditions": [
+      {
+        "type": "any",
+        "conditions": [
+          {
+            "type": "factionStat",
+            "faction": "gilded_chamber",
+            "stat": "suspicion",
+            "min": 40
+          },
+          {
+            "type": "reputation",
+            "faction": "gilded_chamber",
+            "max": "disliked"
+          }
+        ]
+      }
+    ],
+    "text": "The same face three streets back, and again by the last fountain: a well-dressed figure with a gold signet ring. Whenever {leader} turns, they're suddenly very interested in a shop window. Someone in the Gilded Chamber is having {party} followed.",
+    "choices": [
+      {
+        "label": "Try to catch them",
+        "text": "{Leader} doubles back sharply.",
+        "next": "chase_gilded_chamber"
+      },
+      {
+        "label": "Lose them in the crowd",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 1,
+                "text": "Through a market crowd and out the far side. Looking back, {leader} sees the shadow is gone."
+              },
+              {
+                "weight": 1,
+                "text": "Lost them... but a minute later there they are again, noting where {party} is headed.",
+                "effects": [
+                  {
+                    "type": "factionStat",
+                    "faction": "gilded_chamber",
+                    "stat": "suspicion",
+                    "amount": 5
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Ignore them",
+        "text": "Let them watch. They'll report everything the party did today.",
+        "effects": [
+          {
+            "type": "factionStat",
+            "faction": "gilded_chamber",
+            "stat": "suspicion",
+            "amount": 5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "chase_gilded_chamber",
+    "type": "storyChallenge",
+    "name": "Catch the Spy",
+    "icon": "🏃",
+    "text": "The shadow bolts the moment they realise they've been spotted. After them!",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Gaining",
+      "failureLabel": "Losing them",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "spot",
+        "name": "Keep them in sight",
+        "label": "Watch",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "They duck into the crowd.",
+        "onSuccess": {
+          "text": "There: a flash of their cloak turning into an alley."
+        },
+        "onFailure": {
+          "text": "The crowd swallows them for a moment."
+        }
+      },
+      {
+        "id": "run",
+        "name": "Run them down",
+        "label": "Sprint",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "same",
+        "text": "Through a market, over a cart, down a stair.",
+        "onSuccess": {
+          "text": "A vault over the cart closes the gap."
+        },
+        "onFailure": {
+          "text": "A crash into a fruit stall. Apples everywhere."
+        }
+      },
+      {
+        "id": "corner",
+        "name": "Corner them",
+        "label": "Cut them off",
+        "attribute": "perception",
+        "difficulty": "difficult",
+        "who": "same",
+        "text": "Guess which way they'll go.",
+        "onSuccess": {
+          "text": "A shortcut, and they run straight into {leader}."
+        },
+        "onFailure": {
+          "text": "Wrong guess."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "{Leader} pins the shadow against a wall in a narrow alley. They're breathing hard, and their eyes dart for a way out.",
+      "next": "caught_gilded_chamber"
+    },
+    "onFailure": {
+      "text": "They're gone. And now they know {party} is on to them.",
+      "effects": [
+        {
+          "type": "factionStat",
+          "faction": "gilded_chamber",
+          "stat": "suspicion",
+          "amount": 10
+        }
+      ]
+    }
+  },
+  {
+    "id": "caught_gilded_chamber",
+    "type": "story",
+    "icon": "🫵",
+    "text": "Cornered, the spy admits nothing, but {leader} has seen enough to know they work for the Gilded Chamber.",
+    "choices": [
+      {
+        "label": "Deal with them here, in the alley",
+        "text": "There are no witnesses in this alley. The spy draws a blade.",
+        "effects": [
+          {
+            "type": "factionStat",
+            "faction": "gilded_chamber",
+            "stat": "suspicion",
+            "amount": -15
+          }
+        ],
+        "next": "fight_gilded_chamber"
+      },
+      {
+        "label": "Drag them out and expose them publicly",
+        "text": "{Leader} hauls the spy into the square and loudly announces who sent them. The crowd jeers; the Gilded Chamber is embarrassed, and its rivals are delighted.",
+        "effects": [
+          {
+            "type": "factionStat",
+            "faction": "gilded_chamber",
+            "stat": "suspicion",
+            "amount": -25
+          },
+          {
+            "type": "reputation",
+            "faction": "gilded_chamber",
+            "amount": -100
+          },
+          {
+            "type": "reputation",
+            "faction": "azure_conclave",
+            "amount": 50
+          },
+          {
+            "type": "reputation",
+            "faction": "radiant_order",
+            "amount": 50
+          }
+        ]
+      },
+      {
+        "label": "Let them go with a warning",
+        "text": "\"Tell your masters I'm not their concern.\" The spy scurries off. They'll be more careful next time.",
+        "effects": [
+          {
+            "type": "factionStat",
+            "faction": "gilded_chamber",
+            "stat": "suspicion",
+            "amount": -5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "fight_gilded_chamber",
+    "type": "battle",
+    "icon": "⚔️",
+    "provoked": true,
+    "text": "Steel flashes in the shadows of the alley.",
+    "monsters": [
+      {
+        "id": "chamber_informant",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "followed_azure_conclave",
+    "type": "story",
+    "icon": "👣",
+    "conditions": [
+      {
+        "type": "any",
+        "conditions": [
+          {
+            "type": "factionStat",
+            "faction": "azure_conclave",
+            "stat": "suspicion",
+            "min": 40
+          },
+          {
+            "type": "reputation",
+            "faction": "azure_conclave",
+            "max": "disliked"
+          }
+        ]
+      }
+    ],
+    "text": "The same face three streets back, and again by the last fountain: a figure in a plain grey cloak, with ink-stained fingers. Whenever {leader} turns, they're suddenly very interested in a shop window. Someone in the Azure Conclave is having {party} followed.",
+    "choices": [
+      {
+        "label": "Try to catch them",
+        "text": "{Leader} doubles back sharply.",
+        "next": "chase_azure_conclave"
+      },
+      {
+        "label": "Lose them in the crowd",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 1,
+                "text": "Through a market crowd and out the far side. Looking back, {leader} sees the shadow is gone."
+              },
+              {
+                "weight": 1,
+                "text": "Lost them... but a minute later there they are again, noting where {party} is headed.",
+                "effects": [
+                  {
+                    "type": "factionStat",
+                    "faction": "azure_conclave",
+                    "stat": "suspicion",
+                    "amount": 5
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Ignore them",
+        "text": "Let them watch. They'll report everything the party did today.",
+        "effects": [
+          {
+            "type": "factionStat",
+            "faction": "azure_conclave",
+            "stat": "suspicion",
+            "amount": 5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "chase_azure_conclave",
+    "type": "storyChallenge",
+    "name": "Catch the Spy",
+    "icon": "🏃",
+    "text": "The shadow bolts the moment they realise they've been spotted. After them!",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Gaining",
+      "failureLabel": "Losing them",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "spot",
+        "name": "Keep them in sight",
+        "label": "Watch",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "They duck into the crowd.",
+        "onSuccess": {
+          "text": "There: a flash of their cloak turning into an alley."
+        },
+        "onFailure": {
+          "text": "The crowd swallows them for a moment."
+        }
+      },
+      {
+        "id": "run",
+        "name": "Run them down",
+        "label": "Sprint",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "same",
+        "text": "Through a market, over a cart, down a stair.",
+        "onSuccess": {
+          "text": "A vault over the cart closes the gap."
+        },
+        "onFailure": {
+          "text": "A crash into a fruit stall. Apples everywhere."
+        }
+      },
+      {
+        "id": "corner",
+        "name": "Corner them",
+        "label": "Cut them off",
+        "attribute": "perception",
+        "difficulty": "difficult",
+        "who": "same",
+        "text": "Guess which way they'll go.",
+        "onSuccess": {
+          "text": "A shortcut, and they run straight into {leader}."
+        },
+        "onFailure": {
+          "text": "Wrong guess."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "{Leader} pins the shadow against a wall in a narrow alley. They're breathing hard, and their eyes dart for a way out.",
+      "next": "caught_azure_conclave"
+    },
+    "onFailure": {
+      "text": "They're gone. And now they know {party} is on to them.",
+      "effects": [
+        {
+          "type": "factionStat",
+          "faction": "azure_conclave",
+          "stat": "suspicion",
+          "amount": 10
+        }
+      ]
+    }
+  },
+  {
+    "id": "caught_azure_conclave",
+    "type": "story",
+    "icon": "🫵",
+    "text": "Cornered, the spy admits nothing, but {leader} has seen enough to know they work for the Azure Conclave.",
+    "choices": [
+      {
+        "label": "Deal with them here, in the alley",
+        "text": "There are no witnesses in this alley. The spy draws a blade.",
+        "effects": [
+          {
+            "type": "factionStat",
+            "faction": "azure_conclave",
+            "stat": "suspicion",
+            "amount": -15
+          }
+        ],
+        "next": "fight_azure_conclave"
+      },
+      {
+        "label": "Drag them out and expose them publicly",
+        "text": "{Leader} hauls the spy into the square and loudly announces who sent them. The crowd jeers; the Azure Conclave is embarrassed, and its rivals are delighted.",
+        "effects": [
+          {
+            "type": "factionStat",
+            "faction": "azure_conclave",
+            "stat": "suspicion",
+            "amount": -25
+          },
+          {
+            "type": "reputation",
+            "faction": "azure_conclave",
+            "amount": -100
+          },
+          {
+            "type": "reputation",
+            "faction": "gilded_chamber",
+            "amount": 50
+          },
+          {
+            "type": "reputation",
+            "faction": "radiant_order",
+            "amount": 50
+          }
+        ]
+      },
+      {
+        "label": "Let them go with a warning",
+        "text": "\"Tell your masters I'm not their concern.\" The spy scurries off. They'll be more careful next time.",
+        "effects": [
+          {
+            "type": "factionStat",
+            "faction": "azure_conclave",
+            "stat": "suspicion",
+            "amount": -5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "fight_azure_conclave",
+    "type": "battle",
+    "icon": "⚔️",
+    "provoked": true,
+    "text": "Steel flashes in the shadows of the alley.",
+    "monsters": [
+      {
+        "id": "conclave_watcher",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "followed_radiant_order",
+    "type": "story",
+    "icon": "👣",
+    "conditions": [
+      {
+        "type": "any",
+        "conditions": [
+          {
+            "type": "factionStat",
+            "faction": "radiant_order",
+            "stat": "suspicion",
+            "min": 40
+          },
+          {
+            "type": "reputation",
+            "faction": "radiant_order",
+            "max": "disliked"
+          }
+        ]
+      }
+    ],
+    "text": "The same face three streets back, and again by the last fountain: a heavyset man with a sunburst pin half-hidden under his collar. Whenever {leader} turns, they're suddenly very interested in a shop window. Someone in the Radiant Order is having {party} followed.",
+    "choices": [
+      {
+        "label": "Try to catch them",
+        "text": "{Leader} doubles back sharply.",
+        "next": "chase_radiant_order"
+      },
+      {
+        "label": "Lose them in the crowd",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 1,
+                "text": "Through a market crowd and out the far side. Looking back, {leader} sees the shadow is gone."
+              },
+              {
+                "weight": 1,
+                "text": "Lost them... but a minute later there they are again, noting where {party} is headed.",
+                "effects": [
+                  {
+                    "type": "factionStat",
+                    "faction": "radiant_order",
+                    "stat": "suspicion",
+                    "amount": 5
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Ignore them",
+        "text": "Let them watch. They'll report everything the party did today.",
+        "effects": [
+          {
+            "type": "factionStat",
+            "faction": "radiant_order",
+            "stat": "suspicion",
+            "amount": 5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "chase_radiant_order",
+    "type": "storyChallenge",
+    "name": "Catch the Spy",
+    "icon": "🏃",
+    "text": "The shadow bolts the moment they realise they've been spotted. After them!",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Gaining",
+      "failureLabel": "Losing them",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "spot",
+        "name": "Keep them in sight",
+        "label": "Watch",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "They duck into the crowd.",
+        "onSuccess": {
+          "text": "There: a flash of their cloak turning into an alley."
+        },
+        "onFailure": {
+          "text": "The crowd swallows them for a moment."
+        }
+      },
+      {
+        "id": "run",
+        "name": "Run them down",
+        "label": "Sprint",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "same",
+        "text": "Through a market, over a cart, down a stair.",
+        "onSuccess": {
+          "text": "A vault over the cart closes the gap."
+        },
+        "onFailure": {
+          "text": "A crash into a fruit stall. Apples everywhere."
+        }
+      },
+      {
+        "id": "corner",
+        "name": "Corner them",
+        "label": "Cut them off",
+        "attribute": "perception",
+        "difficulty": "difficult",
+        "who": "same",
+        "text": "Guess which way they'll go.",
+        "onSuccess": {
+          "text": "A shortcut, and they run straight into {leader}."
+        },
+        "onFailure": {
+          "text": "Wrong guess."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "{Leader} pins the shadow against a wall in a narrow alley. They're breathing hard, and their eyes dart for a way out.",
+      "next": "caught_radiant_order"
+    },
+    "onFailure": {
+      "text": "They're gone. And now they know {party} is on to them.",
+      "effects": [
+        {
+          "type": "factionStat",
+          "faction": "radiant_order",
+          "stat": "suspicion",
+          "amount": 10
+        }
+      ]
+    }
+  },
+  {
+    "id": "caught_radiant_order",
+    "type": "story",
+    "icon": "🫵",
+    "text": "Cornered, the spy admits nothing, but {leader} has seen enough to know they work for the Radiant Order.",
+    "choices": [
+      {
+        "label": "Deal with them here, in the alley",
+        "text": "There are no witnesses in this alley. The spy draws a blade.",
+        "effects": [
+          {
+            "type": "factionStat",
+            "faction": "radiant_order",
+            "stat": "suspicion",
+            "amount": -15
+          }
+        ],
+        "next": "fight_radiant_order"
+      },
+      {
+        "label": "Drag them out and expose them publicly",
+        "text": "{Leader} hauls the spy into the square and loudly announces who sent them. The crowd jeers; the Radiant Order is embarrassed, and its rivals are delighted.",
+        "effects": [
+          {
+            "type": "factionStat",
+            "faction": "radiant_order",
+            "stat": "suspicion",
+            "amount": -25
+          },
+          {
+            "type": "reputation",
+            "faction": "radiant_order",
+            "amount": -100
+          },
+          {
+            "type": "reputation",
+            "faction": "gilded_chamber",
+            "amount": 50
+          },
+          {
+            "type": "reputation",
+            "faction": "azure_conclave",
+            "amount": 50
+          }
+        ]
+      },
+      {
+        "label": "Let them go with a warning",
+        "text": "\"Tell your masters I'm not their concern.\" The spy scurries off. They'll be more careful next time.",
+        "effects": [
+          {
+            "type": "factionStat",
+            "faction": "radiant_order",
+            "stat": "suspicion",
+            "amount": -5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "fight_radiant_order",
+    "type": "battle",
+    "icon": "⚔️",
+    "provoked": true,
+    "text": "Steel flashes in the shadows of the alley.",
+    "monsters": [
+      {
+        "id": "order_inquisitor",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "palace_gates_closed",
+    "type": "story",
+    "icon": "🏰",
+    "npc": "palace_guard_captain",
+    "text": "As {party} approaches the gates, Captain Hollis steps into the way, halberd grounded. \"Halt. The palace is closed to all visitors while His Majesty recovers. No one passes these gates without a Writ of Audience.\"",
+    "effects": [
+      {
+        "type": "setFlag",
+        "flag": "palace_gates_turned_away"
+      }
+    ],
+    "choices": [
+      {
+        "label": "Ask how to get a Writ of Audience",
+        "text": "\"A writ is granted by the Lord Chancellor's office,\" the captain says, nodding at a thin man in black by the guardhouse, \"to those with a patron at court who'll vouch for them. Master Vale there draws them up. If you have no friends in high places, I suggest you make some: the Courtly Favors board is a fine place to start.\""
+      },
+      {
+        "label": "Try to talk a way in",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 4,
+                "text": "The captain listens to {leader}'s story without blinking. \"No.\""
+              },
+              {
+                "weight": 1,
+                "text": "The captain listens, then makes a note of {leader}'s name. \"The Chancellor's office likes to know who's been asking.\"",
+                "effects": [
+                  {
+                    "type": "factionStat",
+                    "faction": "gilded_chamber",
+                    "stat": "suspicion",
+                    "amount": 10
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave"
+      }
+    ]
+  },
+  {
+    "id": "palace_salon_invitation",
+    "type": "story",
+    "icon": "💌",
+    "npc": "vessaline_steward",
+    "once": true,
+    "conditions": [
+      {
+        "type": "any",
+        "conditions": [
+          {
+            "type": "reputation",
+            "faction": "gilded_chamber",
+            "min": "honored"
+          },
+          {
+            "type": "reputation",
+            "faction": "azure_conclave",
+            "min": "honored"
+          },
+          {
+            "type": "reputation",
+            "faction": "radiant_order",
+            "min": "honored"
+          },
+          {
+            "type": "flag",
+            "flag": "letter_resolved"
+          }
+        ]
+      }
+    ],
+    "text": "A steward in rose-and-silver livery approaches with a bow and a silver tray. On it lies a gold-edged card. \"Lady Vessaline presents her compliments. Her ladyship has heard a great deal about you, from the highest halls to the lowest alleys, and would be delighted to receive you at her salon.\"",
+    "choices": [
+      {
+        "label": "Accept the invitation",
+        "effects": [
+          {
+            "type": "openPath",
+            "from": "isaborne_palace_district",
+            "to": "isaborne_vessaline_salon"
+          }
+        ],
+        "text": "{Leader} takes the card. It smells faintly of roses. The steward bows: the rose-and-silver doors of the Salon will open for {party} from now on."
+      }
+    ]
+  },
+  {
+    "id": "salon_first_evening",
+    "type": "story",
+    "icon": "🥂",
+    "npc": "lady_vessaline",
+    "effects": [
+      {
+        "type": "setFlag",
+        "flag": "salon_first_evening"
+      }
+    ],
+    "text": "Lady Vessaline sweeps toward {leader} through the candlelight and takes both {his} hands. \"There you are! Come, you simply must meet everyone.\" In the next hour {leader} meets them all: the silver-haired Lord Chancellor Aurelian Vane, smiling with his mouth but not his eyes; Archmagister Ysolde Marrow, who asks three questions {leader} can't answer and seems pleased; and High Hierophant Benedikt Hale, who gives a blessing and studies {leader} as if weighing {his} soul. Each, in turn, draws {him} aside for a quiet word.",
+    "choices": [
+      {
+        "label": "Spend the evening with the Chancellor's circle",
+        "text": "Vane introduces {leader} to a dozen lords and ladies whose names {he} will never remember. \"The Chamber looks after its friends,\" he murmurs.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "gilded_chamber",
+            "amount": 150
+          },
+          {
+            "type": "factionStat",
+            "faction": "azure_conclave",
+            "stat": "suspicion",
+            "amount": 5
+          },
+          {
+            "type": "factionStat",
+            "faction": "radiant_order",
+            "stat": "suspicion",
+            "amount": 5
+          }
+        ]
+      },
+      {
+        "label": "Spend the evening with the Archmagister",
+        "text": "Marrow talks ley lines and politics until the candles burn low. \"The future belongs to those who understand it,\" she says. \"Do try to be one of them.\"",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "azure_conclave",
+            "amount": 150
+          },
+          {
+            "type": "factionStat",
+            "faction": "gilded_chamber",
+            "stat": "suspicion",
+            "amount": 5
+          },
+          {
+            "type": "factionStat",
+            "faction": "radiant_order",
+            "stat": "suspicion",
+            "amount": 5
+          }
+        ]
+      },
+      {
+        "label": "Spend the evening with the High Hierophant",
+        "text": "Hale speaks gravely of duty and of a city that has lost its way. \"Ozius needs servants who walk in the world,\" he says. \"Think on it.\"",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "radiant_order",
+            "amount": 150
+          },
+          {
+            "type": "factionStat",
+            "faction": "gilded_chamber",
+            "stat": "suspicion",
+            "amount": 5
+          },
+          {
+            "type": "factionStat",
+            "faction": "azure_conclave",
+            "stat": "suspicion",
+            "amount": 5
+          }
+        ]
+      },
+      {
+        "label": "Work the whole room",
+        "text": "{Leader} drifts from circle to circle, charming everyone a little. All three of them notice.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "gilded_chamber",
+            "amount": 75
+          },
+          {
+            "type": "reputation",
+            "faction": "azure_conclave",
+            "amount": 75
+          },
+          {
+            "type": "reputation",
+            "faction": "radiant_order",
+            "amount": 75
+          },
+          {
+            "type": "factionStat",
+            "faction": "gilded_chamber",
+            "stat": "suspicion",
+            "amount": 10
+          },
+          {
+            "type": "factionStat",
+            "faction": "azure_conclave",
+            "stat": "suspicion",
+            "amount": 10
+          },
+          {
+            "type": "factionStat",
+            "faction": "radiant_order",
+            "stat": "suspicion",
+            "amount": 10
+          }
+        ]
+      },
+      {
+        "label": "Ask Lady Vessaline how she heard of the party",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "met_rocco"
+          }
+        ],
+        "text": "Lady Vessaline laughs softly and leans close. \"A little bird from the Slums, darling. A bird in a battered hat.\" She taps her nose. \"Rocco has been mine for years. Do keep it to yourself: he's so much more useful when people think he works for anyone with coin.\"",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "rocco_works_for_vessaline"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "salon_invite_gilded_chamber",
+    "type": "story",
+    "icon": "💌",
+    "text": "\"Tell me,\" says Orrin, \"who else is on her list? The Chancellor would be grateful.\"",
+    "choices": [
+      {
+        "label": "Tell them the guest list",
+        "text": "Orrin Vale gives warm thanks, and makes a careful note.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "gilded_chamber",
+            "amount": 100
+          },
+          {
+            "type": "factionStat",
+            "faction": "gilded_chamber",
+            "stat": "suspicion",
+            "amount": -5
+          },
+          {
+            "type": "setFlag",
+            "flag": "salon_list_leaked"
+          }
+        ]
+      },
+      {
+        "label": "Smile and say nothing",
+        "text": "Orrin Vale gives {leader} a long look. \"Discreet. How unusual.\"",
+        "effects": [
+          {
+            "type": "factionStat",
+            "faction": "gilded_chamber",
+            "stat": "suspicion",
+            "amount": 5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "salon_invite_azure_conclave",
+    "type": "story",
+    "icon": "💌",
+    "text": "\"Is the Hierophant coming?\" Selwyn asks lightly. \"It would be useful to know.\"",
+    "choices": [
+      {
+        "label": "Tell them the guest list",
+        "text": "Magister Selwyn gives warm thanks, and makes a careful note.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "azure_conclave",
+            "amount": 100
+          },
+          {
+            "type": "factionStat",
+            "faction": "azure_conclave",
+            "stat": "suspicion",
+            "amount": -5
+          },
+          {
+            "type": "setFlag",
+            "flag": "salon_list_leaked"
+          }
+        ]
+      },
+      {
+        "label": "Smile and say nothing",
+        "text": "Magister Selwyn gives {leader} a long look. \"Discreet. How unusual.\"",
+        "effects": [
+          {
+            "type": "factionStat",
+            "faction": "azure_conclave",
+            "stat": "suspicion",
+            "amount": 5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "salon_invite_radiant_order",
+    "type": "story",
+    "icon": "💌",
+    "text": "\"Who else has she invited? I'd rather not share a sofa with a necromancer-lover from the Magisterium.\"",
+    "choices": [
+      {
+        "label": "Tell them the guest list",
+        "text": "Prelate Maudra gives warm thanks, and makes a careful note.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "radiant_order",
+            "amount": 100
+          },
+          {
+            "type": "factionStat",
+            "faction": "radiant_order",
+            "stat": "suspicion",
+            "amount": -5
+          },
+          {
+            "type": "setFlag",
+            "flag": "salon_list_leaked"
+          }
+        ]
+      },
+      {
+        "label": "Smile and say nothing",
+        "text": "Prelate Maudra gives {leader} a long look. \"Discreet. How unusual.\"",
+        "effects": [
+          {
+            "type": "factionStat",
+            "faction": "radiant_order",
+            "stat": "suspicion",
+            "amount": 5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "palace_lost_lapdog",
+    "type": "story",
+    "icon": "🐩",
+    "text": "A tiny dog in a jeweled collar bolts down the avenue, its lead trailing. Behind it a lady's maid runs, skirts hitched up. \"Stop him! Please, my lady will have my position!\"",
+    "choices": [
+      {
+        "label": "Catch the dog",
+        "next": "palace_lost_lapdog_chase"
+      },
+      {
+        "label": "Let someone else deal with it"
+      }
+    ]
+  },
+  {
+    "id": "palace_lost_lapdog_chase",
+    "type": "storyChallenge",
+    "name": "Catch the Lapdog",
+    "icon": "🐩",
+    "text": "The little dog darts between carriage wheels and under a hedge.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s0",
+        "name": "Grab",
+        "label": "Grab",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Make a grab for the collar.",
+        "onSuccess": {
+          "text": "A dive, a scramble, and the dog is caught, squirming."
+        },
+        "onFailure": {
+          "text": "The dog twists free and bites on the way."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The maid presses a few coins on {leader}. Word of the rescue reaches her mistress, a lady of the Gilded Chamber.",
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": 10
+        },
+        {
+          "type": "reputation",
+          "faction": "gilded_chamber",
+          "amount": 25
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "The dog vanishes into a garden. The maid groans, and {leader} nurses a bitten hand.",
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            1,
+            2
+          ],
+          "damageType": "piercing"
+        }
+      ]
+    }
+  },
+  {
+    "id": "palace_changing_guard",
+    "type": "story",
+    "icon": "💂",
+    "text": "Drums roll as the palace guard changes shift. Soldiers in polished breastplates drill in perfect step while a crowd packs the avenue to watch.",
+    "choices": [
+      {
+        "label": "Watch the drill closely",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "text": "{Leader} studies how the soldiers set their feet and hold their weapons, and picks up a trick or two.",
+                "effects": [
+                  {
+                    "type": "addBuff",
+                    "buff": "steady_aim",
+                    "party": true
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "A hand brushes {leader}'s belt. A pickpocket is working the crowd!",
+                "effects": [
+                  {
+                    "type": "startEncounter",
+                    "encounter": "palace_parade_pickpocket"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Slip around the crowd"
+      }
+    ]
+  },
+  {
+    "id": "palace_parade_pickpocket",
+    "type": "storyChallenge",
+    "name": "Catch the Pickpocket",
+    "icon": "🫳",
+    "text": "A slight figure is easing away through the crowd with something that jingles.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s0",
+        "name": "Spot",
+        "label": "Spot",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Pick the thief out of the crowd.",
+        "onSuccess": {
+          "text": "There: the one walking too casually."
+        },
+        "onFailure": {
+          "text": "Too many faces. The thief is gone."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "{Leader} collars the thief and hands him to the nearest guard, who returns the purse with a nod. The thief's own takings go to \"the finder\".",
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": 8
+        },
+        {
+          "type": "reputation",
+          "faction": "city_guard",
+          "amount": 25
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "{Party} checks {its} purse and comes up lighter.",
+      "effects": [
+        {
+          "type": "if",
+          "conditions": [
+            {
+              "type": "hasItem",
+              "item": "gold",
+              "count": 10
+            }
+          ],
+          "then": [
+            {
+              "type": "takeItem",
+              "item": "gold",
+              "count": 10
+            }
+          ],
+          "else": [
+            {
+              "type": "takeItemOfType",
+              "tag": "food"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "palace_portrait_painter",
+    "type": "story",
+    "icon": "🎨",
+    "text": "A painter with an easel by the fountain calls out: \"A portrait, good traveller? Fifteen gold, and you'll look like a noble of the Chamber!\"",
+    "choices": [
+      {
+        "label": "Sit for a portrait (15 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 15
+          }
+        ],
+        "text": "{Leader} sits for an hour. The result is flattering, and a passing noble stops to admire it.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 15
+          },
+          {
+            "type": "addBuff",
+            "buff": "flattered",
+            "party": true
+          },
+          {
+            "type": "reputation",
+            "faction": "gilded_chamber",
+            "amount": 10
+          }
+        ]
+      },
+      {
+        "label": "Critique his work",
+        "next": "palace_portrait_critique"
+      },
+      {
+        "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "palace_portrait_critique",
+    "type": "storyChallenge",
+    "name": "Critique the Painter",
+    "icon": "🎨",
+    "text": "The painter's portraits are... ambitious. Telling him so takes tact.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s0",
+        "name": "Critique",
+        "label": "Speak",
+        "attribute": "charisma",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Choose the words carefully.",
+        "onSuccess": {
+          "text": "He frowns, looks again, and nods slowly."
+        },
+        "onFailure": {
+          "text": "He goes red, then purple."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "\"You're right, the light is all wrong.\" He fixes it on the spot, sells the painting to a passing noble and splits the fee.",
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": 6
+        },
+        {
+          "type": "reputation",
+          "faction": "gilded_chamber",
+          "amount": 15
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "He shouts after {party} down the avenue. He paints half the Chamber, and he'll tell them all.",
+      "effects": [
+        {
+          "type": "reputation",
+          "faction": "gilded_chamber",
+          "amount": -15
+        }
+      ]
+    }
+  },
+  {
+    "id": "palace_seal_cutter",
+    "type": "story",
+    "icon": "🖋️",
+    "text": "A young engraver's apprentice is being hustled down a side street by two of the Chancellor's men. He clutches a leather case to his chest and looks back at {party}, terrified.",
+    "choices": [
+      {
+        "label": "Step in",
+        "next": "palace_seal_cutter_fight"
+      },
+      {
+        "label": "Follow them quietly",
+        "next": "palace_seal_cutter_follow"
+      },
+      {
+        "label": "Walk on"
+      }
+    ],
+    "conditions": [
+      {
+        "type": "zoneState",
+        "zone": "isaborne",
+        "states": [
+          "fragile_peace"
+        ]
+      },
+      {
+        "type": "notFlag",
+        "flag": "secret_found_gilded_chamber_3"
+      }
+    ]
+  },
+  {
+    "id": "palace_seal_cutter_fight",
+    "type": "battle",
+    "icon": "⚔️",
+    "provoked": true,
+    "text": "The Chancellor's men draw their swords.",
+    "monsters": [
+      {
+        "id": "gilded_bravo",
+        "count": 2
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The apprentice opens his case with shaking hands: a perfect copy of the King's great seal, and a stack of decrees he was paid to stamp with it. \"The Chancellor's orders. A year of them. I didn't want to!\""
+      },
+      {
+        "type": "setFlag",
+        "flag": "secret_found_gilded_chamber_3"
+      },
+      {
+        "type": "giveItem",
+        "item": "proof_forged_decrees",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "palace_seal_cutter_follow",
+    "type": "storyChallenge",
+    "name": "Follow the Seal-Cutter",
+    "icon": "👣",
+    "text": "Into the back of a stationer's shop near the Palace Gates.",
+    "goal": {
+      "successes": 2,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "sneak",
+        "name": "Keep out of sight",
+        "label": "Keep out of sight",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Doorway to doorway.",
+        "onSuccess": {
+          "text": "Through the back window, {leader} watches them stamp decree after decree with a copy of the King's seal."
+        },
+        "onFailure": {
+          "text": "A board creaks."
+        }
+      },
+      {
+        "id": "grab",
+        "name": "Lift the evidence",
+        "label": "Lift the evidence",
+        "attribute": "dexterity",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "While they argue, take a stamped decree and the seal-copy's wax proof.",
+        "onSuccess": {
+          "text": "Got them."
+        },
+        "onFailure": {
+          "text": "A hand closes on {leader}'s wrist."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "Out the back with a forged decree and a proof of the copied seal. The Chancellor has been ruling with the King's hand.",
+      "effects": [
+        {
+          "type": "setFlag",
+          "flag": "secret_found_gilded_chamber_3"
+        },
+        {
+          "type": "giveItem",
+          "item": "proof_forged_decrees",
+          "count": 1
+        },
+        {
+          "type": "giveXp",
+          "amount": 6
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "Caught!",
+      "next": "palace_seal_cutter_fight"
+    }
+  },
+  {
+    "id": "sewers_ley_conduit",
+    "type": "story",
+    "icon": "🔷",
+    "text": "Under the palace end of the sewers, a pipe of blue crystal as thick as a man runs along the vault, humming. Frost forms on it. It is drawing something up out of the ground and away toward the Magisterium Tower.",
+    "choices": [
+      {
+        "label": "Take readings from it",
+        "conditions": [
+          {
+            "type": "skill",
+            "skill": "ley_draining",
+            "min": 1
+          }
+        ],
+        "text": "{Leader} reads the flow with a drawing-rod: it is pulling life out of everything above it, and the palace sits right on top.",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "secret_found_azure_conclave_2"
+          },
+          {
+            "type": "giveItem",
+            "item": "proof_ley_conduit",
+            "count": 1
+          },
+          {
+            "type": "giveXp",
+            "amount": 6
+          }
+        ]
+      },
+      {
+        "label": "Chip off a crystal shard",
+        "next": "sewers_ley_conduit_shard"
+      },
+      {
+        "label": "Leave it alone"
+      }
+    ],
+    "conditions": [
+      {
+        "type": "zoneState",
+        "zone": "isaborne",
+        "states": [
+          "fragile_peace"
+        ]
+      },
+      {
+        "type": "notFlag",
+        "flag": "secret_found_azure_conclave_2"
+      }
+    ]
+  },
+  {
+    "id": "sewers_ley_conduit_shard",
+    "type": "storyChallenge",
+    "name": "The Conduit",
+    "icon": "🔷",
+    "text": "The crystal bites with cold.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "chip",
+        "name": "Chip a shard free",
+        "label": "Chip a shard free",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Carefully: it's humming louder.",
+        "onSuccess": {
+          "text": "A shard comes away, marked with the Magisterium's seal."
+        },
+        "onFailure": {
+          "text": "A jolt of cold power."
+        }
+      },
+      {
+        "id": "read",
+        "name": "Work out what it does",
+        "label": "Work out what it does",
+        "attribute": "intelligence",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Follow the runes.",
+        "onSuccess": {
+          "text": "It drains life. And it starts right under the King's bedchamber."
+        },
+        "onFailure": {
+          "text": "Meaningless squiggles."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "A marked shard and a page of notes: the Conclave is draining the palace.",
+      "effects": [
+        {
+          "type": "setFlag",
+          "flag": "secret_found_azure_conclave_2"
+        },
+        {
+          "type": "giveItem",
+          "item": "proof_ley_conduit",
+          "count": 1
+        },
+        {
+          "type": "giveXp",
+          "amount": 5
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "The conduit's wards flare and throw {party} into the filth.",
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            3,
+            6
+          ],
+          "damageType": "frost"
+        }
+      ]
+    }
+  },
+  {
+    "id": "palace_sigil_apprentice",
+    "type": "story",
+    "icon": "🔯",
+    "text": "A Magisterium apprentice sits on the steps of the City Fountain, weeping into her sleeve, a rolled parchment clutched in both hands.",
+    "choices": [
+      {
+        "label": "Ask what's wrong",
+        "next": "palace_sigil_talk"
+      },
+      {
+        "label": "Leave her be"
+      }
+    ],
+    "conditions": [
+      {
+        "type": "zoneState",
+        "zone": "isaborne",
+        "states": [
+          "fragile_peace"
+        ]
+      },
+      {
+        "type": "notFlag",
+        "flag": "secret_found_azure_conclave_3"
+      }
+    ]
+  },
+  {
+    "id": "palace_sigil_talk",
+    "type": "storyChallenge",
+    "name": "The Apprentice",
+    "icon": "🗣️",
+    "text": "\"If I tell anyone, they'll burn my hands.\" She is shaking.",
+    "goal": {
+      "successes": 1,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "kind",
+        "name": "Be kind",
+        "label": "Be kind",
+        "attribute": "charisma",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "No one is going to hurt her.",
+        "onSuccess": {
+          "text": "She lets out a breath and unrolls the parchment."
+        },
+        "onFailure": {
+          "text": "She clutches it tighter."
+        }
+      },
+      {
+        "id": "read",
+        "name": "Read it over her shoulder",
+        "label": "Read it over her shoulder",
+        "attribute": "intelligence",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "The sigil is drawn in scribe's ink.",
+        "onSuccess": {
+          "text": "It is a binding sigil, keyed to the King's name: a leash for his mind."
+        },
+        "onFailure": {
+          "text": "Too many lines to follow."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "\"They made me draw it. For the King. I can't.\" She presses it into {leader}'s hands and runs. A draft of the Conclave's binding sigil, signed with Archmagister Marrow's mark.",
+      "effects": [
+        {
+          "type": "setFlag",
+          "flag": "secret_found_azure_conclave_3"
+        },
+        {
+          "type": "giveItem",
+          "item": "proof_binding_sigil",
+          "count": 1
+        },
+        {
+          "type": "giveXp",
+          "amount": 6
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "She flees into the crowd. Maybe another day.",
+      "effects": []
+    }
+  },
+  {
+    "id": "encampment_purge_survivor",
+    "type": "story",
+    "icon": "🔥",
+    "text": "A burned woman sits alone at the edge of the Encampment, her hands wrapped in rags. \"They took my husband for a witch,\" she says to no one. \"Inquisitor Calder. There was no trial. There was a fire.\"",
+    "choices": [
+      {
+        "label": "Take down her story",
+        "next": "encampment_purge_testimony"
+      },
+      {
+        "label": "Leave her a little food",
+        "effects": [
+          {
+            "type": "takeItemOfType",
+            "itemType": "food",
+            "count": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "encampment",
+            "amount": 50
+          }
+        ],
+        "text": "She eats without a word."
+      },
+      {
+        "label": "Walk on"
+      }
+    ],
+    "conditions": [
+      {
+        "type": "zoneState",
+        "zone": "isaborne",
+        "states": [
+          "fragile_peace"
+        ]
+      },
+      {
+        "type": "notFlag",
+        "flag": "secret_found_radiant_order_1"
+      }
+    ]
+  },
+  {
+    "id": "encampment_purge_testimony",
+    "type": "storyChallenge",
+    "name": "Testimony",
+    "icon": "📝",
+    "text": "Others gather as she talks. Every family here has lost someone.",
+    "goal": {
+      "successes": 2,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "listen",
+        "name": "Listen",
+        "label": "Listen",
+        "attribute": "wisdom",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Let them talk.",
+        "onSuccess": {
+          "text": "Name after name. Night after night."
+        },
+        "onFailure": {
+          "text": "They fall silent and drift away."
+        }
+      },
+      {
+        "id": "write",
+        "name": "Write it down properly",
+        "label": "Write it down properly",
+        "attribute": "intelligence",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Names, dates, witnesses, marks.",
+        "onSuccess": {
+          "text": "A testimony no court could ignore."
+        },
+        "onFailure": {
+          "text": "A muddle of grief."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "Twelve witnesses put their marks to it. Inquisitor Calder has been burning refugees in secret.",
+      "effects": [
+        {
+          "type": "setFlag",
+          "flag": "secret_found_radiant_order_1"
+        },
+        {
+          "type": "giveItem",
+          "item": "proof_purge_testimony",
+          "count": 1
+        },
+        {
+          "type": "reputation",
+          "faction": "encampment",
+          "amount": 200
+        },
+        {
+          "type": "giveXp",
+          "amount": 6
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "Not today. They're too afraid.",
+      "effects": []
+    }
+  },
+  {
+    "id": "palace_miracle_rehearsal",
+    "type": "story",
+    "icon": "🎭",
+    "text": "Late at night, light shows under the Temple's side door, and someone inside is shouting: \"No, no! The light comes AFTER he throws away the crutch!\"",
+    "choices": [
+      {
+        "label": "Sneak in and look",
+        "next": "palace_miracle_sneak"
+      },
+      {
+        "label": "Walk on"
+      }
+    ],
+    "conditions": [
+      {
+        "type": "zoneState",
+        "zone": "isaborne",
+        "states": [
+          "fragile_peace"
+        ]
+      },
+      {
+        "type": "notFlag",
+        "flag": "secret_found_radiant_order_2"
+      }
+    ]
+  },
+  {
+    "id": "palace_miracle_sneak",
+    "type": "storyChallenge",
+    "name": "The Rehearsal",
+    "icon": "🎭",
+    "text": "Mirrors, pipes, a lamp behind coloured glass, and a perfectly healthy \"cripple\" eating a pie.",
+    "goal": {
+      "successes": 2,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "sneak",
+        "name": "Slip in",
+        "label": "Slip in",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Behind the pillars.",
+        "onSuccess": {
+          "text": "Nobody looks round."
+        },
+        "onFailure": {
+          "text": "A sacristan spots {leader}."
+        }
+      },
+      {
+        "id": "grab",
+        "name": "Take something they can't explain",
+        "label": "Take something they can't explain",
+        "attribute": "dexterity",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "The script, with Hale's notes in the margin.",
+        "onSuccess": {
+          "text": "Got it."
+        },
+        "onFailure": {
+          "text": "It tears."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "A miracle script in the Hierophant's own hand: \"Healing of the Blind Beggar. Cue the light.\"",
+      "effects": [
+        {
+          "type": "setFlag",
+          "flag": "secret_found_radiant_order_2"
+        },
+        {
+          "type": "giveItem",
+          "item": "proof_staged_miracles",
+          "count": 1
+        },
+        {
+          "type": "giveXp",
+          "amount": 6
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "Chased out by sacristans with candlesticks.",
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            1,
+            3
+          ],
+          "damageType": "bludgeoning"
+        }
+      ]
+    }
+  },
+  {
+    "id": "slums_defrocked_priest",
+    "type": "story",
+    "icon": "✨",
+    "text": "An old man in a patched, unbleached robe is preaching to nobody on a Slums street corner: \"They could raise him! They have the rite! Hale keeps it locked up!\" Two Temple guards are pushing through the crowd toward him.",
+    "choices": [
+      {
+        "label": "Get him away from the guards",
+        "next": "slums_defrocked_escape"
+      },
+      {
+        "label": "Stay out of it"
+      }
+    ],
+    "conditions": [
+      {
+        "type": "zoneState",
+        "zone": "isaborne",
+        "states": [
+          "fragile_peace"
+        ]
+      },
+      {
+        "type": "notFlag",
+        "flag": "secret_found_radiant_order_3"
+      }
+    ]
+  },
+  {
+    "id": "slums_defrocked_escape",
+    "type": "storyChallenge",
+    "name": "Brother Ilmar",
+    "icon": "🏃",
+    "text": "Through the alleys, with the guards behind.",
+    "goal": {
+      "successes": 1,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "run",
+        "name": "Run",
+        "label": "Run",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Left, right, over the wall.",
+        "onSuccess": {
+          "text": "Lost them."
+        },
+        "onFailure": {
+          "text": "A dead end."
+        }
+      },
+      {
+        "id": "bluff",
+        "name": "Bluff the guards",
+        "label": "Bluff the guards",
+        "attribute": "charisma",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "\"He went that way!\"",
+        "onSuccess": {
+          "text": "They go that way."
+        },
+        "onFailure": {
+          "text": "They don't believe a word."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "In a cellar, Brother Ilmar opens his robe: sewn into the lining is a copy of the Rite of Return. \"The true resurrection. Hale has forbidden it, even for the King. Especially for the King.\" He gives it to {leader}. \"Someone has to know.\"",
+      "effects": [
+        {
+          "type": "setFlag",
+          "flag": "secret_found_radiant_order_3"
+        },
+        {
+          "type": "giveItem",
+          "item": "proof_suppressed_rite",
+          "count": 1
+        },
+        {
+          "type": "setFlag",
+          "flag": "met_brother_ilmar"
+        },
+        {
+          "type": "giveXp",
+          "amount": 6
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "The guards drag him off. He'll turn up again: he always does.",
+      "effects": []
+    }
+  },
+  {
+    "id": "pits_corvane_letters",
+    "type": "storyChallenge",
+    "name": "Corvane's Letters",
+    "icon": "✉️",
+    "text": "Corvane is muttering over a skull with his back turned.",
+    "goal": {
+      "successes": 2,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "quiet",
+        "name": "Search quietly",
+        "label": "Search quietly",
+        "attribute": "dexterity",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Don't rustle the paper.",
+        "onSuccess": {
+          "text": "Letters from the Magisterium: every month, a stipend \"for continued research\"."
+        },
+        "onFailure": {
+          "text": "Corvane's head turns."
+        }
+      },
+      {
+        "id": "read",
+        "name": "Find the right one",
+        "label": "Find the right one",
+        "attribute": "intelligence",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "The one with a seal.",
+        "onSuccess": {
+          "text": "Signed by Archmagister Marrow herself."
+        },
+        "onFailure": {
+          "text": "Shopping lists. So many shopping lists."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "A stipend letter from the Archmagister: \"Continue the work. The Conclave will deny you, and pay you.\" Corvane never noticed.",
+      "effects": [
+        {
+          "type": "setFlag",
+          "flag": "secret_found_azure_conclave_1"
+        },
+        {
+          "type": "giveItem",
+          "item": "proof_conclave_stipends",
+          "count": 1
+        },
+        {
+          "type": "giveXp",
+          "amount": 6
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "\"Looking for something?\" Corvane's voice is very soft. {Party} leaves, quickly.",
+      "effects": [
+        {
+          "type": "addBuff",
+          "buff": "unlucky",
+          "party": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "throne_gilded_chamber_1",
+    "type": "storyChallenge",
+    "name": "Secure the Guard",
+    "icon": "💂",
+    "text": "Captain Hollis commands the Palace Guard. The Chamber wants his men looking the other way on the night.",
+    "goal": {
+      "successes": 1,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "gold",
+        "name": "Offer the Chamber's gold",
+        "label": "Offer the Chamber's gold",
+        "attribute": "charisma",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Every man has his price.",
+        "onSuccess": {
+          "text": "Hollis pockets the purse without looking at it."
+        },
+        "onFailure": {
+          "text": "\"I'm not for sale.\""
+        }
+      },
+      {
+        "id": "threat",
+        "name": "Remind him of his debts",
+        "label": "Remind him of his debts",
+        "attribute": "intelligence",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "The Chamber holds his family's notes.",
+        "onSuccess": {
+          "text": "He goes pale, and nods."
+        },
+        "onFailure": {
+          "text": "He calls for his sergeant."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The Palace Guard will be elsewhere on the night.",
+      "effects": [
+        {
+          "type": "setFlag",
+          "flag": "throne_gilded_chamber_step1"
+        },
+        {
+          "type": "questProgress",
+          "quest": "throne_gilded_chamber"
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "Hollis won't be moved today.",
+      "effects": []
+    }
+  },
+  {
+    "id": "throne_gilded_chamber_2",
+    "type": "battle",
+    "icon": "⚔️",
+    "provoked": true,
+    "text": "Conclave wardens and Order zealots still have rooms in the palace. The Chamber wants them gone.",
+    "monsters": [
+      {
+        "id": "azure_warden",
+        "count": 1
+      },
+      {
+        "id": "radiant_zealot",
+        "count": 2
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The rival factions' last people are thrown out of the palace gates."
+      },
+      {
+        "type": "setFlag",
+        "flag": "throne_gilded_chamber_step2"
+      },
+      {
+        "type": "questProgress",
+        "quest": "throne_gilded_chamber"
+      }
+    ]
+  },
+  {
+    "id": "throne_gilded_chamber_3",
+    "type": "story",
+    "icon": "🕯️",
+    "text": "The King's bedchamber, at midnight. Chancellor Vane stands over the sleeping old man with a cushion. \"Stand by the door,\" he says to {party}. \"Nobody comes in.\"",
+    "choices": [
+      {
+        "label": "Stand by the door",
+        "text": "It doesn't take long. The Chancellor straightens his robes. \"The King is dead. Long live the Chamber.\"",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "throne_gilded_chamber_step3"
+          },
+          {
+            "type": "questProgress",
+            "quest": "throne_gilded_chamber"
+          }
+        ]
+      },
+      {
+        "label": "Not yet",
+        "text": "Vane's eyes narrow. \"Soon, then.\""
+      }
+    ]
+  },
+  {
+    "id": "throne_azure_conclave_1",
+    "type": "storyChallenge",
+    "name": "Silence the Preachers",
+    "icon": "🔇",
+    "text": "The Order's street preachers would turn the city against a magister's rule. The Conclave wants them quiet.",
+    "goal": {
+      "successes": 1,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "argue",
+        "name": "Out-argue them",
+        "label": "Out-argue them",
+        "attribute": "intelligence",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "In the square, in front of everyone.",
+        "onSuccess": {
+          "text": "The crowd laughs them off their boxes."
+        },
+        "onFailure": {
+          "text": "The crowd turns on {party}."
+        }
+      },
+      {
+        "id": "bribe",
+        "name": "Buy them off",
+        "label": "Buy them off",
+        "attribute": "charisma",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "The Conclave pays well for silence.",
+        "onSuccess": {
+          "text": "One by one, the preachers go home."
+        },
+        "onFailure": {
+          "text": "A preacher spits on the coins."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The pulpits are quiet.",
+      "effects": [
+        {
+          "type": "setFlag",
+          "flag": "throne_azure_conclave_step1"
+        },
+        {
+          "type": "questProgress",
+          "quest": "throne_azure_conclave"
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "The preachers are louder than ever. Try again another day.",
+      "effects": []
+    }
+  },
+  {
+    "id": "throne_azure_conclave_2",
+    "type": "battle",
+    "icon": "🔯",
+    "provoked": true,
+    "text": "The binding wards must be charged in the palace cellars, and the Chamber has guards down there.",
+    "monsters": [
+      {
+        "id": "gilded_bravo",
+        "count": 3
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The wards glow blue. The binding is ready."
+      },
+      {
+        "type": "setFlag",
+        "flag": "throne_azure_conclave_step2"
+      },
+      {
+        "type": "questProgress",
+        "quest": "throne_azure_conclave"
+      }
+    ]
+  },
+  {
+    "id": "throne_azure_conclave_3",
+    "type": "story",
+    "icon": "🕯️",
+    "text": "The King's bedchamber at midnight. Archmagister Marrow lays the binding sigil on the old man's chest. \"His body is too weak to hold a bound mind,\" she says. \"But we will have his last words, and they will name us his regents.\"",
+    "choices": [
+      {
+        "label": "Watch the binding",
+        "text": "The sigil flares. The King speaks: \"The Conclave... shall rule... in my name.\" Then he is still. Marrow closes his eyes. \"Long live the Regency.\"",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "throne_azure_conclave_step3"
+          },
+          {
+            "type": "questProgress",
+            "quest": "throne_azure_conclave"
+          }
+        ]
+      },
+      {
+        "label": "Not yet",
+        "text": "\"Then I wait,\" says Marrow."
+      }
+    ]
+  },
+  {
+    "id": "throne_radiant_order_1",
+    "type": "storyChallenge",
+    "name": "Rally the Faithful",
+    "icon": "🙏",
+    "text": "Hierophant Hale needs the streets full of believers when the moment comes.",
+    "goal": {
+      "successes": 1,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "preach",
+        "name": "Preach",
+        "label": "Preach",
+        "attribute": "charisma",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "From the Temple steps.",
+        "onSuccess": {
+          "text": "The crowd kneels."
+        },
+        "onFailure": {
+          "text": "The crowd drifts off."
+        }
+      },
+      {
+        "id": "alms",
+        "name": "Hand out alms",
+        "label": "Hand out alms",
+        "attribute": "wisdom",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Bread for the faithful.",
+        "onSuccess": {
+          "text": "Grateful, and loud."
+        },
+        "onFailure": {
+          "text": "A scuffle over the bread."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The faithful are ready to march.",
+      "effects": [
+        {
+          "type": "setFlag",
+          "flag": "throne_radiant_order_step1"
+        },
+        {
+          "type": "questProgress",
+          "quest": "throne_radiant_order"
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "Not enough believers today.",
+      "effects": []
+    }
+  },
+  {
+    "id": "throne_radiant_order_2",
+    "type": "battle",
+    "icon": "🔥",
+    "provoked": true,
+    "text": "The Order wants the Magisterium's most dangerous magisters out of the way before it moves.",
+    "monsters": [
+      {
+        "id": "azure_warden",
+        "count": 3
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The Magisterium's wardens are scattered."
+      },
+      {
+        "type": "setFlag",
+        "flag": "throne_radiant_order_step2"
+      },
+      {
+        "type": "questProgress",
+        "quest": "throne_radiant_order"
+      }
+    ]
+  },
+  {
+    "id": "throne_radiant_order_3",
+    "type": "story",
+    "icon": "🕯️",
+    "text": "The King's bedchamber at midnight. Hierophant Hale kneels at the bedside and takes the old man's hand. \"We could save him,\" he says quietly. \"We will not. A dying king made a weak city. A god will make a strong one.\"",
+    "choices": [
+      {
+        "label": "Let Hale pray",
+        "text": "The prayer is long, and the King's breath gets slower, and stops. Hale rises. \"The King is dead. The Faith endures.\"",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "throne_radiant_order_step3"
+          },
+          {
+            "type": "questProgress",
+            "quest": "throne_radiant_order"
+          }
+        ]
+      },
+      {
+        "label": "Not yet",
+        "text": "\"The Faith is patient,\" says Hale."
+      }
+    ]
+  },
+  {
+    "id": "palace_unmask_morcant",
+    "type": "storyChallenge",
+    "name": "Unmask the Physician",
+    "icon": "⚕️",
+    "text": "The whole court is gathered in the Royal Infirmary. {Leader} holds up the casebook. Morcant only smiles.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "read",
+        "name": "Read his own words aloud",
+        "label": "Read his own words aloud",
+        "attribute": "charisma",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Every dose, every date.",
+        "onSuccess": {
+          "text": "The courtiers back away from him."
+        },
+        "onFailure": {
+          "text": "Laughter: \"Forgeries!\""
+        }
+      },
+      {
+        "id": "prove",
+        "name": "Test the medicine",
+        "label": "Test the medicine",
+        "attribute": "intelligence",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "A drop on a silver spoon.",
+        "onSuccess": {
+          "text": "The silver turns black."
+        },
+        "onFailure": {
+          "text": "Nothing happens. Yet."
+        }
+      },
+      {
+        "id": "guard",
+        "name": "Hold him there",
+        "label": "Hold him there",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Don't let him reach the door.",
+        "onSuccess": {
+          "text": "Too late: he's already gone."
+        },
+        "onFailure": {
+          "text": "He walks out through the crowd."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "Morcant's face goes slack, then grey, and then he simply isn't there: a puff of grave-dust where he stood. The King wakes that evening, weak but clear-eyed, for the first time in a year. The Physician-Royal has fled to his barrow.",
+      "effects": [
+        {
+          "type": "setFlag",
+          "flag": "morcant_unmasked"
+        },
+        {
+          "type": "takeItem",
+          "item": "morcants_casebook",
+          "count": 1
+        },
+        {
+          "type": "reputation",
+          "faction": "gilded_chamber",
+          "amount": 300
+        },
+        {
+          "type": "reputation",
+          "faction": "azure_conclave",
+          "amount": 300
+        },
+        {
+          "type": "reputation",
+          "faction": "radiant_order",
+          "amount": 300
+        },
+        {
+          "type": "factionStat",
+          "faction": "necromancer",
+          "stat": "clues",
+          "amount": 2
+        },
+        {
+          "type": "giveXp",
+          "amount": 30
+        },
+        {
+          "type": "if",
+          "conditions": [
+            {
+              "type": "flag",
+              "flag": "necro_rites_begun"
+            },
+            {
+              "type": "factionStat",
+              "faction": "necromancer",
+              "stat": "dread",
+              "max": 99
+            },
+            {
+              "type": "notFlag",
+              "flag": "rite_breath_thwarted"
+            }
+          ],
+          "then": [
+            {
+              "type": "setFlag",
+              "flag": "rite_breath_thwarted"
+            },
+            {
+              "type": "text",
+              "text": "💀 The King will not die of Morcant's poison. One of the Necromancer's Rites (The King's Last Breath) will never be finished now."
+            }
+          ]
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "The court doesn't believe it, not yet. Morcant bows and walks away. Find more proof, or say it better.",
+      "effects": []
+    }
+  },
+  {
+    "id": "palace_present_invitation",
+    "type": "story",
+    "icon": "💌",
+    "conditions": [
+      {
+        "type": "hasItem",
+        "item": "gilded_invitation",
+        "count": 1
+      }
+    ],
+    "text": "The rose-and-silver doors of Lady Vessaline's salon stand at the end of the street, a doorman in livery beside them.",
+    "choices": [
+      {
+        "label": "Present the Gilded Invitation",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gilded_invitation",
+            "count": 1
+          },
+          {
+            "type": "openPath",
+            "from": "isaborne_palace_district",
+            "to": "isaborne_vessaline_salon"
+          }
+        ],
+        "text": "The doorman reads the card and bows {party} in: {they} will be welcome at the Salon from now on."
+      },
+      {
+        "label": "Not now"
+      }
+    ]
+  }
+]

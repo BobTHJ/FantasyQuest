@@ -1,0 +1,132 @@
+[
+  {
+    "id": "balanced",
+    "name": "Balanced",
+    "icon": "⚖️",
+    "basic": true,
+    "description": "The default stance: no strengths, no weaknesses."
+  },
+  {
+    "id": "offensive",
+    "name": "Offensive",
+    "icon": "🗡️",
+    "basic": true,
+    "description": "All-out attack: +10% hit chance, +5% crit chance and +15% damage, but −10% dodge and +1 damage taken per hit.",
+    "bonuses": {
+      "accuracy": 0.1,
+      "critChance": 0.05,
+      "dodge": -0.1,
+      "damageTypes": {
+        "all": {
+          "multiplier": 0.15,
+          "reduction": -1
+        }
+      }
+    }
+  },
+  {
+    "id": "defensive",
+    "name": "Defensive",
+    "icon": "🛡️",
+    "basic": true,
+    "description": "Guarded: +10% dodge and −1 damage taken per hit, but −10% hit chance, −5% crit chance and −15% damage.",
+    "bonuses": {
+      "accuracy": -0.1,
+      "critChance": -0.05,
+      "dodge": 0.1,
+      "damageTypes": {
+        "all": {
+          "multiplier": -0.15,
+          "reduction": 1
+        }
+      }
+    }
+  },
+  {
+    "id": "prone",
+    "name": "Prone",
+    "icon": "🛌",
+    "description": "Knocked down: −10 AGI and −10 PER, but much harder to hit with ranged attacks (+40% dodge against them).",
+    "bonuses": {
+      "attributes": {
+        "agility": -10,
+        "perception": -10
+      }
+    },
+    "rules": {
+      "rangedDodge": 0.4,
+      "bad": true
+    }
+  },
+  {
+    "id": "overextended",
+    "name": "Overextended",
+    "icon": "🤸",
+    "description": "Off balance: −20% dodge, takes 20% more damage, and any action has a 20% chance to fail.",
+    "bonuses": {
+      "dodge": -0.2,
+      "damageTypes": {
+        "all": {
+          "resistance": -0.2
+        }
+      }
+    },
+    "rules": {
+      "failChance": 0.2,
+      "bad": true
+    }
+  },
+  {
+    "id": "focused",
+    "name": "Focused",
+    "icon": "🧘",
+    "description": "Channeling magic: +20% hit chance and +50% damage with magical attacks, but can't move (Advance or Flee). Some spells need it.",
+    "bonuses": {
+      "damageTypes": {
+        "magical": {
+          "multiplier": 0.5
+        }
+      }
+    },
+    "rules": {
+      "magicAccuracy": 0.2,
+      "noMove": true
+    }
+  },
+  {
+    "id": "flying",
+    "name": "Flying",
+    "icon": "🪽",
+    "description": "Aloft: out of melee with anyone on the ground, except the creature it swoops on (its own melee target). Creatures that aren't flying can't Advance on it; ranged attacks still reach it.",
+    "rules": {
+      "flying": true
+    }
+  },
+  {
+    "id": "planted",
+    "name": "Planted",
+    "icon": "🗿",
+    "description": "A tank's stance: −2 damage taken per hit (better than Defensive) and 10% crit resist, but can't move (Advance or Flee).",
+    "bonuses": {
+      "critResist": 0.1,
+      "damageTypes": {
+        "all": {
+          "reduction": 2
+        }
+      }
+    },
+    "rules": {
+      "noMove": true
+    }
+  },
+  {
+    "id": "mounted",
+    "name": "Mounted",
+    "icon": "🐎",
+    "description": "Riding a mount: moves with it (it chooses whom to close in on and when to flee; no Advance or Flee of the rider's own). Use Dismount, or a card that moves the rider, to get off. The mount may give bonuses.",
+    "rules": {
+      "noMove": true,
+      "mounted": true
+    }
+  }
+]

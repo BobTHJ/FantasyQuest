@@ -1,0 +1,380 @@
+[
+  {
+    "id": "isaborne_palace_gates",
+    "name": "Palace Gates",
+    "icon": "🏰",
+    "zone": "isaborne",
+    "explorable": false,
+    "description": "Gilded wrought-iron gates as tall as three men bar the way to the Royal Palace, flanked by marble lions and stern guards in polished breastplates. Petitioners wait on benches by the guardhouse, and a thin secretary in black takes their names. Beyond the bars, an avenue of fountains climbs to the palace courtyard.",
+    "npcs": [
+      "palace_guard_captain",
+      "orrin_vale"
+    ],
+    "connections": [
+      {
+        "id": "isaborne_palace_district",
+        "distance": 0,
+        "alwaysAvailable": true
+      },
+      {
+        "id": "palace_courtyard",
+        "distance": 0
+      }
+    ],
+    "hooks": [
+      {
+        "id": "gates_closed",
+        "on": "enter",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "palace_gates_turned_away"
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "palace_gates_closed"
+          }
+        ]
+      }
+    ],
+    "objects": [
+      "courtly_favors_board"
+    ],
+    "onEnter": [
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "writ_granted_by_history"
+          },
+          {
+            "type": "not",
+            "conditions": [
+              {
+                "type": "hasItem",
+                "item": "writ_of_audience",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "quest",
+                "quest": "throne_gilded_chamber",
+                "status": "active"
+              },
+              {
+                "type": "quest",
+                "quest": "throne_gilded_chamber",
+                "status": "done"
+              },
+              {
+                "type": "quest",
+                "quest": "throne_azure_conclave",
+                "status": "active"
+              },
+              {
+                "type": "quest",
+                "quest": "throne_azure_conclave",
+                "status": "done"
+              },
+              {
+                "type": "quest",
+                "quest": "throne_radiant_order",
+                "status": "active"
+              },
+              {
+                "type": "quest",
+                "quest": "throne_radiant_order",
+                "status": "done"
+              },
+              {
+                "type": "quest",
+                "quest": "restore_honest_priest",
+                "status": "active"
+              },
+              {
+                "type": "quest",
+                "quest": "restore_honest_priest",
+                "status": "done"
+              },
+              {
+                "type": "quest",
+                "quest": "restore_kings_remains",
+                "status": "active"
+              },
+              {
+                "type": "quest",
+                "quest": "restore_kings_remains",
+                "status": "done"
+              },
+              {
+                "type": "quest",
+                "quest": "restore_long_live_the_king",
+                "status": "active"
+              },
+              {
+                "type": "quest",
+                "quest": "restore_long_live_the_king",
+                "status": "done"
+              },
+              {
+                "type": "flag",
+                "flag": "morcant_unmasked"
+              },
+              {
+                "type": "record",
+                "record": "isaborne_restorations",
+                "min": 1
+              },
+              {
+                "type": "zoneState",
+                "zone": "isaborne",
+                "states": [
+                  "gilded_throne",
+                  "azure_regency",
+                  "radiant_theocracy",
+                  "anarchy",
+                  "enslaved",
+                  "restoration",
+                  "crowned"
+                ]
+              }
+            ]
+          }
+        ],
+        "then": [
+          {
+            "type": "setFlag",
+            "flag": "writ_granted_by_history"
+          },
+          {
+            "type": "giveItem",
+            "item": "writ_of_audience",
+            "count": 1
+          },
+          {
+            "type": "openPath",
+            "from": "isaborne_palace_gates",
+            "to": "palace_courtyard"
+          },
+          {
+            "type": "text",
+            "text": "Captain Hollis waves {party} through without a word: by now, everybody at court knows {leader}'s face. (A Writ of Audience has been added to the party's bags.)"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "isaborne_magisterium_tower",
+    "name": "Magisterium Tower",
+    "icon": "🗼",
+    "zone": "isaborne",
+    "explorable": false,
+    "description": "The Magisterium's great tower of blue-grey stone rises above the district, crowned with a copper observatory dome. Robed students hurry across the courtyard below, arguing about theorems, and strange lights flicker in the upper windows.",
+    "npcs": [
+      "magister_selwyn",
+      "adept_halcyon_marr"
+    ],
+    "connections": [
+      {
+        "id": "isaborne_palace_district",
+        "distance": 0,
+        "alwaysAvailable": true
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "ley_draining",
+        "table": "magisterium_ley_well",
+        "minLevel": 2,
+        "text": "{Leader} draws from the Magisterium's ley well while the magisters aren't looking"
+      }
+    ],
+    "objects": [
+      "conclave_audience"
+    ]
+  },
+  {
+    "id": "isaborne_temple_grounds",
+    "name": "Temple Grounds",
+    "icon": "⛪",
+    "zone": "isaborne",
+    "explorable": false,
+    "description": "White marble steps climb to the Temple of Ozius, its golden sunburst blazing above the doors. Pilgrims light candles in the colonnade, and the poor queue patiently for the temple's daily bread.",
+    "npcs": [
+      "prelate_maudra"
+    ],
+    "connections": [
+      {
+        "id": "isaborne_palace_district",
+        "distance": 0,
+        "alwaysAvailable": true
+      }
+    ],
+    "objects": [
+      "order_audience",
+      "temple_archives",
+      "resurrection_altar"
+    ]
+  },
+  {
+    "id": "isaborne_vessaline_salon",
+    "name": "Lady Vessaline's Salon",
+    "icon": "🥂",
+    "zone": "isaborne",
+    "explorable": false,
+    "description": "A gilded townhouse full of candlelight, music and murmured conversation. Courtiers of every faction drift between the rooms with glasses of wine, pretending they aren't watching one another.",
+    "npcs": [
+      "lady_vessaline"
+    ],
+    "connections": [
+      {
+        "id": "isaborne_palace_district",
+        "distance": 0,
+        "alwaysAvailable": true
+      }
+    ],
+    "hooks": [
+      {
+        "id": "first_evening",
+        "on": "enter",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "salon_first_evening"
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "salon_first_evening"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "palace_courtyard",
+    "name": "The Palace Courtyard",
+    "icon": "⛲",
+    "zone": "isaborne",
+    "explorable": false,
+    "description": "Past the gates, the avenue of fountains opens into a great courtyard of white marble in front of the Royal Palace. Courtiers drift between the colonnades in twos and threes, talking behind their hands, and liveried servants hurry everywhere. Doors lead off on every side: the Chancellery, the Royal Infirmary, the stair down to the Royal Crypt, and the great bronze doors of the Throne Room.",
+    "connections": [
+      {
+        "id": "isaborne_palace_gates",
+        "distance": 0,
+        "alwaysAvailable": true
+      },
+      {
+        "id": "palace_chancellery",
+        "distance": 0,
+        "alwaysAvailable": true
+      },
+      {
+        "id": "palace_royal_infirmary",
+        "distance": 0,
+        "alwaysAvailable": true
+      },
+      {
+        "id": "palace_royal_crypt",
+        "distance": 0,
+        "alwaysAvailable": true
+      },
+      {
+        "id": "palace_throne_room",
+        "distance": 0,
+        "alwaysAvailable": true
+      }
+    ]
+  },
+  {
+    "id": "palace_chancellery",
+    "name": "The Chancellery",
+    "icon": "🏛️",
+    "zone": "isaborne",
+    "explorable": false,
+    "indoors": true,
+    "description": "The Lord Chancellor's offices: high rooms of ledgers and green leather, where clerks copy decrees in silence and the Gilded Chamber receives those with something to offer, discreetly, in a small room with very thick doors.",
+    "connections": [
+      {
+        "id": "palace_courtyard",
+        "distance": 0,
+        "alwaysAvailable": true
+      }
+    ],
+    "npcs": [
+      "chamber_secretary_corisande"
+    ]
+  },
+  {
+    "id": "palace_royal_infirmary",
+    "name": "The Royal Infirmary",
+    "icon": "⚕️",
+    "zone": "isaborne",
+    "explorable": false,
+    "indoors": true,
+    "description": "The Physician-Royal's rooms off the courtyard: shelves of bottles and dried herbs, a brass scale, a narrow bed, and a cabinet where the King's medicine is mixed fresh every morning. It smells of camphor, and faintly of something else.",
+    "connections": [
+      {
+        "id": "palace_courtyard",
+        "distance": 0,
+        "alwaysAvailable": true
+      }
+    ],
+    "npcs": [
+      "physician_morcant"
+    ],
+    "objects": [
+      "royal_infirmary"
+    ]
+  },
+  {
+    "id": "palace_royal_crypt",
+    "name": "The Royal Crypt",
+    "icon": "⚰️",
+    "zone": "isaborne",
+    "explorable": false,
+    "indoors": true,
+    "description": "A long stair winds down from the courtyard into the cold under the palace, where the kings and queens of Isaborne lie in stone, row on row, their effigies' hands folded on their swords.",
+    "connections": [
+      {
+        "id": "palace_courtyard",
+        "distance": 0,
+        "alwaysAvailable": true
+      }
+    ],
+    "objects": [
+      "royal_crypt_door"
+    ]
+  },
+  {
+    "id": "palace_throne_room",
+    "name": "The Throne Room",
+    "icon": "👑",
+    "zone": "isaborne",
+    "explorable": false,
+    "indoors": true,
+    "description": "Behind great bronze doors, a long hall of banners and pillars runs to a dais of white marble and the Throne of Isaborne. Whoever rules the city sits here.",
+    "connections": [
+      {
+        "id": "palace_courtyard",
+        "distance": 0,
+        "alwaysAvailable": true
+      }
+    ],
+    "npcs": [
+      "king_aldric"
+    ],
+    "objects": [
+      "throne_room_doors"
+    ]
+  }
+]

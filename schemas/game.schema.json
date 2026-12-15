@@ -1,0 +1,66 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Game settings",
+  "type": "object",
+  "required": [
+    "startLocation"
+  ],
+  "properties": {
+    "title": {
+      "type": "string"
+    },
+    "startLocation": {
+      "type": "string",
+      "description": "Location id where new games begin."
+    },
+    "intro": {
+      "type": "string",
+      "description": "Shown at the start of a new game."
+    },
+    "worldNotes": {
+      "type": "string",
+      "description": "Lore, tone and style notes for AI generation (setting, themes, naming style, what to avoid)."
+    },
+    "respawnLocation": {
+      "type": "string",
+      "description": "Where the player wakes up after being defeated (default: startLocation)."
+    },
+    "player": {
+      "type": "object",
+      "description": "Override the new player's starting stats (defaults: level 0, 10 HP, 0 MP, all attributes 20, Punch 1\u20133).",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "icon": {
+          "type": "string"
+        },
+        "level": {
+          "type": "integer"
+        },
+        "hp": {
+          "type": "integer"
+        },
+        "mp": {
+          "type": "integer"
+        },
+        "attributes": {
+          "type": "object"
+        },
+        "attack": {
+          "type": "object"
+        }
+      }
+    },
+    "startingTu": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 24,
+      "description": "Time units a new game starts with (default 24, the maximum)."
+    },
+    "currency": {
+      "type": "string",
+      "description": "Main currency item id (default gold): shown in the top bar; item values are in it"
+    }
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Loot table file (one table, or a list). Hidden from players.",
+  "oneOf": [
+    {
+      "$ref": "#/definitions/lootTable"
+    },
+    {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/lootTable"
+      }
+    }
+  ],
+  "definitions": {
+    "lootTable": {
+      "type": "object",
+      "required": [
+        "id",
+        "entries"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/definitions/id"
+        },
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string",
+          "description": "Notes for admins"
+        },
+        "entries": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/definitions/lootEntry"
+          }
+        },
+        "global": {
+          "type": "object",
+          "description": "Makes this a global table: rolled for every monster killed anywhere",
+          "properties": {
+            "chance": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "rolls": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "extraRollChance": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          }
+        },
+        "tags": {
+          "$ref": "common.schema.json#/definitions/tags"
+        }
+      }
+    }
+  }
+}

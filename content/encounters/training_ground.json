@@ -1,0 +1,825 @@
+[
+  {
+    "id": "training_rats",
+    "type": "battle",
+    "text": "Squeaking erupts from behind the straw targets. Rats!",
+    "table": [
+      {
+        "id": "rat",
+        "weight": 10
+      },
+      {
+        "id": "skittering_rat",
+        "weight": 5
+      },
+      {
+        "id": "giant_rat",
+        "weight": 5
+      },
+      {
+        "id": "plague_rat",
+        "weight": 4
+      },
+      {
+        "id": "two_headed_rat",
+        "weight": 3
+      },
+      {
+        "id": "swollen_rat",
+        "weight": 1
+      },
+      {
+        "id": "rat_matriarch",
+        "weight": 1
+      }
+    ],
+    "threatBonus": -2
+  },
+  {
+    "id": "training_crate",
+    "type": "story",
+    "icon": "📦",
+    "text": "A supply crate has fallen off the cart by the weapons rack. One side is split open, and something inside catches the light.",
+    "choices": [
+      {
+        "label": "Open the crate",
+        "text": "{Leader} pries the broken boards apart and rummages through the straw.",
+        "effects": [
+          {
+            "type": "rollLoot",
+            "table": "supply_crate",
+            "rolls": 1,
+            "extraRollChance": 0.25
+          }
+        ]
+      },
+      {
+        "label": "Leave it for the quartermaster"
+      }
+    ]
+  },
+  {
+    "id": "sparring_match",
+    "type": "story",
+    "icon": "🤺",
+    "npc": "drill_instructor",
+    "text": "The drill instructor leans on the weapons rack, a blunted practice sword across her shoulders. \"You there. Fancy a bout? Blunted blades, first one down loses, and nobody limps home afterwards.\"",
+    "choices": [
+      {
+        "label": "Accept the bout",
+        "next": "sparring_bout"
+      },
+      {
+        "label": "Not today",
+        "text": "\"Suit yourself. The offer stands.\""
+      }
+    ]
+  },
+  {
+    "id": "sparring_bout",
+    "type": "battle",
+    "challenge": true,
+    "npcs": [
+      "drill_instructor"
+    ],
+    "icon": "🤺",
+    "text": "{Leader} takes a blunted blade from the rack and steps into the ring.",
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The instructor picks herself up, grinning. \"Not bad at all. Come back when you want another go.\""
+      }
+    ],
+    "onDefeat": [
+      {
+        "type": "text",
+        "text": "The instructor offers {leader} a hand up. \"Keep your guard higher. Again, whenever you're ready.\""
+      }
+    ],
+    "name": "Sparring Match"
+  },
+  {
+    "id": "target_practice",
+    "type": "storyChallenge",
+    "name": "Target Practice",
+    "icon": "🎯",
+    "npc": "drill_instructor",
+    "text": "A row of straw targets stands at the far end of the yard. The drill instructor hands {leader} a bundle of throwing knives and turns over a sandglass. \"Four hits before the sand runs out. Go.\"",
+    "goal": {
+      "successes": 4,
+      "successLabel": "Hits",
+      "failureLabel": "Misses"
+    },
+    "steps": [
+      {
+        "id": "warm_up",
+        "name": "Warm-up throw",
+        "label": "Throw",
+        "attribute": "dexterity",
+        "difficulty": 30,
+        "text": "The nearest target, a few easy paces away.",
+        "onSuccess": {
+          "text": "Thunk. Dead centre."
+        },
+        "onFailure": {
+          "text": "The knife clatters off the target's frame."
+        }
+      },
+      {
+        "id": "steady_breath",
+        "name": "Steady the breathing",
+        "label": "Breathe",
+        "attribute": "wisdom",
+        "difficulty": 45,
+        "text": "A moment to slow the breath before the harder throws.",
+        "onSuccess": {
+          "text": "Hands settle. The next throw will be easier.",
+          "nextDifficulty": -15
+        },
+        "onFailure": {
+          "text": "The jitters won't go away."
+        },
+        "uncounted": true
+      },
+      {
+        "id": "swinging_target",
+        "name": "Swinging target",
+        "label": "Throw",
+        "attribute": "dexterity",
+        "difficulty": 65,
+        "text": "A target swings on a rope, back and forth.",
+        "onSuccess": {
+          "text": "Perfect timing."
+        },
+        "onFailure": {
+          "text": "The target swings away just as the knife arrives."
+        }
+      },
+      {
+        "id": "retrieve_knives",
+        "name": "Retrieve the knives",
+        "label": "Fetch",
+        "attribute": "agility",
+        "difficulty": 50,
+        "who": "choose",
+        "text": "Out of knives. Someone has to sprint across the yard and collect them.",
+        "onSuccess": {
+          "text": "Back in no time, arms full of knives."
+        },
+        "onFailure": {
+          "text": "A fumble in the straw costs precious sand: there's no time for the next throw.",
+          "skip": 1
+        },
+        "uncounted": true
+      },
+      {
+        "id": "distant_target",
+        "name": "Distant target",
+        "label": "Throw",
+        "attribute": "dexterity",
+        "difficulty": 70,
+        "text": "The far target, small and half in shadow.",
+        "onSuccess": {
+          "text": "A long, clean throw."
+        },
+        "onFailure": {
+          "text": "Short, and wide."
+        }
+      },
+      {
+        "id": "double_throw",
+        "name": "Two at once",
+        "label": "Throw",
+        "attribute": "dexterity",
+        "difficulty": 85,
+        "text": "Two targets side by side. Throw both knives in one motion and each one counts.",
+        "onSuccess": {
+          "text": "Two knives, two targets!",
+          "count": 2
+        },
+        "onFailure": {
+          "text": "Neither knife finds its mark."
+        }
+      },
+      {
+        "id": "last_grains",
+        "name": "Last grains of sand",
+        "label": "Throw",
+        "attribute": "dexterity",
+        "difficulty": 60,
+        "text": "The sand is nearly gone. One last throw.",
+        "onSuccess": {
+          "text": "Thunk, just as the last grain falls."
+        },
+        "onFailure": {
+          "text": "The last grain falls as the knife sails past."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The instructor nods. \"Good eye. Keep those, you've earned them.\"",
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "throwing_knife",
+          "count": 2
+        },
+        {
+          "type": "giveXp",
+          "amount": 5
+        },
+        {
+          "type": "addBuff",
+          "buff": "steady_aim",
+          "party": true
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "The instructor collects the knives. \"Not bad. The sand doesn't wait, though. Come back and try again.\"",
+      "effects": [
+        {
+          "type": "giveXp",
+          "amount": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "stray_hound_skittish",
+    "type": "story",
+    "icon": "🐕",
+    "conditions": [
+      {
+        "type": "notFlag",
+        "flag": "stray_hound_met"
+      },
+      {
+        "type": "notFlag",
+        "flag": "stray_hound_adopted"
+      }
+    ],
+    "text": "A scrawny hound is nosing around the rat holes by the grain shed. The moment it sees {leader}, it freezes, hackles up, ready to bolt.",
+    "choices": [
+      {
+        "label": "Crouch down and hold still",
+        "text": "{Leader} sinks slowly onto {his} heels and waits. The hound stares for a long moment, then slinks away under the fence. It's slower about it than it might have been.",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "stray_hound_met"
+          }
+        ]
+      },
+      {
+        "label": "Toss it a rat tail",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "rat_tail"
+          }
+        ],
+        "text": "The hound flinches at the movement and bolts. Looking back from across the yard, {leader} sees it creeping out to sniff at the tail.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "rat_tail"
+          },
+          {
+            "type": "setFlag",
+            "flag": "stray_hound_met"
+          }
+        ]
+      },
+      {
+        "label": "Shoo it away",
+        "text": "It scrambles under the fence and is gone."
+      }
+    ]
+  },
+  {
+    "id": "stray_hound_wary",
+    "type": "story",
+    "icon": "🐕",
+    "conditions": [
+      {
+        "type": "flag",
+        "flag": "stray_hound_met"
+      },
+      {
+        "type": "notFlag",
+        "flag": "stray_hound_fed"
+      },
+      {
+        "type": "notFlag",
+        "flag": "stray_hound_adopted"
+      }
+    ],
+    "text": "The stray hound is back, watching {leader} from behind the water trough. It doesn't run this time, but it won't come any closer either. Its nose keeps twitching toward the grain shed, where the rats are.",
+    "choices": [
+      {
+        "label": "Offer it a rat tail",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "rat_tail"
+          }
+        ],
+        "text": "It inches forward, belly low, snatches the tail from {leader}'s fingers and retreats to eat it. When it's done, it looks back at {him}, and its tail gives one uncertain wag.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "rat_tail"
+          },
+          {
+            "type": "setFlag",
+            "flag": "stray_hound_fed"
+          }
+        ]
+      },
+      {
+        "label": "Sit quietly for a while",
+        "text": "{Leader} sits on the edge of the trough. The hound watches every move {he} make{s}, and every move the rats make in the shed. It looks hungry. A rat tail might win it over."
+      },
+      {
+        "label": "Leave it be"
+      }
+    ]
+  },
+  {
+    "id": "stray_hound_friendly",
+    "type": "story",
+    "icon": "🐕",
+    "npc": "stray_hound",
+    "conditions": [
+      {
+        "type": "flag",
+        "flag": "stray_hound_fed"
+      },
+      {
+        "type": "notFlag",
+        "flag": "stray_hound_adopted"
+      }
+    ],
+    "text": "The stray hound trots up as soon as it sees {leader}, ears forward, and pokes its nose into {his} hands looking for rat tails. It allows a scratch behind its torn ear.",
+    "choices": [
+      {
+        "label": "Scratch its ears",
+        "text": "Its back leg thumps the ground."
+      },
+      {
+        "label": "Carry on"
+      }
+    ]
+  },
+  {
+    "id": "obstacle_course",
+    "type": "storyChallenge",
+    "name": "Obstacle Course",
+    "icon": "🧗",
+    "npc": "drill_instructor",
+    "text": "The drill instructor points her stick at a course of ropes, beams, mud and wooden walls. \"All the way round. Fall three times and you start again tomorrow.\"",
+    "goal": {
+      "failures": 3,
+      "successLabel": "Obstacles cleared",
+      "failureLabel": "Falls"
+    },
+    "steps": [
+      {
+        "id": "rope_climb",
+        "name": "Rope climb",
+        "label": "Climb",
+        "attribute": "strength",
+        "difficulty": 65,
+        "text": "A knotted rope up to a platform, hand over hand.",
+        "onSuccess": {
+          "text": "Up onto the platform."
+        },
+        "onFailure": {
+          "text": "Back down with burning palms. Everything after this will hurt a little more.",
+          "difficulty": 5
+        }
+      },
+      {
+        "id": "balance_beam",
+        "name": "Balance beam",
+        "label": "Cross",
+        "attribute": "agility",
+        "difficulty": 65,
+        "text": "A narrow beam over a ditch of muddy water.",
+        "onSuccess": {
+          "text": "Arms out, one foot in front of the other, and across."
+        },
+        "onFailure": {
+          "text": "Splash."
+        }
+      },
+      {
+        "id": "mud_crawl",
+        "name": "Mud crawl",
+        "label": "Crawl",
+        "attribute": "constitution",
+        "difficulty": 62,
+        "text": "Under a net, belly-down through cold mud.",
+        "onSuccess": {
+          "text": "Filthy, but through."
+        },
+        "onFailure": {
+          "text": "Up coughing, with a stop for breath."
+        }
+      },
+      {
+        "id": "wall_vault",
+        "name": "Wooden wall",
+        "label": "Vault",
+        "attribute": "strength",
+        "difficulty": 72,
+        "text": "A wall a head taller than anyone here, with nothing to hold on to.",
+        "onSuccess": {
+          "text": "A jump, a pull, and over."
+        },
+        "onFailure": {
+          "text": "Straight into the wall, and down it."
+        }
+      },
+      {
+        "id": "second_wind",
+        "name": "Catch a breath",
+        "label": "Breathe",
+        "attribute": "constitution",
+        "difficulty": 50,
+        "uncounted": true,
+        "text": "Halfway round. Lungs on fire.",
+        "onSuccess": {
+          "text": "A second wind!",
+          "nextDifficulty": -15
+        },
+        "onFailure": {
+          "text": "Running on empty. The rest of the course will be harder.",
+          "difficulty": 5
+        }
+      },
+      {
+        "id": "swinging_sandbags",
+        "name": "Swinging sandbags",
+        "label": "Dodge",
+        "attribute": "agility",
+        "difficulty": 70,
+        "text": "A row of sandbags swinging across the path.",
+        "onSuccess": {
+          "text": "Duck, weave, slip between them."
+        },
+        "onFailure": {
+          "text": "One lands square in the chest."
+        }
+      },
+      {
+        "id": "sandbag_carry",
+        "name": "Sandbag carry",
+        "label": "Carry",
+        "attribute": "strength",
+        "difficulty": 68,
+        "text": "Shoulder a heavy sandbag and carry it to the finish post.",
+        "onSuccess": {
+          "text": "Down at the post with a thud."
+        },
+        "onFailure": {
+          "text": "Legs buckle halfway there."
+        }
+      },
+      {
+        "id": "final_sprint",
+        "name": "Final sprint",
+        "label": "Sprint",
+        "attribute": "constitution",
+        "difficulty": 70,
+        "text": "One last lap of the yard, with nothing left in the tank.",
+        "onSuccess": {
+          "text": "Over the line and down in the dirt, grinning."
+        },
+        "onFailure": {
+          "text": "Staggering the last few paces."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The instructor actually looks impressed. \"Not a bad run. You'll feel that tomorrow.\"",
+      "effects": [
+        {
+          "type": "giveXp",
+          "amount": 5
+        },
+        {
+          "type": "addBuff",
+          "buff": "warmed_up",
+          "party": true
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "\"Three falls. Go wash the mud off and come back when you're ready.\"",
+      "effects": [
+        {
+          "type": "giveXp",
+          "amount": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "banner_chase",
+    "type": "storyChallenge",
+    "name": "Catch the Banner-Thief",
+    "icon": "🚩",
+    "text": "A shout goes up: a cocky recruit has snatched the training ground's banner off its pole and is sprinting for the gate, laughing. \"Whoever brings that back eats first tonight!\"",
+    "goal": {
+      "track": {
+        "name": "Distance",
+        "icon": "🏃",
+        "start": 5,
+        "success": {
+          "atMost": 0
+        },
+        "failure": {
+          "atLeast": 9
+        }
+      },
+      "successLabel": "Gains",
+      "failureLabel": "Setbacks",
+      "maxSteps": 40
+    },
+    "steps": [
+      {
+        "id": "chase",
+        "name": "Run him down",
+        "label": "Run",
+        "attribute": "constitution",
+        "difficulty": 70,
+        "text": "Head down, arms pumping, after him.",
+        "onSuccess": {
+          "text": "Closing the gap.",
+          "track": -1
+        },
+        "onFailure": {
+          "text": "He pulls away.",
+          "track": 1
+        },
+        "nextStep": [
+          {
+            "step": "within_reach",
+            "if": [
+              {
+                "type": "track",
+                "atMost": 2
+              }
+            ]
+          },
+          {
+            "step": [
+              "spot_runner",
+              "think_route",
+              "rally_recruits",
+              "read_feint",
+              "corner_him",
+              "vault_fence"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "spot_runner",
+        "name": "Spot the runner",
+        "label": "Look",
+        "attribute": "perception",
+        "difficulty": 70,
+        "who": "highest",
+        "text": "He's vanished into a crowd of recruits. Whoever has the sharpest eyes looks for him.",
+        "onSuccess": {
+          "text": "There: a flash of red banner behind the grain shed.",
+          "track": -1
+        },
+        "onFailure": {
+          "text": "By the time he's found, he's well ahead.",
+          "track": 1
+        },
+        "nextStep": "chase"
+      },
+      {
+        "id": "think_route",
+        "name": "Guess his route",
+        "label": "Think",
+        "attribute": "intelligence",
+        "difficulty": 74,
+        "text": "Where would he go? The gate is guarded, so there must be another way out.",
+        "onSuccess": {
+          "text": "The gap in the back fence! A cut across the yard heads him off.",
+          "track": -2
+        },
+        "onFailure": {
+          "text": "The gate, surely. He goes for the back fence.",
+          "track": 1
+        },
+        "nextStep": "chase"
+      },
+      {
+        "id": "rally_recruits",
+        "name": "Rally the recruits",
+        "label": "Shout",
+        "attribute": "charisma",
+        "difficulty": 72,
+        "who": "choose",
+        "text": "A knot of recruits is watching. Someone could get them to help.",
+        "onSuccess": {
+          "text": "\"Block him!\" They link arms across his path, and he has to double back.",
+          "track": -2
+        },
+        "onFailure": {
+          "text": "They just laugh and cheer him on."
+        },
+        "nextStep": "chase"
+      },
+      {
+        "id": "read_feint",
+        "name": "Read his feint",
+        "label": "Watch",
+        "attribute": "perception",
+        "difficulty": 72,
+        "text": "He jinks left, then right, trying to throw off pursuit.",
+        "onSuccess": {
+          "text": "Not fooled.",
+          "track": -1
+        },
+        "onFailure": {
+          "text": "The wrong way, and he gains a few strides.",
+          "track": 1
+        },
+        "nextStep": "chase"
+      },
+      {
+        "id": "corner_him",
+        "name": "Herd him into a corner",
+        "label": "Outthink",
+        "attribute": "intelligence",
+        "difficulty": 76,
+        "text": "Steer him toward the corner where the stable meets the wall.",
+        "onSuccess": {
+          "text": "He's boxed in and has to scramble out. The next stride will count for more.",
+          "track": -1,
+          "nextDifficulty": -10
+        },
+        "onFailure": {
+          "text": "He spots the trap and slips out of it.",
+          "track": 1
+        },
+        "nextStep": "chase"
+      },
+      {
+        "id": "vault_fence",
+        "name": "Vault the fence",
+        "label": "Vault",
+        "attribute": "agility",
+        "difficulty": 72,
+        "text": "He's ducked around the paddock. Straight over the fence would save a lot of ground.",
+        "onSuccess": {
+          "text": "Up and over, landing right behind him.",
+          "track": -2
+        },
+        "onFailure": {
+          "text": "A boot catches the top rail, and down into the dirt.",
+          "track": 1
+        },
+        "nextStep": "chase"
+      },
+      {
+        "id": "within_reach",
+        "type": "decision",
+        "name": "Within reach",
+        "text": "He's only a few strides ahead and flagging. Dive at him now, or keep running him down?",
+        "options": [
+          {
+            "label": "Tackle him!",
+            "text": "Gathering, and leaping.",
+            "nextStep": "tackle"
+          },
+          {
+            "label": "Keep running",
+            "text": "Not yet. Staying on his heels, waiting for him to tire.",
+            "nextStep": "chase_close"
+          }
+        ]
+      },
+      {
+        "id": "chase_close",
+        "name": "Stay on his heels",
+        "label": "Run",
+        "attribute": "constitution",
+        "difficulty": 76,
+        "text": "He's flagging, but so is the chaser. One more push…",
+        "onSuccess": {
+          "text": "Another stride closer.",
+          "track": -1
+        },
+        "onFailure": {
+          "text": "He finds a last burst of speed and breaks away.",
+          "track": 3
+        },
+        "nextStep": [
+          {
+            "step": "within_reach",
+            "if": [
+              {
+                "type": "track",
+                "atMost": 2
+              }
+            ]
+          },
+          {
+            "step": [
+              "spot_runner",
+              "think_route",
+              "rally_recruits",
+              "read_feint",
+              "corner_him",
+              "vault_fence"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "tackle",
+        "name": "Tackle",
+        "label": "Tackle",
+        "attribute": "strength",
+        "difficulty": 64,
+        "text": "All or nothing: bring him down, or he's gone.",
+        "onSuccess": {
+          "text": "He comes down in a heap, and the banner is torn from his hands.",
+          "end": "success"
+        },
+        "onFailure": {
+          "text": "Nothing but air, then dirt. By the time the chaser is up, he's over the back fence.",
+          "end": "failure"
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "{Party} marches the banner back to its pole to a round of cheers. The instructor claps {leader} on the shoulder. \"First in line for supper.\"",
+      "effects": [
+        {
+          "type": "giveXp",
+          "amount": 5
+        },
+        {
+          "type": "reputation",
+          "faction": "greenwood_village",
+          "amount": 50
+        },
+        {
+          "type": "giveItem",
+          "item": "healing_draught"
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "The recruit vaults the back fence and is gone, banner and all. He'll turn up at supper looking very pleased with himself.",
+      "effects": [
+        {
+          "type": "giveXp",
+          "amount": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "training_path_watch_tower",
+    "type": "path",
+    "to": "watch_tower",
+    "text": "Between drills {leader} notices a narrow track winding up the ridge behind the yard. At the top, half hidden by trees, stands the grey stone stump of an old watch tower."
+  },
+  {
+    "id": "watch_tower_gorgoroth",
+    "type": "story",
+    "icon": "🌩️",
+    "text": "The sky curdles. Storm clouds boil up out of nowhere, and through them drops a roc so vast its shadow swallows the whole tower: Gorgoroth the Cloud-Terror. It lands on the parapet, wings spread wide, and screams.",
+    "choices": [
+      {
+        "label": "Stand and fight",
+        "next": "watch_tower_gorgoroth_battle"
+      }
+    ]
+  },
+  {
+    "id": "watch_tower_gorgoroth_battle",
+    "type": "battle",
+    "icon": "🌩️",
+    "text": "Gorgoroth's brood swoops in at its call.",
+    "first": "gorgoroth",
+    "table": [
+      {
+        "id": "roc",
+        "weight": 1
+      }
+    ],
+    "threatBonus": 0
+  }
+]

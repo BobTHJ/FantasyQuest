@@ -1,0 +1,345 @@
+// ============================================================================
+//  THE PUBLIC PLAYTEST SERVER — a Cloudflare Worker.
+// ============================================================================
+//
+// Serves the playtest build (dist-playtest: no admin mode or editor) and the game's server API, with player accounts:
+//
+//   POST /api/auth/register  { email, password }          -> { ok, user }        (logs in: sets the session cookie)
+//   POST /api/auth/login     { email, password }          -> { ok, user }
+//   POST /api/auth/logout                                 -> { ok }
+//   GET  /api/auth/me                                     -> { ok, user } | 401 { ok: false, auth: true }
+//   POST /api/auth/password  { current, password }        -> { ok }              (change password; other devices logged out)
+//   POST /api/auth/forgot    { email }                    -> { ok, emailDisabled? } (sends a reset link when mail is set up)
+//   POST /api/auth/reset     { token, password }          -> { ok, user }        (from the emailed link; logs in)
+//   POST /api/admin/reset-link { email }                  -> { ok, link }        (admins only: for players who can't get email)
+//
+//   /api/saves …   the same API as the dev server's scripts/save-plugin.js, but each account has its own characters.
+//   /api/auction … the same API as scripts/auction-plugin.js, run by one Durable Object (the AuctionHouse class below)
+//                  so changes happen one at a time; each character id (pid) belongs to the account that first used it.
+//
+// Storage: D1 (binding DB; tables in server/migrations) for accounts, sessions and saves; the AuctionHouse Durable
+// Object for the auction book. Settings (wrangler.toml [vars] / secrets): APP_URL, ADMIN_EMAILS (comma separated),
+// MAIL_FROM and the secret RESEND_API_KEY (password-reset email through Resend; without them, resets are by admin link).
+
+import { cancelListing, mailFor, placeBid, postListing, settleListings, takeMail } from '../src/engine/auction.js';
+
+const SESSION_COOKIE = 'fq_session';
+const SESSION_DAYS = 30;
+const RESET_MINUTES = 60;
+const PBKDF2_ITERATIONS = 100000; // the most Workers allow
+const MAX_SAVE_BYTES = 2 * 1024 * 1024;
+const MAX_SLOTS = 30;
+const SLOT_ID = /^[a-z0-9_-]{1,40}$/;
+const INDEX_SLOT = '__index';
+const LOGIN_WINDOW_MS = 15 * 60 * 1000;
+const LOGIN_MAX_FAILS = 10;
+const LOGIN_MAX_FAILS_PER_IP = 50;
+
+export default {
+  async fetch(request, env, ctx) {
+    const url = new URL(request.url);
+    if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
+    try {
+      if (!sameOrigin(request, url)) return json({ ok: false, error: 'Bad origin' }, 403);
+      if (url.pathname.startsWith('/api/auth/')) return await auth(request, env, url);
+      if (url.pathname === '/api/admin/reset-link') return await adminResetLink(request, env);
+      const user = await currentUser(request, env);
+      if (!user) return json({ ok: false, auth: true, error: 'Please log in.' }, 401);
+      if (url.pathname === '/api/saves' || url.pathname.startsWith('/api/saves/')) return await saves(request, env, url, user);
+      if (url.pathname === '/api/auction' || url.pathname.startsWith('/api/auction/')) {
+        const stub = env.AUCTION.get(env.AUCTION.idFromName('main'));
+        const fwd = new Request(request.url, { method: request.method, headers: { 'Content-Type': 'application/json', 'X-User': String(user.id) }, body: request.method === 'POST' ? await request.text() : undefined });
+        return await stub.fetch(fwd);
+      }
+      return json({ ok: false, error: 'Unknown request' }, 404);
+    } catch (err) {
+      return json({ ok: false, error: err.expose ? err.message : 'Server error' }, err.status ?? 500);
+    }
+  },
+};
+
+// ---------------------------------------------------------------------------------------------------------------
+// Helpers
+
+function json(body, status = 200, headers = {}) {
+  return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...headers } });
+}
+const fail = (status, message) => Object.assign(new Error(message), { status, expose: true });
+
+/** State-changing requests must come from this site (the cookie is also SameSite=Lax). */
+function sameOrigin(request, url) {
+  if (request.method === 'GET' || request.method === 'HEAD') return true;
+  const origin = request.headers.get('Origin');
+  return !origin || origin === url.origin;
+}
+
+async function readJson(request, max = 64 * 1024) {
+  const text = await request.text();
+  if (text.length > max) throw fail(413, 'Too large');
+  try { return text ? JSON.parse(text) : {}; } catch { throw fail(400, 'Bad JSON'); }
+}
+
+const enc = new TextEncoder();
+const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+const fromHex = (s) => new Uint8Array(s.match(/../g).map((h) => parseInt(h, 16)));
+const randomToken = (bytes = 32) => hex(crypto.getRandomValues(new Uint8Array(bytes)));
+const sha256 = async (s) => hex(await crypto.subtle.digest('SHA-256', enc.encode(s)));
+
+async function hashPassword(password, saltHex = randomToken(16)) {
+  const key = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: fromHex(saltHex), iterations: PBKDF2_ITERATIONS }, key, 256);
+  return `pbkdf2$${PBKDF2_ITERATIONS}$${saltHex}$${hex(bits)}`;
+}
+async function verifyPassword(password, stored) {
+  const [, , salt, want] = String(stored).split('$');
+  if (!salt || !want) return false;
+  const got = (await hashPassword(password, salt)).split('$')[3];
+  // constant-time comparison
+  let diff = got.length ^ want.length;
+  for (let i = 0; i < Math.min(got.length, want.length); i++) diff |= got.charCodeAt(i) ^ want.charCodeAt(i);
+  return diff === 0;
+}
+
+const normEmail = (e) => String(e ?? '').trim().toLowerCase();
+function checkEmail(email) {
+  if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw fail(400, 'Please enter a valid email address.');
+}
+function checkPassword(pw) {
+  if (typeof pw !== 'string' || pw.length < 8) throw fail(400, 'Passwords need at least 8 characters.');
+  if (pw.length > 200) throw fail(400, 'That password is too long.');
+}
+const publicUser = (u) => ({ email: u.email, admin: false });
+
+function cookie(token, maxAgeSec) {
+  return `${SESSION_COOKIE}=${token}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAgeSec}`;
+}
+function sessionToken(request) {
+  const m = (request.headers.get('Cookie') ?? '').match(new RegExp(`(?:^|;\\s*)${SESSION_COOKIE}=([a-f0-9]{64})`));
+  return m ? m[1] : null;
+}
+
+async function startSession(env, userId) {
+  const token = randomToken();
+  const now = Date.now();
+  await env.DB.prepare('INSERT INTO sessions (token_hash, user_id, created_at, expires_at) VALUES (?, ?, ?, ?)')
+    .bind(await sha256(token), userId, now, now + SESSION_DAYS * 864e5).run();
+  return cookie(token, SESSION_DAYS * 86400);
+}
+
+async function currentUser(request, env) {
+  const token = sessionToken(request);
+  if (!token) return null;
+  const row = await env.DB.prepare('SELECT u.id, u.email FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ? AND s.expires_at > ?')
+    .bind(await sha256(token), Date.now()).first();
+  return row ?? null;
+}
+
+// Admins: ADMIN_EMAILS (comma separated), or ADMIN_EMAIL_HASHES — SHA-256 hashes of lower-case emails, so a public
+// repository doesn't show anyone's address. Make one with: node -e "console.log(require('crypto').createHash('sha256').update('you@example.com').digest('hex'))"
+const listOf = (v) => String(v ?? '').split(',').map((x) => x.trim().toLowerCase()).filter(Boolean);
+async function isAdminAsync(env, user) {
+  if (!user) return false;
+  if (listOf(env.ADMIN_EMAILS).includes(user.email)) return true;
+  return listOf(env.ADMIN_EMAIL_HASHES).includes(await sha256(user.email));
+}
+const userView = async (env, u) => ({ ...publicUser(u), admin: await isAdminAsync(env, u) });
+
+/** Too many failed logins for this email or from this address recently? */
+async function loginBlocked(env, email, ip) {
+  const since = Date.now() - LOGIN_WINDOW_MS;
+  const r = await env.DB.prepare('SELECT SUM(email = ?) AS byEmail, SUM(ip = ?) AS byIp FROM login_fails WHERE at > ?').bind(email, ip, since).first();
+  // One account: 10 tries. One address: 50 (a shared network shouldn't be locked out by one person's typos).
+  return (r?.byEmail ?? 0) >= LOGIN_MAX_FAILS || (r?.byIp ?? 0) >= LOGIN_MAX_FAILS_PER_IP;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Accounts
+
+async function auth(request, env, url) {
+  const route = url.pathname.slice('/api/auth/'.length);
+  const ip = request.headers.get('CF-Connecting-IP') ?? 'unknown';
+
+  if (route === 'me' && request.method === 'GET') {
+    const user = await currentUser(request, env);
+    return user ? json({ ok: true, user: await userView(env, user), mail: mailReady(env) }) : json({ ok: false, auth: true, mail: mailReady(env) }, 401);
+  }
+  if (request.method !== 'POST') throw fail(404, 'Unknown request');
+  const body = await readJson(request);
+
+  if (route === 'register') {
+    const email = normEmail(body.email);
+    checkEmail(email); checkPassword(body.password);
+    if (await env.DB.prepare('SELECT 1 FROM users WHERE email = ?').bind(email).first()) throw fail(409, 'An account with that email already exists. Log in instead?');
+    const r = await env.DB.prepare('INSERT INTO users (email, pass_hash, created_at) VALUES (?, ?, ?) RETURNING id, email')
+      .bind(email, await hashPassword(body.password), Date.now()).first();
+    return json({ ok: true, user: await userView(env, r) }, 200, { 'Set-Cookie': await startSession(env, r.id) });
+  }
+  if (route === 'login') {
+    const email = normEmail(body.email);
+    if (await loginBlocked(env, email, ip)) throw fail(429, 'Too many tries. Please wait 15 minutes and try again.');
+    const u = await env.DB.prepare('SELECT id, email, pass_hash FROM users WHERE email = ?').bind(email).first();
+    if (!u || !(await verifyPassword(String(body.password ?? ''), u.pass_hash))) {
+      await env.DB.prepare('INSERT INTO login_fails (email, ip, at) VALUES (?, ?, ?)').bind(email, ip, Date.now()).run();
+      await env.DB.prepare('DELETE FROM login_fails WHERE at < ?').bind(Date.now() - LOGIN_WINDOW_MS).run();
+      throw fail(401, 'That email and password don\'t match.');
+    }
+    return json({ ok: true, user: await userView(env, u) }, 200, { 'Set-Cookie': await startSession(env, u.id) });
+  }
+  if (route === 'logout') {
+    const token = sessionToken(request);
+    if (token) await env.DB.prepare('DELETE FROM sessions WHERE token_hash = ?').bind(await sha256(token)).run();
+    return json({ ok: true }, 200, { 'Set-Cookie': cookie('', 0) });
+  }
+  if (route === 'password') {
+    const user = await currentUser(request, env);
+    if (!user) throw fail(401, 'Please log in.');
+    const u = await env.DB.prepare('SELECT pass_hash FROM users WHERE id = ?').bind(user.id).first();
+    if (!(await verifyPassword(String(body.current ?? ''), u.pass_hash))) throw fail(401, 'Your current password isn\'t right.');
+    checkPassword(body.password);
+    await env.DB.prepare('UPDATE users SET pass_hash = ? WHERE id = ?').bind(await hashPassword(body.password), user.id).run();
+    await env.DB.prepare('DELETE FROM sessions WHERE user_id = ?').bind(user.id).run();
+    return json({ ok: true }, 200, { 'Set-Cookie': await startSession(env, user.id) });
+  }
+  if (route === 'forgot') {
+    const email = normEmail(body.email);
+    if (!mailReady(env)) return json({ ok: true, emailDisabled: true });
+    const u = await env.DB.prepare('SELECT id, email FROM users WHERE email = ?').bind(email).first();
+    if (u) {
+      const link = await makeResetLink(env, u.id, request);
+      await sendMail(env, u.email, 'Reset your FantasyQuest password',
+        `Someone (hopefully you) asked to reset the password for your FantasyQuest account.\n\nTo choose a new password, open this link within ${RESET_MINUTES} minutes:\n${link}\n\nIf you didn't ask for this, you can ignore this email: your password hasn't changed.`);
+    }
+    return json({ ok: true }); // the same answer whether or not the account exists
+  }
+  if (route === 'reset') {
+    checkPassword(body.password);
+    const row = await env.DB.prepare('SELECT user_id FROM resets WHERE token_hash = ? AND expires_at > ?').bind(await sha256(String(body.token ?? '')), Date.now()).first();
+    if (!row) throw fail(400, 'That reset link has expired or was already used. Ask for a new one.');
+    await env.DB.prepare('DELETE FROM resets WHERE user_id = ?').bind(row.user_id).run();
+    await env.DB.prepare('UPDATE users SET pass_hash = ? WHERE id = ?').bind(await hashPassword(body.password), row.user_id).run();
+    await env.DB.prepare('DELETE FROM sessions WHERE user_id = ?').bind(row.user_id).run();
+    const u = await env.DB.prepare('SELECT id, email FROM users WHERE id = ?').bind(row.user_id).first();
+    return json({ ok: true, user: await userView(env, u) }, 200, { 'Set-Cookie': await startSession(env, row.user_id) });
+  }
+  throw fail(404, 'Unknown request');
+}
+
+const mailReady = (env) => Boolean(env.RESEND_API_KEY && env.MAIL_FROM);
+
+async function makeResetLink(env, userId, request) {
+  const token = randomToken();
+  await env.DB.prepare('INSERT INTO resets (token_hash, user_id, expires_at) VALUES (?, ?, ?)')
+    .bind(await sha256(token), userId, Date.now() + RESET_MINUTES * 60000).run();
+  const base = env.APP_URL || new URL(request.url).origin;
+  return `${base.replace(/\/$/, '')}/#reset=${token}`;
+}
+
+async function sendMail(env, to, subject, text) {
+  const r = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ from: env.MAIL_FROM, to: [to], subject, text }),
+  });
+  if (!r.ok) console.error('Email failed', r.status, await r.text());
+}
+
+/** An admin makes a reset link for a player (when email isn't set up, or it didn't arrive). */
+async function adminResetLink(request, env) {
+  if (request.method !== 'POST') throw fail(404, 'Unknown request');
+  const me = await currentUser(request, env);
+  if (!(await isAdminAsync(env, me))) throw fail(403, 'Admins only.');
+  const email = normEmail((await readJson(request)).email);
+  const u = await env.DB.prepare('SELECT id FROM users WHERE email = ?').bind(email).first();
+  if (!u) throw fail(404, 'No account with that email.');
+  return json({ ok: true, link: await makeResetLink(env, u.id, request), minutes: RESET_MINUTES });
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Saves: the dev server's API, per account
+
+async function saves(request, env, url, user) {
+  const parts = url.pathname.split('/').filter(Boolean).slice(2); // [] | ['index'] | ['slot', id]
+  if (request.method === 'GET' && parts.length === 0) {
+    const rows = (await env.DB.prepare('SELECT slot_id, data FROM saves WHERE user_id = ?').bind(user.id).all()).results ?? [];
+    let index = null;
+    const slots = {};
+    for (const r of rows) {
+      try { if (r.slot_id === INDEX_SLOT) index = JSON.parse(r.data); else slots[r.slot_id] = JSON.parse(r.data); } catch { /* skip damaged */ }
+    }
+    return json({ ok: true, index, slots });
+  }
+  const put = async (slotId, text) => {
+    await env.DB.prepare('INSERT INTO saves (user_id, slot_id, data, updated_at) VALUES (?, ?, ?, ?) ON CONFLICT (user_id, slot_id) DO UPDATE SET data = excluded.data, updated_at = excluded.updated_at')
+      .bind(user.id, slotId, text, Date.now()).run();
+  };
+  if (parts[0] === 'index' && parts.length === 1 && (request.method === 'PUT' || request.method === 'POST')) { // POST: a beacon on page close
+    const text = await request.text();
+    if (text.length > 256 * 1024) throw fail(413, 'Index too large');
+    const index = JSON.parse(text);
+    if (!index || !Array.isArray(index.slots) || index.slots.length > MAX_SLOTS) throw fail(400, 'Bad index');
+    await put(INDEX_SLOT, text);
+    return json({ ok: true });
+  }
+  if (parts[0] === 'slot' && parts.length === 2 && SLOT_ID.test(parts[1]) && parts[1] !== INDEX_SLOT) {
+    const id = parts[1];
+    if (request.method === 'PUT' || request.method === 'POST') {
+      const text = await request.text();
+      if (text.length > MAX_SAVE_BYTES) throw fail(413, 'Save too large');
+      JSON.parse(text);
+      const count = await env.DB.prepare('SELECT COUNT(*) AS n FROM saves WHERE user_id = ? AND slot_id != ? AND slot_id != ?').bind(user.id, INDEX_SLOT, id).first();
+      if ((count?.n ?? 0) >= MAX_SLOTS) throw fail(400, 'Too many characters on this account.');
+      await put(id, text);
+      return json({ ok: true });
+    }
+    if (request.method === 'DELETE') {
+      await env.DB.prepare('DELETE FROM saves WHERE user_id = ? AND slot_id = ?').bind(user.id, id).run();
+      return json({ ok: true });
+    }
+  }
+  throw fail(404, 'Unknown save request');
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// The Auction House: one Durable Object, so every change happens one at a time, on the server's clock.
+
+export class AuctionHouse {
+  constructor(state) { this.state = state; }
+
+  async book() { return (await this.state.storage.get('book')) ?? { listings: {}, mail: {} }; }
+
+  /** A character id belongs to the account that first used it; anyone else is refused. */
+  async owns(pid, userId) {
+    if (!pid) return false;
+    const key = `pid:${pid}`;
+    const owner = await this.state.storage.get(key);
+    if (owner == null) { await this.state.storage.put(key, userId); return true; }
+    return owner === userId;
+  }
+
+  async fetch(request) {
+    const url = new URL(request.url);
+    const userId = String(request.headers.get('X-User') ?? '');
+    const route = url.pathname.split('/').filter(Boolean)[2] ?? '';
+    const now = Date.now();
+    const book = await this.book();
+    settleListings(book, now);
+    if (request.method === 'GET') {
+      if (url.searchParams.get('ping')) return json({ ok: true });
+      const pid = String(url.searchParams.get('pid') ?? '');
+      const mine = pid && (await this.owns(pid, userId));
+      await this.state.storage.put('book', book);
+      return json({ ok: true, now, listings: Object.values(book.listings).sort((a, b) => a.postedAt - b.postedAt), mail: mine ? mailFor(book, pid) : [] });
+    }
+    const body = JSON.parse((await request.text()) || '{}');
+    const pid = route === 'post' ? body.seller?.pid : route === 'bid' ? body.bidder?.pid : body.pid;
+    if (!(await this.owns(String(pid ?? ''), userId))) return json({ ok: false, error: 'That character belongs to another account.' }, 403);
+    let r;
+    if (route === 'post') r = postListing(book, body, now);
+    else if (route === 'bid') r = placeBid(book, String(body.id), body.bidder, body.amount, body.have, now);
+    else if (route === 'cancel') r = cancelListing(book, String(body.id), String(body.pid), now);
+    else if (route === 'take') r = { mail: takeMail(book, String(body.pid), String(body.mailId)) };
+    else return json({ ok: false, error: 'Unknown auction request' }, 404);
+    await this.state.storage.put('book', book);
+    return json(r.error ? { ok: false, error: r.error } : { ok: true, ...r });
+  }
+}

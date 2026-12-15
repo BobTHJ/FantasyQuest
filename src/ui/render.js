@@ -1,0 +1,3411 @@
+// Draws the whole screen from the game state. Simple approach: redraw everything
+// after each action. Fast enough for a text game and keeps UI code easy to follow.
+//
+// Layout: a top bar with a collapsible ☰ Menu, and one main window. The main window
+// shows one "view" at a time:
+//   story    — the log + action buttons (normal play)
+//   panel    — Inventory, Bestiary, ... opened from the menu, until closed
+//   browser  — admin: list of all content, with + New
+//   editor   — admin: edit or create one entry
+//   generator — admin: ✨ Generate content with AI, review drafts, save them together
+
+import { adminResetDialog, changePasswordDialog, logOut } from './account.js';
+import { BEHAVIORS, BEHAVIOR_GROUPS, DEFAULT_PC_BEHAVIORS, TARGET_RULES, defaultsOf, describeBehavior } from '../engine/combat/behaviors.js';
+import { ACTION_TAGS, actionTags } from '../engine/combat/actionTags.js';
+import { combatantRef, splitMentions } from '../engine/combat/logMentions.js';
+import { chargesLabel, USE_WHEN, usableIn } from '../engine/itemUse.js';
+import { ACTION_TYPES, actionType, countList, defaultTarget, ACTION_TARGETS, DECK_SIZE } from '../engine/combat/deck.js';
+import { availableActions } from '../engine/combat/deck.js';
+import { stanceSources } from '../engine/combat/stances.js';
+import { abilitiesGainedAt, classLevel, describeGrants, describeSchedule, maxLevelOf, timesReceived } from '../engine/classes.js';
+import { describeBonusParts } from '../engine/bonuses.js';
+import { BUFF_KINDS, buffKind, describeBonuses, describeDuration, stackLimitOf } from '../engine/buffs.js';
+import { bonusSummary, fits, heldTwoHanded, ITEM_TYPES, itemType, slotLayout, slotTypeName } from '../engine/gear.js';
+import { describeAttuned, describeProc } from '../engine/combat/procs.js';
+import { formatWait } from '../engine/time.js';
+import { formatDays, freeJoinValue, FAST_TRAVEL_EXPLORES } from '../engine/party.js';
+import { GENDERS, GENDER_LABELS } from '../engine/combat/player.js';
+import { baseTarget, DIFFICULTIES, difficultyName, progressOf } from '../engine/storyChallenge.js';
+import { creatureBreakdown, statBreakdown } from '../engine/statSources.js';
+import { isHostile, rankOf, rankProgress, reputationOf } from '../engine/reputation.js';
+import { factionStats } from '../engine/factionStats.js';
+import { formatPrice, isCurrency, isSellable, itemValue, mainCurrency } from '../engine/shop.js';
+import { SKILL_TYPES, skillLevel, skillType } from '../engine/skills.js';
+import { trainingTu, TU_PER_LEVEL } from '../engine/skillTraining.js';
+import { describeGem, effectiveTaint, GEM_COLORS, gemFits, repairSkillOf, SOCKETS_BY_RARITY } from '../engine/gearInstances.js';
+import { DAMAGE_KEYS, DAMAGE_STATS, DAMAGE_TYPES, damageLabel, damageRows, modsFor, UNARMED_DAMAGE_TYPE } from '../engine/combat/damageTypes.js';
+import { describeGoal, describeRewards, describeTimeLimit, goalProgress, goalTarget, isReady, repeatMode, repeatNote, timeLeft, turnInNpcs } from '../engine/quests.js';
+import { label } from '../engine/effects.js';
+import { ACH_CATEGORIES, ACH_DIFFICULTIES, achievementFraction, achievementPoints, achievementProgress, achievementTotals, describeAchievementRewards, isEarned } from '../engine/achievements.js';
+import { activeTalents, isUnlocked, talentSlots, unlockedTalents } from '../engine/talents.js';
+import { rarityOf } from '../engine/rarity.js';
+import { discoveredIds } from '../engine/state.js';
+import { el, setNarrator } from './dom.js';
+import { narrate } from '../engine/narration.js';
+import { icon, iconForEntry } from './icons.js';
+import { ATTRIBUTES, creatureSheet, derive, MONSTER_RANKS, describeAttribute, formatAp, formatXp, primaryAttributes } from '../engine/combat/rules.js';
+import { xpProgress } from '../engine/combat/experience.js';
+import { createEditor } from '../admin/editor.js';
+import { contentBrowser } from '../admin/browser.js';
+import { generatorView } from '../admin/generator.js';
+import { checkDrafts } from '../admin/ai.js';
+import { closesAt, HOUSE_CUT, minBid, sellerShare, auctionables, goldOf, MAX_LISTINGS } from '../engine/auction.js';
+import { createAuctionClient } from '../engine/auctionClient.js';
+import { applyModifiers, MODIFIER_CHANCE, SECOND_MODIFIER_CHANCE, SHOP_MODIFIER_CHANCE } from '../engine/gearModifiers.js';
+import { ARCANA_SKILL, carryInfo, ENCUMBRANCE_SKILL, gearStats, MATERIALS } from '../engine/gearLevel.js';
+import { timeLeftText } from '../engine/ripening.js';
+
+// Menu panels. Each only appears in the menu once the player has discovered something
+// for it, so systems stay hidden until they're found. Add new panels (spells, recipes...) here.
+// `edit` is a function in admin mode (adds ✏️ buttons), otherwise null.
+const PANELS = [
+  {
+    id: 'inventory',
+    title: '🎒 Inventory',
+    toolbar: true,
+    visible: (g) => discoveredIds(g.state, 'items').length > 0,
+    render: (g, edit, nav) => inventoryPanel(g, edit, nav),
+  },
+  {
+    id: 'party',
+    title: '👥 Party',
+    visible: (g) => Object.keys(g.state.companions ?? {}).length > 0,
+    render: (g, edit, nav) => withSearch('party', 'Search the party', partyPanel(g, edit, nav)),
+  },
+  {
+    id: 'pets',
+    title: '🐾 Pets',
+    visible: (g) => Object.keys(g.state.pets ?? {}).length > 0,
+    render: (g, edit, nav) => withSearch('pets', 'Search pets', petsPanel(g, edit, nav)),
+  },
+  {
+    id: 'quests',
+    title: '📜 Quests',
+    toolbar: true,
+    visible: (g) => Object.keys(g.state.quests ?? {}).length > 0,
+    render: (g, edit, nav) => questsPanel(g, edit, nav),
+  },
+  {
+    id: 'reputation',
+    title: '🏛️ Reputation',
+    toolbar: true,
+    visible: (g) => knownFactions(g).length > 0,
+    render: (g, edit, nav) => reputationPanel(g, edit, nav),
+  },
+  {
+    id: 'archive',
+    title: '📚 Archive',
+    toolbar: true,
+    visible: (g) => ARCHIVE_TABS.some((t) => t.ids(g).length > 0),
+    render: (g, edit, nav) => archivePanel(g, edit, nav),
+  },
+  {
+    id: 'achievements',
+    title: '🏆 Achievements',
+    toolbar: true,
+    visible: (g) => Object.keys(g.db.achievements ?? {}).length > 0,
+    render: (g, edit, nav) => withSearch('achievements', 'Search achievements', achievementsPanel(g, edit, nav)),
+  },
+  {
+    id: 'talents',
+    title: '✨ Talents',
+    toolbar: true,
+    visible: (g) => Object.keys(g.db.talents ?? {}).length > 0,
+    render: (g, edit, nav) => withSearch('talents', 'Search talents', talentsPanel(g, edit, nav)),
+  },
+];
+
+// ---- Archive: everything the party has encountered ----
+// Bestiary and Places list discovered monsters and locations. Cards: cards the party's characters can use, plus any
+// card seen played in battle (state.discovered.actions). Classes: classes the party has trained, plus those offered by
+// trainers you've met. Skills: discovered skills (taught, sold, seen) plus those the party knows.
+const everyPc = (g) => [g.state.player, ...Object.values(g.state.companions ?? {})];
+const ARCHIVE_TABS = [
+  {
+    id: 'bestiary', label: '📖 Bestiary', empty: 'No creatures met yet.',
+    ids: (g) => discoveredIds(g.state, 'monsters').filter((id) => g.db.monsters?.[id]),
+    filters: () => [['all', 'All'], ['killed', '⚔️ Killed'], ['alive', 'Not yet killed'], ['tough', '💀 Elites and bosses']],
+    filter: (g, id, f) => (f === 'killed' ? (g.state.kills?.[id] ?? 0) > 0 : f === 'alive' ? !(g.state.kills?.[id] > 0) : ['elite', 'boss'].includes(g.db.monsters[id].rank)),
+    row: (g, id, edit) => {
+      const m = g.db.monsters[id];
+      const d = derive(creatureSheet(m));
+      const race = g.db.races?.[m.race];
+      const kills = g.state.kills?.[id] ?? 0;
+      return entryRow(g, 'monsters', id, edit, [rankBadge(m?.rank), el('span', { class: 'muted' }, ` ${race ? `${race.name} · ` : ''}Lv ${d.level} · ${d.maxHp} HP`)],
+        el('div', { class: 'archive-stat' }, `⚔️ Killed: ${kills}`));
+    },
+  },
+  {
+    id: 'places', label: '🗺️ Places', empty: 'No places found yet.',
+    ids: (g) => discoveredIds(g.state, 'locations').filter((id) => g.db.locations?.[id]),
+    filters: (g) => [['all', 'All'], ...zonesOf(g, discoveredIds(g.state, 'locations').map((id) => g.db.locations?.[id]?.zone))],
+    filter: (g, id, f) => g.db.locations[id].zone === f,
+    row: (g, id, edit) => {
+      const loc = g.db.locations[id];
+      const stats = [`🚶 Times visited: ${g.state.visits?.[id] ?? 0}`, loc.explorable !== false && `🔍 Times explored: ${g.state.explored?.[id] ?? 0}`].filter(Boolean);
+      return entryRow(g, 'locations', id, edit, id === g.state.location && el('span', { class: 'muted' }, ' — the party is here'),
+        el('div', { class: 'archive-stat' }, stats.join(' · ')));
+    },
+  },
+  {
+    id: 'npcs', label: '🧑 NPCs', empty: 'No one met yet.',
+    // Everyone the party has met, and where to find them (the places the party knows).
+    ids: (g) => discoveredIds(g.state, 'npcs').filter((id) => g.db.npcs?.[id] && !g.db.npcs[id].hideInArchive)
+      .sort((a, b) => label(g.db.npcs[a], a).localeCompare(label(g.db.npcs[b], b))),
+    filters: (g) => [['all', 'All'], ['services', '🛒 Shops and trainers'], ['quests', '📜 Quest givers'],
+      ...zonesOf(g, discoveredIds(g.state, 'npcs').flatMap((id) => npcPlaces(g, id).map((p) => p.zone)))],
+    filter: (g, id, f) => {
+      const n = g.db.npcs[id];
+      if (f === 'services') return Boolean(n.shop || n.trains?.length || n.teachesSkills || n.auction || n.hire);
+      if (f === 'quests') return Boolean(n.offersQuests?.length || n.dailyQuests);
+      return npcPlaces(g, id).some((p) => p.zone === f);
+    },
+    row: (g, id, edit) => {
+      const n = g.db.npcs[id];
+      const places = npcPlaces(g, id);
+      const known = places.filter((p) => p.known);
+      const where = known.length ? known.map((p) => `${p.name}${p.wandering ? ' (met while exploring)' : ''}`).join(', ')
+        : places.length ? 'somewhere the party hasn\'t found yet' : 'no fixed place';
+      const offers = [n.shop && '🛒 Shop', n.trains?.length && `🎓 Trains ${n.trains.map((c) => label(g.db.classes?.[c], c)).join(', ')}`,
+        n.teachesSkills?.skills?.length && `📚 Teaches ${n.teachesSkills.skills.map((k) => label(g.db.skills?.[k], k)).join(', ')}`,
+        (n.offersQuests?.length || n.dailyQuests) && '📜 Quests', n.auction && '🔨 Auctions'].filter(Boolean);
+      return entryRow(g, 'npcs', id, edit, null, [
+        el('div', { class: 'archive-stat' }, `📍 ${where}`),
+        offers.length > 0 && el('div', { class: 'muted small-text' }, offers.join(' · '))]);
+    },
+  },
+  {
+    id: 'cards', label: '🃏 Cards', empty: 'No cards encountered yet. Classes and gear give cards; cards played in battle are noted here.',
+    ids: (g) => {
+      const seen = new Set(discoveredIds(g.state, 'actions'));
+      for (const who of [...everyPc(g), ...Object.values(g.state.pets ?? {})]) for (const id of Object.keys(availableActions(g.db, who))) seen.add(id);
+      return [...seen].filter((id) => g.db.actions?.[id]).sort((a, b) => (g.db.actions[a].name ?? a).localeCompare(g.db.actions[b].name ?? b));
+    },
+    grid: true,
+    filters: (g) => [['all', 'All'], ['attack', '⚔️ Attack'], ['defense', '🛡️ Defense'], ['utility', '✨ Utility'], ['mine', '🃏 The party\'s']],
+    filter: (g, id, f) => (f === 'mine' ? partyCards(g).has(id) : actionType(g.db.actions[id]) === f),
+    row: (g, id, edit) => cardTile(g, id, edit),
+  },
+  {
+    id: 'classes', label: '🎓 Classes', empty: 'No classes encountered yet. Meet a trainer to learn about one.',
+    ids: (g) => {
+      const seen = new Set();
+      for (const pc of everyPc(g)) for (const [id, c] of Object.entries(pc.classes ?? {})) if (c.level > 0) seen.add(id);
+      for (const npc of discoveredIds(g.state, 'npcs')) for (const id of g.db.npcs?.[npc]?.trainer?.classes ?? []) seen.add(id);
+      return [...seen].filter((id) => g.db.classes?.[id]);
+    },
+    filters: () => [['all', 'All'], ['trained', '🎓 In the party'], ['untrained', 'Not trained yet']],
+    filter: (g, id, f) => everyPc(g).some((pc) => (pc.classes?.[id]?.level ?? 0) > 0) === (f === 'trained'),
+    row: (g, id, edit) => {
+      const cls = g.db.classes[id];
+      const who = everyPc(g).filter((pc) => (pc.classes?.[id]?.level ?? 0) > 0).map((pc) => [pc.name, pc.classes[id].level]);
+      return entryRow(g, 'classes', id, edit, null,
+        [pcLevels(who, 'No one in the party has this class yet.'), el('div', { class: 'small-text' }, el('b', {}, 'Every level: '), describeGrants(cls, SHORT),
+          (cls.abilities ?? []).length > 0 && el('div', { class: 'muted' }, `Abilities: ${cls.abilities.map((a) => a.name ?? 'Ability').join(', ')}`))]);
+    },
+  },
+  {
+    id: 'stances', label: '🧘 Stances', empty: 'No stances encountered yet.',
+    // Stances your characters and pets know, plus any seen in battle (yours or a foe's).
+    ids: (g) => {
+      const seen = new Set(discoveredIds(g.state, 'stances'));
+      for (const pc of everyPc(g)) for (const id of stanceSources(g.db, 'player', pc).known) seen.add(id);
+      return [...seen].filter((id) => g.db.stances?.[id]);
+    },
+    row: (g, id, edit) => {
+      const st = g.db.stances[id];
+      const who = everyPc(g).filter((pc) => stanceSources(g.db, 'player', pc).known.includes(id))
+        .map((pc) => pc.name);
+      const parts = [...describeBonusParts(st.bonuses ?? {}, 1, SHORT), ...stanceRuleNotes(st.rules)];
+      return entryRow(g, 'stances', id, edit, who.length > 0 && el('span', { class: 'muted' }, ` · known by ${who.join(', ')}`),
+        parts.length > 0 && el('div', { class: 'small-text' }, parts.join(' · ')));
+    },
+  },
+  {
+    id: 'skills', label: '📘 Skills', empty: 'No skills encountered yet.',
+    ids: (g) => {
+      const seen = new Set(discoveredIds(g.state, 'skills'));
+      for (const pc of everyPc(g)) for (const id of g.knownSkills(pc)) seen.add(id);
+      return [...seen].filter((id) => g.db.skills?.[id]);
+    },
+    filters: (g) => [['all', 'All'], ['known', '📘 Known'], ...Object.entries(SKILL_TYPES).map(([k, t]) => [k, `${t.icon ?? ''} ${t.label}`])],
+    filter: (g, id, f) => (f === 'known' ? everyPc(g).some((pc) => g.skillLevel(id, pc).total > 0) : skillType(g.db.skills[id]) === f),
+    row: (g, id, edit) => {
+      const t = SKILL_TYPES[skillType(g.db.skills[id])];
+      const who = everyPc(g).map((pc) => [pc.name, g.skillLevel(id, pc).total]).filter(([, n]) => n > 0);
+      return entryRow(g, 'skills', id, edit, el('span', { class: 'muted' }, ` · ${t?.icon ?? ''} ${t?.label ?? ''}`),
+        pcLevels(who, 'No one in the party knows this skill yet.'));
+    },
+  },
+  {
+    id: 'foods', label: '🍽️ Foods', empty: 'Nothing eaten yet.',
+    // Everything a party member has eaten (food items, and meals like a village feast). See foods.js.
+    ids: (g) => Object.keys(g.state.foods ?? {}).sort((a, b) => foodName(g, a).localeCompare(foodName(g, b))),
+    row: (g, id, edit) => {
+      const f = g.state.foods[id];
+      const by = Object.entries(f.by ?? {}).map(([name, n]) => `${name}${n > 1 ? ` ×${n}` : ''}`).join(', ');
+      const stat = el('div', { class: 'archive-stat' }, `🍴 Eaten ${f.times} time${f.times === 1 ? '' : 's'}${by ? ` · by ${by}` : ''}`);
+      if (g.db.items?.[id]) return entryRow(g, 'items', id, edit, null, stat);
+      return sitem(el('li', {},
+        el('span', { class: 'icon' }, el('span', { class: 'glyph', 'aria-hidden': 'true' }, f.icon ?? '🍽️')),
+        el('div', { class: 'grow' },
+          el('div', { class: 'entry-name' }, f.name ?? id),
+          f.description && el('div', { class: 'entry-desc' }, f.description),
+          stat)));
+    },
+  },
+];
+
+const foodName = (g, id) => g.db.items?.[id]?.name ?? g.state.foods?.[id]?.name ?? id;
+
+/** "Ash: level 5 · Brenna: level 2" for the Archive's Classes and Skills. who: [[name, level]] */
+function pcLevels(who, emptyText) {
+  return el('div', { class: 'archive-stat' }, who.length ? who.map(([name, n]) => `${name}: level ${n}`).join(' · ') : el('span', { class: 'muted' }, emptyText));
+}
+let archiveTab = 'bestiary';
+
+/** Zone filter options for zone ids (each once, in the zones' order). */
+function zonesOf(g, zoneIds) {
+  const set = new Set(zoneIds.filter(Boolean));
+  return Object.keys(g.db.zones ?? {}).filter((z) => set.has(z)).map((z) => [z, label(g.db.zones[z], z)]);
+}
+
+/** Where an NPC can be found: [{ id, name, zone, known, wandering }] — locations listing them, and places where an encounter brings them. */
+function npcPlaces(g, npcId) {
+  const out = new Map();
+  const known = new Set(discoveredIds(g.state, 'locations'));
+  for (const loc of Object.values(g.db.locations ?? {})) {
+    if ((loc.npcs ?? []).includes(npcId)) out.set(loc.id, { id: loc.id, name: label(loc, loc.id), zone: loc.zone, known: known.has(loc.id), wandering: false });
+    else if ((loc.encounters ?? []).some((r) => g.db.encounters?.[r.id]?.npc === npcId) && !out.has(loc.id))
+      out.set(loc.id, { id: loc.id, name: label(loc, loc.id), zone: loc.zone, known: known.has(loc.id), wandering: true });
+  }
+  return [...out.values()];
+}
+
+/** Every card in the party's characters' and pets' decks. */
+function partyCards(g) {
+  const set = new Set();
+  for (const who of [...everyPc(g), ...Object.values(g.state.pets ?? {})]) for (const id of Object.keys(availableActions(g.db, who))) set.add(id);
+  return set;
+}
+
+/** Archive → Cards: one fixed-size tile per card; what it does in a tooltip. */
+function cardTile(g, id, edit) {
+  const def = g.db.actions?.[id] ?? {};
+  const type = ACTION_TYPES[actionType(def)];
+  return tile({
+    pic: icon(g.db, { kind: 'actions', id }), name: def.name ?? id,
+    lines: [
+      el('div', { class: 'small-text tile-meta' }, el('span', { style: `color: ${type.color}` }, type.label), el('span', { class: 'muted' }, ` · ${def.cost ?? 5} AP${def.mp ? ` + ${def.mp} MP` : ''}`)),
+      el('div', { class: 'muted small-text tile-meta', title: ACTION_TARGETS[defaultTarget(def)] ?? '' }, `🎯 ${ACTION_TARGETS[defaultTarget(def)] ?? ''}`),
+      el('div', { class: 'archive-stat' }, `🃏 Used in battle: ${g.state.cardUses?.[id] ?? 0}`),
+    ],
+    controls: edit && editButton(() => edit('actions', id)),
+    tip: [el('div', { class: 'tip-title' }, def.name ?? id), el('div', { class: 'tip-text muted' }, `🎯 ${ACTION_TARGETS[defaultTarget(def)] ?? ''}`), el('div', { class: 'tip-text' }, describeAction(def, g.db)), def.description && el('div', { class: 'tip-text muted' }, def.description)],
+    cls: `card-tile card-${actionType(def)}`, style: `border-left: 4px solid ${type.color}`,
+  });
+}
+
+/** One Archive tab: a search box, its filters (if it has any), then the rows or tiles. */
+function archiveTabBody(g, tab, edit, nav) {
+  const key = `archive:${tab.id}`;
+  const options = tab.filters?.(g) ?? null;
+  const want = filterOf(key);
+  const list = options && want !== 'all' ? tab.list.filter((id) => tab.filter(g, id, want)) : tab.list;
+  const rows = list.map((id) => tab.row(g, id, edit));
+  const body = !tab.list.length ? el('p', { class: 'muted' }, tab.empty)
+    : !list.length ? el('p', { class: 'muted' }, 'Nothing here with that filter.')
+      : tab.grid ? el('div', { class: 'tile-grid' }, rows) : entryList(rows);
+  const noun = tab.label.replace(/^\S+\s/, '');
+  return withSearch(key, `Search ${/^[A-Z]{2,}/.test(noun) ? noun : noun.toLowerCase()}`, body, options && options.length > 1 && filterButtons(key, options, nav));
+}
+
+/** Toolbar → Archive: tabs for each kind of thing encountered. */
+function archivePanel(g, edit, nav) {
+  // Only tabs with something in them (a tab appears once something of its kind is encountered).
+  const tabs = ARCHIVE_TABS.map((t) => ({ ...t, list: t.ids(g) })).filter((t) => t.list.length > 0);
+  if (!tabs.length) return el('p', { class: 'muted' }, 'Nothing encountered yet.');
+  const tab = tabs.find((t) => t.id === archiveTab) ?? tabs[0];
+  return [
+    el('nav', { class: 'pc-tabs archive-tabs', role: 'tablist' }, tabs.map((t) => el('button', {
+      class: t.id === tab.id ? 'tab active' : 'tab', role: 'tab', 'aria-selected': String(t.id === tab.id),
+      onclick: () => { archiveTab = t.id; nav.refresh(); },
+    }, t.label, el('span', { class: 'tab-count' }, ` ${t.list.length}`)))),
+    archiveTabBody(g, tab, edit, nav),
+  ];
+}
+
+export function mountUI(root, game, { problems = { errors: [], warnings: [] }, admin, initialView, flash, account = null } = {}) {
+  let view = initialView ?? { type: 'story' };
+  let menuOpen = false;
+  let inspecting = null; // roster key of the creature whose stats popup is open
+  let inspectingBuff = null; // { key, index } of a buff whose detail popup is open
+  let inspectingItem = null; // item id whose detail popup is open
+  openItemPopup = (id) => { inspectingItem = id; render(); };
+  showStory = () => { inspectingItem = null; show({ type: 'story' }); };
+  let confirmingNewGame = false;
+  const creation = { name: '', gender: null, race: null }; // character creation choices in progress
+  let flashMessage = flash ?? null;
+  if (flashMessage) setTimeout(() => { flashMessage = null; render(); }, 4000);
+
+  const isAdmin = () => admin?.available && admin.enabled;
+  const auction = createAuctionClient(game); // the Auction House (opened the first time the party visits)
+
+  // Clicking anywhere outside the menu closes it.
+  document.addEventListener('click', (e) => {
+    if (menuOpen && !e.target.closest('.menu-wrap')) {
+      menuOpen = false;
+      render();
+    }
+  });
+
+  // Earn time units while the game is open, and keep the "next TU in…" hint current.
+  setInterval(() => { game.tickTime(); if (!menuOpen && view.type === 'story' && !inspecting) render(); }, 60 * 1000);
+
+  // Esc closes the creature stats popup.
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && inspectingItem) { inspectingItem = null; render(); return; }
+    if (e.key === 'Escape' && (inspecting || inspectingBuff)) { if (inspectingBuff) inspectingBuff = null; else inspecting = null; render(); }
+  });
+
+  /** Open a creature's stats popup, or (with a buff index) that buff's detail popup. */
+  function inspect(key, buffIndex = null) {
+    if (buffIndex != null) inspectingBuff = { key, index: buffIndex };
+    else if (game.roster().find((r) => r.key === key)?.controlled) {
+      // Player characters get their full page (Summary / Equipment / Deck); others get a popup.
+      show({ type: 'character', pc: key, tab: view.type === 'character' ? view.tab : 'summary' });
+      return;
+    } else inspecting = key;
+    render();
+    document.querySelector('.modal .modal-close')?.focus();
+  }
+
+  function show(next) {
+    view = next;
+    menuOpen = false;
+    render();
+  }
+
+  /** Open the editor for an entry (id) or a new one (id = null). Returns to the current view on close. */
+  function edit(kind, id, copyFrom = null) {
+    const returnTo = view.type === 'editor' ? view.returnTo : snapshot(view);
+    show({ type: 'editor', kind, id, copyFrom, returnTo });
+  }
+
+  // A view that can be restored after the page reloads (editors can't).
+  function snapshot(v) {
+    if (v.type === 'generator') return v; // keeps its drafts (it isn't restored after a reload)
+    if (v.type === 'browser') return { type: 'browser', kind: v.kind, filter: v.filter };
+    if (v.type === 'panel') return { type: 'panel', id: v.id };
+    if (v.type === 'character') return { type: 'character', pc: v.pc, tab: v.tab };
+    return { type: 'story' };
+  }
+
+  function render() {
+    // A search box being typed in keeps its focus and cursor through a re-render.
+    const typing = document.activeElement?.classList?.contains('search-box') ? {
+      key: document.activeElement.closest('[data-search-scope]')?.dataset.searchScope,
+      start: document.activeElement.selectionStart, end: document.activeElement.selectionEnd } : null;
+    renderNow();
+    if (typing?.key) {
+      const box = document.querySelector(`[data-search-scope="${CSS.escape(typing.key)}"] .search-box`);
+      if (box) { box.focus(); try { box.setSelectionRange(typing.start, typing.end); } catch { /* not a text box */ } }
+    }
+  }
+
+  function renderNow() {
+    setNarrator((text) => narrate(game.state, text)); // {leader}, {he}, {party}… in content text
+    const panels = PANELS.filter((p) => p.visible(game));
+    if (view.type === 'panel' && !panels.some((p) => p.id === view.id)) view = { type: 'story' };
+    if (['editor', 'browser', 'generator'].includes(view.type) && !isAdmin()) view = { type: 'story' };
+
+    let main;
+    let afterRender = null;
+    const editFn = isAdmin() ? (kind, id) => edit(kind, id) : null;
+
+    if (game.creating && !['editor', 'browser', 'generator', 'settings'].includes(view.type)) main = creationView(game, editFn, creation);
+    else if (view.type === 'panel') main = panelView(panels.find((p) => p.id === view.id), editFn);
+    else if (view.type === 'browser') main = browserView();
+    else if (view.type === 'editor') main = editorView();
+    else if (view.type === 'generator') main = genView();
+    else if (view.type === 'trainer') main = trainerView(game, view, () => show({ type: 'story' }));
+    else if (view.type === 'skillTrainer') main = skillTrainerView(game, view, () => show({ type: 'story' }));
+    else if (view.type === 'settings') main = isAdmin() ? settingsView(game, admin, () => show({ type: 'story' })) : storyView(game, editFn, inspect, {});
+    else if (view.type === 'shop') main = shopView(game, view, editFn, () => show({ type: 'story' }));
+    else if (view.type === 'auction') main = auctionView(game, auction, view, () => show({ type: 'story' }));
+    else if (view.type === 'questGiver') main = questGiverView(game, view, editFn, () => show({ type: 'story' }));
+    else if (view.type === 'character') main = characterView(game, view, editFn, (tab) => { view.tab = tab; render(); }, () => show({ type: 'story' }), (pc) => show({ type: 'character', pc, tab: view.tab }));
+    else if (view.type === 'fastTravel') main = fastTravelView(game, () => show({ type: 'story' }));
+    else {
+      const story = storyView(game, editFn, inspect, {
+        trainer: () => show({ type: 'trainer', npc: game.state.scene?.npc }),
+        skillTrainer: () => show({ type: 'skillTrainer', npc: game.state.scene?.npc }),
+        quests: () => show({ type: 'questGiver', npc: game.state.scene?.npc, object: game.state.scene?.object }),
+        shop: () => show({ type: 'shop', npc: game.state.scene?.npc, tab: 'buy' }),
+        auction: () => { show({ type: 'auction', tab: 'browse' }); auction.refresh(); },
+        party: () => show({ type: 'panel', id: 'party' }),
+        fastTravel: () => show({ type: 'fastTravel' }),
+      });
+      main = story.node;
+      afterRender = story.scrollToEnd;
+    }
+
+    root.replaceChildren(...[
+      el('header', { class: 'topbar' },
+        el('h1', {}, game.db.config.title ?? 'Untitled RPG'),
+        isAdmin() && el('span', { class: 'admin-badge' }, 'ADMIN'),
+        el('span', { class: 'topbar-right' }, !game.creating && toolbar(panels), menu(game.creating ? [] : panels.filter((p) => !p.toolbar))),
+      ),
+      admin?.available && problemsBanner(problems), // the content check is for whoever edits the game
+      flashMessage && el('div', { class: 'flash' }, flashMessage),
+      el('main', { class: 'window' }, main),
+      inspecting && creaturePopup(),
+      inspectingBuff && buffPopup(),
+      inspectingItem && itemPopup(),
+    ].filter(Boolean));
+    afterRender?.();
+  }
+
+  /** Stats popup for a creature in the sidebar. Rebuilt each render, so HP/AP stay live in battle. */
+  function creaturePopup() {
+    const c = view.type === 'story' || view.type === undefined ? game.roster().find((r) => r.key === inspecting) : null;
+    if (!c) { inspecting = null; return null; } // it left (battle ended, conversation over...)
+    const close = () => { inspecting = null; render(); };
+    return el('div', { class: 'modal-backdrop', onclick: (e) => { if (e.target === e.currentTarget) close(); } },
+      el('div', { class: 'modal', role: 'dialog', 'aria-modal': 'true', 'aria-label': `${c.name} stats` },
+        el('div', { class: 'bar' },
+          el('h2', {}, c.kind === 'player' ? '🧍 Character' : c.kind === 'npcs' ? 'NPC' : c.object ? 'Object' : 'Creature'),
+          el('button', { class: 'small modal-close', onclick: close }, '✕ Close'),
+        ),
+        el('div', { class: 'scroll-area' }, c.object ? objectInfo(game, c) : creatureStats(game, c)),
+      ));
+  }
+
+  /** Detail popup for an item: stats, sockets and gems, taint, repair. Rebuilt each render. */
+  function itemPopup() {
+    const item = game.db.items?.[inspectingItem];
+    if (!item) { inspectingItem = null; return null; } // sold, destroyed…
+    const close = () => { inspectingItem = null; render(); };
+    return el('div', { class: 'modal-backdrop', onclick: (e) => { if (e.target === e.currentTarget) close(); } },
+      el('div', { class: 'modal', role: 'dialog', 'aria-modal': 'true', 'aria-label': `${item.name ?? inspectingItem} details` },
+        el('div', { class: 'bar' },
+          el('h2', {}, '🎒 Item'),
+          el('button', { class: 'small modal-close', onclick: close }, '✕ Close'),
+        ),
+        el('div', { class: 'scroll-area' }, itemDetails(game, inspectingItem)),
+      ));
+  }
+
+  /** Detail popup for one buff on a creature in the sidebar. */
+  function buffPopup() {
+    const owner = view.type === 'story' ? game.roster().find((r) => r.key === inspectingBuff.key) : null;
+    const active = owner?.buffs?.[inspectingBuff.index];
+    if (!active) { inspectingBuff = null; return null; }
+    const close = () => { inspectingBuff = null; render(); };
+    const def = game.db.buffs?.[active.id];
+    return el('div', { class: 'modal-backdrop', onclick: (e) => { if (e.target === e.currentTarget) close(); } },
+      el('div', { class: 'modal modal-small', role: 'dialog', 'aria-modal': 'true', 'aria-label': `${def?.name ?? active.id} details` },
+        el('div', { class: 'bar' },
+          el('h2', {}, `${owner.name}: ${BUFF_KINDS[buffKind(def)].label.toLowerCase()}`),
+          el('button', { class: 'small modal-close', onclick: close }, '✕ Close'),
+        ),
+        el('div', { class: 'scroll-area' }, buffDetail(game.db, active, { full: true })),
+      ));
+  }
+
+  /** Icon buttons in the top bar for the main panels (Inventory, Quests, Reputation, Archive), once each is found. */
+  function toolbar(panels) {
+    const shown = panels.filter((p) => p.toolbar);
+    if (!shown.length) return null;
+    return el('nav', { class: 'toolbar', 'aria-label': 'Panels' }, shown.map((p) => {
+      const [glyph, ...words] = p.title.split(' ');
+      const name = words.join(' ');
+      const active = view.type === 'panel' && view.id === p.id;
+      return el('button', {
+        class: active ? 'tool-btn active' : 'tool-btn', title: name, 'aria-label': name, 'aria-pressed': String(active),
+        onclick: () => (active ? show({ type: 'story' }) : show({ type: 'panel', id: p.id })),
+      }, glyph);
+    }));
+  }
+
+  function menu(panels) {
+    return el('div', { class: 'menu-wrap' },
+      el('button', {
+        class: 'small',
+        'aria-expanded': String(menuOpen),
+        onclick: () => { menuOpen = !menuOpen; render(); },
+      }, menuOpen ? '✕ Menu' : '☰ Menu'),
+      menuOpen && el('div', { class: 'menu', role: 'menu' },
+        panels.map((p) => el('button', {
+          class: view.type === 'panel' && view.id === p.id ? 'menu-item active' : 'menu-item',
+          role: 'menuitem',
+          onclick: () => show({ type: 'panel', id: p.id }),
+        }, p.title)),
+        isAdmin() && el('button', {
+          class: view.type === 'browser' ? 'menu-item active' : 'menu-item',
+          role: 'menuitem',
+          onclick: () => show({ type: 'browser', kind: view.kind }),
+        }, '🗂 Content'),
+        isAdmin() && el('button', {
+          class: view.type === 'settings' ? 'menu-item active' : 'menu-item',
+          role: 'menuitem',
+          onclick: () => show({ type: 'settings' }),
+        }, '⚙️ Settings'),
+        isAdmin() && el('button', {
+          class: view.type === 'generator' ? 'menu-item active' : 'menu-item',
+          role: 'menuitem',
+          onclick: () => show(genState),
+        }, '✨ Generate'),
+        el('hr'),
+        characterList(),
+        newGameButton(),
+        account && [
+          el('hr'),
+          el('div', { class: 'menu-heading menu-account' }, `👤 ${account.email}`),
+          el('button', { class: 'menu-item', role: 'menuitem', onclick: () => { menuOpen = false; render(); changePasswordDialog(); } }, '🔑 Change password'),
+          account.admin && el('button', { class: 'menu-item', role: 'menuitem', onclick: () => { menuOpen = false; render(); adminResetDialog(); } }, '🛠️ Reset link for a player'),
+          el('button', { class: 'menu-item', role: 'menuitem', onclick: () => logOut(account.flush) }, '🚪 Log out'),
+        ],
+        el('hr'),
+        admin?.available && el('button', {
+          class: 'menu-item',
+          role: 'menuitemcheckbox',
+          'aria-checked': String(admin.enabled),
+          onclick: () => { admin.setEnabled(!admin.enabled); render(); },
+        }, `🛠 Admin mode: ${admin.enabled ? 'On' : 'Off'}`),
+      ),
+    );
+  }
+
+  // Two-tap confirm (browser confirm() dialogs are blocked in some embeds and app wrappers)
+  /** New game: a new character in its own save slot (the current one is kept and listed above). */
+  function newGameButton() {
+    return el('button', {
+      class: 'menu-item',
+      role: 'menuitem',
+      onclick: () => {
+        menuOpen = false;
+        view = { type: 'story' };
+        game.newGame({ create: true, slot: true }); // character creation first
+      },
+    }, '＋ New game');
+  }
+
+  /** The menu's list of saved characters: switch to one, or delete one (two taps). */
+  function characterList() {
+    const { active, slots } = game.characters();
+    const shown = slots.filter((s) => !s.creating || s.id === active);
+    if (!shown.length) return null;
+    const { db } = game;
+    return [
+      el('div', { class: 'menu-heading' }, 'Characters'),
+      shown.map((s) => {
+        const race = db.races?.[s.race];
+        const here = db.locations?.[s.location]?.name;
+        const isActive = s.id === active;
+        const confirming = confirmingNewGame === s.id;
+        return el('div', { class: `menu-character${isActive ? ' active' : ''}` },
+          el('button', {
+            class: 'menu-item grow', role: 'menuitemradio', 'aria-checked': String(isActive),
+            onclick: () => {
+              menuOpen = false;
+              if (isActive) { render(); return; }
+              view = { type: 'story' };
+              const err = game.switchCharacter(s.id);
+              if (err) alertLine(err);
+            },
+          }, isActive ? '✓ ' : '', `${race?.icon ?? '🧍'} ${s.creating ? 'New character…' : s.name}`,
+            !s.creating && el('span', { class: 'muted small-text' }, ` · Lv ${s.level}${race ? ` ${race.name}` : ''}${here ? ` · ${here}` : ''}`)),
+          !isActive && el('button', {
+            class: confirming ? 'small danger' : 'small', title: 'Delete this character',
+            'aria-label': `Delete ${s.name}`,
+            onclick: () => {
+              if (confirming) { confirmingNewGame = false; const err = game.removeCharacter(s.id); if (err) alertLine(err); render(); return; }
+              confirmingNewGame = s.id;
+              render();
+              setTimeout(() => { if (confirmingNewGame === s.id) { confirmingNewGame = false; render(); } }, 3000);
+            },
+          }, confirming ? 'Delete?' : '🗑'));
+      }),
+    ];
+  }
+
+  function panelView(panel, editFn) {
+    return el('section', { class: 'panel-view' },
+      el('div', { class: 'bar' },
+        el('h2', {}, panel.title),
+        el('button', { class: 'small', onclick: () => show({ type: 'story' }) }, '✕ Close'),
+      ),
+      el('div', { class: 'scroll-area' }, panel.render(game, editFn, { openCharacter: (pc) => show({ type: 'character', pc, tab: 'summary' }), refresh: () => render() })),
+    );
+  }
+
+  function browserView() {
+    return contentBrowser(game, view, admin.backend, {
+      edit: (kind, id) => edit(kind, id),
+      create: (kind) => edit(kind, null),
+      generate: () => show(genState),
+      goTo: (id) => { game.goTo(id); show({ type: 'story' }); },
+      run: (id) => { game.startEncounter(id); show({ type: 'story' }); },
+      close: () => show({ type: 'story' }),
+      rerender: render,
+    });
+  }
+
+  // One generator session per page, so drafts survive closing and reopening the screen.
+  const genState = { type: 'generator' };
+
+  function genView() {
+    return generatorView(game, view, {
+      rerender: () => { if (view === genState) render(); },
+      close: () => show({ type: 'browser' }),
+      editDraft: (i) => {
+        const d = genState.drafts[i];
+        show({
+          type: 'editor', kind: d.kind, id: d.isUpdate ? d.entry.id : null, draft: d, returnTo: genState,
+          onDone: (entry, file) => {
+            genState.drafts[i] = { ...d, entry, file };
+            checkDrafts(game.db, genState.drafts);
+            genState.confirmSave = false;
+            show(genState);
+          },
+        });
+      },
+      saveAll: async (drafts) => {
+        const message = `Saved ${drafts.length} generated entr${drafts.length === 1 ? 'y' : 'ies'}.`;
+        admin.setPending({ view: { type: 'browser' }, message });
+        try {
+          await admin.backend.saveMany(drafts.map((d) => ({ kind: d.kind, entry: d.entry, file: d.file.slice(d.kind.length + 1) })));
+          setTimeout(() => location.reload(), admin.backend.local ? 0 : 1500);
+        } catch (err) {
+          admin.clearPending();
+          genState.status = 'error';
+          genState.message = `Couldn't save: ${err.message}`;
+          render();
+        }
+      },
+    });
+  }
+
+  function editorView() {
+    // The editor keeps its own state, so build it once and reuse it across redraws.
+    view.node ??= createEditor({
+      db: game.db,
+      kind: view.kind,
+      id: view.id,
+      copyFrom: view.copyFrom,
+      draft: view.draft,
+      backend: admin.backend,
+      hooks: {
+        onClose: () => show(view.returnTo ?? { type: 'story' }),
+        onDuplicate: (entry) => edit(view.kind, null, entry),
+        open: (kind, id) => edit(kind, id), // a link in the References list
+        // Saving rewrites content files, which reloads the page. Remember where to come back to first.
+        beforeWrite: (message) => admin.setPending({ view: view.returnTo, message }),
+        // In dev, Vite reloads the page itself when the content file changes; the timer is only a fallback.
+        written: () => setTimeout(() => location.reload(), admin.backend.local ? 0 : 1500),
+        writeFailed: () => admin.clearPending(),
+        onDone: (entry, file) => view.onDone?.(entry, file),
+      },
+    });
+    return view.node;
+  }
+
+  return render;
+}
+
+/** The game date, hour, weekday and weather by the location title. On phones it folds into one tappable icon. */
+function clockBadge(game) {
+  const c = game.clock();
+  const when = `${c.dateText} · ${c.hourText}`;
+  const tip = `${c.dateText}, ${c.hourText} (${c.timeOfDay}). ${c.monthAbout} Weather: ${c.weather.name}.`;
+  return el('div', { class: 'clock', title: tip },
+    el('span', { class: 'clock-full' },
+      c.zoneState && el('span', { class: 'clock-state', title: c.zoneState.description ?? '' }, `${c.zoneState.icon ?? '🏛️'} ${c.zoneState.name}`),
+      ...(c.events ?? []).map((ev) => el('span', { class: 'clock-state', title: ev.description ?? '' }, `${ev.icon ?? '🎉'} ${ev.name}`)),
+      el('span', { class: 'clock-weather' }, `${c.weather.icon} ${c.weather.name}`),
+      el('span', { class: 'clock-when' }, `🗓️ ${when}`)),
+    el('details', { class: 'clock-mini' },
+      el('summary', { 'aria-label': `${when}. ${c.weather.name}` }, `${c.weather.icon} ${c.hourText}`),
+      el('div', { class: 'clock-pop' },
+        el('div', {}, `🗓️ ${c.dateText}`),
+        el('div', {}, `🕰️ ${c.hourText} · ${c.timeOfDay}`),
+        el('div', {}, `${c.weather.icon} ${c.weather.name}`),
+        c.zoneState && el('div', {}, `${c.zoneState.icon ?? '🏛️'} ${c.zone?.name ?? ''}: ${c.zoneState.name}`),
+        c.zoneState?.description && el('div', { class: 'muted small-text' }, c.zoneState.description),
+        ...(c.events ?? []).map((ev) => el('div', {}, `${ev.icon ?? '🎉'} ${ev.name}`)),
+        el('div', { class: 'muted small-text' }, c.monthAbout))));
+}
+
+function storyView(game, edit, inspect, open) {
+  const { state, db } = game;
+  const log = el('div', { class: 'scroll-area log', 'aria-live': 'polite' },
+    state.log.map((entry) => logEntry(db, entry, edit)));
+
+  const story = el('section', { class: 'story' },
+    el('div', { class: 'bar' },
+      icon(db, { kind: 'locations', id: state.location }),
+      el('h2', {}, label(game.currentLocation(), state.location), game.currentLocation()?.dungeon && state.dungeon && el('span', { class: 'dungeon-floor' }, ` · Floor ${state.dungeon.floor}`),
+        game.currentLocation()?.sanctuary && el('span', { class: 'sanctuary-badge', title: 'Resting here is free' }, '🛡️ Sanctuary')),
+      clockBadge(game),
+      edit && el('span', { class: 'admin-tools' },
+        state.scene?.encounterId && editButton(() => edit('encounters', state.scene.encounterId), 'Encounter'),
+        state.scene?.npc && !state.scene.encounterId && editButton(() => edit('npcs', state.scene.npc), 'NPC'),
+        editButton(() => edit('locations', state.location), 'Location'),
+      ),
+    ),
+    log,
+    el('div', { class: state.battle ? 'actions battle' : 'actions' }, actionButtons(game, open)),
+  );
+  const node = el('div', { class: 'story-wrap' }, story, creatureSidebar(game, edit, inspect));
+  return { node, scrollToEnd: () => {
+    log.scrollTop = log.scrollHeight;
+    // Phones show the sidebar as a sideways strip: bring the character whose turn it is into view.
+    const aside = node.querySelector('.creatures');
+    const active = aside?.querySelector('.creature.turn');
+    if (active && aside.scrollWidth > aside.clientWidth) aside.scrollLeft = Math.max(0, active.offsetLeft - aside.offsetLeft - 8);
+  } };
+}
+
+/** A log line's text, with a small icon before each combatant it names (battle lines; see logMentions.js). */
+function logText(db, entry) {
+  if (!entry.mentions?.length) return [entry.text];
+  return splitMentions(entry.text, entry.mentions).map((p) => (p.mention
+    ? el('span', { class: 'mention' }, mentionIcon(db, p.mention.ref), p.text)
+    : p.text));
+}
+
+function mentionIcon(db, ref) {
+  const node = ref.kind === 'player' ? iconForEntry('player', { name: ref.name, icon: ref.glyph }, 'player') : icon(db, ref);
+  node.classList.add('inline-icon');
+  return node;
+}
+
+function logEntry(db, entry, edit) {
+  const text = el('p', {}, ...logText(db, entry),
+    entry.ap != null && el('span', {
+      class: 'ap-cost',
+      title: entry.apLeft != null ? `${formatAp(entry.ap)} AP spent · ${formatAp(entry.apLeft)} AP left` : null,
+    }, `${formatAp(entry.ap)} AP`));
+  if (!entry.icon) return el('div', { class: `log-entry log-${entry.style}` }, text);
+  return el('div', { class: `log-entry with-icon log-${entry.style}` },
+    icon(db, entry.icon),
+    text,
+    edit && db[entry.icon.kind]?.[entry.icon.id] && editButton(() => edit(entry.icon.kind, entry.icon.id)),
+  );
+}
+
+function editButton(onclick, text = '') {
+  return el('button', { class: 'edit-btn', title: `Edit ${text}`.trim(), 'aria-label': `Edit ${text}`.trim(), onclick }, text ? `✏️ ${text}` : '✏️');
+}
+
+function actionButtons(game, open) {
+  const { state, db } = game;
+  if (state.battle) {
+    const you = state.battle.combatants.find((c) => c.uid === state.battle.turn) ?? state.battle.combatants.find((c) => c.side === 'player');
+    const whose = `${you.name}'s`;
+    return [
+      el('div', { class: 'turn-line' }, mentionIcon(db, combatantRef(db, state, you)), el('b', {}, `${whose} turn`), ` · ${formatAp(you.ap)} AP · Round ${state.battle.round}`,
+        you.stanceRules?.mounted && el('span', { class: 'muted' }, ' · 🐎 mounted'),
+        el('button', { class: 'small auto-btn', title: 'Let the party\'s behaviors (each character\'s Behaviors tab) fight the rest of this battle. Their "stop" behaviors hand control back to the player (e.g. when someone is badly hurt).', onclick: () => game.autoBattle() }, '▶ Auto-battle')),
+      ...battleButtons(game),
+    ];
+  }
+  if (state.scene?.challenge) return [storyChallengeView(game)];
+  if (state.scene?.hire) return hireOffer(game);
+  if (state.scene) {
+    const trainer = game.currentTrainer();
+    const points = game.partyPcs().reduce((n, pc) => n + (pc.levelPoints ?? 0), 0);
+    const q = game.questsHere();
+    const ready = q.turnIns.filter((id) => isReady(db, state, id)).length;
+    const questNote = ready ? `✔ ${ready} ready` : q.offers.length ? `${q.offers.length} new` : 'in progress';
+    return [
+      ...state.scene.choices.map((choice, i) => el('button', { onclick: () => game.choose(i) }, choice.label)),
+      // Talking to a class trainer: open their training screen.
+      trainer && el('button', { class: 'trainer-btn', onclick: open.trainer },
+        '🎓 Train', el('span', { class: 'cost' }, `${points} level point${points === 1 ? '' : 's'}`)),
+      ...skillButtons(game),
+      // A skill trainer: open their lessons.
+      game.skillTeacher() && el('button', { class: 'trainer-btn', onclick: open.skillTrainer }, '📚 Learn Skills'),
+      // A shopkeeper: open their shop.
+      game.currentShop() && el('button', { class: 'shop-btn', onclick: open.shop }, '🛒 Shop'),
+      // The auctioneer: open the Auction House.
+      game.auctioneer() && el('button', { class: 'shop-btn', onclick: open.auction }, '🔨 Auction House'),
+      // Quests this NPC offers or completes (or that they gave and are still in progress).
+      (q.offers.length || q.turnIns.length || q.given.length) > 0 && el('button', { class: ready ? 'quest-btn ready' : 'quest-btn', onclick: open.quests },
+        '📜 Quests', el('span', { class: 'cost' }, questNote)),
+      // A non-blocking encounter: Explore and Travel straight from it (walking away, as "Move on" would).
+      ...(game.sceneOpen() ? openSceneButtons(game) : []),
+    ];
+  }
+  return explorationButtons(game, open);
+}
+
+let openItemPopup = () => {}; // set by the UI: opens an item's details popup
+let showStory = () => {}; // set by the UI: closes the character sheet and any item popup, back to the log
+
+// ---- Story Challenges: the progress tracker ----
+
+const pct = (p) => (p >= 1 ? '100%' : p <= 0 ? '0%' : `${Math.min(99, Math.max(1, Math.round(p * 100)))}%`); // never "100%" unless certain
+const attrShort = (id) => ATTRIBUTES[id]?.short ?? id;
+
+/** Filled/empty pips for a goal count, e.g. Hits ●●○○. */
+function pips(have, need, cls) {
+  return el('span', { class: `sc-pips ${cls}` }, Array.from({ length: need }, (_, i) => el('i', { class: i < have ? 'on' : '' })));
+}
+
+function storyChallengeView(game) {
+  const { db } = game;
+  const c = game.challenge();
+  const { run, enc } = c;
+  const goal = enc?.goal ?? {};
+  const done = Boolean(run.outcome);
+  const prog = progressOf(enc, run);
+
+  // The goal: successes needed / failures allowed, and a track counter if there is one.
+  const goalRow = el('div', { class: 'sc-goal' },
+    el('span', { class: 'sc-count good' }, `${goal.successLabel ?? 'Successes'} `,
+      goal.successes > 0 ? pips(run.successes, goal.successes, 'good') : null,
+      el('b', {}, goal.successes > 0 ? ` ${Math.min(run.successes, goal.successes)}/${goal.successes}` : ` ${run.successes}`)),
+    el('span', { class: 'sc-count bad' }, `${goal.failureLabel ?? 'Failures'} `,
+      goal.failures > 0 ? pips(run.failures, goal.failures, 'bad') : null,
+      el('b', {}, goal.failures > 0 ? ` ${Math.min(run.failures, goal.failures)}/${goal.failures}` : ` ${run.failures}`)),
+    goal.track && trackBar(goal.track, run.track),
+    goal.track && el('span', { class: 'sc-count track' }, `${goal.track.icon ?? '📏'} ${goal.track.name ?? 'Track'} `, el('b', {}, String(run.track)),
+      el('span', { class: 'muted' }, [goal.track.success && ` · win at ${trackRule(goal.track.success)}`, goal.track.failure && ` · lose at ${trackRule(goal.track.failure)}`].filter(Boolean).join(''))),
+  );
+
+  // Steps so far.
+  const rows = run.results.map((r) => el('li', { class: r.skipped ? 'skipped' : r.decision ? 'decision' : r.success ? 'ok' : 'fail' },
+    el('span', { class: 'sc-mark' }, r.skipped ? '⏭' : r.decision ? '🔀' : r.success ? '✅' : '❌'),
+    el('span', { class: 'sc-name' }, r.name),
+    r.skipped ? el('span', { class: 'muted' }, 'skipped')
+      : r.decision ? el('span', { class: 'sc-roll' }, 'Chose: ', el('b', {}, r.choice))
+      : r.auto ? el('span', { class: 'muted' }, 'nobody could')
+      : el('span', { class: 'sc-roll', title: `${r.whoName}: ${r.rolls.join(' + ')} + ${attrShort(r.attribute)} ${r.bonus} = ${r.total} vs ${r.target} (${r.difficulty})` },
+        `${r.whoName} · ${attrShort(r.attribute)} · `, el('b', {}, String(r.total)), ` vs ${r.target}`,
+        r.counted > 1 ? el('span', { class: 'sc-x' }, ` ×${r.counted}`) : r.counted === 0 ? el('span', { class: 'muted' }, ' (no count)') : null),
+    r.text && el('div', { class: 'sc-text' }, r.text),
+    r.consequences?.length ? effectChips(db, r.consequences, r.who && r.who !== 'p' ? r.whoName : null) : null,
+  ));
+  const left = prog.left;
+
+  let current;
+  if (done) {
+    const win = run.outcome === 'success';
+    current = el('div', { class: `sc-current sc-end ${run.outcome}` },
+      el('div', { class: 'sc-end-title' }, run.outcome === 'branch' ? '➡️ The challenge takes a turn…' : win ? '✅ Success!' : '❌ Failed'),
+      run.endText && el('p', {}, run.endText),
+      run.endConsequences?.length ? effectChips(db, run.endConsequences) : null,
+      el('button', { class: 'primary', onclick: () => game.finishChallenge() }, 'Continue'));
+  } else if (c.decision) {
+    const { step, options } = c;
+    current = el('div', { class: 'sc-current sc-decision' },
+      el('div', { class: 'sc-step-head' }, el('b', {}, `🔀 ${step.name ?? 'Decision'}`), el('span', { class: 'muted' }, 'The party decides')),
+      step.text && el('p', { class: 'sc-step-text' }, step.text),
+      el('div', { class: 'sc-who' }, options.map((o) => el('button', { onclick: () => game.chooseChallengeOption(o.index) }, o.label,
+        o.preview && el('span', { class: 'cost', title: `Leads to a ${difficultyName(o.preview.target)} check (target ${o.preview.target})` },
+          `${attrShort(o.preview.attribute)} check · ${pct(o.preview.chance)}`)))));
+  } else {
+    const { step, who, target, attribute } = c;
+    const mod = target - baseTarget(step);
+    const go = (key) => game.attemptChallenge(key);
+    const verb = step.label ?? 'Attempt';
+    current = el('div', { class: 'sc-current' },
+      el('div', { class: 'sc-step-head' },
+        el('b', {}, step.name ?? 'Step'),
+        el('span', { class: `sc-diff d-${difficultyId(target)}` }, `${difficultyName(target)} · ${target}`),
+        mod ? el('span', { class: mod < 0 ? 'sc-mod good' : 'sc-mod bad', title: 'Changed by earlier steps' }, mod < 0 ? `▼${-mod}` : `▲${mod}`) : null,
+        el('span', { class: 'muted' }, `${attrShort(attribute)} check`),
+      ),
+      step.text && el('p', { class: 'sc-step-text' }, step.text),
+      el('div', { class: 'sc-who' },
+        !who.length
+          ? el('button', { onclick: () => go(null) }, `${verb} (nobody else can: it fails)`)
+          : who.map((w) => el('button', { class: who.length === 1 ? 'primary' : '', onclick: () => go(w.key) },
+            who.length === 1 && w.key === 'p' ? verb : `${verb}: ${w.name}`,
+            el('span', { class: 'cost' }, `${attrShort(attribute)} ${w.value} · ${pct(w.chance)}`))),
+        who.length > 1 && el('span', { class: 'muted small-text' }, step.different ? 'Someone who hasn\'t done an earlier step.' : 'Choose who does this.'),
+        who.length === 1 && step.who === 'highest' && el('span', { class: 'muted small-text' }, `Highest ${attrShort(attribute)} in the party.`),
+        who.length === 1 && step.who === 'lowest' && el('span', { class: 'muted small-text' }, `Lowest ${attrShort(attribute)} in the party.`),
+      ),
+    );
+  }
+
+  return el('div', { class: 'story-challenge', role: 'region', 'aria-label': enc?.name ?? 'Story Challenge' },
+    el('div', { class: 'sc-head' },
+      el('span', { class: 'sc-title' }, `${enc?.icon ?? '🎲'} ${enc?.name ?? 'Challenge'}`),
+      el('span', { class: 'muted' }, done ? `${run.results.length} step${run.results.length === 1 ? '' : 's'}` : prog.total ? `Step ${prog.number} of ${prog.total}` : `Step ${prog.number}`),
+    ),
+    goalRow,
+    rows.length ? stepList(rows) : null,
+    !done && left != null && left > 0 && el('div', { class: 'muted small-text sc-left' }, `${left} more step${left === 1 ? '' : 's'} after this one.`),
+    current,
+  );
+}
+
+/** Effect summaries as small chips under a step (or the outcome). `who` names the PC they went to, if not the main one. */
+function effectChips(db, list, who = null) {
+  return el('div', { class: 'sc-effects' },
+    list.map((x) => el('span', { class: `sc-chip ${x.tone ?? ''}` }, x.icon && db[x.icon.kind]?.[x.icon.id] ? icon(db, x.icon) : null,
+      who && x.personal ? `${who} · ${x.text}` : x.text)));
+}
+
+/** The finished steps, kept scrolled to the latest one. */
+function stepList(rows) {
+  const list = el('ol', { class: 'sc-steps' }, rows);
+  requestAnimationFrame(() => { list.scrollTop = list.scrollHeight; });
+  return list;
+}
+
+/** A track as a bar between its win and lose points (e.g. Distance: 0 = caught … 10 = got away), with a marker. */
+function trackBar(track, value) {
+  const win = track.success?.atMost ?? track.success?.atLeast;
+  const lose = track.failure?.atLeast ?? track.failure?.atMost;
+  if (win == null || lose == null || win === lose) return null;
+  const at = Math.max(0, Math.min(1, (value - win) / (lose - win))); // 0 = at the win point, 1 = at the lose point
+  return el('div', { class: 'sc-track', title: `${track.name ?? 'Track'} ${value}`, role: 'img', 'aria-label': `${track.name ?? 'Track'} ${value}, win at ${win}, lose at ${lose}` },
+    el('span', { class: 'sc-track-end good' }, `🏁 ${win}`),
+    el('div', { class: 'sc-track-line' }, el('i', { style: `left: ${(at * 100).toFixed(1)}%` }, track.icon ?? '●')),
+    el('span', { class: 'sc-track-end bad' }, `${lose}`));
+}
+
+const trackRule = (r) => (r.atMost != null ? `≤ ${r.atMost}` : `≥ ${r.atLeast}`);
+const difficultyId = (n) => (DIFFICULTIES.find((d) => n <= d.max) ?? DIFFICULTIES[DIFFICULTIES.length - 1]).id;
+
+// ---- Battle: actions as cards ----
+// Two rows of TCG-shaped cards: the hand (cards drawn from the deck) on top, the basic actions (Attack, Advance,
+// Flee, Shift, Use Item…) below. An action that can go several ways (more than one target, stance or item) opens a
+// chooser first; with only one way it happens at once. `picking` is that open chooser (UI only, reset after acting).
+let picking = null; // { key } of the action group being aimed, or { key: 'items' } for the item list
+
+/** Battle options grouped by action (one card per action, not per target). */
+function groupOptions(options) {
+  const groups = new Map();
+  for (const o of options) {
+    const key = o.item ? 'items' : o.action;
+    if (!groups.has(key)) groups.set(key, { key, options: [], first: o });
+    groups.get(key).options.push(o);
+  }
+  return [...groups.values()];
+}
+
+function battleButtons(game) {
+  const { db, state } = game;
+  const options = game.battleOptions();
+  const groups = groupOptions(options);
+  const act = (o) => { picking = null; game.act(o.action, o.target); };
+  const cancel = () => { picking = null; game.refresh(); };
+
+  // A chooser is open: pick the target (or stance, or item).
+  if (picking && picking.turn !== state.battle.turn) picking = null; // someone else's turn now
+  const open = picking && groups.find((g) => g.key === picking.key);
+  if (picking && !open) picking = null;
+  if (open) return chooser(game, open, act, cancel);
+
+  const hand = groups.filter((g) => g.first.card);
+  // Basic actions in a fixed order; ones that can't be used right now show greyed out, with why (hover or tap).
+  const ORDER = ['attack', 'advance', 'flee', 'dismount', 'shift', 'items'];
+  const at = (k) => (ORDER.includes(k) ? ORDER.indexOf(k) : ORDER.length - 1);
+  const basic = [
+    ...groups.filter((g) => !g.first.card),
+    ...game.blockedActions().map((b) => ({ key: b.action, blocked: b, options: [], first: b })),
+  ].sort((x, y) => at(x.key) - at(y.key));
+  // Cards in hand that can't be played right now (no target in reach) still show, dimmed.
+  const actor = state.battle.combatants.find((c) => c.uid === state.battle.turn);
+  const playable = new Set(hand.map((g) => g.first.card));
+  const stuck = [...new Set(actor?.hand ?? [])].filter((id) => db.actions?.[id] && !playable.has(id));
+  const choose = (g) => {
+    if (g.options.length === 1 && g.key !== 'items') return act(g.options[0]);
+    picking = { key: g.key, turn: state.battle.turn };
+    game.refresh();
+  };
+  return [
+    el('div', { class: 'card-row hand-row', role: 'group', 'aria-label': 'Cards in hand' },
+      el('div', { class: 'row-label' }, '🃏 Hand'),
+      hand.length || stuck.length ? [
+        ...hand.map((g) => handCard(db, g, () => choose(g))),
+        ...stuck.map((id) => handCard(db, { first: { card: id, cost: null }, options: [] }, null)),
+      ] : el('div', { class: 'muted small-text empty-hand' }, 'No cards in hand.')),
+    blockedReasons(basic.filter((g) => g.blocked).map((g) => g.blocked)),
+    el('div', { class: 'card-row basic-row', role: 'group', 'aria-label': 'Basic actions' },
+      el('div', { class: 'row-label' }, '⚔️ Actions'),
+      basic.map((g) => (g.blocked ? blockedCard(g.blocked) : basicCard(db, g, () => choose(g))))),
+  ];
+}
+
+/** A card from the hand. onclick null = can't be played now. */
+function handCard(db, g, onclick) {
+  const card = db.actions?.[g.first.card];
+  const type = actionType(card);
+  const many = g.options.length > 1;
+  const btn = el('button', {
+    class: `tcg-card card-${type}${onclick ? '' : ' unplayable'}`, disabled: !onclick,
+    title: `${ACTION_TYPES[type].label} card: ${describeAction(card, db)}${onclick ? '' : ' (can\'t be played right now)'}`,
+    onclick,
+  },
+    el('span', { class: 'tcg-cost' }, g.first.cost == null ? '—' : `${formatAp(g.first.cost)}`),
+    card?.mp > 0 && el('span', { class: 'tcg-mp', title: `Also costs ${card.mp} MP` }, `${card.mp}`),
+    el('span', { class: 'tcg-art' }, icon(db, { kind: 'actions', id: g.first.card })),
+    el('span', { class: 'tcg-name' }, card?.name ?? g.first.card),
+    el('span', { class: 'tcg-type' }, ACTION_TYPES[type].label),
+    many && el('span', { class: 'tcg-aim' }, `🎯 ${g.options.length}`));
+  return btn;
+}
+
+/** A basic action (Attack, Advance, Flee…), Shift stance or Use Item, as a card. */
+function basicCard(db, g, onclick) {
+  const o = g.first;
+  let name = o.name ?? o.label;
+  let glyph = o.icon ?? '•';
+  let sub = null;
+  let cost = `${formatAp(o.cost)}`;
+  const many = g.options.length > 1;
+  if (g.key === 'items') {
+    name = 'Use Item';
+    glyph = '🎒';
+    sub = `${new Set(g.options.map((x) => x.item)).size} item${new Set(g.options.map((x) => x.item)).size === 1 ? '' : 's'}`;
+    cost = '';
+  } else if (o.stance) {
+    name = 'Shift stance';
+    sub = `${g.options.length} stance${g.options.length === 1 ? '' : 's'}`;
+  } else {
+    const m = /^(.*?) \((.*)\)$/.exec(name); // "Flee (withdraw from melee)"
+    if (m) { name = m[1]; sub = m[2]; }
+    name = name.replace(/ on$/, ''); // "Advance on" → "Advance"
+  }
+  return el('button', { class: `tcg-card basic-card${o.action === 'attack' ? ' attack' : ''}`, onclick, title: [name, sub].filter(Boolean).join(': ') },
+    cost && el('span', { class: 'tcg-cost' }, cost),
+    el('span', { class: 'tcg-art glyph' }, glyph),
+    el('span', { class: 'tcg-name' }, name),
+    sub && el('span', { class: 'tcg-type' }, sub),
+    many && g.key !== 'items' && !o.stance && el('span', { class: 'tcg-aim' }, `🎯 ${g.options.length}`));
+}
+
+/** A basic action that can't be used right now: greyed out, with the reason in a popover (hover, or tap to focus). */
+function blockedCard(b) {
+  return el('button', {
+    class: `tcg-card basic-card unplayable blocked-${b.action}`, 'aria-disabled': 'true', 'aria-label': `${b.name}: unavailable. ${b.reason}`,
+    title: b.reason,
+    onclick: (e) => e.currentTarget.focus(), // taps open the explanation instead of doing anything
+  },
+    el('span', { class: 'tcg-cost' }, formatAp(b.cost)),
+    el('span', { class: 'tcg-art glyph' }, b.icon),
+    el('span', { class: 'tcg-name' }, b.name),
+    el('span', { class: 'tcg-type' }, 'unavailable'));
+}
+
+/** The explanations for greyed-out cards: one shows (over the hand row) while its card is hovered or tapped. */
+function blockedReasons(list) {
+  if (!list.length) return null;
+  return el('div', { class: 'card-whys', 'aria-hidden': 'true' },
+    list.map((b) => el('div', { class: `card-why why-${b.action}` }, el('b', {}, `${b.icon} ${b.name}: not right now. `), b.reason)));
+}
+
+/** The chooser for one action: its targets / stances / items. */
+function chooser(game, g, act, cancel) {
+  const { db, state } = game;
+  const o = g.first;
+  const creature = (uid) => state.battle.combatants.find((c) => c.uid === uid);
+  let title;
+  let buttons;
+  if (g.key === 'items') {
+    title = '🎒 Use which item?';
+    // One button per item; an item with several targets opens its own target list.
+    const byItem = new Map();
+    for (const x of g.options) { const k = x.action; if (!byItem.has(k)) byItem.set(k, []); byItem.get(k).push(x); }
+    if (picking.item && byItem.has(picking.item)) {
+      const list = byItem.get(picking.item);
+      title = `${db.items[list[0].item]?.name ?? 'Item'}: use it on whom?`;
+      buttons = list.map((x) => targetButton(game, x, creature(x.target), () => act(x)));
+    } else {
+      buttons = [...byItem.values()].map((list) => {
+        const x = list[0];
+        const charges = x.slot ? null : chargesLabel(game.itemCharges(x.item));
+        const btn = el('button', { class: 'item-btn', title: describeUse(db.items[x.item], db),
+          onclick: () => { if (list.length === 1) act(x); else { picking = { key: 'items', item: x.action, turn: state.battle.turn }; game.refresh(); } } },
+          icon(db, { kind: 'items', id: x.item }), x.name ?? x.label,
+          charges && el('span', { class: 'muted small-text' }, ` ${charges}`),
+          list.length > 1 && el('span', { class: 'muted small-text' }, ' 🎯'),
+          el('span', { class: 'cost' }, `${formatAp(x.cost)} AP`));
+        btn.querySelector('.icon')?.classList.add('half');
+        return btn;
+      });
+    }
+  } else if (o.stance) {
+    title = '🔀 Shift into which stance?';
+    buttons = g.options.map((x) => {
+      const st = db.stances[x.stance];
+      return el('button', { class: 'stance-btn', onclick: () => act(x), title: st.description ?? '' },
+        `${st.icon ?? '🔀'} ${st.name ?? x.stance}`, el('span', { class: 'cost' }, `${formatAp(x.cost)} AP`));
+    });
+  } else {
+    const name = o.card ? db.actions?.[o.card]?.name ?? o.card : o.name;
+    title = `${o.card ? '🃏' : o.icon ?? ''} ${name}: choose a target`;
+    buttons = g.options.map((x) => targetButton(game, x, creature(x.target), () => act(x)));
+  }
+  return [
+    el('div', { class: 'chooser-title' }, title),
+    ...buttons,
+    el('button', { class: 'small', onclick: picking?.item ? () => { picking = { key: 'items', turn: state.battle.turn }; game.refresh(); } : cancel }, '← Back'),
+  ];
+}
+
+/** A target in a chooser: its name and HP. */
+function targetButton(game, o, c, onclick) {
+  if (!c) return el('button', { onclick }, o.targetName ?? 'Yourself', el('span', { class: 'cost' }, `${formatAp(o.cost)} AP`));
+  const pct = c.maxHp ? Math.round((100 * Math.max(0, c.hp)) / c.maxHp) : 0;
+  return el('button', { class: `target-btn ${c.side}`, onclick, title: `${c.name}: ${Math.max(0, c.hp)}/${c.maxHp} HP` },
+    el('span', { class: 'target-name' }, c.name),
+    el('span', { class: 'target-hp' }, el('span', { class: 'target-hp-fill', style: `width:${pct}%` })),
+    el('span', { class: 'cost' }, `${formatAp(o.cost)} AP`));
+}
+
+// The Travel menu: always shown under the actions (collapsible, scrolls when long). Every open destination from here,
+// with its icon and the Explores still needed. Collapsed or not is remembered in this browser.
+let travelCollapsed = (() => { try { return localStorage.getItem('fq.travelCollapsed') === '1'; } catch { return false; } })();
+
+function travelPanel(game, travel) {
+  const { db } = game;
+  const plural = (n) => `${n} Explore${n === 1 ? '' : 's'}`;
+  const ready = travel.filter((t) => t.remaining === 0).length;
+  const toggle = () => {
+    travelCollapsed = !travelCollapsed;
+    try { localStorage.setItem('fq.travelCollapsed', travelCollapsed ? '1' : '0'); } catch { /* storage unavailable */ }
+    game.refresh();
+  };
+  return el('div', { class: `travel-panel${travelCollapsed ? ' collapsed' : ''}` },
+    el('button', { class: 'travel-head', 'aria-expanded': String(!travelCollapsed), onclick: toggle },
+      el('span', {}, `${travelCollapsed ? '▸' : '▾'} 🧭 Travel`),
+      el('span', { class: 'muted' }, `${ready}/${travel.length} ready`)),
+    !travelCollapsed && el('div', { class: 'travel-list' }, travel.map((t) => {
+      const name = label(db.locations[t.id], t.id);
+      const ok = t.remaining === 0;
+      return el('button', {
+        class: ok ? 'travel-dest ready' : 'travel-dest',
+        disabled: !ok,
+        title: ok ? `Go to ${name}` : `${name} is ${plural(t.distance)} away. Explore here ${t.remaining} more time${t.remaining === 1 ? '' : 's'} first.`,
+        onclick: () => game.travel(t.id),
+      },
+        icon(db, { kind: 'locations', id: t.id }),
+        el('span', { class: 'travel-name' }, name),
+        el('span', { class: 'travel-need' }, ok
+          ? (t.distance > 0 ? `✓ Ready (${plural(t.distance)} away)` : '✓ Ready (next door)')
+          : `🔍 ${plural(t.remaining)} more (${t.distance} away)`));
+    })));
+}
+
+/** Explore and the travel panel, offered beside a non-blocking encounter's own choices. */
+function openSceneButtons(game) {
+  const travel = game.travelOptions();
+  return [
+    game.canExplore() && el('button', { class: 'primary', onclick: () => game.explore() }, '🔍 Explore'),
+    travel.length > 0 && travelPanel(game, travel),
+  ].filter(Boolean);
+}
+
+function explorationButtons(game, open = {}) {
+  const { db, state } = game;
+  const rest = game.restInfo();
+  const mounts = game.mountCapacity();
+  const atHome = game.isHome() && Object.keys(state.companions ?? {}).length > 0;
+  const travel = game.travelOptions();
+  return [
+    // Quest deliveries for this place come first, so arriving with the satchel is all it takes.
+    ...game.deliveries().map((d) => el('button', {
+      class: 'primary deliver-btn', disabled: !d.deliverable,
+      title: d.deliverable ? `${label(db.quests?.[d.quest], d.quest)}: hand it over here` : `The party doesn't have the ${label(db.items?.[d.item], d.item)}`,
+      onclick: () => { const err = game.deliver(d.quest, d.goal); if (err) alertLine(err); },
+    }, `${db.items?.[d.item]?.icon ?? '📦'} ${d.label}`, el('span', { class: 'cost' }, label(db.quests?.[d.quest], d.quest)))),
+    game.canExplore() && el('button', { class: 'primary', onclick: () => game.explore() }, '🔍 Explore'),
+    el('button', {
+      onclick: () => game.rest(),
+      disabled: !rest.ok,
+      title: rest.reason ?? (rest.sanctuary ? 'Free at a Sanctuary: fully heals the party' : `Costs ${rest.cost} TU: fully heals the party`),
+    }, '💤 Rest', el('span', { class: 'cost' }, rest.sanctuary ? 'free' : `${rest.cost} TU`)),
+    ...skillButtons(game),
+
+    // Home: change who is in the party. Mounts: ride anywhere you've been. (Companions for hire are in the sidebar.)
+    atHome && el('button', { class: 'party-btn', onclick: open.party }, '👥 Party', el('span', { class: 'cost' }, 'Home')),
+    mounts.capacity > 0 && el('button', {
+      class: 'fast-btn', onclick: open.fastTravel, disabled: !mounts.ok,
+      title: mounts.ok ? `Ride to any discovered place: 1 TU each per ${FAST_TRAVEL_EXPLORES} Explores of travel` : `The mounts carry ${mounts.capacity}; the party needs room for ${mounts.riders}.`,
+    }, '🐎 Fast travel', el('span', { class: 'cost' }, `${mounts.capacity}/${mounts.riders} seats`)),
+    travel.length > 0 && travelPanel(game, travel),
+  ].filter(Boolean);
+}
+
+function entryList(rows) {
+  return el('ul', { class: 'entries' }, rows);
+}
+
+// ---- Search and filters for menu pages and Archive tabs ----
+// A page is wrapped in a search scope: a search box, optional filter buttons, then its content. Anything marked
+// data-sitem (entry rows, tiles, quest cards…) is shown only if its text (data-stext, else its own text, tooltips
+// included) holds every word typed. Typing filters in place (no re-render, so the box keeps focus); the query is kept
+// per page across re-renders. A data-sgroup (a section with a heading) hides when nothing in it matches.
+const searchQueries = {};
+const pageFilters = {};
+
+function matchesQuery(query, text) {
+  const words = String(query ?? '').toLowerCase().split(/\s+/).filter(Boolean);
+  const hay = String(text ?? '').toLowerCase();
+  return words.every((w) => hay.includes(w));
+}
+
+function filterScope(scope) {
+  const key = scope.dataset.searchScope;
+  const q = searchQueries[key] ?? '';
+  let shown = 0;
+  for (const item of scope.querySelectorAll('[data-sitem]')) {
+    const ok = !q || matchesQuery(q, item.dataset.stext || item.textContent);
+    item.hidden = !ok;
+    if (ok) shown++;
+  }
+  for (const group of scope.querySelectorAll('[data-sgroup]')) group.hidden = Boolean(q) && !group.querySelector('[data-sitem]:not([hidden])');
+  const none = scope.querySelector('.search-none');
+  if (none) none.hidden = !q || shown > 0;
+  const count = scope.querySelector('.search-count');
+  if (count) count.textContent = q ? `${shown} found` : '';
+}
+
+/** Mark an element as one searchable thing; `text` overrides what it's matched on. */
+function sitem(node, text = null) {
+  if (node?.dataset) { node.dataset.sitem = ''; if (text) node.dataset.stext = text; }
+  return node;
+}
+
+/** Filter buttons like the Achievements page's: [[id, label]]; the chosen one is kept per page in pageFilters. */
+function filterButtons(key, options, nav, fallback = 'all') {
+  const current = pageFilters[key] ?? fallback;
+  return el('div', { class: 'ach-filters page-filters', role: 'group', 'aria-label': 'Filter' }, options.map(([id, text]) => el('button', {
+    class: current === id ? 'small active' : 'small', 'aria-pressed': String(current === id),
+    onclick: () => { pageFilters[key] = id; nav?.refresh(); },
+  }, text)));
+}
+const filterOf = (key, fallback = 'all') => pageFilters[key] ?? fallback;
+
+/** A page with a search box (and optional filter rows) above its content. */
+function withSearch(key, placeholder, content, filters = null) {
+  const input = el('input', { type: 'search', class: 'search-box', placeholder: `🔍 ${placeholder}`, 'aria-label': placeholder, value: searchQueries[key] ?? '' });
+  const scope = el('div', { class: 'search-scope', 'data-search-scope': key },
+    el('div', { class: 'search-bar' }, input, el('span', { class: 'search-count muted small-text' })),
+    filters,
+    content,
+    el('p', { class: 'muted search-none', hidden: true }, 'Nothing matches that search.'));
+  input.addEventListener('input', () => { searchQueries[key] = input.value; filterScope(scope); });
+  filterScope(scope);
+  return scope;
+}
+
+/**
+ * A fixed-size tile: head (icon and name), body lines, and controls at the bottom. Its description and details show
+ * in a tooltip on hover, focus or tap.
+ */
+function tile({ pic, name, extra = null, lines = [], controls = null, tip = [], cls = '', style = null, stext = null }) {
+  const tipParts = [].concat(tip).filter(Boolean);
+  const node = el('div', { class: `tile ${tipParts.length ? 'has-tip' : ''} ${cls}`.trim(), tabindex: tipParts.length ? '0' : null, style },
+    el('div', { class: 'tile-body' },
+      el('div', { class: 'tile-head' }, pic, el('div', { class: 'tile-name' }, name, extra)),
+      el('div', { class: 'tile-lines' }, lines),
+      controls && el('div', { class: 'tile-controls' }, controls)),
+    tipParts.length > 0 && el('div', { class: 'stat-pop tile-pop', role: 'tooltip' }, tipParts));
+  return sitem(node, stext);
+}
+
+function entryRow(game, kind, id, edit, extra, below = null, control = null, { belowFirst = false, alignTop = false } = {}) {
+  const entry = game.db[kind]?.[id];
+  const pic = icon(game.db, { kind, id });
+  let name = label(entry, id);
+  if (kind === 'items' && entry) { // items open their details popup
+    pic.classList.add('clickable');
+    pic.title = 'Details';
+    pic.addEventListener('click', () => openItemPopup(id));
+    name = el('button', { class: 'link-btn', onclick: () => openItemPopup(id) }, name);
+  }
+  // belowFirst: the extra content (bars, counters) goes above the description; alignTop: the icon sits at the top.
+  const desc = entry?.description && el('div', { class: 'entry-desc' }, entry.description);
+  return sitem(el('li', { class: alignTop ? 'entry-top' : null },
+    pic,
+    el('div', { class: 'grow' },
+      el('div', { class: 'entry-name' }, name, extra),
+      belowFirst ? [below, desc] : [desc, below]),
+    control,
+    edit && entry && editButton(() => edit(kind, id)),
+  ));
+}
+
+function problemsBanner({ errors, warnings }) {
+  if (!errors.length && !warnings.length) return null;
+  return el('details', { class: errors.length ? 'problems error' : 'problems' },
+    el('summary', {}, `Content check: ${errors.length} error(s), ${warnings.length} warning(s)`),
+    el('ul', {},
+      errors.map((m) => el('li', { class: 'err' }, m)),
+      warnings.map((m) => el('li', {}, m))));
+}
+
+// ---- Creature sidebar: HP / MP of everyone in the room ----
+
+function creatureSidebar(game, edit, inspect) {
+  return el('aside', { class: 'creatures', 'aria-label': 'Creatures here' },
+    game.roster().map((c) => creatureCard(game, c, edit, inspect)));
+}
+
+function creatureCard(game, c, edit, inspect) {
+  const who = c.controlled ? game.member(c.key)?.who : null;
+  const portrait = c.kind === 'player'
+    ? iconForEntry('player', { name: c.name, icon: who?.icon ?? game.state.player.icon }, 'player')
+    : c.pet && who ? icon(game.db, { kind: 'pets', id: who.template }) : icon(game.db, { kind: c.kind, id: c.id });
+  const meta = c.status
+    ? [c.status]
+    : [c.note, c.ap != null && `AP ${formatAp(c.ap)}`, c.cards && `🃏 ${c.cards.hand} in hand`,
+      c.meleeTarget && `⚔→ ${c.meleeTarget}`, c.targetedBy?.length > 0 && `⚔← ${c.targetedBy.join(', ')}`].filter(Boolean);
+  const open = (e) => { if (!e.target.closest('.edit-btn, .buff-chip, .talk-btn')) inspect?.(c.key); };
+  // A room object: just its name, a note and an Interact button (no level or stats).
+  if (c.object) {
+    return el('div', { class: 'creature neutral room-object', role: 'button', tabindex: '0', title: `About ${c.name}`, onclick: open,
+      onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(e); } } },
+      portrait,
+      el('div', { class: 'creature-info' },
+        el('div', { class: 'creature-name' }, el('span', {}, c.name), edit && game.db.objects?.[c.id] && editButton(() => edit('objects', c.id))),
+        c.note && el('div', { class: 'creature-meta' }, c.note),
+        serviceLines(c.marks),
+        c.interact && el('button', { class: 'small talk-btn', onclick: (e) => { e.stopPropagation(); game.interact(c.id); } }, '🖐️ Interact')));
+  }
+  return el('div', {
+    class: `creature ${c.side}${c.ally ? ' ally' : ''}${c.rank ? ` rank-${c.rank}` : ''}${c.turn ? ' turn' : ''}${c.status ? ' out' : ''}${c.dead ? ' dead' : ''}`,
+    role: 'button', tabindex: '0', title: `View ${c.name}'s stats`,
+    onclick: open,
+    onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(e); } },
+  },
+    portrait,
+    el('div', { class: 'creature-info' },
+      el('div', { class: 'creature-name' },
+        c.turn && el('span', { class: 'turn-badge', title: 'Their turn' }, '▶', el('span', { class: 'turn-word' }, ' Turn')),
+        el('span', {}, c.name), el('span', { class: 'muted' }, ` Lv ${c.level}`), rankBadge(c.rank ?? game.db[c.kind]?.[c.id]?.rank), stanceBadge(game.db, c.stance),
+        edit && c.kind !== 'player' && game.db[c.kind]?.[c.id] && editButton(() => edit(c.kind, c.id))),
+      meter('HP', c.hp, c.maxHp, 'hp'),
+      // Everyone has MP (= INT); monsters only show it if they have spells to spend it on.
+      c.maxMp > 0 && (c.side === 'player' || (c.deckCards ?? []).some((id) => Number(game.db.actions?.[id]?.mp) > 0)) && meter('MP', c.mp, c.maxMp, 'mp'),
+      meta.length > 0 && el('div', { class: 'creature-meta' }, meta.join(' · ')),
+      serviceLines(c.marks),
+      c.buffs?.length > 0 && el('div', { class: 'buff-row' }, c.buffs.map((b, i) => buffChip(game.db, b, () => inspect?.(c.key, i)))),
+      c.talk && el('button', { class: 'small talk-btn', onclick: (e) => { e.stopPropagation(); if (c.kind === 'companions') game.talkToHire(c.id); else game.talkTo(c.id); } }, '💬 Talk'),
+    ),
+  );
+}
+
+/** "! Quests Offered", "? Finish Quest", "🎓 Trains Cleric", "📚 Teaches Skills", "🛒 Wares for Sale" under an NPC or object in the sidebar. */
+function serviceLines(m) {
+  if (!m) return null;
+  const line = (mark, cls, text) => el('div', { class: `service-line ${cls}` }, el('span', { class: 'service-mark' }, mark), text);
+  const rows = [
+    m.finish > 0 && line('?', 'finish', m.finish === 1 ? 'Finish Quest' : 'Finish Quests'),
+    m.offers > 0 && line('!', 'offer', m.offers === 1 ? 'Quest Offered' : 'Quests Offered'),
+    m.trains?.length > 0 && line('🎓', 'train', `Trains ${m.trains.join(', ')}`),
+    m.teaches && line('📚', 'train', 'Teaches Skills'),
+    m.sells && line('🛒', 'train', 'Wares for Sale'),
+  ].filter(Boolean);
+  return rows.length ? el('div', { class: 'service-lines' }, rows) : null;
+}
+
+/** A room object's popup: icon, name and description. */
+function objectInfo(game, c) {
+  const o = game.db.objects?.[c.id] ?? {};
+  return el('div', { class: 'class-head' }, icon(game.db, { kind: 'objects', id: c.id }),
+    el('div', { class: 'grow' }, el('div', { class: 'entry-name' }, o.name ?? c.id), o.description && el('div', { class: 'entry-desc' }, o.description)));
+}
+
+/** Half-size buff icon with a stack badge; hover for name × stacks, click/tap for details. */
+function buffChip(db, active, onOpen) {
+  const def = db.buffs?.[active.id];
+  const name = def?.name ?? active.id;
+  const label = `${name}${active.stacks > 1 ? ` ×${active.stacks}` : ''}`;
+  const chip = el('span', {
+    class: 'buff-chip', role: 'button', tabindex: '0', title: label, 'aria-label': `${label}: details`,
+    onclick: (e) => { e.stopPropagation(); onOpen(); },
+    onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); onOpen(); } },
+  }, icon(db, { kind: 'buffs', id: active.id }), active.stacks > 1 && el('span', { class: 'buff-stacks' }, String(active.stacks)));
+  chip.querySelector('.icon')?.classList.add('half');
+  chip.querySelector('.icon')?.removeAttribute('title'); // the chip's own tooltip shows name × stacks
+  return chip;
+}
+
+/** A buff's full description: name, kind, stacks, time left, effects, source. */
+function buffDetail(db, active, { full = false } = {}) {
+  const def = db.buffs?.[active.id];
+  const kind = BUFF_KINDS[buffKind(def)];
+  const limit = stackLimitOf(def);
+  const bonuses = describeBonuses(def, active.stacks ?? 1, SHORT);
+  const procs = (def?.procs ?? []).map((p) => describeProc(p, db));
+  const expire = def?.duration?.type && def.duration.type !== 'ongoing' && !active.fromGear && !active.fromClass && !active.innate
+    ? (def.onExpire === 'all' ? 'Ends completely when the timer runs out.' : (limit === 1 ? 'Ends when the timer runs out.' : 'Loses one stack when the timer runs out (the timer then restarts).'))
+    : null;
+  return el('div', { class: full ? 'buff-detail full' : 'buff-detail' },
+    icon(db, { kind: 'buffs', id: active.id }),
+    el('div', { class: 'grow' },
+      el('div', { class: 'entry-name' }, def?.name ?? active.id,
+        el('span', { class: 'buff-kind', style: `color: ${kind.color}` }, ` ${kind.label}`),
+        (active.stacks > 1 || limit !== 1) && el('span', { class: 'muted' }, ` · ${active.stacks}${limit ? `/${limit}` : ''} stack${active.stacks === 1 ? '' : 's'}`)),
+      el('div', { class: 'muted small-text' }, describeDuration(db, active)),
+      def?.description && el('div', { class: 'entry-desc' }, def.description),
+      bonuses && el('div', { class: 'buff-effect' }, bonuses, active.stacks > 1 && el('span', { class: 'muted' }, ` (${describeBonuses(def, 1, SHORT)} per stack)`)),
+      procs.map((p) => el('div', { class: 'buff-effect proc' }, p)),
+      full && expire && el('div', { class: 'field-help' }, expire),
+    ));
+}
+
+/** "Buffs & debuffs" section for popups and the Character screen. */
+function buffSection(db, buffs) {
+  if (!buffs?.length) return null;
+  return [el('h3', {}, 'Buffs & debuffs'), el('div', { class: 'buff-list' }, buffs.map((b) => buffDetail(db, b, { full: true })))];
+}
+
+function meter(name, value, max, kind) {
+  const pct = max ? Math.max(0, Math.min(100, Math.round((100 * value) / max))) : 0;
+  return el('div', { class: 'meter-row' },
+    el('span', { class: 'meter-label' }, name),
+    el('div', { class: `meter ${kind}${pct <= 25 ? ' low' : ''}`, role: 'meter', 'aria-label': `${name} ${value} of ${max}`, 'aria-valuenow': value, 'aria-valuemin': 0, 'aria-valuemax': max },
+      el('div', { class: 'fill', style: `width: ${pct}%` })),
+    el('span', { class: 'meter-num' }, `${value}/${max}`));
+}
+
+// ---- Special actions: descriptions and the Deck screen ----
+
+/** "Strike ×1.5 · 3–5 heal · Dazed" — what a special action does. */
+function describeAction(def, db) {
+  const buffName = (id) => db?.buffs?.[id]?.name ?? id;
+  const parts = (def.effects ?? []).map((e) => {
+    const amt = Array.isArray(e.amount) ? e.amount.join('–') : e.amount;
+    const each = e.target === 'enemies' ? ' to each enemy' : e.target === 'allies' ? ' to each ally' : '';
+    if (e.type === 'attuned') return describeAttuned(e, db, (list) => describeAction({ effects: list }, db).split(' · ')[0]);
+    if (e.type === 'advance') return 'moves into melee with the target';
+    if (e.type === 'taunt') return 'the target turns to fight the user';
+    if (e.type === 'petStrike') return `the user's pet attacks the target${e.multiplier && e.multiplier !== 1 ? ` ×${e.multiplier}` : ''}${e.buff ? ` (${db.buffs?.[e.buff]?.name ?? e.buff} on a hit)` : ''}`;
+    if (e.type === 'petHeel') return `the user's pet drops out of melee${e.amount ? ` and heals ${Array.isArray(e.amount) ? e.amount.join('–') : e.amount}` : ''}`;
+    if (e.type === 'withdraw') return 'the user slips out of melee';
+    if (e.type === 'stealGold') return `steal ${Array.isArray(e.amount) ? e.amount.join('–') : e.amount ?? 1} gold`;
+    if (e.type === 'strike') return `weapon strike${e.damageType ? ` (${damageLabel(e.damageType).toLowerCase()})` : ''}${e.multiplier && e.multiplier !== 1 ? ` ×${e.multiplier}` : ''}${e.accuracy ? `, ${e.accuracy > 0 ? '+' : ''}${Math.round(e.accuracy * 100)}% to hit` : ''}${e.bonus ? `, +${e.bonus} damage` : ''}${e.flanked ? `; ×${e.flanked.multiplier ?? 2} against someone fighting 2+ melee opponents` : ''}`;
+    if (e.type === 'damage') return `${amt} ${damageLabel(e.damageType ?? 'force').toLowerCase()} damage${e.target === 'self' ? ' to self' : each}`;
+    if (e.type === 'heal') return `heal ${amt}${each}`;
+    if (e.type === 'setStance') return `${e.target === 'self' ? 'enter' : 'knock the target into'} ${db?.stances?.[e.stance]?.name ?? e.stance}${each}`;
+    if (e.type === 'restoreMp') return `+${amt} MP`;
+    if (e.type === 'gainAp') return `+${amt} AP`;
+    if (e.type === 'addBuff') return `${e.target === 'other' ? 'inflict' : 'gain'} ${buffName(e.buff)}${e.stacks > 1 ? ` ×${e.stacks}` : ''}`;
+    if (e.type === 'removeBuff') return `remove ${buffName(e.buff)}`;
+    return null;
+  }).filter(Boolean);
+  const needs = [
+    def.requiresEquipped?.length && `needs ${def.requiresEquipped.map((t) => (db?.tags?.[t]?.name ?? t).toLowerCase()).join(' or ')} equipped`,
+    def.requiresStance?.length && `needs ${def.requiresStance.map((s) => db?.stances?.[s]?.name ?? s).join(' or ')} stance`,
+  ].filter(Boolean);
+  const tags = actionTags(db, def);
+  return [parts.join(', ') || (def.description ?? ''), ...needs, tags.length && `Tags: ${tags.join(', ')}`].filter(Boolean).join(' · ');
+}
+
+/** "Use (anywhere, 6 AP): heal 6–10 · 3 charges · used up when empty" */
+function describeUse(item, db) {
+  if (!item?.use) return '';
+  const fx = describeAction({ effects: item.use.effects }, db)
+    || (item.use.effects ?? []).map((e) => (e.type === 'giveItem' ? `gives ${db.items?.[e.item]?.name ?? e.item}`
+      : e.type === 'giveXp' ? `+${e.amount} XP`
+      : e.type === 'learnSkill' ? `teaches ${db.skills?.[e.skill]?.name ?? e.skill} (or +1 level)` : null)).filter(Boolean).join(', ');
+  const when = { anywhere: 'anywhere', battle: 'battle only', outside: 'outside battle' }[item.use.when ?? 'anywhere'];
+  const target = item.use.target && item.use.target !== 'self' ? `, on ${item.use.target === 'enemy' ? 'any enemy' : 'an enemy in melee'}` : '';
+  const charges = Number(item.charges ?? 1);
+  const life = `${charges} charge${charges === 1 ? '' : 's'}${(item.consumable ?? item.type === 'consumable') ? ', used up when empty' : ''}`;
+  const cost = item.use.when === 'outside' ? '' : `, ${item.use.cost ?? 5} AP in battle`;
+  return `Use (${when}${target}${cost}): ${fx || 'special effect'} · ${life}`;
+}
+
+/** One special action as a card row: framed icon, name, type, cost, target, effects. */
+function actionCard(db, id, extra) {
+  const def = db.actions?.[id];
+  const type = ACTION_TYPES[actionType(def)];
+  return el('div', { class: `action-card card-${actionType(def)}` },
+    icon(db, { kind: 'actions', id }),
+    el('div', { class: 'grow' },
+      el('div', { class: 'entry-name' }, def?.name ?? id,
+        el('span', { class: 'buff-kind', style: `color: ${type.color}` }, ` ${type.label}`),
+        el('span', { class: 'muted' }, ` · ${def?.cost ?? 5} AP${def?.mp ? ` + ${def.mp} MP` : ''} · ${ACTION_TARGETS[defaultTarget(def)] ?? ''}`)),
+      el('div', { class: 'small-text' }, describeAction(def ?? {}, db)),
+      def?.description && el('div', { class: 'entry-desc' }, def.description)),
+    extra);
+}
+
+/** A card's name with a small inline icon; hovering, focusing or tapping it shows the whole card. */
+function cardChip(db, id, n = 1) {
+  const def = db.actions?.[id];
+  const pic = icon(db, { kind: 'actions', id });
+  pic.classList.add('inline-icon');
+  pic.removeAttribute('title');
+  return el('span', { class: `card-chip has-tip card-${actionType(def)}`, tabindex: '0', 'aria-label': `${def?.name ?? id} card: show what it does` },
+    pic, `${def?.name ?? id}${n > 1 ? ` ×${n}` : ''}`,
+    el('span', { class: 'stat-pop card-pop', role: 'tooltip' }, actionCard(db, id)));
+}
+
+/** Several cards as chips, comma separated: [{ action, count }] or ids. */
+function cardChips(db, list) {
+  return Object.entries(countList(list)).flatMap(([id, n], i) => [i ? ', ' : '', cardChip(db, id, n)]);
+}
+
+/** Deck screen: choose how many copies of each special action go in your battle deck. */
+function deckEditor(game, edit) {
+  const { db, state } = game;
+  const info = game.deckInfo();
+  const inBattle = Boolean(state.battle);
+  const change = (id, n) => { const err = game.setDeckCount(id, n); if (err) alertLine(err); };
+  const ids = Object.keys(info.available).sort((a, b) =>
+    Object.keys(ACTION_TYPES).indexOf(actionType(db.actions[a])) - Object.keys(ACTION_TYPES).indexOf(actionType(db.actions[b]))
+    || (db.actions[a].name ?? a).localeCompare(db.actions[b].name ?? b));
+  return [
+    el('div', { class: info.total >= info.min ? 'deck-summary' : 'deck-summary short' },
+      el('b', {}, `${info.total} cards in ${game.pc?.name ?? 'the'}${game.pc ? '\'s' : ''} deck`),
+      el('span', { class: 'muted' }, ` · at least ${info.min} required · draws 3 at the start of a battle and 1 each round`
+        + (info.total > 0 && info.total < DECK_SIZE ? ` · topped up with ${DECK_SIZE - info.total} blank${DECK_SIZE - info.total === 1 ? '' : 's'} in battle (drawing a blank gives nothing)` : '')),
+      !inBattle && el('button', { class: 'small', onclick: () => { game.resetDeck(); } }, 'Use all my cards')),
+    inBattle && el('p', { class: 'field-help' }, "Decks can't be changed during a battle."),
+    el('div', { class: 'deck-list' }, ids.map((id) => {
+      const have = info.available[id];
+      const n = info.deck[id] ?? 0;
+      return actionCard(db, id, el('div', { class: 'deck-count' },
+        el('button', { class: 'small', disabled: inBattle || n <= 0 || info.total - 1 < info.min, 'aria-label': `One fewer ${db.actions[id].name}`, onclick: () => change(id, n - 1) }, '−'),
+        el('span', { class: 'deck-n' }, `${n} / ${have}`),
+        el('button', { class: 'small', disabled: inBattle || n >= have, 'aria-label': `One more ${db.actions[id].name}`, onclick: () => change(id, n + 1) }, '+'),
+        edit && editButton(() => edit('actions', id))));
+    })),
+    el('p', { class: 'field-help' }, 'Special actions come from classes and gear. Unequipping gear or losing cards removes them from the deck.'),
+  ];
+}
+
+// ---- Classes: trainer screen and Character summary ----
+
+const PREVIEW_LEVELS = 10; // level-by-level table length for unlimited classes
+const trainingNeedsPoints = (reason) => reason.includes('needs a level point');
+
+/** What one ability gives, as text: "+2 Max HP" or "10% when hit: Rage (gains rage)". */
+function abilityEffects(db, ability, times = 1) {
+  const parts = describeBonusParts(ability.bonuses, times, SHORT);
+  for (const proc of ability.procs ?? []) parts.push(describeProc(proc, db));
+  for (const b of ability.buffs ?? []) parts.push(`grants ${db.buffs?.[typeof b === 'string' ? b : b.id]?.name ?? b}`);
+  const list = (ability.actions ?? []).map((x) => (typeof x === 'string' ? { action: x, count: times } : { ...x, count: (x.count ?? 1) * times }));
+  const n = Object.keys(countList(list)).length;
+  const out = [parts.join(', ')];
+  if (n) out.push(parts.length ? ', ' : '', ...cardChips(db, list), n > 1 ? ' cards' : ' card');
+  if (!parts.length && !n) out.push('—');
+  if (ability.conditions?.length) out.push(' (only under certain conditions)');
+  return out.filter((x) => x !== '');
+}
+
+/** Trainer screen: every class this NPC trains, with a summary, level-by-level table and Train button. */
+/** A skill trainer's lessons: each skill they teach, the gold and TU for the next level, and a Train button. */
+function skillTrainerView(gameIn, view, close) {
+  const pcs = gameIn.partyPcs().filter((pc) => !pc.dead);
+  const game = gameIn.as(view.pc ?? 'p');
+  const { db } = game;
+  const npc = db.npcs?.[view.npc];
+  const t = npc?.teachesSkills;
+  const act = (id, amount) => { const err = game.trainSkill(id, amount); if (err) alertLine(err); };
+  const picker = pcs.length > 1 && el('label', { class: 'pc-picker' }, 'Training: ',
+    el('select', { onchange: (e) => { view.pc = e.target.value; gameIn.refresh(); } },
+      pcs.map((pc) => el('option', { value: gameIn.pcKeyOf(pc), selected: pc === game.pc }, `${pc.name}${pc === gameIn.leader() ? ' (leader)' : ''} · ${Math.floor(pc.tu ?? 0)} TU`))));
+  const opts = game.skillTeacher() === view.npc ? game.skillTrainingOptions() : [];
+  return el('section', { class: 'panel-view' },
+    el('div', { class: 'bar' },
+      npc && icon(db, { kind: 'npcs', id: npc.id }),
+      el('h2', {}, `${npc?.name ?? 'Trainer'}: lessons`),
+      el('button', { class: 'small', onclick: close }, '✕ Close')),
+    el('p', { class: 'muted small-text' }, `Each level costs gold (paid when it's started) and time. Level 1 takes ${trainingTu(1)} TU, later levels ${TU_PER_LEVEL} TU × the level. `
+      + `Each visit puts in as much TU as the character has, and training picks up where it left off with any trainer of that skill. ${npc?.name ?? 'They'} can teach up to level ${t?.maxLevel ?? 5}.`),
+    picker,
+    pcTimeLine(game, game.pc),
+    !opts.length ? el('p', { class: 'muted' }, 'Nothing to learn here right now.') : opts.map((o) => {
+      const skill = db.skills[o.skill];
+      return el('article', { class: 'skill-card' },
+        el('div', { class: 'class-head' },
+          icon(db, { kind: 'skills', id: o.skill }),
+          el('div', { class: 'grow' },
+            el('div', { class: 'entry-name' }, skill.name ?? o.skill,
+              el('span', { class: 'muted' }, o.learned ? ` · level ${o.learned} → ${o.level}` : ` · learn level ${o.level}`)),
+            skill.description && el('div', { class: 'entry-desc' }, skill.description))),
+        trainingBar(o.paid, o.tu, o.level),
+        el('div', { class: 'row-tools train-tools' },
+          el('span', { class: 'muted small-text' }, o.goldPaid ? 'Paid for ✓' : `${formatPrice(db, o.gold, o.currency)} to start`),
+          // Put in 1 TU, 5 TU, or everything this character has (never more than the level still needs).
+          ...(() => {
+            const have = Math.floor(game.pc.tu ?? 0);
+            const left = o.tu - o.paid;
+            const all = Math.min(have, left);
+            const btn = (n, text, primary = false) => el('button', {
+              class: primary ? 'small primary' : 'small',
+              disabled: Boolean(o.reason) || n < 1,
+              title: o.reason ?? `Put ${n} TU into ${skill.name ?? o.skill}${o.goldPaid ? '' : ` (and pay ${formatPrice(db, o.gold, o.currency)} to start)`}`,
+              onclick: () => act(o.skill, n),
+            }, text);
+            return [
+              btn(Math.min(1, all), `${o.paid ? 'Train' : 'Start'} 1 TU`),
+              btn(all >= 5 ? 5 : 0, '5 TU'),
+              btn(all, `All: ${all} TU`, true),
+            ];
+          })()),
+        o.reason && el('p', { class: 'field-help' }, o.reason));
+    }));
+}
+
+/** Progress toward learning a skill level: "Level 1: 24/50 TU". */
+function trainingBar(paid, need, level) {
+  const pctDone = Math.max(0, Math.min(100, (paid / Math.max(1, need)) * 100));
+  return el('div', { class: 'train-progress', title: `${paid} of ${need} TU toward level ${level}` },
+    el('div', { class: 'train-label small-text' }, `Training level ${level}: ${paid}/${need} TU`),
+    el('div', { class: 'train-bar' }, el('i', { style: `width: ${pctDone.toFixed(1)}%` })));
+}
+
+function trainerView(gameIn, view, close) {
+  // With companions, pick who trains.
+  const pcs = gameIn.partyPcs().filter((pc) => !pc.dead);
+  const game = gameIn.as(view.pc ?? 'p');
+  const { db } = game;
+  const npc = db.npcs?.[view.npc];
+  const points = game.pc.levelPoints ?? 0;
+  const picker = pcs.length > 1 && el('label', { class: 'pc-picker' }, 'Training: ',
+    el('select', { onchange: (e) => { view.pc = e.target.value; gameIn.refresh(); } },
+      pcs.map((pc) => el('option', { value: gameIn.pcKeyOf(pc), selected: pc === game.pc }, `${pc.name}${pc === gameIn.leader() ? ' (leader)' : ''} · ${pc.levelPoints ?? 0} pt`))));
+  return el('section', { class: 'panel-view' },
+    el('div', { class: 'bar' },
+      npc && icon(db, { kind: 'npcs', id: npc.id }),
+      el('h2', {}, `Training with ${npc?.name ?? 'trainer'}`),
+      el('button', { class: 'small', onclick: close }, '✕ Close'),
+    ),
+    el('div', { class: 'scroll-area' },
+      picker,
+      el('div', { class: points ? 'level-points' : 'muted small-text' },
+        points ? `⭐ ${game.pc.name} has ${points} level point${points === 1 ? '' : 's'} to spend.` : `${game.pc.name} has no level points. Gain levels with experience to earn them.`),
+      (npc?.trains ?? []).map((classId) => classCard(game, classId)),
+    ));
+}
+
+function classCard(game, classId) {
+  const { db, state } = game;
+  const cls = db.classes?.[classId];
+  if (!cls) return el('p', { class: 'log-error' }, `(Unknown class "${classId}")`);
+  const level = classLevel(game.pc, classId);
+  const max = maxLevelOf(cls);
+  const blocked = game.trainingBlocker(classId);
+  const shown = max || Math.max(PREVIEW_LEVELS, level + 3);
+  return el('article', { class: 'class-card' },
+    el('div', { class: 'class-head' },
+      icon(db, { kind: 'classes', id: classId }),
+      el('div', { class: 'grow' },
+        el('div', { class: 'entry-name' }, cls.name ?? classId, el('span', { class: 'muted' }, ` · level ${level} / ${max || '∞'}`)),
+        cls.description && el('div', { class: 'entry-desc' }, cls.description)),
+      el('button', {
+        class: 'primary', disabled: Boolean(blocked), title: blocked ?? 'Spend 1 level point',
+        onclick: () => { const err = game.train(classId); if (err) alertLine(err); },
+      }, level ? `Train level ${level + 1}` : 'Learn', el('span', { class: 'cost' }, '1 point')),
+    ),
+    // (Running out of points is shown once at the top; other reasons show here.)
+    blocked && !trainingNeedsPoints(blocked) && el('p', { class: 'field-help' }, blocked),
+    el('div', { class: 'class-summary' },
+      el('div', {}, el('b', {}, 'Every level: '), describeGrants(cls, SHORT)),
+      (cls.abilities ?? []).length > 0 && el('ul', { class: 'ability-list' }, cls.abilities.map((a) => el('li', {},
+        el('b', {}, a.name ?? 'Ability'), el('span', { class: 'muted' }, ` · ${describeSchedule(a)}`),
+        el('div', {}, ...abilityEffects(db, a)),
+        a.description && el('div', { class: 'entry-desc' }, a.description)))),
+    ),
+    el('details', { class: 'level-table' },
+      el('summary', {}, `Level by level${max ? '' : ` (first ${shown})`}`),
+      el('table', { class: 'stat-table' },
+        Array.from({ length: shown }, (_, i) => i + 1).map((lv) => {
+          const gained = abilitiesGainedAt(cls, lv);
+          return el('tr', { class: lv <= level ? 'have' : null },
+            el('th', {}, `Lv ${lv}`),
+            el('td', {}, describeGrants(cls, SHORT),
+              gained.map(({ ability, nth }) => el('div', { class: 'ability-gain' },
+                `${nth > 1 ? `${ability.name} (×${nth})` : `New: ${ability.name}`}: `, ...abilityEffects(db, ability)))));
+        }))),
+  );
+}
+
+/** Character screen: level in each class, attribute points and abilities it provides. */
+function classSection(game) {
+  const { db } = game;
+  const classes = Object.entries(game.pc.classes ?? {}).filter(([, c]) => c.level > 0);
+  if (!classes.length) return [el('h3', {}, 'Classes'), el('p', { class: 'muted small-text' }, 'No classes yet. Find a trainer to spend level points.')];
+  return [
+    el('h3', {}, 'Classes'),
+    el('div', { class: 'class-list' }, classes.map(([classId, entry]) => {
+      const cls = db.classes?.[classId];
+      const max = maxLevelOf(cls);
+      const attrs = Object.entries(entry.attributes ?? {}).filter(([, v]) => v).map(([k, v]) => `+${v} ${SHORT[k] ?? k}`).join(', ');
+      const have = (cls?.abilities ?? []).map((a) => ({ a, times: timesReceived(a, entry.level) })).filter((x) => x.times);
+      return el('div', { class: 'class-row' },
+        icon(db, { kind: 'classes', id: classId }),
+        el('div', { class: 'grow' },
+          el('div', { class: 'entry-name' }, cls?.name ?? classId, el('span', { class: 'muted' }, ` · level ${entry.level}${max ? ` / ${max}` : ''}`)),
+          el('div', { class: 'small-text' }, el('b', {}, 'Attributes: '), attrs || '—'),
+          have.map(({ a, times }) => el('div', { class: 'small-text' },
+            el('b', {}, `${a.name ?? 'Ability'}${times > 1 ? ` ×${times}` : ''}: `), abilityEffects(db, a, times)))));
+    })),
+  ];
+}
+
+// ---- Player character page: Summary / Equipment / Deck tabs ----
+
+const PC_TABS = [
+  { id: 'summary', label: '🧍 Summary', render: (g) => characterSheet(g) },
+  { id: 'equipment', label: '🛡️ Equipment', render: (g) => el('div', { class: 'sheet' }, equipmentSection(g).slice(1)) },
+  { id: 'skills', label: '📘 Skills', pcOnly: true, render: (g, edit, view) => skillsTab(g, edit, view) },
+  { id: 'behaviors', label: '🧠 Behaviors', render: (g, edit, view) => behaviorsTab(g, view?.pc ?? 'p') },
+  { id: 'deck', label: '🃏 Deck', render: (g, edit) => (Object.keys(g.deckInfo().available).length
+    ? deckEditor(g, edit)
+    : el('p', { class: 'muted' }, g.pc.isPet ? 'No special actions. A pet gets cards from its nature and its gear.' : 'No special actions yet. Classes and gear add cards to the deck.')) },
+];
+
+/**
+ * Behaviors tab: the ranked list this character follows on ▶ Auto-battle (combat/behaviors.js). Each row: the behavior,
+ * how often it applies, its settings, and move up / down / remove. Changes save at once.
+ */
+function behaviorsTab(game, key) {
+  const { db } = game;
+  const own = game.behaviorsFor(key);
+  const list = structuredClone(own ?? DEFAULT_PC_BEHAVIORS).filter((b) => BEHAVIORS[b?.type]);
+  const save = (next) => game.setBehaviors(next, key);
+  const update = (i, patch) => { const next = structuredClone(list); Object.assign(next[i], patch); for (const k of Object.keys(patch)) if (patch[k] === undefined) delete next[i][k]; save(next); };
+  const move = (i, d) => { const next = structuredClone(list); const [x] = next.splice(i, 1); next.splice(i + d, 0, x); save(next); };
+  const remove = (i) => { const next = structuredClone(list); next.splice(i, 1); save(next.length ? next : [{ type: 'basicAttack' }]); };
+  const typeSelect = (value, onchange) => {
+    const sel = el('select', { 'aria-label': 'Behavior' }, Object.entries(BEHAVIOR_GROUPS).map(([g, label]) => el('optgroup', { label },
+      Object.entries(BEHAVIORS).filter(([, d]) => d.group === g).map(([k, d]) => el('option', { value: k, selected: k === value }, d.label)))));
+    sel.addEventListener('change', () => onchange(sel.value));
+    return sel;
+  };
+  const stances = Object.keys(db.stances ?? {}).filter((id) => !db.stances[id].rules?.bad && !db.stances[id].rules?.mounted);
+  // "Use a specific card": the cards this character can put in a deck (or every card, if that's not known).
+  const avail = Object.keys(game.deckInfo?.(key)?.available ?? game.deckInfo?.()?.available ?? {});
+  const cardChoices = (avail.length ? avail : Object.keys(db.actions ?? {})).filter((id) => db.actions?.[id])
+    .map((id) => [id, `${db.actions[id].icon ?? '🃏'} ${db.actions[id].name ?? id}`]).sort((a, b) => a[1].localeCompare(b[1]));
+  const paramInput = (b, i, p) => {
+    const v = b[p.key] ?? p.default;
+    if (p.type === 'number') {
+      const inp = el('input', { type: 'number', min: 1, max: 100, value: v ?? '', class: 'beh-num', 'aria-label': p.label });
+      inp.addEventListener('change', () => update(i, { [p.key]: inp.value === '' ? undefined : Number(inp.value) }));
+      return el('label', { class: 'beh-param' }, `${p.label} `, inp);
+    }
+    if (p.type === 'bool') {
+      const inp = el('input', { type: 'checkbox', checked: Boolean(v) });
+      inp.addEventListener('change', () => update(i, { [p.key]: inp.checked }));
+      return el('label', { class: 'beh-param' }, inp, ` ${p.label}`);
+    }
+    const options = p.type === 'select' && p.key === 'target' ? Object.entries(TARGET_RULES)
+      : p.type === 'stance' ? stances.map((id) => [id, db.stances[id].name ?? id])
+      : p.type === 'tag' ? Object.entries(ACTION_TAGS).map(([k]) => [k, k])
+      : p.type === 'card' ? [['', '(pick a card)'], ...cardChoices]
+      : (p.options ?? []).map((o) => [o, o]);
+    const sel = el('select', { 'aria-label': p.label }, options.map(([k, label]) => el('option', { value: k, selected: k === v }, label)));
+    sel.addEventListener('change', () => update(i, { [p.key]: sel.value }));
+    return el('label', { class: 'beh-param' }, `${p.label} `, sel);
+  };
+  const adder = typeSelect('engage', () => {});
+  return el('div', { class: 'sheet behaviors' },
+    el('p', { class: 'field-help' }, 'Used when ▶ Auto-battle is pressed in a fight. Each turn the list is read from the top: the first behavior that comes up (its chance) and finds something to do picks the action. If none does, this character advances on an enemy, then plays an attack card, then attacks. "Stop" behaviors hand control back to you.'),
+    !own && el('p', { class: 'muted small-text' }, 'These are the starting defaults. Change anything to make them this character\'s own.'),
+    el('ol', { class: 'beh-list' }, list.map((b, i) => {
+      const def = BEHAVIORS[b.type];
+      const chance = el('input', { type: 'number', min: 1, max: 100, value: b.chance ?? 100, class: 'beh-num', 'aria-label': 'Chance %' });
+      chance.addEventListener('change', () => update(i, { chance: chance.value === '' || Number(chance.value) >= 100 ? undefined : Number(chance.value) }));
+      return el('li', { class: `beh-row beh-${def?.group ?? 'unknown'}` },
+        el('div', { class: 'beh-main' },
+          typeSelect(b.type, (t) => { const next = structuredClone(list); next[i] = { type: t, ...defaultsOf(t), ...(b.chance != null ? { chance: b.chance } : {}) }; save(next); }),
+          el('label', { class: 'beh-param' }, 'Chance % ', chance),
+          ...(def?.params ?? []).map((p) => paramInput(b, i, p)),
+          el('span', { class: 'beh-tools' },
+            el('button', { class: 'small', title: 'Move up', disabled: i === 0, onclick: () => move(i, -1) }, '▲'),
+            el('button', { class: 'small', title: 'Move down', disabled: i === list.length - 1, onclick: () => move(i, 1) }, '▼'),
+            el('button', { class: 'small', title: 'Remove', onclick: () => remove(i) }, '✕'))),
+        el('div', { class: 'muted small-text' }, describeBehavior(b, db)));
+    })),
+    el('div', { class: 'beh-add' }, adder,
+      el('button', { class: 'small primary', onclick: () => save([...list, { type: adder.value, ...defaultsOf(adder.value) }]) }, '+ Add behavior'),
+      own && el('button', { class: 'small', onclick: () => save(null) }, 'Reset to defaults')),
+  );
+}
+
+/** A character's portrait: PCs by their icon, pets by their pet entry. */
+function memberPortrait(game, m) {
+  return m.isPet ? icon(game.db, { kind: 'pets', id: m.template }) : iconForEntry('player', { name: m.name, icon: m.icon }, 'player');
+}
+
+/**
+ * A PC's or pet's full page (opened by clicking them in the sidebar, or from the Party and Pets panels).
+ * view.pc is the roster key ("p", "pc:bram", "pet:pony#1"); a row of chips switches between party members.
+ */
+function characterView(gameIn, view, edit, setTab, close, switchTo) {
+  const game = gameIn.as(view.pc ?? 'p');
+  const p = game.pc;
+  if (!p) return el('section', { class: 'panel-view' }, el('p', {}, 'They are no longer with the party.'), el('button', { onclick: close }, 'Close'));
+  const tabs = PC_TABS.filter((t) => !(t.pcOnly && p.isPet));
+  const tab = tabs.find((t) => t.id === view.tab) ?? tabs[0];
+  const members = [...gameIn.partyPcs(), ...gameIn.pets().filter((pet) => gameIn.partyPcs().some((pc) => gameIn.petIdsOf(pc).includes(pet.id)))];
+  return el('section', { class: 'panel-view' },
+    el('div', { class: 'bar' },
+      memberPortrait(game, p),
+      el('h2', {}, p.name, el('span', { class: 'muted' }, ` · level ${p.stats?.level ?? 0}${p.isPet ? ' · pet' : ''}`), p.dead && el('span', { class: 'dead-badge' }, '💀 Dead')),
+      el('button', { class: 'small', onclick: close }, '✕ Close'),
+    ),
+    members.length > 1 && el('nav', { class: 'member-chips', 'aria-label': 'Party members' }, members.map((m) => {
+      const key = gameIn.pcKeyOf(m);
+      return el('button', { class: `member-chip${m === p ? ' active' : ''}${m.dead ? ' dead' : ''}`, onclick: () => switchTo(key) },
+        m.isPet ? '🐾 ' : '', m === gameIn.leader() ? `${m.name} (leader)` : m.name);
+    })),
+    el('nav', { class: 'kind-tabs pc-tabs', role: 'tablist' },
+      tabs.map((t) => el('button', {
+        class: t.id === tab.id ? 'tab active' : 'tab', role: 'tab', 'aria-selected': String(t.id === tab.id),
+        onclick: () => setTab(t.id),
+      }, t.label))),
+    el('div', { class: 'scroll-area' }, tab.render(game, edit, view)),
+  );
+}
+
+// ---- Character panel ----
+
+const SHORT = Object.fromEntries(Object.entries(ATTRIBUTES).map(([k, v]) => [k, v.short]));
+
+/** Brief notice at the bottom of the screen (for equip errors). */
+function alertLine(message) {
+  const bar = document.querySelector('.flash-inline') ?? document.body.appendChild(el('div', { class: 'flash-inline', role: 'status' }));
+  bar.textContent = message;
+  clearTimeout(alertLine.t);
+  alertLine.t = setTimeout(() => bar.remove(), 3000);
+}
+
+/** "Special abilities" list for a creature's procs. */
+function procList(procs, db) {
+  if (!procs?.length) return null;
+  return [el('h3', {}, 'Special abilities'), el('ul', { class: 'proc-list' }, procs.map((p) => el('li', {}, describeProc(p, db))))];
+}
+
+/**
+ * Details for a gear item: "Main Hand · Slash 2–4, +2 STR, 15% on hit: …", buffs it grants,
+ * and the special action cards it adds to the wearer's deck.
+ */
+function gearDetails(db, item, piece = null) {
+  const summary = [slotTypeName(item.slot), item.twoHanded && 'Two-handed', bonusSummary(item, SHORT, db)].filter(Boolean).join(' · ');
+  const sockets = item.sockets ?? [];
+  const buffs = (item.buffs ?? []).map((b) => db.buffs?.[typeof b === 'string' ? b : b?.id]?.name ?? b).filter(Boolean);
+  const cards = Object.entries(countList(item.actions));
+  const mods = (item.modifiers ?? []).map((id) => db.gearModifiers?.[id]).filter(Boolean);
+  const lv = gearStats(db, item);
+  return el('div', { class: 'gear-details' },
+    lv && el('div', { class: 'gear-level', title: 'Level comes from its stats (higher rarity = more per level). Encumbrance counts against STR + CON, arcana against CHA + WIS.' },
+      `Lv ${lv.level} · ${MATERIALS[lv.material]?.label ?? 'None'} · ⚖️ ${lv.encumbrance} encumbrance${lv.arcana ? ` · 🔮 ${lv.arcana} arcana` : ''}`),
+    mods.length > 0 && el('div', { class: 'gear-mods' }, mods.map((m) => el('div', {},
+      el('span', { class: 'gear-mod-name' }, `${m.icon ?? '🔮'} ${m.name ?? m.id}`), m.description ? ` · ${m.description}` : ''))),
+    summary && el('div', { class: 'gear-summary' }, summary),
+    buffs.length > 0 && el('div', { class: 'gear-summary' }, `Grants: ${buffs.join(', ')} (while equipped)`),
+    item.use && el('div', { class: 'use-line' }, `${describeUse(item, db)}${item.type === 'gear' ? ' · only while equipped' : ''}`),
+    cards.length > 0 && el('div', { class: 'gear-cards' }, '🃏 Adds to the deck: ', ...cardChips(db, item.actions)),
+    piece?.sockets?.length > 0
+      // A piece of gear (the Equipment tab): one line per socket, with its gem and what the gem gives, or (empty).
+      ? el('div', { class: 'gear-sockets small-text' }, piece.sockets.map((s) => {
+        const g = s.gem && db.items?.[s.gem];
+        return el('div', { class: 'gear-socket-line' }, `${GEM_COLORS[s.color]?.icon ?? '◯'} ${GEM_COLORS[s.color]?.label ?? s.color} socket: `,
+          g ? [el('b', {}, g.name ?? s.gem), el('span', { class: 'muted' }, ` · ${describeGem(db, g.gem, gemBonusParts)}`)] : el('span', { class: 'muted' }, '(empty)'));
+      }))
+      : sockets.length > 0 && el('div', { class: 'gear-summary small-text' }, `Sockets: ${sockets.map((c) => GEM_COLORS[c]?.icon ?? c).join(' ')}`));
+}
+
+/** Equipment slots: what's equipped, Unequip, and an Equip… picker of fitting items (not during battle). */
+function equipmentSection(game) {
+  const { db, state } = game;
+  const p = game.pc;
+  const equipment = p.equipment ?? {};
+  const inBattle = Boolean(state.battle);
+  const owned = Object.keys(state.inventory).filter((id) => itemType(db.items[id]) === 'gear');
+  if (!slotLayout(db, p).length) return [el('h3', {}, 'Equipment'), el('p', { class: 'muted' }, `${p.name} can't wear any gear.`)];
+  return [
+    el('h3', {}, 'Equipment'),
+    inBattle && el('p', { class: 'field-help' }, "Gear can't be changed during a battle."),
+    p.isPet && el('p', { class: 'field-help' }, `Slots come from its body type (${db.bodyTypes?.[db.pets?.[p.template]?.bodyType]?.name ?? 'none'}).`),
+    el('table', { class: 'stat-table equip-table' },
+      slotLayout(db, p).map((slot) => {
+        const itemId = equipment[slot.id];
+        const item = db.items[itemId];
+        const options = owned.filter((id) => fits(db.items[id], slot));
+        let control = null;
+        if (!inBattle && options.length) {
+          const select = el('select', { class: 'equip-select', 'aria-label': `Equip ${slot.name}` },
+            el('option', { value: '' }, itemId ? 'Swap…' : 'Equip…'),
+            options.map((id) => {
+              const summary = bonusSummary(db.items[id], SHORT, db);
+              return el('option', { value: id }, `${db.items[id].name ?? id}${summary ? ` (${summary})` : ''}`);
+            }));
+          select.addEventListener('change', () => { if (select.value) { const err = game.equipItem(select.value, slot.id); if (err) alertLine(err); } });
+          control = select;
+        }
+        const rarity = rarityOf(item);
+        const broken = Boolean(state.gear?.[itemId]?.broken);
+        return el('tr', { class: [itemId ? 'equipped' : 'empty', broken && 'broken-gear'].filter(Boolean).join(' ') },
+          el('th', {}, slot.name),
+          el('td', { class: 'equip-item' },
+            itemId
+              ? el('div', { class: 'equip-detail' }, clickableIcon(db, itemId),
+                  el('div', { class: 'grow' },
+                    el('div', { class: 'entry-name' }, broken && brokenBadge(), el('button', { class: 'link-btn', style: `color: ${rarity.color}`, onclick: () => openItemPopup(itemId) }, item?.name ?? itemId),
+                      el('span', { class: 'rarity', style: `color: ${rarity.color}` }, rarity.label),
+                      item?.use && el('span', { class: 'muted small-text' }, ` · ${game.equippedCharges(slot.id)}/${item.charges ?? 1} charges`),
+                      state.gear?.[itemId]?.boundTo && el('span', { class: 'muted small-text' }, ` · ${p.name}'s own`)),
+                    item?.description && el('div', { class: 'entry-desc' }, item.description),
+                    item && gearDetails(db, item, state.gear?.[itemId])))
+              : heldTwoHanded(db, p, slot)
+                ? el('span', { class: 'muted' }, `✋ Both hands are on the ${db.items[heldTwoHanded(db, p, slot)]?.name ?? 'two-handed weapon'}`)
+                : el('span', { class: 'muted' }, '—')),
+          el('td', { class: 'equip-actions' },
+            item?.use && !inBattle && usableIn(item, false) && game.equippedCharges(slot.id) > 0
+              && el('button', { class: 'small primary', onclick: () => { const err = game.useEquipped(slot.id); if (err) alertLine(err); } }, 'Use'),
+            control,
+            itemId && !inBattle && el('button', { class: 'small', onclick: () => { const err = game.unequipSlot(slot.id); if (err) alertLine(err); } }, 'Unequip')));
+      })),
+  ];
+}
+
+/** Encumbrance and arcana: what the character's gear weighs against their limits (gearLevel.js). */
+function loadSection(db, p, sheet) {
+  const info = carryInfo(db, p, sheet);
+  const A = derive(sheet).attributes;
+  const worn = [...new Set(Object.values(p.equipment ?? {}))].map((id) => [db.items[id], gearStats(db, db.items[id])]).filter(([, s]) => s);
+  const row = (label, k, lim, skillName, skillId) => {
+    const { used, limit } = info[k];
+    const over = used > limit;
+    const lines = worn.filter(([, s]) => s[k] > 0).map(([it, s]) => [it.name ?? it.id, String(s[k])]);
+    const skill = skillLevel(db, p, skillId).total;
+    const tip = statTip(`${label}: ${used} / ${limit}`, [
+      el('b', {}, 'From gear'), ...(lines.length ? lines : ['Nothing yet']),
+      el('b', {}, 'Limit'), ...lim.map(([attr, short]) => [short, String(A[attr] ?? 0)]), skill ? [skillName, `+${skill}`] : null,
+      `Gear that would go over the limit can't be equipped.`,
+    ], `${used} / ${limit}`);
+    return el('tr', tipRowAttrs(tip, over ? 'over-limit' : null, `${label}: what adds to it`),
+      el('th', {}, label, tip),
+      el('td', { class: 'num' }, `${used} / ${limit}`),
+      el('td', {}, el('div', { class: 'load-bar' }, el('i', { style: `width: ${limit ? Math.min(100, Math.round(used / limit * 100)) : 100}%` }))));
+  };
+  return [
+    el('h3', {}, 'Gear load'),
+    el('table', { class: 'stat-table load-table' },
+      row('⚖️ Encumbrance', 'encumbrance', [['strength', 'STR'], ['constitution', 'CON']], 'Weightlifting', ENCUMBRANCE_SKILL),
+      row('🔮 Arcana', 'arcana', [['charisma', 'CHA'], ['wisdom', 'WIS']], 'Arcane Mastery', ARCANA_SKILL)),
+  ];
+}
+
+function characterSheet(game) {
+  const { db, state } = game;
+  const p = game.pc;
+  const sheet = game.playerSheet(); // stats with gear applied
+  const d = derive(sheet);
+  const rosterRow = game.roster().find((r) => r.key === game.pcKey);
+  return statSheet({
+    portrait: memberPortrait(game, p),
+    name: p.name, derived: d, hp: p.dead ? 0 : p.hp, mp: p.mp, attack: sheet.attack,
+    breakdown: statBreakdown(db, p),
+    status: p.dead ? '💀 Dead' : null,
+    description: p.isPet ? db.pets?.[p.template]?.description : db.companions?.[p.template]?.description,
+    extraSections: [!p.isPet && classSection(game), buffSection(db, rosterRow?.buffs ?? [])],
+    afterAttributes: loadSection(db, p, sheet),
+    extraMeters: xpMeter(p),
+    banner: [
+      p.dead && el('div', { class: 'dead-line' }, '💀 Dead: they can\'t act or fight until revived (a Revival Draught, the Resurrection skill), or until the whole party falls.'),
+      !p.isPet && (p.levelPoints ?? 0) > 0 && el('div', { class: 'level-points' },
+        `⭐ ${p.levelPoints} unspent level point${p.levelPoints === 1 ? '' : 's'}`,
+        el('span', { class: 'muted' }, ' · spend it with a class trainer')),
+      !p.isPet && (p.race || p.gender) && el('div', { class: 'small-text race-line' },
+        [p.race && `${db.races?.[p.race]?.icon ?? ''} ${db.races?.[p.race]?.name ?? p.race}`, p.gender && GENDER_LABELS[p.gender]].filter(Boolean).join(' · '),
+        p.race && db.races?.[p.race] && el('span', { class: 'muted' }, (() => {
+          const r = db.races[p.race];
+          const parts = describeBonusParts(r.bonuses ?? {}, 1, SHORT);
+          const cards = Object.keys(countList(r.deck)).length ? cardChips(db, r.deck) : [];
+          return [parts.length || cards.length ? ' · ' : '', parts.join(', '), parts.length && cards.length ? ', ' : '', ...cards].filter((x) => x !== '');
+        })())),
+      p !== state.player && !p.isPet && el('div', { class: 'small-text contract-line' }, `📜 ${game.contractLine(p)}`),
+      p.isPet ? petLine(game, p) : petPicker(game, p),
+      leadershipLine(game, p),
+      !p.isPet && pcTimeLine(game, p),
+    ],
+    recovery: true,
+  });
+}
+
+/** PC page: choose this character's pet(s) (out of battle): one picker per pet slot. */
+function petPicker(game, pc) {
+  const pets = game.pets();
+  if (!pets.length) return null;
+  const owner = (pet) => game.petOwner(pet.id);
+  const slots = game.petSlots(game.pcKey);
+  const current = [pc.petId ?? null, ...(pc.extraPets ?? [])];
+  const pickers = Array.from({ length: slots }, (_, slot) => {
+    const sel = current[slot] ?? null;
+    const select = el('select', { 'aria-label': `Pet slot ${slot + 1}`, disabled: Boolean(game.state.battle) },
+      el('option', { value: '' }, '— No pet —'),
+      pets.map((pet) => {
+        const o = owner(pet);
+        return el('option', { value: pet.id, selected: sel === pet.id },
+          `${pet.name} (${game.db.pets?.[pet.template]?.name ?? pet.template}, Lv ${pet.stats.level})${o && o !== pc ? ` · with ${o.name}` : o === pc && sel !== pet.id ? ' · in another slot' : ''}${pet.dead ? ' · Dead' : ''}`);
+      }));
+    select.addEventListener('change', () => { const err = game.assignPet(game.pcKey, select.value || null, slot); if (err) alertLine(err); });
+    const mine = sel && game.state.pets?.[sel];
+    const mount = mine && game.db.pets?.[mine.template]?.mount;
+    return el('div', { class: 'pet-line' }, el('label', {}, slots > 1 ? `🐾 Pet ${slot + 1}: ` : '🐾 Pet: ', select),
+      mount && el('span', { class: 'muted small-text' }, ` · a mount: rides into battle Mounted, carries ${mount.capacity}`));
+  });
+  return el('div', {}, pickers, slots > 1 && el('div', { class: 'muted small-text' }, `${pc.name} can keep ${slots} pets (a rare gift). Only the first mount is ridden.`));
+}
+
+/** Pet page: whose pet it is, and what kind. */
+function petLine(game, pet) {
+  const tpl = game.db.pets?.[pet.template];
+  const owner = game.petOwner(pet.id);
+  return el('div', { class: 'pet-line small-text' },
+    `🐾 ${tpl?.name ?? pet.template}${owner ? ` · ${owner.name}'s pet` : ' · no owner (give it to someone on their character page)'}`,
+    tpl?.mount && el('span', { class: 'muted' }, ` · mount: carries ${tpl.mount.capacity}${tpl.mount.bonuses ? `, rider gets ${describeBonusParts(tpl.mount.bonuses, 1, SHORT).join(', ')}` : ''}`),
+    el('div', { class: 'muted' }, 'Pets gain XP and levels, but have no skills, classes or level points.'));
+}
+
+/** Leadership: how many PCs the party can have, and the Disorganized penalty. */
+function leadershipLine(game, who) {
+  const d = game.disorganization();
+  if (d.pcs <= 1 && !d.stacks) return null;
+  return el('div', { class: d.stacks ? 'small-text warn-line' : 'muted small-text' },
+    `🧭 Party of ${d.pcs}, best Leadership ${d.leadership}`,
+    d.stacks ? ` · everyone is Disorganized ×${d.stacks} (−${d.stacks} to all attributes)` : ' · organized');
+}
+
+/** Inventory: Use (on yourself), or a picker of who to use it on when there's a choice. */
+function useControl(g, id) {
+  const targets = g.useTargets(id);
+  const use = (key) => { const err = g.useItem(id, key); if (err) alertLine(err); };
+  if (targets.length <= 1) return el('button', { class: 'small primary', disabled: !targets.length, title: targets.length ? '' : 'Nobody to use it on', onclick: () => use(targets[0]?.key ?? null) }, 'Use');
+  const select = el('select', { class: 'use-select', 'aria-label': 'Use on' },
+    el('option', { value: '' }, 'Use on…'), targets.map((t) => el('option', { value: t.key }, t.name)));
+  select.addEventListener('change', () => { if (select.value) use(select.value); });
+  return select;
+}
+
+/** Stats for anyone in the sidebar: the player, a monster in battle, or an NPC. */
+function creatureStats(game, c) {
+  if (c.controlled) return characterSheet(game.as(c.key));
+  const { db, state } = game;
+  const entry = db[c.kind]?.[c.id];
+  // In battle: the actual combatant (its own rolled level gains). Otherwise: the content entry at its level.
+  const fighter = state.battle?.combatants.find((x) => x.uid === c.key);
+  const sheet = fighter ? null : creatureSheet(entry ?? { id: c.id });
+  // Where each stat comes from (hover or tap a stat), like the Character screen. Outside battle its innate buffs count too.
+  const { breakdown, derived: d } = creatureBreakdown(db, entry ?? { id: c.id }, { fighter, buffs: c.buffs ?? [] });
+  const gains = fighter ? fighter.levelGains : sheet.levelGains;
+  const primary = entry ? primaryAttributes(entry) : [];
+  return statSheet({
+    portrait: icon(db, { kind: c.kind, id: c.id }),
+    name: c.name, derived: d, hp: c.hp, mp: c.mp,
+    attack: fighter?.attack ?? entry?.attack,
+    status: c.status,
+    description: entry?.description,
+    gains, primary,
+    banner: [
+      rankBadge(entry?.rank, true),
+      c.stance && game.db.stances?.[c.stance] && el('div', { class: 'small-text stance-line' }, stanceBadge(game.db, c.stance),
+        el('span', { class: 'muted' }, ` ${game.db.stances[c.stance].description ?? ''}`)),
+      c.meleeTarget && el('div', { class: 'muted small-text' }, `⚔→ Melee target: ${c.meleeTarget}`),
+      c.targetedBy?.length > 0 && el('div', { class: 'muted small-text' }, `⚔← Targeted in melee by: ${c.targetedBy.join(', ')}`),
+      entry?.faction && db.factions?.[entry.faction] && factionLine(db, state, entry),
+    ],
+    breakdown,
+    extraSections: [buffSection(db, c.buffs), procList((fighter?.procs ?? entry?.procs)?.filter((p) => !p.fromBuff), db)],
+    footnote: fighter && gains && Object.values(gains).some(Boolean)
+      ? 'Green numbers are this one\'s level gains (rolled when the battle began).'
+      : gains && Object.values(gains).some(Boolean) ? 'Green numbers are level gains (a typical roll).' : null,
+  });
+}
+
+function statSheet({ portrait, name, derived: d, hp, mp, attack, extraMeters, banner, status, description, gains, primary = [], recovery = false, footnote, extraSections, afterAttributes, breakdown: B = null }) {
+  const pct = (x) => { const r = Math.round(x * 1000) / 10; return `${r > 0 ? '+' : r < 0 ? '−' : ''}${Math.abs(r)}%`; };
+  const atk = attack ?? { name: 'Attack', damage: [1, 3] };
+  // Hover or click a stat (when we know where it comes from) to see every source adding to it.
+  const A = d.attributes;
+  const S = (k) => ATTRIBUTES[k]?.short ?? k;
+  const tips = B && {
+    'Basic attack': statTip('Basic attack', [
+      `${atk.name}: ${(atk.damage ?? [1, 3]).join('–')} damage${attack?.name && attack.name !== 'Punch' ? ' (weapon)' : ''}`,
+      `× ${d.damageMultiplier.toFixed(2)} from ${S('strength')} ${A.strength}`,
+      ...B.damage.lines.map((l) => [l.label, signed(l.amount), 'flat damage per hit'])]),
+    Initiative: statTip('Initiative', [`From ${S('dexterity')} ${A.dexterity} and ${S('perception')} ${A.perception} (their average vs 20)`]),
+    'AP per round': statTip('AP per round', [`From ${S('agility')} ${A.agility} and ${S('perception')} ${A.perception} (their average vs 20)`]),
+    'Dodge bonus': statTip('Dodge bonus', B.dodge.lines.map((l) => [l.label, pctSigned(l.amount)]), pctSigned(B.dodge.total)),
+    'Hit chance bonus': statTip('Hit chance bonus', B.accuracy.lines.map((l) => [l.label, pctSigned(l.amount)]), pctSigned(B.accuracy.total)),
+    'Critical hits': statTip('Critical hits', [
+      el('b', {}, 'Chance'), ...B.critChance.lines.map((l) => [l.label, pctOf(l.amount)]),
+      el('b', {}, 'Damage'), ...B.critDamage.lines.map((l) => [l.label, pctOf(l.amount)])]),
+    Luck: statTip('Luck', [...B.luck.lines.map((l) => [l.label, pctSigned(l.amount)]), B.luck.note], pctOf(d.luck)),
+    'Crit defense': statTip('Crit defense', [
+      ...B.critAvoidance.lines.map((l) => [l.label, `${pctOf(l.amount)} to attackers' crit chance`]),
+      ...B.critResist.lines.map((l) => [l.label, `${pctOf(l.amount)} to their crit damage`])]),
+    'XP gained': statTip('XP gained', B.xpGain.lines.map((l) => [l.label, pctSigned(l.amount)]), pctSigned(B.xpGain.total)),
+    Threat: statTip('Threat', [...B.threat.lines.map((l) => [l.label, signed(l.amount)]), 'Added to every fight\'s threat roll, for the whole party: more (or tougher) enemies.'], signed(B.threat.total)),
+    'Physical action cost': statTip('Physical action cost', [`From ${S('dexterity')} ${A.dexterity}: higher DEX makes Attack, Advance, Flee and physical cards cheaper`]),
+    'Resist debuffs': statTip('Resist debuffs', [`Physical: ${S('constitution')} ${A.constitution} ÷ 200`, `Magic: ${S('charisma')} ${A.charisma} ÷ 200`]),
+    Recovery: statTip('Recovery', [`HP from ${S('strength')} ${A.strength}`, d.maxMp ? `MP from ${S('wisdom')} ${A.wisdom}` : null]),
+  };
+  const hpMeter = meter('HP', Math.max(0, hp), d.maxHp, 'hp');
+  const mpMeter = d.maxMp > 0 ? meter('MP', mp, d.maxMp, 'mp') : el('div', { class: 'muted small-text' }, 'No mana');
+  return el('div', { class: 'sheet' },
+    el('div', { class: 'sheet-head' },
+      portrait,
+      el('div', {},
+        el('div', { class: 'entry-name' }, name, el('span', { class: 'muted' }, ` Level ${d.level}`),
+          status && el('span', { class: 'badge' }, status)),
+        B ? tipWrap(hpMeter, statTip('Max HP', B.maxHp.lines.map((l) => [l.label, signedFirst(l, B.maxHp.lines)]), String(d.maxHp))) : hpMeter,
+        B && d.maxMp > 0 ? tipWrap(mpMeter, statTip('Max MP', [...B.maxMp.lines.map((l) => [l.label, signedFirst(l, B.maxMp.lines)]), B.maxMp.note], String(d.maxMp))) : mpMeter,
+        extraMeters,
+      ),
+    ),
+    description && el('p', { class: 'entry-desc' }, description),
+    banner,
+    el('h3', {}, 'Attributes'),
+    el('table', { class: 'stat-table' },
+      Object.entries(ATTRIBUTES).map(([key, info]) => el('tr', tipRowAttrs(B, primary.includes(key) ? 'primary' : null, `${info.short} ${d.attributes[key]}: where it comes from`),
+        el('th', {}, info.short, primary.includes(key) && el('span', { class: 'primary-mark', title: 'Primary attribute' }, ' ★'),
+          B && statTip(`${info.short} ${d.attributes[key]}`, B.attributes[key].lines.map((l) => [l.label, signedFirst(l, B.attributes[key].lines)]), String(d.attributes[key]))),
+        el('td', { class: 'num' }, d.attributes[key], gains?.[key] > 0 && el('span', { class: 'attr-gain' }, ` +${gains[key]}`)),
+        el('td', { class: 'muted' }, `${describeAttribute(d.attributes[key])} · ${info.about}`)))),
+    afterAttributes,
+    el('h3', {}, 'Combat'),
+    el('table', { class: 'stat-table' },
+      [
+        ['Basic attack', `${atk.name}${atk.ranged ? ' (ranged)' : ' (melee)'} (${(atk.damage ?? [1, 3]).join('–')} ${damageLabel(atk.damageType ?? UNARMED_DAMAGE_TYPE).toLowerCase()} damage${d.damageMultiplier !== 1 ? `, ×${d.damageMultiplier.toFixed(2)} from STR` : ''})`],
+        ['Initiative', `0–${formatAp(d.initiative)} AP at the start of a battle`],
+        ['AP per round', formatAp(d.apPerRound)],
+        ['Dodge bonus', pct(d.evasion)],
+        (B ? B.accuracy.total : d.accuracy) ? ['Hit chance bonus', pct(d.accuracy)] : null,
+        ['Critical hits', `${Math.round(d.critChance * 1000) / 10}% chance · ${Math.round(d.critDamage * 100)}% damage`],
+        d.luck && ['Luck', `${Math.round(d.luck * 1000) / 10}% chance of an extra roll on loot`],
+        (d.critAvoidance || d.critResist) && ['Crit defense', [d.critAvoidance && `−${Math.round(d.critAvoidance * 1000) / 10}% to attackers' crit chance`, d.critResist && `−${Math.round(d.critResist * 100)}% to their crit damage`].filter(Boolean).join(' · ')],
+        ['Physical action cost', `${Math.round(100 / d.physicalSpeed)}% of normal`],
+        ['Resist debuffs', `${Math.round(d.physicalResist * 100)}% physical (CON) · ${Math.round(d.magicResist * 100)}% magic (CHA)`],
+        recovery && ['Recovery', `${d.hpRegen} HP${d.maxMp ? `, ${d.mpRegen} MP` : ''} per Explore or journey`],
+        d.xpGain ? ['XP gained', `${pct(d.xpGain)} XP from everything`] : null,
+        d.threat ? ['Threat', `${d.threat > 0 ? '+' : '−'}${Math.abs(d.threat)} to every fight (${d.threat > 0 ? 'more' : 'fewer'} enemies)`] : null,
+      ].filter(Boolean).map(([k, v]) => el('tr', tipRowAttrs(tips?.[k], null, `${k}: where it comes from`), el('th', {}, k, tips?.[k]), el('td', { colspan: 2 }, String(v))))),
+    primary.length > 0 && el('p', { class: 'field-help' }, '★ Primary attributes: each level adds +1 to one of these.'),
+    damageSection(d.damageTypes, B?.damageTypes),
+    extraSections,
+    footnote && el('p', { class: 'field-help' }, footnote),
+  );
+}
+
+// ---- Stat tooltips: where a stat comes from ----
+
+const signed = (n) => `${n > 0 ? '+' : n < 0 ? '−' : '±'}${Math.abs(Math.round(n * 100) / 100)}`;
+const pctOf = (x) => `${Math.round(x * 1000) / 10}%`;
+const pctSigned = (x) => `${x > 0 ? '+' : x < 0 ? '−' : '±'}${Math.abs(Math.round(x * 1000) / 10)}%`;
+/** The first line of a breakdown is the starting value ("Base 20"), the rest are changes ("+2"). */
+const signedFirst = (l, all) => (l === all[0] ? String(l.amount) : signed(l.amount));
+
+/**
+ * A popover listing a stat's sources: rows are [label, value, note?], plain strings, or elements. It sits inside the
+ * row (or meter) it explains and opens on hover, or on focus (click or tap).
+ */
+function statTip(title, rows, total = null) {
+  const body = rows.filter(Boolean).map((r) => (Array.isArray(r)
+    ? el('div', { class: 'tip-line' }, el('span', {}, r[0]), el('b', {}, r[1]), r[2] && el('span', { class: 'muted tip-note' }, r[2]))
+    : typeof r === 'string' ? el('div', { class: 'tip-text muted' }, r) : r));
+  return el('div', { class: 'stat-pop', role: 'tooltip' },
+    el('div', { class: 'tip-title' }, title),
+    body.length ? body : el('div', { class: 'tip-text muted' }, 'Nothing changes this right now.'),
+    total != null && el('div', { class: 'tip-line tip-total' }, el('span', {}, 'Total'), el('b', {}, total)));
+}
+
+/** Row attributes for a table row with a tooltip: focusable, so a click or tap opens it too. */
+function tipRowAttrs(tip, cls, label) {
+  return tip ? { class: `has-tip${cls ? ` ${cls}` : ''}`, tabindex: '0', 'aria-label': label } : { class: cls };
+}
+
+/** A meter (or anything) with a tooltip. */
+function tipWrap(node, tip) {
+  return el('div', { class: 'has-tip tip-block', tabindex: '0' }, node, tip);
+}
+
+/** XP bar toward the next level, e.g. "XP 14.5 / 30 (4.5 of 20 into level 1)". */
+function xpMeter(player) {
+  const x = xpProgress(player);
+  return el('div', { class: 'xp-meter', title: `Total XP ${formatXp(x.xp)}` },
+    el('div', { class: 'xp-label' },
+      el('span', {}, 'XP'),
+      el('span', { class: 'muted' }, `${formatXp(x.xp)} / ${formatXp(x.next)} · level ${x.level + 1} in ${formatXp(x.next - x.xp)}`)),
+    el('div', { class: 'xp-track' }, el('div', { class: 'xp-fill', style: `width: ${(x.fraction * 100).toFixed(1)}%` })));
+}
+
+// ---- Quests ----
+
+/** A small tag that sets repeatable quests apart from storyline quests, or null for a one-off quest. */
+const REPEAT_BADGES = {
+  daily: ['🔁 Daily', 'Can be done once per real day'],
+  weekly: ['🔁 Weekly', 'Can be done once per real week (resets Monday)'],
+  immediately: ['🔁 Repeatable', 'Can be taken again as soon as it is turned in'],
+  flag: ['🔁 Repeatable', 'Comes back when the situation calls for it again'],
+};
+function repeatBadge(quest) {
+  const b = REPEAT_BADGES[repeatMode(quest)];
+  return b ? el('span', { class: `badge repeat ${repeatMode(quest)}`, title: b[1] }, b[0]) : null;
+}
+
+/** One quest: name, description, goals with progress, who completes it, rewards. `controls` go top-right. */
+function questCard(game, id, { edit, controls = null, done = false, failed = false } = {}) {
+  const { db, state } = game;
+  const quest = db.quests?.[id];
+  if (!quest) return el('p', { class: 'log-error' }, `(Unknown quest "${id}")`);
+  const active = state.quests?.[id]?.status === 'active';
+  const progress = active ? goalProgress(db, state, id) : [];
+  const ready = active && isReady(db, state, id);
+  const rewards = describeRewards(db, quest.rewards);
+  const turnIn = turnInNpcs(db, id).map((n) => label(db.npcs?.[n], n));
+  const left = active ? timeLeft(state, id) : null;
+  const timer = left
+    ? `⏳ ${left.explores != null ? `${left.explores} Explore${left.explores === 1 ? '' : 's'}` : formatWait(left.ms)} left`
+    : (!active && !done && !failed && quest.timeLimit ? `⏳ Time limit: ${describeTimeLimit(quest.timeLimit)}` : null);
+  const failedBefore = !active && !done && !failed && state.quests?.[id]?.status === 'failed';
+  return el('article', { class: `quest-card${ready ? ' ready' : ''}${done || failed ? ' done' : ''}` },
+    el('div', { class: 'class-head' },
+      icon(db, { kind: 'quests', id }),
+      el('div', { class: 'grow' },
+        el('div', { class: 'entry-name' }, label(quest, id),
+          repeatBadge(quest),
+          ready && el('span', { class: 'quest-ready' }, ' ✔ Ready to turn in'),
+          done && el('span', { class: 'muted' }, ' · completed'),
+          failed && el('span', { class: 'quest-failed' }, ' · failed')),
+        timer && el('div', { class: left && (left.explores ?? left.ms / 60e3) <= 2 ? 'quest-timer urgent' : 'quest-timer' }, timer),
+        failedBefore && el('div', { class: 'quest-failed small-text' }, 'The party failed this quest before. Try again?'),
+        done && repeatNote(db, state, id) && el('div', { class: 'muted small-text' }, repeatNote(db, state, id)),
+        quest.description && el('div', { class: 'entry-desc' }, quest.description)),
+      controls,
+      edit && editButton(() => edit('quests', id)),
+    ),
+    !done && !failed && el('ul', { class: 'goal-list' }, (quest.goals ?? []).map((g, i) => {
+      const target = goalTarget(g);
+      const have = progress[i] ?? 0;
+      const complete = active && have >= target;
+      return el('li', { class: complete ? 'complete' : null },
+        el('span', { class: 'goal-check' }, complete ? '☑' : '☐'), ' ', describeGoal(db, g),
+        g.type !== 'escort' && (active || target > 1) && el('span', { class: 'muted' }, active ? ` ${have}/${target}` : ` ×${target}`));
+    })),
+    !done && !failed && el('div', { class: 'quest-meta small-text' },
+      rewards.length > 0 && el('div', { class: 'reward-line' }, el('b', {}, 'Rewards: '),
+        rewards.map((r, i) => el('span', { class: 'reward-chip' }, r.icon && halfIcon(db, r.icon), r.text, i < rewards.length - 1 ? ',' : ''))),
+      turnIn.length > 0 && el('div', { class: 'muted' }, `Turn in to: ${turnIn.join(' or ')}`)),
+  );
+}
+
+function halfIcon(db, ref) {
+  const node = icon(db, ref);
+  node.classList.add('half');
+  return node;
+}
+
+/** Talking to an NPC: quests to turn in, to accept, and ones of theirs still in progress. */
+function questGiverView(game, view, edit, close) {
+  const { db, state } = game;
+  const npc = db.npcs?.[view.npc];
+  const obj = !npc ? db.objects?.[view.object] : null;
+  const q = game.questsHere();
+  const ready = q.turnIns.filter((id) => isReady(db, state, id));
+  const pending = [...q.turnIns.filter((id) => !ready.includes(id)), ...q.given];
+  const act = (fn, id) => { const err = fn(id); if (err) alertLine(err); else if (!Object.values(game.questsHere()).some((l) => l.length)) close(); };
+  const section = (title, ids, controls) => ids.length > 0 && [el('h3', {}, title), ids.map((id) => questCard(game, id, { edit, controls: controls?.(id) }))];
+  return el('section', { class: 'panel-view' },
+    el('div', { class: 'bar' },
+      npc && icon(db, { kind: 'npcs', id: npc.id }),
+      obj && icon(db, { kind: 'objects', id: obj.id }),
+      el('h2', {}, `Quests · ${npc?.name ?? obj?.name ?? 'NPC'}`),
+      el('button', { class: 'small', onclick: close }, '✕ Close'),
+    ),
+    el('div', { class: 'scroll-area' },
+      section('Ready to turn in', ready, (id) => el('button', { class: 'primary', onclick: () => act(game.completeQuest, id) }, '✔ Complete')),
+      section('Available', [...q.offers].sort((a, b) => (repeatMode(db.quests?.[a]) !== 'never') - (repeatMode(db.quests?.[b]) !== 'never')), (id) => el('button', { class: 'primary', onclick: () => act(game.acceptQuest, id) }, 'Accept')),
+      section('In progress', pending),
+      !ready.length && !q.offers.length && !pending.length && el('p', { class: 'muted' }, 'Nothing for the party right now.'),
+    ));
+}
+
+/** Menu → Quests: the party's active quests (with Abandon) and completed ones. */
+/** Menu → Inventory: the pack as fixed-size tiles, by item type, with a search box and a type filter. */
+function inventoryPanel(g, edit, nav) {
+  const owned = Object.entries(g.state.inventory).filter(([id, n]) => n > 0 && g.db.items[id]);
+  if (!owned.length) return el('p', { class: 'muted' }, 'The party\'s pack is empty. (Equipped gear is on the Character screen.)');
+  const types = Object.entries(ITEM_TYPES).filter(([type]) => owned.some(([id]) => itemType(g.db.items[id]) === type));
+  const want = filterOf('inventory');
+  const sections = types.filter(([type]) => want === 'all' || want === type).map(([type, info]) => {
+    const rows = owned.filter(([id]) => itemType(g.db.items[id]) === type)
+      .sort(([a], [b]) => label(g.db.items[a], a).localeCompare(label(g.db.items[b], b)));
+    return el('section', { class: 'inv-section', 'data-sgroup': '' },
+      el('h3', {}, `${info.icon} ${info.label} (${rows.length})`),
+      el('div', { class: 'tile-grid' }, rows.map(([id, count]) => inventoryTile(g, id, count, type, edit))));
+  });
+  return withSearch('inventory', 'Search the pack', sections,
+    filterButtons('inventory', [['all', 'All'], ...types.map(([type, info]) => [type, `${info.icon} ${info.label}`])], nav));
+}
+
+function inventoryTile(g, id, count, type, edit) {
+  const item = g.db.items[id];
+  const rarity = rarityOf(item);
+  const status = item?.use ? g.itemCharges(id) : null;
+  const charges = status && chargesLabel(status);
+  const canUse = item?.use && type !== 'gear' && !g.state.battle && usableIn(item, false) && status.usable > 0;
+  const broken = Boolean(g.state.gear?.[id]?.broken);
+  const ripe = item?.ripens ? g.ripeInfo(id) : null; // eggs that hatch after a while (ripening.js)
+  const blocker = canUse ? g.itemUseBlocker(id) : null;
+  const pic = icon(g.db, { kind: 'items', id });
+  pic.classList.add('clickable');
+  pic.addEventListener('click', () => openItemPopup(id));
+  const details = type === 'gear' ? item && gearDetails(g.db, item) : item?.pattern ? patternLine(g.db, item) : item?.gem ? gemLine(g.db, item) : item?.use && el('div', { class: 'use-line' }, describeUse(item, g.db));
+  const t = tile({
+    pic,
+    name: el('button', { class: 'link-btn', onclick: () => openItemPopup(id) }, label(item, id)),
+    extra: count > 1 && el('span', { class: 'tile-count' }, `×${count}`),
+    lines: [
+      el('div', { class: 'small-text tile-meta' }, el('span', { style: `color: ${rarity.color}` }, rarity.label),
+        isSellable(item) && el('span', { class: 'muted' }, ` · worth ${formatPrice(g.db, itemValue(item), mainCurrency(g.db))}`), broken && brokenBadge()),
+      charges && el('div', { class: 'muted small-text' }, charges),
+      ripe && el('div', { class: ripe.ready ? 'ripe-line ready' : 'ripe-line' },
+        ripe.ready ? `⏳ Ready${ripe.total > 1 ? ` (${ripe.ready} of ${ripe.total})` : ''}` : `⏳ Ready in ${timeLeftText(ripe.nextAt - Date.now())}`),
+    ],
+    controls: [
+      canUse && (blocker ? el('button', { class: 'small', disabled: true, title: blocker }, 'Use') : useControl(g, id)),
+      type === 'gear' && !g.state.battle && el('button', { class: 'small', onclick: () => { const err = g.equipItem(id); if (err) alertLine(err); } }, 'Equip'),
+      edit && editButton(() => edit('items', id)),
+    ],
+    tip: [el('div', { class: 'tip-title' }, label(item, id)), item?.description && el('div', { class: 'tip-text' }, item.description), details],
+    cls: broken ? 'broken-gear' : '',
+    style: `border-color: ${rarity.color}55`,
+  });
+  return t;
+}
+
+function questsPanel(game, edit, nav) {
+  const { db, state } = game;
+  const entries = Object.entries(state.quests ?? {}).filter(([id]) => db.quests?.[id]);
+  const active = entries.filter(([, q]) => q.status === 'active').map(([id]) => id);
+  const done = entries.filter(([, q]) => q.status === 'done').map(([id]) => id);
+  const failed = entries.filter(([, q]) => q.status === 'failed').map(([id]) => id);
+  // Two taps (browser confirm() dialogs are blocked in some browsers and app wrappers): the first turns the
+  // button into "Abandon? Progress is lost", the second abandons. It resets after a few seconds.
+  const abandonButton = (id) => {
+    const btn = el('button', { class: 'small', title: 'Give up this quest' }, 'Abandon');
+    let armed = false;
+    let timer = null;
+    btn.onclick = () => {
+      if (armed) {
+        clearTimeout(timer);
+        const err = game.abandonQuest(id);
+        if (err) alertLine(err);
+        return;
+      }
+      armed = true;
+      btn.className = 'small danger';
+      btn.textContent = 'Abandon? Progress is lost';
+      timer = setTimeout(() => { armed = false; btn.className = 'small'; btn.textContent = 'Abandon'; }, 4000);
+    };
+    return btn;
+  };
+  const want = filterOf('quests');
+  const show = (k) => want === 'all' || want === k;
+  const card = (id, opts) => sitem(questCard(game, id, opts));
+  return withSearch('quests', 'Search quests', [
+    show('active') && el('div', { 'data-sgroup': '' }, el('h3', {}, `Active (${active.length})`),
+      active.length ? active.map((id) => card(id, { edit, controls: !state.battle && abandonButton(id) }))
+        : el('p', { class: 'muted small-text' }, 'No active quests. People the party meets may have work.')),
+    show('done') && done.length > 0 && el('div', { 'data-sgroup': '' }, el('h3', {}, `Completed (${done.length})`), done.map((id) => card(id, { edit, done: true }))),
+    show('failed') && failed.length > 0 && el('div', { 'data-sgroup': '' }, el('h3', {}, `Failed (${failed.length})`), failed.map((id) => card(id, { edit, failed: true }))),
+  ], filterButtons('quests', [['all', 'All'], ['active', `Active (${active.length})`], ['done', `Completed (${done.length})`], ...(failed.length ? [['failed', `Failed (${failed.length})`]] : [])], nav));
+}
+
+// ---- Reputation ----
+
+/** Factions the party has met a member of, or has any reputation with. */
+/** Menu → Reputation: one fixed-size tile per faction (standing, bars), description in a tooltip; search and a standing filter. */
+const REP_FILTERS = [['all', 'All'], ['allies', '🤝 Friendly or better'], ['neutral', 'Neutral'], ['enemies', '⚔️ Disliked or worse']];
+function reputationPanel(g, edit, nav) {
+  const want = filterOf('reputation');
+  const standing = (id) => { const v = reputationOf(g.db, g.state, id); return v >= 1000 ? 'allies' : v > -1000 ? 'neutral' : 'enemies'; };
+  const ids = knownFactions(g).filter((id) => want === 'all' || (!g.db.factions[id].hideReputation && standing(id) === want))
+    .sort((a, b) => label(g.db.factions[a], a).localeCompare(label(g.db.factions[b], b)));
+  const tiles = ids.map((id) => {
+    const f = g.db.factions[id];
+    return tile({
+      pic: icon(g.db, { kind: 'factions', id }), name: label(f, id),
+      lines: [f.hideReputation ? el('div', { class: 'muted small-text' }, 'Standing unknown') : repBar(g.db, g.state, id), factionStatBars(g.db, g.state, id)],
+      controls: edit && editButton(() => edit('factions', id)),
+      tip: [el('div', { class: 'tip-title' }, label(f, id)), f.description && el('div', { class: 'tip-text' }, f.description)],
+      cls: 'rep-tile',
+    });
+  });
+  return withSearch('reputation', 'Search factions', tiles.length ? el('div', { class: 'tile-grid' }, tiles) : el('p', { class: 'muted' }, 'No factions with that standing.'),
+    filterButtons('reputation', REP_FILTERS, nav));
+}
+
+function knownFactions(g) {
+  return [...new Set([...discoveredIds(g.state, 'factions'), ...Object.keys(g.state.reputation ?? {})])].filter((id) => g.db.factions?.[id]);
+}
+
+/** Rank, value and a bar toward the next rank: "Friendly · 1,250 — 1,750 to Honored". */
+function repBar(db, state, factionId) {
+  const value = reputationOf(db, state, factionId);
+  const p = rankProgress(value);
+  const fmt = (n) => n.toLocaleString('en-US');
+  return el('div', { class: 'rep' },
+    el('div', { class: 'rep-line' },
+      el('b', { style: `color: ${p.rank.color}` }, p.rank.label),
+      el('span', { class: 'muted' }, ` · ${value > 0 ? '+' : value < 0 ? '−' : ''}${fmt(Math.abs(value))}`),
+      p.next && el('span', { class: 'muted small-text' }, ` — ${fmt(p.to - value)} to ${p.next.label}`),
+      value <= -3000 && el('span', { class: 'rep-hostile' }, ' ⚔ hostile')),
+    el('div', { class: 'meter rep-meter' }, el('div', { class: 'fill', style: `width: ${Math.round(Math.max(0, Math.min(1, p.share)) * 100)}%; background: ${p.rank.color}` })));
+}
+
+/** A faction's tracked stats (e.g. 👁️ Suspicion 35/100) under its reputation; red as it nears the top. */
+function factionStatBars(db, state, factionId) {
+  const stats = factionStats(db, state, factionId);
+  if (!stats.length) return null;
+  return el('div', { class: 'faction-stats' }, stats.map(({ def, value, share }) => {
+    if (def.counter) {
+      return el('div', { class: 'faction-stat', title: def.description ?? '' }, el('div', { class: 'rep-line small-text' },
+        el('span', {}, `${def.icon ?? '•'} ${def.name ?? def.id}: `), el('b', {}, `${value}`)));
+    }
+    const danger = def.warnAt != null && value >= def.warnAt;
+    const color = def.color ?? (danger ? '#ff5c5c' : share >= 0.5 ? '#e0b44c' : '#8fa3b8');
+    return el('div', { class: 'faction-stat', title: def.description ?? '' },
+      el('div', { class: 'rep-line small-text' },
+        el('span', {}, `${def.icon ?? '•'} ${def.name ?? def.id} `),
+        el('b', { style: `color: ${color}` }, `${value}`), el('span', { class: 'muted' }, ` / ${def.max ?? 100}`),
+        danger && el('span', { class: 'rep-hostile' }, ' ⚠ danger')),
+      el('div', { class: 'meter rep-meter' }, el('div', { class: 'fill', style: `width: ${Math.round(Math.max(0, Math.min(1, share)) * 100)}%; background: ${color}` })));
+  }));
+}
+
+/** In an NPC's stats popup: which faction they belong to and how it regards the party. */
+function factionLine(db, state, entry) {
+  const value = reputationOf(db, state, entry.faction);
+  const rank = rankOf(value);
+  return el('div', { class: 'small-text faction-line' },
+    icon(db, { kind: 'factions', id: entry.faction }),
+    el('span', {}, label(db.factions[entry.faction], entry.faction), ': ',
+      el('b', { style: `color: ${rank.color}` }, rank.label),
+      isHostile(db, state, entry) && el('span', { class: 'rep-hostile' }, ' · hostile to the party')));
+}
+
+// ---- Currency & shops ----
+
+/** The main currency in the top bar ("🪙 42"), once the party has found some. */
+function moneyChip(game) {
+  const { db, state } = game;
+  const id = mainCurrency(db);
+  if (!db.items?.[id] || !state.discovered.items?.[id]) return null;
+  const chip = el('span', { class: 'money-chip', title: label(db.items[id], id) }, icon(db, { kind: 'items', id }), String(state.inventory[id] ?? 0));
+  chip.querySelector('.icon')?.classList.add('half');
+  return chip;
+}
+
+/** A shopkeeper's screen: Buy (their wares) and Sell (the party's items), with the party's money at the top. */
+/** A shop's one-off modified gear: its full name ("Keen Short Sword") and what the modifiers add. */
+function specialOfferRow(game, o, money, onBuy) {
+  const { db } = game;
+  const base = db.items[o.item];
+  const preview = applyModifiers(db, { ...base, name: o.name }, o.special); // what the piece will be (before sockets)
+  const rarity = rarityOf(base);
+  return el('li', { class: 'special-offer' },
+    clickableIcon(db, o.item),
+    el('div', { class: 'grow' },
+      el('div', { class: 'entry-name' }, el('span', { style: `color: ${rarity.color}` }, o.name),
+        el('span', { class: 'rarity', style: `color: ${rarity.color}` }, ` ${rarity.label}`),
+        el('span', { class: 'muted small-text' }, o.left ? ' · only one' : ' · sold')),
+      base.description && el('div', { class: 'entry-desc' }, base.description),
+      gearDetails(db, preview)),
+    el('span', { class: 'row-tools' }, money(o.price),
+      el('button', { class: 'small primary', disabled: Boolean(o.reason), title: o.reason ?? 'Buy it', onclick: onBuy }, o.left === 0 ? 'Sold out' : 'Buy')));
+}
+
+function shopView(game, view, edit, close) {
+  const { db } = game;
+  const info = game.currentShop();
+  if (!info) return el('section', { class: 'panel-view' }, el('div', { class: 'bar' }, el('h2', {}, 'Shop'), el('button', { class: 'small', onclick: close }, '✕ Close')),
+    el('p', { class: 'muted' }, 'The shop is closed.'));
+  const { npc, currency } = info;
+  const money = (n) => el('span', { class: 'price' }, halfIcon(db, { kind: 'items', id: currency }), String(n));
+  const act = (fn, id) => { const err = fn(id); if (err) alertLine(err); };
+  const tab = view.tab === 'sell' && info.buys ? 'sell' : 'buy';
+  const setTab = (t) => { view.tab = t; game.refresh(); };
+  const pct = Math.round((info.factor - 1) * 100);
+  const rows = tab === 'buy'
+    ? (info.offers.length ? info.offers.flatMap((o, i) => o.special ? [
+      // Special offers (one-off modified gear) come last, under their own heading.
+      !info.offers[i - 1]?.special && el('h3', { class: 'shop-today shop-special' }, '✨ Special offers', el('span', { class: 'muted small-text' }, ' · one of each, today only')),
+      specialOfferRow(game, o, money, () => act((id) => game.buy(id, { special: true }), o.item)),
+    ].filter(Boolean) : [
+      // The rotating stock starts with a heading.
+      o.today && !info.offers[i - 1]?.today && el('h3', { class: 'shop-today' }, "Today's wares", el('span', { class: 'muted small-text' }, ' · new stock tomorrow')),
+      entryRow(game, 'items', o.item, edit,
+      [(game.state.inventory[o.item] ?? 0) > 0 && el('span', { class: 'muted small-text' }, ` · the party has ${game.state.inventory[o.item]}`),
+        o.left != null && el('span', { class: 'muted small-text' }, ` · ${o.left} in stock`)],
+      db.items[o.item]?.type === 'gear' ? gearDetails(db, db.items[o.item]) : db.items[o.item]?.pattern ? patternLine(db, db.items[o.item]) : db.items[o.item]?.use && el('div', { class: 'use-line' }, describeUse(db.items[o.item], db)),
+      el('span', { class: 'row-tools' }, money(o.price),
+        el('button', { class: 'small primary', disabled: Boolean(o.reason), title: o.reason ?? `Buy for ${formatPrice(db, o.price, currency)}`, onclick: () => act(game.buy, o.item) }, o.left === 0 ? 'Sold out' : 'Buy')))].filter(Boolean))
+      : [el('p', { class: 'muted' }, 'Nothing for sale right now.')])
+    : (info.sales.length ? info.sales.map((s) => entryRow(game, 'items', s.item, edit,
+      s.count > 1 && el('span', { class: 'muted' }, ` ×${s.count}`), null,
+      el('span', { class: 'row-tools' }, money(s.price),
+        el('button', { class: 'small', onclick: () => act(game.sell, s.item) }, 'Sell'))))
+      : [el('p', { class: 'muted' }, 'The party has nothing this shop will buy.')]);
+  return el('section', { class: 'panel-view' },
+    el('div', { class: 'bar' },
+      icon(db, { kind: 'npcs', id: npc.id }),
+      el('h2', {}, `${npc.name ?? npc.id}'s shop`),
+      el('span', { class: 'shop-money' }, 'The party has ', money(info.have)),
+      el('button', { class: 'small', onclick: close }, '✕ Close'),
+    ),
+    el('div', { class: 'scroll-area' },
+      npc.shop.greeting && el('p', { class: 'entry-desc' }, npc.shop.greeting),
+      pct !== 0 && el('p', { class: pct < 0 ? 'small-text log-reward' : 'small-text log-hurt' },
+        pct < 0 ? `The party's reputation with ${label(db.factions?.[npc.faction], npc.faction)} earns ${-pct}% off.` : `${label(db.factions?.[npc.faction], npc.faction)} distrusts the party: prices are ${pct}% higher.`),
+      info.buys && el('div', { class: 'pc-tabs' },
+        el('button', { class: tab === 'buy' ? 'tab active' : 'tab', onclick: () => setTab('buy') }, 'Buy'),
+        el('button', { class: tab === 'sell' ? 'tab active' : 'tab', onclick: () => setTab('sell') }, `Sell (${Math.round((npc.shop.sellRate ?? 0.5) * 100)}% of value)`)),
+      entryList(rows)));
+}
+
+// ---- The Auction House ----
+
+/** "23h 5m" (or "under a minute"). */
+function untilText(ms) {
+  if (ms <= 60_000) return 'under a minute';
+  const m = Math.floor(ms / 60_000); const h = Math.floor(m / 60);
+  return h ? `${h}h ${m % 60}m` : `${m}m`;
+}
+
+/** An item as listed or mailed: its icon, name, count and (for a gear piece) what it does. */
+function auctionItem(db, pkg) {
+  const base = db.items?.[pkg?.id];
+  const rarity = rarityOf(base);
+  let details = null;
+  if (base?.type === 'gear') {
+    const def = applyModifiers(db, { ...base, name: pkg.name, sockets: (pkg.piece?.sockets ?? []).map((x) => x.color) }, pkg.piece?.mods ?? []);
+    details = gearDetails(db, def, pkg.piece ? { ...pkg.piece, base: pkg.id } : null);
+  }
+  return {
+    pic: base ? clickableIcon(db, pkg.id) : el('span', { class: 'icon' }, '❔'),
+    name: el('span', {}, el('span', { style: `color: ${rarity.color}` }, pkg?.name ?? pkg?.id ?? '?'), pkg?.count > 1 && el('span', { class: 'muted' }, ` ×${pkg.count}`),
+      pkg?.piece?.broken && el('span', { class: 'muted small-text' }, ' (broken)')),
+    details,
+  };
+}
+
+/** The Auction House: Browse (other players' lots), Sell, My Auctions, and the Mailbox. */
+function auctionView(game, auction, view, close) {
+  const { db } = game;
+  const v = auction.view;
+  const me = game.state.auctionId;
+  const tab = view.tab ?? 'browse';
+  const setTab = (t) => { view.tab = t; game.refresh(); };
+  const money = (n) => el('span', { class: 'price' }, halfIcon(db, { kind: 'items', id: mainCurrency(db) }), String(n));
+  const busy = (fn) => async (e) => { e?.target && (e.target.disabled = true); const err = await fn(); if (err) alertLine(err); };
+  view.drafts ??= {};
+  const numInput = (key, value, min = 1) => el('input', { type: 'number', min: String(min), step: '1', class: 'small-input', value: String(view.drafts[key] ?? value), oninput: (e) => { view.drafts[key] = e.target.value; } });
+  const draft = (key, fallback) => Math.floor(Number(view.drafts[key] ?? fallback));
+  const left = (l) => closesAt(l) - v.now;
+  const lot = (l, controls, note = null) => {
+    const it = auctionItem(db, l.item);
+    return el('li', { class: 'entry-top' }, it.pic,
+      el('div', { class: 'grow' },
+        el('div', { class: 'entry-name' }, it.name, el('span', { class: 'muted small-text' }, ` · from ${l.seller.name}`)),
+        el('div', { class: 'small-text' },
+          l.high ? [`Highest bid: `, money(l.high.amount), ` by ${l.high.pid === me ? 'the party' : l.high.name} · ${l.bids} bid${l.bids === 1 ? '' : 's'}`] : ['No bids yet · starts at ', money(l.startPrice)]),
+        el('div', { class: 'muted small-text' }, `The gavel falls in ${untilText(left(l))} unless someone bids.`),
+        note, it.details),
+      controls);
+  };
+
+  const mine = v.listings.filter((l) => l.seller.pid === me);
+  const others = v.listings.filter((l) => l.seller.pid !== me);
+  const leading = others.filter((l) => l.high?.pid === me);
+  let rows;
+  if (tab === 'browse') {
+    rows = others.length ? others.map((l) => lot(l, auction.canWrite && el('span', { class: 'row-tools' },
+      numInput(`bid:${l.id}`, minBid(l), minBid(l)),
+      el('button', { class: 'small primary', onclick: busy(() => auction.bid(l.id, draft(`bid:${l.id}`, minBid(l)))) }, l.high?.pid === me ? 'Raise' : 'Bid')),
+      l.high?.pid === me && el('div', { class: 'small-text log-reward' }, 'The party has the highest bid.')))
+      : [el('p', { class: 'muted' }, v.loading ? 'Reading the board…' : 'No other lots are up for auction right now.')];
+  } else if (tab === 'sell') {
+    const items = auctionables(db, game.state);
+    rows = [
+      el('p', { class: 'small-text muted' }, `Set a starting price. Each lot runs until a full real-world day passes without a new bid, then goes to the highest bidder. With no bids, it comes back. The house keeps ${Math.round(HOUSE_CUT * 100)}% of each sale. Up to ${MAX_LISTINGS} lots at once.`),
+      ...(items.length ? items.map((x) => {
+        const count = () => (x.count > 1 ? draft(`n:${x.id}`, x.count) : 1);
+        const suggested = Math.max(1, Math.round(Number(db.items[x.id]?.value ?? 1) * count())); // the item's value
+        return entryRow(game, 'items', x.id, null, x.count > 1 && el('span', { class: 'muted' }, ` ×${x.count}`), null,
+          el('span', { class: 'row-tools auction-sell' },
+            x.count > 1 && [el('span', { class: 'muted small-text' }, 'How many'), numInput(`n:${x.id}`, x.count)],
+            el('span', { class: 'muted small-text' }, 'Start at'), numInput(`p:${x.id}`, suggested),
+            el('button', { class: 'small primary', disabled: !auction.canWrite || null, onclick: busy(() => auction.post(x.id, count(), draft(`p:${x.id}`, suggested))) }, 'Post')));
+      })
+        : [el('p', { class: 'muted' }, 'The party has nothing it can auction.')]),
+    ];
+  } else if (tab === 'mine') {
+    rows = [
+      el('h3', {}, "The party's lots"),
+      ...(mine.length ? mine.map((l) => lot(l, el('span', { class: 'row-tools' },
+        !l.high && auction.canWrite && el('button', { class: 'small', onclick: busy(() => auction.cancel(l.id)) }, 'Withdraw')),
+        l.high && el('div', { class: 'small-text log-reward' }, `If it sells now: ${sellerShare(l.high.amount)} gold after the house's cut.`)))
+        : [el('p', { class: 'muted' }, 'The party has nothing up for auction.')]),
+      el('h3', {}, 'Leading bids'),
+      ...(leading.length ? leading.map((l) => lot(l, null)) : [el('p', { class: 'muted' }, 'The party is not the highest bidder on anything.')]),
+    ];
+  } else {
+    rows = v.mail.length ? [
+      ...v.mail.map((m) => { const it = m.item ? auctionItem(db, m.item) : null;
+        return el('li', {}, it?.pic ?? halfIcon(db, { kind: 'items', id: mainCurrency(db) }), el('div', { class: 'grow' }, el('div', { class: 'entry-name' }, m.text), m.gold > 0 && el('div', { class: 'small-text' }, money(m.gold)))); }),
+      auction.canWrite && el('li', {}, el('button', { class: 'primary', onclick: busy(() => auction.collectAll()) }, '📬 Collect everything')),
+    ] : [el('p', { class: 'muted' }, 'The mailbox is empty. Won lots, sale money, refunds and returned items wait here.')];
+  }
+  if (v.message) { const msg = v.message; v.message = null; setTimeout(() => alertLine(msg), 0); }
+  const where = { server: 'Every character on this game server trades here.', shared: auction.canWrite ? 'Everyone playing this playtest trades here.' : "Everyone playing this playtest trades here, but this account can only look: the playtest doesn't let it trade.", local: 'No game server: only the characters saved in this browser trade here.' }[auction.kind] ?? 'Opening the Auction House…';
+  return el('section', { class: 'panel-view' },
+    el('div', { class: 'bar' },
+      el('span', { class: 'icon' }, '🔨'),
+      el('h2', {}, 'The Auction House'),
+      el('span', { class: 'shop-money' }, 'The party has ', money(goldOf(db, game.state))),
+      el('button', { class: 'small', title: 'Read the board again', onclick: () => auction.refresh() }, '↻'),
+      el('button', { class: 'small', onclick: close }, '✕ Close')),
+    el('div', { class: 'scroll-area' },
+      el('p', { class: 'small-text muted' }, where),
+      v.error && el('p', { class: 'small-text log-hurt' }, v.error),
+      el('div', { class: 'pc-tabs' },
+        el('button', { class: tab === 'browse' ? 'tab active' : 'tab', onclick: () => setTab('browse') }, `Browse (${others.length})`),
+        el('button', { class: tab === 'sell' ? 'tab active' : 'tab', onclick: () => setTab('sell') }, 'Sell'),
+        el('button', { class: tab === 'mine' ? 'tab active' : 'tab', onclick: () => setTab('mine') }, `My Auctions (${mine.length})`),
+        el('button', { class: tab === 'mail' ? 'tab active' : 'tab', onclick: () => setTab('mail') }, `Mailbox${v.mail.length ? ` (${v.mail.length})` : ''}`)),
+      entryList(rows)));
+}
+
+/** "★ Elite" / "☠ Boss" label (null for normal monsters). With `about`, adds what the rank means. */
+function rankBadge(rank, about = false) {
+  const r = MONSTER_RANKS[rank];
+  if (!r?.badge) return null;
+  const text = about
+    ? `${r.badge}: ×${r.multiplier} HP, MP, XP and level gains${r.extraHand ? `, +${r.extraHand} starting card${r.extraHand > 1 ? 's' : ''}` : ''}${r.extraDraw ? `, +${r.extraDraw} card per round` : ''}`
+    : r.badge;
+  return el('span', { class: `rank-badge rank-${rank}`, title: about ? null : `${r.label}: ×${r.multiplier} HP, MP, XP and level gains` }, text);
+}
+
+// ---- Skills ----
+
+/** A character's TU with their own Rest button (party members can rest on their own). */
+function pcTimeLine(game, pc) {
+  const t = game.timeStatus(game.pcKeyOf(pc));
+  const rest = game.restInfo(pc);
+  return el('div', { class: 'tu-line' },
+    el('span', { class: t.tu < 1 ? 'tu-chip empty' : 'tu-chip' }, `⏳ ${t.tu}/${t.max} TU`),
+    el('span', { class: 'muted small-text' }, t.nextIn == null ? ' full' : ` · next in ${formatWait(t.nextIn)}`),
+    el('button', { class: 'small', disabled: !rest.ok, title: rest.reason ?? `Heals only this character${rest.cost ? ` for ${rest.cost} TU` : ' (free here)'}`,
+      onclick: () => { const err = game.rest(game.pcKeyOf(pc)); if (err) alertLine(err); } }, '💤 Rest', el('span', { class: 'cost' }, rest.cost ? `${rest.cost} TU` : 'free')));
+}
+
+const skillName = (db, id) => db.skills?.[id]?.name ?? id;
+
+/** Gathering here (location or encounter) and gathering from the last battle's remains (optionally for one skill). */
+function skillButtons(game, only = null) {
+  const { db } = game;
+  const act = (fn) => { const err = fn(); if (err) alertLine(err); };
+  const btn = (skillId, label, tu, reason, onclick) => {
+    const b = el('button', { class: 'skill-btn', disabled: Boolean(reason), title: reason ?? `${skillName(db, skillId)} (level ${game.skillLevel(skillId).total})`, onclick },
+      icon(db, { kind: 'skills', id: skillId }), label, el('span', { class: 'cost' }, `${tu} TU`));
+    b.querySelector('.icon')?.classList.add('half');
+    return b;
+  };
+  // On a character's own page: that character does it.
+  if (game.pc) return [
+    ...game.gatheringOptions().filter((o) => !only || o.skill === only).map((o) => btn(o.skill, o.point.label ?? skillName(db, o.skill), o.tu, o.reason, () => act(() => game.gather(o.key)))),
+    ...game.remainsOptions().filter((o) => !only || o.skill === only).map((o) => btn(o.skill, `${skillName(db, o.skill)} (${o.count})`, o.tu, o.reason, () => act(() => game.gatherRemains(o.skill)))),
+  ];
+  // In the story: any PC in the party who can do it (and has the TU) may; with several, the player picks who.
+  const pcs = game.partyPcList();
+  const rows = new Map(); // one button per gathering point / remains skill
+  for (const pc of pcs) {
+    const g = game.as(game.pcKeyOf(pc));
+    for (const o of g.gatheringOptions()) {
+      if (only && o.skill !== only) continue;
+      const r = rows.get(`g:${o.key}`) ?? { skill: o.skill, label: o.point.label ?? skillName(db, o.skill), tu: o.tu, who: [], reasons: [], run: (p) => game.as(game.pcKeyOf(p)).gather(o.key) };
+      if (o.reason) r.reasons.push(`${pc.name}: ${o.reason}`); else r.who.push(pc);
+      rows.set(`g:${o.key}`, r);
+    }
+    for (const o of g.remainsOptions()) {
+      if (only && o.skill !== only) continue;
+      const r = rows.get(`r:${o.skill}`) ?? { skill: o.skill, label: `${skillName(db, o.skill)} (${o.count})`, tu: o.tu, who: [], reasons: [], run: (p) => game.as(game.pcKeyOf(p)).gatherRemains(o.skill) };
+      if (o.reason) r.reasons.push(`${pc.name}: ${o.reason}`); else r.who.push(pc);
+      rows.set(`r:${o.skill}`, r);
+    }
+  }
+  return [...rows.values()].map((r) => {
+    if (r.who.length <= 1) {
+      const b = btn(r.skill, r.who.length ? `${r.label} · ${r.who[0].name}` : r.label, r.tu, r.who.length ? null : r.reasons.join(' · '), () => act(() => r.run(r.who[0])));
+      if (r.who.length) b.title = `${r.who[0].name} does it (${r.tu} TU from ${r.who[0].name})`;
+      return b;
+    }
+    // Several can: a button per character.
+    return el('span', { class: 'skill-choice' },
+      btn(r.skill, r.label, r.tu, 'Pick who does it →', () => {}),
+      r.who.map((pc) => el('button', { class: 'small', title: `${pc.name} does it (${r.tu} TU from ${pc.name}'s time)`, onclick: () => act(() => r.run(pc)) }, pc.name)));
+  });
+}
+
+/** Character page → Skills: every skill the character knows, by type, with what can be done with it now. */
+function skillsTab(game, edit, view) {
+  const { db } = game;
+  // Known skills, plus any being learned from a trainer (shown with their progress, even before level 1).
+  const training = game.skillTraining();
+  const known = [...new Set([...game.knownSkills(), ...Object.keys(training).filter((id) => db.skills[id])])];
+  if (!known.length) {
+    return el('div', { class: 'sheet' }, el('p', { class: 'muted' },
+      'No skills yet. Learn them from skill trainers, skill potions or class abilities. Skills are used outside battle and cost time units (TU).'),
+      pcTimeLine(game, game.pc));
+  }
+  return el('div', { class: 'sheet' },
+    pcTimeLine(game, game.pc),
+    Object.entries(SKILL_TYPES).map(([type, info]) => {
+      const ids = known.filter((id) => skillType(db.skills[id]) === type);
+      if (!ids.length) return null;
+      return el('section', {}, el('h3', {}, `${info.icon} ${info.label}`), el('p', { class: 'muted small-text' }, info.about),
+        ids.map((id) => skillCard(game, id, edit, view)));
+    }));
+}
+
+function skillCard(game, id, edit, view) {
+  const { db } = game;
+  const skill = db.skills[id];
+  const lv = game.skillLevel(id);
+  const from = [lv.learned && `${lv.learned} learned`, lv.classes && `${lv.classes} from classes`, lv.gear && `+${lv.gear} from gear`].filter(Boolean).join(', ');
+  const type = skillType(skill);
+  const act = (fn) => { const err = fn(); if (err) alertLine(err); };
+  const prog = game.skillTraining()[id];
+  const bar = prog && trainingBar(prog.paid, trainingTu(prog.level), prog.level);
+  let body = null;
+  if (lv.total === 0) {
+    body = el('p', { class: 'muted small-text' }, 'Not learned yet. Keep training with a trainer who teaches it to learn level 1.');
+  } else if (type === 'gathering') {
+    const here = skillButtons(game, id);
+    body = here.length ? el('div', { class: 'row-tools' }, here) : el('p', { class: 'muted small-text' }, 'No gathering point for this skill here. Look for one at locations and encounters.');
+  } else if (type === 'combatGathering') {
+    const r = game.remainsOptions().find((o) => o.skill === id);
+    body = r ? el('button', { class: 'small primary', disabled: Boolean(r.reason), title: r.reason, onclick: () => act(() => game.gatherRemains(id)) }, `Gather from ${r.count} (${r.tu} TU)`)
+      : el('p', { class: 'muted small-text' }, 'Use it right after winning a battle against suitable creatures.');
+  } else if (type === 'crafting') {
+    body = [craftingList(game, id, view), repairList(game, id)];
+  } else if (type === 'passive') {
+    body = id === 'leadership' ? leadershipLine(game, game.pc) ?? el('p', { class: 'muted small-text' }, 'Always on.') : el('p', { class: 'muted small-text' }, 'Always on.');
+  } else {
+    const u = game.skillUseInfo(id);
+    body = el('div', { class: 'row-tools' },
+      el('span', { class: 'muted small-text' }, `${Math.round(u.chance * 100)}% chance · ${u.tu} TU${u.mp ? ` · ${u.mp} MP` : ''}`),
+      el('button', { class: 'small primary', disabled: Boolean(u.reason), title: u.reason, onclick: () => act(() => game.useSkill(id)) }, 'Use'));
+  }
+  return el('article', { class: 'skill-card' },
+    el('div', { class: 'class-head' },
+      icon(db, { kind: 'skills', id }),
+      el('div', { class: 'grow' },
+        el('div', { class: 'entry-name' }, skill.name ?? id, el('span', { class: 'muted' }, ` · level ${lv.total}`), from && el('span', { class: 'muted small-text' }, ` (${from})`)),
+        skill.description && el('div', { class: 'entry-desc' }, skill.description)),
+      edit && editButton(() => edit('skills', id))),
+    bar,
+    body);
+}
+
+/** The patterns the party has for a crafting skill, each with components, optional extras, odds and a Craft button. */
+function craftingList(game, skillId, view) {
+  const { db, state } = game;
+  const patterns = game.patternsFor(skillId);
+  if (!patterns.length) return el('p', { class: 'muted small-text' }, 'The party has no patterns for this skill. Patterns are items: find or buy them.');
+  view.craft ??= {};
+  return el('div', { class: 'pattern-list' }, patterns.map((pid) => {
+    const chosen = view.craft[pid] ?? [];
+    const info = game.craftInfo(pid, chosen);
+    const result = db.items[info.pattern.result];
+    const toggle = (i) => { view.craft[pid] = chosen.includes(i) ? chosen.filter((x) => x !== i) : [...chosen, i]; game.refresh(); };
+    const have = (item, need) => el('span', { class: (state.inventory[item] ?? 0) >= need ? 'have-ok' : 'have-missing' },
+      `${db.items[item]?.name ?? item} ${state.inventory[item] ?? 0}/${need}`);
+    return el('div', { class: 'pattern-row' },
+      el('div', { class: 'class-head' },
+        icon(db, { kind: 'items', id: info.pattern.result }),
+        el('div', { class: 'grow' },
+          el('div', { class: 'entry-name' }, `${result?.name ?? info.pattern.result}${(info.pattern.count ?? 1) > 1 ? ` ×${info.pattern.count}` : ''}`,
+            el('span', { class: 'muted small-text' }, ` · ${info.pattern.cutting ? '✂️ Cut a gem' : db.items[pid]?.name ?? pid} · needs level ${info.need}`)),
+          el('div', { class: 'small-text' }, 'Components: ', (info.pattern.components ?? []).map((c, i) => [i ? ', ' : '', have(c.item, (c.count ?? 1))])),
+          info.optional.length > 0 && el('div', { class: 'small-text optional-list' }, 'Optional: ', info.optional.map((o) => el('label', { class: 'optional' },
+            el('input', { type: 'checkbox', checked: o.on, disabled: !o.on && o.have < (o.count ?? 1), onchange: () => toggle(o.index) }),
+            ` ${db.items[o.item]?.name ?? o.item} ×${o.count ?? 1} (${o.have}) → ${optionalEffect(db, o)}`))),
+          el('div', { class: 'muted small-text' }, `${Math.round(info.chance * 100)}% success · ${Math.round(info.masterworkChance * 100)}% masterwork · a failure keeps the components`)),
+        el('button', { class: 'primary', disabled: Boolean(info.reason), title: info.reason ?? `Spend ${info.tu} TU`, onclick: () => { const err = game.craft(pid, chosen); if (err) alertLine(err); else showStory(); } }, // back to the log to see what was made
+          'Craft', el('span', { class: 'cost' }, `${info.tu} TU`))));
+  }));
+}
+
+/** Broken gear the party owns that this crafting skill repairs, each with its odds and a Repair button. */
+function repairList(game, skillId) {
+  const { db, state } = game;
+  const equipped = [state.player, ...Object.values(state.companions ?? {})].flatMap((pc) => Object.values(pc.equipment ?? {}));
+  const broken = Object.entries(state.gear ?? {}).filter(([id, p]) => p.broken
+    && ((state.inventory[id] ?? 0) > 0 || equipped.includes(id)) && repairSkillOf(db, db.items[p.base]) === skillId);
+  if (!broken.length) return null;
+  return el('div', { class: 'pattern-list repair-list' }, el('h4', {}, '🔧 Repairs'), broken.map(([id]) => {
+    const r = game.repairInfo(id);
+    return el('div', { class: 'pattern-row' },
+      el('div', { class: 'class-head' },
+        clickableIcon(db, id),
+        el('div', { class: 'grow' },
+          el('div', { class: 'entry-name' }, el('button', { class: 'link-btn', onclick: () => openItemPopup(id) }, db.items[id]?.name ?? id),
+            el('span', { class: 'muted small-text' }, ` · Taint ${effectiveTaint(db, state.gear[id])}${equipped.includes(id) ? ' · equipped' : ''}`)),
+          el('div', { class: 'muted small-text' }, `${Math.round(r.chance * 100)}% success · a failure costs only TU, but 1 in 100 failures destroys it`)),
+        el('button', { class: 'primary', disabled: Boolean(r.reason), title: r.reason ?? `Spend ${r.tu} TU`, onclick: () => { const err = game.repair(id); if (err) alertLine(err); else showStory(); } },
+          'Repair', el('span', { class: 'cost' }, `${r.tu} TU`))));
+  }));
+}
+
+function optionalEffect(db, o) {
+  const parts = describeBonusParts(o.bonuses, 1, SHORT);
+  if (o.charges) parts.push(`+${o.charges} charge${o.charges === 1 ? '' : 's'}`);
+  return `${o.name ? `"${o.name}" ` : ''}${parts.join(', ') || 'a better result'}`;
+}
+
+/** "Pattern (Alchemy 1): makes Healing Draught from Herb ×3" for pattern items in lists. */
+function patternLine(db, item) {
+  const p = item.pattern;
+  if (!p) return null;
+  const comps = (p.components ?? []).map((c) => `${db.items?.[c.item]?.name ?? c.item} ×${c.count ?? 1}`).join(', ');
+  const opt = (p.optional ?? []).length ? ` · optional: ${(p.optional ?? []).map((o) => db.items?.[o.item]?.name ?? o.item).join(', ')}` : '';
+  return el('div', { class: 'use-line' }, `📐 ${skillName(db, p.skill)} ${p.level ?? 1}: makes ${db.items?.[p.result]?.name ?? p.result} from ${comps}${opt}`);
+}
+
+// ---- Damage types ----
+
+/**
+ * A creature's damage-type stats: a table of the types with anything non-zero (supertype and "all" rows apply
+ * to each matching type), and a fold-out with the full table.
+ */
+const PLAYER_DAMAGE_STAT_TEXT = {
+  bonus: 'Flat extra damage on each hit dealt.',
+  multiplier: 'Extra damage dealt, as a share (+10% = 10% more).',
+  resistance: 'Less damage taken, as a share. Negative means extra damage taken.',
+  reduction: 'Taken off the damage of each hit taken, after resistance.',
+};
+
+function damageSection(block, breakdown = null) {
+  const rows = damageRows(block);
+  const fmt = {
+    bonus: (v) => (v ? `${v > 0 ? '+' : '−'}${Math.abs(Math.round(v * 100) / 100)}` : '·'),
+    multiplier: (v) => (v ? `${v > 0 ? '+' : '−'}${Math.round(Math.abs(v) * 1000) / 10}%` : '·'),
+    resistance: (v) => (v ? `${v < 0 ? '−' : ''}${Math.round(Math.abs(v) * 1000) / 10}%` : '·'),
+    reduction: (v) => (v ? `${Math.round(v * 100) / 100}` : '·'),
+  };
+  // A line's amount, signed ("+2", "−10%"); resistance and multiplier are shares.
+  const lineFmt = (stat, v) => (stat === 'multiplier' || stat === 'resistance' ? pctSigned(v) : signed(v));
+  const statCount = Object.keys(DAMAGE_STATS).length;
+  const cell = (r, stat, i) => {
+    const info = breakdown?.[r.key]?.[stat];
+    const keyInfo = DAMAGE_KEYS[r.key];
+    // Which other rows also count for hits of this type: a sub-type uses its supertype and "all".
+    const shared = r.key === 'all' ? 'Counts for every damage type.'
+      : DAMAGE_TYPES[r.key] ? `${keyInfo.label} hits also add the ${DAMAGE_KEYS[DAMAGE_TYPES[r.key].super].label} and All damage rows.`
+      : `Counts for every ${keyInfo.label.toLowerCase()} type, on top of that type's own row.`;
+    const effective = DAMAGE_TYPES[r.key] && modsFor(block, r.key)[stat];
+    const tip = info && statTip(`${keyInfo.icon ?? ''} ${r.label} ${DAMAGE_STATS[stat].label.toLowerCase()}`.trim(), [
+      ...info.lines.map((l) => [l.label, lineFmt(stat, l.amount)]),
+      PLAYER_DAMAGE_STAT_TEXT[stat],
+      shared,
+      effective != null && effective !== r[stat] ? ['With those rows', fmt[stat](effective) === '·' ? '0' : fmt[stat](effective)] : null,
+    ], info.lines.length ? (fmt[stat](r[stat]) === '·' ? '0' : fmt[stat](r[stat])) : null);
+    if (tip && i >= statCount - 2) tip.classList.add('tip-left');
+    return el('td', { class: [r[stat] ? null : 'muted', tip && 'has-tip tip-cell'].filter(Boolean).join(' ') || null,
+      ...(tip ? { tabindex: '0', 'aria-label': `${r.label} ${DAMAGE_STATS[stat].label}: where it comes from` } : {}) }, fmt[stat](r[stat]), tip);
+  };
+  const table = (list) => el('table', { class: 'stats damage-table' },
+    el('tr', {}, el('th', {}, 'Type'), Object.entries(DAMAGE_STATS).map(([k, s]) => el('th', { title: s.about }, s.label))),
+    list.map((r) => el('tr', { class: r.resistance < 0 ? 'vulnerable' : null },
+      el('th', {}, `${DAMAGE_KEYS[r.key]?.icon ?? ''} ${r.label}`),
+      Object.keys(DAMAGE_STATS).map((s, i) => cell(r, s, i)))));
+  const all = Object.keys(DAMAGE_KEYS).map((key) => rows.find((r) => r.key === key) ?? { key, label: DAMAGE_KEYS[key].label, bonus: 0, multiplier: 0, resistance: 0, reduction: 0 });
+  return el('section', { class: 'damage-types' },
+    el('h3', {}, 'Damage types'),
+    rows.length ? table(rows) : el('p', { class: 'muted small-text' }, 'No damage-type bonuses, resistances or weaknesses.'),
+    el('details', {}, el('summary', { class: 'small-text muted' }, 'Show all damage types'), table(all),
+      el('p', { class: 'field-help' }, `Bonus and Multiplier raise damage dealt; Resistance (a share) and Reduction (flat) lower damage taken. Physical/Magical/All rows apply to each matching type.${breakdown ? ' Hover or tap a number to see where it comes from.' : ''}`)));
+}
+
+// ---- Stances ----
+
+/** A small chip with the creature's current stance (Balanced is shown too, so everyone has one). */
+function stanceBadge(db, id) {
+  const st = id && db.stances?.[id];
+  if (!st) return null;
+  return el('span', { class: `stance-badge${st.rules?.bad ? ' bad' : ''}${st.basic ? '' : ' special'}`, title: `${st.name ?? id} stance: ${st.description ?? ''}` }, `${st.icon ?? '🔀'} ${st.name ?? id}`);
+}
+
+// ---- Admin settings ----
+
+/** Admin → Settings: game-wide options stored in game.json (start and respawn locations). */
+function settingsView(game, admin, close) {
+  const { db } = game;
+  const locations = Object.values(db.locations ?? {}).sort((a, b) => (a.name ?? a.id).localeCompare(b.name ?? b.id));
+  const option = (loc, selected) => el('option', { value: loc.id, selected: loc.id === selected }, `${loc.icon ?? '📍'} ${loc.name ?? loc.id}${loc.sanctuary ? ' (sanctuary)' : ''}`);
+  const start = el('select', {}, locations.map((l) => option(l, db.config.startLocation)));
+  const respawn = el('select', {},
+    el('option', { value: '', selected: !db.config.respawnLocation }, '— Same as the starting location —'),
+    locations.map((l) => option(l, db.config.respawnLocation)));
+  const gm = db.config.gearModifiers ?? {};
+  const pctInput = (v, dflt) => el('input', { type: 'number', min: '0', max: '100', step: '0.5', value: String(Math.round(Number(v ?? dflt) * 1000) / 10) });
+  const modChance = pctInput(gm.chance, MODIFIER_CHANCE);
+  const modSecond = pctInput(gm.secondChance, SECOND_MODIFIER_CHANCE);
+  const modShop = pctInput(gm.shopChance, SHOP_MODIFIER_CHANCE);
+  const note = el('div', { class: 'small-note' });
+  const saveBtn = el('button', { class: 'primary' }, '💾 Save settings');
+  saveBtn.onclick = async () => {
+    const pct = (input, dflt) => { const n = Number(input.value); return Number.isFinite(n) ? Math.min(1, Math.max(0, n / 100)) : dflt; };
+    const changes = { startLocation: start.value, respawnLocation: respawn.value || null,
+      gearModifiers: { chance: pct(modChance, MODIFIER_CHANCE), secondChance: pct(modSecond, SECOND_MODIFIER_CHANCE), shopChance: pct(modShop, SHOP_MODIFIER_CHANCE) } };
+    saveBtn.disabled = true;
+    note.textContent = 'Saving…';
+    admin.setPending({ view: { type: 'settings' }, message: 'Saved settings.' });
+    try {
+      await admin.backend.saveConfig(changes);
+      setTimeout(() => location.reload(), admin.backend.local ? 0 : 1500);
+    } catch (err) {
+      admin.clearPending();
+      saveBtn.disabled = false;
+      note.textContent = `Couldn't save: ${err.message}`;
+    }
+  };
+  const field = (labelText, control, help) => el('label', { class: 'field' },
+    el('span', { class: 'field-label' }, labelText), control, el('span', { class: 'field-help' }, help));
+  return el('section', { class: 'panel-view' },
+    el('div', { class: 'bar' }, el('h2', {}, '⚙️ Admin settings'), el('button', { class: 'small', onclick: close }, '✕ Close')),
+    el('div', { class: 'scroll-area settings' },
+      field('Starting location', start, 'Where a new game begins. Games already in progress stay where they are.'),
+      field('Home (respawn location)', respawn, 'Home: where the party wakes up after being defeated (or collapsing outside a battle), and where companions can join or leave the party.'),
+      field('Gear modifier chance (%)', modChance, 'Chance that a piece of gear that drops gets a modifier (a prefix like "Flaming" or a suffix like "of the Wolf"). Bought and crafted gear never does.'),
+      field('Second modifier chance (%)', modSecond, 'Then the chance it gets a second one too (one prefix and one suffix).'),
+      field('Shop special offer chance (%)', modShop, 'Each day, the chance for each piece of gear a shop sells that it also has one modified copy on offer.'),
+      el('div', { class: 'row-tools' }, saveBtn),
+      el('p', { class: 'small-note' }, admin.backend.local ? admin.backend.describe() : 'Saves to content/game.json.'),
+      note));
+}
+
+// ---- Item details (popup) ----
+
+/** "💔 Broken" tag for gear pieces that give nothing until repaired (the row around it is greyed out). */
+function brokenBadge() {
+  return el('span', { class: 'broken-badge', title: 'Broken: it gives nothing (bonuses, cards, attacks) until repaired.' }, '💔 Broken');
+}
+
+function clickableIcon(db, id) {
+  const pic = icon(db, { kind: 'items', id });
+  pic.classList.add('clickable');
+  pic.title = 'Details';
+  pic.addEventListener('click', () => openItemPopup(id));
+  return pic;
+}
+
+const colorChip = (c) => el('span', { class: `socket-chip socket-${c}` }, `${GEM_COLORS[c]?.icon ?? ''} ${GEM_COLORS[c]?.label ?? c}`);
+
+/** Everything about one item: stats, use, cards; for gear pieces sockets/gems, taint and repair; for gems what they do. */
+function itemDetails(game, id) {
+  const { db, state } = game;
+  const item = db.items[id];
+  const rarity = rarityOf(item);
+  const piece = game.piece(id);
+  const act = (fn) => { const err = fn(); if (err) alertLine(err); };
+  const owned = (state.inventory[id] ?? 0) + [state.player, ...Object.values(state.companions ?? {})].flatMap((pc) => Object.values(pc.equipment ?? {})).filter((e) => e === id).length;
+  const gem = item.gem;
+  const fitsList = gem ? Object.keys(GEM_COLORS).filter((c) => gemFits(gem.color, c)) : [];
+  const describeBonuses = (b) => describeBonusParts(b, 1, SHORT);
+  const sections = [];
+
+  if (piece) {
+    const base = db.items[piece.base];
+    const taint = effectiveTaint(db, piece);
+    const repair = game.repairInfo(id);
+    const skill = repairSkillOf(db, base);
+    sections.push(el('section', {},
+      el('h3', {}, 'Condition'),
+      el('p', { class: piece.broken ? 'broken-line' : 'muted small-text' },
+        piece.broken ? '💔 Broken: it gives nothing until repaired.' : '✔ In working order.',
+        ` Taint ${piece.taint}${taint !== piece.taint ? ` (${taint} after gems)` : ''}.`),
+      skill && el('p', { class: 'small-text muted' }, `Repaired with ${db.skills?.[skill]?.name ?? skill}: 50% +2% per skill level −1% per Taint −5% per rarity step (now ${Math.round(repair.chance * 100)}%). A failure costs only the TU, but 1% of failures destroy it (gems are saved).`),
+      piece.broken && el('button', { class: 'primary', disabled: Boolean(repair.reason), title: repair.reason ?? '', onclick: () => { const err = game.repair(id); if (err) alertLine(err); else showStory(); } },
+        `🔧 Repair · ${Math.round(repair.chance * 100)}%`, el('span', { class: 'cost' }, `${repair.tu} TU`)),
+      piece.broken && repair.reason && el('div', { class: 'field-help' }, repair.reason)));
+    sections.push(el('section', {},
+      el('h3', {}, `Sockets (${piece.sockets.length})`),
+      !piece.sockets.length && el('p', { class: 'muted small-text' }, 'No sockets.'),
+      el('ul', { class: 'socket-list' }, piece.sockets.map((s, i) => {
+        const g = s.gem && db.items[s.gem];
+        const choices = owned > 0 && !state.battle ? game.gemsForSocket(id, i) : [];
+        let insert = null;
+        if (choices.length) {
+          const select = el('select', { 'aria-label': 'Gem' }, choices.map((gid) => el('option', { value: gid }, `${db.items[gid].name ?? gid} (${state.inventory[gid]})`)));
+          insert = el('span', { class: 'row-tools' }, select,
+            el('button', { class: 'small primary', onclick: () => act(() => game.insertGem(id, i, select.value)) }, g ? 'Swap' : 'Insert'));
+        }
+        return el('li', { class: 'socket-row' },
+          colorChip(s.color),
+          el('div', { class: 'grow' },
+            g ? [el('b', {}, g.name ?? s.gem), el('div', { class: 'small-text muted' }, describeGem(db, g.gem, gemBonusParts))] : el('span', { class: 'muted' }, '(empty)')),
+          g && !state.battle && el('button', { class: 'small', onclick: () => act(() => game.removeGem(id, i)) }, 'Remove'),
+          insert);
+      })),
+      state.battle && el('p', { class: 'field-help' }, "Gems can't be changed during a battle.")));
+  } else if (item.type === 'gear') {
+    const range = SOCKETS_BY_RARITY[item.rarity];
+    sections.push(el('p', { class: 'small-text muted' }, Array.isArray(item.sockets)
+      ? `Each one has these sockets: ${item.sockets.map((c) => GEM_COLORS[c]?.icon ?? c).join(' ')}`
+      : range ? `Each one comes with ${range[0]}–${range[1]} random gem sockets.` : 'No gem sockets (Common).'));
+  }
+  if (gem) {
+    sections.push(el('section', {},
+      el('h3', {}, 'Gemstone'),
+      el('p', {}, colorChip(gem.color), ' ', describeGem(db, gem, gemBonusParts) || 'No bonuses.'),
+      el('p', { class: 'small-text muted' }, 'Fits sockets: ', fitsList.map((c) => colorChip(c))),
+      gem.cutsInto && el('p', { class: 'small-text' }, `✂️ Uncut: cut it with Jewelcrafting into a ${db.items[gem.cutsInto]?.name ?? gem.cutsInto} (${describeGem(db, db.items[gem.cutsInto]?.gem ?? {}, gemBonusParts)}).`)));
+  }
+  return el('div', { class: 'sheet item-details' },
+    el('div', { class: 'class-head' },
+      icon(db, { kind: 'items', id }),
+      el('div', { class: 'grow' },
+        el('div', { class: 'entry-name' }, el('span', { style: `color: ${rarity.color}` }, item.name ?? id), el('span', { class: 'rarity', style: `color: ${rarity.color}` }, rarity.label),
+          el('span', { class: 'muted small-text' }, ` · ${ITEM_TYPES[itemType(item)]?.label ?? item.type}${owned > 1 ? ` · the party has ${owned}` : ''}`)),
+        item.description && el('div', { class: 'entry-desc' }, item.description))),
+    item.type === 'gear' ? gearDetails(db, item) : item.pattern ? patternLine(db, item) : item.use && el('div', { class: 'use-line' }, describeUse(item, db)),
+    isSellable(item) && el('p', { class: 'small-text muted' }, `Worth ${formatPrice(db, itemValue(item), mainCurrency(db))}.`),
+    sections);
+}
+
+// ---- Party: companions, pets, taverns, fast travel ----
+
+/** Talking to a companion for hire: who they are, their terms, and Hire (or Join) / Leave. */
+function hireOffer(game) {
+  const { db } = game;
+  const o = game.hireTalk();
+  if (!o) return [el('button', { onclick: () => game.choose(0) }, 'Back')];
+  const t = o.tpl;
+  const short = (k) => ATTRIBUTES[k]?.short ?? k;
+  const classes = Object.entries(t.classes ?? {}).map(([c, n]) => `${db.classes?.[c]?.name ?? c} ${n}`).join(', ');
+  const attrs = Object.entries(t.attributes ?? {}).map(([k, v]) => `${short(k)} ${v}`).join(', ');
+  const gear = (t.equipment ?? []).map((id) => db.items?.[id]?.name ?? id).join(', ');
+  const faction = t.faction && db.factions?.[t.faction];
+  const act = () => { const err = game.hire(o.id); if (err) alertLine(err); };
+  return [
+    el('div', { class: 'hire-offer' },
+      el('div', { class: 'entry-name' }, t.name ?? o.id, el('span', { class: 'muted' }, ` · level ${t.level ?? 0}${t.race ? ` ${db.races?.[t.race]?.name ?? t.race}` : ''}`)),
+      t.description && el('div', { class: 'entry-desc' }, t.description),
+      el('div', { class: 'small-text' }, [classes && `Classes: ${classes}`, attrs && `Attributes: ${attrs}`, gear && `Gear: ${gear}`].filter(Boolean).join(' · ')),
+      el('div', { class: 'small-text' }, o.free
+        ? el('b', {}, `Joins for free (the party is friends with ${faction?.name ?? t.faction}) and stays while that lasts.`)
+        : `Contract: ${formatPrice(db, o.price, o.currency)} for ${formatDays(o.days)}. Hired companions are full party members; when the contract ends or they fall, they come back here.`),
+      faction && !o.free && el('div', { class: 'muted small-text' }, `Joins for free at ${rankOf(o.freeAt).label} with ${faction.name}.`),
+      leadershipLine(game, null),
+      o.reason && el('p', { class: 'field-help' }, o.reason)),
+    el('button', { class: 'primary', disabled: Boolean(o.reason), title: o.reason ?? '', onclick: act },
+      o.free ? '🤝 Join' : '🤝 Hire', el('span', { class: 'cost' }, o.free ? 'free' : formatPrice(db, o.price, o.currency))),
+    el('button', { onclick: () => game.choose(0) }, 'Back'),
+  ];
+}
+
+/** One party member row: portrait, name, level, HP, status, and controls. */
+function memberRow(g, m, controls, note = null) {
+  const d = derive(g.playerSheet(g.pcKeyOf(m)));
+  return sitem(el('li', { class: m.dead ? 'member-row dead' : 'member-row' },
+    memberPortrait(g, m),
+    el('div', { class: 'grow' },
+      el('div', { class: 'entry-name' }, m.name, el('span', { class: 'muted' }, ` Lv ${m.stats?.level ?? 0}`),
+        m === g.leader() && el('span', { class: 'muted' }, ' (leader)'), m.dead && el('span', { class: 'dead-badge' }, '💀 Dead')),
+      meter('HP', m.dead ? 0 : m.hp, d.maxHp, 'hp'),
+      note && el('div', { class: 'muted small-text' }, note)),
+    el('span', { class: 'row-tools' }, controls)));
+}
+
+/** Menu → Party: who is in the party, who waits at Home, Leadership. At Home, companions can join or leave. */
+function partyPanel(g, edit, nav) {
+  const { db, state } = g;
+  const home = g.isHome();
+  const act = (fn) => { const err = fn(); if (err) alertLine(err); };
+  const d = g.disorganization();
+  const leader = g.leader();
+  const pcs = [leader, ...g.partyPcs().filter((p) => p !== leader)];
+  const waiting = g.companionsAtHome();
+  const busy = Boolean(state.scene || state.battle);
+  const petNote = (pc) => { const ps = g.petIdsOf(pc).map((id) => state.pets?.[id]).filter(Boolean); return ps.length ? `🐾 ${ps.map((pet) => `${pet.name}${db.pets?.[pet.template]?.mount ? ' (mount)' : ''}`).join(', ')}` : null; };
+  const note = (pc) => [pc !== state.player && g.contractLine(pc), petNote(pc)].filter(Boolean).join(' · ');
+  return [
+    el('p', { class: d.stacks ? 'warn-line' : 'muted small-text' },
+      `🧭 ${d.pcs} character${d.pcs === 1 ? '' : 's'} in the party · best Leadership ${d.leadership}`,
+      d.stacks ? ` · everyone is Disorganized ×${d.stacks} (−${d.stacks} to all attributes). Raise Leadership or leave someone at Home.` : ' · no penalty'),
+    el('p', { class: 'field-help' }, home
+      ? 'The party is at Home: choose its leader here, and which companions (with their pets) come along. Those left behind wait here.'
+      : `The leader can be changed, and companions can join or leave the party, at Home (${label(db.locations?.[g.homeLocation()], g.homeLocation())}).`),
+    el('p', { class: 'muted small-text' }, `👑 ${leader.name} leads the party: the story follows ${leader.name}, and checks that don't say who use ${leader.name}.`),
+    el('h3', {}, 'In the party'),
+    el('ul', { class: 'entries members' }, pcs.map((pc) => memberRow(g, pc, [
+      pc === leader && el('span', { class: 'leader-badge', title: 'Party leader' }, '👑 Leader'),
+      el('button', { class: 'small', onclick: () => nav.openCharacter(g.pcKeyOf(pc)) }, 'Open'),
+      pc !== leader && !pc.dead && el('button', { class: 'small', disabled: !home || busy, title: home ? `Make ${pc.name} the party leader` : 'Only at Home', onclick: () => act(() => g.setLeader(pc === state.player ? null : pc.id)) }, '👑 Make leader'),
+      home && pcs.length > 1 && el('button', { class: 'small', disabled: busy, onclick: () => act(() => g.removeFromParty(pc === state.player ? 'player' : pc.id)) }, 'Leave at Home'),
+    ], note(pc)))),
+    waiting.length > 0 && [
+      el('h3', {}, 'Waiting at Home'),
+      el('ul', { class: 'entries members' }, waiting.map((pc) => memberRow(g, pc, [
+        el('button', { class: 'small', onclick: () => nav.openCharacter(g.pcKeyOf(pc)) }, 'Open'),
+        el('button', { class: 'small primary', disabled: !home || Boolean(state.scene || state.battle), title: home ? '' : 'Only at Home', onclick: () => act(() => g.addToParty(pc === state.player ? 'player' : pc.id)) }, 'Add to party'),
+      ], note(pc)))),
+    ],
+  ];
+}
+
+/** Menu → Pets: every pet the party has, whose pet it is, and a link to its page. */
+function petsPanel(g, edit, nav) {
+  const { db } = g;
+  return [
+    el('p', { class: 'field-help' }, "Give a pet to a character on that character's page (Summary). A pet comes along while its character is in the party."),
+    el('ul', { class: 'entries members' }, g.pets().map((pet) => {
+      const owner = g.petOwner(pet.id);
+      const tpl = db.pets?.[pet.template];
+      return memberRow(g, pet, [
+        el('button', { class: 'small', onclick: () => nav.openCharacter(g.pcKeyOf(pet)) }, 'Open'),
+        edit && tpl && editButton(() => edit('pets', pet.template)),
+      ], [`${tpl?.name ?? pet.template}`, owner ? `${owner.name}'s pet` : 'no owner', tpl?.mount && `mount (carries ${tpl.mount.capacity})`].filter(Boolean).join(' · '));
+    })),
+  ];
+}
+
+/** Fast travel: ride to any discovered place the party can reach. */
+function fastTravelView(game, close) {
+  const { db } = game;
+  const m = game.mountCapacity();
+  const opts = game.fastTravelOptions();
+  const act = (id) => { const err = game.fastTravel(id); if (err) alertLine(err); else close(); };
+  return el('section', { class: 'panel-view' },
+    el('div', { class: 'bar' }, el('h2', {}, '🐎 Fast travel'), el('button', { class: 'small', onclick: close }, '✕ Close')),
+    el('div', { class: 'scroll-area' },
+      el('p', { class: m.ok ? 'muted small-text' : 'warn-line' }, `Mounts carry ${m.capacity}; the party needs ${m.riders} seat${m.riders === 1 ? '' : 's'}.`),
+      el('p', { class: 'field-help' }, `Costs 1 TU from every character per ${FAST_TRAVEL_EXPLORES} Explores the trip would normally take (rounded up).`),
+      !opts.length && el('p', { class: 'muted' }, "There's nowhere else discovered that the party can reach from here."),
+      el('ul', { class: 'entries' }, opts.map((o) => el('li', {},
+        icon(db, { kind: 'locations', id: o.id }),
+        el('div', { class: 'grow' },
+          el('div', { class: 'entry-name' }, label(db.locations[o.id], o.id)),
+          el('div', { class: 'muted small-text' }, `${o.explores} Explore${o.explores === 1 ? '' : 's'} away on foot`),
+          o.reason && el('div', { class: 'field-help' }, o.reason)),
+        el('button', { class: 'primary', disabled: Boolean(o.reason), onclick: () => act(o.id) }, 'Ride', el('span', { class: 'cost' }, o.tu ? `${o.tu} TU each` : 'free')))))));
+}
+
+// ---- Character creation (new game) ----
+
+/** Name, gender and race for a new main character. `pick` keeps the choices between renders. */
+function creationView(game, edit, pick) {
+  const { db } = game;
+  const races = game.playableRaces().map((id) => db.races[id]);
+  pick.race ??= races[0]?.id ?? null;
+  const rerender = () => game.refresh();
+  const nameInput = el('input', { type: 'text', maxlength: 24, value: pick.name, placeholder: db.config.player?.name ?? 'Character name', 'aria-label': 'Name', autocomplete: 'off' });
+  nameInput.addEventListener('input', () => { pick.name = nameInput.value; begin.disabled = !ready(); });
+  const genderless = () => Boolean(db.races?.[pick.race]?.genderless);
+  const ready = () => Boolean(pick.name.trim() && (pick.gender || genderless()) && pick.race);
+  const begin = el('button', {
+    class: 'primary begin-btn', disabled: !ready(),
+    onclick: () => { const err = game.createCharacter(pick); if (err) alertLine(err); else { pick.name = ''; pick.gender = null; } },
+  }, 'Begin the adventure');
+  const attrRow = (race) => el('div', { class: 'race-attrs' }, Object.keys(ATTRIBUTES).map((k) => {
+    const v = Number(race.attributes?.[k] ?? 20);
+    return el('span', { class: v > 20 ? 'attr up' : v < 20 ? 'attr down' : 'attr' }, `${ATTRIBUTES[k].short} ${v}`);
+  }));
+  return el('section', { class: 'panel-view creation' },
+    el('div', { class: 'bar' }, el('h2', {}, `⚔️ ${db.config.title ?? 'New game'}: create a character`)),
+    el('div', { class: 'scroll-area' },
+      el('div', { class: 'creation-row' },
+        el('label', { class: 'creation-field' }, el('b', {}, 'Name'), nameInput),
+        !genderless() && el('div', { class: 'creation-field' }, el('b', {}, 'Gender'),
+          el('div', { class: 'choice-row', role: 'radiogroup', 'aria-label': 'Gender' }, Object.entries(GENDERS).map(([id, text]) => el('button', {
+            class: pick.gender === id ? 'choice active' : 'choice', role: 'radio', 'aria-checked': String(pick.gender === id),
+            onclick: () => { pick.gender = id; rerender(); },
+          }, text))))),
+      el('h3', {}, 'Race'),
+      el('div', { class: 'race-grid', role: 'radiogroup', 'aria-label': 'Race' }, races.map((r) => {
+        const cards = Object.entries(countList(r.deck)).map(([id, n]) => `${db.actions?.[id]?.name ?? id}${n > 1 ? ` ×${n}` : ''}`);
+        const bonus = describeBonusParts(r.bonuses ?? {}, 1, SHORT);
+        return el('article', {
+          class: pick.race === r.id ? 'race-card active' : 'race-card', role: 'radio', tabindex: 0, 'aria-checked': String(pick.race === r.id),
+          onclick: () => { pick.race = r.id; rerender(); },
+          onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick.race = r.id; rerender(); } },
+        },
+          el('div', { class: 'class-head' }, icon(db, { kind: 'races', id: r.id }),
+            el('div', { class: 'grow' }, el('div', { class: 'entry-name' }, r.name ?? r.id),
+              r.description && el('div', { class: 'entry-desc' }, r.description)),
+            edit && editButton(() => edit('races', r.id))),
+          attrRow(r),
+          (cards.length > 0 || bonus.length > 0) && el('div', { class: 'small-text' },
+            cards.length > 0 && el('div', {}, el('b', {}, '🃏 Cards: '), ...cardChips(db, r.deck)),
+            bonus.length > 0 && el('div', {}, el('b', {}, '✨ Bonuses: '), bonus.join(', '))));
+      })),
+      !races.length && el('p', { class: 'muted' }, 'No playable races yet: add one in admin mode (Content → Races, "Playable").'),
+      el('div', { class: 'creation-go' }, begin, !ready() && el('span', { class: 'muted small-text' }, ' Choose a name, a gender and a race.'),
+        game.characters().slots.some((s) => !s.creating) && el('button', {
+          class: 'small cancel-create', onclick: () => { const err = game.cancelCreation(); if (err) alertLine(err); },
+        }, '✕ Cancel (back to the other characters)'))));
+}
+
+/** Plain-words notes for a stance's special rules. */
+function stanceRuleNotes(rules = {}) {
+  const out = [];
+  if (rules.noMove) out.push("can't Advance or Flee");
+  if (rules.failChance) out.push(`${Math.round(rules.failChance * 100)}% of actions fail`);
+  if (rules.flying) out.push('flying: out of melee with anyone not flying');
+  if (rules.rangedDodge) out.push(`+${Math.round(rules.rangedDodge * 100)}% dodge vs ranged`);
+  if (rules.magicAccuracy) out.push(`${rules.magicAccuracy > 0 ? '+' : ''}${Math.round(rules.magicAccuracy * 100)}% hit chance with magic`);
+  if (rules.mounted) out.push('riding a mount');
+  if (rules.bad) out.push('a bad spot to be in');
+  return out;
+}
+
+
+// ---- Achievements ----
+// Tabs: All + one per category; a filter for earned / not yet. Secret achievements show "???" until earned.
+let achTab = 'all';
+let achFilter = 'all';
+
+function achievementsPanel(game, edit, nav) {
+  const { db, state } = game;
+  const tot = achievementTotals(db, state);
+  const ids = Object.keys(db.achievements ?? {}).filter((id) => achTab === 'all' || db.achievements[id].category === achTab)
+    .filter((id) => achFilter === 'all' || (achFilter === 'earned') === isEarned(state, id));
+  // Earned first (newest first), then closest to done.
+  ids.sort((a, b) => (isEarned(state, b) - isEarned(state, a))
+    || (isEarned(state, a) ? (state.achievements[b].at ?? 0) - (state.achievements[a].at ?? 0) : achievementFraction(db, state, b) - achievementFraction(db, state, a)));
+  const tab = (id, text) => el('button', { class: achTab === id ? 'tab active' : 'tab', 'aria-pressed': String(achTab === id), onclick: () => { achTab = id; nav.refresh(); } }, text);
+  const filt = (id, text) => el('button', { class: achFilter === id ? 'small active' : 'small', 'aria-pressed': String(achFilter === id), onclick: () => { achFilter = id; nav.refresh(); } }, text);
+  return [
+    el('div', { class: 'ach-summary' },
+      el('div', {}, el('b', {}, `🏆 ${tot.earned} / ${tot.total}`), el('span', { class: 'muted' }, ' achievements earned')),
+      el('div', {}, el('b', {}, `⭐ ${tot.points}`), el('span', { class: 'muted' }, ` / ${tot.maxPoints} points`)),
+      el('div', { class: 'meter ach-meter' }, el('div', { class: 'fill', style: `width: ${tot.total ? Math.round((tot.earned / tot.total) * 100) : 0}%` }))),
+    el('div', { class: 'tabs', role: 'tablist' }, tab('all', 'All'),
+      Object.entries(ACH_CATEGORIES).map(([id, c]) => { const t = achievementTotals(db, state, id); return tab(id, `${c.icon} ${c.label} ${t.earned}/${t.total}`); })),
+    achTab !== 'all' && el('p', { class: 'muted small-text' }, ACH_CATEGORIES[achTab]?.blurb),
+    el('div', { class: 'ach-filters' }, filt('all', 'All'), filt('earned', 'Earned'), filt('open', 'Not yet')),
+    ids.length ? el('ul', { class: 'entries ach-list' }, ids.map((id) => achievementRow(game, id, edit)))
+      : el('p', { class: 'muted' }, achFilter === 'earned' ? 'None earned here yet.' : 'Nothing here.'),
+  ];
+}
+
+function achievementRow(game, id, edit) {
+  const { db, state } = game;
+  const a = db.achievements[id];
+  const earned = isEarned(state, id);
+  const secret = a.hidden && !earned;
+  const diff = ACH_DIFFICULTIES[a.difficulty] ?? ACH_DIFFICULTIES.medium;
+  const cat = ACH_CATEGORIES[a.category];
+  const goals = secret ? [] : achievementProgress(db, state, id);
+  const rewards = secret ? [] : describeAchievementRewards(db, a);
+  const talentIds = (a.rewards ?? []).filter((e) => e.type === 'unlockTalent').map((e) => e.talent);
+  const li = sitem(el('li', { class: earned ? 'ach-row earned' : 'ach-row' },
+    el('span', { class: 'ach-icon', 'aria-hidden': 'true' }, secret ? '❔' : a.icon ?? '🏆'),
+    el('div', { class: 'grow' },
+      el('div', { class: 'entry-name' }, secret ? '??? Secret achievement' : label(a, id),
+        el('span', { class: 'ach-badge', style: `border-color: ${diff.color}; color: ${diff.color}` }, diff.label),
+        el('span', { class: 'muted small-text' }, ` ${cat?.icon ?? ''} ${cat?.label ?? a.category} · ⭐ ${achievementPoints(a)}`),
+        earned && el('span', { class: 'ach-earned' }, ` ✔ Earned ${new Date(state.achievements[id].at ?? Date.now()).toLocaleDateString()}`)),
+      el('div', { class: 'entry-desc' }, secret ? 'Keep exploring. Some things are only found by those who look.' : a.description),
+      goals.length > 0 && !earned && el('ul', { class: 'goal-list' }, goals.map((g) => el('li', { class: g.done ? 'done' : '' },
+        el('span', { class: 'goal-check' }, g.done ? '☑' : '☐'), ' ', g.text,
+        g.need > 1 && el('span', { class: 'muted' }, ` ${g.have.toLocaleString('en-US')}/${g.need.toLocaleString('en-US')}`),
+        g.need > 1 && el('div', { class: 'meter goal-meter' }, el('div', { class: 'fill', style: `width: ${Math.round((g.have / g.need) * 100)}%` }))))),
+      el('div', { class: 'reward-line' }, el('b', {}, 'Reward: '),
+        secret ? el('span', { class: 'muted' }, '???')
+          : rewards.length ? rewards.map((r, i) => el('span', { class: 'reward-chip', title: r.icon?.kind === 'talents' ? talentSummary(db, r.icon.id) : '' }, r.icon && halfIcon(db, r.icon), r.text, i < rewards.length - 1 ? ',' : ''))
+            : el('span', { class: 'muted' }, 'Bragging rights')),
+      !secret && talentIds.map((t) => db.talents?.[t] && el('div', { class: 'muted small-text ach-talent-note' }, `✨ ${label(db.talents[t], t)}: ${talentSummary(db, t)}`))),
+    edit && editButton(() => edit('achievements', id))));
+  return li;
+}
+
+// ---- Talents ----
+// Party-wide bonuses. Slots across the top; unlocked talents to slot in; locked ones say which achievement gives them.
+
+/** What a talent does, in one line: its description, else its bonuses. */
+function talentSummary(db, id) {
+  const t = db.talents?.[id];
+  if (!t) return '';
+  if (t.description) return t.description;
+  const parts = describeBonusParts(t.bonuses ?? {}, 1, SHORT);
+  for (const [sk, n] of Object.entries(t.skillBonuses ?? {})) parts.push(`+${n} ${label(db.skills?.[sk], sk)}`);
+  for (const p of t.procs ?? []) parts.push(describeProc(db, p));
+  return parts.join(', ');
+}
+
+/** Achievements that unlock a talent. */
+const talentSources = (db, id) => Object.values(db.achievements ?? {}).filter((a) => (a.rewards ?? []).some((e) => e.type === 'unlockTalent' && e.talent === id));
+
+function talentsPanel(game, edit, nav) {
+  const { db, state } = game;
+  const slots = talentSlots(db, state);
+  const active = activeTalents(db, state);
+  const unlocked = unlockedTalents(db, state);
+  const idle = unlocked.filter((id) => !active.includes(id));
+  const locked = Object.keys(db.talents ?? {}).filter((id) => !isUnlocked(state, id));
+  const busy = Boolean(state.battle);
+  const act = (fn) => { const err = fn(); if (err) alertLine(err); nav.refresh(); };
+  const rarity = (t) => rarityOf(t);
+  const card = (id, controls, cls = '') => {
+    const t = db.talents[id];
+    return sitem(el('div', { class: `talent-card ${cls}`, style: `border-color: ${rarity(t).color}` },
+      el('div', { class: 'talent-head' }, el('span', { class: 'talent-icon', 'aria-hidden': 'true' }, t.icon ?? '✨'),
+        el('b', {}, label(t, id)), el('span', { class: 'rarity small-text', style: `color: ${rarity(t).color}` }, ` ${rarity(t).label}`)),
+      el('div', { class: 'small-text' }, talentSummary(db, id)),
+      controls && el('div', { class: 'talent-controls' }, controls),
+      edit && editButton(() => edit('talents', id))));
+  };
+  return [
+    el('p', { class: 'muted small-text' }, `Talents are bonuses for the whole party: every character and pet in the party gets each active talent. The party has ${slots} slot${slots === 1 ? '' : 's'}; swap talents freely${busy ? ' (not during a battle)' : ''}. Earn achievements to unlock more.`),
+    el('h3', {}, `Active talents (${active.length}/${slots})`),
+    el('div', { class: 'talent-slots' },
+      Array.from({ length: slots }, (_, i) => {
+        const id = active[i];
+        if (!id) return el('div', { class: 'talent-card empty' }, el('div', { class: 'talent-head' }, el('span', { class: 'talent-icon' }, '◌'), el('span', { class: 'muted' }, 'Empty slot')),
+          el('div', { class: 'small-text muted' }, idle.length ? 'Pick a talent below.' : 'Unlock talents by earning achievements.'));
+        return card(id, el('button', { class: 'small', disabled: busy, onclick: () => act(() => game.deactivateTalent(id)) }, 'Remove'), 'active');
+      })),
+    el('h3', {}, `Unlocked (${idle.length})`),
+    idle.length ? el('div', { class: 'talent-grid' }, idle.map((id) => card(id, active.length < slots
+      ? el('button', { class: 'small', disabled: busy, onclick: () => act(() => game.activateTalent(id)) }, 'Activate')
+      : el('label', { class: 'small-text' }, 'Swap for ',
+        el('select', { disabled: busy, onchange: (e) => { if (e.target.value) act(() => game.swapTalent(e.target.value, id)); } },
+          el('option', { value: '' }, '…'), active.map((a) => el('option', { value: a }, label(db.talents[a], a))))))))
+      : el('p', { class: 'muted small-text' }, unlocked.length ? 'All unlocked talents are active.' : 'No talents yet.'),
+    locked.length > 0 && el('h3', {}, `Locked (${locked.length})`),
+    locked.length > 0 && el('div', { class: 'talent-grid' }, locked.map((id) => {
+      const src = talentSources(db, id);
+      const how = src.length ? src.map((a) => (a.hidden && !isEarned(state, a.id) ? 'a secret achievement' : `🏆 ${label(a, a.id)}`)).join(' or ') : 'Unknown';
+      return card(id, el('span', { class: 'muted small-text' }, `🔒 Unlocked by ${how}`), 'locked');
+    })),
+  ];
+}
+
+
+/** Inventory line for a gemstone: what it gives once socketed into gear (and what it cuts into, if uncut). */
+function gemLine(db, item) {
+  const gem = item.gem ?? {};
+  const cut = gem.cutsInto && db.items[gem.cutsInto];
+  return el('div', { class: 'use-line gem-line' },
+    `💎 Socketed: ${describeGem(db, gem, gemBonusParts) || 'no bonuses'}`,
+    gem.color && el('span', { class: 'muted small-text' }, ` · fits ${gem.color} sockets`),
+    cut && el('div', { class: 'muted small-text' }, `✂️ Uncut: Jewelcrafting turns it into a ${cut.name ?? gem.cutsInto} (${describeGem(db, cut.gem ?? {}, gemBonusParts) || 'no bonuses'})`));
+}
+
+/** A gem's stat bonuses as phrases ("+2 STR"), for describeGem. */
+function gemBonusParts(bonuses) { return describeBonusParts(bonuses ?? {}, 1, SHORT); }

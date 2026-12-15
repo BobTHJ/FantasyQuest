@@ -1,0 +1,1489 @@
+[
+  {
+    "id": "docks_path_shoreline",
+    "type": "path",
+    "to": "isaborne_shoreline",
+    "text": "Past the last warehouse on the quay, a flight of worn steps runs down off the harbour wall onto a long grey beach that curves away north toward a lighthouse."
+  },
+  {
+    "id": "shore_path_wrens_hut",
+    "type": "path",
+    "to": "shore_wrens_hut",
+    "text": "Above the high-tide line stands a ramshackle hut of driftwood and ship's timber, hung all over with shells and strings of sea glass that clink in the wind."
+  },
+  {
+    "id": "shore_path_lighthouse",
+    "type": "path",
+    "to": "shore_gull_point_light",
+    "text": "At the far end of the beach, a path of tarred planks climbs the rocks of Gull Point to the old lighthouse."
+  },
+  {
+    "id": "shore_path_smugglers_cove",
+    "type": "path",
+    "to": "shore_smugglers_cove",
+    "text": "Footprints and the drag-marks of a keel lead round the foot of the headland at low tide, into a hidden cove stacked with casks."
+  },
+  {
+    "id": "shore_crab_scuttle",
+    "type": "battle",
+    "icon": "🦀",
+    "provoked": true,
+    "text": "The sand heaves. A scuttle of shore crabs boils up out of a tide pool, claws raised, plainly offended.",
+    "monsters": [
+      {
+        "id": "shore_crab",
+        "count": 3
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "giveItem",
+        "item": "harbour_crab",
+        "count": 1
+      },
+      {
+        "type": "text",
+        "text": "Crab for supper, at least."
+      }
+    ]
+  },
+  {
+    "id": "shore_kelp_lurker",
+    "type": "battle",
+    "icon": "🌿",
+    "provoked": true,
+    "text": "A heap of kelp in the shallows lifts a long, eel-like head, and a weed-wrapped coil lashes out at {leader}'s ankles.",
+    "monsters": [
+      {
+        "id": "kelp_lurker",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "giveItem",
+        "item": "sea_glass",
+        "count": 2
+      },
+      {
+        "type": "text",
+        "text": "In the weed where it lay: two pieces of sea glass, and somebody's boot."
+      }
+    ]
+  },
+  {
+    "id": "shore_gull_mob",
+    "type": "battle",
+    "icon": "🕊️",
+    "provoked": true,
+    "text": "The party's pack smells of fish. Within moments, the sky is full of screaming gulls, and they are not asking politely.",
+    "monsters": [
+      {
+        "id": "harbour_gull",
+        "count": 3
+      }
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "shore_wreckers",
+    "type": "battle",
+    "icon": "🏮",
+    "provoked": true,
+    "text": "Two wreckers are picking over a smashed crate at the tide line, boathooks in hand. They see {party} and decide there should be no witnesses.",
+    "monsters": [
+      {
+        "id": "shore_wrecker",
+        "count": 2
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The crate held bolts of good cloth, ruined by the sea, and a ship's papers. Keeper Annick at Gull Point would want to know about this."
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "shore_false_lights",
+            "status": "active"
+          }
+        ],
+        "then": [
+          {
+            "type": "text",
+            "text": "📜 One of the wreckers had a shuttered lamp on a pole, of the kind used to fake a light on the rocks."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "shore_old_snapjaw",
+    "type": "battle",
+    "icon": "🐢",
+    "provoked": true,
+    "text": "What looked like an upturned boat on the sand opens one ancient eye. Old Snapjaw, the great turtle of Gull Point, has hauled out to bask, and {party} is in the way.",
+    "monsters": [
+      {
+        "id": "old_snapjaw",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "markToday",
+        "key": "shore_snapjaw"
+      },
+      {
+        "type": "giveItem",
+        "item": "snapjaw_shell",
+        "count": 1
+      },
+      {
+        "type": "giveXp",
+        "amount": 10
+      },
+      {
+        "type": "text",
+        "text": "Old Snapjaw drags itself back into the surf, sulking, and leaves a cracked shell plate behind on the sand. It will be back."
+      }
+    ],
+    "conditions": [
+      {
+        "type": "notDoneToday",
+        "key": "shore_snapjaw"
+      }
+    ]
+  },
+  {
+    "id": "shore_false_light_trail",
+    "type": "story",
+    "icon": "🏮",
+    "text": "After dark, out on the Drowned Rocks where no lamp should be, a light swings slowly back and forth, like a ship's lantern riding at anchor. Below it, shapes move.",
+    "choices": [
+      {
+        "label": "Creep out over the rocks",
+        "next": "shore_false_light_fight"
+      },
+      {
+        "label": "Not tonight",
+        "text": "The light swings on. Somewhere out in the dark, a ship turns toward it."
+      }
+    ],
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "shore_false_lights",
+        "status": "active"
+      },
+      {
+        "type": "questGoal",
+        "quest": "shore_false_lights",
+        "goal": 1,
+        "done": false
+      }
+    ]
+  },
+  {
+    "id": "shore_false_light_fight",
+    "type": "battle",
+    "icon": "🏮",
+    "provoked": true,
+    "text": "Two wreckers tending the false lamp turn, boathooks up.",
+    "monsters": [
+      {
+        "id": "shore_wrecker",
+        "count": 2
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "shore_false_lights",
+            "goal": 1,
+            "done": false
+          }
+        ],
+        "then": [
+          {
+            "type": "questProgress",
+            "quest": "shore_false_lights"
+          }
+        ]
+      },
+      {
+        "type": "text",
+        "text": "{Leader} smashes the lamp. Out on the water, a longboat pulls hard for the headland, and in its stern a tall woman with a black lantern on her belt looks back. Black Lantern Hesper. She will land somewhere along the beach."
+      }
+    ]
+  },
+  {
+    "id": "shore_black_lantern_landing",
+    "type": "story",
+    "icon": "🏮",
+    "text": "A longboat lies beached below Gull Point. Black Lantern Hesper stands beside it with her cutlass drawn, unshuttering the black lantern on her belt. \"The keeper sent you? Then the keeper's going to lose her light.\"",
+    "choices": [
+      {
+        "label": "Fight her",
+        "next": "shore_black_lantern_fight"
+      },
+      {
+        "label": "Back off for now",
+        "text": "Hesper laughs and pushes off into the dark."
+      }
+    ],
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "shore_false_lights",
+        "status": "active"
+      },
+      {
+        "type": "questGoal",
+        "quest": "shore_false_lights",
+        "goal": 1,
+        "done": true
+      },
+      {
+        "type": "questGoal",
+        "quest": "shore_false_lights",
+        "goal": 2,
+        "done": false
+      }
+    ]
+  },
+  {
+    "id": "shore_black_lantern_fight",
+    "type": "battle",
+    "icon": "🏮",
+    "provoked": true,
+    "text": "Hesper comes on, cutlass flashing in the lantern-light.",
+    "monsters": [
+      {
+        "id": "black_lantern_hesper",
+        "count": 1
+      },
+      {
+        "id": "shore_wrecker",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "Black Lantern Hesper goes down in the surf. {Leader} takes the black lantern from her belt. Keeper Annick should see it."
+      }
+    ]
+  },
+  {
+    "id": "shore_black_lantern_returns",
+    "type": "story",
+    "icon": "🏮",
+    "text": "A lamp swings on the Drowned Rocks again. Black Lantern Hesper is back, or someone has taken up her lantern and her name.",
+    "choices": [
+      {
+        "label": "Put it out",
+        "effects": [
+          {
+            "type": "markToday",
+            "key": "shore_hesper"
+          }
+        ],
+        "next": "shore_black_lantern_rematch"
+      },
+      {
+        "label": "Leave it",
+        "effects": [
+          {
+            "type": "markToday",
+            "key": "shore_hesper"
+          }
+        ],
+        "text": "Out at sea, a ship's bell rings in alarm."
+      }
+    ],
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "shore_false_lights",
+        "status": "done"
+      },
+      {
+        "type": "notDoneToday",
+        "key": "shore_hesper"
+      }
+    ]
+  },
+  {
+    "id": "shore_black_lantern_rematch",
+    "type": "battle",
+    "icon": "🏮",
+    "provoked": true,
+    "text": "Black Lantern Hesper and a wrecker turn from the lamp.",
+    "monsters": [
+      {
+        "id": "black_lantern_hesper",
+        "count": 1
+      },
+      {
+        "id": "shore_wrecker",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "reputation",
+        "faction": "city_guard",
+        "amount": 50
+      },
+      {
+        "type": "reputation",
+        "faction": "merchants_guild",
+        "amount": 40
+      },
+      {
+        "type": "text",
+        "text": "The false light goes dark. Up on Gull Point, Annick's lamp burns on."
+      }
+    ]
+  },
+  {
+    "id": "shore_storm_wrack",
+    "type": "story",
+    "icon": "🌊",
+    "text": "Last night's storm has thrown a fresh line of wrack high up the beach: weed, timber, bottles and broken crates, and here and there a gleam of glass.",
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "foraging",
+        "table": "shore_storm_wrack",
+        "text": "{Leader} picks through the fresh storm wrack"
+      }
+    ],
+    "conditions": [
+      {
+        "type": "notDoneToday",
+        "key": "shore_wrack"
+      }
+    ],
+    "effects": [
+      {
+        "type": "markToday",
+        "key": "shore_wrack"
+      }
+    ]
+  },
+  {
+    "id": "shore_brine_cairn",
+    "type": "story",
+    "icon": "🪨",
+    "text": "Just above the tide line, someone has built a cairn of black stones, each one wrapped in seaweed and chalked with the same hooked symbol the Brine Choir paints on the docks. Fish heads ring it like an offering.",
+    "choices": [
+      {
+        "label": "Kick it down",
+        "effects": [
+          {
+            "type": "markToday",
+            "key": "shore_cairn"
+          },
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "flag",
+                "flag": "brine_tide_started"
+              }
+            ],
+            "then": [
+              {
+                "type": "factionStat",
+                "faction": "brine_choir",
+                "stat": "tide",
+                "amount": -8
+              },
+              {
+                "type": "text",
+                "text": "🌊 The stones scatter, and the sea seems to sigh. The tide is pushed back a little."
+              }
+            ],
+            "else": [
+              {
+                "type": "factionStat",
+                "faction": "brine_choir",
+                "stat": "omens",
+                "amount": 1
+              },
+              {
+                "type": "text",
+                "text": "🌊 The stones scatter. Underneath is a waxed scrap with a line of the Choir's hymn on it: an omen of what they are planning."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave it be",
+        "effects": [
+          {
+            "type": "markToday",
+            "key": "shore_cairn"
+          },
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "flag",
+                "flag": "brine_tide_started"
+              }
+            ],
+            "then": [
+              {
+                "type": "factionStat",
+                "faction": "brine_choir",
+                "stat": "tide",
+                "amount": 3
+              }
+            ]
+          }
+        ],
+        "text": "Behind {party}, the waves lap at the cairn as if they were licking it."
+      }
+    ],
+    "conditions": [
+      {
+        "type": "notFlag",
+        "flag": "brine_choir_defeated"
+      },
+      {
+        "type": "notDoneToday",
+        "key": "shore_cairn"
+      }
+    ]
+  },
+  {
+    "id": "shore_drowned_procession",
+    "type": "story",
+    "icon": "🧟",
+    "text": "At dusk, figures walk up out of the surf in a slow line: drowned sailors, weed in their hair, water pouring from their mouths. A Brine Choir acolyte walks ahead of them, singing, leading them toward the docks.",
+    "choices": [
+      {
+        "label": "Stop them on the beach",
+        "effects": [
+          {
+            "type": "markToday",
+            "key": "shore_procession"
+          }
+        ],
+        "next": "shore_drowned_procession_fight"
+      },
+      {
+        "label": "Stay out of sight",
+        "effects": [
+          {
+            "type": "markToday",
+            "key": "shore_procession"
+          },
+          {
+            "type": "factionStat",
+            "faction": "brine_choir",
+            "stat": "tide",
+            "amount": 3
+          }
+        ],
+        "text": "The procession passes into the harbour mist. The tide is higher tonight."
+      }
+    ],
+    "conditions": [
+      {
+        "type": "notFlag",
+        "flag": "brine_choir_defeated"
+      },
+      {
+        "type": "flag",
+        "flag": "brine_tide_started"
+      },
+      {
+        "type": "factionStat",
+        "faction": "brine_choir",
+        "stat": "tide",
+        "min": 40
+      },
+      {
+        "type": "notDoneToday",
+        "key": "shore_procession"
+      }
+    ]
+  },
+  {
+    "id": "shore_drowned_procession_fight",
+    "type": "battle",
+    "icon": "🧟",
+    "provoked": true,
+    "text": "The acolyte stops singing and points at {party}. The drowned turn.",
+    "monsters": [
+      {
+        "id": "brine_acolyte",
+        "count": 1
+      },
+      {
+        "id": "drowned_sailor",
+        "count": 2
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "factionStat",
+        "faction": "brine_choir",
+        "stat": "tide",
+        "amount": -6
+      },
+      {
+        "type": "giveXp",
+        "amount": 6
+      },
+      {
+        "type": "text",
+        "text": "🌊 The drowned fall back into the surf. Without its procession, the Choir's hymn falters: the tide drops."
+      }
+    ]
+  },
+  {
+    "id": "shore_drowned_host",
+    "type": "story",
+    "icon": "💀",
+    "text": "Out in the shallows at low tide, a grave robber with a crowned-skull mark on his wrist is chanting over a row of drowned bodies laid in the water. One of them sits up. This is no Brine Choir rite: it is the Necromancer's work, raising a host from the sea.",
+    "choices": [
+      {
+        "label": "Stop the rite",
+        "next": "shore_drowned_host_fight"
+      },
+      {
+        "label": "Watch, and learn what you can",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "clue_shore_drowned_host"
+          }
+        ],
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "clue_shore_drowned_host"
+          },
+          {
+            "type": "factionStat",
+            "faction": "necromancer",
+            "stat": "clues",
+            "amount": 1
+          }
+        ],
+        "text": "🔍 {Leader} watches from the rocks. The chant names \"the Physician\" twice. The dead are being gathered for someone at court."
+      },
+      {
+        "label": "Slip away"
+      }
+    ],
+    "conditions": [
+      {
+        "type": "flag",
+        "flag": "necro_rites_begun"
+      },
+      {
+        "type": "factionStat",
+        "faction": "necromancer",
+        "stat": "dread",
+        "max": 59
+      },
+      {
+        "type": "notFlag",
+        "flag": "rite_drowned_thwarted"
+      },
+      {
+        "type": "notFlag",
+        "flag": "brine_choir_defeated"
+      }
+    ]
+  },
+  {
+    "id": "shore_drowned_host_fight",
+    "type": "battle",
+    "icon": "💀",
+    "provoked": true,
+    "text": "The grave robber shouts a word, and the drowned rise to defend him.",
+    "monsters": [
+      {
+        "id": "grave_robber",
+        "count": 1
+      },
+      {
+        "id": "drowned_sailor",
+        "count": 2
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "setFlag",
+        "flag": "rite_drowned_thwarted"
+      },
+      {
+        "type": "factionStat",
+        "faction": "necromancer",
+        "stat": "clues",
+        "amount": 1
+      },
+      {
+        "type": "giveXp",
+        "amount": 15
+      },
+      {
+        "type": "text",
+        "text": "💀 The bodies sink back into the shallows, and this time they stay down. One of the Necromancer's Rites (The Drowned Host) will never be finished now."
+      }
+    ]
+  },
+  {
+    "id": "shore_bodies_on_tide",
+    "type": "story",
+    "icon": "⚰️",
+    "text": "Three bodies lie on the wrack line, washed in on the morning tide. None of them drowned: their mouths have been sewn shut with black thread, and each wrist carries the same crowned-skull mark.",
+    "choices": [
+      {
+        "label": "Examine them closely",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "clue_shore_bodies"
+          },
+          {
+            "type": "factionStat",
+            "faction": "necromancer",
+            "stat": "clues",
+            "amount": 1
+          },
+          {
+            "type": "giveXp",
+            "amount": 4
+          }
+        ],
+        "text": "🔍 Stitched into a coat lining: a corpse-carter's ticket from the Plague Pits. They were taken from the pits, worked on, and thrown in the sea when they failed. The Necromancer is experimenting."
+      },
+      {
+        "label": "Fetch the Watch",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "clue_shore_bodies"
+          },
+          {
+            "type": "reputation",
+            "faction": "city_guard",
+            "amount": 50
+          }
+        ],
+        "text": "The Watch takes the bodies away in a cart and asks no questions anyone wants answered."
+      }
+    ],
+    "conditions": [
+      {
+        "type": "flag",
+        "flag": "necro_started"
+      },
+      {
+        "type": "notFlag",
+        "flag": "clue_shore_bodies"
+      }
+    ]
+  },
+  {
+    "id": "shore_nestor_landing",
+    "type": "story",
+    "icon": "🛶",
+    "text": "A longboat grinds up the sand in the dark, and men start passing casks hand to hand up the beach toward the headland. One of them, with Nestor's rat tattooed on his hand, sees {party}. \"Evening. Strong backs, have you?\"",
+    "choices": [
+      {
+        "label": "Help unload the casks",
+        "effects": [
+          {
+            "type": "markToday",
+            "key": "shore_landing"
+          },
+          {
+            "type": "reputation",
+            "faction": "nestors_bandits",
+            "amount": 60
+          },
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 12
+          }
+        ],
+        "text": "An hour of hauling, and a purse of coin at the end of it. \"Nestor remembers friends.\""
+      },
+      {
+        "label": "Slip away and tell the Watch",
+        "effects": [
+          {
+            "type": "markToday",
+            "key": "shore_landing"
+          },
+          {
+            "type": "reputation",
+            "faction": "city_guard",
+            "amount": 75
+          },
+          {
+            "type": "factionStat",
+            "faction": "nestors_bandits",
+            "stat": "suspicion",
+            "amount": 15
+          }
+        ],
+        "text": "The Watch arrives too late for the casks, but not too late to see who brought them. Nestor will hear who talked."
+      },
+      {
+        "label": "Walk on",
+        "effects": [
+          {
+            "type": "markToday",
+            "key": "shore_landing"
+          },
+          {
+            "type": "reputation",
+            "faction": "nestors_bandits",
+            "amount": 10
+          }
+        ],
+        "text": "{Party} sees nothing. The casks vanish round the headland."
+      }
+    ],
+    "conditions": [
+      {
+        "type": "notDoneToday",
+        "key": "shore_landing"
+      }
+    ]
+  },
+  {
+    "id": "shore_customs_cutter",
+    "type": "story",
+    "icon": "⛵",
+    "text": "A customs cutter runs into the shallows and a red-faced officer splashes ashore. \"You! Did a longboat come by here? Six oars, black sail, heading which way?\"",
+    "choices": [
+      {
+        "label": "Point toward Smuggler's Cove",
+        "effects": [
+          {
+            "type": "markToday",
+            "key": "shore_cutter"
+          },
+          {
+            "type": "reputation",
+            "faction": "city_guard",
+            "amount": 50
+          },
+          {
+            "type": "factionStat",
+            "faction": "nestors_bandits",
+            "stat": "suspicion",
+            "amount": 10
+          }
+        ],
+        "text": "The cutter pulls away hard for the headland. Somewhere round the point, somebody is about to lose a cargo."
+      },
+      {
+        "label": "Point the wrong way",
+        "effects": [
+          {
+            "type": "markToday",
+            "key": "shore_cutter"
+          },
+          {
+            "type": "reputation",
+            "faction": "nestors_bandits",
+            "amount": 40
+          },
+          {
+            "type": "reputation",
+            "faction": "city_guard",
+            "amount": -25
+          }
+        ],
+        "text": "The cutter rows off south, toward the harbour. Later, a fisherman passes {leader} with a wink and a nod."
+      },
+      {
+        "label": "\"Didn't see a thing\"",
+        "effects": [
+          {
+            "type": "markToday",
+            "key": "shore_cutter"
+          }
+        ],
+        "text": "The officer swears and wades back to his boat."
+      }
+    ],
+    "conditions": [
+      {
+        "type": "notDoneToday",
+        "key": "shore_cutter"
+      },
+      {
+        "type": "not",
+        "conditions": [
+          {
+            "type": "zoneState",
+            "zone": "isaborne",
+            "states": [
+              "anarchy",
+              "enslaved"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "shore_radiant_blessing",
+    "type": "story",
+    "icon": "☀️",
+    "text": "A procession of Radiant Order priests in white walks down to the water's edge, swinging censers, to bless the sea and the fishing fleet. The fishwives on the beach watch, arms folded. A priest beckons {party} to join the hymn.",
+    "choices": [
+      {
+        "label": "Join the hymn",
+        "effects": [
+          {
+            "type": "markToday",
+            "key": "shore_blessing"
+          },
+          {
+            "type": "reputation",
+            "faction": "radiant_order",
+            "amount": 100
+          },
+          {
+            "type": "factionStat",
+            "faction": "azure_conclave",
+            "stat": "suspicion",
+            "amount": 5
+          }
+        ],
+        "text": "The hymn rolls out over the water. The priests are delighted; a Conclave apprentice watching from the dunes is not."
+      },
+      {
+        "label": "Ask why the Order blesses the sea and not the drowned",
+        "effects": [
+          {
+            "type": "markToday",
+            "key": "shore_blessing"
+          },
+          {
+            "type": "reputation",
+            "faction": "radiant_order",
+            "amount": -40
+          },
+          {
+            "type": "reputation",
+            "faction": "encampment",
+            "amount": 40
+          }
+        ],
+        "text": "The priest goes pink. The fishwives laugh out loud, and one of them presses a smoked herring on {leader}."
+      },
+      {
+        "label": "Walk on",
+        "effects": [
+          {
+            "type": "markToday",
+            "key": "shore_blessing"
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "type": "notDoneToday",
+        "key": "shore_blessing"
+      },
+      {
+        "type": "not",
+        "conditions": [
+          {
+            "type": "zoneState",
+            "zone": "isaborne",
+            "states": [
+              "anarchy",
+              "enslaved"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "shore_azure_survey",
+    "type": "story",
+    "icon": "🔭",
+    "text": "A Magisterium apprentice in a soaked blue robe is trying to set up brass instruments in the surf, chasing a ley line that runs under the sea. Every wave knocks something over. \"Could you hold this? And that? Quickly, the tide's turning!\"",
+    "choices": [
+      {
+        "label": "Help take the readings",
+        "effects": [
+          {
+            "type": "markToday",
+            "key": "shore_survey"
+          }
+        ],
+        "next": "shore_azure_survey_challenge"
+      },
+      {
+        "label": "Walk on",
+        "effects": [
+          {
+            "type": "markToday",
+            "key": "shore_survey"
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "type": "notDoneToday",
+        "key": "shore_survey"
+      },
+      {
+        "type": "not",
+        "conditions": [
+          {
+            "type": "zoneState",
+            "zone": "isaborne",
+            "states": [
+              "anarchy",
+              "enslaved",
+              "radiant_theocracy"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "shore_azure_survey_challenge",
+    "type": "storyChallenge",
+    "name": "The Tidal Survey",
+    "icon": "🔭",
+    "text": "The tide is coming in fast.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "hold",
+        "name": "Hold the instruments steady",
+        "label": "Hold the instruments steady",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Brace against the waves.",
+        "onSuccess": {
+          "text": "The brass tripod stays upright."
+        },
+        "onFailure": {
+          "text": "A wave takes the tripod. The apprentice wails."
+        }
+      },
+      {
+        "id": "read",
+        "name": "Read the dials",
+        "label": "Read the dials",
+        "attribute": "intelligence",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Needles swing wildly.",
+        "onSuccess": {
+          "text": "There: the line runs straight out to the Drowned Rocks."
+        },
+        "onFailure": {
+          "text": "The numbers make no sense."
+        }
+      },
+      {
+        "id": "mark",
+        "name": "Mark the line on the chart",
+        "label": "Mark the line on the chart",
+        "attribute": "perception",
+        "difficulty": "easy",
+        "who": "choose",
+        "text": "Before the water covers the stakes.",
+        "onSuccess": {
+          "text": "A neat line, true to the stakes."
+        },
+        "onFailure": {
+          "text": "Smudged, and wrong."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The apprentice clutches the finished chart. \"The Magisters will want to know about this! I'll tell them who helped.\"",
+      "effects": [
+        {
+          "type": "reputation",
+          "faction": "azure_conclave",
+          "amount": 120
+        },
+        {
+          "type": "factionStat",
+          "faction": "radiant_order",
+          "stat": "suspicion",
+          "amount": 5
+        },
+        {
+          "type": "giveXp",
+          "amount": 5
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "Everything is soaked and half of it is lost. The apprentice thanks {party} anyway, miserably.",
+      "effects": [
+        {
+          "type": "reputation",
+          "faction": "azure_conclave",
+          "amount": 30
+        },
+        {
+          "type": "hurt",
+          "amount": [
+            1,
+            2
+          ],
+          "damageType": "frost"
+        }
+      ]
+    }
+  },
+  {
+    "id": "shore_gilded_signet",
+    "type": "story",
+    "icon": "💍",
+    "text": "Further up the beach, a Gilded Chamber family is picnicking under striped awnings, attended by footmen. A young lord is on his knees in the sand, frantic: his house signet ring came off in the surf.",
+    "choices": [
+      {
+        "label": "Help search the sand",
+        "effects": [
+          {
+            "type": "markToday",
+            "key": "shore_signet"
+          }
+        ],
+        "next": "shore_gilded_signet_search"
+      },
+      {
+        "label": "Walk on",
+        "effects": [
+          {
+            "type": "markToday",
+            "key": "shore_signet"
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "type": "notDoneToday",
+        "key": "shore_signet"
+      },
+      {
+        "type": "not",
+        "conditions": [
+          {
+            "type": "zoneState",
+            "zone": "isaborne",
+            "states": [
+              "anarchy",
+              "enslaved"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "shore_gilded_signet_search",
+    "type": "storyChallenge",
+    "name": "The Lost Signet",
+    "icon": "💍",
+    "text": "Wet sand, and every wave moves it.",
+    "goal": {
+      "successes": 1,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "look",
+        "name": "Watch for the glint",
+        "label": "Watch for the glint",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Gold in grey sand.",
+        "onSuccess": {
+          "text": "There, under the foam!"
+        },
+        "onFailure": {
+          "text": "Shell. Shell. Bottle cap."
+        }
+      },
+      {
+        "id": "dig",
+        "name": "Dig before the wave comes",
+        "label": "Dig before the wave comes",
+        "attribute": "dexterity",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Quick hands.",
+        "onSuccess": {
+          "text": "The ring comes up in a fistful of sand."
+        },
+        "onFailure": {
+          "text": "The wave buries it again."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The young lord nearly weeps with relief and presses a purse on {leader}. \"My mother would have disowned me. The Chamber won't forget this.\"",
+      "effects": [
+        {
+          "type": "reputation",
+          "faction": "gilded_chamber",
+          "amount": 120
+        },
+        {
+          "type": "factionStat",
+          "faction": "azure_conclave",
+          "stat": "suspicion",
+          "amount": 3
+        },
+        {
+          "type": "factionStat",
+          "faction": "radiant_order",
+          "stat": "suspicion",
+          "amount": 3
+        },
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": 10
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "The ring is gone. The young lord looks at {party} as if it were somehow their fault.",
+      "effects": []
+    }
+  },
+  {
+    "id": "shore_encampment_gleaners",
+    "type": "story",
+    "icon": "🧺",
+    "text": "Refugees from the Encampment are digging cockles at low tide, children and all. A bailiff in a noble house's livery stands over them: \"This foreshore belongs to House Vane. A copper a basket, or get off the sand.\"",
+    "choices": [
+      {
+        "label": "Stand with the gleaners",
+        "effects": [
+          {
+            "type": "markToday",
+            "key": "shore_gleaners"
+          },
+          {
+            "type": "reputation",
+            "faction": "encampment",
+            "amount": 150
+          },
+          {
+            "type": "reputation",
+            "faction": "gilded_chamber",
+            "amount": -50
+          }
+        ],
+        "text": "The bailiff blusters, looks at {party}, and decides House Vane can spare a few cockles today."
+      },
+      {
+        "label": "Pay their toll (5 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 5
+          }
+        ],
+        "effects": [
+          {
+            "type": "markToday",
+            "key": "shore_gleaners"
+          },
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 5
+          },
+          {
+            "type": "reputation",
+            "faction": "encampment",
+            "amount": 100
+          }
+        ],
+        "text": "The bailiff pockets the coin. The gleaners go back to digging, and one of them presses a handful of razor clams on {leader}."
+      },
+      {
+        "label": "Side with the bailiff",
+        "effects": [
+          {
+            "type": "markToday",
+            "key": "shore_gleaners"
+          },
+          {
+            "type": "reputation",
+            "faction": "gilded_chamber",
+            "amount": 50
+          },
+          {
+            "type": "reputation",
+            "faction": "encampment",
+            "amount": -100
+          }
+        ],
+        "text": "The refugees pick up their baskets and trudge away up the beach."
+      },
+      {
+        "label": "Walk on",
+        "effects": [
+          {
+            "type": "markToday",
+            "key": "shore_gleaners"
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "type": "notDoneToday",
+        "key": "shore_gleaners"
+      }
+    ]
+  },
+  {
+    "id": "shore_rookery_mudlarks",
+    "type": "story",
+    "icon": "🐦",
+    "text": "A gang of Rookery urchins, barefoot and muddy to the knees, are mudlarking along the tide line. One of them whistles Magpie's whistle when she sees {party}. \"You lot. Seen anything shiny?\"",
+    "choices": [
+      {
+        "label": "Show them the best spots",
+        "effects": [
+          {
+            "type": "markToday",
+            "key": "shore_mudlarks"
+          },
+          {
+            "type": "reputation",
+            "faction": "rookery_urchins",
+            "amount": 80
+          }
+        ],
+        "text": "An hour later, the urchins have their pockets full, and they insist on sharing.",
+        "next": "shore_mudlarks_share"
+      },
+      {
+        "label": "Give them 3 sea glass",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "sea_glass",
+            "count": 3
+          }
+        ],
+        "effects": [
+          {
+            "type": "markToday",
+            "key": "shore_mudlarks"
+          },
+          {
+            "type": "takeItem",
+            "item": "sea_glass",
+            "count": 3
+          },
+          {
+            "type": "reputation",
+            "faction": "rookery_urchins",
+            "amount": 120
+          }
+        ],
+        "text": "The urchins whoop. \"Magpie'll hear you're all right.\" One of them whispers: \"Smugglers land in the cove round the headland, low tide, nights. Don't say who told you.\""
+      },
+      {
+        "label": "Shoo them off",
+        "effects": [
+          {
+            "type": "markToday",
+            "key": "shore_mudlarks"
+          },
+          {
+            "type": "reputation",
+            "faction": "rookery_urchins",
+            "amount": -50
+          }
+        ],
+        "text": "They scatter, jeering."
+      }
+    ],
+    "conditions": [
+      {
+        "type": "notDoneToday",
+        "key": "shore_mudlarks"
+      }
+    ]
+  },
+  {
+    "id": "shore_mudlarks_share",
+    "type": "story",
+    "icon": "🐦",
+    "text": "The urchins tip out their pockets on the sand and pick something for {party}.",
+    "choices": [
+      {
+        "label": "Take it",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 4,
+                "text": "A handful of frosted sea glass.",
+                "effects": [
+                  {
+                    "type": "giveItem",
+                    "item": "sea_glass",
+                    "count": 2
+                  }
+                ]
+              },
+              {
+                "weight": 2,
+                "text": "A perfect spiral conch.",
+                "effects": [
+                  {
+                    "type": "giveItem",
+                    "item": "spiral_conch",
+                    "count": 1
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "A piece of deep-blue cobalt sea glass. The smallest urchin looks sorry to see it go.",
+                "effects": [
+                  {
+                    "type": "giveItem",
+                    "item": "cobalt_sea_glass",
+                    "count": 1
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "shore_angler_tip",
+    "type": "story",
+    "icon": "🎣",
+    "text": "An old woman is mending nets on an upturned boat. \"You're after the big one for Barnaby? Ha! He's been fishing for it off that pier for fifty years. The angler doesn't come in to the pier. It rises off the black rocks there, at slack tide. Like now.\"",
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "fishing",
+        "table": "shore_angler_rocks",
+        "minLevel": 3,
+        "text": "{Leader} casts from the black rocks at slack tide"
+      }
+    ],
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "barnaby_last_catch",
+        "status": "active"
+      },
+      {
+        "type": "lacksItem",
+        "item": "abyssal_angler"
+      },
+      {
+        "type": "notDoneToday",
+        "key": "shore_angler"
+      }
+    ],
+    "effects": [
+      {
+        "type": "markToday",
+        "key": "shore_angler"
+      }
+    ]
+  },
+  {
+    "id": "shore_sea_lavender",
+    "type": "story",
+    "icon": "🪻",
+    "text": "Above the wrack line, among the dunes, grows a clump of grey-leaved sea lavender, its flowers salt-crusted and fragrant.",
+    "choices": [
+      {
+        "label": "Cut a few stems",
+        "effects": [
+          {
+            "type": "questProgress",
+            "quest": "potion_clean_distillate",
+            "goal": 2
+          }
+        ],
+        "text": "{Leader} cuts a few stems and wraps them in a damp cloth to keep them fresh."
+      },
+      {
+        "label": "Leave it for now"
+      }
+    ],
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "potion_clean_distillate",
+        "status": "active"
+      },
+      {
+        "type": "questGoal",
+        "quest": "potion_clean_distillate",
+        "goal": 2,
+        "done": false
+      }
+    ]
+  }
+]

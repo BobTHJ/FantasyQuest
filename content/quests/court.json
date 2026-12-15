@@ -1,0 +1,1471 @@
+[
+  {
+    "id": "the_dropped_letter",
+    "name": "The Dropped Letter",
+    "icon": "✉️",
+    "description": "A courier in the Palace District dropped a letter sealed with a noble crest. Rocco in the Slums will know what it's worth, and to whom.",
+    "offerText": "The courier is already gone into the crowd. The gold seal on the letter bears a noble crest. Rocco, down in the Slums, will know what something like this is worth.",
+    "completeText": "Rocco turns the letter over, holds it up to the light and whistles. \"The Lord Chancellor's own seal. Now that's a lively bit of paper.\" He ticks the choices off on his fingers. \"One: take it back to his secretary, Master Vale, and earn the Chamber's thanks. Two: the Temple would love to know what the Chancellor writes in secret. Three: the Magisterium pays well for secrets, and I know the magister to ask. Or four...\" he grins, \"you lift the seal, read it, put it back and return it. Nobody's the wiser, if you've got steady hands. Your choice, friend. Come tell me which.\"",
+    "goals": [
+      {
+        "type": "gather",
+        "item": "sealed_letter",
+        "count": 1,
+        "keep": true,
+        "text": "Show the letter to Rocco in the Slums"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "amount": 4
+      }
+    ]
+  },
+  {
+    "id": "letter_return_to_sender",
+    "name": "Return to Sender",
+    "icon": "👑",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "the_dropped_letter",
+        "status": "done"
+      },
+      {
+        "type": "not",
+        "conditions": [
+          {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "quest",
+                "quest": "letter_return_to_sender",
+                "status": "active"
+              },
+              {
+                "type": "quest",
+                "quest": "letter_return_to_sender",
+                "status": "done"
+              },
+              {
+                "type": "quest",
+                "quest": "letter_pious_duty",
+                "status": "active"
+              },
+              {
+                "type": "quest",
+                "quest": "letter_pious_duty",
+                "status": "done"
+              },
+              {
+                "type": "quest",
+                "quest": "letter_knowledge_for_sale",
+                "status": "active"
+              },
+              {
+                "type": "quest",
+                "quest": "letter_knowledge_for_sale",
+                "status": "done"
+              },
+              {
+                "type": "quest",
+                "quest": "letter_read_between_lines",
+                "status": "active"
+              },
+              {
+                "type": "quest",
+                "quest": "letter_read_between_lines",
+                "status": "done"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "description": "Return the Chancellor's sealed letter, unopened, to his secretary Master Orrin Vale at the Palace Gates.",
+    "offerText": "\"The honest road, eh? Vale's usually at the palace gates, glaring at petitioners. He'll remember the favor, and the Chamber pays its debts.\"",
+    "completeText": "Master Vale checks the seal minutely, then allows himself a thin smile. \"Intact. Commendable. The Chancellor will hear your name, favorably.\" He presses a small purse into {leader}'s hand.",
+    "goals": [
+      {
+        "type": "gather",
+        "item": "sealed_letter",
+        "count": 1,
+        "text": "Give the letter to Master Orrin Vale at the Palace Gates"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 25
+      },
+      {
+        "type": "giveXp",
+        "amount": 6
+      },
+      {
+        "type": "reputation",
+        "faction": "gilded_chamber",
+        "amount": 300
+      },
+      {
+        "type": "setFlag",
+        "flag": "letter_resolved"
+      }
+    ]
+  },
+  {
+    "id": "letter_pious_duty",
+    "name": "A Pious Duty",
+    "icon": "☀️",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "the_dropped_letter",
+        "status": "done"
+      },
+      {
+        "type": "not",
+        "conditions": [
+          {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "quest",
+                "quest": "letter_return_to_sender",
+                "status": "active"
+              },
+              {
+                "type": "quest",
+                "quest": "letter_return_to_sender",
+                "status": "done"
+              },
+              {
+                "type": "quest",
+                "quest": "letter_pious_duty",
+                "status": "active"
+              },
+              {
+                "type": "quest",
+                "quest": "letter_pious_duty",
+                "status": "done"
+              },
+              {
+                "type": "quest",
+                "quest": "letter_knowledge_for_sale",
+                "status": "active"
+              },
+              {
+                "type": "quest",
+                "quest": "letter_knowledge_for_sale",
+                "status": "done"
+              },
+              {
+                "type": "quest",
+                "quest": "letter_read_between_lines",
+                "status": "active"
+              },
+              {
+                "type": "quest",
+                "quest": "letter_read_between_lines",
+                "status": "done"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "description": "Take the Chancellor's sealed letter to Prelate Maudra at the Temple Grounds. The Radiant Order will want to know what the Chancellor writes in secret.",
+    "offerText": "\"The Temple, is it? Prelate Maudra will bless you for it. Just don't expect the Chamber to, if word gets out.\"",
+    "completeText": "Prelate Maudra breaks the seal without hesitation and reads in silence, her face hardening. \"So. The Chancellor's gold flows where it should not.\" She looks up. \"You have done Ozius a service. The Order will not forget.\"",
+    "goals": [
+      {
+        "type": "gather",
+        "item": "sealed_letter",
+        "count": 1,
+        "text": "Give the letter to Prelate Maudra at the Temple Grounds"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "amount": 6
+      },
+      {
+        "type": "reputation",
+        "faction": "radiant_order",
+        "amount": 300
+      },
+      {
+        "type": "factionStat",
+        "faction": "gilded_chamber",
+        "stat": "suspicion",
+        "amount": 15
+      },
+      {
+        "type": "setFlag",
+        "flag": "letter_resolved"
+      },
+      {
+        "type": "setFlag",
+        "flag": "chancellor_secret"
+      }
+    ]
+  },
+  {
+    "id": "letter_knowledge_for_sale",
+    "name": "Knowledge for Sale",
+    "icon": "🔮",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "the_dropped_letter",
+        "status": "done"
+      },
+      {
+        "type": "not",
+        "conditions": [
+          {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "quest",
+                "quest": "letter_return_to_sender",
+                "status": "active"
+              },
+              {
+                "type": "quest",
+                "quest": "letter_return_to_sender",
+                "status": "done"
+              },
+              {
+                "type": "quest",
+                "quest": "letter_pious_duty",
+                "status": "active"
+              },
+              {
+                "type": "quest",
+                "quest": "letter_pious_duty",
+                "status": "done"
+              },
+              {
+                "type": "quest",
+                "quest": "letter_knowledge_for_sale",
+                "status": "active"
+              },
+              {
+                "type": "quest",
+                "quest": "letter_knowledge_for_sale",
+                "status": "done"
+              },
+              {
+                "type": "quest",
+                "quest": "letter_read_between_lines",
+                "status": "active"
+              },
+              {
+                "type": "quest",
+                "quest": "letter_read_between_lines",
+                "status": "done"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "description": "Sell the Chancellor's sealed letter to Magister Selwyn Ash at the Magisterium Tower. The Azure Conclave pays well for secrets.",
+    "offerText": "\"Magister Ash at the tower. He'll pay in coin and in favors, and the Conclave's favors are worth having. Mind the Chamber doesn't find out who sold it.\"",
+    "completeText": "Magister Ash slits the letter open with a fingernail of blue fire, reads it twice, and smiles. \"Fascinating. The Chancellor has been paying someone in the Greenwood.\" He counts coins onto the desk. \"The Conclave appreciates those who bring us knowledge.\"",
+    "goals": [
+      {
+        "type": "gather",
+        "item": "sealed_letter",
+        "count": 1,
+        "text": "Sell the letter to Magister Selwyn Ash at the Magisterium Tower"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 50
+      },
+      {
+        "type": "giveXp",
+        "amount": 6
+      },
+      {
+        "type": "reputation",
+        "faction": "azure_conclave",
+        "amount": 300
+      },
+      {
+        "type": "factionStat",
+        "faction": "gilded_chamber",
+        "stat": "suspicion",
+        "amount": 15
+      },
+      {
+        "type": "setFlag",
+        "flag": "letter_resolved"
+      },
+      {
+        "type": "setFlag",
+        "flag": "chancellor_secret"
+      }
+    ]
+  },
+  {
+    "id": "letter_read_between_lines",
+    "name": "Read Between the Lines",
+    "icon": "🕯️",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "the_dropped_letter",
+        "status": "done"
+      },
+      {
+        "type": "not",
+        "conditions": [
+          {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "quest",
+                "quest": "letter_return_to_sender",
+                "status": "active"
+              },
+              {
+                "type": "quest",
+                "quest": "letter_return_to_sender",
+                "status": "done"
+              },
+              {
+                "type": "quest",
+                "quest": "letter_pious_duty",
+                "status": "active"
+              },
+              {
+                "type": "quest",
+                "quest": "letter_pious_duty",
+                "status": "done"
+              },
+              {
+                "type": "quest",
+                "quest": "letter_knowledge_for_sale",
+                "status": "active"
+              },
+              {
+                "type": "quest",
+                "quest": "letter_knowledge_for_sale",
+                "status": "done"
+              },
+              {
+                "type": "quest",
+                "quest": "letter_read_between_lines",
+                "status": "active"
+              },
+              {
+                "type": "quest",
+                "quest": "letter_read_between_lines",
+                "status": "done"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "description": "Find a quiet corner of the Rusty Crow (ask Rocco) to lift the letter's seal, read it and reseal it without leaving a mark. Then return it to Master Orrin Vale at the Palace Gates as if nothing happened.",
+    "offerText": "\"Now you're thinking like a professional. Warm knife, steady hands, quick eyes. Take a back booth here when you're ready. And if the wax cracks, well, Vale has a very good eye for wax.\"",
+    "completeText": "Master Vale turns the letter over in his fingers for an uncomfortably long time, then tucks it away. \"Returned. Good.\" Whether he noticed anything, his face doesn't say.",
+    "inOrder": true,
+    "goals": [
+      {
+        "type": "progress",
+        "text": "Open, read and reseal the letter (ask Rocco for a quiet corner)",
+        "count": 1
+      },
+      {
+        "type": "gather",
+        "item": "sealed_letter",
+        "count": 1,
+        "text": "Return the letter to Master Orrin Vale at the Palace Gates"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 25
+      },
+      {
+        "type": "giveXp",
+        "amount": 8
+      },
+      {
+        "type": "reputation",
+        "faction": "gilded_chamber",
+        "amount": 200
+      },
+      {
+        "type": "setFlag",
+        "flag": "letter_resolved"
+      }
+    ]
+  },
+  {
+    "id": "court_favor_bouquet",
+    "name": "A Bouquet for the Countess",
+    "icon": "💐",
+    "repeatable": "daily",
+    "description": "Courtly favor for the Gilded Chamber: A Chamber courtier wants a fresh bouquet for a countess, today. Five sprigs of chamomile. Report to Master Orrin Vale at the Palace Gates.",
+    "offerText": "REQUEST: five sprigs of fresh chamomile for a bouquet. Deliver to Master Vale at the Palace Gates. Discretion appreciated.",
+    "completeText": "\"Chamomile. How rustic. She will adore it.\" Vale makes a note in his ledger.",
+    "goals": [
+      {
+        "type": "gather",
+        "item": "chamomile",
+        "count": 5,
+        "text": "Bring 5 chamomile"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 15
+      },
+      {
+        "type": "giveXp",
+        "amount": 4
+      },
+      {
+        "type": "reputation",
+        "faction": "gilded_chamber",
+        "amount": 120
+      },
+      {
+        "type": "factionStat",
+        "faction": "azure_conclave",
+        "stat": "suspicion",
+        "amount": 5
+      },
+      {
+        "type": "factionStat",
+        "faction": "radiant_order",
+        "stat": "suspicion",
+        "amount": 5
+      }
+    ]
+  },
+  {
+    "id": "court_favor_banquet_fish",
+    "name": "Fresh Fish for the Banquet",
+    "icon": "🐠",
+    "repeatable": "daily",
+    "description": "Courtly favor for the Gilded Chamber: A noble house is hosting a banquet and wants goldfish for an ornamental centerpiece. Report to Master Orrin Vale at the Palace Gates.",
+    "offerText": "WANTED: three live goldfish for a banquet centerpiece. Deliver to Master Vale at the Palace Gates.",
+    "completeText": "\"Splendid. They will swim in a crystal bowl and be ignored all evening, as is proper.\"",
+    "goals": [
+      {
+        "type": "gather",
+        "item": "goldfish",
+        "count": 3,
+        "text": "Bring 3 goldfish"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 15
+      },
+      {
+        "type": "giveXp",
+        "amount": 4
+      },
+      {
+        "type": "reputation",
+        "faction": "gilded_chamber",
+        "amount": 120
+      },
+      {
+        "type": "factionStat",
+        "faction": "azure_conclave",
+        "stat": "suspicion",
+        "amount": 5
+      },
+      {
+        "type": "factionStat",
+        "faction": "radiant_order",
+        "stat": "suspicion",
+        "amount": 5
+      }
+    ]
+  },
+  {
+    "id": "court_favor_reagents",
+    "name": "Reagents for the Laboratory",
+    "icon": "✨",
+    "repeatable": "daily",
+    "description": "Courtly favor for the Azure Conclave: The Magisterium laboratory needs fae dust for an experiment. Report to Magister Selwyn Ash at the Magisterium Tower.",
+    "offerText": "REQUIRED: two measures of fae dust, fresh. Laboratory 4, Magisterium Tower. Ask for Magister Ash.",
+    "completeText": "\"Excellent, still glimmering. The apprentices will blow up something interesting with this.\"",
+    "goals": [
+      {
+        "type": "gather",
+        "item": "fae_dust",
+        "count": 2,
+        "text": "Bring 2 fae dust"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 15
+      },
+      {
+        "type": "giveXp",
+        "amount": 4
+      },
+      {
+        "type": "reputation",
+        "faction": "azure_conclave",
+        "amount": 120
+      },
+      {
+        "type": "factionStat",
+        "faction": "gilded_chamber",
+        "stat": "suspicion",
+        "amount": 5
+      },
+      {
+        "type": "factionStat",
+        "faction": "radiant_order",
+        "stat": "suspicion",
+        "amount": 5
+      }
+    ]
+  },
+  {
+    "id": "court_favor_spectral_samples",
+    "name": "Spectral Samples",
+    "icon": "⚱️",
+    "repeatable": "daily",
+    "description": "Courtly favor for the Azure Conclave: A magister studying necromancy wants grave dust from the restless dead. Report to Magister Selwyn Ash at the Magisterium Tower.",
+    "offerText": "SAMPLES WANTED: two handfuls of grave dust from the walking dead. For study only. Magister Ash, Magisterium Tower.",
+    "completeText": "\"For study only,\" Ash repeats, a little too quickly, and pays up.",
+    "goals": [
+      {
+        "type": "gather",
+        "item": "grave_dust",
+        "count": 2,
+        "text": "Bring 2 grave dust"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 15
+      },
+      {
+        "type": "giveXp",
+        "amount": 4
+      },
+      {
+        "type": "reputation",
+        "faction": "azure_conclave",
+        "amount": 120
+      },
+      {
+        "type": "factionStat",
+        "faction": "gilded_chamber",
+        "stat": "suspicion",
+        "amount": 5
+      },
+      {
+        "type": "factionStat",
+        "faction": "radiant_order",
+        "stat": "suspicion",
+        "amount": 5
+      }
+    ]
+  },
+  {
+    "id": "court_favor_infirmary_herbs",
+    "name": "Herbs for the Infirmary",
+    "icon": "🍃",
+    "repeatable": "daily",
+    "description": "Courtly favor for the Radiant Order: The Temple's infirmary for the poor needs silverleaf for poultices. Report to Prelate Maudra at the Temple Grounds.",
+    "offerText": "CHARITY: the Temple infirmary needs three bundles of silverleaf. Bring them to Prelate Maudra. Ozius sees all generosity.",
+    "completeText": "\"These will ease a great deal of suffering. Ozius bless you.\"",
+    "goals": [
+      {
+        "type": "gather",
+        "item": "silverleaf",
+        "count": 3,
+        "text": "Bring 3 silverleaf"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 15
+      },
+      {
+        "type": "giveXp",
+        "amount": 4
+      },
+      {
+        "type": "reputation",
+        "faction": "radiant_order",
+        "amount": 120
+      },
+      {
+        "type": "factionStat",
+        "faction": "gilded_chamber",
+        "stat": "suspicion",
+        "amount": 5
+      },
+      {
+        "type": "factionStat",
+        "faction": "azure_conclave",
+        "stat": "suspicion",
+        "amount": 5
+      }
+    ]
+  },
+  {
+    "id": "court_favor_lay_the_dead",
+    "name": "Lay the Dead to Rest",
+    "icon": "🪦",
+    "repeatable": "daily",
+    "description": "Courtly favor for the Radiant Order: The Radiant Order asks that the restless dead be returned to their graves. Report to Prelate Maudra at the Temple Grounds.",
+    "offerText": "BY ORDER OF THE TEMPLE: the restless dead are an affront to Ozius. Lay four of them to rest and report to Prelate Maudra.",
+    "completeText": "\"Four souls returned to their rest. Ozius is pleased with you.\"",
+    "goals": [
+      {
+        "type": "kill",
+        "mobType": "undead",
+        "count": 4,
+        "text": "Lay 4 undead to rest"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 15
+      },
+      {
+        "type": "giveXp",
+        "amount": 4
+      },
+      {
+        "type": "reputation",
+        "faction": "radiant_order",
+        "amount": 120
+      },
+      {
+        "type": "factionStat",
+        "faction": "gilded_chamber",
+        "stat": "suspicion",
+        "amount": 5
+      },
+      {
+        "type": "factionStat",
+        "faction": "azure_conclave",
+        "stat": "suspicion",
+        "amount": 5
+      }
+    ]
+  },
+  {
+    "id": "vessaline_invitations",
+    "name": "The Gilded Invitations",
+    "icon": "💌",
+    "description": "Lady Vessaline wants three invitations to her next salon delivered by hand: to Master Orrin Vale at the Palace Gates, Magister Selwyn Ash at the Magisterium Tower, and Prelate Maudra at the Temple Grounds. Each will try to learn something from the party.",
+    "offerText": "\"My couriers are all spies, darling, so I'd like a stranger to carry these. Orrin, Selwyn and dear Maudra. They'll each try to pump you for gossip. Do try to be charming and say nothing.\"",
+    "completeText": "Lady Vessaline laughs delightedly at the tale of how each of them tried to wheedle the guest list out of {leader}. \"Wonderful. You must come yourself, of course.\"",
+    "onAccept": [
+      {
+        "type": "giveItem",
+        "item": "salon_invitation",
+        "count": 3
+      }
+    ],
+    "goals": [
+      {
+        "type": "deliver",
+        "item": "salon_invitation",
+        "location": "isaborne_palace_gates",
+        "button": "Deliver Master Orrin Vale's invitation",
+        "text": "Deliver an invitation to Master Orrin Vale",
+        "deliverText": "Master Orrin Vale accepts the card with two fingers and reads it twice.",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "salon_invite_gilded_chamber"
+          }
+        ]
+      },
+      {
+        "type": "deliver",
+        "item": "salon_invitation",
+        "location": "isaborne_magisterium_tower",
+        "button": "Deliver Magister Selwyn Ash's invitation",
+        "text": "Deliver an invitation to Magister Selwyn Ash",
+        "deliverText": "Magister Selwyn turns the card over, sniffs it, and smiles thinly.",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "salon_invite_azure_conclave"
+          }
+        ]
+      },
+      {
+        "type": "deliver",
+        "item": "salon_invitation",
+        "location": "isaborne_temple_grounds",
+        "button": "Deliver Prelate Maudra's invitation",
+        "text": "Deliver an invitation to Prelate Maudra",
+        "deliverText": "Prelate Maudra takes the card as if it might be catching.",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "salon_invite_radiant_order"
+          }
+        ]
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 35
+      },
+      {
+        "type": "setFlag",
+        "flag": "vessaline_salon_friend"
+      },
+      {
+        "type": "giveXp",
+        "amount": 6
+      }
+    ]
+  },
+  {
+    "icon": "👑",
+    "id": "throne_gilded_chamber",
+    "name": "The Empty Throne: The Gilded Throne",
+    "conditions": [
+      {
+        "type": "zoneState",
+        "zone": "isaborne",
+        "states": [
+          "fragile_peace"
+        ]
+      },
+      {
+        "type": "factionStat",
+        "faction": "azure_conclave",
+        "stat": "exposure",
+        "min": 2
+      },
+      {
+        "type": "factionStat",
+        "faction": "radiant_order",
+        "stat": "exposure",
+        "min": 2
+      },
+      {
+        "type": "factionStat",
+        "faction": "gilded_chamber",
+        "stat": "exposure",
+        "max": 1
+      },
+      {
+        "type": "notFlag",
+        "flag": "king_dead"
+      }
+    ],
+    "description": "With its rivals discredited, the Gilded Chamber is the only power left in the court, and Chancellor Vane means to take the throne. Help them do it: their audience room has the plan, step by step. When it's done, the King will die, and Isaborne will belong to the Gilded Chamber.",
+    "offerText": "\"The others are finished. The city needs a hand on the tiller, and the King...\" A pause. \"The King has been dying for a very long time. Help us, and you will stand beside the throne.\"",
+    "completeText": "It is done. The bells toll for King Aldric, and Chancellor Vane takes the city \"in trust\".",
+    "goals": [
+      {
+        "type": "progress",
+        "count": 1,
+        "text": "Secure the Palace Guard (Chancellor Vane's audience room)"
+      },
+      {
+        "type": "progress",
+        "count": 1,
+        "text": "Clear the rival houses out of the palace (Chancellor Vane's audience room)"
+      },
+      {
+        "type": "progress",
+        "count": 1,
+        "text": "The King's last night (Chancellor Vane's audience room)"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 300
+      },
+      {
+        "type": "reputation",
+        "faction": "gilded_chamber",
+        "amount": 2000
+      },
+      {
+        "type": "giveXp",
+        "amount": 40
+      },
+      {
+        "type": "setFlag",
+        "flag": "king_dead"
+      },
+      {
+        "type": "setFlag",
+        "flag": "ruler_gilded_chamber"
+      },
+      {
+        "type": "setZoneState",
+        "zone": "isaborne",
+        "state": "gilded_throne"
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "zoneState",
+            "zone": "greenwood",
+            "states": [
+              "quiet_wood"
+            ]
+          }
+        ],
+        "then": [
+          {
+            "type": "setZoneState",
+            "zone": "greenwood",
+            "state": "thornfang_rule"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "icon": "👑",
+    "id": "throne_azure_conclave",
+    "name": "The Empty Throne: The Azure Regency",
+    "conditions": [
+      {
+        "type": "zoneState",
+        "zone": "isaborne",
+        "states": [
+          "fragile_peace"
+        ]
+      },
+      {
+        "type": "factionStat",
+        "faction": "gilded_chamber",
+        "stat": "exposure",
+        "min": 2
+      },
+      {
+        "type": "factionStat",
+        "faction": "radiant_order",
+        "stat": "exposure",
+        "min": 2
+      },
+      {
+        "type": "factionStat",
+        "faction": "azure_conclave",
+        "stat": "exposure",
+        "max": 1
+      },
+      {
+        "type": "notFlag",
+        "flag": "king_dead"
+      }
+    ],
+    "description": "With its rivals discredited, the Azure Conclave is the only power left in the court, and Archmagister Marrow means to take the throne. Help them do it: their audience room has the plan, step by step. When it's done, the King will die, and Isaborne will belong to the Azure Conclave.",
+    "offerText": "\"The others are finished. The city needs a hand on the tiller, and the King...\" A pause. \"The King has been dying for a very long time. Help us, and you will stand beside the throne.\"",
+    "completeText": "It is done. The bells toll for King Aldric, and Archmagister Marrow takes the city \"in trust\".",
+    "goals": [
+      {
+        "type": "progress",
+        "count": 1,
+        "text": "Silence the Order's preachers (Archmagister Marrow's audience room)"
+      },
+      {
+        "type": "progress",
+        "count": 1,
+        "text": "Charge the binding wards (Archmagister Marrow's audience room)"
+      },
+      {
+        "type": "progress",
+        "count": 1,
+        "text": "The King's last night (Archmagister Marrow's audience room)"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 300
+      },
+      {
+        "type": "reputation",
+        "faction": "azure_conclave",
+        "amount": 2000
+      },
+      {
+        "type": "giveXp",
+        "amount": 40
+      },
+      {
+        "type": "setFlag",
+        "flag": "king_dead"
+      },
+      {
+        "type": "setFlag",
+        "flag": "ruler_azure_conclave"
+      },
+      {
+        "type": "setZoneState",
+        "zone": "isaborne",
+        "state": "azure_regency"
+      }
+    ]
+  },
+  {
+    "icon": "👑",
+    "id": "throne_radiant_order",
+    "name": "The Empty Throne: The Radiant Theocracy",
+    "conditions": [
+      {
+        "type": "zoneState",
+        "zone": "isaborne",
+        "states": [
+          "fragile_peace"
+        ]
+      },
+      {
+        "type": "factionStat",
+        "faction": "gilded_chamber",
+        "stat": "exposure",
+        "min": 2
+      },
+      {
+        "type": "factionStat",
+        "faction": "azure_conclave",
+        "stat": "exposure",
+        "min": 2
+      },
+      {
+        "type": "factionStat",
+        "faction": "radiant_order",
+        "stat": "exposure",
+        "max": 1
+      },
+      {
+        "type": "notFlag",
+        "flag": "king_dead"
+      }
+    ],
+    "description": "With its rivals discredited, the Radiant Order is the only power left in the court, and Hierophant Hale means to take the throne. Help them do it: their audience room has the plan, step by step. When it's done, the King will die, and Isaborne will belong to the Radiant Order.",
+    "offerText": "\"The others are finished. The city needs a hand on the tiller, and the King...\" A pause. \"The King has been dying for a very long time. Help us, and you will stand beside the throne.\"",
+    "completeText": "It is done. The bells toll for King Aldric, and Hierophant Hale takes the city \"in trust\".",
+    "goals": [
+      {
+        "type": "progress",
+        "count": 1,
+        "text": "Rally the faithful (Hierophant Hale's audience room)"
+      },
+      {
+        "type": "progress",
+        "count": 1,
+        "text": "Purge the Magisterium of its worst (Hierophant Hale's audience room)"
+      },
+      {
+        "type": "progress",
+        "count": 1,
+        "text": "The King's last night (Hierophant Hale's audience room)"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 300
+      },
+      {
+        "type": "reputation",
+        "faction": "radiant_order",
+        "amount": 2000
+      },
+      {
+        "type": "giveXp",
+        "amount": 40
+      },
+      {
+        "type": "setFlag",
+        "flag": "king_dead"
+      },
+      {
+        "type": "setFlag",
+        "flag": "ruler_radiant_order"
+      },
+      {
+        "type": "setZoneState",
+        "zone": "isaborne",
+        "state": "radiant_theocracy"
+      }
+    ]
+  },
+  {
+    "icon": "🌹",
+    "id": "restore_honest_priest",
+    "name": "The Restoration: An Honest Priest",
+    "conditions": [
+      {
+        "type": "any",
+        "conditions": [
+          {
+            "type": "zoneState",
+            "zone": "isaborne",
+            "states": [
+              "gilded_throne"
+            ]
+          },
+          {
+            "type": "zoneState",
+            "zone": "isaborne",
+            "states": [
+              "azure_regency"
+            ]
+          },
+          {
+            "type": "zoneState",
+            "zone": "isaborne",
+            "states": [
+              "radiant_theocracy"
+            ]
+          },
+          {
+            "type": "zoneState",
+            "zone": "isaborne",
+            "states": [
+              "anarchy"
+            ]
+          },
+          {
+            "type": "zoneState",
+            "zone": "isaborne",
+            "states": [
+              "enslaved"
+            ]
+          }
+        ]
+      }
+    ],
+    "description": "Lady Vessaline has a plan to give Isaborne back its King. It needs a priest who can't be bought: Brother Anselm, who drinks at the Sword & Stein. Bring him into it.",
+    "offerText": "\"Darling. You've seen what this city has become.\" For once Vessaline isn't smiling. \"I filled my cellars with grain for a year because I knew this day was coming. Now listen. There is a way to bring the King back. Not a puppet, not a corpse: the King. It needs an honest priest, his body, a rite the Order buried, and whoever sits on that throne gone. Start with the priest.\"",
+    "completeText": "\"Brother Anselm. Of course. The only man in the city who's never asked me for anything.\" Vessaline pours three glasses. \"Next, we need the King.\"",
+    "goals": [
+      {
+        "type": "progress",
+        "count": 1,
+        "text": "Bring Brother Anselm into the plan (the Sword & Stein)"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "amount": 20
+      }
+    ]
+  },
+  {
+    "icon": "⚰️",
+    "id": "restore_kings_remains",
+    "name": "The Restoration: The King's Rest",
+    "conditions": [
+      {
+        "type": "any",
+        "conditions": [
+          {
+            "type": "zoneState",
+            "zone": "isaborne",
+            "states": [
+              "gilded_throne"
+            ]
+          },
+          {
+            "type": "zoneState",
+            "zone": "isaborne",
+            "states": [
+              "azure_regency"
+            ]
+          },
+          {
+            "type": "zoneState",
+            "zone": "isaborne",
+            "states": [
+              "radiant_theocracy"
+            ]
+          },
+          {
+            "type": "zoneState",
+            "zone": "isaborne",
+            "states": [
+              "anarchy"
+            ]
+          },
+          {
+            "type": "zoneState",
+            "zone": "isaborne",
+            "states": [
+              "enslaved"
+            ]
+          }
+        ]
+      },
+      {
+        "type": "quest",
+        "quest": "restore_honest_priest",
+        "status": "done"
+      }
+    ],
+    "description": "For the Rite of Return, Brother Anselm needs three things: the King's body (the royal crypt door at the Palace Gates will tell you where it is now), the Rite itself (the Temple archives), and a Sunbloom from the Scalding Basin to draw the death out of him.",
+    "offerText": "\"Anselm says the rite needs the body, the words and a Sunbloom. The body...\" Vessaline's mouth tightens. \"Ask at the royal crypt. It won't be there.\"",
+    "completeText": "Brother Anselm lays the King out in Vessaline's cellar, among the grain sacks, with the rite and the Sunbloom beside him. \"We're ready,\" he says. \"Except for one thing.\"",
+    "goals": [
+      {
+        "type": "progress",
+        "count": 1,
+        "text": "Recover the King's body (the royal crypt door, Palace Gates)"
+      },
+      {
+        "type": "progress",
+        "count": 1,
+        "text": "Find the Rite of Return (the Temple archives)"
+      },
+      {
+        "type": "gather",
+        "item": "basin_sunbloom",
+        "count": 1,
+        "text": "Bring a Sunbloom (the Scalding Basin, Kedric Valley)",
+        "keep": true
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "amount": 30
+      }
+    ]
+  },
+  {
+    "icon": "👑",
+    "id": "restore_long_live_the_king",
+    "name": "The Restoration: Long Live the King",
+    "conditions": [
+      {
+        "type": "any",
+        "conditions": [
+          {
+            "type": "zoneState",
+            "zone": "isaborne",
+            "states": [
+              "gilded_throne"
+            ]
+          },
+          {
+            "type": "zoneState",
+            "zone": "isaborne",
+            "states": [
+              "azure_regency"
+            ]
+          },
+          {
+            "type": "zoneState",
+            "zone": "isaborne",
+            "states": [
+              "radiant_theocracy"
+            ]
+          },
+          {
+            "type": "zoneState",
+            "zone": "isaborne",
+            "states": [
+              "anarchy"
+            ]
+          },
+          {
+            "type": "zoneState",
+            "zone": "isaborne",
+            "states": [
+              "enslaved"
+            ]
+          }
+        ]
+      },
+      {
+        "type": "quest",
+        "quest": "restore_kings_remains",
+        "status": "done"
+      }
+    ],
+    "description": "The rite will only hold if nobody else holds the throne. Overthrow whoever rules Isaborne (the throne room doors at the Palace Gates), then bring the King and Brother Anselm to the Temple altar.",
+    "offerText": "\"A crown can't sit on two heads. Whoever is on that throne has to come off it, and then Anselm can do his work. Go, darling. I'll have the bells ready.\"",
+    "completeText": "Every bell in Isaborne rings at once. Lady Vessaline weeps openly in the street, which nobody has ever seen. \"Long live the King,\" she says. \"And long live his friends.\"",
+    "goals": [
+      {
+        "type": "progress",
+        "count": 1,
+        "text": "Overthrow whoever holds the throne (the throne room doors, Palace Gates)"
+      },
+      {
+        "type": "progress",
+        "count": 1,
+        "text": "Raise the King (the altar at the Temple Grounds)"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 500
+      },
+      {
+        "type": "giveXp",
+        "amount": 80
+      },
+      {
+        "type": "record",
+        "record": "isaborne_restorations",
+        "value": 1
+      },
+      {
+        "type": "reputation",
+        "faction": "gilded_chamber",
+        "amount": 1000
+      },
+      {
+        "type": "reputation",
+        "faction": "azure_conclave",
+        "amount": 1000
+      },
+      {
+        "type": "reputation",
+        "faction": "radiant_order",
+        "amount": 1000
+      },
+      {
+        "type": "reputation",
+        "faction": "city_guard",
+        "amount": 500
+      },
+      {
+        "type": "setZoneState",
+        "zone": "isaborne",
+        "state": "restoration",
+        "then": "fragile_peace",
+        "days": 3
+      },
+      {
+        "type": "resetStoryline",
+        "flags": [
+          "king_dead",
+          "hollow_king_risen",
+          "morcant_unmasked",
+          "necromancer_defeated",
+          "nestor_broken",
+          "nestor_lieutenant",
+          "nestor_gate_captain_taken",
+          "nestor_counting_house_found",
+          "nestor_gate_kept_sweet",
+          "kv_king_poison_suspected",
+          "usurper_fallen",
+          "king_body_recovered",
+          "rite_of_return_found",
+          "anselm_recruited",
+          "king_raised_this_time"
+        ],
+        "flagPrefixes": [
+          "secret_",
+          "throne_",
+          "rite_",
+          "ruler_",
+          "discredited_"
+        ],
+        "factionStats": [
+          "gilded_chamber.exposure",
+          "azure_conclave.exposure",
+          "radiant_order.exposure",
+          "gilded_chamber.suspicion",
+          "azure_conclave.suspicion",
+          "radiant_order.suspicion",
+          "necromancer.dread"
+        ],
+        "quests": [
+          "nestor_end_rat_king",
+          "nestor_end_lieutenant"
+        ],
+        "questPrefixes": [
+          "throne_",
+          "restore_"
+        ],
+        "items": [
+          "proof_thornfang_payments",
+          "proof_chamber_arsenal",
+          "proof_forged_decrees",
+          "proof_conclave_stipends",
+          "proof_ley_conduit",
+          "proof_binding_sigil",
+          "proof_purge_testimony",
+          "proof_staged_miracles",
+          "proof_suppressed_rite",
+          "the_hollow_crown",
+          "morcants_casebook",
+          "west_gate_confession"
+        ]
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "necro_pits_cleared"
+          }
+        ],
+        "then": [
+          {
+            "type": "setFlag",
+            "flag": "necro_rites_begun"
+          },
+          {
+            "type": "factionStat",
+            "faction": "necromancer",
+            "stat": "dread",
+            "set": 0
+          }
+        ]
+      },
+      {
+        "type": "text",
+        "text": "🕊️ In time, Isaborne settles back into its old, uneasy peace. The court factions return to their scheming, Nestor to his ledgers, and somewhere, patient and kind, a physician to his work."
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "zoneState",
+            "zone": "kedric_valley",
+            "states": [
+              "nestors_road",
+              "barrows_wake"
+            ]
+          }
+        ],
+        "then": [
+          {
+            "type": "setZoneState",
+            "zone": "kedric_valley",
+            "state": "kings_peace"
+          }
+        ]
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "zoneState",
+            "zone": "greenwood",
+            "states": [
+              "thornfang_rule",
+              "grey_blight"
+            ]
+          }
+        ],
+        "then": [
+          {
+            "type": "setZoneState",
+            "zone": "greenwood",
+            "state": "quiet_wood"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "icon": "📜",
+    "id": "palace_writ_of_audience",
+    "name": "A Writ of Audience",
+    "conditions": [
+      {
+        "type": "any",
+        "conditions": [
+          {
+            "type": "reputation",
+            "faction": "gilded_chamber",
+            "min": "friendly"
+          },
+          {
+            "type": "reputation",
+            "faction": "azure_conclave",
+            "min": "friendly"
+          },
+          {
+            "type": "reputation",
+            "faction": "radiant_order",
+            "min": "friendly"
+          },
+          {
+            "type": "quest",
+            "quest": "vessaline_invitations",
+            "status": "done"
+          }
+        ]
+      }
+    ],
+    "description": "The palace is closed to anyone without a Writ of Audience, granted by the Lord Chancellor's office to those a patron at court will vouch for. The party has such a friend now. Master Orrin Vale, at the Palace Gates, will draw up the writ, for the Chancellery's fee.",
+    "offerText": "\"A patron, I see.\" Vale makes a small, precise note. \"Very well. The Chancellery's fee is twenty-five gold. The writ admits you to the Courtyard and the offices of the court. Not the King's bedchamber, before you ask.\"",
+    "completeText": "Vale signs the writ, sands it, seals it in green wax and hands it over with two fingers. \"Do try not to embarrass whoever vouched for you.\" Captain Hollis reads it twice, slowly, and steps aside.",
+    "goals": [
+      {
+        "type": "gather",
+        "item": "gold",
+        "count": 25,
+        "text": "Pay the Chancellery's fee (25 gold)"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveItem",
+        "item": "writ_of_audience",
+        "count": 1
+      },
+      {
+        "type": "openPath",
+        "from": "isaborne_palace_gates",
+        "to": "palace_courtyard"
+      },
+      {
+        "type": "giveXp",
+        "amount": 5
+      }
+    ]
+  }
+]

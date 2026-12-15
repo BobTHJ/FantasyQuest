@@ -1,0 +1,3091 @@
+# Text RPG — starter framework
+
+A data-driven, mostly-text RPG that runs in the browser. Game **content** lives in
+JSON files under `content/`; the **engine** in `src/` reads that content and runs it.
+You add content by adding files: no code changes needed.
+
+## Running it (Windows)
+
+1. Install **Node.js LTS** from https://nodejs.org and **VS Code** from https://code.visualstudio.com
+2. Unzip this folder somewhere, then in VS Code: *File → Open Folder…* → pick `text-rpg`
+3. Open the terminal (*Terminal → New Terminal*) and run:
+   ```
+   npm install
+   npm run dev
+   ```
+4. Open the address it prints (usually http://localhost:5173).
+
+When `npm run dev` is running, saving any content file reloads the game right away.
+Your progress is kept in the browser, so you pick up where you left off. Use **New game** to restart.
+
+| Command            | What it does                                              |
+|--------------------|-----------------------------------------------------------|
+| `npm run dev`      | Play while you edit                                       |
+| `npm run validate` | Check all content for typos and broken links between ids  |
+| `npm run build`    | Validate, then build a finished game into `dist/`         |
+
+## Writing content: names and descriptions
+
+Write reusable things (cards, buffs, items, loot tables, stances, skills, mob types, races, classes) so they still make sense
+somewhere else later. Give them descriptive names, and describe what they *are* or *do*, not who uses them or where they
+turn up: "An ear-splitting squeal that drives the user into a frenzy", not "The Rat Matriarch's card". The monster, location
+or encounter that uses something can say so in its own description. Ids never show in the game, so they can stay as they are.
+
+## Admin mode (in-game editor)
+
+Open **☰ Menu → 🛠 Admin mode**. While it's on:
+- **✏️ buttons** appear next to things in the game: the current location and encounter,
+  icons in the story, and entries in the Inventory and the Archive.
+- **🗂 Content** (in the menu) lists *everything* of every type, discovered or not, with search,
+  **+ New**, **✏️ Edit**, plus **Go** (teleport to a location) and **▶ Run** (start an encounter) for testing.
+- The editor has a **form view** for common fields and a **JSON view** for the whole entry
+  (fields the form doesn't know about are kept and can be edited there).
+  **Duplicate** makes a copy with a new ID; **Delete** warns you if other content still uses it.
+- Saving checks the entry for problems first (e.g. pointing to an encounter that doesn't exist).
+  You can still choose **Save anyway** and fix it later.
+- **⚙️ Settings** (in the menu) holds game-wide options, saved in `content/game.json`:
+  - **Starting location**: where a new game begins (`"startLocation"`). Games in progress stay where they are. The example starts new characters at the
+    **Training Ground** (next to the village, 1 Explore away), where rats make the first fights (race Rat, mob type **Vermin**: +25% poison resistance, drops tails and scraps, skinnable).
+    Seven kinds, costing more threat the tougher they are (threat = level × rank): Rat and Skittering Rat (1), Giant Rat and
+    Plague Rat (2; its bite can give **Rat Fever**, −2 CON / −1 STR per stack for 2 battles), Two-headed Rat (3; bites twice per
+    Attack), the rare Swollen Rat (3; never flees, and always drops something it swallowed: the `swallowed_goods` table of
+    coins, gems and trinkets) and the rare elite Rat Matriarch (level 2 × elite 2 = 4; plays **Shrill Squeal**). A level-0
+    character's threat of 1–5 meets mostly 1–3 plain rats; the harder ones show up as the party levels;
+    Home stays the village.
+  - **Home (respawn location)**: where the party wakes up after being defeated, or after collapsing outside a battle (`"respawnLocation"`), and where companions can join or leave the party.
+    "Same as the starting location" removes the setting.
+
+**Where edits go:** with `npm run dev`, saving writes straight into your `content/` files
+(new entries go in a new file or an existing one you pick) and the game reloads.
+In a built copy with no dev server (`npm run build`, or the online prototype), edits are kept
+in that browser only. Use **Export** in the Content view to copy them into your files.
+
+IDs can't be renamed after creating, because other content refers to them. Use Duplicate, then delete the old one.
+
+Admin mode is open to anyone for now. When there's a login, restrict it in `src/admin/session.js`
+(`available`), and swap the save adapter in `src/admin/backend.js` for one that talks to your server.
+
+## AI content generation (✨ Generate)
+
+In admin mode, **☰ Menu → ✨ Generate** (also in the Content view) lets you describe what you want,
+e.g. *"an abandoned mill east of the village, haunted by the miller, 4 encounters and one rare item"*.
+Claude writes it in the game's format, linking to your existing content. Then:
+- The content checker runs on the result; problems are sent back to Claude to fix automatically (up to 2 times).
+- Everything comes back as **drafts**, marked *new* or *update* (e.g. the village gets a new path added to its table).
+  **✏️ Review** opens a draft in the editor; **✕** drops it; **Save all** writes them to your files together.
+- In any editor, **✨ AI** revises that one entry: *"add a choice to bribe the guard"*, *"make this creepier"*.
+- **World notes**: put your setting, tone and naming style in `"worldNotes"` in `content/game.json`.
+  It's included in every request, so generated content stays consistent.
+
+### Setup (one time)
+1. Create a Claude API account at https://platform.claude.com and add billing/credits.
+   API usage is billed separately from a Claude.ai subscription.
+2. Create a key at https://platform.claude.com/settings/keys (it starts with `sk-ant-`, and is only shown once).
+3. In the project folder, copy `.env.example` to a new file named `.env.local` and paste the key after `ANTHROPIC_API_KEY=`.
+4. Stop `npm run dev` (Ctrl+C in the terminal) and start it again. "Using claude-sonnet-5-5" appears under the Generate button.
+
+`.env.local` stays on your computer. It's only read by the dev server, never sent to the browser or
+included in builds, and it's in `.gitignore` so it won't be uploaded if you use Git.
+(If you've set `ANTHROPIC_API_KEY` as a Windows environment variable, that takes priority over the file.)
+
+Options in `.env.local`: `RPG_AI_MODEL` (`claude-haiku-5-5` is cheaper and faster, `claude-opus-5-5` most capable),
+and `ANTHROPIC_WORKSPACE_ID` (only needed if your key isn't scoped to a workspace).
+Each Generate shows the tokens it used, which you can compare against pricing in the Console.
+
+**No API key?** Click **Use a chat instead**: it copies the full prompt so you can paste it into a regular
+Claude chat, then paste the JSON reply back in to get the same drafts.
+
+How it's built: `src/admin/ai.js` builds the prompt from the JSON schemas, encounter types, existing content
+and world notes. When you add a new encounter type, add a line for it in `ENCOUNTER_NOTES` there.
+`scripts/admin-plugin.js` relays the request to the Claude API with your key.
+
+## Public playtest server (Cloudflare)
+
+`server/worker.js` is a Cloudflare Worker that serves the **playtest build** (`dist-playtest`: no admin mode, editor or
+API key) to anyone, with **player accounts**. Players log in with an email and password, and their characters are saved
+to their account, so they can play from any device.
+
+- **Accounts:** register, log in, log out, change password (other devices are logged out). Passwords are stored as
+  PBKDF2-SHA256 hashes (100,000 rounds, random salt). Sessions are a random token in an HttpOnly, Secure, SameSite=Lax
+  cookie (30 days); only its SHA-256 is stored. Requests from other sites are refused. An email is locked out of
+  logging in for 15 minutes after 10 failed tries (a network address after 50).
+- **Forgotten passwords:** with email set up (`MAIL_FROM`, `APP_URL` and the secret `RESEND_API_KEY`, through Resend,
+  which needs a domain you own), "Forgot your password?" emails a one-hour, one-use reset link. Until then players are
+  told to ask the admin: anyone whose email is in `ADMIN_EMAILS` (or `ADMIN_EMAIL_HASHES`, SHA-256 hashes, so a public repository doesn't show addresses) has **🛠️ Reset link for a player** in the game menu.
+- **Saves:** the same `/api/saves` API as the dev server (`scripts/save-plugin.js`), one set per account, in D1.
+  Online, a changed save is sent 15 seconds after the last change, or straight away when the page is hidden or closed
+  (fewer database writes). The first time someone logs in on a browser with characters saved from before, they're
+  asked whether to import them (the browser copies stay as a backup).
+- **The Auction House:** the same `/api/auction` API as `scripts/auction-plugin.js`, run by one Durable Object
+  (`AuctionHouse`) so changes happen one at a time on the server's clock. A character id belongs to the account that
+  first used it, so nobody can post, bid or collect mail as someone else's character.
+- **Without the server** (`npm run dev`, the published preview, tests) there's no log-in: `src/ui/account.js` finds no
+  account server and the game starts as before.
+
+**Files:** `wrangler.toml` (Worker, assets, D1 database `DB`, Durable Object `AUCTION`, settings), `server/migrations/`
+(database tables), `.github/workflows/deploy.yml` (every push to `main` builds the playtest, applies database migrations
+and deploys).
+
+**Try it locally:** `npx wrangler d1 migrations apply DB --local`, `npm run build:playtest`, then
+`npx wrangler dev --var ADMIN_EMAILS:you@example.com` and open http://localhost:8787.
+
+**Free-plan limits (Cloudflare Workers Free):** 100,000 requests a day; D1: 5 million rows read and 100,000 rows
+written a day, 500 MB per database. Static files are free and unlimited. The Workers Paid plan ($5 a month) raises these to
+millions of requests.
+
+## Skill trainers
+
+An NPC with **`"teachesSkills"`** (`src/engine/skillTraining.js`; NPC editor → **Teaches skills**) teaches skills:
+```json
+"teachesSkills": { "skills": ["skinning", "butchering"], "goldPerLevel": 15, "maxLevel": 5 }
+```
+- Talking to them shows **📚 Learn Skills**: each skill they teach, the next level and its cost, with buttons to put in
+  **1 TU**, **5 TU** or **All** the character's TU (never more than the level still needs), and a picker for who trains
+  when you have companions.
+- **Gold:** `goldPerLevel` × the level being learned (default 15: level 1 = 15, level 3 = 45), paid once when a level is started.
+- **TU:** level 1 = **50 TU**; each later level = **5 × the level** (level 2 = 10, level 5 = 25). A character holds at most 24 TU,
+  so each session puts in as much TU as they have, and the first level takes several visits.
+- **Progress** is saved per character and skill. Any trainer of that skill can carry it on, and it shows on the
+  character's **Skills** tab with a progress bar ("Training level 1: 24/50 TU"), even before level 1.
+- `maxLevel` (default 5) is the highest level that trainer can teach. A skill's own `maxLevel` still applies.
+
+**Greenwood Village's trainers** each have their own encounter (weight 1 each, so one turns up now and then):
+
+| Trainer | Teaches |
+|---|---|
+| Tobin the Huntsman | Skinning, Butchering |
+| Ilse the Clothier | Leatherworking, Tailoring |
+| Hedda the Herbwife | Foraging, Herbalism, Alchemy |
+| Dagny the Smith | Mining, Blacksmithing, Jewelcrafting |
+| Osric the Woodwright | Lumberjacking, Carpentry |
+| Bess the Innkeeper | Fishing, Cooking |
+| Sergeant Holt | Leadership |
+
+**Trainers in Isaborne** (non-explorable venues):
+
+| Trainer | Where | Teaches |
+|---|---|---|
+| Magister Selwyn Ash | Magisterium Tower | Scribing |
+| Adept Halcyon Marr | Magisterium Tower | Essence Collecting, Ley Draining |
+| Ottoline Marsh, Antiquarian | The Auction House (Trade District) | Archaeology |
+
+Ishaq the Glassblower (the Cistern Bazaar, the Saltreach) teaches Glassblowing.
+
+## Character screen: where stats come from
+
+On a character's **Summary**, hover over any attribute, combat stat or the HP/MP bar (or click/tap it) to see every
+source adding to it: the base (race, or a pet's creature and level gains), class training points and abilities, race
+bonuses, each piece of gear, and each active buff or debuff (with stacks), with the total. Derived stats also show the part
+that comes from attributes (e.g. Dodge from AGI). The breakdown comes from `src/engine/statSources.js`, which lists the same
+sources the game adds up, so it always matches the numbers shown.
+
+**Monsters and NPCs** get the same tooltips in their stats popup (click them in the sidebar), from `creatureBreakdown`:
+the base attributes (their race's, overridden by their own), level gains (×2 for elites, ×5 for bosses), race bonuses,
+their own innate bonuses and damage types, their mob type's damage types, and buffs. Outside battle that's their innate
+buffs; in battle it's every active buff, plus their stance and any mount. Elite and boss HP/MP multipliers get their own line.
+
+## Behaviors: the battle AI (and auto-battle)
+
+Every creature picks its actions from a ranked list of **behaviors** (`src/engine/combat/behaviors.js`): monsters and
+NPCs (`"behaviors"` in their content, editable in the admin editor), escort allies, and the player's characters and pets
+on **▶ Auto-battle**. Each turn the list is read top to bottom; the first behavior that comes up (its `"chance"`, default
+100%) and finds something to do picks the action. If none does, the **fallback** runs: advance on a random enemy if not in
+melee, then an attack card, then a basic attack. Creatures with no list at all also **flee at 20% HP** first. A creature
+whose list has no `fleeBelowHp` **never flees**: if nothing it can do reaches anyone, it waits for an opening instead.
+
+```json
+"behaviors": [
+  { "type": "healAlly", "hp": 60 },
+  { "type": "debuffEnemy", "target": "lowestHp", "chance": 60 },
+  { "type": "engage", "target": "lowestHpShare" },
+  { "type": "specialAttack" }, { "type": "basicAttack" }
+]
+```
+
+| Group | Behaviors |
+|---|---|
+| Self-preservation | `fleeBelowHp` (hp %), `healSelf` (hp %), `avoidMelee` (never advances; withdraws from melee once a round if it has ranged attacks), `stanceWhenHurt` (hp %, stance), `keepStance` (stance, e.g. flyers back into Flying) |
+| Choosing an action | `healAlly` (hp %, target), `buffAllies`, `debuffEnemy` (skip targets that already have it), `buffSelf` (a buff card or item on itself, if the buff isn't up), `useDefense` (a `defense` card, optionally only at or below an HP %), `useUtility` (a `utility` card), `useCard` (`card`: one chosen card, whenever it's in hand), `useTag` (tag, target), `specialAttack`, `basicAttack` |
+| Choosing a target | `engage` (target, switch): advance on an enemy, optionally leaving a fight for a better target |
+| Auto-battle (PCs/pets) | `stopBelowHp` (hp %), `stopAllyDown`, `stopTough` (elite/boss): hand control back to the player (each once per battle) |
+
+**Target rules:** random, lowestHp, highestHp, lowestHpShare (most hurt), weakest / strongest (by level), myTarget
+(current melee target), attackers (whoever is fighting it).
+
+**Card tags** are worked out from a card's effects (`src/engine/combat/actionTags.js`): Attack, Melee, Ranged, Advance,
+Heal, Buff, Debuff, Control, Support, Self, Spell. A card can add its own with `"tags"`. They show in card tooltips
+and in the editor, and `useTag` / `healAlly` / `buffAllies` / `debuffEnemy` find cards (and, for PCs, usable items) by them.
+
+**Your characters:** each PC and pet has a **🧠 Behaviors** tab. Reorder, change the chance, set each behavior's options,
+add or remove, or reset to the defaults:
+- stop when hurt (30%);
+- stop if an ally falls;
+- heal itself at 40%;
+- engage, then attack cards, then basic attacks.
+
+Hired companions start with their template's `"behaviors"`, if it has any. In a fight, **▶ Auto-battle** (on the turn line)
+lets the party's behaviors play out the rest of the battle at once, until it ends or a stop behavior says "⏸ Auto-battle
+stopped: you are at 28% HP. Your move."
+
+**Content:** every monster and NPC has a list suited to its role:
+- mindless undead, fungi and spirits, bosses and elites never flee (no flee behavior);
+- healers heal hurt allies and stay out of melee;
+- casters and archers avoid melee and pick off the weakest;
+- flyers stay airborne and dive on the weakest;
+- wolves gang up on the most hurt;
+- rogues go for the lowest HP;
+- tanks taunt.
+
+Story NPCs and named quest targets have no flee behavior, so a quest can't be lost to a fleeing target. The old
+`"ai": { "fleeBelow": 0.25 }` still works (it becomes `fleeBelowHp` 25), but content now uses behaviors.
+
+## Combat
+
+**Choosing actions.** On a character's turn the actions show as two rows of cards (shaped like trading cards):
+the **🃏 Hand** (cards drawn from the deck; ones with nothing in reach show dimmed) and the **⚔️ Actions** that are
+always there (Attack, Advance, Flee, Dismount, Shift stance, Use Item). Each card shows its AP cost in the corner.
+An action that could go several ways (🎯 2 = two targets) opens a chooser of targets, with each target's HP; with
+only one possible target it happens at once. Shift stance and Use Item open their own lists the same way.
+A basic action that can't be used right now (Attack with nothing in reach, Advance or Flee in a stance that holds you in
+place, Shift with no other stance known…) stays in the row **greyed out**: hover or tap it to see why, e.g. "Out of
+reach: the Dusk Owls are flying. Only ranged attacks reach a flyer, until it dives on you." The reasons come from
+`whyUnavailable` in `src/engine/combat/actions.js`.
+
+**Stats.** Every creature (the player, NPCs, monsters) has the same stat block:
+level, HP, MP and 8 attributes (Strength, Agility, Dexterity, Constitution, Wisdom,
+Intelligence, Charisma, Perception). Attribute scale, in 10-wide bands:
+
+| Value | 0–5 | 6–15 | 16–25 | 26–35 | 36–45 | 46–55 | 56–65 | 66–75 | 76–85 | 86–94 | 95+ |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Band | Dismal | Poor | **Average** (human 20) | Good | Great | Superb | Exceptional | Heroic | Legendary | Mythic | God-like |
+
+In content:
+```json
+"level": 1, "mp": 0,
+"attributes": { "agility": 24, "perception": 28, "intelligence": 6 },
+"attack": { "name": "Bite", "damage": [1, 2] },
+"ai": { "fleeBelow": 0.2 }
+```
+Missing attributes count as 20. **Max HP = Constitution** and **Max MP = Intelligence** for every creature (plus any Max HP / MP bonuses from classes, gear and
+buffs); there are no separate HP/MP fields. The player starts at level 0 with all 20s (so 20 HP and 20 MP) and a 1–3 Punch
+(override under `"player"` in `game.json`). **Click your character in the sidebar** to open their page (Summary, Equipment and Deck tabs).
+
+**Monster and NPC levels.** A creature's `"attributes"` are its **level-0 base** values. For every level it gains
+**+1 to one of its 3 highest base attributes** (its primaries, picked at random among them) and **+1 to a random attribute**
+(any of the 8, so sometimes a primary gets both). Set `"primaryAttributes": ["agility", "perception"]` to choose the
+primaries yourself. Each monster in a battle rolls its random gains fresh, so two level-5 wolves can differ a little.
+The Bestiary and the editor show a fixed sample roll. In admin mode, the editor's **At this level** box previews the result
+as you change the level or attributes. The player doesn't use this rule. Tune the gains in `rules.js`
+(`LEVEL_PRIMARY_COUNT`, `LEVEL_PRIMARY_GAIN`, `LEVEL_RANDOM_GAIN`).
+
+**Experience and player levels.** Each creature killed in a battle is worth **1 XP + 1 XP per level**
+(a level-3 monster gives 4); a creature that **fled** is worth **half** that. A share is the total divided among party members
+who didn't die (fled ones count). Members who **fled** get a **half share**, and the other half of their share goes to the
+members who **stayed** (split equally); defeated members get nothing. If **nobody** is still standing (the whole party fled or
+fell), the battle wasn't won and **no XP** is gained. A solo player gets everything for a win and nothing after fleeing or losing.
+After each battle the log shows an **Experience** summary: the total (kills and fled creatures), then one line per party member
+("You: +2 XP", "+1 XP (half share: fled)", or "0 XP (defeated)"), or "No experience: the party didn't win the battle".
+Total XP to reach a level: **10, 30, 60, 100, 150…** (10 × triangular numbers). Each level gives a **level point**
+for training in a class at a trainer NPC (see Classes). Your character page (click them in the sidebar) shows level,
+an XP bar and unspent points. Story rewards can give XP with the effect `{ "type": "giveXp", "amount": 5 }`.
+Story XP (encounter choices, quest rewards, a story challenge's outcome) is **shared equally** by the living party: PCs
+and their pets, like battle XP ("Experience: 10 XP, shared by 2.", then a line each); the Dead get none. When one
+character is acting (drinking a potion, using a skill, attempting a challenge step) the XP is theirs alone.
+Console tip: `game.giveXp(25)`. Tune it in `rules.js` (`XP_PER_KILL`, `XP_PER_KILL_LEVEL`, `FLED_CREATURE_XP`, `FLED_MEMBER_SHARE`, `XP_LEVEL_STEP`, `LEVEL_POINTS_PER_LEVEL`).
+
+| Attribute value | 10 | 20 | 30 | 50 | 100 |
+|---|---|---|---|---|---|
+| AP per round (AGI & PER) | 5 | 10 | 15 | 25 | 50 |
+| Starting AP range (DEX & PER) | 0–5 | 0–10 | 0–15 | 0–25 | 0–50 |
+| Physical action cost (DEX) | 113% | 100% | 90% | 75% | 53% |
+| Max HP (CON), Max MP (INT) | 10 | 20 | 30 | 50 | 100 |
+| Resist physical / magic debuffs (CON / CHA ÷ 200) | 5% | 10% | 15% | 25% | 50% |
+| Damage, recovery (STR, STR / WIS) | ×0.75 | ×1 | ×1.25 | ×1.75 | ×3 |
+| Dodge (AGI) | −4% | 0% | 4% | 12% | 32% |
+
+AP is fractional. Base action costs: Attack 10, Advance 5, Flee 7. Hit chance is 85% minus the target's dodge.
+
+**Turns (Action Points).** At the start of a battle, each creature gets random AP from 0 to its initiative.
+The creature with the most AP acts and pays the action's cost. If anyone ends up below 0 AP, the round ends
+and everyone gains their AP-per-round. Monsters act automatically; the game waits on your turns.
+
+**Melee targets.** Each creature has at most **one melee target**.
+- **Advance** on an enemy makes it your melee target, replacing any previous one.
+- **Closed in on:** a creature with **no** melee target that becomes someone's melee target (Advance, or a card like
+  Lunge) takes that someone as its own melee target. One that already has a target keeps it. (A mounted rider
+  follows its mount instead.)
+- A **melee attack** is allowed only against your own melee target, or a creature whose melee target is you.
+  Melee attacks are the Basic Attack unarmed or with a melee weapon, cards with `"target": "engaged"`, and items with `"target": "engaged"`.
+  So if two wolves advance on you, you can hit both of them, but not a third wolf that hasn't come for you until you advance on it.
+- **Ranged attacks hit anyone:** weapons with `"attack": { …, "ranged": true }`, and cards or items with `"target": "enemy"` (the sample Throwing Knife and Fire Bomb). The Short Bow and Leather Sling are ranged weapons.
+- **Flee:**
+  - **With a melee target of your own**, the button reads **Flee (withdraw from melee)**. It always works: it clears
+    your melee target and everyone else's on you, and you stay in the battle.
+  - **With no melee target**, it reads **Flee (leave battle, 70%)**: a roll to get away. The chance is 70%, minus 10% for
+    each enemy whose melee target is you, plus any `"fleeChance"` bonus (the Hare's-Foot Charm adds 10%). On a failure
+    you spend the AP and stay ("You try to flee, but can't get away!").
+  - Monsters follow the same rules, so a monster that wants to flee may need a turn or two to get away.
+- The sidebar shows `⚔→ Wolf A` (your melee target) and `⚔← Wolf A, Wolf B` (who has you as theirs).
+- A defeated creature stops being anyone's target.
+
+**Battles in content:** `{ "type": "battle", "monsters": [{ "id": "wolf", "count": 2 }], "onVictory": [...] }`.
+Each defeated monster gives its `"rewards"`. The battle is lost only when every character and pet
+the player controls is down; then the whole party (the Dead too) wakes up at Home (`respawnLocation`,
+default: the start) with half HP. Out of combat you recover HP (and MP) on every Explore or journey.
+
+**The sidebar** shows HP/MP of everyone in the room: you, the monsters in a fight
+(with their AP, melee target ⚔→ and who targets them ⚔←), or the NPC you're talking to.
+
+**Tuning:** every number and formula is in `src/engine/combat/rules.js`, with comments:
+the attribute scale, AP per round, action costs and DEX speed-up, hit chance, damage, regeneration, defeat. New actions (spells,
+skills) go in `src/engine/combat/actions.js`; monster decision-making is `chooseAction` there.
+Admin tip: in the browser console, `game.heal()` restores your HP/MP.
+
+## Damage types
+
+All damage has a **supertype** and a **sub-type** (`src/engine/combat/damageTypes.js`):
+- **Physical:** slashing, bludgeoning, piercing, poison.
+- **Magical:** fire, frost, shock, wind, earth, light, dark, force.
+
+**Where the type comes from:**
+- **Basic attacks:** `"attack": { "name": "Slash", "damage": [2, 4], "damageType": "slashing" }`. Fists and attacks with no type are bludgeoning.
+  Add `"hits": 2` for several separate attack rolls per Attack action (the Two-headed Rat); each can hit, miss or crit, and it stops once the target falls.
+- **Effects:** `{ "type": "damage", "amount": [2, 3], "damageType": "fire" }` in procs, cards, items and buffs. Default: force.
+- **Card strikes:** a weapon strike uses the weapon's type unless the card says otherwise (`{ "type": "strike", "damageType": "slashing" }`).
+- The log names the type: "Your slash hits the Grey Wolf for 3 slashing damage."
+
+**Four stats per type** (all 0 by default):
+| Stat | Effect | Example |
+|---|---|---|
+| `bonus` | flat extra damage dealt | `+1` → each slashing hit does 1 more |
+| `multiplier` | extra damage dealt | `0.1` → +10% |
+| `resistance` | share of damage ignored when hit | `0.25` → −25%; negative = vulnerable; `1` = immune |
+| `reduction` | flat damage subtracted from each hit taken | `1` |
+
+`damage = round(((base + bonus) × (1 + multiplier)) × (1 − resistance) − reduction)`, at least 0.
+Resistance is capped between −100% and 100%. Fully stopped hits are logged as "you shrug off the piercing damage."
+
+Stats are written as `"damageTypes"`. A key can be a sub-type, a supertype (`physical`, `magical`: applies to all its sub-types) or `all`:
+```json
+"damageTypes": { "fire": { "resistance": 0.5 }, "physical": { "reduction": 1 }, "slashing": { "bonus": 1, "multiplier": 0.1 } }
+```
+- **Where they can go:**
+  - in **bonuses** (gear, buffs, class abilities; they stack like other bonuses);
+  - on **monsters** and **NPCs**;
+  - on **mob types**, which give inherent stats to all their monsters, added to each monster's own.
+- **Character sheets and stat popups** show a **Damage types** table of only the non-zero types, with "Show all damage types" to unfold the full table.
+- **Item and buff descriptions** list them ("15% Piercing resistance", "Physical damage taken −1").
+
+Samples:
+| Where | What |
+|---|---|
+| Weapons | Rusty Sword and Ember Blade slash; the Throwing Knife pierces; the Ember Blade's procs and the Fire Bomb do fire; the Wand of Sparks does shock |
+| Monsters | Wolves bite (piercing), except **Old Greymaw**'s Crushing Jaws (bludgeoning); Greymaw also has −1 physical damage taken |
+| NPCs and cards | Bandit daggers pierce, and Ottilie's basket bludgeons; the Hamstring card slashes |
+| Mob type | **Beast**: frost resistance 25%, fire vulnerability 25%; the **Scarfaced Wolf** adds 20% slashing resistance |
+| Gear | Wooden Shield −1 physical damage taken; Thornweave Vest 15% piercing resistance; Leather Cap 10% bludgeoning resistance; Copper Ring 5% magical resistance |
+| Buffs | **Braced** −1 physical damage taken; **Blessed** 50% dark resistance and +1 light damage |
+| Classes | Warrior *Sword Training* (+1 slashing every 3 levels); Scout *Sharpshooter* (+5% piercing every 2 levels) |
+
+The Poisoned buff's venom is **poison** damage.
+
+**Wisdom** gives magical resistance: **+0.1% per point above 20** (−0.1% per point below), on top of any other
+magical or per-type resistance. So WIS 30 = 1% and WIS 10 = −1%. It shows in the Magical row of the damage-type table.
+
+## Stances
+
+Stances are content (`content/stances/`, **Content → Stances**; the code is in `src/engine/combat/stances.js`).
+- Each creature has **one stance at a time** in battle, shown as a chip in the sidebar and explained in its stats popup.
+  Getting a different stance, by choice or not, replaces the old one.
+- Stances only exist during battle; every fight starts fresh.
+
+**Starting a battle:**
+- Everyone starts **Balanced**, unless something gives them an alternate **starting stance** (`"startingStance"`).
+  That can be a monster/NPC (innate), equipped gear, or a class ability. If there are several, one is picked at random.
+- Everyone knows the basic stances: **Balanced, Offensive and Defensive**.
+  More are learned from gear and class abilities (`"stances": [...]`); monsters and NPCs can know extra ones too.
+
+**Changing stance:**
+- **🔀 Shift stance** (5 AP, always available) opens a list of the stances you know.
+- Effects can **force** a stance on anyone, known or not: `{ "type": "setStance", "stance": "prone", "target": "other" }`.
+  This works in cards, procs and items.
+
+| Stance | Effect |
+|---|---|
+| ⚖️ **Balanced** | Default, no changes |
+| 🗡️ **Offensive** | +10% hit, +5% crit, +15% damage; −10% dodge, +1 damage taken per hit |
+| 🛡️ **Defensive** | The opposite: −10% hit, −5% crit, −15% damage; +10% dodge, −1 damage taken |
+| 🛌 **Prone** | −10 AGI, −10 PER, but +40% dodge against **ranged** attacks |
+| 🤸 **Overextended** | −20% dodge, takes 20% more damage, and **20% of its actions fail** (AP, card or charge still spent) |
+| 🧘 **Focused** | +20% hit and +50% damage with **magical** attacks; **can't move** (no Advance/Flee). Some spells need it |
+| 🪽 **Flying** | Out of melee with creatures on the ground, except the one it targets itself (it swoops on it). Non-flyers can't Advance on it; ranged attacks still reach it |
+| 🗿 **Planted** | −2 damage taken per hit (better than Defensive), +10% crit resist; **can't move** |
+
+**What a stance can have:**
+- `bonuses`, like gear (penalties are negative numbers);
+- optional `procs`;
+- `rules`: `noMove`, `failChance`, `flying`, `rangedDodge` and `magicAccuracy`, plus `bad`, which makes monsters shift out of it.
+
+**Cards** can require a stance: `"requiresStance": ["focused"]`. They can also require gear: `"requiresEquipped": ["shield"]` means the user
+needs equipped gear with one of those tags (monsters and NPCs count their own `"tags"`). **Shield Bash** needs a shield
+(the Wooden Shield and Wooden Buckler have the **Shield** tag), and its **Dazed** lasts 2 rounds. A card that can't be played
+still shows in the hand, dimmed, and its tooltip says what it needs.
+
+**Monster behaviour:**
+- Monsters shift back to their usual stance after being knocked into a **bad** one.
+- A monster that can't move and can't reach anyone shifts out of a no-move stance.
+- A monster that knows Flying takes off to reach a flyer.
+
+**Samples:**
+| Where | Stance use |
+|---|---|
+| Grey Wolf Darter | starts Offensive |
+| Scarfaced Wolf | starts Defensive |
+| Old Greymaw | starts Offensive and knows Planted |
+| Pack Alpha | new **Bowl Over** card: knocks its target Prone |
+| **Dusk Owl** (new forest monster) | starts **Flying** and uses **Dive** (swoops on a target); a thrown Throwing Knife reaches it anytime |
+| Wooden Shield | teaches **Planted** |
+| Wand of Sparks | teaches **Focused** and adds **Arc Bolt** spells, which need it |
+| Warrior *Battle Ready* (level 4) | starts battles Offensive |
+| Scout *Sidestep* (level 3) | 30% when you dodge: the attacker becomes Overextended |
+
+## Critical hits
+
+Basic Attacks and card strikes can be **critical hits**. Four stats (`BASE_CRIT_*` and `critOdds` in `src/engine/combat/rules.js`):
+
+| Stat | Starts at | Effect |
+|---|---|---|
+| **Crit chance** (`critChance`) | 5% | chance an attack is a critical hit |
+| **Crit damage** (`critDamage`) | 200% | a crit does normal damage × this; `0.25` = 225% |
+| **Crit resist** (`critResist`) | 0 | subtracted from the attacker's crit damage: `0.5` turns a 200% crit into 150% |
+| **Crit avoidance** (`critAvoidance`) | 0 | subtracted from the attacker's crit chance: `0.03` = −3 points |
+
+- A crit never does less than normal damage, and crit chance never goes below 0.
+- The crit multiplies the weapon damage before damage-type bonuses and resistances apply.
+- The log shows **"Critical hit! Your slash hits…"** in bold orange.
+- A new proc trigger, **`crit`**, fires when landing one.
+- Effect damage (procs, bombs, poison) can't crit.
+
+**Where they come from:**
+- The four stats can go in any **bonuses** block: gear, buffs and class abilities. Monsters and NPCs now have their own **Combat bonuses**,
+  with hit chance, dodge, damage and the crit stats.
+- Character sheets show "Critical hits: 10% chance · 225% damage", and "Crit defense" when there is any.
+
+**Samples:**
+| Where | Crit stats |
+|---|---|
+| Rusty Sword | +25% crit damage |
+| Leather Cap | +2% crit avoidance |
+| Wooden Shield | +25% crit resist |
+| Keen Eyes (from the Copper Ring) | +5% crit chance |
+| Scout *Sharpshooter* | +2% crit chance per stack |
+| Grey Wolf Darter | +5% crit chance |
+| Pack Alpha | +10% crit chance; its *Taste of Blood* gives it Blood Frenzy when it crits |
+| Old Greymaw | 50% crit resist and 5% crit avoidance |
+
+## Luck
+
+**Luck** is a character's chance of **one extra roll** every time a loot table is rolled (0.1 = 10%).
+- **Charisma** gives +0.1% per point above 20, and takes 0.1% away per point below 20.
+- **Bonuses** add more: `"luck"` in any bonuses block (gear, buffs, class abilities).
+- Luck never goes below 0%. So CHA 30 = 1%, CHA 10 with the Lucky Clover (+10%) = 9%, and CHA 10 alone = 0%.
+- **Skill loot** (gathering points, Skinning/Butchering…) uses the Luck of the **character using the skill**.
+- **All other loot** (monster drops including type, zone and global tables; `rollLoot` effects in encounters and quests) uses the
+  **highest Luck among the party's characters**.
+- The extra roll only happens if the table is rolled at all: a call whose `chance` fails doesn't get one.
+- The log says "🍀 Luck pays off: an extra roll on the loot!".
+- Character sheets show Luck when it isn't 0.
+- Samples: the **Lucky Clover** (neck, +10% Luck; Mara sells one) and **Blessed** (+5%).
+
+The code is in `src/engine/luck.js`.
+
+## Monster encounters: threat, families, elites and bosses
+
+A battle encounter with a **`table`** builds its fight from the party's **threat level** when it starts (`src/engine/threat.js`):
+1. **Threat** = the total level of everyone in the party (you + escorted NPCs) + a random −3…+5 (+ the encounter's optional
+   `threatBonus`) + the party's **gear threat**, at least 1. The log shows it ("Threat level 6 (party level 3).").
+   Gear (and buffs) can carry a `"threat"` bonus, a drawback for powerful items: `"bonuses": { "threat": 1 }` adds 1 to
+   every fight's threat for each living party member wearing it (negative values make the party stealthier). The Ember Blade
+   has +1 Threat. It's shown on the item and, when not 0, as a **Threat** row on the Character screen (with its sources).
+2. **The first monster:** roll the table (weighted). A monster **costs** its base level (at least 1). Elites cost ×2 and bosses ×5.
+   If it costs more than the threat, discard it and roll again among cheaper monsters, then subtract its cost.
+   If nothing is cheap enough, the cheapest one still appears, so a fight always has at least one monster.
+3. **While threat is left:**
+   - With the extra-monster chance (50%, halved after each extra monster), another monster is rolled the same way.
+   - Otherwise, a random monster already in the fight gains **1 level** for 1 threat.
+     This also happens when no monster on the table is cheap enough.
+
+```json
+{ "id": "forest_wolf", "type": "battle", "text": "A low growl comes from the undergrowth.",
+  "table": [{ "id": "wolf_pup", "weight": 4 }, { "id": "wolf", "weight": 6 }, { "id": "grey_wolf_darter", "weight": 3 },
+            { "id": "scarfaced_wolf", "weight": 3 }, { "id": "pack_alpha", "weight": 1 }] }
+```
+- `"first": "old_greymaw"` always starts the fight with that monster (e.g. the boss of a lair); it still uses threat.
+- The old fixed `"monsters": [{ "id", "count" }]` still works for scripted fights (no scaling).
+
+The numbers are in `threat.js` (`THREAT_RANDOM`, `EXTRA_MONSTER_CHANCE`). With my test runs:
+- At party level 0, fights average 1.4 monsters.
+- At level 3, 1.9 monsters with about 1.5 level-ups.
+- At level 8, 2.9 monsters with about 4.6 level-ups. The Pack Alpha starts showing up around there.
+
+**Families.** Monsters on one table are variations on a theme that share basic attacks and cards, each with its own twist.
+The sample wolf family (`content/monsters/wolves.json`):
+
+| Monster | Level | Twist |
+|---|---|---|
+| Wolf Pup | 1 | Weak, flees at half HP |
+| Grey Wolf | 1 | The standard wolf |
+| Grey Wolf Darter | 2 | Fast; **Hamstring** card (slows you) |
+| Scarfaced Wolf | 2 | Tough; braces when hit; **Savage Maul** |
+| ★ **Pack Alpha** (elite) | 3 | **Rallying Howl**; rages after a kill |
+| ☠ **Old Greymaw** (boss) | 2 | Has every wolf card; enrages at half HP |
+
+Old Greymaw lives in **Greymaw's Den**, a forest encounter that opens after Wolf Cull and has a +10 threat bonus.
+Wolf Cull now counts any beast ("Defeat wolves").
+
+**Ranks** (`"rank"` on a monster; `MONSTER_RANKS` in `rules.js`):
+| | HP, MP, XP, level-up attribute gains | Threat cost | Cards | Other |
+|---|---|---|---|---|
+| ★ **Elite** | ×2 | 2 × level | +1 starting card | may be named (`"unique": true` = one per fight) |
+| ☠ **Boss** | ×5 | 5 × level | +2 starting cards, +1 per round | named, at most one per fight |
+
+Elites and bosses are marked everywhere:
+- Their icon has a gold double frame with a ★, or a glowing pink frame with a ☠.
+- A badge appears next to their name in the sidebar, Bestiary and stats popup.
+- Their sidebar card is highlighted, and the battle intro names them ("☠ Boss Old Greymaw, 2 × Grey Wolf attack!").
+
+Bosses and unique monsters use their name without "the".
+
+**New proc trigger `bloodied`:** fires the first time a creature drops to half HP or less in a fight. It's great for boss
+phases, e.g. Greymaw's Fury: `{ "on": "bloodied", "chance": 1, "effects": [{ "type": "addBuff", "buff": "greymaw_fury", "target": "self" }] }`.
+
+## Story Challenges
+
+A **Story Challenge** (encounter type `storyChallenge`, engine in `src/engine/storyChallenge.js`) is a run of steps that
+succeeds or fails as a whole. Each step is an **attribute check: 5d20 + the attribute, meeting or beating a target number**.
+An average character (attribute 20) rolls about 72.
+
+| Target | Difficulty | Named value |
+|---|---|---|
+| 20–50 | Easy | `"easy"` = 35 |
+| 51–70 | Average | `"average"` = 60 |
+| 71–90 | Difficult | `"difficult"` = 80 |
+| 91–110 | Extremely Difficult | `"extreme"` = 100 |
+| 111–130 | Heroically Difficult | `"heroic"` = 120 |
+| 131–150 | Insanely Difficult | `"insane"` = 140 |
+
+**Goal** (`"goal"`): usually `"successes"` needed before `"failures"` run out (either can be left out), with optional names for
+them (`"successLabel": "Hits"`). For chases and races, a **track**: `{ "name": "Distance", "icon": "🏃", "start": 5,
+"success": { "atMost": 0 }, "failure": { "atLeast": 10 } }`, moved by step outcomes with `"track": -1`. If the steps run out
+first, the challenge fails when it needed successes (or a track win), and succeeds otherwise; `"whenStepsRunOut"` overrides that.
+`"shuffle": true` shuffles the steps and `"draw": 4` uses only that many.
+
+**Steps:** `id`, `name`, `label` (the button), `text`, `attribute`, `difficulty` (a number or a name above), and:
+- **Who:** `"who": "leader"` (default: the main character), `"choose"` (the player picks a PC), `"highest"` / `"lowest"`
+  (the PC with the highest or lowest attribute). `"different": true` must be a PC who didn't do an earlier step
+  (or `["step_id", …]`: not whoever did those). If nobody is left, the step fails automatically
+  (two STR steps with `"different": true` need two strong party members to pull a door open).
+- `"uncounted": true`: a set-up step whose result isn't a success or failure (it can still change later steps).
+- `"conditions"`: the step is skipped unless they pass.
+
+**Step outcomes** (`"onSuccess"` / `"onFailure"`), all optional: `"text"`; `"effects"` (on the PC who rolled: buffs, items,
+XP…); `"count": 2` (counts as two successes/failures); `"track": -2`; `"nextDifficulty": -15` (next step only);
+`"difficulty": 10` (every later step); `"skip": 1` (skip the next steps); `"skipTo": "step_id"`;
+`"end": "success" | "failure"` (decides the challenge now); `"next": "encounter_id"` (ends the challenge without its own
+outcome and branches into another encounter).
+
+**Step order and branching:** by default the steps run in list order. Any step can say where to go next with
+**`"nextStep"`**, and a step outcome or decision option can override it:
+- `"chase"`: that step; `"end"`: no more steps (the goal decides, as when steps run out).
+- `["spot_runner", "think_route"]`: one of them at random.
+- `[{ "step": "within_reach", "if": [{ "type": "track", "atMost": 2 }] }, { "step": ["a", "b"] }]`: the first row whose
+  `"if"` passes. Besides every normal condition, `"if"` can test the challenge itself: `track`, `successes`, `failures` and
+  `stepsTaken` (with `"atLeast"` / `"atMost"`), and `{ "type": "stepResult", "step": "id", "success": true }`.
+
+A looping challenge ends as if its steps ran out after `goal.maxSteps` steps (default 60). Branching challenges show "Step 5"
+in the tracker instead of "Step 5 of 8".
+
+**Decision steps** (`"type": "decision"`) have no roll: the player picks one of the `"options"`. Each option has a `"label"` (its
+button) and any outcome fields (`"text"`, `"effects"`, `"track"`, `"nextStep"`, `"end"`…); `"if"` shows it only when its
+conditions pass. The tracker lists decisions with 🔀 and the choice made.
+
+**The challenge's outcome:** `"onSuccess"` / `"onFailure"`: `{ "text", "effects", "next" }`.
+
+While a challenge runs, a tracker replaces the action buttons. It shows the goal, every step so far (who rolled, the total
+against the target; hover for the dice; and chips summarising what each step's outcome did: buffs, items, XP, easier or
+harder steps, skips) and the current step, with each eligible PC's chance. Exploring, travel and resting
+wait until it's over. The log keeps the full rolls.
+
+**Example: Target Practice** (Training Ground): hit 4 straw targets before the sandglass runs out. Seven steps: mostly DEX
+throws, a WIS "steady your breathing" step that makes the next throw easier, a "retrieve the knives" AGI step anyone can do
+(failing it skips the next throw), and a hard double throw that counts as two hits. Winning gives 2 Throwing Knives, a little XP
+and **Steady Aim** (+5% hit chance for 3 battles) for the whole party. A fresh character wins about half the time.
+
+**Obstacle Course** (STR, CON, AGI): finish all eight obstacles before falling 3 times (a failure limit and no success
+target, so reaching the end wins). A failed rope climb, or failing to catch your breath, makes every later obstacle harder;
+catching it makes the next one easier. Winning gives XP and **Warmed Up** (+2 STR, +2 AGI for 2 battles) for the whole party.
+
+**Catch the Banner-Thief** (CON, PER, INT, CHA, AGI, STR): a branching chase with a **track**. Distance starts at 5; you win
+at 0 and the thief escapes at 9. **Run him down** (CON) alternates with a random tactic (`"nextStep"` lists six: spot him,
+guess his route, rally the recruits, read his feint, herd him into a corner, vault the fence). Once the distance is 2 or
+less, each run is followed by a **decision**: **Tackle him!** (one STR roll that wins or loses the whole chase) or **Keep
+running** (a harder close-quarters run; failing it lets him break away by 3). Tackling is quicker and riskier, running is
+slower and steadier, and they come out about even. Winning gives XP, village reputation and a Healing Draught.
+
+Win rates for a new level-0 character are 50–70% in all three, and they reward different races: elves and halflings do best
+at Target Practice, orcs and dwarves at the Obstacle Course.
+
+## Places to visit: non-explorable locations and resident NPCs
+
+**Connections and discovery:** a connection only shows in the Travel menu (and counts for fast travel) once it's
+**open**. Tick **Always available** on a connection (`"alwaysAvailable": true`) for routes the player should know from the start:
+the way back to where they came from. By default a **sub-location** (a place that can't be explored, with an always-open way
+back to its parent: an inn, a shop, a gate) is *not* always available from its parent: it gets a discovery encounter in the
+parent's Explore table. Once the party has been inside a sub-location by any route (in through a city gate from outside, say),
+the way to it from the parent stays known. (Greenwood Village and the Training Ground → the Guild Hall stay open on purpose.)
+Any other connection opens when the player completes a
+**discovery encounter** (type `path`, `"to"` the destination) in the departure location's Explore table. That encounter
+appears until it has happened once, even if the destination is already known some other way. The discovery itself always
+offers **Travel to …** straight away, however far the destination is; later trips need the usual Explores. The validator warns about a
+connection that can never open. **Unlocking works both ways:** once the way from A to B is unlocked (its discovery or an `openPath`), the
+way back from B to A opens too, if B has a connection back (finding the Slums from the Trade District also opens the Trade
+District from the Slums). Tick **One way** (`"oneWay": true`) on a connection that should only open through its own
+discovery. An "Always available" way out doesn't reveal the way in, so a hidden back room with a door out stays hidden. In the examples, the Forest (from the Village) and the Watch Tower (from the Training
+Ground) need discovering; every way back, the Village ↔ Training Ground link and the Guild Hall are always available.
+
+**Travel:** the **🧭 Travel** menu is always shown under the action buttons. It lists every open destination from here,
+each with its icon and either "✓ Ready" or how many more Explores it needs. Click its header to collapse or expand it (the
+browser remembers your choice); a long list scrolls.
+
+**Location event hooks** (`"hooks"` on a location; `src/engine/hooks.js`): things that happen when the party enters or
+leaves. Each hook has `"on": "enter" | "leave"` and, optionally:
+- `"from"` / `"to"`: only when arriving from / leaving for these locations.
+- `"conditions"`: any conditions, including **`visited`** (`{ "type": "visited", "location": "training_ground", "count": 1 }`)
+  and **`notVisited`**. Visits are counted on every arrival.
+- `"once"`: only the first time.
+- `"text"`, `"npc"`: a message, shown with that NPC's icon when `"npc"` is set.
+- `"effects"`: any effects.
+- `"block"` (leave hooks only): the party stays put.
+
+Leave hooks run for Travel and fast travel, not when the party is carried off (defeat, story effects). The Guild Hall has
+two: on the first arrival, *"Guild Captain Garrett waves you over (click "Talk" to talk to him)."*; and heading to
+Greenwood Village before visiting the Training Ground, he stops you: *"I wouldn't head out until you've spent some time
+training first."*
+
+Not every location is somewhere to Explore. A location with **`"explorable": false`** (admin: tick **Not explorable**) is a
+place to visit and leave: there's no Explore button, its encounters never happen, and travel from it is immediate (connection
+distances only count Explores, which you can't do there).
+
+Any location can list **`"npcs": ["id", …]`**: NPCs who are always there. They appear in the sidebar with a **💬 Talk**
+button (shown as "💬 Talking" while you're with them), which opens a scene with them (their quests, class training and shop) without exploring. An NPC's **`"greeting"`** is shown when you talk
+to them; a hostile NPC attacks instead. A location can reveal another with `"onEnter": [{ "type": "discover", "kind":
+"locations", "id": "…" }]`. Loading a save re-applies these, so older saves find new places too.
+
+**Example: the Guild Hall** (`content/locations/guild_hall.json`). It's next to the Training Ground (both ways, distance 0, so
+you can walk over at any time), and **Guild Captain Garrett** is there. He offers **Basic Training**: complete all four
+Training Ground exercises (Obstacle Course, Target Practice, a Sparring Match and the banner chase). The reward is a random
+piece of uncommon gear (the `uncommon_gear` loot table) and XP.
+
+**Quest goal `win`:** `{ "type": "win", "encounter": "obstacle_course", "count": 1 }` counts winning a battle encounter
+(challenge battles included) or succeeding at a Story Challenge, after the quest is accepted.
+
+## Greenwood Forest extras
+
+- **The Lost Woodcutter:** Marta (in the forest, then the village) asks for help finding Jory. Help her and you get a tracking Story Challenge
+  with a choice: follow the stream or climb the ridge. Success starts the escort quest "Lost in the Greenwood" (`startQuest`); turn it in to
+  Marta in the village. Failure brings the wolves. It only appears while the quest is `available`.
+- **The Mushroom Ring** (`oncePerDay`): leave 3 herbs, a stew or a gem for a random blessing (rarer gifts give better ones, using `addRandomBuff`
+  and `takeItemOfType`), step inside for a WIS check (Favor of the Ring or a Fae curse), or trample it and fight the fungi (the new `plant`
+  mob type and `fungus` race, weak to fire).
+- **The Thornfang Camp:** if the Thornfang Bandits like you (Friendly), a path encounter invites you to the camp, a non-explorable location where
+  Nettle the Fence buys loot at 65% and sells shady goods plus rotating contraband. Otherwise the camp is a once-a-day stealth Story Challenge:
+  success loots the stash and costs reputation; failure costs less reputation and sets off an ambush.
+
+## Ezroth's Tower and the Mage class
+
+- Exploring the Greenwood Forest can find the path to **Ezroth's Tower** (non-explorable; travel back is always open), where
+  **Ezroth the Wizard** lives. He offers three quests in turn, each needing the one before:
+  1. **Herbal Supplies:** 6 herbs and 2 honeycomb (12 gold).
+  2. **Beast Reagents:** 2 wolf sinew and 5 bone fragments (20 gold).
+  3. **A Rare Ingredient:** a roc egg (from the Roc's Nest) and 3 wolf fangs (30 gold, 2 Healing Draughts).
+- After the third, he trains the **Mage** class: his `"trainsConditions"` (the Train button only shows once they pass) and the
+  class's own `"conditions"` both need that quest done.
+- **Mage** (max level 10; +1 INT and +1 INT/WIS/CHA per level): Spellcraft (Firebolt card and +4 MP), Arcane Study (+1 INT
+  every 2 levels), Frost Shard (level 2, again every 4), Mana Well (+3 MP at 3, 6, 9), Arcane Discipline (+1 Arcane Mastery
+  at 2, 5, 8), Spell Focus (+5% magical damage at 4 and 8), Firestorm (a second Firebolt at 6). The spells cost MP.
+
+## The Thornfangs
+
+- **Bandits** (`content/monsters/bandit.json`, all in the Thornfang Bandits faction):
+  Cutthroat, Lookout, Brute, plus **Archer** (a ranged bow attack: it shoots from the back and never closes in),
+  **Rogue** (Backstab: ×2.5 damage against someone fighting two or more melee opponents), **Captain** (Elite; Rallying
+  Shout buffs an ally), **Cleric** (MP: Mending Prayer heals the most-hurt ally, Battle Blessing buffs one) and **Mage**
+  (MP: Firebolt and Frost Shard at range; back to its staff when the mana runs out). They turn up in the Thornfang
+  encounters (the cutthroat ambush, Rook's ambush, the camp ambush) and in Thornfang's Cave.
+- **Loot:** every Thornfang has `"extraLoot": [{ "table": "thornfang_loot", "chance": 0.35 }]` (a Thornfang Patch; Captains 60%).
+  Captains also have a 30% chance of a **Thornfang Map Fragment**.
+- **Thornfang Bounty** (Guild Captain Garrett, weekly): turn in 5 patches for 30 gold, +150 Greenwood Village reputation and a little XP.
+- **The map:** a Map Fragment can only be used with four in the bag (`use.conditions`: `hasItem` ×4); it takes all four and
+  makes a **Thornfang Map**. Using the map opens the path from the Greenwood Forest to **Thornfang's Cave** (8 Explores
+  away) with the `openPath` effect. The cave: bandit patrols, a Captain's chamber, and a once-a-day hoard to rob.
+- **Peace at Friendly:** the Thornfang faction has `"peacefulAt": "friendly"`. From Friendly up, battle encounters made only
+  of Thornfang monsters don't come up (cave patrols and the Captain's chamber, ambushes); the cave offers a friendly
+  welcome at the cookfire instead. Battles marked `"provoked": true` still happen: the camp ambush after a failed raid,
+  Rook's ambush, and **getting caught stealing in the cave** (the hoard is now a stealth Story Challenge: unnoticed = loot and
+  −200 Thornfang reputation; caught = −300 and the gang attacks, Friendly or not). Stealing always costs Thornfang reputation
+  (the camp raid: −400 on success, −200 if caught). Any faction can use `peacefulAt` (editor: Factions → "Won't attack the
+  party from"), and any battle `provoked` (editor: "Provoked (fights even friends)").
+- **Card features:** `"mp": 5` (spells cost MP too; no MP, no card), `"target": "ally"` (you or anyone on your side;
+  effects without their own target land on that ally; the monster AI heals the most-hurt ally and blesses unbuffed ones),
+  and on a `strike`, `"flanked": { "multiplier": 2.5, "accuracy": 0.1 }`. Max MP is INT (plus any `"mp"` bonus), the same for monsters as for characters, so a spellcaster just needs decent INT.
+
+## The Roc's Nest and Gorgoroth
+
+- **Roc's Nest** (Greenwood Forest, once a day): a Story Challenge. The player picks who climbs (`"who": "choose"`), and the same
+  character does every step (`"who": "same"`): Strength climbs, Agility/Perception to stay quiet, Dexterity for balance.
+  A failed climb is a fall (the `hurt` effect: damage that can't go below 1 HP); a failed quiet step is noise. Five successes
+  reach the nest and roll `roc_nest_spoils`: Roc Egg (common), Gorgoroth's Egg (rare), Rocking Egg (epic) or something shiny
+  from the Uncommon gear / Rare treasures tables. Three failures and the **Rocs** (new race, flying beasts) dive to attack.
+- **Roc Egg** → **Recipe: Roc Omelette** (cooking 2, sold by Mara sometimes): one egg + 2 herbs makes two omelettes (food:
+  heal and Well Fed).
+- **Gorgoroth's Egg** only works at the Watch Tower (`"use": { "conditions": [{ "type": "atLocation", "location": "watch_tower" }],
+  "blockedText": "…" }`). Breaking it there starts `watch_tower_gorgoroth` (a `startEncounter` effect), then the boss fight with
+  **Gorgoroth the Cloud-Terror** (boss, flying; drops two rolls of Rare treasures and a 25% chance of a Rocking Egg).
+- **Rocking Egg** `"ripens": { "days": 7 }`: each copy can be used 7 real days after you got it (the inventory counts down);
+  then it hatches a **Roc Chick** pet.
+- Reusable pieces: item `"ripens"` (src/engine/ripening.js), item `use.conditions` + `use.blockedText`, effects `hurt` and
+  `startEncounter`, condition `atLocation`, and Story Challenge `"who": "same"`.
+
+## The Broken Blade (Icy Backstabber's Dagger)
+
+- **Thornfang Rogues** have a 2% chance to drop a **Broken Icy Dagger** (quest item). Using it starts **The Broken Blade**:
+  bring it to **Dagny the Smith** (her `completesQuests`), who forges it whole (a **Mended Icy Dagger**) but can't restore its
+  magic.
+- Dagny then offers **Frost and Steel**: take the mended dagger to "the crazy wizard in the woods", **Ezroth**. He restores
+  the enchantment, warns that it's tainted by the Thornfang, and gives the **Icy Backstabber's Dagger** (rare main-hand,
+  2–4 frost "Frozen Stab", +8% crit, +1 DEX, 2 Quick Jab cards). Its proc **Thornfang Taint**: on every kill, +1 reputation
+  with the Thornfang.
+- New proc effect `{ "type": "reputation", "faction", "amount" }` (only for the party's side). `on: "kill"` procs now
+  also fire for kills by spells and other card damage, not just weapon hits.
+
+## City Fountain (Isaborne)
+
+`isaborne_city_fountain`: Palace District (weight 3) and Trade District (weight 1). A **Fishing** spot
+(`fountain_fishing`: 1–3 gold coins, Goldfish, or nothing). **Toss a coin for good luck** (costs 1 gold, needs a coin):
+20% the coin bounces away (**Unlucky**: −5% luck for 3 battles), 30% plunk, 49% **Lucky** (+5% luck for 3 battles),
+1% a golden fish catches it and lands in your arms (**Lucky Fish**, rare crafting ingredient).
+
+New effect `{ "type": "random", "outcomes": [{ "weight", "text", "effects": [...] }] }`: one outcome picked by weight,
+its text shown and its effects applied. An outcome with `"conditions"` can only be picked while they pass (the
+cartographer's map in Charting the Greenwood picks one path you haven't found yet).
+
+## Rings
+
+| Ring | Rarity | Bonuses | Found in |
+|---|---|---|---|
+| Iron Band | common | +1 STR, +2 HP | common_gear, supply_crate, swallowed_goods |
+| Bone Ring | common | +1 CON, +5% poison resistance | common_gear, swallowed_goods |
+| Silver Ring of Focus | uncommon | +2 INT, +4 MP | uncommon_gear (so also Thornfang contraband), Mara's wares |
+| Shadowed Signet | uncommon | +1 AGI, +2% dodge, +3% crit | uncommon_gear (so also Thornfang contraband) |
+| Ring of Embers | rare | +10% fire damage, +15% fire resistance | rare_treasures (global), Mara's wares (rarely) |
+
+## Weapons (loot)
+
+| Weapon | Rarity | Attack | Extras | Found in |
+|---|---|---|---|---|
+| Pilgrim's Quarterstaff | common | 2–4 bludgeoning, two-handed | Bowl Over card, +2% dodge | common_gear |
+| Fisherman's Gaff | common | 1–4 piercing | Hooked: 12% to Hamstring | common_gear |
+| Brigand's Flail | uncommon | 2–6 bludgeoning | Power Strike card, +25% crit damage, +1 STR | uncommon_gear |
+| Hunter's Recurve | uncommon | 2–5 piercing, ranged, two-handed | 2× Aimed Shot, +3% hit, +1 PER | uncommon_gear |
+| Stormcaller Maul | rare | 2–5 bludgeoning | Thunderclap: 20% for 2–4 shock; Ringing Blow: 10% to Daze; +2 STR | rare_treasures (global) |
+| Nightshade Stiletto | rare | 1–4 piercing | 2× Backstab, Nightshade: 30% to Poison, +7% crit, +2 DEX | rare_treasures (global) |
+| Dawnbreaker | epic | 4–7 slashing, two-handed | Smite + Power Strike, Radiant Edge: 25% for 3–5 light, +5 HP, +2 STR/WIS, 25% dark resistance | rare_treasures (global, half weight) |
+| Wyrmbone Longbow | epic | 3–6 piercing, ranged, two-handed | 2× Aimed Shot, Gale Arrow: 20% for 3–5 wind, +8% crit, +25% crit damage, +2 DEX/PER | rare_treasures (global, half weight) |
+
+## City Park (Isaborne)
+
+`isaborne_city_park`: Palace District (weight 4) and Trade District (weight 2). An **Herbalism** spot (`city_park_herbs`):
+mostly **Chamomile** (common, 1–3), some Herbs, rarely **Kingsbloom** (rare).
+
+## Herbalism
+
+A gathering skill (taught by Hedda). The Greenwood's herb patch (`forest_herbs`) is a gathering point (`herb_patch`):
+per picking at level 1 about 0.9 Herbs, 0.4 **Silverleaf** (common), 0.13 **Bloodmoss** (uncommon) and 0.05
+**Moonpetal** (rare); higher levels roll more. Anyone can still take the free "Gather some" (2 Herbs), which ends the visit,
+so pick with Herbalism first.
+
+## The Woodland Cemetery (A Ghastly Surprise)
+
+- **A Ghastly Surprise** (Father Komen, once the party is Friendly with Greenwood Village): find the Woodland Cemetery in the
+  Greenwood Forest and investigate. Goal: win the `cemetery_undead` battle. Rewards 40 gold, 10 XP, 2 Healing Draughts,
+  +250 Greenwood Village.
+- While the quest is active (or once it's done) exploring the forest can find `forest_path_woodland_cemetery`, opening a
+  route of distance 4. The **Woodland Cemetery** isn't explorable; an `enter` hook with
+  `{ "type": "startEncounter", "encounter": "cemetery_undead" }` starts a threat-built battle every time the party
+  arrives, so it can be revisited for more fights. (`startEncounter` now works from location hooks and story choices
+  as well as items.)
+- **Undead** (new mob type): +50% poison and +25% dark resistance, −50% light and −25% fire. Grave Dust and Bone Fragments
+  (60%); Essence collecting gives Grave Dust or a rare Spectral Essence. Races: Skeleton, Risen Corpse, Spirit (spirits also
+  drop Ectoplasm).
+
+| Monster | Race | Level | Notes |
+|---|---|---|---|
+| Rattling Skeleton | Skeleton | 1 | Basic melee |
+| Skeleton Archer | Skeleton | 2 | Aimed Shot at any target |
+| Shambling Corpse | Risen Corpse | 2 | Tough; Festering Touch (25%: Poisoned) |
+| Restless Spirit | Spirit | 2 | Very agile; Mournful Wail (dark damage + Dazed) |
+| Grave Wight | Risen Corpse | 3, elite | Grave Touch (dark strike + Chilled), Frost Shard; 35% Rare treasures |
+
+## The Trade District
+
+The middle-class business heart of Isaborne. Three more city factions: **Nestor's Bandits** (the underworld; the
+Thornfang pay Nestor tribute; tracks **Suspicion** that you're informing to the Guard: at 100 you're a rat and drop to
+Hated), the **Merchant's Guild** (trade, licences; better prices with better standing) and the **City Guard**.
+
+Discoverable, non-explorable places: **Adventurers' Guild Hall** (distance 1; Clerk Tess; next door, always open, the **Sword & Stein** tavern with the
+**Guild Register**: sign it to make the tavern your **Home**), **Merchant's Guildhall** (Guildmistress Odile), **City Garrison** (Watch Captain
+Brannock) and **Krunk's** (Krunk the goblin mogul; found via his barker, who also hands out a free **Prize Ticket**, a new
+currency). **Home** is now per character: the effect `{ "type": "setHome", "location"? }` sets `state.home` (else
+game.json's respawn/start location); the condition `{ "type": "atHome" }` tests it.
+
+Street encounters (exploring the Trade District): **Market Day** (haggling challenge: a Saffron, +Guild), **Stop, Thief!**
+(chase; hand him to the Guard, take a cut, or hear his pitch about Nestor), **The Protection Racket** (fight two of
+Nestor's men, pay them off, or walk past), **Cheap Goods, No Questions** (black-market gear, maybe caught by a Guild
+inspector; a closer look reveals Thornfang loot; or report him), **Weighted Scales** (expose a cheat, or take his
+bribe), **Runaway Cart** (lift it: gold, +Guild), **The Shell Game** (catch the hustler palming the pea; call him out and
+fight his minder, or take hush money) and **The Caravan Comes In** (the Thornfang knew the route; if you know the
+Chancellor's secret you can tell the Guild).
+
+Nestor's people (`content/monsters/nestors_bandits.json`): Enforcer, Knife-Artist, Bruiser. Killing them: −100 Nestor,
++40 City Guard.
+
+### Trade District: the guilds and the Garrison
+
+- **Adventurers' Guild Hall** (`trade_adventurers_guild`): Clerk Tess, Guildmaster Halvard and rival captain Sigrun
+  Ironpetal. Next door (`trade_sword_and_stein`, always open both ways): the **Sword & Stein** tavern, with Big Mags (food
+  and drink), the **Guild Register** (Home) and hireable companions Kestrel (scout) and Brother Anselm (cleric).
+  - **Contract Board**: three contracts a day from `contract_*` quests, paid out by Tess (gold, XP, +60 Guild rep,
+    +1 **Contracts**, a counter stat on the `adventurers_guild` faction, shown with `"counter": true`). Silver and Gold
+    contracts need the `guild_rank_silver` / `guild_rank_gold` flags. Daily boards only pick quests whose conditions pass.
+  - **Ranks**: Halvard offers **Silver Rank** at 8 contracts (Silver Guild Badge) and **Gold Rank** at 20 (Gold Guild
+    Badge). These quests have no goals: accept and hand in. A quest's `goals` may now be an empty list.
+  - **Trophy Wall**: mount a Pristine Wolf Pelt, Heartwood Core, Lucky Fish or Greymaw Fang once each (+150 Guild, 30 gold).
+- **Merchant's Guild**: Guildmistress Odile sells the **Trading License** (60 gold). **Hannelore the Provisioner** (a
+  Trade District stall) uses `priceFactions: ["merchants_guild"]` so Guild reputation lowers her prices, sells better
+  stock at Friendly/Honored, and buys at 65% instead of 50% from a party holding the licence (`licensedSellRate`).
+  - **Black Market Business**: deal with **Silk** in the Slums (a black-market shop). Shut her down (she's gone,
+    +75 Nestor) or persuade her to buy a licence (a challenge; she stays, −75 Nestor).
+  - **Stolen Trade Goods**: while it's active, Thornfang have a 50% chance to drop a crate (a loot entry with a quest
+    condition). Battle and gathering loot now check entry `conditions` against the party.
+- **City Garrison**: the `isaborne` zone has `killReputation`: killing humanoids in the city costs −60 City Guard,
+  except Nestor's and Thornfang bandits.
+  - **Join the Guard** (Brannock, at Guard Friendly): defeat 2 of Nestor's bandits for the **City Guard Tabard** and the
+    `guard_enlisted` flag, which reveals the **Patrol Board** (two daily patrols, +100 Guard, +5 Nestor Suspicion).
+  - **Wanted Posters** (City Garrison object): one or two bounties a day (`"dailyQuests": { "count": [1, 2] }`), from
+    six, all repeatable daily: Nestor's lieutenants **Scar-Eye Vosk** (Slums), **Mother Gristle** (Docks) and **The
+    Weasel** (Trade District), plus **Mirelle the Velvet Forger** (Palace District), **Brakka the Sewer King** (the
+    Sewers, with two enforcers) and **The Lamplighter** (an arsonist in the Slums). Each lair encounter only appears
+    while its bounty is active; Brannock pays them out. Disliked by the Guard or worse, you'll find your own poster.
+- **Nestor's storyline begins**: with `nestor_contact` or Friendly with Nestor, the Sparrow leads you from the Slums to
+  **The Rusty Crow**, where the **Dice Man** offers **Collect a Debt** (Penwick the cloth-seller: lean on him, talk him
+  round, pay it yourself, or report it to the Guard) and **A Quiet Delivery** (hand the package over at the Docks).
+- Kill goals can now name a `faction` ("Defeat any of Nestor's bandits").
+
+### Krunk's: Casino, Arena and the Endless Dungeon
+
+Krunk's lobby (`krunks`) has **Pip's Prize Counter**, a shop whose `currency` is `prize_ticket`. It sells potions, Krunk
+Bobbleheads, a pattern, rings, the **Lucky Goblin Coin** (+5% luck) and **Krunk's VIP Card** (100 tickets). Doors lead to:
+
+- **Krunk's Casino** (`krunks_casino`). Room-object choices with `"stay": true` stay open, so you can roll again.
+  - **Goblin Dice**: bet 5/25/100 gold (lose 62%, double 31%, ×5 plus a ticket 5%, ×20 plus 5 tickets 0.5%).
+  - **Wheel of Krunk**: one free spin a day.
+  - **Goblin Poker**: 20 gold buy-in; a story challenge (Intelligence, Perception, Charisma) pays 50 gold and 1 ticket.
+  - **Velvet Rope**: a VIP Card gets you into the **High-Roller Room**: **Goblin Roulette** (100/500 gold) and
+    **Krunk's Private Table** (once a day, 100 gold buy-in, a hard challenge, pays 300 gold and 10 tickets).
+- **Krunk's Battle Arena** (`krunks_arena`). Every bout is a challenge battle, so everyone is restored afterwards.
+  - **Arena Ladder**: beat the Goblin Champions, the Three Brothers Grim, Madame Mortis's Menagerie, then the Iron Petals
+    (with Sigrun Ironpetal) in order, for tickets and gold. You can also bet 50 gold on yourself (2:1 up to 4:1).
+    Beaten rungs can be rematched once a day. Beating the Iron Petals makes you **Arena Champion**: the Champion's Sash
+    and a VIP Card.
+  - **The Iron Petals' Challenge** (Sigrun Ironpetal): only offered once the party has climbed three rungs of the ladder
+    (`arena_rank_3`); finishing it unlocks the Iron Petal class.
+  - **Theme nights** (`weekday` condition, one a day): Beast Night (Mon), Bone Night (Wed), Goblin Night (Fri), the
+    Grand Melee (Sun).
+  - **Betting Window**: one bet a night on the Iron Petals vs the Brothers Grim.
+  - **Champions' Board**: a leaderboard of your Arena wins against the regulars.
+- **The Dungeon Gate** (`krunks_dungeon_gate`): start an **Endless Dungeon** run (`src/engine/dungeon.js`).
+  - Floors are explorable locations with `"dungeon": true` (`content/locations/endless_dungeon.json`): Flooded Sewers,
+    Forgotten Crypt, Fungal Grotto, Goblin Warrens, Abandoned Beast Pens. Each descent picks a different one at random.
+  - Explore to find the stairs (the **Stairs Down** object appears), then descend. Each new floor pays tickets
+    (1, +1 per 5 floors). Fights get +1 threat per floor below the first.
+  - Every 5th floor a guardian (Rat King, Bone Warden, Mycelium Heart, Goblin Warchief, Krunk's Dire Wolf) holds the
+    stairs. Beating it sets a **checkpoint** (later runs can start on the floor below) and pays 5 tickets.
+  - Also: chests, a healing spring, dart traps and Old Mother Hubb.
+  - **Krunk's Rope** ends the run; so does defeat (you wake at Home) or leaving the dungeon floors any other way.
+  - **Deepest Delvers**: a leaderboard of your best floor against rival delvers, who creep deeper each real week.
+
+New engine pieces:
+- **Effects:** `if` (conditions, then, else), `markToday`, `record`, `heal` (fraction of max HP/MP), and
+  `dungeonStart` / `dungeonStairs` / `dungeonDescend` / `dungeonCheckpoint` / `dungeonLeave`.
+- **Conditions:** `doneToday` / `notDoneToday` (key), `record` (min/max), `weekday` (days), `inDungeon`, `dungeonFloor`
+  (min, max, every, notEvery) and `dungeonStairs` (found).
+- **Objects:** an object `leaderboard` (see `src/engine/records.js`).
+
+### The Slums
+
+Isaborne's poor quarter (`isaborne_slums`). Sub-locations are found by exploring (path encounters); all are in
+`content/locations/isaborne_slums.json`, with NPCs in `content/npcs/slums.json` and encounters in
+`content/encounters/isaborne_slums.json`.
+
+- **The Rusty Crow**: Nestor's legal front. Tibbs the barkeep sells food and drink. The **Back Room Door** lets you into
+  the back room (the Dice Man) only once the party has `nestor_contact` (reputation alone isn't enough); the back room
+  isn't in the Travel menu until the door has let them through. Contacts come from the Sparrow (the **Stop, Thief!**
+  chase in the Trade District: "Hear him out about Nestor") or the Slums **recruitment pitch**.
+- **The Pauper's Gate**: Sergeant Holloway, a "Valley road closed" notice (Kedric Valley, a future zone), and a bench
+  to watch the traffic (1 TU: smugglers, refugees, a dropped purse).
+- **The Encampment** (explorable): refugees under **Hizard** (lizardfolk, a new non-playable race), and Amira the
+  Far-Trader's herbs (better stock with Encampment reputation). Hizard's three tests (a Storied Stone, the Waiting Pot,
+  a riddle) build the `hizard_tests` record.
+- **Mother Brindle's Soup Kitchen**: a sanctuary (free rest). Help serve soup once a day (Rookery and Encampment
+  reputation), and listen to the gossip once a day.
+- **The Rookery**: the urchins' home, run by **Magpie**. Its path appears once Rookery reputation reaches 150 (be kind
+  to pickpockets, help the poor). Feed the Flock quest; daily tips at 500+.
+- **The Pit**: bare-knuckle fights for gold and Nestor reputation, ending with Iron-Jaw Hesk. It's `lawless`: the
+  Guard's kill rule doesn't apply there (a location option; the Rusty Crow's back room is lawless too).
+- **Gutter Row Pawnshop**: Old Sallow buys at 60% and has rotating stock; her Curiosities Shelf holds a clue.
+- **Street encounters**: pickpockets, a body in an alley, an eviction, the rat-catcher, stoop dice, a fever house, the
+  bridge toll, a shake-down, Nestor's justice, a Guard patrol (if enlisted), being hidden from the Guard (if Disliked),
+  a noble's masked agent, Lady Vessaline's charity bread, a missing palace footman, and a locals-vs-refugees brawl.
+- New factions: **The Rookery** (`rookery_urchins`) and **The Encampment** (`encampment`).
+- **Sindra's Bakery** (an encounter while exploring the Slums): Sindra offers one bake a day, picked at random from ten
+  daily quests (`sindra_*`). Bring the ingredients (honeycomb, trout and herbs, a roc egg, raw meat, chamomile,
+  silverleaf, bloodmoss, a moonpetal, goldfish or fae dust) for 3 of that day's treat: food that heals and gives a buff.
+  While an order is open, a second bakery encounter makes her easier to find again. NPCs can now have
+  `"dailyQuests": { "quests": [...], "count": 1 }`, like room-object boards.
+
+**The Necromancer storyline.** The faction **The Necromancer** has `"hideReputation": true` and a **Clues** counter, so
+it appears on the Reputation screen (Clues only, no reputation bar) at the first clue. Gaining any faction stat now
+reveals its faction.
+- **Clues:** each clue is a one-time flag (`clue_*`) adding 1 Clue. The first one starts the quest **The Hand That Moves
+  the Dead**.
+- **Early signs:** the handless body, black candles, risen rats, chalk symbols, the soup-kitchen gossip and the
+  bone-handled knife. Hizard explains the symbols after his three tests.
+- **3 clues:** the Radiant Order (Inquisitor Calder) and the Azure Conclave (Magister Venn) both want your findings.
+  Pick one, or keep them yourself for extra gold. The **corpse cart** can be followed to open the **Plague Pits**.
+- **4 clues:** the undead raid on Nestor's warehouse, the cold-skinned agitator and the poisoned Encampment well. Each
+  shows him turning the city against itself.
+- **The Plague Pits** (explorable): undead and his notes. At **8 clues** the Sealed Door opens onto the Plague Pit
+  Abomination and his sealed letter, which hints at the Hollow Crown and the barrows of Kedric. Turn the quest in to
+  Mother Brindle or your ally.
+### The Docks
+
+The harbour district (`isaborne_docks`). Sub-locations are found by exploring; data in
+`content/locations/isaborne_docks.json`, `content/npcs/docks.json`, `content/encounters/isaborne_docks.json`.
+
+- **The Long Pier** (explorable): fishing (`pier_fishing`; `deep_water_fishing` from Fishing level 3; new saltwater
+  fish), Barnaby Hook (one daily fish order from his `dailyQuests`, and fishing tonic for sale), a daily fishing
+  contest, giant crabs and gulls.
+- **The Harbourmaster's Office**: Harbourmaster Quill, Customs Inspector Dunmore, and the **Ships in Port** board.
+- **The Bazaar of Far Shores**: each day one foreign ship is in port, chosen with the new `dailyPick` condition
+  (`{ "key": "ships", "of": 5, "is": 2 }`, the same all day), and only that ship's trader is here:
+  - the Saffron Gull (Qasrimar): spices and a Sun-Silk Scarf;
+  - the Jade Lantern (Tsurenai): Jade-Leaf Tea and a Curved Blade;
+  - the Ironwake (Skaldhaven): mead, herring and a Fur Cloak;
+  - the Coral Maiden (the Pearl Isles): a Pearl Ring;
+  - the Black Gannet (Port Vey): a cutlass and stolen goods.
+- **The Barnacle**: Peg Saltmarsh, Bosun Tarry for hire, a daily shanty contest (first win: the Tarred Bosun's Coat),
+  and arm-wrestling.
+- **Warehouse Row** (explorable): loading jobs, a Guild inspector, Black Gannet pirates muscling in on Nestor, and a
+  Gilded Chamber ship unloading Tsurenai steel. **Warehouse Nine** (Nestor contact needed; lawless) has Bosun Krake and a
+  hatch down to the Sea Caves.
+- **The Seamen's Mission**: Sister Morwenna's charity: the Brine Choir's front.
+- **The Sea Caves** (explorable): drowned, deepspawn, acolytes, rituals and tide pools. A smugglers' tunnel leads to
+  the Rusty Crow's back room (its trapdoor stays bolted without `nestor_contact`), and the **Drowned Grotto** is the cult's finale.
+- **Street encounters**: unloading ships, a crane accident, a dockers' strike, a press-gang, sailors' tales, a thieving
+  monkey, Krunk's escaped beasts, a Tsurenai envoy, a refugee ship from Hizard's homeland, contraband, customs, Mother
+  Gristle's knitting lookouts, and Lady Vessaline buying up grain.
+- **Outlaws**: monsters with `"outlaw": true` (smugglers, pirates, press-gangs, cultists) can be killed in the city
+  without the Guard minding.
+
+**The Brine Choir** (faction `brine_choir`, reputation hidden) worships Thalgorr, the Drowned Father.
+- **Omens:** counted like the Necromancer's Clues, from idols in the nets, the walking drowned, a sailor's tale, the
+  midnight singing, a missing dockhand, the many-eyed fish, the Mission hymn, Barnaby's legend and Nestor's crate. A
+  chalk-marked drowned body is an Omen and a Necromancer clue.
+- **The Tide Rises:** the first omen starts quest **The Song Beneath the Waves** and this second stat. It starts at 10
+  and rises 5 a day in real time, using the new faction-stat option `"rise": { "amount", "per", "whileFlag" }`.
+- **Pushing it back:** breaking up a ritual on the breakwater or in the caves (once a day each) takes −20.
+- **Drowned Night:** at 100, the Docks' `onEnter` starts **Drowned Night** (the Tidecaller Horror and the drowned) and
+  drops the tide to 40.
+- **The cellar:** at 3 omens the Mission cellar leads to the Sea Caves.
+- **The finale:** at 6 omens the Drowned Grotto opens onto Morwenna and the Avatar of the Drowned Father. Winning stops
+  the tide for good and gives her hymnal, with a note from the Hollow Crown. Turn the quest in to Quill or Barnaby.
+- **The Hollow Crown:** with both the Plague Pits and the Grotto done, an encounter on the Docks connects the two plots.
+
+**Nestor's Big Shipment** (the Dice Man, Friendly with Nestor): take Krake's crate past customs (bribe, sneak, or hand
+it to Dunmore), then deliver it to the Mission's buyers, smash the idol inside, or take it back to Krake. Taking it back
+turns Nestor against the Choir.
+
+### The Shoreline
+
+A long beach north of the harbour wall (`isaborne_shoreline`, explorable), found by exploring the Docks. Data in
+`content/locations/isaborne_shoreline.json` and `content/encounters/isaborne_shoreline.json`; NPCs and quests in the docks
+files.
+
+- **Gathering:** surf fishing (`shore_surf_fishing`), rock pools (`shore_rock_pools`, Fishing 2+) and beachcombing
+  (`shore_beachcombing`, Foraging): Sea Shells, Sea Glass, rare Cobalt Sea Glass, Spiral Conchs, Driftwood and Razor Clams.
+  Two more fishing spots are at the sub-locations below, and a storm-wrack encounter is a one-off foraging spot (once a day).
+- **Crafting:** Jewelcrafting patterns from Old Wren: the **Sea Glass Pendant** (level 1) and the **Cobalt Tide Charm** (level 3).
+- **Sub-locations** (found by exploring the beach; none can be explored):
+  - **Wren's Driftwood Hut:** Old Wren, a beachcomber. She buys finds, sells the patterns, and gives one daily order
+    (Sea Shells, Sea Glass or a Spiral Conch).
+  - **Gull Point Light:** Keeper Annick Fell and deep-water fishing off the point (`gull_point_fishing`, Fishing 3+).
+    Her quest is **False Lights**: catch the wreckers at their false lamp on the Drowned Rocks, then beat their captain,
+    **Black Lantern Hesper** (boss). Hesper comes back once a day after that.
+  - **Smuggler's Cove:** Salt-Eye Jory, Nestor's man, with a rotating stock of black-market wares (hidden while the party
+    is Disliked or worse with Nestor's Bandits). Fishing over the old wrecks (`cove_deep_fishing`, Fishing 4+).
+- **Monsters:** Shore Crabs, the Kelp Lurker, gulls, Wreckers (outlaws, so no Guard reputation is lost) and **Old
+  Snapjaw**, a giant sea turtle (boss, once a day, drops a shell plate).
+- **Storyline encounters:**
+  - **The Brine Choir:** a chalked cairn to kick down (an Omen, or the Tide −8 once the Tide is rising). At Tide 40+,
+    drowned walk out of the surf behind an acolyte; stopping them is Tide −6.
+  - **The Necromancer:** bodies with sewn mouths on the tide line (a clue). While the Rites are under way and Dread is
+    59 or less, the **Drowned Host** rite in the shallows: stopping it thwarts that Rite for good
+    (`rite_drowned_thwarted`).
+  - **Nestor and the Guard:** a night landing to help with or report, and a customs cutter asking which way the
+    smugglers went.
+  - **The court:** a Radiant Order blessing of the waters, an Azure Conclave tidal ley survey (a challenge), and a
+    Gilded Chamber picnic where a young lord has lost his signet in the sand (a challenge). Helping one raises a
+    rival's Suspicion a little.
+  - **The Encampment and the Rookery:** refugees gleaning cockles against a noble house's foreshore toll, and Magpie's
+    mudlarks.
+  - **Barnaby's Last Big Catch:** while the quest is active, an old net-mender points out where the abyssal angler rises,
+    a one-off fishing spot.
+## The court of Isaborne (Palace District)
+
+King Aldric is ill and the court is hiding it; the Lord Chancellor rules in his name. Three factions vie for control:
+**Gilded Chamber** (noble houses, Lord Chancellor Aurelian Vane; contact Master Orrin Vale at the Palace Gates),
+**Azure Conclave** (Magisterium, Archmagister Ysolde Marrow; contact Magister Selwyn Ash at the Magisterium Tower) and
+**Radiant Order** (Temple of Ozius, High Hierophant Benedikt Hale; contact Prelate Maudra at the Temple Grounds).
+
+**Faction stats** (`src/engine/factionStats.js`): a faction can track extra values on the party besides reputation, listed
+in its `"stats"` and shown under its reputation on the Factions screen. Each court faction has **👁️ Suspicion** (0–100):
+helping its rivals raises it, it fades 5 a day, a warning shows at 75, and at 100 you're **exposed**: reputation with that
+faction drops to Disliked (−1000) if it was higher, and Suspicion resets to 25. Effect
+`{ "type": "factionStat", "faction", "stat", "amount" }` (or `"set"`), condition `{ "type": "factionStat", "faction",
+"stat", "min"/"max" }`, and effect `{ "type": "setReputation", "faction", "value", "onlyIfHigher"? }`.
+
+Locations (found by exploring the Palace District, distance 2, not explorable): **Palace Gates** (closed; Captain Hollis
+explains the Writ of Audience on your first visit), **Magisterium Tower**, **Temple Grounds**, and **Lady Vessaline's
+Salon** (opened only by using a Gilded Invitation).
+
+**Inside the palace.** The Palace Gates keep Captain Hollis, Master Orrin Vale and the Courtly Favors board. Vale's quest
+**A Writ of Audience** needs a patron at court (Friendly with the Gilded Chamber, the Azure Conclave or the Radiant Order,
+or Lady Vessaline's salon attended) and the Chancellery's 25-gold fee; the writ opens the **Palace Courtyard**, with four
+rooms off it:
+- **The Chancellery:** Lady Corisande, the Gilded Chamber's Secretary of Audiences (secrets and the throne plans).
+- **The Royal Infirmary:** Physician-Royal Morcant (accuse him to his face with his casebook) and the King's Medicine.
+- **The Royal Crypt:** the Royal Tombs (finding the King's body).
+- **The Throne Room:** the Throne Dais (overthrowing a usurper), King Aldric after a Restoration (his summons), and the
+  party's own throne when crowned.
+Saves already caught up in the court's affairs are given the writ automatically at the gates.
+
+**Using quest items:** an item may *start* a quest from the inventory, but an item that finishes or advances something at
+a particular place is used with a button there: a room object that appears while the party carries it (the Watch Tower
+parapet, Ithnar's far wall), an NPC choice (Master Vale takes Lost Noble Signets, Grisk takes Arena Beast Collars,
+Rocco lends a quiet corner for the Sealed Letter) or an encounter (presenting the Gilded Invitation). The validator warns
+about any item whose `use` is limited to one location. An encounter that hands out a quest item checks `lacksItem`, so
+only one is carried at a time.
+
+**Quest deliveries** go to a non-explorable location (a `deliver` goal) or to an encounter at an explorable one: a
+`progress` goal, plus an encounter there (conditions: the quest active, that goal not done, the item carried) whose
+button takes the item and runs `{ "type": "questProgress", "quest", "goal" }`. A Quiet Delivery, Magpie's whistle stone
+on the Docks, and Morwenna's letters on the Long Pier and Warehouse Row work this way. The validator warns about a
+`deliver` goal at an explorable location.
+
+**NPC choices:** an NPC can have `"choices"` (the same format as a room object's: label, conditions, text, effects,
+next, stay), offered when the party talks to them, alongside their quests, shop and training.
+
+Encounters:
+- **Herald's Proclamation** (Palace 4): the King "rests", the Chancellor speaks for him, plus one random **city notice**
+  (gate closures, visiting envoys, feast days, lectures, curfews, a tournament). Add notices to its `random` effect.
+  "Listen to the crowd" shows all three factions' reactions.
+- **A Sermon and a Spectacle** (Palace 3, once): side with the preacher (+150 Order, −100 Conclave, +10 Conclave
+  Suspicion), the apprentice (the reverse), calm everyone (Charisma challenge: +75 / −50 to both) or walk away.
+- **Rocco** (`slums_meet_rocco`, Slums 3): meeting him puts him in the Slums for good. Then the **Dropped Letter**
+  (Palace 3) can turn up: pick it up to start **The Dropped Letter** (show it to Rocco). Rocco lays out four follow-ups and
+  you take one: **Return to Sender** (Vale: +300 Chamber), **A Pious Duty** (Maudra: +300 Order, +15 Chamber Suspicion),
+  **Knowledge for Sale** (Ash: +300 Conclave, 50 gold, +15 Chamber Suspicion) or **Read Between the Lines** (ask Rocco for a quiet corner
+  for a Dexterity/Perception reseal challenge, failing adds +30 Chamber Suspicion, then return it to Vale: +200 Chamber).
+  The last three reveal the Chancellor's secret: he pays the Thornfang to rob his rivals.
+- **Being Followed** (`followed_<faction>`; Palace 2, other districts 1): when a faction's Suspicion is 40+ or you're
+  Disliked or worse with it. Catch them (Perception/Agility chase), then fight them in an alley (Suspicion −15, an agent
+  battle), expose them publicly (Suspicion −25, that faction −100, its rivals +50) or let them go. Ignoring them or losing
+  the chase raises Suspicion.
+- **Salon invitation** (Palace 3, once): Lady Vessaline's steward brings a **Gilded Invitation** once you're Honored with
+  any court faction, or after the letter is dealt with (Rocco sets it up). Your first evening at the Salon introduces the
+  three leaders; spend it with one (+150, +5 Suspicion with the others) or work the whole room (+75 and +10 Suspicion with
+  all three). If you've met Rocco you can ask how she heard of you: Rocco works for her.
+- **Courtly Favors** (room object, Palace District): two of six daily favors (two per faction), turned in to that
+  faction's contact: 15 gold, 4 XP, +120 with that faction and +5 Suspicion with the other two.
+
+## Copper smithing and crafting pattern drops
+
+- **Forge** (room object in Dagny's smithy encounter `village_trainer_dagny`; encounters can now list `"objects"`, shown
+  while that scene is open, and leaving the object goes back to it): **Smelt copper ore (1 TU, up to 10)** turns up to 10
+  Copper Ore into **Copper Bars** (effect `{ "type": "convertItems", "from", "to", "max", "fromCount"?, "toCount"? }`).
+  Choices can cost TU: `"tu": 1` (paid by the party leader).
+- **Blacksmithing patterns** (copper bars plus wolf pelts / sinew, metal armor):
+
+| Pattern | Rarity | Level | Makes | Needs |
+|---|---|---|---|---|
+| Copper Chain Coif | common | 1 | head | 3 bars, 1 pelt (opt. sinew: Sturdy) |
+| Copper Plate Gauntlets | common | 1 | arms | 3 bars, 1 pelt |
+| Copper Chainmail Shirt | uncommon | 2 | chest | 6 bars, 2 pelts, 1 sinew (opt. sinew: Sturdy) |
+| Copper Plate Greaves | uncommon | 2 | legs | 5 bars, 1 pelt, 1 sinew |
+| Copper Breastplate | epic | 4 | chest | 10 bars, 2 pelts, 2 sinew, 3 bone fragments (opt. 2 sinew: of the Bear) |
+
+- **Pattern loot tables**: `patterns_common`, `patterns_uncommon`, `patterns_rare`, `patterns_epic` hold every crafting
+  pattern/recipe of that rarity (all skills; add new ones to the right table). `crafting_patterns` rolls them 8 / 4 / 2 / 1
+  and drops from **Humanoids** (mob type `"extraLoot"`, 4% per kill).
+
+## Editor: References
+
+The bottom of every editor lists **References**: the other content that points at this entry and how (e.g. "Herb:
+Herb patch · entry 1", "Cleansing the Grove: Father Komen · offers quests"), each linking to that entry's editor. It's
+built from the content checker's reference checks (`validate(db, { onRef })`, `src/admin/references.js`), so it knows
+what kind each reference is (an item and a quest with the same id aren't mixed up). Delete warns with the same list.
+
+## Room objects
+
+Inanimate things in a place that the party can interact with (content kind `objects`, `content/objects/*.json`; editor:
+**Room object**). A location lists them in `"objects": ["job_postings_board"]`. They show in the sidebar like a creature
+but with no level or stats, and a **🖐️ Interact** button (clicking the card shows the description). Interacting shows
+their `text` (or description), their `choices` (story-style: `label`, `text`, `effects`, `conditions`, `next`; a Leave
+button is always added) and a **📜 Quests** button for what they offer:
+
+- `"offersQuests": [...]`: always offered, like an NPC's.
+- `"dailyQuests": { "quests": [...], "count": 2 }`: each day `count` of the pool, picked at random. The picks stay the
+  same all day and differ between characters (each save has a `seed`). Make those quests `"repeatable": "daily"`.
+- Quests from an object are turned in to an NPC whose `completesQuests` lists them. `"conditions"` hides an object.
+
+In the sidebar, NPCs and room objects show small markers: **! Quest(s) Offered** (something to accept), **? Finish
+Quest(s)** (a quest ready to turn in to them), **🎓 Trains …** (classes they can train you in now) **📚 Teaches Skills** and **🛒 Wares for Sale** (a shopkeeper with something to sell).
+
+**Job Postings Board** (Guild Hall): two of ten daily guild errands, all turned in to **Guild Captain Garrett**
+(`content/quests/guild_errands.json`; 10–20 gold, 3–5 XP, +50 Greenwood Village each):
+Pelts for the Quartermaster (3 wolf pelts), Infirmary Herbs (5 herbs), Ore for the Forge (3 copper ore), Vermin Control
+(kill 4 vermin), Watch Tower Supply Run (carry a Supply Satchel, usable only at the Watch Tower), Fae Dust for the
+Archivist (2 fae dust), Beast Patrol (kill 5 beasts), Restless Dead (kill 4 undead; only once you've visited the
+Woodland Cemetery), Resin for the Torches (4 Amber Resin, a new crafting material tapped with Lumberjacking at the
+Woodcutters' Camp, or bought from Foreman Ashgrove) and Whetstones for the Woodcutters (carry a Bundle of Whetstones,
+usable only at the Woodcutters' Camp; taking the job opens the path there).
+
+**Woodcutters' Camp** (`woodcutters_camp`, Greenwood, found by exploring the forest): Foreman Ashgrove, and a
+Lumberjacking gathering point (`woodcutters_timber`: amber resin and living wood).
+
+## Late-game Greenwood: the city's storylines reach the forest
+
+Three forest encounters only appear once the party has **discovered all four city districts** (Palace, Docks, Slums
+and Trade) **and** the matching city storyline has started:
+- **The Body Road** (Necromancer started): a corpse cart leaves the city at dusk.
+  - *Follow it* (a stealth Story Challenge): success leads to a bone circle guarded by the dead; failure to the Corpse
+    Carter's ambush.
+  - *Stop him*: fight the Corpse Carter (a new elite) and two risen corpses.
+  - *Let him pass*: risen wanderers turn up in the forest until you put them down.
+  - Either fight gives a new Necromancer clue pointing at the crowned skull (the Hollow Crown). Happens once.
+- **Tribute Day** (Nestor's Bandits known; Soldays only): the Thornfang's monthly tribute wagon, with one of Nestor's
+  enforcers.
+  - *Ambush it*: gold and the Tribute Ledger. The ledger starts The Tribute Ledger quest: a "Hand the ledger to the
+    Guard" button at the City Garrison, then report to Watch Captain Brannock for City Guard reputation (Nestor's
+    Suspicion rises). Or abandon the quest to keep it.
+  - *Escort it*: Nestor and Thornfang reputation up, City Guard down.
+  - *Tip off the Guard*: you learn the West Gate captain is in Nestor's pay (flag `west_gate_captain_bought`, for
+    later).
+- **The Singing Stone** (Brine Choir started, not yet defeated): a cult stone carrying the Drowned Father's hymn up the
+  forest stream. It has two versions: a stream below 50 Tide, a salt shrine with a tougher fight at 50+.
+  - *Smash it*: Tide −15, an Omen, and it's gone for good.
+  - *Study the song* (Story Challenge): learn the counter-verse (flag `brine_song_learned`, plus an Omen). On Drowned
+    Night you then face `docks_drowned_night_countersung`, the same battle with a smaller tide of enemies (threat bonus
+    1 instead of 3).
+
+New content: monster `corpse_carter`, item `tribute_ledger`, quest `tribute_ledger_report`. Battle encounters can't use
+`"first"` without a `"table"`, so a fixed lineup lists its leader in `"monsters"`.
+
+## Forest spirits (Greenwood Forest)
+
+`forest_spirits` is a battle in the Greenwood Forest (weight 2) built from the threat table, mixing:
+
+| Monster | Race / mob type | Level | Notes |
+|---|---|---|---|
+| Pixie Trickster | Pixie / Fae | 1 | Starts Flying (only ranged attacks reach it until it Dives); Bewildering Dust (light damage + Dazed); flees at 30% HP |
+| Will-o'-Wisp | Wisp / Fae | 2 | Light damage; Searing Glimmer spell (MP) |
+| Dryad Thornweaver | Dryad / Fae | 2 | Support: Verdant Renewal heals allies, Entangling Roots (earth damage + Entangled) |
+| Sapling Treant | Treant / Plant | 1 | Tough bruiser |
+| Elder Treant | Treant / Plant | 4, elite | Bowl Over, Brace; 40% Heartwood Core. Costs 8 threat, so it only joins stronger parties |
+
+- **Fae** is a new mob type: +25% light and wind resistance, −25% dark. 60% chance of Glimmering Fae Dust;
+  **Essence collecting** draws dust or a rare Fae Essence. Treants are Plants (fire burns them, poison barely does)
+  and always drop Living Wood (sometimes herbs).
+- New: cards `bewildering_dust`, `searing_glimmer`, `entangling_roots`, `verdant_renewal`; buff `entangled`;
+  items `fae_dust`, `fae_essence`, `living_wood`, `heartwood_core`; loot tables `fae_remnants`, `fae_essences`,
+  `treant_remnants`, `heartwood`. Monsters are in `content/monsters/forest_spirits.json`.
+
+## Strangers (random people who can join)
+
+A story encounter with `"stranger": true` rolls a random playable race, gender and name when it starts
+(src/engine/strangers.js; narrow it with `"stranger": { "races": ["human", "elf"], "genders": ["female"] }`). Its text and
+its choices' labels and text can use `{name}`, `{race}`, `{Race}`, `{they}`, `{them}`, `{their}`, `{theirs}`, `{They}`,
+`{Their}` and `{man}` (man / woman / person). Strangers are male or female, or have no gender if their race is `"genderless": true` (they/them, "person"). The effect `{ "type": "recruitStranger", "level": 0 }` makes them a new party
+member at that level. Names come from the race's own `"names": { "male": [...], "female": [...], "any": [...] }` if it has
+them, otherwise a default list; a name already in the party is avoided.
+
+- **Bound Prisoner** (`cave_bound_prisoner`, Thornfang Cave): happens once, only while Disliked or worse with the Thornfangs.
+  Untying the prisoner adds them as a level 0 PC.
+- **A Green Recruit** (`guild_green_recruit`): Guildmaster Halvard offers it once the party has finished 3 Guild contracts.
+  Bring a Rusty Sword and 25 gold, and win a sparring bout at the Training Ground; turn it in to Big Mags at the Sword &
+  Stein, where the recruit is waiting (`guild_recruit_waiting`): take them on, or find them another company (+100 Guild rep).
+- **Survivor of the Drowned Grotto** (`caves_grotto_survivor`, Sea Caves): once the Weed Curtain has been found, at most once a
+  day until rescued. A Story Challenge against the rising water (STR, CHA, PER, CON); failing leaves the party hurt and
+  Soaked, and the survivor can be tried for again another day.
+- **A Debt at the Encampment** (`encampment_refugee_debt`): Hizard offers it after his three tests and the fever cure. Nestor's
+  collectors turn up at the Encampment: pay 80 gold, talk the debt down (needs `nestor_contact`; a CHA/INT/WIS challenge
+  that turns into the fight if it fails), or run them off (two enforcers). Hizard then brings the refugee to join.
+
+Any of these can only recruit once. Strangers who follow on from a stranger scene (a choice's `next`, a challenge's `next`)
+can still be recruited there. A quest's rewards can start an encounter (`startEncounter`): the turn-in talk closes and it
+begins straight away. A `gather` goal for gear counts the pieces in the bag (`rusty_sword#3`) and hands over the plainest.
+
+## Isaborne (the capital)
+
+The Isaborne zone (`content/locations/isaborne.json`, `content/encounters/isaborne.json`). Exploring the Greenwood Forest can find the
+road to the **Isaborne West Gate** (3 Explores away), a non-explorable gatehouse with travel always open to the forest and the
+**Palace District**. The four districts are explorable and sit in a ring: Palace – Docks – Slums – Trade District – Palace. Each
+district's Explore table has two discovery (path) encounters, one for each neighbour (1 Explore away). Palace and Slums, and
+Docks and Trade District, are never directly connected. The Palace District always connects back to the West Gate. Note that
+Into the Woods (`stayInZone: greenwood`) fails if you take Ottilie to Isaborne.
+
+## Staged encounters (example: the Stray Hound)
+
+An encounter that develops over several visits is a few encounters gated by **flags**: each stage's choices set a flag, and
+each stage's `"conditions"` (on the encounter itself) say which flags it needs. Only one stage can turn up at a time.
+
+The Training Ground's **Stray Hound** works this way, and introduces quests:
+1. `stray_hound_skittish` (no flags): it's ready to bolt. *Crouch down and hold still* (or toss it a Rat Tail, if you have
+   one) sets `stray_hound_met`; *Shoo it away* changes nothing.
+2. `stray_hound_wary` (`stray_hound_met`): it watches from a distance. *Offer it a rat tail* (only shown if you have one)
+   sets `stray_hound_fed`; *Sit quietly* hints that it's hungry.
+3. `stray_hound_friendly` (`stray_hound_fed`): the **Stray Hound** NPC comes up to you and offers the quest **A Hound's
+   Trust**: bring it 5 Rat Tails. Handing them in gives the **Hound** pet (race Dog), a little XP, and sets
+   `stray_hound_adopted`, which ends all three stages.
+
+## Challenge battles (training bouts, arenas, PvP)
+
+A battle encounter with `"challenge": true` plays like any other fight, but when it ends **everyone is put back exactly as
+they were before it started**: HP, MP, buffs and debuffs, and nobody who fell is Dead (companions, pets, escorts and summoned
+creatures included). It's meant for training bouts, and later for arena matches against NPC teams and PvP.
+
+- **Still applies:** XP for the opponents defeated, and the encounter's `"onVictory"` or `"onDefeat"` effects (prizes, story).
+- **Doesn't apply:** loot, quest kills, kill reputation, skinning remains, gear wear, and being sent Home after a loss.
+  Items used during the match stay used.
+- **NPC opponents:** any battle encounter can list `"npcs": ["drill_instructor"]` to fight NPCs (alone or with monsters).
+- `"onDefeat"` also works on ordinary battles (applied before the party wakes up at Home).
+- **The Dead fight too:** party members (and pets) who are Dead are revived at full HP for the match, and are Dead again
+  once it's over.
+- **Nobody runs:** a match isn't to the death, so leaving the battle is greyed out (Flee can still withdraw from melee),
+  and flee behaviors (`fleeBelowHp`, old `"ai": { "fleeBelow" }`) are ignored on both sides.
+
+The example is the Training Ground's **Sparring Match**: the Drill Instructor offers a bout, and accepting it goes to the
+`sparring_bout` challenge battle:
+```json
+{ "id": "sparring_bout", "type": "battle", "challenge": true, "npcs": ["drill_instructor"],
+  "onVictory": [{ "type": "text", "text": "…" }], "onDefeat": [{ "type": "text", "text": "…" }] }
+```
+
+## Time units and resting
+
+**Each player character has their own time units (TU).** Each earns **1 TU per real-world hour**, up to **24**.
+- Time doesn't bank while full; the clock restarts once some are spent.
+- A new character starts at 24 (set `"startingTu"` in `game.json` to change it).
+- Each character's **⏳ TU** (and when the next one arrives) shows on their page and on the Skills tab.
+- Older saves had party-wide TU; it moves onto the player.
+
+**Resting:**
+- **💤 Rest** next to Explore rests the whole party: it costs **1 TU from each character** (all must have it) and fully
+  heals everyone, escorted NPCs and companions included.
+- Each character can also **rest alone** from their character page, using the Rest button by their TU. That heals only them.
+- In a location marked **Sanctuary** (a checkbox in the location editor, or `"sanctuary": true`), resting is **free**,
+  and a 🛡️ badge shows by the location name.
+- Rest is greyed out during battles and conversations, or when everyone is already at full health.
+
+TU also pay for **skills** (below). Numbers live in `src/engine/time.js`. Console tip: `game.addTu(5)`.
+
+The TU clock uses the device's clock, so a player could change their clock to earn TU. When the game has a server, move this check there.
+
+## Skills
+
+Skills are content (`content/skills/`, **Content → Skills**). They're used **outside battle** and cost the character's TU
+(`"tu"`, default 1).
+
+**Skill level** is the sum of:
+- levels **learned**: a skill potion uses the effect `{ "type": "learnSkill", "skill": "alchemy" }`, and learning a skill again raises it a level;
+- levels from **class abilities**: `"skills": [{ "skill": "foraging", "levels": 1 }]` on an ability, × times received;
+- **gear bonuses**: `"skillBonuses": { "foraging": 1 }` on an item. Gear only boosts skills the character already knows.
+
+`"maxLevel"` caps a skill (0 = unlimited). The character page has a **📘 Skills** tab, grouped by type.
+
+| Type | How it works |
+|---|---|
+| **Gathering** (Archaeology, Fishing, Foraging, Herbalism, Ley Draining, Lumberjacking, Mining) | Locations and story encounters can be **gathering points**: `"gathering": [{ "skill": "foraging", "table": "forest_forage" }]`. A button (🌿 Foraging · 1 TU) shows when a character knows the skill. Each use rolls the loot table. |
+| **Combat gathering** (Butchering, Skinning, Essence Collecting) | After winning a battle, buttons appear for skills that fit what was killed (🔪 Skinning (2) = 2 bodies), until the next Explore, travel or encounter. Each skill can be used once per battle. |
+| **Crafting** (Alchemy, Blacksmithing, Carpentry, Cooking, Jewelcrafting, Leatherworking, Tailoring) | Made from **pattern** items (item type **Patterns**), from the Skills tab. Patterns are kept after use. |
+| **Other** (e.g. **Call of the Wild**, **Resurrection**) | Used from the Skills tab: `"use": { "mp": 0, "chance": 0.5, "chancePerLevel": 0.1, "effects": [...] }`. |
+| **Passive** (e.g. **Leadership**) | Always on; nothing to use. Leadership: the first character is free, plus one per Leadership level; beyond that everyone is Disorganized. |
+
+**Gathering details:**
+- **Location points** can be used any time the party is there (not mid-encounter). **Encounter points** can be used once per visit.
+- Higher levels do better: each level above 1 adds +10% extra-roll chance, and every 3 levels adds a whole roll.
+  (In tests, Foraging 4 found about 2.5× what Foraging 1 did.)
+- Optional per point: `rolls`, `extraRollChance`, `minLevel`, `tu`, `label` and `text`.
+
+**Combat-gathering details:** mob types, races and individual monsters say what each skill finds per creature,
+for example `"skillLoot": { "skinning": { "table": "wolf_hides" }, "butchering": { "table": "beast_meat" } }`.
+For each skill the monster's own entry wins, then its race's, then its mob type's. (Wolves: skinning comes from the Wolf race,
+butchering from the Beast type.)
+These rolls use the same level scaling as gathering.
+
+**Crafting** patterns look like this:
+```json
+"pattern": { "skill": "leatherworking", "level": 1, "result": "leather_cap",
+  "components": [{ "item": "wolf_pelt", "count": 2 }],
+  "optional":   [{ "item": "wolf_fang", "count": 2, "name": "Fanged", "bonuses": { "attributes": { "strength": 1 } } }],
+  "masterwork": { "bonuses": { "hp": 2, "attributes": { "constitution": 1 } } } }
+```
+- **Success** is 70% (or the pattern's `successChance`) +10% per skill level above the pattern's level, up to 98%.
+  A failure wastes the TU but keeps the components. A success uses them up.
+- **Optional components** are ticked on the pattern's row and add their `bonuses` and/or `charges` (e.g. a *Honeyed Healing Draught* with 2 charges).
+- **Masterwork** has a 3% chance, +2% per level above the pattern's (up to 25%). It adds the pattern's `masterwork` bonuses
+  (default: gear +2 Max HP and +1 to each attribute it boosts; usable items +1 charge), raises the rarity one step,
+  and is worth 1.5× the value.
+- Improved results are **new item variants** (e.g. "Masterwork Fanged Leather Cap"). They're saved with the game, identical
+  ones stack, and they work like any item: they can be equipped, sold and so on.
+
+**Other skills:**
+- **Call of the Wild** (sample, id `call_companion`; it summons a creature, not a companion or pet): for 2 TU, 50% +10%/level, it calls a normal-rank monster from this location's battle
+  encounters to fight for the party for 3 battles. The companion arrives at your skill level, and only monsters up to that level answer.
+  - Companions show in the sidebar (🐾 battles left), fight on your side, keep their HP between fights, and heal on Rest.
+  - They count toward the party's threat level. If killed, they're gone. One companion at a time.
+  - Effect: `{ "type": "summonCompanion", "battles": 3 }`.
+- A Resurrection-style ritual will make sense once the party has several characters who can fall.
+
+**Samples:**
+- **Skills:** all 17 named skills plus Call of the Wild, Resurrection and Leadership (passive), in `content/skills/core.json`.
+- **Gathering points:**
+  - Foraging in the **forest** (herbs, honeycomb).
+  - Fishing at a new **village pond** encounter.
+  - Mining at a new **forest outcrop** encounter.
+- **Combat gathering:** beasts give Skinning (pelts) and Butchering (meat, fangs).
+- **Patterns:** Healing Draught (Alchemy), Leather Cap (Leatherworking) and Hunter's Stew (Cooking).
+- **Mara sells** the patterns, skill potions (Alchemy, Leatherworking, Cooking, Fishing, Mining), and **Forager's Gloves** (+1 Foraging).
+  The **Draught of Kinship** (Call of the Wild) is sold only at Friendly.
+- **Class rewards:**
+  - **Scout** gets *Woodcraft*: Foraging and Skinning at level 1, +1 every 3 levels.
+  - **Warrior** gets *Field Dressing*: Butchering at level 2.
+
+The code is in `src/engine/skills.js`.
+
+## Gathering materials and crafting patterns (the profession content)
+
+Every gathering profession has a set of materials (5 common, 4 uncommon, 2 rare, 1 epic each, in
+`content/items/materials.json`), and every crafting profession 12 patterns/recipes using them (4 common, 4 uncommon,
+3 rare, 1 epic, levels 1–5, in `content/items/skills.json`; results in `gear.json` / `consumables.json`).
+
+**Where the materials come from** (gathering points; "2+" = minimum skill level):
+| Skill | Points |
+|---|---|
+| Foraging | Greenwood (forest forage; deep forest 3+), City Park |
+| Herbalism | Forest herb patch, City Park beds, Woodland Cemetery (poisonous and shade herbs) |
+| Fishing | Village pond, Long Pier (deep water 3+), Sea Caves tide pools 2+ |
+| Lumberjacking | Woodcutters' Camp (old growth 3+), Greenwood deadfall, Woodland Cemetery deadwood 2+ |
+| Mining | Forest outcrop, Sea Caves, Thornfang's Cave 2+, Endless Dungeon grotto 3+ |
+| Archaeology | Woodland Cemetery, Plague Pits, Ezroth's Tower ruins 2+, Endless Dungeon crypt 3+ |
+| Ley Draining | Ezroth's Tower, the forest Mushroom Ring, Magisterium ley well 2+, Endless Dungeon grotto 3+ |
+| Butchering | Beasts (fat, marrow, prime cuts, hearts); birds and rocs (fowl, hollow bones, roc wing bones); giant crabs; pack leaders (Alpha Heart); Gorgoroth (Great Roc Wishbone) |
+| Skinning | Wolves (coarse fur, matted pelts, thick hide); horses and dogs (rough hide); owls (feathers, plumage); rocs (flight feathers, Shimmering Plume); giant crabs (carapace); rats (giant rat hide); pack leaders (Alpha Pelt); the arena dire wolf (Flawless Dire Pelt) |
+| Essence Collecting | Fae (wisp glow, dream essence); undead (bone ash, soul shards, rot); spirits and wights (Wraith Essence); plant creatures (spore and verdant essence); the elder treant and mycelium heart (Heartwood Spirit); deepspawn (brine, deep ichor); the great horrors of the deep (Abyssal Essence) |
+
+Rare and epic materials need the higher-level points or the toughest creatures (an elite or boss can have its own
+`"skillLoot"`, which replaces its race's or type's table for that skill).
+
+**Ores and bars:** the Forge smelts tin, iron, silver, gold, mithril and starmetal ore into bars (bronze is copper and
+tin together at the anvil).
+
+**Patterns** drop from creatures who'd carry them (each profession has a `patterns_<skill>` table, 6% per kill, 15%
+for level 4+ foes):
+- Alchemy: Thornfang clerics and mages, goblin hexers, Brine acolytes, Iron Petal healers.
+- Blacksmithing: brutes and bruisers, the goblin warchief, Iron Petal shieldmaidens, Iron-Jaw Hesk.
+- Carpentry: archers, slingers and lookouts.
+- Cooking: sailors, press-gangers, cutthroats.
+- Jewelcrafting: informants, watchers, Nestor's knife artist, Madame Mortis, the Rat King.
+- Leatherworking: rogues and bounty targets.
+- Tailoring: cultists, inquisitors and the Grim brothers.
+
+They're also in the shared pattern tables every humanoid rolls on (4%).
+
+The patterns for the Iron Dagger and Smoked Herring make those existing items craftable. The new results include
+potions (mana, antivenom, Ironskin, Fire Ward, Regeneration, a Phoenix Elixir that revives at half HP), meals (each
+with a food buff), weapons, shields, armour, jewelry, and tools that raise a skill (Willow Fishing Rod, Woodsman's Axe,
+Waxed Fishing Waders, Hunter's Bracers, Herbalist's Silk Gloves). There are twelve new buffs for them in
+`content/buffs/core.json`.
+
+## Elemental Attunement and trinkets
+
+**Attunement buffs:** each magical damage type has one: `attuned_fire`, `attuned_frost`, `attuned_shock`,
+`attuned_wind`, `attuned_earth`, `attuned_light`, `attuned_dark` and `attuned_force`.
+- They stack to 5 and last until the end of the battle.
+- Each stack gives 3% resistance to that type and 4% more damage with it.
+- Gain stacks with an ordinary `addBuff`, from trinket procs, class abilities, cards or items.
+
+**Spending stacks:** use the `attuned` effect. If the user has the stacks, they're used up and `then` happens;
+otherwise `else` happens (if it's there).
+```json
+{ "type": "attuned", "element": "shock", "stacks": 1,
+  "then": [{ "type": "damage", "amount": [4, 10], "damageType": "shock", "target": "enemies" }],
+  "else": [{ "type": "damage", "amount": [4, 10], "damageType": "shock" }] }
+```
+- It works in cards (where the branches can also strike or advance), in procs and in item uses.
+- Card text shows both outcomes, and cards that spend attunement get the **Attunement** tag.
+- Effects can now target **`"enemies"`** (every enemy) or **`"allies"`** (the user's whole side) in battle. Cards that
+  can hit every enemy get the **Area** tag.
+
+**Trinket slots:** gear with `"slot": "trinket"` goes in one of **2 trinket slots**, which every character and pet
+body type has. One trinket per type grants attunement:
+| Trinket | Grants |
+|---|---|
+| Ember Charm | 25% on hit: +1 Fire |
+| Rime Shard | 50% when an attack misses you: +1 Frost |
+| Storm Bottle | 20% on attack: +1 Shock |
+| Gale Feather | 30% each round: +1 Wind |
+| Lodestone Charm | 30% when damaged: +1 Earth |
+| Dawn Icon | battle start: +2 Light |
+| Shadowglass Idol | on a kill: +2 Dark |
+| Resonance Prism | 75% on a crit: +1 Force |
+
+**Gear that spends attunement** (rare):
+- Arcing Wand → **Arcing Zap** (7 AP: 4–10 shock to one enemy, or to every enemy for 1 Shock).
+- Cinder Gauntlets → **Fireburst** (3–6 fire, or 8–14 for 2 Fire).
+- Rimeglass Circlet → **Frost Lance** (3–6 frost; 1 Frost: Chilled).
+- Stonebound Pauldrons → **Stoneskin** (Braced; 1 Earth: Braced ×3 more and a small heal).
+- Sunlit Pendant → **Radiant Mend** (heal one; 1 Light: heal your whole side).
+- Resonance Mantle → **Kinetic Blast** (4–8 force; 1 Force: knocked Prone).
+- Galestrider Boots: *Tailwind*, 50% on hit, 1 Wind: +4 AP.
+- Nightdrinker Ring: *Night Drain*, 35% on hit, 1 Dark: 3–6 dark damage and a 2–3 heal.
+
+**Class abilities:**
+- Mage level 5 *Elemental Attunement*: +1 Fire and +1 Frost at the start of every battle.
+- Cleric level 4 *Radiant Attunement*: 50% on a kill, +1 Light.
+
+**Where to find them:** the trinkets (`attunement_trinkets`) and the attuned gear (`attuned_gear`) are in Rare
+treasures (the global drop). Spellcasting enemies also carry trinkets: Thornfang mages, goblin hexers, Brine cultists
+and acolytes, Conclave watchers, wisps and dryads. Morwenna and Madame Mortis carry the attuned gear too.
+
+## More trinkets (unusual effects)
+
+Twelve trinkets with effects you won't find on other gear:
+| Trinket | Effect | Pattern |
+|---|---|---|
+| Last-Breath Locket | First time at half HP in a battle: heal 4–7 and become Braced | – |
+| Gambler's Die | Battle start: 2 in 3 Fortune Favours You (+3% hit, +5% crit, +5% luck), else Fortune Spurns You (−3% hit, −3% dodge) | – |
+| Duelist's Token | When an attack misses you: +3 AP | – |
+| Bloodletter's Fang | On a crit: the target is Hamstrung, you heal 1–2 | – |
+| Thornknot Charm | When hit: the attacker takes 1–2 piercing; 20% Entangled | Carpentry 2 |
+| Rallying Horn | On a kill: your whole side is Rallied | Carpentry 3 |
+| Mirror Shard | 25% when an attack misses you: the attacker is Overextended | – |
+| Hare's-Foot Charm | +5% luck, +10% flee chance | Leatherworking 2 |
+| Pocket Hourglass | +1 card in your opening hand | Jewelcrafting 3 |
+| Shepherd's Bell | Your pets and hired companions: +3 Max HP, +1 STR, +1 CON | Blacksmithing 2 |
+| Prospector's Pebble | +1 to every gathering skill you know | – |
+| Wayfarer's Compass | 15% chance an Explore counts twice toward travel distances | Jewelcrafting 2 |
+
+**Where to find them:**
+- All twelve are in the `curious_trinkets` table, which Rare treasures (the global drop) includes.
+- The patterns drop with the other patterns of their profession.
+- The uncraftable ones also drop from fitting foes:
+  - Last-Breath Locket: bounty targets.
+  - Gambler's Die: Nestor's knife artist and Gutz.
+  - Duelist's Token: Iron Petal shieldmaidens and pit novices.
+  - Bloodletter's Fang: the pack alpha and the arena dire wolf.
+  - Mirror Shard: Conclave watchers and inquisitors.
+  - Prospector's Pebble: goblin sneaks and the warchief.
+
+**New mechanics behind them:**
+- **New bonus keys** (any `"bonuses"`): `fleeChance` (added to the flee roll), `handSize` (extra opening cards) and
+  `exploreBonus` (chance an Explore counts twice toward travel; the party's best counts).
+- **`"partyBuffs"` on gear:** ongoing buffs that every pet and hired companion in the party has while the wearer has it
+  on. They show as "from a party member's Shepherd's Bell".
+- **`oneOf` proc effect:** picks one of several outcomes by weight, safely inside battle (the story `random` effect
+  isn't available there): `{ "type": "oneOf", "outcomes": [{ "weight": 2, "text": "…", "effects": [...] }, …] }`.
+
+## One-off quests from existing NPCs
+
+| Quest | Giver | What happens | Reward |
+|---|---|---|---|
+| Hedda's Midwinter Remedy | Hedda (her trainer encounter) | Leave her Fever Tonic at Marta's door (delivery button in the village), then bring 3 Feverfew, 3 Yarrow and 1 Frostmint | Village rep, Soothing Salve pattern |
+| The Smith's Lost Hammer | Dagny | **Nettle's Locked Case** at the Thornfang camp: buy the hammer (80 gold), haggle (Story Challenge, 30 gold) or steal it (Story Challenge; Thornfang rep −250, or −150 if caught) | Village-Forged Longsword |
+| Ezroth's Missing Apprentice | Ezroth | Find her in the Greenwood, bewitched by ley magic, and calm her (a fight beside a dryad). She then joins you: **Homeward, Apprentice** escorts her to the tower | Ezroth teaches Ley Draining, 2 Ley Crystals |
+| Bess's Harvest Supper | Bess | Bring a Roast Fowl Feast and 3 Wild Berry Tarts | Well-Seasoned Pot (trinket: +1 Cooking, luck), gold |
+| Barnaby's Last Big Catch | Barnaby Hook | Bring one Abyssal Angler | Lucky Fishhook Charm (trinket: +1 Fishing, luck) |
+| Letters for the Lost | Sister Morwenna | Deliver 3 mourning letters: the Barnacle, the Long Pier, Warehouse Row. The last is a Brine Choir drop point (an Omen); tell Inspector Dunmore (Tide −5, Guard rep) or keep quiet | Gold |
+| Jessamy's Parrot | One-Eyed Jessamy | A rooftop Story Challenge on Warehouse Row to get the ring back. Return it to Jessamy, or to Peg at the Barnacle when her ship isn't in | A roll on the curious trinkets, gold |
+| Odile's Audit | Guildmistress Odile | "Inspect the books" buttons at Hannelore's stall, Farouz and Old Sallow. Sallow's third ledger and his 50-gold bribe: report him (Merchant's Guild rep) or take it | Depends on your choice |
+| The Gilded Invitations | Lady Vessaline | Deliver invitations to Orrin Vale, Magister Selwyn and Prelate Maudra. Each asks for the guest list: tell (rep up, Suspicion down) or say nothing (Suspicion up) | Gold, flag `vessaline_salon_friend` |
+| Magpie's Spy Network | Magpie | Hide 3 whistle stones (Carpentry 1 pattern, or Hannelore sells them during the quest) at the Pauper's Gate, the Rusty Crow and the Docks | Rookery rep. **Magpie's Message Post** in the Rookery hands you a City Map Fragment every Moonday while there are paths left |
+| The Iron Petals' Challenge | Sigrun Ironpetal | **The Iron Petals' Bout** in the Arena: you plus two Iron Petals (battle allies) against three attuned battle-mages (Pyromancer, Stormcaller, Frost Warden), as a practice match | Petal's Oath (trinket: at half HP, your whole side is Braced), 15 tickets |
+| Mother Brindle's Missing Bread | Mother Brindle | **The Larder** at the soup kitchen: keep watch three nights (one a day, 2 TU). The thief is the Sparrow: hand him to Holloway (Guard rep, Rookery rep down) or cover for him, which starts **A Cure for the Encampment** (an Antivenom for Hizard: Encampment and Rookery rep) | Bread, rep |
+
+Engine change: a delivery whose effects start an encounter now starts it right away.
+
+## Gear level, material, encumbrance and arcana
+
+Every piece of gear has a **level**, worked out from what it gives (`src/engine/gearLevel.js`): each stat bonus, its attack, procs
+(chance × what they do), cards, stances and granted buffs add points. Level = points ÷ (3 × rarity factor), rounded up: each
+rarity step doubles the points allowed per level (Common 1, Uncommon 2, Rare 4…), so a level 1 Uncommon piece gives twice
+what a level 1 Common one does. Starting gear is about level 1–10; mid-to-late game gear should reach 100–300. Level is
+information only: it's shown on the gear and sets its encumbrance, with no level needed to equip it. Gear modifiers, gems
+and masterwork raise a piece's level.
+
+**Material** (`"material"` on gear: metal, leather, wood, bone, cloth, or none for jewelry and trinkets):
+- Encumbrance = level × the material's weight (metal 1, leather/wood/bone 0.6, cloth 0.3, none 0.2).
+- Heavy gear is built for defense. On metal, defensive stats (HP, dodge, crit protection, resistances, reduction) count ×0.6
+  toward the level and other stats ×1.3; on cloth, defense counts ×1.6 and the rest ×0.8. So plate carries more defense for
+  its level and cloth more of everything else. When writing gear, follow the same idea: damage reduction and big
+  resistances are common on metal, uncommon on leather and rare on cloth (where they make the piece a higher level).
+  Gear modifiers can weight by material too (`"materials": { "metal": 2, "cloth": 0.25 }`): Sturdy is common on metal and
+  rare on cloth; Warding, the Owl and Hallowed favour cloth.
+
+**Arcana** = the magical part of a piece's points (magic resistances and damage, MP, INT, spell cards, magical procs) in levels.
+
+**Limits:** a character's equipped gear can't total more encumbrance than **STR + CON** (+1 per level of the passive skill
+**Weightlifting**, taught by Sergeant Holt) or more arcana than **CHA + WIS** (+1 per level of **Arcane Mastery**, taught by
+Hedda). Equipping something that would go over is refused. Someone already over (after losing STR, say) keeps their gear
+and can still swap to something lighter. The character sheet's **Gear load** shows both, with what adds to them.
+
+## Gear modifiers ("Flaming Rusty Sword", "Leather Cap of the Wolf")
+
+A new content kind, `content/gearModifiers/` (admin: **Content → Gear modifiers**, with + New). A modifier is a **prefix** before
+a piece's name or a **suffix** after it, each adding something to the piece ("Hallowed Leather Cap of the Owl"). Where they come from:
+- **Drops** (battle loot, `rollLoot` effects, gathering and combat gathering): each piece has a small chance of a modifier, then a
+  further chance of a second one of the other kind.
+- **Shops:** each day, each piece of gear a shop sells has a small chance of a one-off modified copy, listed under
+  **✨ Special offers** at its value plus the modifiers' value. It sells out after one.
+- **Crafting:** an optional component in a pattern can give a modifier: `"optional": [{ "item": "bone_fragments", "count": 4,
+  "modifier": "sturdy" }]` (editor: **Gives gear modifier**). The Leather Cap pattern does this (Sturdy), and the Pristine Wolfskin
+  Cloak takes Greymaw's Fang for "of the Wolf".
+Quest rewards and ordinary shop stock never get modifiers.
+
+```json
+{ "id": "flaming", "name": "Flaming", "icon": "🔥", "position": "prefix", "weight": 1, "slots": ["main_hand"],
+  "description": "Flickers with fire: a chance to burn what it hits.",
+  "procs": [{ "name": "Flaming", "on": "hit", "chance": 0.15, "effects": [{ "type": "damage", "amount": [1, 3], "damageType": "fire" }] }],
+  "value": 15 }
+```
+- `position`: `prefix` or `suffix` (suffix names start with "of": "of the Wolf"). `weight`: how often it rolls compared with
+  others that fit (0 = never). `slots`: only gear of these slot types can get it (blank = any gear).
+- Effects: `bonuses` (like gear bonuses, damage types included), `procs`, `buffs` (while equipped) and `value` (extra gold).
+- Chances: **Admin → Settings → Gear modifier chance** (drops, default 10%), **Second modifier chance** (default 25%) and **Shop special
+  offer chance** (per gear item per shop per day, default 5%), stored in game.json as
+  `"gearModifiers": { "chance": 0.1, "secondChance": 0.25, "shopChance": 0.05 }`.
+- A piece keeps its modifiers in the save (`state.gear[id].mods`). They show under its name in the inventory, equipment and
+  item details. A broken piece loses their effects (and everything else) until it's repaired. Rules: `src/engine/gearModifiers.js`.
+- Starter set: prefixes Flaming, Keen (weapons), Sturdy (armor), Nimble, Hallowed; suffixes of the Wolf, of the Bear,
+  of the Owl, of Warding, of Frost (weapons).
+- More prefixes:
+  - **Vampiric** (weapons, rare): 15% on hit, heal 1–2.
+  - **Thundering** (weapons): 15% on hit, 1–3 shock damage and +1 Shock Attunement.
+  - **Venomous** (weapons): 20% on hit, Poisoned.
+  - **Gilded** (rare, uncommon on metal): +5% luck, +60 value.
+  - **Spiked** (chest, shoulders, shields; common on metal): attackers take 1 piercing.
+  - **Elemental** (rings, necks, trinkets): a random Elemental Attunement at battle start.
+- More suffixes:
+  - **of the Fox**: +2 DEX, +5% flee.
+  - **of the Craftsman** (arms, rings): +1 to every crafting skill you know.
+  - **of the Scholar** (head, neck): +10% XP, +2 MP.
+  - **of Vigilance** (head, neck): +1 opening card, +2 PER.
+  - **of the Phoenix** (chest, back; rare): at half HP, heal 3–5 and Fire Ward.
+  - **of the Wanderer** (feet, back): +8% double Explores, +1 AGI.
+- Modifiers can carry `"skillBonuses"` (like gear), added to the piece's own.
+
+## Gear wear, repair, sockets and gems
+
+**Every piece of gear is unique.** When the party gets a piece of gear it becomes its own piece (id like `ember_blade#3`) with its own sockets, Taint and condition, so gear no longer stacks in the Inventory. Click any item's icon or name (Inventory, Equipment, shops, Skills) to open its info popup.
+
+**Breaking.** After every battle each piece the party is wearing has a 0.5% chance to break (`"breakChance"` on the item changes it). A break raises its **Taint** by 1. Broken gear stays equipped but gives nothing (no bonuses, cards, procs or attack) until repaired. Taint only affects repairs for now.
+
+**Repairing.** Use the item's crafting skill, from the item popup or the skill's card in the Skills tab. It costs the skill's TU. The chance is 50% +2% per skill level −1% per Taint −5% per rarity step above Common. A failure costs only the TU, but 1 in 100 failures destroys the piece (its gems go back to the Inventory). The skill is set per item in the editor ("Repaired with"); blank uses the slot: weapons/held → Blacksmithing, armor → Leatherworking, back → Tailoring, neck and rings → Jewelcrafting.
+
+**Sockets.** Uncommon and better pieces roll random sockets: Uncommon 0–2, Rare 1–3, Epic 2–5, Legendary 3–7, Mythical 5–10. An item can instead list fixed `"sockets": ["red", "black"]`. Colors: red, orange, yellow, green, blue, purple, white, black.
+
+**Gems** are items of type `gem` with `"gem": { "color", "bonuses", "weaponDamage", "procChance", "taintReduction" }`. Fitting rules:
+- A gem fits its own color.
+- A primary gem (red, yellow, blue) also fits the secondary colors it makes (red → orange and purple, and so on).
+- White fits any socket except black. Only black fits black.
+- Power order: black, then secondary, then primary, then white.
+
+Insert, swap and remove gems from the item popup (not during battle). Selling a piece returns its gems.
+
+**Cutting.** Uncut gems (found as loot in the `gem_finds` table and sold by Mara) have weaker bonuses and `"cutsInto": "<gem id>"`. Jewelcrafting lists a "Cut a gem" recipe for each uncut gem you own, with no pattern needed (`"cutLevel"` sets the level, default 1).
+
+The code is in `src/engine/gearInstances.js`.
+
+## Races and character creation
+
+**Every creature has a race** (`content/races/`). The race gives:
+- **base attributes:** a player character's starting attributes; for monsters, NPCs and companions, the values they
+  don't set themselves (their own `"attributes"` override the race's, one by one);
+- **cards** (`"deck"`), added to the creature's own cards (a player's are in their deck);
+- **bonuses**, like gear bonuses, including `"xpGain"` (0.05 = +5% XP from everything);
+- a **mob type** (`"mobType"`): loot, skinning tables and damage weaknesses. A creature's own `"type"` overrides it.
+
+```json
+{ "id": "wolf", "name": "Wolf", "icon": "🐺", "mobType": "beast",
+  "attributes": { "agility": 24, "perception": 28, "constitution": 10 },
+  "deck": [{ "action": "lunge", "count": 2 }] }
+```
+
+The examples:
+
+| Race | Playable | Attributes | Card | Bonus |
+|---|---|---|---|---|
+| Human | ✓ | all 20 | Second Wind | +5% XP |
+| Elf | ✓ | AGI 23, DEX 22, PER 24, INT 22, WIS 21; STR 17, CON 16 | Aimed Shot | +3% hit chance |
+| Dwarf | ✓ | STR 22, CON 25, WIS 21; AGI 16, CHA 17 | Brace | +25% poison resistance |
+| Halfling | ✓ | AGI 24, DEX 23, CHA 22, PER 21; STR 15, CON 18 | Quick Jab | +5% luck |
+| Orc | ✓ | STR 25, CON 23; INT 16, WIS 18, CHA 16 | Power Strike | +10% crit damage |
+| Wolf, Owl, Horse | | (beasts) | Lunge ×2 / Dive ×3 / — | |
+
+The wolves no longer list Lunge themselves (their race gives it), and bandits and the village NPCs are Human.
+Bram is Human and Wren is an Elf. In code, `content.js` `linkRaces` copies each creature's race onto it as underscore
+fields (`_raceAttributes`, `_raceDeck`, `_raceBonuses`, `_raceType`), which are never saved back to the content files.
+
+**Character creation.** A new game (first visit, or ☰ Menu → New game) opens a screen to name the character,
+choose a **gender** (Male or Female; skipped for a race marked `"genderless": true`) and pick one of the races marked `"playable": true`, each shown with
+its attributes, cards and bonuses. The character starts with that race's attributes; its cards and bonuses stay linked
+to the race, so editing the race updates them. The character page shows race and gender. Saves from before races
+have no race (and keep their attributes).
+
+**Several characters.** Each character is its own game with its own save. The ☰ Menu lists them under
+**Characters** (name, level, race, where they are); click one to switch to it (the current one is saved first).
+**＋ New game** creates another character (character creation) without touching the others; **✕ Cancel** on the
+creation screen goes back. 🗑 deletes a character you're not playing (tap twice).
+
+**Saves are kept on the game server** (`src/engine/saves.js`). While `npm run dev` runs, the dev server is the game
+server: `scripts/save-plugin.js` keeps each character as a JSON file in the project's **`saves/`** folder (`index.json`
+lists them; `c1.json`, `c2.json`… are the characters), so they're in your Dropbox too and any browser on the same
+server sees the same characters. At startup the game loads them all, then sends each change in the background (at
+most every ~1 second, and right away when the tab is hidden or closed). If a save can't be sent, a red notice at the
+bottom says so; the next change sends it again.
+- API (what a real game server will need to answer, plus player accounts): `GET /api/saves` (everything),
+  `PUT /api/saves/index`, `PUT`/`POST`/`DELETE /api/saves/slot/<id>`.
+- With no game server (a static build such as the published preview), saves fall back to the browser's localStorage
+  (`text-rpg-saves` and `text-rpg-save:<id>`). The first time the server is used, characters saved in that browser
+  are copied up to it (the browser copies stay as a backup). `saves/` is in `.gitignore`.
+
+## Party: companions, pets, mounts and fast travel
+
+The party is your main character, any **companions** (extra player characters) and each character's chosen **pet**.
+You control all of them: open anyone's page by clicking them in the sidebar (chips at the top switch between party
+members). Gear, skills, classes, deck and TU are per character; the inventory and money are shared. In battle you
+choose an action for each of them on their turn ("Bram's turn"). The code is in `src/engine/party.js`.
+
+**Companions** (`content/companions/`):
+
+```json
+{ "id": "bram", "name": "Bram", "icon": "🪓", "level": 1,
+  "attributes": { "strength": 26 }, "classes": { "warrior": 1 }, "skills": { "foraging": 1 },
+  "equipment": ["rusty_sword"], "faction": "greenwood_village", "freeAt": "honored",
+  "hire": { "price": 40, "currency": "gold", "days": 3 } }
+```
+
+- **Hiring:** at a location with `"tavern": { "name": "The Rusty Flagon", "companions": ["bram"] }`, the companions
+  for hire stand in the sidebar like NPCs. **💬 Talk** to one to hear their `"greeting"` and see their level, classes,
+  attributes, gear and terms, with a **🤝 Hire** (or **Join**, when free) button. The example tavern is **The Rusty Flagon**, a
+  non-explorable Sanctuary off the Guild Hall, with Bram and Wren. A hired companion stays for `days` real-time days (default 3), then goes back to
+  that tavern. Their starting gear is theirs: it can't be taken off them and leaves with them (gear you gave them comes back).
+- **Free:** with a `faction`, once the party is `freeAt` (default Honored) or better with it, the companion joins for
+  free and stays while that lasts (a contract that runs out while you're that friendly turns into this).
+- **Permanent:** the effect `{ "type": "gainCompanion", "companion": "bram" }` (e.g. the end of a quest chain).
+- **Falling:** a hired companion who falls goes back to their tavern (hire them again). Anyone else is **Dead**: they
+  stay in the party, greyed out and marked Dead in the sidebar, but can't fight or act until revived (the
+  `{ "type": "revive", "hp": 0.25 }` effect: the example **Revival Draught** and **Resurrection** skill) or until
+  the whole party falls (everyone wakes up at Home). Resting doesn't revive.
+- **Home** (Settings → Home, `respawnLocation`): there, 👥 **Party** lets companions leave the party (they wait at
+  Home) and rejoin. Menu → 👥 Party lists everyone anywhere.
+
+**Leadership** is a **passive** skill (skill `"type": "passive"`). The first character is free; each one beyond that
+and beyond the party's best Leadership gives every member a stack of the **Disorganized** debuff (−1 to every
+attribute per stack): **stacks = PCs − 1 − best Leadership** (never below 0). Pets don't count. Only your starting
+character begins with Leadership 1 (`game.json`: `"player": { "skills": { "leadership": 1 } }`); companions have only
+the skills their entry lists. So with Leadership 1 you can take one companion freely; a second needs Leadership 2
+(the example Potion of Leadership).
+
+**Pets** (`content/pets/`) are creatures in the party without skills, classes or level points. They gain XP and
+levels. Their stats, attack, cards and innate buffs come from a monster at the pet's level; their gear slots come from
+a **body type** (`content/bodyTypes/`: `{ "id": "quadruped", "slots": ["head", "neck", "chest", "back"] }`).
+
+```json
+{ "id": "pony", "name": "Pony", "monster": "pony", "bodyType": "quadruped", "level": 1,
+  "mount": { "capacity": 2, "bonuses": { "accuracy": 0.05 } } }
+```
+
+- Gain one with `{ "type": "gainPet", "pet": "pony", "name": "Biscuit" }` (quest rewards, items like the example
+  Pony Halter, abilities). Menu → 🐾 Pets lists them. Each character chooses one pet on their page; while that
+  character is in the party, the pet is too (and fights, even if its owner is Dead).
+- **Mounts** (`"mount"`): the owner starts battles in the **Mounted** stance and moves with the mount: no Advance or
+  Flee of their own, they take the mount's melee target and leave when it flees. **Dismount** (5 AP) or a card that
+  moves them (Lunge…) puts them in Balanced first. A mount that falls throws its rider. Its `bonuses` apply to the
+  rider while mounted.
+- **Fast travel** (🐎 button): when the mounts' total capacity covers every PC and escorted NPC, the party can ride
+  straight to any discovered place it can reach, for **1 TU from each PC per 5 Explores** the trip would normally take
+  (shortest route, rounded up; Explores already made here count).
+
+Save data: `state.companions` (companion PCs), `state.party.members` (who's in the party), `state.pets`,
+and each character's `petId` and `dead`.
+
+## Travel distances
+
+Connections between locations have a **distance**: how many times the player must **Explore** at the current
+location before they can travel there. Until then, the **Go to** button is greyed out with a counter
+(**🔍 2 more**). The count resets when you arrive somewhere new, and every Explore counts, even one that finds nothing.
+Arriving somewhere new clears the screen, like Explore.
+```json
+"connections": [{ "id": "forest", "distance": 2 }]
+```
+Connections are one-way, so give the destination its own connection back (the content check warns if the two distances differ).
+A plain id like `"forest"` (the older format) means distance 0, available right away. In the location editor, each
+connection has a Location and a Distance. A **path** encounter that finds a far-off place says how many more Explores
+are needed instead of offering to travel there at once. The `travel` effect (story choices) ignores distance.
+
+## Usable items
+
+Any item can have a **Use** ability:
+```json
+{ "id": "fire_bomb", "type": "consumable", "charges": 1,
+  "use": { "when": "battle", "target": "enemy", "cost": 8, "effects": [{ "type": "damage", "amount": [4, 6] }] } }
+```
+- **when:** `anywhere` (default), `battle` or `outside`. **target:** `self` (default), `enemy` or `engaged` (enemy targets only work in battle).
+  **cost:** AP in battle (default 5).
+- **effects:** battle effects (`heal`, `damage`, `restoreMp`, `gainAp`, `addBuff`, `removeBuff`, `text`, with `"target"` `self`/`other`)
+  or story effects (`giveItem`, `setFlag`, `giveXp`, `rollLoot`…).
+- **charges** (default 1): each use spends one; at 0 it can't be used. **consumable** items are destroyed at 0 charges (items of type
+  `consumable` are consumable unless `"consumable": false`); others stay, spent. Charges are tracked per copy and stay with an item
+  when you equip or unequip it.
+- **Attacking with an item:** the use effect `{ "type": "attack", "name": "thrown knife", "damage": [1, 3],
+  "damageType": "piercing", "ranged": true, "accuracy": 0.05 }` makes a real attack, like a weapon's: it rolls to
+  hit, scales with Strength, can crit, and triggers procs. `ranged` (the default) hits any enemy; `false` follows the
+  melee rules. The example **Throwing Knife** (a consumable, 5 gold, used up when thrown) works this way; it replaced
+  the equippable Throwing Knives, and older saves turn each old Throwing Knives into 3 Throwing Knife.
+- **Where to use them:** in battle, a **🎒 Use Item** card appears among the basic actions whenever the party has something usable; it opens
+  a list of items (and targets) with their AP costs. Outside battle, use items from the **Inventory** (Use button). **Gear** with a Use
+  ability can only be used **while equipped**: from the Use Item list in battle, or the **Use** button on the Equipment tab.
+- Item details show the Use ability and charges ("Use (battle only, on any enemy, 8 AP in battle): 4–6 damage · 1 charge, used up when empty").
+Rules are in `src/engine/itemUse.js`.
+
+## Loot
+
+**Loot tables** (`content/lootTables/`, admin-only, hidden from players) are weighted lists. Each roll picks one entry:
+```json
+{ "id": "greenwood_finds", "name": "Greenwood finds", "entries": [
+  { "item": "herb", "weight": 5, "count": [1, 3] },
+  { "table": "common_gear", "weight": 2 },
+  { "nothing": true, "weight": 8 }
+] }
+```
+An entry is an **item** (with an optional count, either a number or `[min, max]`), a roll on a **sub-table**, or **nothing**.
+Nothing-entries set the odds of no drop. The editor shows each entry's chance per roll, and the content check catches
+sub-tables that loop back on themselves.
+
+**Loot calls** use a table anywhere loot drops: `"table"` (or inline `"entries"`), `"rolls"` (default 1),
+`"extraRollChance"` (chance of one additional roll) and `"chance"` (chance it happens at all).
+- **Encounters and choices:** `{ "type": "rollLoot", "table": "common_gear", "rolls": 1, "extraRollChance": 0.5 }`.
+- **Monsters** drop loot when killed (one that flees drops nothing). Each has:
+  - its **built-in loot**: `"loot": { "rolls": 1, "extraRollChance": 0.25, "entries": [...] }`
+  - a **mob type** (`"type": "beast"` → `content/mobTypes/`), whose `"loot"` table is rolled with the type's `"chance"` (default 0.5)
+  - its **race** (`"race": "wolf"` → `content/races/`), whose `"loot"` table is rolled with the race's `"chance"` (default 0.5),
+    as well as the type's. Shared drops go on the type, race-specific ones on the race (wolves: fangs and pelts).
+  - the **zone** of the location where it died (`"zone": "greenwood"` on the location → `content/zones/`),
+    whose `"loot"` table is rolled with the zone's `"chance"` (default 0.05). The zones' tables:
+    - **Greenwood finds** (5%): herbs, potions, common gear, the Lost Locket.
+    - **Isaborne finds** (5%): gold, potions, common gear and the **City Map Fragment**. Using a fragment discovers one
+      basic city location you haven't found (one normally found by exploring, with no reputation, quest or other
+      condition), reached from a part of the city you already know. Fragments only drop, and can only be used, while
+      such places are left.
+    - **Endless Dungeon finds** (10%): 1–5 extra prize tickets, or (1 drop in 6) **Portable Stairs**: used in the
+      dungeon, they make the Stairs Down appear on the current floor. Not on guardian floors (every 5th), and not once
+      the stairs are already found; it isn't used up when it can't unfold.
+  - every **global** loot table: any table with `"global": { "chance": 0.01 }` (optional `"rolls"`, `"extraRollChance"`)
+    is rolled for every monster killed anywhere in the game. In the loot table editor, fill in **Global drop → Chance per kill**.
+  - its **extra loot**: `"extraLoot": [{ "table": "pristine_wolf_pelt", "chance": 0.5 }]`, further loot calls each rolled on its own
+    (Old Greymaw: a guaranteed trophy in `"loot"` plus a chance at a Pristine Wolf Pelt)
+  - Per-monster overrides: `"typeLootChance"`, `"raceLootChance"`, `"zoneLootChance"`, `"globalLootChance"` (0 = never).
+Defaults and the rules are in `src/engine/loot.js`.
+
+Conditions can be grouped: `{ "type": "all", "conditions": [...] }` passes when all of them do (handy inside `"any"`).
+
+## Items and gear
+
+Items have a **type**, which sets their Inventory section: `gear`, `consumable`, `crafting`, `quest` or `misc` (Other, the default).
+Gear has a **slot** and optional bonuses and a weapon attack:
+```json
+{ "id": "rusty_sword", "type": "gear", "slot": "main_hand", "attack": { "name": "Slash", "damage": [2, 4] },
+  "bonuses": { "attributes": { "strength": 1 }, "hp": 0, "mp": 0 } }
+```
+Bonuses add to attributes and max HP/MP while equipped. A weapon's `attack` replaces your Basic Attack (main hand wins over off hand).
+
+**Slots:** Head, Neck, Shoulders, Chest, Arms, Main Hand, Off Hand, Legs, Ring ×8, Feet, Back.
+A different layout (e.g. a non-humanoid race) goes in `game.json` → `"player": { "slots": ["head", { "type": "ring", "count": 2 }, "tail"] }`.
+Extra slots can be granted in play with `{ "type": "addGearSlot", "slot": "ring", "name": "Blessed ring" }`.
+
+**Two-handed weapons:** `"twoHanded": true` on a main-hand weapon (the example **Short Bow**). It needs both hands:
+equipping it puts whatever is in the off hand back in the bag, and equipping something in the off hand puts the
+two-handed weapon back. While one is held, the Off Hand slot reads "✋ Both hands are on the Short Bow".
+
+**Equipping:** on your character page's **Equipment** tab (click your character in the sidebar), each slot shows what's worn, an **Equip…/Swap…** picker of fitting gear
+from your pack, and **Unequip**. Gear items in the Inventory also have an **Equip** button. You can't change gear during a battle.
+Equipped items leave the inventory and come back when unequipped.
+The Equipment tab and the Inventory show each gear item's full details: rarity, description, slot, bonuses, weapon attack, procs,
+buffs it grants and the **special action cards it adds to your deck** ("🃏 Adds to your deck: Power Strike ×2"). Slot names, item types and the rules are in `src/engine/gear.js`.
+
+## Procs
+
+Gear (while equipped) and monsters/NPCs can have **procs**: a chance for a special effect when something happens in battle.
+```json
+"procs": [{ "name": "Ember Burst", "on": "hit", "chance": 0.2, "effects": [{ "type": "damage", "amount": [2, 3] }] }]
+```
+- **Triggers (`on`):** `round` (start of each round), `battleStart`, `attack` (hit or miss), `hit`, `miss`, `damaged` (hit by an attack), `dodge` (an attack missed you), `kill`.
+- **Effects:** `damage` (default target: the other creature, e.g. whoever hit you for `damaged`), `heal`, `restoreMp`, `gainAp`,
+  `addBuff`, `removeBuff` (default target: self) and `text`. `"amount"` is a number or `[min, max]`; `"target"` is `"other"` or `"self"`.
+- `"chance"` is 0–1 (blank = always). Procs never trigger other procs.
+- The battle log shows "Your Ember Blade's Ember Burst triggers!" with the result. Item summaries and the creature
+  stats popup list procs ("20% on hit: Ember Burst (2–3 damage)"). The editor has a Procs list on gear, monsters and NPCs.
+New trigger points and effect types go in `src/engine/combat/procs.js`.
+
+## Buffs and debuffs
+
+Buffs are content (`content/buffs/`, **Content → Buffs** in admin mode). Any creature can have any number of them.
+```json
+{ "id": "poisoned", "name": "Poisoned", "icon": "🤢", "kind": "debuff", "stackLimit": 3,
+  "duration": { "type": "rounds", "amount": 3 }, "onExpire": "stack",
+  "bonuses": { "attributes": { "agility": -1 } },
+  "procs": [{ "name": "Venom", "on": "round", "effects": [{ "type": "damage", "amount": 1, "target": "self" }] }] }
+```
+- **kind:** `buff` (green border), `neutral` (yellow) or `debuff` (red).
+- **debuffType** (debuffs only): `physical` (default) or `magic`. Whenever a debuff is applied, the creature has a
+  **CON ÷ 200** (physical) or **CHA ÷ 200** (magic) chance to resist it (20 → 10%; 200+ → immune). Gear and innate buffs can't be resisted.
+  The stats sheet shows each creature's resist chances. The divisor is `DEBUFF_RESIST_DIVISOR` in `rules.js`.
+- **stackLimit:** default 1; `0` = unlimited. Adding a buff that's already there adds stacks (up to the limit) and restarts its timer.
+- **bonuses** (per stack) change stats; **procs** work like gear procs and fire once per trigger. The new **`round`** trigger fires at
+  the start of each battle round, and outside battle each time you regenerate (Explore, travel), e.g. for poison or regeneration.
+  If round damage drops you to 0 HP outside battle, it counts as a defeat: you wake up at the respawn point with half HP.
+- **duration:** `rounds` (also ticks down outside battle each time you regenerate, on Explore and travel), `combats`
+  (ticks at the end of each battle), `time` (`amount` = real-time minutes), or `ongoing`.
+- **onExpire:** `stack` (lose one stack, timer restarts; the default) or `all`.
+- **Giving buffs:** the effect `{ "type": "addBuff", "buff": "blessed", "stacks": 1 }` (and `removeBuff`, which removes all stacks
+  unless you give `"stacks"`). It works in story choices (on the player) and inside procs (`"target": "other"` or `"self"`).
+  Gear grants **ongoing** buffs while equipped (`"buffs": ["keen_eyes"]`), and monsters/NPCs can have innate `"buffs"`.
+  These last as long as their source, whatever the buff's own duration.
+- **On screen:** sidebar cards show half-size buff icons with stack counts. Hover for the name and stacks; click or tap for details.
+  The creature popup and your character page list every active buff with stacks, time left, effects and how it ends.
+- Console tip: `game.addBuff('poisoned', 2)`. The rules are in `src/engine/buffs.js`.
+
+## Tags
+
+Any object (locations, encounters, monsters, NPCs, items, loot tables, mob types, zones, buffs) can have **tags**:
+`"tags": ["outdoor", "magic"]`. Tags are content too (`content/tags/`): create them under **Content → Tags** and pick them with
+the **Tags** field at the bottom of every editor. The Content list shows each entry's tags.
+
+Conditions can test tags anywhere conditions work (encounter tables, choices, proc conditions):
+- `{ "type": "locationTag", "tag": "outdoor" }`: the current location has it (a location also counts its **zone's** tags).
+- `{ "type": "creatureTag", "tag": "beast", "target": "self" }`: a creature has it (`"self"` or `"other"` in procs; the player elsewhere).
+- `{ "type": "creatureRace", "races": ["skeleton", "risen_corpse"], "target": "other" }`: a creature is one of these races (in procs: a Lore of Ruin hit only against the undead).
+  A creature's tags = its own + its buffs' tags (+ for the player: equipped gear's tags and `game.json` `"player": { "tags": [...] }`).
+- `{ "type": "equippedTag", "tag": "magic" }`: the player has equipped something with that tag.
+
+**Procs can now have conditions**, e.g. the sample Ember Blade's *Wildfire* only triggers outdoors:
+`{ "name": "Wildfire", "on": "hit", "chance": 0.15, "conditions": [{ "type": "locationTag", "tag": "outdoor" }], "effects": [...] }`.
+
+## Classes
+
+Classes are content (`content/classes/`, **Content → Classes**). Players gain **level points** from character levels and spend
+them at **trainer NPCs**: give an NPC `"trains": ["warrior", "scout"]`, and whenever you're talking to them in a story encounter
+a **🎓 Train** button appears. The trainer screen shows each class with your level, a summary, a **level-by-level** table
+(what each level gives and when abilities arrive), and a **Train** button (1 level point per class level).
+```json
+{ "id": "warrior", "name": "Warrior", "icon": "⚔️", "maxLevel": 10,
+  "attributePoints": [{ "attribute": "strength" }, { "from": ["constitution", "strength", "agility"] }],
+  "abilities": [
+    { "name": "Toughness", "level": 1, "every": 3, "bonuses": { "hp": 2 } },
+    { "name": "Rage", "level": 2, "procs": [{ "name": "Rage", "on": "damaged", "chance": 0.1, "effects": [{ "type": "addBuff", "buff": "rage" }] }] },
+    { "name": "Thrown Practice", "level": 3, "bonuses": { "accuracy": 0.01 }, "conditions": [{ "type": "equippedTag", "tag": "thrown" }] }
+  ] }
+```
+- **maxLevel:** 0 (or blank) = unlimited.
+- **attributePoints:** what *every* level gives (usually 2 points total). Each grant is a specific `"attribute"`, a random one `"from"`
+  a list, or `"random": true` (any), with optional `"points"` (default 1). Random points are rolled when you train and saved.
+  Blank = 2 random points.
+- **abilities:** received at `"level"`, and again every `"every"` levels if set. **Stat boosts** (`"bonuses"`: hp, mp, attributes,
+  accuracy, dodge, damage) add up each time received. Optional `"conditions"` (e.g. `equippedTag`) limit when stat boosts apply.
+  **Procs** and ongoing **buffs** (`"buffs": [...]`) apply once you have the ability.
+- Your character page's **Summary** tab lists your level in each class, the attribute points it has given you, and each ability (×times) with its effect.
+
+**Perks** (`"perks"` on an ability, `classPerks()` in `src/engine/classes.js`) improve skills and gear outside battle. Numbers add up
+per time received:
+- `"craft": { "alchemy": { "success": 0.1, "masterwork": 0.1, "extra": 0.25 } }`: craft success and masterwork chance, and a
+  chance of one extra item from the same materials, per crafting skill.
+- `"gather": { "archaeology": { "extraRoll": 0.2 } }`: a chance of a second find when gathering with that skill.
+- `"repair": { "chance": 0.15, "noDestroy": true }`: this character's repairs.
+- `"partyBreakFactor": 0.5`: the whole party's gear breaks this much as often (the lowest in the party counts).
+- `"noTaintOnBreak": true`: this character's own gear gains no Taint when it breaks.
+- `"potionPotency": 0.5`: potions this character uses in battle heal or restore MP 50% more.
+
+**Skill classes** grant their skills through abilities (`"skills": [{ "skill": "alchemy", "levels": 1 }]`, every level), so
+they are an alternative to a trainer: no skill is needed to start them.
+
+| Class | Trainer and unlock | Skills (level 5) | Highlights |
+|---|---|---|---|
+| 🧪 Potionmaker | Mistress Aurelie Vance, the Crooked Alembic (Trade District, found by exploring); quest **A Clean Distillate** (gather glowcap lichen in the Sewers, sea lavender on the Shoreline and gravebloom in the Plague Pits, each an encounter found by exploring) | Alchemy 5, Herbalism 2 | +10% Alchemy success, 25% extra brews, +10% masterwork; potions 50% stronger in battle; Volatile Flask cards; a Field Draught in hand each battle; poison resistance |
+| 🛡️ Master Armorsmith | Master-Armourer Ulrike Stahl, City Garrison; Friendly with the City Guard | Blacksmithing 5, Leatherworking 2 | +15% repairs that never destroy; party gear breaks half as often; +10% masterwork; Shore Up and Sunder cards; damage reduction; no Taint on their own breaks |
+| 📜 Mystic Historian | Ottoline Marsh, Antiquarian, the Auction House; quest **Provenance** (take a sun-disc from the wall niches in the Saltreach's Sun Vaults) | Archaeology 5, Scribing 2 | 20% second finds digging; 25% extra scrolls; Echo of the Fallen and Call the Honoured Dead (a Spectral Guardian) cards; +1–3 force damage against undead, spirits and constructs (the `creatureRace` condition); enemies start Read |
+
+**New combat stats** (usable in gear, buff and class bonuses): `"accuracy"` (0.02 = +2% hit chance), `"dodge"` (0.02 = attackers −2%)
+and `"damage"` (flat extra damage per hit).
+
+## Special actions (cards)
+
+Every creature always has the basic actions (**Attack**, **Advance**, **Flee**) plus a **deck of special actions**.
+In battle each creature **draws 3** cards at the start and **1 more each new round**; cards in hand are usable (they appear as
+buttons with their icon). A used card goes to the **discard** pile, and an empty deck is refilled by shuffling the discard pile.
+**Blank cards:** a deck with fewer than 10 cards is topped up to 10 with blanks in battle. Drawing a blank gives nothing (it
+goes straight to the discard pile), so a creature with only one or two cards doesn't redraw them every round: a single
+card turns up about as often as one card in ten. A creature with no cards at all has no deck.
+
+Special actions are content (`content/actions/`, **Content → Special actions**):
+```json
+{ "id": "shield_bash", "name": "Shield Bash", "icon": "🛡️", "type": "attack", "cost": 10, "physical": true, "target": "engaged",
+  "effects": [{ "type": "strike", "multiplier": 0.8 }, { "type": "addBuff", "buff": "dazed", "target": "other" }] }
+```
+- **type:** `attack` (red border), `defense` (green) or `utility` (grey). **cost:** AP. **physical:** DEX makes it cheaper.
+- **target:** `engaged` (melee: your melee target or an enemy targeting you; the default for attacks), `enemy` (any enemy, i.e. ranged) or `self` (the default otherwise).
+- **effects** run in order: `advance` (the target becomes your melee target, as with Advance; the wolves' Lunge uses it), `taunt` (you become the target's melee target, so it turns to fight you; the Warrior's level 5 Taunt card uses it. A target that can't move, or a grounded one when you're flying, ignores it), `strike` (a weapon attack using your Basic Attack's hit chance and damage, with `multiplier`, `accuracy`
+  and `bonus`; it triggers on-hit procs), plus the proc effects `damage`, `heal`, `restoreMp`, `gainAp`, `addBuff`, `removeBuff`, `text`.
+- **Curses:** the effect `addCards` (`card`, `count`, `into`: `deck` (shuffled in, the default) | `hand` | `discard`; default
+  target: the other creature) puts cards into someone's deck for the rest of the battle only. A card with `"curse": true` is
+  never chosen by behaviors (auto-battle). The **Curse** card (`curse`: utility, 3 AP, does nothing) is dealt by the
+  **Pit Gravecrone** (Plague Pits, elite, with two Shambling Corpses), whose **Crone's Hex** shuffles two into a target's deck.
+
+**Who has which cards:**
+- Monsters/NPCs: a fixed `"deck": [{ "action": "lunge", "count": 2 }, ...]`, edited in their editor. Monsters prefer attack cards,
+  and play defense cards on themselves when hurt.
+- A player character starts with **no cards**. They collect them from **class abilities** (`"actions"`; repeating
+  abilities give more copies) and **equipped gear** (`"actions"`). On their character page's **🃏 Deck** tab they choose how many copies of each go in
+  their deck. A deck needs at least **10 cards** (or all of them, if they have fewer), with no upper limit. Losing gear or classes
+  removes those cards and tops the deck back up to the minimum. The sidebar shows how many cards each creature holds.
+Rules and numbers (hand size, draws per round, minimum deck) are in `src/engine/combat/deck.js`.
+
+## Quests
+
+Quests are content (`content/quests/`, **Content → Quests**). The **whole party** takes them on. NPCs link to them:
+- `"offersQuests": ["wolf_cull"]` on an NPC: talking to them (a story encounter with `"npc"` set) shows a **📜 Quests** button
+  with the quests they offer (marked "new"). The button also opens quests to turn in ("✔ ready") and their quests still in progress.
+- `"completesQuests": ["escort_ottilie"]`: the party turns that quest in to this NPC. If **no** NPC lists a quest here, whoever
+  offered it completes it. The giver and the NPC who completes it don't have to be the same person.
+
+```json
+{ "id": "wolf_cull", "name": "Wolf Cull", "icon": "🐺", "description": "…",
+  "offerText": "\"Put down three of them.\"", "completeText": "\"The village will sleep easier.\"",
+  "goals":   [{ "type": "kill", "race": "wolf", "count": 3 }],
+  "rewards": [{ "type": "giveXp", "amount": 5 }, { "type": "giveItem", "item": "healing_draught", "count": 2 }] }
+```
+**Goals** (all must be done, in any order):
+| Goal | Fields | Notes |
+|---|---|---|
+| `kill` | `monster` **or** `mobType` and/or `race`, `count` | Counts enemies defeated after accepting (any battle outcome). `"race": "wolf"` counts only wolves; `"mobType": "beast"` counts any beast (owls too); both together must both match. |
+| `gather` | `item`, `count`, `keep` | Counts what's in the inventory now (items found earlier count too). They're handed over on turn-in unless `keep`. |
+| `escort` | `npc`, `to` | The NPC joins the party on accept ("🧭 Following" in the sidebar) and **fights beside you**: the game controls them, using their attack and deck. Their HP carries over between fights; it regenerates on Explore and is fully restored by Rest. On arrival at `to` they leave and the goal is done. |
+| `deliver` | `item`, `location`, `count` (optional), `button`, `deliverText`, `effects` (optional) | Carry an item to a place and hand it over. At `location` a **button** appears among the location's actions ("🎒 Drop off the satchel"; default "Deliver the …"), greyed out if the party doesn't have the item. Clicking it takes the item, logs `deliverText` and runs `effects`. Give the item in `onAccept`. Use this for all quest deliveries: players don't think to open the inventory and Use a parcel. |
+| `use` | `item`, `location` (optional), `count` | Using the item counts from the inventory, from equipped gear, and in battle. With `location`, only uses there count. The item needs a `use`; hand it over with `onAccept`. |
+| `encounter` | `encounter`, `withNpc` (optional), `count` | Counts each time that encounter happens after accepting. With `withNpc`, only while that NPC is in the party (e.g. the escort). |
+
+Any goal can have `"text"` to replace its automatic description.
+
+**Goals in order:** `"inOrder": true` makes each goal count only once every goal above it is done. Into the Woods uses it:
+first let Ottilie gather herbs in the forest (an `encounter` goal for `forest_herbs` with `withNpc: ottilie`), then bring
+her home (an `escort` goal to the village). Coming home early doesn't finish the escort; she stays with you.
+
+**Staying in a zone:** `"stayInZone": "greenwood"` fails the quest if the party travels to a location outside that zone.
+
+**Other fields:**
+- `rewards` are ordinary effects: `giveItem`, `giveXp`, `addBuff`, `rollLoot`, `addGearSlot`, `setFlag`…
+- `onAccept` effects run when the quest is taken.
+- `conditions` decide when NPCs offer the quest.
+- `repeatable` says when it can be taken again after turn-in (editor: the **Repeatable** dropdown):
+  absent or `"never"` (once only), `"immediately"` (again straight away), `"daily"` (again the next game day), `"weekly"` (again from next game week, which starts on Solday) or
+  `"flag"` (turning it in sets `"repeatFlag"`, and it's offered again once something clears that flag with
+  `{ "type": "clearFlag", "flag": "…" }`). Completed repeatable quests say in the quest log when they come back.
+- `timeLimit: { "amount": 8, "unit": "explores" }` (unit `minutes`, `hours` or `explores`; minutes by default).
+  The quest **fails** if it isn't turned in in time. Quest cards show the time left. Real-time limits never expire mid-battle;
+  they're checked when the fight ends.
+
+**Failing:** a quest fails when its time runs out, or, for escorts, when the escorted NPC is killed or the party is defeated
+(in battle or by collapsing outside one). Escorts leave, the log says "Quest failed: … (reason)", and it moves to the panel's
+**Failed** list. The giver offers it again ("You failed this quest before. Try again?"). Allies take a share of battle XP like any party member.
+
+**Chaining quests:** the `quest` condition, `{ "type": "quest", "quest": "wolf_cull", "status": "done" }`, makes follow-ups possible.
+- Status `done` (completed at least once; the default).
+- Status `active` (accepted).
+- Status `ready` (all goals met).
+- Status `failed` (the last attempt failed).
+- Status `none` (never accepted).
+- Wrap it in `not` for the opposite. The sample "Cleansing the Grove" quest only appears after Wolf Cull.
+
+**📜 Quests** (top bar) appears once the party has accepted a quest. It lists active quests with each goal's progress,
+the rewards, and who to turn it in to. **Abandon** discards progress, and escorts leave. Completed quests are listed below.
+The story log reports progress ("Wolf Cull: Defeat Wolf 2/3") and "… is ready to turn in to Old Man".
+
+Some of the sample quests:
+- Wolf Cull (kill), from the Old Man.
+- Warm Cloaks (gather), from Guild Trainer Brenna (at the Guild Hall).
+- Into the Woods (escort, 8-Explore time limit): offered by **Ottilie** (a new village encounter) and turned in to the Old Man.
+- Cleansing the Grove (progress), from **Father Komen**, the priest at the village shrine. While it's active the
+  **Tainted Grove** encounter can turn up in the Greenwood Forest (weight 3, gone once the quest is ready); its
+  "Sprinkle the Shrine Water" choice has the effect `{ "type": "questProgress", "quest": "shrine_water" }`, which
+  advances the quest's `{ "type": "progress", "text": "…", "count": 3 }` goal. Finishing it lets him train the
+  **Cleric** class (Mending Prayer, Smite, Battle Blessing; WIS and mana; `trainsConditions` on the NPC plus the class's own
+  `conditions`).
+
+The code is in `src/engine/quests.js`.
+
+## Reputation and factions
+
+Factions are content (`content/factions/`, **Content → Factions**): name, icon, description and `startingReputation`
+(default 0). The party has one reputation value per faction, from **−10000 to +10000**:
+
+| Value | Rank | | Value | Rank |
+|---|---|---|---|---|
+| −10000 | Arch-nemesis | | 1000+ | Friendly |
+| −5000 or lower | Enemy | | 3000+ | Honored |
+| −3000 or lower | **Hated**: members attack | | 5000+ | Close Ally |
+| −1000 or lower | Disliked | | 10000 | Champion |
+| −999 … 999 | Neutral | | | |
+
+- **Belonging:** NPCs (and monsters) can have `"faction"`. If the party is **Hated or worse** with an NPC's faction, talking to
+  them (a story encounter with that `npc`) turns into a fight against that NPC instead. Their stats popup shows their faction and your rank.
+- **Gaining and losing:**
+  - The effect `{ "type": "reputation", "faction": "greenwood_village", "amount": 250 }` works in quest rewards, story choices,
+    `onVictory`, item use and anywhere else effects go.
+  - On kill: monsters/NPCs with `"reputation": [{ "faction": "…", "amount": -100 }]` change it each time one is killed
+    (whatever the battle outcome).
+  - The log shows each change and every new rank ("You are now Hated with Thornfang Bandits. Members… will now attack you on sight!").
+- **Requirements:** the condition `{ "type": "reputation", "faction": "…", "min": "friendly" }` works on encounters, choices,
+  quests, loot and procs, and on classes. `min`/`max` take a number or a rank id
+  (`arch_nemesis`, `enemy`, `hated`, `disliked`, `neutral`, `friendly`, `honored`, `close_ally`, `champion`).
+  `max` with a rank means "that rank or worse": `"max": "hated"` = −3000 or lower.
+  - **Classes** have a new **Training requires** field (`"conditions"`). Trainers show the reason when it isn't met
+    ("Requires: Friendly or better with Greenwood Village").
+- **🏛️ Reputation** (top bar) lists every faction the party has met a member of (or has reputation with): rank, value, and a
+  bar to the next rank.
+
+Samples:
+- **Greenwood Village** (the village NPCs): wolves give +25 each and quests give +150 to +300.
+  - At **Friendly**, a village feast encounter appears, and Guild Trainer Brenna will train **Scout**.
+- **Thornfang Bandits** start Disliked (−2000). **Rook** collects a toll on the forest road:
+  - **Pay the toll (5 Gold)**, only shown if the party has 5 Gold: +300 Thornfang reputation.
+  - **Tell her to get lost**: −1500. If that leaves the party Hated or worse (it does from the starting −2000), she
+    whistles up her friends and attacks at once.
+  - **Plead with her**, once per character: *"You are new here... we will let it slide this time."* She lets you go.
+  - At **Friendly** or better she just waves you through (a separate, toll-free encounter).
+
+  Once the party is Hated she attacks on sight. Her attacks use her **hostile encounter** (an NPC's `"hostileEncounter"`,
+  editor: **When hostile, start**), **Thornfang Ambush**: Rook plus Thornfangs rolled from a threat table (Cutthroats,
+  Lookouts and Brutes). Without one, a hostile NPC fights alone. Killing her is −500 bandits and +250 village.
+
+The code is in `src/engine/reputation.js`.
+
+## Currency and shops
+
+**Currencies are items** of type `currency`, which appear in their own Inventory section. The sample is **Gold** (`content/items/currency.json`).
+- They drop from loot tables (`{ "item": "gold", "count": [2, 6] }`) and are given or taken with `giveItem` / `takeItem`.
+- The main currency (`"currency"` in `game.json`, default `gold`) shows in the Inventory and at shops.
+- You can add more currencies (tokens, gems…): a shop can trade in any of them.
+- Gold for sentient creatures comes from the mob type **Humanoid**. It rolls the `coin_purse` loot table (80% chance; 2–6 Gold,
+  sometimes 8–15). Give a monster or NPC `"type": "humanoid"` and it carries gold. Beasts don't.
+
+**Item value:** items have a `"value"` in the main currency (shown in the Inventory as "worth 10 Gold"). Items with no value, quest
+items and currencies can't be sold.
+
+**Shopkeepers** are NPCs with a `shop` (**NPC editor → Shop**):
+```json
+"shop": { "greeting": "\"Potions, blades…\"", "sellRate": 0.5,
+  "items": [ { "item": "healing_draught" }, { "item": "fire_bomb", "stock": 3 },
+             { "item": "ember_blade", "price": 100, "stock": 1, "conditions": [{ "type": "reputation", "faction": "greenwood_village", "min": "friendly" }] } ] }
+```
+- Talking to them shows **🛒 Shop**. The **Buy** tab lists their wares with prices; the **Sell** tab lists the party's sellable items.
+- Shop settings:
+  - `price` defaults to the item's `value`.
+  - `stock` is the total the shop will ever sell (blank = unlimited; it doesn't restock yet).
+  - `conditions` hide an item until they're met.
+  - `currency` defaults to Gold.
+  - `"buys": false` (the editor's "Only sells" box) makes a shop that won't buy.
+  - `sellRate` is the share of value paid to the party (default 0.5, rounded down, minimum 1).
+- **Rotating stock (today's wares):** `"rotating": { "table": "mara_wares", "rolls": 4 }` (editor: **Today's wares**). The
+  `items` list is the everyday stock; on top of that, each day (the player's local calendar day) the shop rolls the loot
+  table that many times and sells whatever comes up, that many of each (an entry's `count`), at the item's value. The
+  rolls happen on the first visit each day and are saved; the next day brings new wares. Use `nothing` entries to make good
+  finds occasional, and entry `"conditions"` (any loot-table entry can have them; they're checked on shop rolls) for wares
+  that need, say, Friendly reputation. The shop lists them under **Today's wares**.
+- **Mara the Merchant** always has Healing Draughts, Throwing Knives, a Rusty Sword, a Leather Cap and a Wooden Shield.
+  Her daily wares (`mara_wares`, 4 rolls) bring about one extra item a day: mostly Fire Bombs, quartz and other
+  uncommon goods. Patterns, skill potions, gems and rare items each turn up on about 1 day in 5 to 1 in 8; the Ember
+  Blade and Draught of Kinship only at Friendly or better.
+- **Skill potions** are one rarity step above their old one, and dearer: Cooking/Fishing/Mining are uncommon (50),
+  the crafting skills and Leadership rare (80–100), Resurrection epic (175).
+- **Reputation affects prices** with the shopkeeper's faction (`PRICE_BY_RANK` in `src/engine/shop.js`):
+  - Disliked +10%, Friendly −5%, Honored −10%, Close Ally −15%, Champion −20%.
+  - Hated shopkeepers attack instead.
+  - Discounts round down, and markups round up.
+
+Samples:
+- **Mara the Merchant**, a new village encounter, sells potions, bombs and starter gear; her Ember Blade only appears at Friendly.
+- The **Thornfang Cutthroat** is a humanoid bandit that drops gold. It only ambushes you in the forest while the bandits dislike you.
+- Wolf Cull and Pelts for the Guard now also reward Gold.
+
+The code is in `src/engine/shop.js`.
+
+## How the game works
+
+- The player is always at a **location**.
+- **Explore** picks a random **encounter** from that location's table (weighted).
+  Only encounters whose conditions currently pass can be picked.
+- An encounter shows text and offers **choices** (buttons). Choices can have **effects**
+  (give an item, set a flag, travel, ...) and can chain into another encounter with `next`.
+- Encounter types so far: `story` (narration, NPCs, events), `path` (discover a nearby
+  location), `battle` (a **placeholder** until we build combat).
+- **Explore** clears the screen, so each encounter starts fresh.
+- **Click a creature in the sidebar** for its stats. Player characters open a full page with **Summary**, **Equipment** and **Deck**
+  tabs (ready for a party later); monsters and NPCs open a popup.
+- **Top bar icons:** 🎒 Inventory (shared by the whole party), 📜 Quests, 🏛️ Reputation and 📚 **Archive**. Each icon
+  appears once there's something to show; click it to open that screen in the main window (click again or ✕ to close).
+  The **Archive** has tabs for everything encountered (a tab shows up once there's something in it): **Bestiary** (monsters met,
+  with how many the party has killed), **Places** (times visited and, for explorable places, times explored), **Cards** (cards your
+  characters and pets can use, plus any card seen played in battle, with how many times the party has used each in battle),
+  **Classes** (classes your party has trained, plus those offered by trainers you've met, with each character's level in it),
+  **Stances** (stances your characters know, plus any seen in battle, foes' included, with their bonuses and rules),
+  **Skills** (skills discovered or known, with each character's level) and **Foods** (everything a party member has eaten,
+  how often and by whom).
+  Counts start when this was added (state `kills`, `explored`, `cardUses`, `foods`); visits were already counted.
+- **Foods:** an item with the `food` tag is a food (Hunter's Stew): eating it adds it to the Archive. Meals that aren't items use
+  the effect `{ "type": "eatFood", "food": "village_feast", "name": "Village Feast", "icon": "🍲", "description": "…", "party": true }`
+  (`party`: everyone in the party eats). The village feast uses it, along with `{ "type": "addBuff", "buff": "well_fed", "party": true }`:
+  `"party": true` on addBuff gives the buff to every living character in the party.
+- The **☰ Menu** holds the rest: 👥 Party and 🐾 Pets (once you have them), admin tools, and New game.
+
+## Folder layout
+
+```
+content/              ← game data (this is where you'll spend most of your time)
+  game.json           ← title, starting location, intro text
+  locations/          ← places
+  encounters/         ← things that happen when exploring
+  monsters/
+  items/
+  npcs/
+  quests/
+  factions/
+  skills/
+  stances/
+public/images/        ← pictures for icons (referenced as "images/...")
+src/engine/           ← game rules (no screen code)
+  content.js          ← loads content/ into one database
+  validate.js         ← checks content for mistakes
+  state.js            ← the save file: location, inventory, flags, discoveries
+  saves.js            ← characters (save slots) on the game server, or in the browser without one
+  game.js             ← actions: explore, choose, travel, new game
+  encounters.js       ← encounter types (add new ones here)
+  effects.js          ← effect types (add new ones here)
+  conditions.js       ← condition types (add new ones here)
+  quests.js           ← quest goals, accepting / turning in, progress tracking
+  reputation.js       ← factions, reputation ranks, hostility
+  threat.js           ← threat level and generated monster encounters
+  combat/damageTypes.js ← damage types and their bonus / multiplier / resistance / reduction stats
+  combat/stances.js   ← stances: starting stance, Shift, special rules (flying, can't move…)
+  shop.js             ← currencies, item values, buying and selling
+  luck.js             ← Luck: extra loot rolls
+  skills.js           ← skills: gathering, combat gathering, crafting, other (companions)
+  gearInstances.js    ← unique gear pieces: breaking, Taint, repair, sockets and gems
+  party.js            ← companions, pets, mounts, Home, Leadership, fast travel
+  (content.js)        ← also links races onto creatures (linkRaces)
+  rng.js              ← randomness
+src/ui/render.js      ← draws the screen; menu panels are defined at the top
+src/ui/icons.js       ← 50×50 framed icons and their frame colors
+src/admin/            ← admin mode: editor, content browser, form fields, save adapters
+scripts/admin-plugin.js ← lets the dev server save admin edits into content/
+scripts/save-plugin.js  ← the game server's save storage (characters in saves/)
+schemas/              ← describe the content format for VS Code autocomplete
+```
+
+## Writing content
+
+**Organize files however you like.** The folder decides the kind (`content/items/...` are
+items). A file can hold one entry `{ ... }` or a list `[ {...}, {...} ]`, so you can do one
+file per monster or one file per region. Subfolders are fine (`content/encounters/forest/wolves.json`).
+
+**Ids** are lowercase with underscores (`dark_forest`) and must be unique within their kind.
+Everything links together by id.
+
+**VS Code helps you.** In content files you get autocomplete (press `Ctrl+Space`), hover help,
+and red squiggles for missing fields. `npm run validate` catches the rest (an id that doesn't
+exist, an unknown effect type, encounters nothing uses). Problems also appear in a banner
+at the top of the game while you're running `npm run dev`.
+
+### Icons
+Every entry (location, encounter, monster, NPC, item) can have:
+- `"image": "images/monsters/wolf.png"`: a file you put in `public/images/monsters/wolf.png`.
+  Shown at 50×50, so square images look best. PNG, JPG, WebP and SVG all work.
+- `"icon": "🐺"`: an emoji shown until you have an image.
+
+Frame colors: locations and encounters grey, monsters red, NPCs yellow, items by `"rarity"`:
+`common` (white, the default), `uncommon` (green), `rare` (blue), `epic` (purple),
+`legendary` (orange), `mythical` (red). Change colors in `src/ui/icons.js` and `src/engine/rarity.js`.
+
+Which icon shows next to encounter text: a `battle` shows the monster, a `story` with
+`"npc": "old_man"` shows that NPC, and a `path` shows the destination (unless the encounter
+has its own image). Anything else shows the encounter's own image/icon.
+
+### A location
+```json
+{
+  "id": "forest",
+  "name": "Forest",
+  "icon": "🌲",
+  "description": "Tall trees block out most of the light.",
+  "connections": [{ "id": "village", "distance": 2 }],
+  "encounters": [
+    { "id": "forest_wolf", "weight": 3 },
+    { "id": "forest_shrine", "weight": 1, "conditions": [{ "type": "flag", "flag": "heard_about_shrine" }] }
+  ]
+}
+```
+`connections` are where you can travel from here, once discovered; `distance` is how many Explores it takes (see Travel distances).
+
+### Encounters
+```json
+[
+  {
+    "id": "forest_shrine",
+    "type": "story",
+    "once": true,
+    "text": "A moss-covered shrine stands between two oaks.",
+    "choices": [
+      { "label": "Pray", "text": "You feel lighter.", "effects": [{ "type": "setFlag", "flag": "blessed" }] },
+      { "label": "Take the offering", "effects": [{ "type": "giveItem", "item": "silver_coin", "count": 3 }],
+        "next": "shrine_curse" },
+      { "label": "Use herb", "conditions": [{ "type": "hasItem", "item": "herb" }],
+        "effects": [{ "type": "takeItem", "item": "herb" }] }
+    ]
+  },
+  { "id": "elder_greeting", "type": "story", "npc": "elder", "text": "\"Welcome, traveler.\"" },
+  { "id": "forest_path_lake", "type": "path", "to": "lake" },
+  { "id": "forest_wolf", "type": "battle", "monster": "wolf" }
+]
+```
+
+**How often discoveries come up:** a *basic* discovery (a `path` encounter with no conditions of its own, on the
+encounter or its row) is held back from the normal weighted pick. Instead, each Explore at a location rolls a separate
+chance: Explores there since the last discovery ÷ 586 (`DISCOVERY_RAMP` in game.js; `"discoveryRamp"` in game.json
+overrides it). That averages about 30 Explores per discovery: rare at first (about 9% within 10 Explores), certain
+within 90. Any discovery at a location resets its count (`state.sinceDiscovery`). Discoveries with conditions (a
+reputation, a quest, a flag) keep their normal weights, so they turn up as soon as they are unlocked.
+
+**Allies in a battle:** a battle encounter can add `"allies": [{ "id": "thornfang_zealot_lieutenant", "count": 1 }]`:
+monsters that fight beside the party for that one battle, using their own behaviors (Mutiny in the Ranks in Thornfang's
+Cave uses it, with whichever lieutenant you back).
+
+**Blocking encounters:** `"blocking": true` means the encounter must be answered before the party can Explore or travel
+on. A non-blocking one (`"blocking": false`) shows **🔍 Explore** and the **Travel** menu beside its own choices, so the
+player can walk away in one click (as if they'd picked "Move on"). Left out, an encounter is blocking unless one of the
+choices on offer is a plain way out (no effects, no `next`, no TU), like "Move on" or a lone "Continue". So the herb patch,
+caches, trainers and rumours are non-blocking, while traps, ambushes and "pay or fight" scenes are blocking.
+
+### Effects (things that happen)
+`text`, `setFlag`, `clearFlag`, `discover` (`kind` + `id`), `giveItem`, `takeItem`, `giveXp` (`amount`), `rollLoot` (`table`, `rolls`, `extraRollChance`, `chance`), `addGearSlot` (`slot`, `name`), `addBuff` / `removeBuff` (`buff`, `stacks`), `learnSkill` (`skill`, `levels`), `summonCompanion` (`battles`), `gainPet` (`pet`, `name`), `gainCompanion` (`companion`), `revive` (`hp`), `reputation` (`faction`, `amount`), `addRandomBuff` (`options`: [{ `buff`, `weight`, `stacks`? }], gives one at random), `takeItemOfType` (`itemType` and/or `tag`, e.g. `"tag": "food"`, `count`, `prefer`: cheapest | dearest), `startQuest` (`quest`, starts it with no NPC offer, e.g. at the end of a Story Challenge), `travel`
+
+An encounter with `"oncePerDay": true` can only come up once per real-world day (local time), e.g. a shrine or a camp you can raid daily.
+
+### Conditions (all must be true)
+`flag`, `notFlag`, `discovered`, `notDiscovered`, `hasItem`, `lacksItem`, `seen`, `notSeen`, `hasFollower` (`npc`: an NPC travelling with the party, e.g. an escort),
+`chance` (`0.25` = 25%), `quest` (`quest`, `status`: done | active | ready | failed | none | available — available means it could be started now), `hasItemOfType` (`itemType` and/or `tag`, `count`), `notSeenToday` (`encounter`), `reputation` (`faction`, `min`/`max`), `any` (at least one of a list), `not`
+
+## Extending the engine
+
+Each system is a small table of named handlers, so new features slot in without rewiring:
+
+- **New effect** (e.g. `heal`): add it to `effectTypes` in `effects.js`, plus a line in `schemas/common.schema.json`.
+- **New condition**: same, in `conditions.js`.
+- **New encounter type** (shop, trap, puzzle): add a handler to `encounterTypes` in `encounters.js`.
+- **New field on a kind**: add it to that kind's list in `src/admin/fields.js` so the editor form shows it
+  (until then it's still editable in the editor's JSON view).
+- **New content kind** (spells, recipes): just create `content/spells/` (or use **+ New** after adding the first file). It loads automatically as `db.spells`.
+  Add a menu panel for it in `PANELS` at the top of `src/ui/render.js`, with a `visible` rule so it stays hidden until discovered,
+  and a frame color in `KIND_STYLE` in `src/ui/icons.js`.
+- **Save format changes**: bump `SAVE_VERSION` in `state.js` and upgrade old saves in `migrate()`.
+
+Tip: while `npm run dev` is running, open the browser console (F12) and try
+`game.startEncounter('forest_wolf')` or `game.state` to test things directly.
+
+## Suggested build order
+
+1. ~~Player stats and combat~~ ✓
+2. Experience and leveling (what levels and attributes increase)
+3. Equipment slots and gear stats (weapons replace the Basic Attack's damage)
+4. Loot tables (weighted random rewards, reusing `weightedPick`)
+5. ~~Quests~~ ✓
+6. Magic, crafting, NPC shops
+
+## Mobile later
+
+The UI is a single column with a menu, and the buttons are big enough to tap. When you're ready:
+- **Quick:** host `dist/` on any static host (GitHub Pages, Netlify) and play in a phone browser,
+  or make it installable as a PWA.
+- **App stores:** wrap `dist/` with **Capacitor** (https://capacitorjs.com) to build iOS/Android apps.
+  Saves use `localStorage`; for app builds you may want to switch `state.js` to Capacitor's storage plugin.
+
+## Greenwood bosses
+
+Bosses are hard to reach, and every one can be fought again, whether you win or lose.
+
+| Boss | How to find it | Again? |
+|---|---|---|
+| **The Briar Queen** (L5 fae) | Faeday at the Mushroom Ring, offering a Dryad Blossom and 3 Dream Essence | Any Faeday, with a new offering |
+| **Grimbark** (L5 treant) | Fell 25 loads of old-growth timber at the Woodcutters' Camp (record `old_growth_felled`); Ashgrove warns you at 20 | Losing leaves **Grimbark's Trail** at the camp. Winning resets the count, so another 25 loads wakes him again |
+| **Old Gnasher** (L4 pike) | Cast a **Glowing Lure** (carpentry pattern) at the village pond with Fishing 4+, win the haul challenge, then fight | Every lure is another try; the Jawbone trophy comes with the first catch |
+| **The Bone Shepherd** (L6 undead) | **The Oldest Graves** at the Woodland Cemetery, after the Body Road, a Bone Circle or delivery-list clue, and 5+ necromancer clues; Soldays only | Every Solday; the first win gives +2 clues and a Hollow Crown lead |
+| **Fezzin Crispblade** (L5 duelist) | Random encounter in Thornfang's Cave once you've met the captain | Once a day; you can turn him down |
+
+Engine hooks added for them:
+- monster `onDamagedBy` `{ fire: [effects] }` reacts to damage by type (Grimbark is Scorched by fire and can't regenerate that round);
+- the `summon` proc effect `{ monster, count, max, text }` (summoned creatures give no loot or XP);
+- conditions `hasBuff` `{ buff, target, min }` and `skill` `{ skill, min }`;
+- gathering points can carry `effects`.
+
+New buffs are Scorched and Bleeding (Gnasher's Tooth), and there's a new Fish race.
+
+## Achievements and Talents
+
+**Achievements** (🏆 in the top bar; `content/achievements/*.json`) are goals that are always active. Their progress is worked out from the save, so things the party has already done count. Each one has a `category` (character, story, exploration or reputation) and a `difficulty` (easy 5 points, medium 10, hard 25, legendary 50). `hidden: true` makes it a secret, shown as ??? until it's earned. Its `rewards` are effects, often `{ "type": "unlockTalent", "talent": … }`. Achievements are checked after every action (`checkAchievements`, achievements.js), and the file header there lists every goal type. All-time win counts are kept in `state.wins`.
+
+The Achievements page shows your totals and points, has a tab for each category and an earned / not-yet filter, and shows each achievement's progress bars, rewards and what its talent does.
+
+**Talents** (✨; `content/talents/*.json`) are party-wide bonuses: `bonuses`, `skillBonuses` and `procs`. Every character and pet in the party gets each active talent (`syncParty` stamps `member.talents`; they're read by `gearSheet`, `bonusSources` and `skillLevel`).
+- There are 3 slots (game.json `talentSlots`). The `talentSlot` effect adds more, up to 8. Only two achievements give one: **The Many Paths** (all four classes, one of them mastered) and **The Completionist** (45 achievements).
+- A newly unlocked talent goes straight into a free slot. On the Talents page you can activate, remove or swap talents, but not during a battle.
+- Locked talents show which achievement unlocks them.
+
+The starting set has 64 achievements (15 character, 14 story, 21 exploration, 14 reputation) and 23 talents. New conditions: `achievement` and `talent` (`active: true` to require it to be slotted).
+
+## Third-person narration and the party leader
+
+The game never says "you". Story text is about the **party leader**: the main character, or any PC in the party chosen with **👑 Make leader** on the Party page at Home (`party.js`: `leaderOf`, `setLeader`). The leader is always first in the sidebar.
+- Story checks with no `who` (Story Challenge steps default to `"leader"`) are made by the leader.
+- Story effects on "the hero" (`ctx.pc`, else the leader) land on the leader.
+- Conditions such as `hasBuff` and `equippedTag` look at the leader.
+- **The player is the party, not a character.** At Home any PC can be left behind or added back, the original character included (`state.party.mainAtHome`), as long as at least one PC goes. If the leader stays home, the original character leads (when along), else the first PC in the party. If the last companion leaves while the original character is at Home (a contract ends), the original character takes over the party again.
+
+**Narration tokens** (`narration.js`) are filled in for the current leader in every log line (`ctx.log`) and in every text node and tooltip the UI draws (`dom.js` → `setNarrator`). Editable fields and code views keep the raw tokens, so the editor never saves names into content.
+
+| Token | Becomes |
+|---|---|
+| `{leader}` | the leader's name |
+| `{he} {him} {his} {hers} {himself}` | the leader's pronouns (capitalize the token for a capital: `{He}`) |
+| `{party}` / `{Party}` | "the party" with several PCs, else the leader's name (singular verb) |
+| `{its} {it} {itself}` | the party's pronouns (the leader's when solo) |
+| `{they}` `{They}` | the party as a subject ("it", or the leader's "he"/"she" when solo): "until {they} moves on" |
+| `{s} {is} {was} {has}` | agreement after a pronoun: `{he} look{s}` → "she looks" / "they look" |
+
+Group actions use `{party}`, one person's actions use `{leader}`. Item, card and buff descriptions say "the wearer" or "the user". NPC dialogue in quotes may still say "you". Gathering-point `text` can use `{leader}`, which becomes whoever gathers.
+
+**Gathering by any PC:** in the story, a gathering button can be used by any PC in the party with the skill and the TU, from that PC's own time. With several, the button lists their names to choose from. Crafting is done from each character's own Skills page.
+
+**Combat rules:**
+- A battle is lost when every PC is down, even if a pet or an NPC ally is still standing.
+- Dead party members don't count toward threat.
+- A card with an `advance` effect (Lunge) can't target a flying enemy unless the user is flying too, like the basic Advance.
+
+## The Kedric Valley (zone `kedric_valley`)
+
+A wide valley of farms, meadows and small woods east of Isaborne, with the **King's Road** running through it. Reached from
+the Trade District through **the King's Gate** (`isaborne_kings_gate`). Factions: **King's Guard** (`kings_guard`: patrols
+the road; killing travellers in the valley costs reputation with them), **Boar's Teeth Tribes** (`boars_teeth_tribes`:
+goblin raiders from the mountains to the north, starts Hated), and the warring elementals of the Scalding Basin, **The
+Hissing Tide** (steam) and **The Cinder Court** (fire), both starting Unfriendly.
+- **The King's Road** (`kedric_kings_road`, explorable): foraging, herbalism, lumberjacking. Discoveries lead to Derrick's
+  Mill, Hollin Dairy Farm, Clover Meadow, Ithnar's Mausoleum and the Scalding Basin.
+- **Hollin Dairy Farm**: the **Dairy Herd** gives 2 **Fresh Milk** once a day (help with the milking).
+- **Clover Meadow**: the **Giant Beehive**, once a day. Smoke it (a WIS/DEX/AGI challenge) for 2–4 honeycomb and maybe royal
+  jelly; scare the bees and three **Massive Bees** (flying, venomous) attack. Or smash it open: fight four, then take more.
+- **Ithnar's Mausoleum**: a magically sealed door in the mountainside (study the runes; forcing it hurts). Mining, and ley
+  draining (level 2) from the seal's leaking power.
+- **Derrick's Mill** (explorable village): fishing in the river. **The Millwheel Inn** (innkeeper Wilf Tunney's food, the
+  Guild Register for Home, and **Sergeant Aldric** of the King's Guard: trains warrior and scout, teaches leadership and
+  weightlifting); **Brask's Supplies** (Tolly Brask, provisioner); **The Great Mill** (Mirabel Derrick: fishing and cooking);
+  **The Wayside Shrine** (Sister Anwen trains cleric; Gammer Rue teaches foraging, herbalism and lumberjacking). The bridge
+  here will lead on to future lands.
+- **The Blackroot Mire** (explorable, from Derrick's Mill): herbalism and foraging. **The Scalding Basin** (explorable, from
+  the road): mining.
+
+**Encounters** (12 per explorable area, prefixed `kr_`, `dm_`, `bm_`, `sb_`): King's Road (stuck cart, pilgrims, the painted
+wagons, the great caravan (three fights in a row), goblin raids, bugbear ambush, masked raiders, King's Guard patrol, the ogre
+toll, a runaway heifer, a roadside cairn, an abandoned wagon); Derrick's Mill (lost ring, mill rats, market day, toll dispute,
+jammed waterwheel, pie contest, Aldric's muster, Gammer Rue's errand, a drunk pilgrim, the fishing contest (Angler's Charm),
+a goblin spy, the flood); Blackroot Mire (leeches, wisps, lizardfolk, the sunken statue, drowned dead, crocodile, Old Mother
+Sloe the bog witch, the quagmire, the dragon's shadow, poison fog, the way to the Sunken Ruins, kobold cultists); Scalding
+Basin (geysers, steam-vs-fire skirmishes, a lava flow, salamanders, scalding wisps, a captive elemental, the Court's and the
+Tide's champion trials, sulfur pools, a fallen prospector, an elemental rift, the way to the Parley Stone).
+
+**Places** (all non-explorable): **King's Guard Waypost** (Lieutenant Corra: 1–2 daily patrols), **the Caravanserai**
+(Caravan Master Odalys: 1–2 daily caravan contracts and The Lost Silk Caravan; Farid's rotating exotic wares; the Caravan
+Departures board starts an escort), **Lookout Rock** (the goblin war camp, once a day; Grukk rematches after the mill is
+saved), **the Far Bank** (barricaded: a future zone), **the Dragon's Cave** (Verdigrax the Green, boss, once a day; or rob
+her hoard), **the Sunken Ruins** (archaeology; the Drowned Hall's knight, once a day, guards Sunken Seal Fragments), **the
+Parley Stone** (lore), **the Hissing Springs** and **the Cinder Throne** (shown at Neutral with that faction; envoys sell
+essences, give a daily quest and train the elemental classes).
+
+**Story lines** (`quests/kedric.json`):
+- **The framing of the goblins:** masked raiders (or a stash found by tracking an abandoned wagon) start **Masks on the
+  Road** (Sergeant Aldric: 3 masks and the stash), then **The Raiders' Den** (Captain Voss, off the King's Road).
+- **Caravan season:** Odalys's daily contracts (escort, a crate for Brask, milk and cheese, clearing raiders).
+- **The basin war:** fight for one side (skirmishes, the captive, the champion trials, daily quests) to unlock its class at
+  Friendly: **Tidecaller** (Hissing Tide; Scalding Mist, Cleansing Steam, Steam Veil) or **Cinderborn** (Cinder Court; Cinder
+  Lash, Flame Ward, Kindling). Killing one side's elementals raises the other.
+- **The green dragon:** **The Lost Silk Caravan** (Odalys): find the wreck in the mire, follow the trail, defeat Verdigrax
+  (kobold cultists can also lead you to her).
+- **Ithnar's secret:** study the door, then Sister Anwen's **Ithnar's Secret**: a rubbing of the runes, a seal fragment from
+  the Drowned Hall, and the Parley Stone. The fragment then opens the door a crack (a second seal waits: a future dungeon).
+- **The goblin threat:** catch the goblin spy at the mill, then Aldric's **Smoke on the Mountain** (storm Lookout Rock) and
+  **The Defence of Derrick's Mill** (three waves, ending with the ogre warlord Grukk Bonebreaker; the King's Guard Badge).
+
+A battle's `onVictory` can `startEncounter` the next fight (waves); `removeBuff` takes `"party": true`.
+
+`giveItem` accepts a range for `count` (`[2, 4]`).
+
+## Saffron
+
+Won by haggling on **Market Day** (Trade District) or bought from Farouz in the Docks Bazaar (20 gold), who also sells both recipes (they drop from pattern loot too):
+- **Saffron Fish Stew** (Cooking 2: 2 Harbour Mackerel, Saffron, Wild Garlic): heals 10–14 and gives **Saffron Warmth** (+4 HP, 20% frost resistance, an hour).
+- **Saffron Tonic** (Alchemy 2: Saffron, Honeycomb, Chamomile): heals 4–6 and gives **Saffron Glow** (+3 CHA, +3% luck, half an hour).
+
+## City filler encounters
+
+Small repeatable encounters in each district. Each has a game effect (gold, items, buffs, reputation, a short fight), and none belongs to a quest.
+- **Palace District:** The Lost Lapdog (AGI check: 10 gold and Gilded Chamber rep, or a bite), Changing of the Guard (Steady Aim, or a PER check to catch a pickpocket: Guard rep, or lose 10 gold), The Portrait Painter (15 gold for the new Flattered buff, +3 CHA for an hour; or a CHA critique that wins or loses Chamber rep).
+- **Trade District:** The Spilled Cart (new Crisp Apple food; Merchants' Guild vs Rookery Urchins rep), Haggling Contest (gold, linen bandages, or a CHA check to broker a deal), The Street Auction (10/25/50-gold sealed lots rolling common gear, curious trinkets or uncommon gear, with a chance of junk).
+- **Slums:** Laundry Line Thief (AGI chase for meat pies, or let him go for Rookery rep), The Hedge Witch (3 gold for Lucky, Fortune Favored or, rarely, Unlucky), Stray Dog Pack (give up a food for a few gold, or fight three new Stray Dogs).
+- **Docks:** Fish Gutting Race (5-gold DEX race for 15 gold and mackerel; easier with Fishing 3+), The Loose Mooring Line (STR: gold and Guild rep, or Soaked), Gull Thief (only with food in the pack: lose a food, a PER swat for feathers, or fight the new flying Harbour Gull, of the new non-playable Gull race).
+
+## The Isaborne Sewers
+
+**An Empty Street** (`city_empty_street`, weight 1) is an uncommon encounter in all four city districts. Its scene has a **Manhole** room object (`sewer_manhole`) that climbs down into the Sewers (a `travel` effect). The manhole only exists while that encounter is open, so the party has to find an empty street every time.
+
+**The Isaborne Sewers** (`isaborne_sewers`) has no connections, so it never appears in Travel or Fast Travel. The way out is the **ladder** encounter, which climbs up into a random city district, or a defeat.
+
+**Encounters:**
+- rats, slimes and giant roaches;
+- **Nestor's smugglers** on a punt (friends of Nestor can greet them for a purse; anyone can ambush them for contraband and City Guard standing);
+- a **body dump** (look the other way, stop it, or fish out the sack afterwards);
+- **The Brood Mother**, a rare giant cockroach boss (weight 0.4) who summons roaches and enrages when hurt. She's repeatable.
+
+**New content:**
+- Races `slime` (resists piercing, weak to fire) and `insect`.
+- Monsters: Sewer Slime, Acid Slime, Bloated Slime (splits when hurt) and Sewer Roach.
+- Items Slime Gel and Giant Roach Carapace.
+- Salvage to forage from the silt.
+
+The **inventory shows each gemstone's socketed bonuses** ("💎 Socketed: +2 STR, +1 weapon damage (weapons)"), the socket colour it fits, and what an uncut stone becomes when cut.
+
+**Sewer storyline encounters** (`encounters/isaborne_sewers.json`):
+
+| Encounter | What happens |
+|---|---|
+| **The Necromancer's Drain** (after the Necromancer story starts) | Bodies marked for the Hollow Crown come down a chute from the Plague Pits: +1 clue (once), then they rise. |
+| **Salt in the Water** (while the Brine Choir is active) | Watch the rite for an omen (once, but the tide rises), or break it up: acolytes and a drowned sailor; the tide falls. |
+| **The Dice Man's Vault** | Loot it (Nestor −300, suspicion +25), report it to Brannock (City Guard +150), or leave it. |
+| **The Sparrow's Shortcut** | Friends of the Rookery are led up a ladder; strangers are led into rats. |
+| **A Lost Patrol** | Two Young Watchmen fight beside the party through a rat ambush, then lead it up to the streets (City Guard +100). |
+| **The Chancellor's Courier** | Intercept the satchel (proof of the Chancellor's secret, Chamber suspicion), or sell the story to the Conclave. |
+| **Escaped from Krunk's** | Fight an escaped arena dire wolf; return the **Arena Beast Collar** at Krunk's Arena for 5 prize tickets. |
+| **The Magisterium Overflow** | Ley-draining point, arcane slimes (shock), or report the leak quietly (Conclave +75, once a day). |
+| **The Hermit of the Sump** | Trades oddities for 5 rat tails; asking about the Brood Mother reveals her lair, which unlocks a much commoner Brood Mother encounter. |
+| **The Fouled Outflow** (once the Encampment is found, once a day) | A Story Challenge to clear the Encampment's water (Encampment +100); failing stirs up slimes. |
+| **A Lost Signet** | Return the **Lost Noble Signet** through Master Vale at the Palace Gates (Gilded Chamber +100, 30 gold) or sell it. Only one turns up at a time. |
+| **The Flooded Chapel** | Undead guard Radiant Order relics: Order +150 and the **Drowned Saint's Medallion** trinket (first time), +25 after. |
+
+## Threat (revised)
+
+The threat budget for a random battle (`threat.js`) is:
+- the levels of every **living PC**;
+- plus **half** the levels of every living pet and NPC ally (escorts, called creatures), rounded down;
+- plus a **surge**: a 25% chance of +5, rolled again after every success. That's +5 in about one fight in four, +10 in one in sixteen, and so on;
+- plus the encounter's `threatBonus`, the party's gear/buff `threat`, and the Endless Dungeon's depth;
+- at least 1.
+
+The Dead don't count. Every random battle opens with its calculation, e.g. "⚖️ Threat 21: PCs 7 + pets & allies 2 (half of 5) + 2 surges 10 + encounter 2". Most fights now match the party; hard ones come from surges.
+
+**Melee targets and Flee:**
+- Advancing on someone sets only the attacker's melee target. The defender can still strike back (melee reach works both ways) but hasn't committed.
+- A character with no melee target of their own who Flees tries to leave the battle: 70% −10% per enemy on them.
+- A character who advanced Flees by withdrawing from melee, which always works.
+
+## Five new classes
+
+| Class | Levels | Unlock | Trainer | Highlights |
+|---|---|---|---|---|
+| **Duelist** 🤺 | 5 | Beat Fezzin Crispblade once (record `fezzin_defeats`) | Maestro Ilario, his Fencing Salle off the Palace District (hidden until Fezzin is beaten; beating him opens the path) | En Garde each round with ≤1 enemy on them; Feint; Riposte; Flourish; fire on hit at 5 |
+| **Houndmaster** 🐕 | 8 | Own a pet; Grisk's quest **The Handler's Trial** (3 Rat Tails + a Beast Night win) | Grisk the Beast-Handler, Krunk's Arena | `petBonuses` make the pet stronger every level; Sic 'Em, Heel!, Pack Howl |
+| **Iron Petal** 🌸 | 4 | Win the Iron Petals' challenge | Sigrun Ironpetal, Krunk's Arena | Shield Wall (needs a shield), Intercept, Iron Skin; battles start Braced at 4 |
+| **Gravecaller** 🧟 | ∞ | 5 Necromancer clues | Magister Corvane, Corvane's Hideaway off the Plague Pits (found by exploring the Pits once you have 5 clues) | Grave Drain, Raise the Fallen, Soul Siphon, the dead rise on kills; Radiant Order suspicion +5 per lesson |
+| **Shadow** 🌑 | ∞ | Friendly with Nestor; the Dice Man's **The Quiet Pickup** (a stealth Story Challenge in the sewers) | The Hooded Tutor, Rusty Crow back room | Backstab, poisoned blades, Vanish, Light Fingers (steal gold), flee bonus; City Guard −50 per lesson |
+
+**Engine additions:**
+- Conditions `meleeAttackers` (`{ min, max }`, the enemies on a combatant; works in proc conditions) and `hasPet`.
+- Class `onTrain` effects, run each time a level is trained.
+- Class ability `petBonuses` (stats for the owner's pet, set by `syncParty`).
+- Card effects `petStrike`, `petHeel` and `withdraw`; proc effect `stealGold`.
+
+**Extra pet slots (very rare):**
+- A PC has 1 pet slot. Class abilities with `"petSlots": n` add more; **Houndmaster level 8 (Pack Leader)** gives a second.
+- Extra pets live in `pc.extraPets` next to `pc.petId`, and `petIdsOf(pc)` lists them all.
+- Every pet in a slot fights, gets the owner's `petBonuses`, earns XP and follows its owner to and from Home. A rider rides only the first mount.
+- The character page shows one pet picker per slot. If a slot is lost, the extra pet is let go (it stays with the party, just unassigned).
+
+**Placement rule:** NPCs and room objects live at non-explorable locations (venues), not at explorable ones, unless they belong to a specific encounter there. The validator warns about any explorable location (other than Endless Dungeon floors, whose stairs are functional) that lists NPCs or objects, and about a location-based quest goal (a deliver button) whose text names an NPC who lives somewhere else. Venues (connected both ways, distance 0 and always available unless noted):
+- Isaborne Docks → the Shoreline (then Wren's Driftwood Hut, Gull Point Light, Smuggler's Cove).
+- Isaborne Palace District → Palace Gates (Courtly Favors board), Fencing Salle (Maestro Ilario; opens after Fezzin is first defeated).
+- Isaborne Slums → the Rusty Crow (Rocco), Silk's Back Room (Silk; found by a Slums discovery, or by confronting her for the Guild, distance 1).
+- Isaborne Trade District → Market Square (Hannelore), City Garrison (Wanted Posters); the Guild Hall → the Sword & Stein (Big Mags, Guild Register, Kestrel, Brother Anselm).
+- Isaborne Docks → Bait Shack (Barnaby Hook), Warehouse Nine Door.
+- Sea Caves → Tunnel Mouth (Smugglers' Tunnel), Weed Curtain (Drowned Grotto gate).
+- The Encampment → Central Fire (Hizard, Amira the Far-Trader; Hizard's antivenom is delivered here).
+- The Plague Pits → the Sealed Door; Corvane's Hideaway (Magister Corvane; found at 5 clues).
+- Greenwood Village → Marta's Cottage (Marta; her tonic is delivered here).
+
+## The Kedric Valley, part 2
+
+### Bosses
+Every boss can be fought again, win or lose.
+
+| Boss | How to find it | Again? |
+|---|---|---|
+| **Ithnar, the Lich-Knight** (L7, undead) | After Ithnar's Secret, break the door's second seal with 3 Sunken Seal Fragments, a Fire Essence and a Steam Essence (an INT/WIS/CON Story Challenge). That opens **Ithnar's Tomb**; wake him at the bier | Solday nights |
+| **Mother Gloam** (L6, hag) | Follow the blue light in the Blackroot Mire three times in a row (record `gloam_trail`; losing the trail or ignoring it resets it). That opens **Gloam's Hut** | Moondays (the dark of the moon) |
+| **Brokkar the Bridge Troll** (L6, troll) | **The Old Toll Bridge**, found exploring Derrick's Mill. Pay the toll (20 gold: loot from the far side), riddle him (an INT/CHA/WIS challenge for gold; failing starts the fight), or fight | Once a day |
+| **The Ashen Matriarch** (L8, salamander) | Friendly with the Hissing Tide: Vashe's **Deep Vent** at the Hissing Springs opens **The Ember Deeps** (−500 Cinder Court) | Once a day while the Tide is Friendly |
+| **Grandfather Wheel** (L7, mill spirit) | Grind 20 sacks of grain at the **Great Millstones** (record `mill_sacks_ground`; Mirabel warns from 15). Shutting the sluice gates first (a STR/INT challenge) fights him without his cogs | Another 20 sacks wakes him; a win resets the count |
+
+How each fight works:
+- **Ithnar** heals every round unless light damage made him Hallowed that round, and calls a drowned knight at half HP.
+- **Gloam** hexes with Curse cards, and summons wisps and Vanishes at half HP.
+- **Brokkar** regenerates unless fire or poison damage Scorched him that round.
+- **The Ashen Matriarch**'s eggs hatch salamanders as the fight goes on.
+- **Grandfather Wheel** has heavy physical reduction and spins off cog sprites at half HP.
+
+Each boss has a 35% chance of dropping a unique trinket: Ithnar's Signet, Gloam's Hex-Bag, Brokkar's Toll Chain, Matriarch's Scale or Old Wheel Cog.
+
+New materials: Sack of Grain (sold by Tolly Brask and Bertram Hollin), Sack of Flour and Sunbloom. New race: `troll`.
+
+### Classes
+| Class | Levels | Unlock | Trainer |
+|---|---|---|---|
+| **Wayfarer** 🧭 | 4 | Friendly with the King's Guard and 5 patrols (record `kv_patrols_done`, added by the patrol dailies) | Lieutenant Corra, King's Guard Waypost |
+| **Beekeeper** 🐝 | 4 | **The Queen's Favour**: calm the giant hive 3 times on 3 days (a challenge at the hive) | Gammer Rue, Wayside Shrine |
+| **Druid of the Mire** 🌿 | no cap | Beat Mother Gloam once, then **The Trial of the Circle** | Old Moss, **The Mire Circle** (opened by Gloam's first defeat); Radiant Order Suspicion +5 per lesson |
+
+What each class gets:
+- **Wayfarer:** Hold the Line (brace an ally), +10% exploring and flee chance, a Warden's Strike card, and a Lucky, Braced start to every battle at 4.
+- **Beekeeper:** Swarm Cloud, Honeyed Salve, poison resistance, and Call the Swarm (summons a bee swarm).
+- **Druid of the Mire:** Bog Bite, Mire Grasp, Mire Mending, Bear Shape and Heron Shape (4-round form buffs), plus `petBonuses` for a familiar.
+
+### Quests
+| Quest | Given by | What it involves |
+|---|---|---|
+| The Miller's Daughter | Mirabel | Find Elsie at the Caravanserai's Camp Tents |
+| Cheese for the King | Tolly Brask | Deliver cheese to Orrin Vale at the Palace Gates |
+| The Haunted Scarecrow | Bertram Hollin | Burn the scarecrow, or lay its spirit to rest |
+| Bertram's Prize Ram | Bertram Hollin | Catch the ram; finishing it unlocks the Sheepdog Pup in his shop |
+| The Drowned Bell | Sister Anwen | Raise the bell from the mire, by strength or with Fishing 2 |
+| Salts for Both Fires | Read at the Parley Stone | Turn in to either envoy; the one who takes it gives a bigger bonus |
+| The Forger's Crate | Odalys | Expose Farid, or take a cut |
+| The Kobold Who Wanted to Leave | Sergeant Aldric | Recruit |
+| The Troll Toll | Tolly Brask | Defeat Brokkar |
+| The Lost Cartographer's Notes | Lieutenant Corra | 4 pages found exploring; the reward opens most of the valley's sub-location paths |
+| Honey Moon | Gammer Rue | Bugbears at the hive |
+| The Last Wagon of Winter | Lieutenant Corra | A road challenge |
+
+### Isaborne tie-ins
+- **The Court (The King's Remedy):** a royal courier on the King's Road, once the Palace Gates are discovered, starts the quest. Pick a Sunbloom in the Scalding Basin and hand it to Orrin Vale, Magister Selwyn or Prelate Maudra. That faction gets +300 reputation and the other two +15 Suspicion. Sets flag `kv_king_poison_suspected`.
+- **The Necromancer:** grave robbers on the King's Road (once there is at least 1 clue) give a clue whether you fight or follow them. Ithnar's first defeat gives the Hollow Crown clue `clue_ithnar_crown`.
+- **Nestor:** Brokkar's first defeat drops his toll ledger. Hand it to Aldric (**The Road Tax**: Guard and City Guard reputation, Nestor Suspicion +20) or sell it to the Dice Man (**A Cut of the Road**: Nestor +300, King's Guard −200).
+- **The Brine Choir:** a Choir cell in the mire. Fighting it, or singing the counter-verse, gives the Omen `omen_mire_altar` and pushes the Tide back by 10. The counter-verse also lets the party search the Drowned Hall without a fight.
+
+### New recruits (level 0)
+- **The Kobold Deserter:** the first kobold party member (the stranger is narrowed to the `kobold` race, which now has names).
+- **The Caravan Stowaway:** turns up while a Caravan Guard contract is active. Pay Odalys 40 gold to take them on.
+- **The Mill's Night Guard:** after the mill is defended and Grandfather Wheel is beaten. A STR spar at the Great Millstones.
+
+### Pets
+| Pet | Comes from |
+|---|---|
+| Mire Frog | Frog in a Jar (20% from Gloam) |
+| Kedric Sheepdog | Bertram, after the Prize Ram |
+| Ember Salamander | Egg, 25% from the Matriarch; hatches in 5 days |
+| Giant Bee Drone | Sealed Brood Cell, 5% from raiding the hive; hatches in 3 days |
+| Greenscale Wyrmling | Egg in Verdigrax's hoard; hatches in 7 days |
+
+Each pet item sets a `pet_<id>` flag when used.
+
+### Achievements
+- Valley Warden
+- Dragonbane
+- **Seven Crowns of the Kedric** (all seven valley bosses; unlocks the talent Legend of the Kedric)
+- The Sealed Tomb
+- Valley Menagerie (hidden)
+- The Wheels Keep Turning
+- Unmasked
+- Caravan Master (record `kv_caravan_jobs`, added by the caravan dailies)
+- King's Road Regular
+- Tide or Cinder
+- Both Fires Burn (hidden)
+
+## Spells, scrolls and Scribing
+
+**Spells** are special action cards that cost MP (`"mp"` on the action). There are 24 of them in `content/actions/core.json`; each description starts with "A spell:".
+- Attack: Flame Dart, Acid Splash, Stone Spear, Ley Siphon (refunds MP), Gale Blast, Shadow Bolt, Drain Life, Chain Lightning, Hailstorm, Sunburst, Thunderclap, Meteor.
+- Defense: Healing Light, Circle of Mending, Purify, Arcane Shield, Frost Armor, Regrowth.
+- Utility: Haste, Slow, Enfeeble, Hypnotic Pattern, Inspiring Chorus, Blink.
+- New buffs: `arcane_shield`, `frost_armor`, `hasted`, `slowed`, `weakened`.
+
+**Combat MP regeneration:** at the start of each round, everyone with MP regains `max(1, round(mpRegen × COMBAT_MP_REGEN_SHARE))`. The share is 0.5, set in `combat/rules.js`.
+
+**Scrolls** (`scroll_<spell>`, tag `scroll`) are consumables used outside battle.
+- Their effect is `{ "type": "learnSpell", "action": "<spell>", "scroll": "<scroll id>" }`.
+- Reading one adds the spell permanently to the reader's deck, stored in `pc.spells`. It is also added to a saved custom deck.
+- A character can learn up to `MAX_SPELL_COPIES` (2) copies of each spell. A third scroll is kept, not used up. Pets can't read scrolls.
+- Scrolls drop rarely from the `spell_scrolls` table, which weights common spells 8, uncommon 4, rare 2 and epic 1. That table sits at low weight inside these tables:
+  - curious_trinkets
+  - ley sources: tower_ley_nexus, magisterium_ley_well, grotto_ley_seep and mausoleum_ley
+  - sunken_ruins_dig, verdigrax_hoard and caravanserai_wares
+
+**Scribing** is a crafting skill (`skills/core.json`).
+- Trainers: Ezroth (Greenwood, 15 gold per level) and Magister Selwyn (Isaborne, 20 gold per level), up to level 5. Ezroth also sells parchment, ink and a few patterns, plus 2 rotating scribing patterns.
+- Materials:
+  - Blank Parchment, sold by Mara and Tolly Brask.
+  - Arcane Ink, scribed from arcane dust and mana dew.
+  - Blank Runestone, scribed from ley motes and copper ore.
+- Patterns: 31 `pattern_*` items.
+  - Scrolls: 21 spells. Meteor, Haste and Blink are drop-only.
+  - Runes: single-use battle consumables (Fire, Frost, Warding, Mending).
+  - Sigils: trinkets (Magus, Warding, Clarity, Embers).
+  - Spell scrolls take parchment and ink plus ley-drained or other materials (ley motes, static wisps, ley crystals, spellthread, essences, herbs).
+- Patterns drop through `patterns_common`, `patterns_uncommon` and `patterns_rare` by rarity, and through the `patterns_scribing` table (used by Ezroth's shop and the caravanserai).
+
+## Timebending and the Chronomancer
+
+**Timebending** (`skills/core.json`) is a passive skill. Each level gives the character who has it +1 TU a day and +1 to their TU cap.
+- How it works: `syncParty` stores the level on the character as `tuBonus`. `time.js` uses `tuMaxOf(pc)` (30 + bonus) and `msPerTuOf(pc)` (a game day ÷ (6 + bonus)), so a game day earns 6 + bonus TU.
+- The skill can't be taught by trainers. It comes only from the class and from gear.
+- **`"gearGrants": true`** on a skill means gear `skillBonuses` count even for a character who has never learned it. Without it, gear bonuses only apply to known skills.
+
+**Items** (Timebending +1 each, in different slots, so they stack):
+| Item | Slot | Other bonuses | Source |
+|---|---|---|---|
+| Stilled Hourglass | trinket | +1 WIS | In Grandfather Wheel's spoils (1 in 4 of his 35% roll) |
+| Ring of the Long Afternoon | ring | +2 Max MP | In Ithnar's spoils (1 in 4 of his 35% roll) |
+| Chronomancer's Mantle | back | +2 INT, +3% dodge | Sold once by Horologist Quillon, 1500 gold |
+
+**The Chronomancer** 🕰️ is a 3-level class.
+- Unlock: the **Seven Crowns of the Kedric** achievement (all seven valley bosses).
+- Trainer: **Horologist Quillon** in **The Stilled Hour**. That room is hidden behind Ithnar's Tomb and opened by winding a **Stopped Pocketwatch** in the tomb. The watch is a 10% drop from Grandfather Wheel or Ithnar, and only works there.
+- Every level gives Timebending +1.
+  - Level 1 adds Borrowed Moment (+8 AP for 3 AP and 8 MP) and +3 Max MP.
+  - Level 2 adds Stop the Clock (Slowed and Dazed).
+  - Level 3 adds Ahead of Time: every battle starts Hasted and 3 AP ahead.
+- With all three items and Chronomancer 3, a character earns 12 TU a game day (TU cap 36).
+
+## The game calendar and weather (`src/engine/calendar.js`)
+
+**Time:**
+- One game day is 4 real hours, so a game hour is 10 real minutes.
+- A year is 12 months of 30 days, then 5 **Dark Days** that belong to no month: 365 days, about 6 game years per real year.
+- 1 Hearthmoon 1000, 00:00 began at the start of 1 January 2027 **UTC** (`CALENDAR_EPOCH`), so every player shares the same date and weather. Before that it is the year 999.
+
+**Months:**
+| | | | |
+|---|---|---|---|
+| Hearthmoon ❄️ | Thawmonth ❄️ | Seedtide 🌱 | Blossomrun 🌱 |
+| Greenreach 🌱 | Highsun ☀️ | Emberfield ☀️ | Goldharvest ☀️ |
+| Reapmoon 🍂 | Leaffall 🍂 | Mistwane 🍂 | Frostfall ❄️ |
+
+The Dark Days count as winter.
+
+**Weeks** have 7 days: Solday, Moonday, Embersday, Tidesday, Stormsday, Faeday, Starsday. They run on through the Dark Days. 1 Hearthmoon 1000 was a Moonday, and a game week starts on Solday.
+
+**Everything daily or weekly now runs on game time:**
+- once-a-day choices (`markToday`/`notDoneToday`), `oncePerDay` encounters and `dailyPick`
+- rotating shop stock, NPC daily quests, and `daily`/`weekly` quests (a weekly quest's week comes from its `doneOn` game day)
+- faction stats that rise or fall "per day/hour" (Brine Choir tide, court Suspicion)
+- ripening items (days are game days) and hired companions' contracts
+
+Faction stats that rise or fade over time (Suspicion, Dread, War Drums, Bloodlust, Drought and the rest) use **real** hours and days, not the game calendar.
+
+`dayKey()` is now a game day (`"1000-01-03"`, or `"1000-D2"` on a Dark Day). `weekKey()` is `"w<day number of that week's Solday>"`. Both are still exported from `time.js`.
+
+**TU:** 6 per game day (one every 40 real minutes), with a default cap of 30 (`TU_MAX`). Timebending adds to both.
+
+**Weather** (`weatherAt(zone, now)`):
+- **What it depends on:** the zone, the date and the hour. It is deterministic, the same for everyone, and nothing is saved.
+- **How it changes:** in 3-game-hour periods, using smoothly blended noise.
+  - A **cloud** value decides sunny, cloudy, or rain/snow.
+  - A **storm** value decides how violent the rain or snow is.
+  - In cold zones, a **chill** value decides whether it falls as snow.
+- **Seasons:** summer is sunnier but stormier, winter is cloudier, and the Dark Days are gloomy.
+- **Results:** Sunny ☀️, Cloudy ☁️, Rainy 🌧️ and Thunderstorms ⛈️; cold zones also get Snowing 🌨️ and Blizzard ❄️.
+- **Zone climate:** `"climate": "cold"` or `"temperate"` (the default). The Kedric Valley is cold: snow all winter, about half the time in spring and autumn, never in summer. Temperate zones never snow.
+- **Indoors:** `"indoors": true` on a location or zone (caves, the sewers, the Endless Dungeon) shows 🏠 Indoors.
+
+**Conditions for calendar and weather events:**
+| Condition | Example |
+|---|---|
+| `weather` | `{ "weather": ["thunderstorms"], "zone"? }` (the weather where the party is) |
+| `season` | `{ "seasons": ["winter"] }` |
+| `month` | `{ "months": ["hearthmoon", "dark_days"] }` |
+| `hour` | `{ "min": 21, "max": 4 }` (wraps past midnight) |
+| `timeOfDay` | `{ "times": ["night"] }`: night 21–4, dawn 5–6, morning 7–11, afternoon 12–16, evening 17–20 |
+| `darkDays` | `{}` |
+| `weekday` | `{ "days": ["solday"] }` (the old keys `"sun"`, `"mon"`… still work and map to the game week) |
+
+Existing weekday content was moved to the game week: the Briar Queen on Faedays, the Bone Shepherd and Ithnar on Soldays, Gloam on Moondays, Tribute Day on Soldays, and the arena theme nights.
+
+**UI:** the weather and the date, hour and weekday sit on the location title bar. On narrow screens they fold into one tappable icon (weather and hour) that opens the details. The game API has `game.clock()`.
+
+**Thunder Spirits** (`kv_thunder_spirits`): only during thunderstorms, on the King's Road, Derrick's Mill, the Blackroot Mire and the Scalding Basin. You can:
+- join their dance (an AGI/CON/CHA challenge: Storm Fury for the party, or a shock);
+- catch the lightning (needs Ley Draining; Static Wisps);
+- fight 3 Thunder Spirits (flying, shock, weak to earth; they drop Static Wisps, Ley Crystals and rarely lightning spell scrolls).
+
+## Zone states (`src/engine/zoneStates.js`)
+
+After major events a zone can change to a new **state** with a different feel. A zone lists its `"states"` (the first is the default). Each state can set:
+
+| Key | What it does |
+|---|---|
+| `name`, `icon`, `description`, `enterText` | Shown when the zone changes to it |
+| `priceFactor` | Every shop in the zone |
+| `descriptions: { location: text }` | What a place says on arrival |
+| `encounters: { location: [{ id, weight, conditions? }] }` | Added to a place's table |
+| `hideEncounters`, `hideNpcs`, `hideObjects` | Gone while in this state |
+| `npcs: { location: [...] }`, `objects: { location: [...] }` | Present only in this state |
+
+**Engine pieces:**
+- Saved as `state.zoneStates[zone] = { id, since, next?, at? }`. A pending `next`/`at` change applies on its own once that real time has passed (checked on every commit).
+- Condition `{ "type": "zoneState", "states": [...], "zone"? }`. It uses the party's zone if none is given.
+- Effect `{ "type": "setZoneState", "zone", "state", "then"?, "days"? }`. With `then`, the zone moves on to that state `days` game days later.
+- Effect `{ "type": "resetStoryline", "flags", "flagPrefixes", "factionStats": ["faction" | "faction.stat"], "quests", "questPrefixes", "records", "items" }` starts a storyline over.
+- The location bar's clock badge shows the zone's current state.
+- The validator checks every state's references.
+
+### Isaborne's states
+| State | How it starts | Feel |
+|---|---|---|
+| 🕊️ **Fragile Peace** (default) | — | The King lives; the court schemes |
+| 💰 **The Gilded Throne** | The Chamber's Empty Throne | Vane as Lord Protector. Checkpoints and tolls, debtors' carts, Thornfang "tax collectors", masked balls. The Conclave and Order contacts and the soup kitchen are gone. Prices ×1.25 |
+| 🔷 **The Azure Regency** | The Conclave's Empty Throne | Marrow as Regent. Magic licences, rationed ley wells, secret masses of the outlawed Order. Prices ×1.1 |
+| ☀️ **The Radiant Theocracy** | The Order's Empty Throne | Hale as Steward. Inquisitions, free healing for the faithful, book-burnings. Corvane, the Hooded Tutor and the Conclave are gone. Prices ×1.1 |
+| 🐀 **Anarchy** | All three factions discredited: Nestor's coup | King Pell reigns and Nestor rules. Brotherhood checkpoints and shakedowns; the Guard's resistance runs from the Rookery (Brannock moves there). Prices ×1.3 |
+| 💀 **Enslaved** | All five of the Necromancer's Rites done: the Siege | The Hollow King and the dead: patrols, executions, the Bone Tithe; the living hold the Rookery (Brannock and Mother Brindle). Prices ×1.5 |
+| 🌅 **Restoration** | Vessaline's Restoration completed | Celebrations; after 3 game days, back to Fragile Peace. Prices ×0.9 |
+| 👑 **Long Live the Monarch** | After a Restoration, Champion with all three court factions: the King's summons in the Throne Room (**Royal Audience**) | The party rules. The Throne object gives daily revenues and petitions (rule on disputes for faction standing), and lets the party abdicate (back to Fragile Peace). Assassins, cheering crowds. Prices ×0.85 |
+
+Peace-only encounters (the Herald, the Sermon, the Dropped Letter, the Salon invitation, being Followed, the Changing of the Guard, Guard patrols) and the court's room objects disappear in the other states.
+
+### The court: secrets, Exposure and The Empty Throne
+Each court faction has a new stat, **Exposure (0–3)**, and three secrets with proof items. At **Exposure 2** the faction is **discredited** (flag `discredited_<faction>`, −500 reputation per secret revealed).
+
+| Faction | Secrets and where to find them |
+|---|---|
+| **Chamber** | Pays the Thornfang (known through `chancellor_secret`, written up at the Press). The arsenal (`chamber_weapons_seen`, written up at the Press). Forged decrees (the Seal-Cutter, Palace District). |
+| **Conclave** | Funds Corvane (his desk, at his hideaway). The ley conduit (sewers). The binding sigil (a weeping apprentice, Palace District). |
+| **Order** | Calder's purges (a burned survivor, Encampment). Staged miracles (a midnight rehearsal, Palace District). The suppressed Rite of Return (Brother Ilmar, Slums). |
+
+Two ways to use a secret:
+- **Print it** at **The Crier's Press**, a new venue off the Trade District: Exposure +1 and +20 Suspicion with the exposed faction.
+- **Hand it to a rival** at their **Audience** (Lady Corisande in the Chancellery, or the audience rooms at the Magisterium Tower and Temple Grounds): Exposure +1 for the target, +400 reputation with the receiver, +25 Suspicion with the target.
+
+**The Empty Throne:**
+- When two factions are discredited, the third offers **The Empty Throne** (`throne_<faction>`). It has three steps in its Audience room: a challenge, a fight, and the King's last night.
+- Turning it in kills the King and moves the city to that faction's state.
+- Discredit all three instead and **Nestor's coup** (`city_nestors_coup`) brings Anarchy.
+
+### Nestor's endgame
+- **The King of Rats** (Brannock): needs City Guard Friendly and evidence (the bought West Gate captain, the road tax or the masks).
+  1. Arrest the captain at the new **West Gate guardhouse**.
+  2. Raid **Nestor's Counting-House** under the Rusty Crow and fight **Nestor, King of Rats** (boss; once a day afterwards).
+  3. Rewards: Guard +1500, Nestor −3000.
+- **A Seat at the Table** (the Dice Man): needs Nestor Honored.
+  1. Pay off the gate captain.
+  2. Hold the counting-house against a Guard raid.
+  3. Rewards: **Nestor's Signet**, the flag `nestor_lieutenant` (free passage at Anarchy checkpoints), and a daily cut at the counting-house.
+
+### The Necromancer: Physician-Royal Morcant
+**Dread** (a hidden-faction stat, 0–100) rises 2 a (real) day once the Rites begin: when the Plague Pits are cleared or the Hollow Crown is revealed. At 20/40/60/80/100 a **Rite** is done unless it was stopped first:
+
+| Rite | Done at Dread | How to stop it first |
+|---|---|---|
+| Bones of Kings | 20 | The grave robbers on the King's Road |
+| The Poisoned Well | 40 | Hizard's night watch at the Encampment well |
+| The Drowned Host | 60 | Defeat the Brine Choir |
+| The Hollow Crown | 80 | Steal it from the **Barrow of the First Kings**, a new Kedric location found from the King's Road; it also yields **Morcant's Casebook** |
+| The King's Last Breath | 100 | **Unmask Morcant** at the Royal Infirmary (Palace Gates) with the casebook |
+
+- **The finale:** unmasking sends Morcant to the barrow's **Sanctum**. Defeating **Morcant, the Hollow Crown** (boss) ends the threat: Dread 0, flag `necromancer_defeated`. What remains of him can be fought again once a day.
+- **The Siege:** if all five Rites are done, **The Siege of Isaborne** makes the city Enslaved under **the Hollow King**.
+
+### Lady Vessaline's Restoration
+It can start in any ruled state (the Theocracy, Regency, Gilded Throne, Anarchy or Enslaved):
+1. **An Honest Priest:** Brother Anselm at the Sword & Stein. Under the Theocracy he has to be smuggled past the zealots.
+2. **The King's Rest:**
+   - The King's body: the Royal Crypt door tells you where it is in each state, guarded. Under Enslaved, it is the Hollow King himself.
+   - The Rite of Return: the Temple Archives, or Brother Ilmar's copy if the party kept it.
+   - A Sunbloom.
+3. **Long Live the King:** overthrow the ruler at the Throne Room doors (Vane, Marrow, Hale, Nestor and King Pell, or the Hollow King), then raise the King at the Temple altar.
+
+Turning it in:
+- The city goes to Restoration, then Fragile Peace 3 game days later; the record `isaborne_restorations` goes up by 1.
+- **Everything resets:** Exposure, court Suspicion, Dread, secrets, the Empty Throne, the Rites, Nestor's endings and the Restoration itself, so every storyline can be played again with the same characters. The Necromancer's Rites start over if they had begun.
+
+### Seasonal states
+A zone's `"seasonalStates": [{ "state", "months": [...], "trigger"? }]` come and go with the calendar while the zone is in its default state, and are never saved.
+- **Trigger:** `"trigger": { "weather": { "blizzard": 3, "snowing": 1 }, "window": 16, "min": 18 }` holds the state back until the zone's weather passes a threshold during those months.
+  - Each 3-game-hour weather period scores by its weather.
+  - Once the last `window` periods add up to `min`, the state sets in and lasts to the end of the months.
+  - It is worked out from the deterministic weather, once per season.
+- Any state the party causes overrides the season and ends it for that season. That is stored as `seasonEndedAt`, and next year's season comes as usual.
+- One state per zone.
+
+### The Kedric Valley's states
+| State | How it starts | How it ends | Feel |
+|---|---|---|---|
+| 🌾 **The King's Peace** (default) | — | — | As before |
+| 🌨️ **The Long Winter** (seasonal) | A great blizzard between Frostfall and Hearthmoon: 2 game days of snow scoring 18+ (blizzard 3, snowing 1). That happens in about 3 winters in 4, typically in mid-to-late Frostfall; mild winters pass without it | The thaw (Thawmonth), or any state the party causes | No caravans; frost wolves, avalanches, stranded travellers, blizzard spirits (in snow), the frozen mire (loot under the ice). Prices ×1.15 |
+| 👺 **The Boar's Teeth Rising** | **War Drums** (Boar's Teeth stat) reach 100 | **The Long Road Back** (Corra): break the siege of Derrick's Mill, burn 2 war camps, kill **Warchief Skarn** (boss) at Lookout Rock | War bands, refugees, the burning farm, siege runs; no caravans, Farid or the dairy herd. Prices ×1.4 |
+| 🐉 **The Green Terror** | Verdigrax's **Wrath** reaches 100 | **The Dragon Hunt** (Aldric): bring down **Verdigrax, Terror of the Valley**, a flying boss who takes off again 25% of rounds | Strafing runs, kobold tribute, poison fog spreading, burned caravans. Brask sells **Dragon Harpoons** (a battle item that deals damage and drags a flyer down). Prices ×1.2 |
+| 💨 **The Tide Ascendant** / 🔥 **The Cinder Ascendant** | That side's **Ascendancy** reaches 100 | **Fire and Water** (below) | Tide: floods at the mill, scalding fog, steam patrols; Ignar gone. Cinder: wildfires, lava over the road (obsidian), fire patrols; Vashe gone |
+| ♨️ **The Concord** | **Fire and Water** done while Friendly with both | Either side's Ascendancy reaching 100 again | Peace in the basin, hot springs (full heal), elemental traders. **Seren of the Stone** at the Parley Stone trains both Tidecaller and Cinderborn; during the Concord neither class needs that faction's friendship |
+| 🎭 **Nestor's Road** | Isaborne's Anarchy, or selling the toll ledger to Nestor | **Clear the Road** (Aldric): storm the Brotherhood's tollhouse at the Waypost, defeat **Road-Marshal Crane** (boss); or Isaborne's Restoration | Tolls on the road (Nestor's lieutenants pass free), Brotherhood wagons to rob or guard; Corra is gone. Prices ×1.25 |
+| 💀 **The Barrows Wake** | The Necromancer's Dread reaches 60, or the Siege of Isaborne | Morcant's defeat, or Isaborne's Restoration | The dead march on the road, refugees from the city at the mill, corpse-candles in the mire; Ithnar rises any night, not just Soldays. Prices ×1.2 |
+
+**The counters:**
+- **War Drums** rise 3 a (real) day once the goblin storyline has begun (the mill defended, or the lookout camp stormed or reported). They go down when you:
+  - storm the camp: −20
+  - beat Grukk: −30
+  - finish a goblin patrol: −10
+  - kill a war band during the Rising: −5
+- **Wrath** belongs to a new hidden faction, `the_green_dragon`. It rises 2 a (real) day once the party has met Verdigrax. Robbing her hoard adds 15; beating her sets it to 0.
+- **Ascendancy** (Tide and Court, each) fades 3 a (real) day. It goes up when you help that side:
+  - its daily quest: +10
+  - helping it in a skirmish: +5
+  - its trial: +15
+  - killing the Ashen Matriarch: +40 for the Tide
+- **Fire and Water** (read on the Parley Stone; needs Ithnar's tomb open and the basin out of balance, or Friendly with both): rebind 3 Fire and 3 Steam Essence at Ithnar's bier, then tell Sister Anwen. With both sides Friendly it leads to the Concord; otherwise, back to the King's Peace.
+
+## The Auction House (`src/engine/auction.js`, `auctionStore.js`, `auctionClient.js`)
+Players sell items to each other at **the Auction House**, off the Trade District. Talk to **Auctioneer Mirelle** to open it.
+
+**The rules:**
+- **Selling:** pick an item (or part of a stack) and a starting price. The items leave the inventory at once.
+  - Gear keeps its sockets, gems, modifiers and Taint.
+  - Quest items and money can't be sold, nor a charged item that's partly used.
+  - Up to 10 lots per character at a time.
+- **Bidding:** a bid must be at least the starting price, or beat the highest bid by 5% (at least 1 gold). The gold is taken when the bid is placed.
+  - Raising your own bid only takes the difference.
+  - When someone outbids the party, its gold comes back by mail.
+  - A seller can't bid on their own lot.
+- **Closing:** a lot closes when **one full real-world day** passes without a new bid (24 hours after the last bid, or after posting if nobody bids).
+  - With bids: the highest bidder wins the item, and the seller gets the price less the house's **5% cut**.
+  - With no bids: the item goes back to the seller.
+  - A lot nobody has bid on can be withdrawn.
+- **The Mailbox:** everything the house owes a character (won lots, sale money, refunds, returned items) waits there until it's collected at the Auction House. That's how players who are offline get paid.
+
+**Where the auctions live** (picked when the Auction House first opens):
+| Where | Who trades together | Clock |
+|---|---|---|
+| The game server (`npm run dev`: `scripts/auction-plugin.js`, book in `saves/auction.json`) | Every character on that server | The server's |
+| The published playtest (the artifact's shared `db` store) | Everyone playing the playtest. Visitors the platform only lets read (usually anyone from outside the owner's organization) can browse but not trade | Each player's |
+| Neither | Only the characters saved in this browser | This browser's |
+
+**Code:**
+- **Rules:** all three use the same functions in `auction.js`, working on a "book": `{ listings, mail }`.
+- **Player id:** each character gets an auction id, `state.auctionId`.
+- **Untrusted data:** items arriving from other players are checked (`checkPackage`) before they go into an inventory. Anything that's no longer in the game, or is malformed, stays in the mailbox.
+
+## The Saltreach (`content/*/saltreach.json`)
+A warm, dry frontier south of the Kedric Valley, at levels 7–12. The Guard's barricade at the **Far Bank** of Derrick's Mill opens once **The Defence of Derrick's Mill** is done; then Caravan Master Odalys offers **The First Caravan** down the Sunward Road.
+
+**New engine pieces:**
+- **Arid climate** (`"climate": "arid"`):
+  - rain is rare (about 3% of the time, and sometimes a storm);
+  - **Dust Storm** blows up all year;
+  - **Scorching** comes on midday in the hot months (about 40% of summer).
+  - Zone climates are now `temperate`, `cold` or `arid`.
+- **Zone hazards** (`zone.hazards`, `hazards.js`): on each Explore outdoors in the listed weather, the party gets a debuff, unless it carries the protecting item (one is used up). In the Saltreach, a Scorching day makes the party **Parched** (−3 CON, −2 AGI, −2 WIS, −4 Max HP for an hour) unless it carries a **Waterskin**.
+  - Parched is cured by drinking water, mint tea, a prickly pear, a Cooling Flask, the Great Well or the Shrine's pool.
+- **Irresistible debuffs:** `"irresistible": true` on a debuff skips the resist roll.
+- **Travel discounts:** a buff with `"travelDiscount": { "zones": [...], "amount": 1 }` shortens every route in those zones, never below 1 Explore. **Strider rental** at the Strider Pens: 15 gold a game day, or 8 for friends of the Clans.
+- **Item checks and gear pieces:** `hasItem` conditions and `takeItem` effects now count unworn gear pieces of an item ("sunheart#4"). A piece that's taken gives back any gems in it.
+- **Glassblowing:** a crafting skill taught by Ishaq at the Cistern Bazaar. 9 patterns: Glass Vial, Sun Goggles, Cooling Flask, Firebottle, Glass Dagger, Clear Lens, Stained-Glass Charm, Prism Focus and Mirror Shield. They're made from Glass Sand, Salt Crystal, Desert Glass and Sunstone.
+
+**Places:**
+| Explorable | Venues |
+|---|---|
+| The Sunward Road (7–8) | The Dust Gate (Captain Idris Hale), Sixfingers' Cave (Dagan Sixfingers) |
+| Halward's Well (the oasis town) | Cistern Bazaar (Old Tamsin, Ishaq), Thirsty Jackal (Dunya; bounty board), Blue Tent (Consul Farah), Salt House (Factor Brennic Vane), Shrine of the Last Water (Lamplighter Ilyas), Strider Pens (Rakim Dune-Strider), the Great Well (Mother Ysolde; the Council Stone) |
+| The Scorchstone Badlands (8–9) | The Bone Spire (Gharrak the Laughing) |
+| The Glass Flats (9–10) | The Brine Works (Foreman Durna; war-golem; the deep shaft), the Mirage Market (event) |
+| The Kedra Gorge (9–10) | Hollowcliff (Headwoman Oona, Elder Sesh), the Weeping Stair (the Chalk Pilgrim) |
+| Old Solace, the Buried City (10–12) | The Seventh Door (the Sphinx), the Sun Vaults (Solithra) |
+
+**Factions:**
+- Halward's Well (`well_council`)
+- The Saltreach Company
+- The Sirocco Clans (start wary)
+- The Lamplighters
+- The Bonegnaw Packs (hostile)
+- The Qasrimari Consulate
+- The lizardfolk exiles count as the Encampment.
+
+**Counters** (faction stats):
+- **Bloodlust** (gnolls): +3 a (real) day once the gnolls have noticed the party, +10 for each caravan left to them. War camps −15, packs −3, Gharrak −50. At 100 → **The Laughing Horde**.
+- **Drought** (the Well): +4 a (real) day once the party has seen the Well, until its fate is decided. At 100 → **The Dry Season**.
+
+**Storylines:**
+- **The First Caravan:** Odalys's escort down the Sunward Road.
+- **Falling Water → Under the Salt** (Mother Ysolde): the Company's deep shaft broke into a Solari cistern, and the Well is draining into it. At the **Council Stone** the party chooses one of four endings:
+  - **Stop the Pumps:** sabotage the pumps and beat the war-golem; the Well is saved.
+  - **The Water-Share:** a 4-step negotiation; the Well is saved and everyone gains standing.
+  - **The Company's Peace:** break the Clan raiders → **Company Town**.
+  - **The Clans Ride:** stop the pumps and beat the war-golem → **The Sirocco Pact**.
+- **The Laughing King** (Captain Hale): burn 2 war camps, find the Bone Spire, kill Gharrak (repeatable). He was fleeing "the One Beneath the Dunes", a hook for the deep desert.
+- **The Painted Doors → The Chalk Pilgrim** (Elder Sesh): find the chalk marks in the gorge, lay the drowned to rest, show the rubbing to Hizard in Isaborne, and stop the Chalk Pilgrim at the Weeping Stair (repeatable). He is the messenger between the Pale Teacher in the south and Morcant in the north. Afterwards Hizard visits his aunt and leaves a gift.
+- **The Sleeper Under the Flats** (Ilyas): find Old Solace, then pass the Sphinx, either with three riddles (6 in the pool, chosen at random) or a fight. At the Sunheart's cradle:
+  - **Take the Sunheart** (legendary trinket) → **Glassfire**;
+  - or **swear the oath** (Oathkeeper's Lamp).
+  - Solithra can be fought again from the cradle.
+- **Glassfire:** the hunt leader must carry a **Mirror Shield** to call down Solithra, the Sun Unbound (level 13). Then put the Sunheart back.
+
+**Zone states:**
+| State | How it starts | How it ends |
+|---|---|---|
+| 🛤️ The Long Road (default) | — | — |
+| 🏜️ The Dry Season | Drought 100 | **Water Rights** (stop the pumps) |
+| 🐾 The Laughing Horde | Bloodlust 100 | **Break the Siege**: 3 assaults, then Gharrak |
+| 🏭 Company Town | The Company's Peace, or Isaborne's Gilded Throne | **The Uprising** (Clan prisoners, war-golem), or Isaborne's Restoration (if it came by charter) |
+| 🌪️ The Sirocco Pact | The Clans Ride | **The Company Returns** (Consul Farah) |
+| 🔥 Glassfire | The Sunheart taken | **Glassfire** quest |
+
+**Events:**
+- **The Mirage Market:** random, on hot days; one game day.
+- **The Uncovering:** after dust storms; 3 days of tombs and streets in Old Solace.
+- **Flash Flood:** rain in the gorge.
+- **The Great Strider Race:** every Emberfield; ride or bet.
+- **The Locust Swarm:** random; prices ×1.2.
+- **Expanded events:** the Far Winds caravans now come through, and the Night of Lanterns reaches Halward's Well and Hollowcliff.
+
+**Classes:**
+- **Wind Rider:** Rakim; Sirocco Clans 3,000.
+- **Lamplighter:** Ilyas; Lamplighters 3,000.
+- **Sunblade:** the Sphinx; all three riddles answered, and The Sleeper Under the Flats done.
+
+**Bosses** (all repeatable):
+- Dagan Sixfingers (8)
+- the Brine Works War-Golem (9)
+- Gharrak (10)
+- the Chalk Pilgrim (10)
+- the Sphinx (11)
+- Solithra (12) and the Sun Unbound (13)
+
+**Recruits** (level 4):
+- Clan scout (Clans 3,000)
+- Lamplighter acolyte (Lamplighters 3,000)
+- Lizardfolk reed-warden (after the Chalk Pilgrim)
+
+**Other:**
+- **Pets:** Sand Fox (Badlands) and Bronze Scarab (Old Solace).
+- **Achievements:** 15.
+- **Links to other zones:** Kedric's Long Winter stalls the caravans; Nestor's Road fills the Sunward Road with smugglers.
+
+## World events (`content/events/*.json`, `src/engine/events.js`)
+Smaller than a zone state. An event can span several zones, and it keeps running through zone-state changes unless it says otherwise.
+
+```json
+{ "id", "name", "icon", "description", "zones": [...], "startText"?, "endText"?,
+  "triggers": [
+    { "type": "season", "months": [...], "weather"?, "window"?, "min"?, "conditions"? },
+    { "type": "conditions", "conditions": [...] },
+    { "type": "random", "chance": 0.04, "conditions"?, "modifiers"?: [{ "conditions", "factor" }] }
+  ],
+  "days"?, "endConditions"?, "cooldownDays"?, "once"?, "conditions"?,
+  "onlyInStates"?: { "zone": [states] }, "notInStates"?: { "zone": [states] },
+  "onStart"?, "onEnd"?, "dailyEffects"?, "priceFactor"?,
+  "places"?: { "<location>": { "encounters", "hideEncounters", "npcs", "hideNpcs", "objects", "hideObjects", "description" } },
+  "connections"?: [{ "from", "to", "distance" }] }
+```
+
+**Starting an event:**
+- `season`: runs for the listed months, once its weather threshold (if any) has been met that season.
+- `conditions`: starts as soon as the conditions pass.
+- `random`: rolled once a game day, with `modifiers` multiplying the chance.
+- The effect `{ "type": "startEvent", "event" }` starts one directly.
+
+**Ending an event:**
+- After `days` game days, or when its season's months are over.
+- When its `endConditions` all pass.
+- With `{ "type": "endEvent", "event" }`.
+- `cooldownDays` blocks a restart for that long.
+
+**While an event runs:**
+- `places` adds or hides encounter rows, NPCs and room objects, and adds a line to a location's description.
+- `connections` open temporary places, in both directions.
+- `dailyEffects` fire once per game day.
+- `onlyInStates` / `notInStates` pause it while its zones are in the wrong state, so a party-caused zone state overrides it.
+- Condition `{ "type": "event", "event" }` gates rows, choices, shop stock and quests on it. The old `seasonalEvent` / `endSeasonalEvent` still work as aliases.
+- Running events show on the clock badge, and their `priceFactor` applies to shops in their zones.
+
+| Event | How it starts | What happens | How it ends |
+|---|---|---|---|
+| 🐫 **The Bazaar of the Far Winds** | 4% a game day, once the Docks and the Kedric caravanserai are known; half as likely after the party has robbed it | A bazaar tent-market behind the Trade District (Zahirah: eggs, scrolls, saffron, caravanserai wares); her traders at the caravanserai; camel-trains on the King's Road to guard or rob; spice tasting and pickpockets | 5 game days (20-day cooldown), or early if robbed |
+| 🏆 **The Grand Tournament** | The first time the party becomes Arena Champion, then every Highsun | The Tournament Bracket at Krunk's Arena: four challenge bouts (Brynhild Oakenshield, Muckmaw the Mountain, Magister Quillon, the Masked Knight); crowds in the Trade District, champions at the Sword & Stein. Winner: the **Tournament Laurel**, 300 gold, and a glimpse behind the Masked Knight's visor | Winning the final, or after 7 game days |
+| ☄️ **The Falling Star** | 1% a sunny game day (120-day cooldown) | Three Star-Fall Craters (the Greenwood, the hills above the King's Road, the Blackroot Mire), each with rivals for 2 Starmetal Ore; comet-watchers (**Starlit Mind**); Ezroth sells **Pattern: Sigil of the Stars** | All three claimed, or 7 game days |
+| 🐀 **The Rat Fever** | 1.5% a game day once the sewers are known, or straight away when the Necromancer's Dread reaches 40 without the Poisoned Well being stopped | Fever houses, quarantines and plague-doctor quacks in the Slums, Docks, Greenwood Village and Derrick's Mill; Fever Cures from Mother Brindle; prices ×1.1; Dread +1 a day while the rites are on | **The Cure** (Mother Brindle): 3 feverfew (Gammer Rue), 2 Blessed Water (Father Komen), and kill the Brood Mother |
+| 🥚 **The Hatching** | Verdigrax beaten 3 times (the count resets). Not during the Green Terror | Wild Wyrmlings in the mire and on the road, raided farms, a lost hatchling to tame (a Greenscale Wyrmling pet), and the Nesting Grounds, where an egg can be found | Clear the Nesting Grounds (Clutch-Mother Szisk), or 10 game days |
+| 🏮 **The Night of Lanterns** | Every year's Dark Days, in every zone | Lanterns for the dead (**Ancestors' Blessing**), friendly ghosts with treasure or a Necromancer clue, a message from a dead soldier, and Lantern Shrines at the Woodland Cemetery and Ithnar's Mausoleum. Under the Enslaved state, lanterns become defiance against the risen patrols; in the Grey Blight they hold the fog back | The end of the Dark Days |
+
+**Shifting paths:** a state with `"shiftingPaths": [min, max]` adds min to max Explores to every travel distance from a place in the zone. The amount differs for each route and each game day, and paths that are always open aren't affected.
+
+## The Greenwood's states and events
+| State | How it starts | How it ends | Feel |
+|---|---|---|---|
+| 🌳 **The Quiet Wood** (default) | — | — | As before |
+| 🪓 **The Clear-Cut** | **Felling** (Greenwood Village stat: +1 per timber load, +4 per old-growth load, −1 a (real) day) reaches 100: the Merchants' Guild buys the forest | **Roots and Saplings** (Foreman Ashgrove): shut the Guild's **logging office** at the camp, then replant with 3 Living Wood. Then **Regrowing** for 3 game days, back to the Quiet Wood | No herbs, Mushroom Ring or forest spirits; displaced wolves, angry treants, a logging road. Prices ×0.95 |
+| 🌹 **The Briar Court** | **Enchantment** (a hidden `the_briar_court` stat: +8 per Mushroom Ring offering, +20 per loss to the Briar Queen, −2 a game day) reaches 100 | **Cold Iron** (Father Komen): bind the Ring with warded **Cold-Iron Nails** (Mara sells them in this state), or win the Queen's **riddle-game** | **Shifting paths (+0–3)**; the Briar Queen any night; glamoured chests, fae bargains, a changeling, pixie thieves. Prices ×1.15 |
+| 🗡️ **Thornfang Rule** | **Dominion** (Thornfang stat: +2 a game day once the party has crossed them; Bounties −30, the cave captain −40, patrols −3 to −5) reaches 100, or Vane's **Gilded Throne** in Isaborne | **The Long Knives** (the guild captain): rescue kidnapped villagers, burn 2 tribute wagons, kill the Thornfang captain. Fezzin (if beaten before) turns up to help. Isaborne's Restoration also ends it | Checkpoints, daily tribute wagons, kidnappings; Marta's cottage shuttered, no village feast. Prices ×1.3 |
+| 🌫️ **The Grey Blight** | The Necromancer's Dread reaches 40 (with the cemetery found), or the Siege of Isaborne | **The Grey Blight** (Father Komen): cleanse 3 blighted groves (Blessed Water, which Komen sells in this state, or a prayer), then lay the Bone Shepherd to rest at **the Blight's Heart** in the cemetery, any night. Morcant's defeat or a Restoration also ends it | Corpse wolves and bone owls, the Body Road, barred doors; no herbs, Ring or spirits. Prices ×1.15 |
+
+| Event | When | What happens |
+|---|---|---|
+| 🎪 **The Harvest Faire** (world event) | Goldharvest, while the party is Friendly with Greenwood Village. Any upheaval cancels it | Archery, wrestling, log-rolling, pie-judging, a travelling merchant (Everbloom Seeds, mystery eggs), and harvest garlands (**Harvest Blessing**: +6 Max HP, +2 CON, +5% luck for 4 hours, once a day). Prices ×0.85 |
+| 🐺 **The Wolf Winter** | Mistwane and Frostfall, after a wet stretch (2 game days of rain and storms scoring 20+: rain 1, storm 3). About half of autumns | Hungry packs in the forest, sheepfold raids, a **wolf bounty** (3 pelts for 36 gold, at Marta's cottage). Killing **the Hungry Alpha** ends it early; otherwise it ends at Hearthmoon |

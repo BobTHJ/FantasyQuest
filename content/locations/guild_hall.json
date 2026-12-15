@@ -1,0 +1,57 @@
+[
+  {
+    "id": "guild_hall",
+    "name": "Guild Hall",
+    "icon": "🏛️",
+    "description": "The adventurers' guild: a timber hall hung with old banners and notice boards, smelling of wax, ink and woodsmoke. A door leads out the back to the fenced in training ground.",
+    "explorable": false,
+    "npcs": [
+      "guild_captain_brennan",
+      "captain_brenna"
+    ],
+    "connections": [
+      {
+        "id": "training_ground",
+        "distance": 0,
+        "alwaysAvailable": true
+      },
+      {
+        "id": "village",
+        "distance": 0,
+        "alwaysAvailable": true
+      },
+      {
+        "id": "rusty_flagon",
+        "distance": 0,
+        "alwaysAvailable": true
+      }
+    ],
+    "zone": "greenwood",
+    "hooks": [
+      {
+        "id": "welcome",
+        "on": "enter",
+        "once": true,
+        "npc": "guild_captain_brennan",
+        "text": "Guild Captain Garrett waves {party} over (click \"Talk\" to talk to him)."
+      },
+      {
+        "id": "train_first",
+        "on": "leave",
+        "to": "village",
+        "block": true,
+        "npc": "guild_captain_brennan",
+        "conditions": [
+          {
+            "type": "notVisited",
+            "location": "training_ground"
+          }
+        ],
+        "text": "Guild Captain Garrett calls after {party}: \"I wouldn't head out until you've spent some time training first.\""
+      }
+    ],
+    "objects": [
+      "job_postings_board"
+    ]
+  }
+]

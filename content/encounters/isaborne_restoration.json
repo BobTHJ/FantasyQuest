@@ -1,0 +1,754 @@
+[
+  {
+    "id": "resto_anselm",
+    "type": "story",
+    "icon": "📿",
+    "text": "Brother Anselm listens to the whole plan without a word, turning his cup round and round. \"Raise him,\" he says at last. \"The Order says it can't be done. The Order is lying. Yes. I'll do it.\"",
+    "choices": [
+      {
+        "label": "Then come with us",
+        "conditions": [
+          {
+            "type": "not",
+            "conditions": [
+              {
+                "type": "zoneState",
+                "zone": "isaborne",
+                "states": [
+                  "radiant_theocracy"
+                ]
+              }
+            ]
+          }
+        ],
+        "text": "Anselm finishes his beer, picks up his staff, and follows {party} to the Salon.",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "anselm_recruited"
+          },
+          {
+            "type": "questProgress",
+            "quest": "restore_honest_priest"
+          }
+        ]
+      },
+      {
+        "label": "Smuggle him past the Order's patrols",
+        "conditions": [
+          {
+            "type": "zoneState",
+            "zone": "isaborne",
+            "states": [
+              "radiant_theocracy"
+            ]
+          }
+        ],
+        "next": "resto_anselm_smuggle"
+      }
+    ]
+  },
+  {
+    "id": "resto_anselm_smuggle",
+    "type": "storyChallenge",
+    "name": "Past the Inquisitors",
+    "icon": "🕵️",
+    "text": "Under the Theocracy, a priest who isn't the Order's is a heretic. The streets between here and the Salon are full of zealots.",
+    "goal": {
+      "successes": 1,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "hide",
+        "name": "Hide him in a cart",
+        "label": "Hide him in a cart",
+        "attribute": "dexterity",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Under the turnips.",
+        "onSuccess": {
+          "text": "The zealots wave the cart through."
+        },
+        "onFailure": {
+          "text": "A zealot pokes the turnips."
+        }
+      },
+      {
+        "id": "talk",
+        "name": "Talk your way through",
+        "label": "Talk your way through",
+        "attribute": "charisma",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "\"Just a farmer, father.\"",
+        "onSuccess": {
+          "text": "They let {party} pass."
+        },
+        "onFailure": {
+          "text": "\"Search them!\""
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "Safe at the Salon. Anselm brushes turnip off his robe. \"Well. That was undignified.\"",
+      "effects": [
+        {
+          "type": "setFlag",
+          "flag": "anselm_recruited"
+        },
+        {
+          "type": "questProgress",
+          "quest": "restore_honest_priest"
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "The zealots attack!",
+      "next": "resto_anselm_zealots"
+    }
+  },
+  {
+    "id": "resto_anselm_zealots",
+    "type": "battle",
+    "icon": "🔥",
+    "provoked": true,
+    "text": "The zealots close in, maces raised.",
+    "monsters": [
+      {
+        "id": "radiant_zealot",
+        "count": 3
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "{Party} gets Anselm to the Salon, bruised but safe."
+      },
+      {
+        "type": "setFlag",
+        "flag": "anselm_recruited"
+      },
+      {
+        "type": "questProgress",
+        "quest": "restore_honest_priest"
+      }
+    ]
+  },
+  {
+    "id": "resto_body_gilded_throne",
+    "type": "battle",
+    "icon": "⚰️",
+    "provoked": true,
+    "text": "The King lies in the Chamber's family crypt, under guard. There are guards.",
+    "monsters": [
+      {
+        "id": "gilded_bravo",
+        "count": 3
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "{Party} wraps the King's body in a cloak and carries him through back streets to Vessaline's cellar."
+      },
+      {
+        "type": "setFlag",
+        "flag": "king_body_recovered"
+      },
+      {
+        "type": "questProgress",
+        "quest": "restore_kings_remains"
+      }
+    ]
+  },
+  {
+    "id": "resto_body_azure_regency",
+    "type": "battle",
+    "icon": "⚰️",
+    "provoked": true,
+    "text": "The King lies in a warded vault in the Magisterium cellars, \"preserved for study\". There are guards.",
+    "monsters": [
+      {
+        "id": "azure_warden",
+        "count": 3
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "{Party} wraps the King's body in a cloak and carries him through back streets to Vessaline's cellar."
+      },
+      {
+        "type": "setFlag",
+        "flag": "king_body_recovered"
+      },
+      {
+        "type": "questProgress",
+        "quest": "restore_kings_remains"
+      }
+    ]
+  },
+  {
+    "id": "resto_body_radiant_theocracy",
+    "type": "battle",
+    "icon": "⚰️",
+    "provoked": true,
+    "text": "The King lies in the Order's reliquary, laid out as a \"holy martyr\". There are guards.",
+    "monsters": [
+      {
+        "id": "radiant_zealot",
+        "count": 3
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "{Party} wraps the King's body in a cloak and carries him through back streets to Vessaline's cellar."
+      },
+      {
+        "type": "setFlag",
+        "flag": "king_body_recovered"
+      },
+      {
+        "type": "questProgress",
+        "quest": "restore_kings_remains"
+      }
+    ]
+  },
+  {
+    "id": "resto_body_anarchy",
+    "type": "battle",
+    "icon": "⚰️",
+    "provoked": true,
+    "text": "The King lies in Nestor's counting-house, kept \"as insurance\". There are guards.",
+    "monsters": [
+      {
+        "id": "nestor_tabard",
+        "count": 3
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "{Party} wraps the King's body in a cloak and carries him through back streets to Vessaline's cellar."
+      },
+      {
+        "type": "setFlag",
+        "flag": "king_body_recovered"
+      },
+      {
+        "type": "questProgress",
+        "quest": "restore_kings_remains"
+      }
+    ]
+  },
+  {
+    "id": "resto_archives",
+    "type": "storyChallenge",
+    "name": "The Archives",
+    "icon": "📚",
+    "text": "Somewhere in here, under a hundred years of dust, is the rite the Order buried.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "search",
+        "name": "Search the shelves",
+        "label": "Search the shelves",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Cage after cage.",
+        "onSuccess": {
+          "text": "There: a scroll sealed with Hale's own seal, \"NOT TO BE READ\"."
+        },
+        "onFailure": {
+          "text": "Hymns. More hymns."
+        }
+      },
+      {
+        "id": "lock",
+        "name": "Pick the cage",
+        "label": "Pick the cage",
+        "attribute": "dexterity",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Old locks.",
+        "onSuccess": {
+          "text": "Click."
+        },
+        "onFailure": {
+          "text": "The pick snaps."
+        }
+      },
+      {
+        "id": "read",
+        "name": "Make sense of it",
+        "label": "Make sense of it",
+        "attribute": "intelligence",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Old script.",
+        "onSuccess": {
+          "text": "The Rite of Return."
+        },
+        "onFailure": {
+          "text": "Gibberish."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The Rite of Return, rolled up in {leader}'s coat.",
+      "effects": [
+        {
+          "type": "setFlag",
+          "flag": "rite_of_return_found"
+        },
+        {
+          "type": "questProgress",
+          "quest": "restore_kings_remains"
+        },
+        {
+          "type": "giveXp",
+          "amount": 10
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "Not today. The archivists are getting suspicious.",
+      "effects": []
+    }
+  },
+  {
+    "id": "resto_usurper_gilded_throne",
+    "type": "battle",
+    "icon": "👑",
+    "provoked": true,
+    "text": "Lord Protector Vane rises from the throne. \"You,\" comes the voice. \"I wondered when.\"",
+    "monsters": [
+      {
+        "id": "chancellor_vane",
+        "count": 1
+      },
+      {
+        "id": "gilded_bravo",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "Lord Protector Vane falls. The throne stands empty."
+      },
+      {
+        "type": "setFlag",
+        "flag": "usurper_fallen"
+      },
+      {
+        "type": "questProgress",
+        "quest": "restore_long_live_the_king"
+      }
+    ]
+  },
+  {
+    "id": "resto_usurper_azure_regency",
+    "type": "battle",
+    "icon": "👑",
+    "provoked": true,
+    "text": "Regent Marrow rises from the throne. \"You,\" comes the voice. \"I wondered when.\"",
+    "monsters": [
+      {
+        "id": "archmagister_marrow",
+        "count": 1
+      },
+      {
+        "id": "azure_warden",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "Regent Marrow falls. The throne stands empty."
+      },
+      {
+        "type": "setFlag",
+        "flag": "usurper_fallen"
+      },
+      {
+        "type": "questProgress",
+        "quest": "restore_long_live_the_king"
+      }
+    ]
+  },
+  {
+    "id": "resto_usurper_radiant_theocracy",
+    "type": "battle",
+    "icon": "👑",
+    "provoked": true,
+    "text": "Steward Hale rises from the throne. \"You,\" comes the voice. \"I wondered when.\"",
+    "monsters": [
+      {
+        "id": "hierophant_hale",
+        "count": 1
+      },
+      {
+        "id": "radiant_zealot",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "Steward Hale falls. The throne stands empty."
+      },
+      {
+        "type": "setFlag",
+        "flag": "usurper_fallen"
+      },
+      {
+        "type": "questProgress",
+        "quest": "restore_long_live_the_king"
+      }
+    ]
+  },
+  {
+    "id": "resto_usurper_anarchy",
+    "type": "battle",
+    "icon": "👑",
+    "provoked": true,
+    "text": "Nestor and his puppet King Pell rises from the throne. \"You,\" comes the voice. \"I wondered when.\"",
+    "monsters": [
+      {
+        "id": "nestor_rat_king",
+        "count": 1
+      },
+      {
+        "id": "lord_pell",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "Nestor and his puppet King Pell falls. The throne stands empty."
+      },
+      {
+        "type": "setFlag",
+        "flag": "usurper_fallen"
+      },
+      {
+        "type": "questProgress",
+        "quest": "restore_long_live_the_king"
+      }
+    ]
+  },
+  {
+    "id": "resto_usurper_enslaved",
+    "type": "battle",
+    "icon": "👑",
+    "provoked": true,
+    "text": "The Hollow King rises from his throne. Something behind his empty eyes knows exactly who {party} is.",
+    "monsters": [
+      {
+        "id": "the_hollow_king",
+        "count": 1
+      },
+      {
+        "id": "risen_enforcer",
+        "count": 2
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The Hollow Crown cracks in two and falls from the King's brow. Aldric's body sags back onto the throne, still and at peace: free. Far away, in a barrow in the Kedric hills, someone screams with rage."
+      },
+      {
+        "type": "setFlag",
+        "flag": "usurper_fallen"
+      },
+      {
+        "type": "questProgress",
+        "quest": "restore_long_live_the_king"
+      },
+      {
+        "type": "setFlag",
+        "flag": "morcant_unmasked"
+      }
+    ]
+  },
+  {
+    "id": "resto_rite",
+    "type": "story",
+    "icon": "✨",
+    "text": "Brother Anselm lays the King on the altar, the Sunbloom on his breast, and reads the Rite of Return aloud. The light through the high windows gets brighter, and brighter, until no one can look.",
+    "choices": [
+      {
+        "label": "Keep watch",
+        "text": "When the light fades, King Aldric of Isaborne sits up on the altar, coughs, and asks for a glass of water. He has never looked healthier in his life.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "basin_sunbloom",
+            "count": 1
+          },
+          {
+            "type": "setFlag",
+            "flag": "king_raised_this_time"
+          },
+          {
+            "type": "questProgress",
+            "quest": "restore_long_live_the_king"
+          },
+          {
+            "type": "record",
+            "record": "kings_raised",
+            "value": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "royal_abdication",
+    "type": "story",
+    "icon": "👑",
+    "text": "King Aldric takes the crown from his own head and turns it over in his hands. \"I have died once, and been given my life back. I find I would like to spend it fishing.\" He holds out the crown to {leader}. \"The Chamber, the Conclave and the Order all trust you, which has never happened to anyone in the history of this city. Isaborne needs you more than it needs me.\"",
+    "choices": [
+      {
+        "label": "Accept the crown",
+        "text": "In the Temple, before all three factions and half the city, {leader} is crowned. The bells ring for a day and a night.",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "pc_crowned"
+          },
+          {
+            "type": "setZoneState",
+            "zone": "isaborne",
+            "state": "crowned"
+          },
+          {
+            "type": "giveXp",
+            "amount": 100
+          }
+        ]
+      },
+      {
+        "label": "Not yet",
+        "text": "\"Think on it,\" says the King. \"The offer stands.\""
+      }
+    ]
+  },
+  {
+    "id": "royal_abdicate_confirm",
+    "type": "story",
+    "icon": "👑",
+    "text": "Give up the throne? Aldric will take it back gladly, once he's finished fishing.",
+    "choices": [
+      {
+        "label": "Abdicate",
+        "text": "{Leader} sets the crown on the cushion and walks out of the throne room a free adventurer again. King Aldric, smelling of river, takes his throne back.",
+        "effects": [
+          {
+            "type": "clearFlag",
+            "flag": "pc_crowned"
+          },
+          {
+            "type": "setZoneState",
+            "zone": "isaborne",
+            "state": "fragile_peace"
+          }
+        ]
+      },
+      {
+        "label": "Keep the crown"
+      }
+    ]
+  },
+  {
+    "id": "royal_petition_land",
+    "type": "story",
+    "icon": "📜",
+    "text": "Two farmers, one cow, and a boundary stone that has moved in the night. Both want justice.",
+    "choices": [
+      {
+        "label": "Rule for the older claim",
+        "text": "The Chamber nods: tradition upheld.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "gilded_chamber",
+            "amount": 200
+          },
+          {
+            "type": "reputation",
+            "faction": "greenwood_village",
+            "amount": 50
+          }
+        ]
+      },
+      {
+        "label": "Split the field",
+        "text": "Nobody is happy, which the Conclave calls wisdom.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "azure_conclave",
+            "amount": 200
+          }
+        ]
+      },
+      {
+        "label": "Give the cow to the poorer farmer",
+        "text": "The Order praises the King's mercy.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "radiant_order",
+            "amount": 200
+          },
+          {
+            "type": "reputation",
+            "faction": "encampment",
+            "amount": 50
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "royal_petition_temple",
+    "type": "story",
+    "icon": "📜",
+    "text": "The Order asks for gold to rebuild a chapel. The Conclave asks for the same gold for a library.",
+    "choices": [
+      {
+        "label": "Fund the chapel",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "radiant_order",
+            "amount": 250
+          },
+          {
+            "type": "reputation",
+            "faction": "azure_conclave",
+            "amount": -100
+          }
+        ],
+        "text": "Hymns of thanks."
+      },
+      {
+        "label": "Fund the library",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "azure_conclave",
+            "amount": 250
+          },
+          {
+            "type": "reputation",
+            "faction": "radiant_order",
+            "amount": -100
+          }
+        ],
+        "text": "Footnotes of thanks."
+      },
+      {
+        "label": "Fund neither: the Slums need a well",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "encampment",
+            "amount": 200
+          },
+          {
+            "type": "reputation",
+            "faction": "rookery_urchins",
+            "amount": 200
+          }
+        ],
+        "text": "Both factions sulk. The Slums cheer."
+      }
+    ]
+  },
+  {
+    "id": "royal_petition_guild",
+    "type": "story",
+    "icon": "📜",
+    "text": "The Merchants' Guild asks for lower tolls at the gates. The Guard says it can't pay its men without them.",
+    "choices": [
+      {
+        "label": "Lower the tolls",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "merchants_guild",
+            "amount": 250
+          },
+          {
+            "type": "reputation",
+            "faction": "city_guard",
+            "amount": -100
+          }
+        ],
+        "text": "Trade booms."
+      },
+      {
+        "label": "Keep the tolls",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "city_guard",
+            "amount": 250
+          },
+          {
+            "type": "reputation",
+            "faction": "merchants_guild",
+            "amount": -100
+          }
+        ],
+        "text": "The Guard salutes."
+      },
+      {
+        "label": "Pay the Guard from the crown's own purse (100 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 100
+          }
+        ],
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 100
+          },
+          {
+            "type": "reputation",
+            "faction": "merchants_guild",
+            "amount": 200
+          },
+          {
+            "type": "reputation",
+            "faction": "city_guard",
+            "amount": 200
+          }
+        ],
+        "text": "Everyone is happy, except the treasury."
+      }
+    ]
+  }
+]

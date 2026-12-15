@@ -1,0 +1,1317 @@
+[
+  {
+    "id": "bazaar_caravan_column",
+    "type": "story",
+    "icon": "🐫",
+    "text": "The Far Winds caravan winds along the King's Road: forty camels, a hundred drivers, and enough silk to buy a duchy. Its outriders are nervous; the hills have been watching.",
+    "choices": [
+      {
+        "label": "Ride guard",
+        "next": "bazaar_caravan_attack"
+      },
+      {
+        "label": "Rob it (Nestor would approve)",
+        "conditions": [
+          {
+            "type": "reputation",
+            "faction": "nestors_bandits",
+            "min": 0
+          }
+        ],
+        "next": "bazaar_caravan_robbery"
+      },
+      {
+        "label": "Let it pass"
+      }
+    ]
+  },
+  {
+    "id": "bazaar_caravan_attack",
+    "type": "battle",
+    "icon": "⚔️",
+    "provoked": true,
+    "text": "Goblins pour out of the gorse, howling, with masked men behind them.",
+    "monsters": [
+      {
+        "id": "bt_goblin_raider",
+        "count": 2
+      },
+      {
+        "id": "masked_raider",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The caravan rolls on unharmed. Zahirah sends a rider back with a purse, and a promise to remember {party}."
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          30,
+          60
+        ]
+      },
+      {
+        "type": "reputation",
+        "faction": "merchants_guild",
+        "amount": 150
+      },
+      {
+        "type": "clearFlag",
+        "flag": "bazaar_wary"
+      }
+    ]
+  },
+  {
+    "id": "bazaar_caravan_robbery",
+    "type": "storyChallenge",
+    "name": "Rob the Caravan",
+    "icon": "💰",
+    "text": "In the dusk, between the last camels.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "sneak",
+        "name": "Slip in",
+        "label": "Slip in",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Quiet.",
+        "onSuccess": {
+          "text": "Two bales of silk, and nobody the wiser."
+        },
+        "onFailure": {
+          "text": "An outrider shouts."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "Two bales of silk, worth a fortune. The caravan packs up and leaves the next morning, and the Far Winds won't hurry back.",
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "caravan_trade_goods",
+          "count": 3
+        },
+        {
+          "type": "reputation",
+          "faction": "nestors_bandits",
+          "amount": 200
+        },
+        {
+          "type": "reputation",
+          "faction": "merchants_guild",
+          "amount": -300
+        },
+        {
+          "type": "setFlag",
+          "flag": "bazaar_wary"
+        },
+        {
+          "type": "endEvent",
+          "event": "bazaar_far_winds"
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "The caravan guards give chase, and the caravan leaves early, angry.",
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            3,
+            6
+          ],
+          "damageType": "slashing"
+        },
+        {
+          "type": "setFlag",
+          "flag": "bazaar_wary"
+        },
+        {
+          "type": "endEvent",
+          "event": "bazaar_far_winds"
+        }
+      ]
+    }
+  },
+  {
+    "id": "bazaar_spice_tent",
+    "type": "story",
+    "icon": "🌶️",
+    "text": "A tent full of spices in great heaps, red, gold and black, and a man offering tastes from a long silver spoon.",
+    "choices": [
+      {
+        "label": "Taste (5 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 5
+          }
+        ],
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 5
+          },
+          {
+            "type": "addBuff",
+            "buff": "saffron_warmth",
+            "party": true
+          }
+        ],
+        "text": "Fire, then sweetness, then warmth all the way down."
+      },
+      {
+        "label": "Buy saffron (20 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 20
+          }
+        ],
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 20
+          },
+          {
+            "type": "giveItem",
+            "item": "saffron",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "bazaar_pickpocket",
+    "type": "story",
+    "icon": "🫳",
+    "text": "In the press of the bazaar, a small hand slides into {leader}'s purse.",
+    "choices": [
+      {
+        "label": "Grab the wrist",
+        "next": "bazaar_pickpocket_catch"
+      },
+      {
+        "label": "Let it go",
+        "effects": [
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "hasItem",
+                "item": "gold",
+                "count": 10
+              }
+            ],
+            "then": [
+              {
+                "type": "takeItem",
+                "item": "gold",
+                "count": 10
+              }
+            ]
+          }
+        ],
+        "text": "Lighter, but wiser."
+      }
+    ]
+  },
+  {
+    "id": "bazaar_pickpocket_catch",
+    "type": "storyChallenge",
+    "name": "The Pickpocket",
+    "icon": "🫳",
+    "text": "Quick!",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "grab",
+        "name": "Grab",
+        "label": "Grab",
+        "attribute": "dexterity",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Now.",
+        "onSuccess": {
+          "text": "Got the little thief."
+        },
+        "onFailure": {
+          "text": "Gone."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "A desert urchin, more scared than sorry. Zahirah's people take him in hand, and give {party} a sweet for the trouble.",
+      "effects": [
+        {
+          "type": "reputation",
+          "faction": "merchants_guild",
+          "amount": 50
+        },
+        {
+          "type": "addBuff",
+          "buff": "lucky",
+          "party": true
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "Ten gold lighter.",
+      "effects": [
+        {
+          "type": "if",
+          "conditions": [
+            {
+              "type": "hasItem",
+              "item": "gold",
+              "count": 10
+            }
+          ],
+          "then": [
+            {
+              "type": "takeItem",
+              "item": "gold",
+              "count": 10
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "tourney_round_1",
+    "type": "battle",
+    "icon": "🏆",
+    "provoked": true,
+    "text": "Round 1 of the Grand Tournament! Bellows the announcer bellows: \"BRYNHILD OAKENSHIELD!\" The crowd goes wild.",
+    "monsters": [
+      {
+        "id": "tourney_brynhild",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "setFlag",
+        "flag": "tourney_round_1"
+      },
+      {
+        "type": "text",
+        "text": "Brynhild Oakenshield is down! {Party} goes through to the next round."
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 40
+      }
+    ],
+    "challenge": true
+  },
+  {
+    "id": "tourney_round_2",
+    "type": "battle",
+    "icon": "🏆",
+    "provoked": true,
+    "text": "Round 2 of the Grand Tournament! Bellows the announcer bellows: \"MUCKMAW THE MOUNTAIN!\" The crowd goes wild.",
+    "monsters": [
+      {
+        "id": "tourney_muckmaw",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "setFlag",
+        "flag": "tourney_round_2"
+      },
+      {
+        "type": "text",
+        "text": "Muckmaw the Mountain is down! {Party} goes through to the next round."
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 40
+      }
+    ],
+    "challenge": true
+  },
+  {
+    "id": "tourney_round_3",
+    "type": "battle",
+    "icon": "🏆",
+    "provoked": true,
+    "text": "Round 3 of the Grand Tournament! Bellows the announcer bellows: \"MAGISTER AUREL QUILLON!\" The crowd goes wild.",
+    "monsters": [
+      {
+        "id": "tourney_quillon",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "setFlag",
+        "flag": "tourney_round_3"
+      },
+      {
+        "type": "text",
+        "text": "Magister Aurel Quillon is down! {Party} goes through to the next round."
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 40
+      }
+    ],
+    "challenge": true
+  },
+  {
+    "id": "tourney_round_4",
+    "type": "battle",
+    "icon": "🏆",
+    "provoked": true,
+    "text": "Round 4 of the Grand Tournament! Bellows the announcer bellows: \"THE MASKED KNIGHT!\" The crowd goes wild.",
+    "monsters": [
+      {
+        "id": "tourney_masked_knight",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "setFlag",
+        "flag": "tourney_round_4"
+      },
+      {
+        "type": "text",
+        "text": "The Masked Knight kneels, and lifts the visor for {leader} alone: a face {leader} has seen on the King's Road, under the blue of the King's Guard. \"Well fought. We'll meet again.\" Then the knight is gone."
+      },
+      {
+        "type": "giveItem",
+        "item": "tourney_laurel",
+        "count": 1
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 300
+      },
+      {
+        "type": "record",
+        "record": "tourney_wins",
+        "value": 1
+      },
+      {
+        "type": "setFlag",
+        "flag": "masked_knight_seen"
+      },
+      {
+        "type": "endEvent",
+        "event": "grand_tournament"
+      }
+    ],
+    "challenge": true
+  },
+  {
+    "id": "tourney_crowds",
+    "type": "story",
+    "icon": "🎪",
+    "text": "The Trade District is packed for the Grand Tournament: fans in champions' colours, sausage-sellers, and touts selling seats in Krunk's Arena.",
+    "choices": [
+      {
+        "label": "Sign autographs",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "arena_champion"
+          }
+        ],
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "merchants_guild",
+            "amount": 50
+          },
+          {
+            "type": "addBuff",
+            "buff": "rallied",
+            "party": true
+          }
+        ],
+        "text": "The Arena Champion! A crowd gathers."
+      },
+      {
+        "label": "Buy a sausage (2 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 2
+          }
+        ],
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 2
+          },
+          {
+            "type": "addBuff",
+            "buff": "well_fed",
+            "party": true
+          }
+        ]
+      },
+      {
+        "label": "Push through"
+      }
+    ]
+  },
+  {
+    "id": "tourney_champions_drinking",
+    "type": "story",
+    "icon": "🍺",
+    "text": "The visiting champions have taken over the Sword & Stein. Muckmaw the ogre is arm-wrestling three guardsmen at once.",
+    "choices": [
+      {
+        "label": "Challenge Muckmaw at arm-wrestling",
+        "next": "tourney_arm_wrestle"
+      },
+      {
+        "label": "Buy a round (10 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 10
+          }
+        ],
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 10
+          },
+          {
+            "type": "reputation",
+            "faction": "adventurers_guild",
+            "amount": 100
+          }
+        ],
+        "text": "Cheers all round."
+      }
+    ]
+  },
+  {
+    "id": "tourney_arm_wrestle",
+    "type": "storyChallenge",
+    "name": "Arm-Wrestling",
+    "icon": "💪",
+    "text": "Muckmaw grins with all his teeth.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "pull",
+        "name": "Pull",
+        "label": "Pull",
+        "attribute": "strength",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Everything you've got.",
+        "onSuccess": {
+          "text": "Muckmaw's knuckles hit the table! He roars with laughter."
+        },
+        "onFailure": {
+          "text": "The table breaks."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "Muckmaw buys {party} a barrel. A small one.",
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": 20
+        },
+        {
+          "type": "addBuff",
+          "buff": "giants_strength",
+          "party": true
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "Muckmaw pats {leader} on the head, kindly.",
+      "effects": []
+    }
+  },
+  {
+    "id": "star_rivals_star_crater_greenwood",
+    "type": "battle",
+    "icon": "☄️",
+    "provoked": true,
+    "text": "A Conclave expedition is already here, with a cart and a lot of rope. They draw weapons.",
+    "monsters": [
+      {
+        "id": "conclave_watcher",
+        "count": 2
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The star-metal is {party}'s."
+      },
+      {
+        "type": "giveItem",
+        "item": "starmetal_ore",
+        "count": 2
+      },
+      {
+        "type": "setFlag",
+        "flag": "star_claimed_star_crater_greenwood"
+      }
+    ]
+  },
+  {
+    "id": "star_rivals_star_crater_kedric",
+    "type": "battle",
+    "icon": "☄️",
+    "provoked": true,
+    "text": "Nestor's scavengers got here first, with picks and a wagon. They draw weapons.",
+    "monsters": [
+      {
+        "id": "nestor_enforcer",
+        "count": 2
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The star-metal is {party}'s."
+      },
+      {
+        "type": "giveItem",
+        "item": "starmetal_ore",
+        "count": 2
+      },
+      {
+        "type": "setFlag",
+        "flag": "star_claimed_star_crater_kedric"
+      }
+    ]
+  },
+  {
+    "id": "star_rivals_star_crater_mire",
+    "type": "battle",
+    "icon": "☄️",
+    "provoked": true,
+    "text": "Kobold cultists are dancing round it, chanting: they think it's a dragon-god's egg. They draw weapons.",
+    "monsters": [
+      {
+        "id": "kobold_cultist",
+        "count": 2
+      },
+      {
+        "id": "kobold_shaman",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The star-metal is {party}'s."
+      },
+      {
+        "type": "giveItem",
+        "item": "starmetal_ore",
+        "count": 2
+      },
+      {
+        "type": "setFlag",
+        "flag": "star_claimed_star_crater_mire"
+      }
+    ]
+  },
+  {
+    "id": "star_comet_watchers",
+    "type": "story",
+    "icon": "☄️",
+    "text": "People stand in the street with their faces turned up: a comet blazes across the sky, and the ley-lines hum so loudly that even non-mages can feel it.",
+    "choices": [
+      {
+        "label": "Watch it a while",
+        "text": "The light fills {leader}'s head with strange clarity.",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "starlit_mind",
+            "party": true
+          }
+        ]
+      },
+      {
+        "label": "Ask where it fell",
+        "text": "Everyone has a different story: the Greenwood, the King's Road hills, the Blackroot Mire. Maybe all three.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "amount": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rf_fever_house",
+    "type": "storyChallenge",
+    "name": "The Fever House",
+    "icon": "🤒",
+    "text": "A house with a red cross chalked on the door, and people inside calling for water.",
+    "goal": {
+      "successes": 2,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "nurse",
+        "name": "Nurse the sick",
+        "label": "Nurse the sick",
+        "attribute": "wisdom",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Water, cool cloths, a kind word.",
+        "onSuccess": {
+          "text": "They'll live."
+        },
+        "onFailure": {
+          "text": "A fever-dream lashes out."
+        }
+      },
+      {
+        "id": "endure",
+        "name": "Don't catch it",
+        "label": "Don't catch it",
+        "attribute": "constitution",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Cloth over the face.",
+        "onSuccess": {
+          "text": "Healthy."
+        },
+        "onFailure": {
+          "text": "A cough. Then another."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The fever house is calmer. Its people won't forget.",
+      "effects": [
+        {
+          "type": "reputation",
+          "faction": "encampment",
+          "amount": 150
+        },
+        {
+          "type": "giveXp",
+          "amount": 3
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "A shiver, and a burning forehead: the rat fever.",
+      "effects": [
+        {
+          "type": "addBuff",
+          "buff": "rat_fever"
+        }
+      ]
+    }
+  },
+  {
+    "id": "rf_quarantine",
+    "type": "story",
+    "icon": "🚧",
+    "text": "The Guard has roped off the street: QUARANTINE. Nobody goes in or out.",
+    "choices": [
+      {
+        "label": "Talk your way through",
+        "next": "rf_quarantine_talk"
+      },
+      {
+        "label": "Smuggle food in to them (a food item)",
+        "conditions": [
+          {
+            "type": "hasItemOfType",
+            "itemType": "food"
+          }
+        ],
+        "effects": [
+          {
+            "type": "takeItemOfType",
+            "itemType": "food",
+            "count": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "encampment",
+            "amount": 150
+          }
+        ],
+        "text": "Through a back window. Grateful hands."
+      },
+      {
+        "label": "Go round"
+      }
+    ]
+  },
+  {
+    "id": "rf_quarantine_talk",
+    "type": "storyChallenge",
+    "name": "The Quarantine",
+    "icon": "🚧",
+    "text": "\"Orders.\"",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "talk",
+        "name": "Persuade",
+        "label": "Persuade",
+        "attribute": "charisma",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "We're here to help.",
+        "onSuccess": {
+          "text": "The guard lets {party} through."
+        },
+        "onFailure": {
+          "text": "\"No.\""
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "Inside, a family with a sick father; {party} leaves what help it can.",
+      "effects": [
+        {
+          "type": "reputation",
+          "faction": "city_guard",
+          "amount": 50
+        },
+        {
+          "type": "reputation",
+          "faction": "encampment",
+          "amount": 100
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "Turned back.",
+      "effects": []
+    }
+  },
+  {
+    "id": "rf_plague_doctor",
+    "type": "story",
+    "icon": "🐦",
+    "text": "A plague doctor in a long beaked mask is selling \"cures\" from a tray: little bottles of something green.",
+    "choices": [
+      {
+        "label": "Buy one (10 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 10
+          }
+        ],
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 10
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 1,
+                "text": "It actually helps!",
+                "effects": [
+                  {
+                    "type": "removeBuff",
+                    "buff": "rat_fever",
+                    "party": true
+                  }
+                ]
+              },
+              {
+                "weight": 2,
+                "text": "Coloured water. The doctor is gone."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Expose the quack",
+        "text": "The crowd chases him off, and someone hands out his money to the sick.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "encampment",
+            "amount": 100
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hatching_wyrmlings",
+    "type": "battle",
+    "icon": "🐉",
+    "provoked": true,
+    "text": "A pack of wild wyrmlings bursts out of the reeds, breathing tiny clouds of poison.",
+    "monsters": [
+      {
+        "id": "wild_wyrmling",
+        "count": 3
+      }
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "hatching_lone_wyrmling",
+    "type": "story",
+    "icon": "🐉",
+    "text": "A single wyrmling, smaller than the others, is stuck in a fish-trap, hissing at {party} with more fear than fury.",
+    "choices": [
+      {
+        "label": "Try to calm it",
+        "next": "hatching_tame"
+      },
+      {
+        "label": "Kill it before it grows",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "wyrmling_scale",
+            "count": 2
+          }
+        ],
+        "text": "Quick and clean."
+      },
+      {
+        "label": "Leave it"
+      }
+    ]
+  },
+  {
+    "id": "hatching_tame",
+    "type": "storyChallenge",
+    "name": "The Wyrmling",
+    "icon": "🐉",
+    "text": "Slow, gentle, and keep your fingers away from its mouth.",
+    "goal": {
+      "successes": 2,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "calm",
+        "name": "Calm it",
+        "label": "Calm it",
+        "attribute": "wisdom",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Soft voice, no sudden moves.",
+        "onSuccess": {
+          "text": "It stops hissing."
+        },
+        "onFailure": {
+          "text": "It bites."
+        }
+      },
+      {
+        "id": "feed",
+        "name": "Feed it",
+        "label": "Feed it",
+        "attribute": "charisma",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "A bit of meat.",
+        "onSuccess": {
+          "text": "It eats from {leader}'s hand."
+        },
+        "onFailure": {
+          "text": "It won't eat."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The wyrmling climbs into {leader}'s pack and goes to sleep. It seems to have decided.",
+      "effects": [
+        {
+          "type": "gainPet",
+          "pet": "greenscale_wyrmling"
+        },
+        {
+          "type": "setFlag",
+          "flag": "pet_greenscale_wyrmling"
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "It bites, squirms free and splashes away.",
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            2,
+            4
+          ],
+          "damageType": "poison"
+        }
+      ]
+    }
+  },
+  {
+    "id": "hatching_farm_attack",
+    "type": "story",
+    "icon": "🔥",
+    "text": "Wyrmlings are attacking Hollin Farm's henhouse in a frenzy of feathers and poison smoke.",
+    "choices": [
+      {
+        "label": "Drive them off",
+        "next": "hatching_wyrmlings"
+      },
+      {
+        "label": "It's only chickens"
+      }
+    ]
+  },
+  {
+    "id": "hatching_clear_nest",
+    "type": "battle",
+    "icon": "🥚",
+    "provoked": true,
+    "text": "Clutch-Mother Szisk raises her staff, and the eggs all around her begin to crack.",
+    "monsters": [
+      {
+        "id": "kobold_clutch_mother",
+        "count": 1
+      },
+      {
+        "id": "wild_wyrmling",
+        "count": 2
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The Clutch-Mother falls. Without her, the hatchlings scatter deep into the mire, where they will grow slowly and quietly, or not at all."
+      },
+      {
+        "type": "setFlag",
+        "flag": "hatching_cleared"
+      },
+      {
+        "type": "reputation",
+        "faction": "kings_guard",
+        "amount": 300
+      }
+    ]
+  },
+  {
+    "id": "lantern_offering",
+    "type": "story",
+    "icon": "🏮",
+    "text": "All along the street, people are lighting red paper lanterns and setting them on doorsteps and windowsills for the dead.",
+    "choices": [
+      {
+        "label": "Light a lantern",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "paper_lantern",
+            "count": 1
+          }
+        ],
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "paper_lantern",
+            "count": 1
+          },
+          {
+            "type": "addBuff",
+            "buff": "ancestors_blessing",
+            "party": true
+          }
+        ],
+        "text": "The flame steadies, and for a moment {leader} feels someone stand behind {them}, warm and kind."
+      },
+      {
+        "label": "Watch the lanterns",
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 0.15
+          }
+        ],
+        "text": "A thousand small lights. It's quieter than any night of the year."
+      }
+    ]
+  },
+  {
+    "id": "lantern_ghost",
+    "type": "story",
+    "icon": "👻",
+    "text": "A grey, smiling old woman, quite transparent, sits on a wall swinging her heels. \"Oh, you can see me! It's the Lanterns, dear. Listen: I buried something, when I was alive. No use to me now.\"",
+    "choices": [
+      {
+        "label": "Listen",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "text": "Under a loose stone she points to: a little tin box of coins and keepsakes.",
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "curious_trinkets"
+                  },
+                  {
+                    "type": "giveItem",
+                    "item": "gold",
+                    "count": [
+                      5,
+                      20
+                    ]
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "conditions": [
+                  {
+                    "type": "flag",
+                    "flag": "necro_rites_begun"
+                  },
+                  {
+                    "type": "notFlag",
+                    "flag": "necromancer_defeated"
+                  }
+                ],
+                "text": "\"And I'll tell you a secret: the physician that came for me at the end had cold, cold hands, and a crowned skull on his ring.\"",
+                "effects": [
+                  {
+                    "type": "factionStat",
+                    "faction": "necromancer",
+                    "stat": "clues",
+                    "amount": 1
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Wish her peace",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "blessed",
+            "party": true
+          }
+        ],
+        "text": "She smiles and fades like breath on glass."
+      }
+    ]
+  },
+  {
+    "id": "lantern_message",
+    "type": "story",
+    "icon": "✉️",
+    "text": "A ghost in an old-fashioned soldier's coat salutes {party}. \"Tell my granddaughter at the inn I'm proud of her. I never said it. Will you?\"",
+    "choices": [
+      {
+        "label": "Promise to tell her",
+        "text": "Later, at the inn, a young woman listens, and cries, and hugs {leader} for a long time.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "greenwood_village",
+            "amount": 100
+          },
+          {
+            "type": "reputation",
+            "faction": "kings_guard",
+            "amount": 100
+          },
+          {
+            "type": "giveXp",
+            "amount": 4
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "lantern_defiance",
+    "type": "story",
+    "icon": "🏮",
+    "text": "In the city of the dead, the living have lit lanterns anyway: a thousand small lights in the windows, under the Hollow King's nose. The dead patrols are coming to put them out.",
+    "choices": [
+      {
+        "label": "Defend the lanterns",
+        "next": "lantern_defiance_fight"
+      },
+      {
+        "label": "Light one with them",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "paper_lantern",
+            "count": 1
+          }
+        ],
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "paper_lantern",
+            "count": 1
+          },
+          {
+            "type": "addBuff",
+            "buff": "ancestors_blessing",
+            "party": true
+          },
+          {
+            "type": "reputation",
+            "faction": "city_guard",
+            "amount": 100
+          }
+        ],
+        "text": "Defiance, glowing red."
+      }
+    ],
+    "conditions": [
+      {
+        "type": "zoneState",
+        "zone": "isaborne",
+        "states": [
+          "enslaved"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "lantern_defiance_fight",
+    "type": "battle",
+    "icon": "💀",
+    "provoked": true,
+    "text": "The risen enforcers shamble toward the lit windows.",
+    "monsters": [
+      {
+        "id": "risen_enforcer",
+        "count": 2
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The lanterns burn on until dawn."
+      },
+      {
+        "type": "reputation",
+        "faction": "city_guard",
+        "amount": 200
+      },
+      {
+        "type": "reputation",
+        "faction": "encampment",
+        "amount": 150
+      }
+    ]
+  },
+  {
+    "id": "lantern_fog",
+    "type": "story",
+    "icon": "🏮",
+    "text": "The lanterns are lit all through Greenwood Village, and the Grey Blight's fog can't come near them. For one night, the village breathes.",
+    "choices": [
+      {
+        "label": "Walk the lantern-lit lanes",
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 0.5
+          },
+          {
+            "type": "addBuff",
+            "buff": "ancestors_blessing",
+            "party": true
+          }
+        ],
+        "text": "Warm light, and the fog held back at the edge of it."
+      }
+    ],
+    "conditions": [
+      {
+        "type": "zoneState",
+        "zone": "greenwood",
+        "states": [
+          "grey_blight"
+        ]
+      }
+    ]
+  }
+]

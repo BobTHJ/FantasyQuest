@@ -1,0 +1,130 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Special action file (one action, or a list)",
+  "oneOf": [
+    {
+      "$ref": "#/definitions/action"
+    },
+    {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/action"
+      }
+    }
+  ],
+  "definitions": {
+    "action": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "type",
+        "effects"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/definitions/id"
+        },
+        "name": {
+          "type": "string"
+        },
+        "icon": {
+          "type": "string"
+        },
+        "image": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "attack",
+            "defense",
+            "utility"
+          ],
+          "description": "Border: red, green, grey"
+        },
+        "cost": {
+          "type": "number",
+          "minimum": 0,
+          "default": 5,
+          "description": "AP cost"
+        },
+        "physical": {
+          "type": "boolean",
+          "description": "DEX makes it cheaper"
+        },
+        "target": {
+          "enum": [
+            "engaged",
+            "enemy",
+            "self"
+          ],
+          "description": "Default: engaged for attacks, self otherwise"
+        },
+        "effects": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "enum": [
+                  "strike",
+                  "damage",
+                  "heal",
+                  "restoreMp",
+                  "gainAp",
+                  "addBuff",
+                  "removeBuff",
+                  "text"
+                ]
+              },
+              "multiplier": {
+                "type": "number",
+                "description": "strike: damage \u00d7"
+              },
+              "accuracy": {
+                "type": "number",
+                "description": "strike: extra hit chance"
+              },
+              "bonus": {
+                "type": "number",
+                "description": "strike: flat damage"
+              },
+              "amount": {},
+              "target": {
+                "enum": [
+                  "self",
+                  "other"
+                ]
+              },
+              "buff": {
+                "type": "string"
+              },
+              "stacks": {
+                "type": "integer"
+              },
+              "text": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "tags": {
+          "$ref": "common.schema.json#/definitions/tags"
+        },
+        "requiresStance": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Only playable in one of these stances"
+        }
+      }
+    }
+  }
+}

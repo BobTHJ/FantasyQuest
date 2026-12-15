@@ -1,0 +1,34 @@
+# The public playtest server (Cloudflare Workers). See server/worker.js and the README's "Public playtest server".
+name = "fantasyquest"
+main = "server/worker.js"
+compatibility_date = "2026-11-01"
+
+# The playtest build (no admin mode or editor); /api/* goes to the Worker first.
+[assets]
+directory = "./dist-playtest"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+run_worker_first = ["/api/*"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "fantasyquest"
+database_id = "95bde624-ac84-4f90-9912-953d6731d743"
+migrations_dir = "server/migrations"
+
+[[durable_objects.bindings]]
+name = "AUCTION"
+class_name = "AuctionHouse"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["AuctionHouse"]
+
+[vars]
+# Who can make password-reset links for players. ADMIN_EMAIL_HASHES: SHA-256 of each lower-case email, comma separated,
+# so this public file doesn't show anyone's address (see isAdminAsync in server/worker.js for how to make one).
+ADMIN_EMAILS = ""
+ADMIN_EMAIL_HASHES = "3db6ac94928c14c2f902bc177d8d43d16ab489e266842a426b1d4cbf95247c9a"
+# Set these (and the secret RESEND_API_KEY) once you have a domain for email; until then, resets are by admin link.
+MAIL_FROM = ""
+APP_URL = ""

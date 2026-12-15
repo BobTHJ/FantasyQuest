@@ -1,0 +1,2460 @@
+[
+  {
+    "id": "forest_wolf",
+    "type": "battle",
+    "text": "A low growl comes from the undergrowth.",
+    "table": [
+      {
+        "id": "wolf_pup",
+        "weight": 4
+      },
+      {
+        "id": "wolf",
+        "weight": 6
+      },
+      {
+        "id": "grey_wolf_darter",
+        "weight": 3
+      },
+      {
+        "id": "scarfaced_wolf",
+        "weight": 3
+      },
+      {
+        "id": "pack_alpha",
+        "weight": 1
+      }
+    ]
+  },
+  {
+    "id": "forest_wolf_pack",
+    "type": "battle",
+    "text": "Wolves slink out from between the trees, circling {party}.",
+    "table": [
+      {
+        "id": "wolf_pup",
+        "weight": 4
+      },
+      {
+        "id": "wolf",
+        "weight": 6
+      },
+      {
+        "id": "grey_wolf_darter",
+        "weight": 3
+      },
+      {
+        "id": "scarfaced_wolf",
+        "weight": 3
+      },
+      {
+        "id": "pack_alpha",
+        "weight": 1
+      }
+    ],
+    "threatBonus": 2
+  },
+  {
+    "id": "forest_herbs",
+    "type": "story",
+    "text": "A patch of pale green herbs grows in a sunlit clearing.",
+    "choices": [
+      {
+        "label": "Let Ottilie gather them",
+        "conditions": [
+          {
+            "type": "hasFollower",
+            "npc": "ottilie"
+          }
+        ],
+        "text": "Ottilie drops to her knees in the clearing and fills her basket, humming to herself while {leader} keeps watch. \"Grandpa will be so pleased!\" She presses a few sprigs into {leader}'s hand too.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "herb",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "label": "Gather some",
+        "text": "{Leader} picks a handful and tucks them away.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "herb",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "label": "Move on"
+      }
+    ],
+    "icon": "🌿",
+    "gathering": [
+      {
+        "skill": "herbalism",
+        "table": "herb_patch",
+        "minLevel": 1,
+        "text": "{Leader} carefully picks the best of the herbs"
+      }
+    ]
+  },
+  {
+    "id": "forest_cache",
+    "type": "story",
+    "once": true,
+    "text": "Half-buried in leaves, {party} finds an abandoned traveller's pack.",
+    "choices": [
+      {
+        "label": "Search it",
+        "text": "{Leader} digs through the pack.",
+        "effects": [
+          {
+            "type": "rollLoot",
+            "table": "common_gear",
+            "rolls": 1,
+            "extraRollChance": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Leave it"
+      }
+    ]
+  },
+  {
+    "id": "forest_cutthroat",
+    "type": "battle",
+    "text": "A figure in a thorn-green hood drops from a branch, blade drawn. \"Your purse, or your life.\"",
+    "conditions": [
+      {
+        "type": "reputation",
+        "faction": "thornfang_bandits",
+        "max": "disliked"
+      }
+    ],
+    "table": [
+      {
+        "id": "thornfang_cutthroat",
+        "weight": 3
+      },
+      {
+        "id": "thornfang_archer",
+        "weight": 1
+      },
+      {
+        "id": "thornfang_rogue",
+        "weight": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "thornfang_dominion_started"
+          }
+        ],
+        "then": [
+          {
+            "type": "setFlag",
+            "flag": "thornfang_dominion_started"
+          },
+          {
+            "type": "factionStat",
+            "faction": "thornfang_bandits",
+            "stat": "dominion",
+            "set": 0
+          }
+        ]
+      },
+      {
+        "type": "factionStat",
+        "faction": "thornfang_bandits",
+        "stat": "dominion",
+        "amount": -3
+      }
+    ]
+  },
+  {
+    "id": "forest_greymaw_den",
+    "type": "battle",
+    "icon": "🦴",
+    "text": "Bones litter a hollow beneath the roots of a fallen oak. Something huge stirs in the dark.",
+    "table": [
+      {
+        "id": "scarfaced_wolf",
+        "weight": 2
+      },
+      {
+        "id": "wolf",
+        "weight": 3
+      },
+      {
+        "id": "wolf_pup",
+        "weight": 2
+      }
+    ],
+    "threatBonus": 10,
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "wolf_cull",
+        "status": "done"
+      }
+    ],
+    "first": "old_greymaw"
+  },
+  {
+    "id": "forest_outcrop",
+    "type": "story",
+    "icon": "🪨",
+    "text": "A mossy rock outcrop pushes up through the forest floor, streaked with green copper.",
+    "gathering": [
+      {
+        "skill": "mining",
+        "table": "outcrop_ore",
+        "minLevel": 1,
+        "text": "{Leader} chips away at the outcrop"
+      }
+    ],
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "forest_owl",
+    "type": "battle",
+    "text": "Something big and silent glides between the branches overhead.",
+    "table": [
+      {
+        "id": "dusk_owl",
+        "weight": 1
+      }
+    ]
+  },
+  {
+    "id": "forest_rook",
+    "type": "story",
+    "text": "A scarred woman steps out from behind an oak, thumb on the hilt of her dagger. \"Road toll. Five gold. The Thornfangs don't work for free.\"",
+    "npc": "rook",
+    "conditions": [
+      {
+        "type": "reputation",
+        "faction": "thornfang_bandits",
+        "max": "neutral"
+      }
+    ],
+    "choices": [
+      {
+        "label": "Pay the toll (5 Gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 5
+          }
+        ],
+        "text": "She bites a coin, grins, and melts back into the trees. \"Pleasure doing business.\"",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 5
+          },
+          {
+            "type": "reputation",
+            "faction": "thornfang_bandits",
+            "amount": 100
+          }
+        ]
+      },
+      {
+        "label": "Tell her to get lost",
+        "conditions": [
+          {
+            "type": "reputation",
+            "faction": "thornfang_bandits",
+            "min": -2699
+          }
+        ],
+        "text": "Her grin vanishes. \"The Thornfangs will remember you.\"",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "thornfang_bandits",
+            "amount": -300
+          }
+        ]
+      },
+      {
+        "label": "Tell her to get lost",
+        "conditions": [
+          {
+            "type": "reputation",
+            "faction": "thornfang_bandits",
+            "max": -2700
+          }
+        ],
+        "text": "Her grin vanishes. \"I was hoping you'd say that.\" She puts two fingers to her lips and whistles.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "thornfang_bandits",
+            "amount": -300
+          }
+        ],
+        "next": "forest_rook_ambush"
+      },
+      {
+        "label": "Plead with her",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "rook_plead_used"
+          }
+        ],
+        "text": "{Leader} explains that {he} {is} new to these parts and didn't know about any toll. Rook looks {him} up and down. \"You are new here... we will let it slide this time.\" She steps aside and lets {party} go.",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "rook_plead_used"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "forest_rook_friendly",
+    "type": "story",
+    "npc": "rook",
+    "conditions": [
+      {
+        "type": "reputation",
+        "faction": "thornfang_bandits",
+        "min": "friendly"
+      }
+    ],
+    "text": "Rook is leaning against her oak, flipping a coin. She spots {party}, grins, and waves {it} through. \"Friends of the Thornfangs don't pay tolls. Safe travels.\"",
+    "choices": [
+      {
+        "label": "Wave and walk on"
+      }
+    ]
+  },
+  {
+    "id": "forest_rook_ambush",
+    "type": "battle",
+    "name": "Thornfang Ambush",
+    "npcs": [
+      "rook"
+    ],
+    "text": "Thornfangs melt out of the trees on every side, blades drawn.",
+    "table": [
+      {
+        "id": "thornfang_cutthroat",
+        "weight": 3
+      },
+      {
+        "id": "thornfang_lookout",
+        "weight": 2
+      },
+      {
+        "id": "thornfang_brute",
+        "weight": 1
+      },
+      {
+        "id": "thornfang_archer",
+        "weight": 2
+      },
+      {
+        "id": "thornfang_rogue",
+        "weight": 1
+      },
+      {
+        "id": "thornfang_mage",
+        "weight": 1
+      }
+    ],
+    "provoked": true
+  },
+  {
+    "id": "forest_lost_woodcutter",
+    "type": "story",
+    "npc": "marta",
+    "icon": "👩‍🌾",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "lost_woodcutter",
+        "status": "available"
+      }
+    ],
+    "text": "A woman from the village is calling a name between the trees, her voice hoarse. \"Jory! JORY!\" She sees {leader} and runs over. \"Please, my husband went to fell timber two days ago and never came back. Help me find him?\"",
+    "choices": [
+      {
+        "label": "Help her search",
+        "next": "woodcutter_search"
+      },
+      {
+        "label": "Not now",
+        "text": "\"Please, if you change your mind… I'll keep looking.\""
+      }
+    ]
+  },
+  {
+    "id": "woodcutter_search",
+    "type": "storyChallenge",
+    "name": "Search for the Woodcutter",
+    "icon": "🔎",
+    "text": "{Party} follows the woodcutter's trail into the deep Greenwood.",
+    "goal": {
+      "successes": 4,
+      "failures": 3,
+      "successLabel": "Clues",
+      "failureLabel": "Wrong turns"
+    },
+    "steps": [
+      {
+        "id": "broken_branches",
+        "name": "Spot his trail",
+        "label": "Look",
+        "attribute": "perception",
+        "difficulty": 58,
+        "who": "highest",
+        "text": "Somewhere here he left the path. Broken twigs? Axe marks?",
+        "onSuccess": {
+          "text": "Fresh axe marks on a birch, and boot prints in the moss."
+        },
+        "onFailure": {
+          "text": "The trail goes cold, and time is wasted doubling back."
+        }
+      },
+      {
+        "id": "read_tracks",
+        "name": "Read the tracks",
+        "label": "Study",
+        "attribute": "wisdom",
+        "difficulty": 62,
+        "text": "The prints are uneven, as if he was limping.",
+        "onSuccess": {
+          "text": "He was hurt, and heading downhill. Toward water, or high ground to see from?"
+        },
+        "onFailure": {
+          "text": "The tracks blur into a mess of deer prints."
+        }
+      },
+      {
+        "id": "fork",
+        "type": "decision",
+        "name": "Stream or ridge?",
+        "text": "The trail splits: down toward a stream, or up a rocky ridge.",
+        "options": [
+          {
+            "label": "Follow the stream",
+            "text": "Water first. A hurt man would want water.",
+            "nextStep": "stream_bank"
+          },
+          {
+            "label": "Climb the ridge",
+            "text": "From up there he'd see the way home.",
+            "nextStep": "ridge_climb"
+          }
+        ]
+      },
+      {
+        "id": "stream_bank",
+        "name": "Along the stream",
+        "label": "Pick a way through",
+        "attribute": "agility",
+        "difficulty": 60,
+        "text": "Slick stones and tangled roots line the bank.",
+        "onSuccess": {
+          "text": "Quick progress along the bank."
+        },
+        "onFailure": {
+          "text": "A slip into the icy water costs precious time."
+        },
+        "nextStep": "wade_crossing"
+      },
+      {
+        "id": "wade_crossing",
+        "name": "Wade the crossing",
+        "label": "Wade",
+        "attribute": "constitution",
+        "difficulty": 58,
+        "text": "His tracks cross the stream where it runs fast and cold.",
+        "onSuccess": {
+          "text": "Numb to the knees, but across."
+        },
+        "onFailure": {
+          "text": "The current shoves back hard; another crossing has to be found."
+        },
+        "nextStep": "shelter"
+      },
+      {
+        "id": "ridge_climb",
+        "name": "Climb the ridge",
+        "label": "Climb",
+        "attribute": "strength",
+        "difficulty": 64,
+        "text": "Loose rock and steep slopes. Hard going, harder with a bad ankle.",
+        "onSuccess": {
+          "text": "Up onto the ridge, hand over hand."
+        },
+        "onFailure": {
+          "text": "A slide of scree carries everything halfway back down."
+        },
+        "nextStep": "ridge_lookout"
+      },
+      {
+        "id": "ridge_lookout",
+        "name": "Look out from the ridge",
+        "label": "Look",
+        "attribute": "perception",
+        "difficulty": 58,
+        "who": "highest",
+        "text": "From up here the view stretches a long way over the treetops.",
+        "onSuccess": {
+          "text": "A thin thread of smoke, down in a hollow!"
+        },
+        "onFailure": {
+          "text": "Nothing but trees, as far as the eye can see."
+        },
+        "nextStep": "shelter"
+      },
+      {
+        "id": "shelter",
+        "name": "Where would he shelter?",
+        "label": "Think",
+        "attribute": "intelligence",
+        "difficulty": 62,
+        "text": "Night is coming. Where would a hurt woodcutter hole up?",
+        "onSuccess": {
+          "text": "An old hunters' lean-to he'd know well. {Party} heads straight for it."
+        },
+        "onFailure": {
+          "text": "{Party} searches the wrong hollow as the light fades."
+        },
+        "nextStep": "end"
+      }
+    ],
+    "onSuccess": {
+      "text": "{Party} finds Jory propped against a fallen log under an old lean-to, ankle swollen, axe across his knees. \"Am I glad to see you!\"",
+      "effects": [
+        {
+          "type": "startQuest",
+          "quest": "lost_woodcutter"
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "Darkness falls before {party} finds him, and something growls in the undergrowth. Wolves have found {it} first.",
+      "next": "forest_wolf_pack"
+    }
+  },
+  {
+    "id": "forest_mushroom_ring",
+    "type": "story",
+    "icon": "🍄",
+    "oncePerDay": true,
+    "text": "In a moonlit clearing grows a perfect ring of pale mushrooms, humming faintly, almost too quietly to hear. The air inside the ring shimmers. Something old lives here.",
+    "choices": [
+      {
+        "label": "Leave an offering of herbs (3 Herbs)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "herb",
+            "count": 3
+          }
+        ],
+        "text": "{Leader} lays the herbs at the edge of the ring. The humming rises for a moment, pleased.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "herb",
+            "count": 3
+          },
+          {
+            "type": "addRandomBuff",
+            "options": [
+              {
+                "buff": "fae_luck",
+                "weight": 1
+              },
+              {
+                "buff": "moonlit_vigor",
+                "weight": 1
+              },
+              {
+                "buff": "sylvan_grace",
+                "weight": 1
+              }
+            ]
+          },
+          {
+            "type": "factionStat",
+            "faction": "the_briar_court",
+            "stat": "enchantment",
+            "amount": 8
+          }
+        ]
+      },
+      {
+        "label": "Leave an offering of food (Hunter's Stew)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "hunters_stew"
+          }
+        ],
+        "text": "{Leader} sets the bowl of stew in the grass. By the time {he} look{s} back, it's empty, and a warmth settles over the party.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "hunters_stew"
+          },
+          {
+            "type": "addRandomBuff",
+            "options": [
+              {
+                "buff": "fae_luck",
+                "weight": 1
+              },
+              {
+                "buff": "moonlit_vigor",
+                "weight": 2
+              },
+              {
+                "buff": "sylvan_grace",
+                "weight": 1
+              },
+              {
+                "buff": "heartwood_vigor",
+                "weight": 1
+              }
+            ]
+          },
+          {
+            "type": "factionStat",
+            "faction": "the_briar_court",
+            "stat": "enchantment",
+            "amount": 8
+          }
+        ]
+      },
+      {
+        "label": "Leave a gem",
+        "conditions": [
+          {
+            "type": "hasItemOfType",
+            "itemType": "gem"
+          }
+        ],
+        "text": "{Leader} places a gem in the centre of the ring. It sinks into the moss without a sound, and the whole ring glows.",
+        "effects": [
+          {
+            "type": "takeItemOfType",
+            "itemType": "gem",
+            "prefer": "cheapest"
+          },
+          {
+            "type": "addRandomBuff",
+            "options": [
+              {
+                "buff": "greater_fae_luck",
+                "weight": 1
+              },
+              {
+                "buff": "heartwood_vigor",
+                "weight": 1
+              },
+              {
+                "buff": "starlit_grace",
+                "weight": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Step inside the ring",
+        "next": "ring_step"
+      },
+      {
+        "label": "Trample the mushrooms",
+        "text": "{Leader}'s boot comes down on the nearest cap, and the ring goes silent. Then the ground heaves.",
+        "next": "forest_ring_guardians"
+      },
+      {
+        "label": "Leave an offering for the Briar Queen",
+        "conditions": [
+          {
+            "type": "weekday",
+            "days": [
+              "faeday"
+            ]
+          },
+          {
+            "type": "hasItem",
+            "item": "dryad_blossom",
+            "count": 1
+          },
+          {
+            "type": "hasItem",
+            "item": "dream_essence",
+            "count": 3
+          }
+        ],
+        "text": "{Leader} lays the dryad blossom in the centre of the ring and pours the dream essence over it. The mushrooms begin to glow. Briars burst out of the earth all around, and out of them steps a woman crowned in thorns. \"A gift. How sweet. Now entertain me.\"",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "dryad_blossom",
+            "count": 1
+          },
+          {
+            "type": "takeItem",
+            "item": "dream_essence",
+            "count": 3
+          },
+          {
+            "type": "factionStat",
+            "faction": "the_briar_court",
+            "stat": "enchantment",
+            "amount": 8
+          }
+        ],
+        "next": "forest_briar_queen_court"
+      },
+      {
+        "label": "Recall the old tale of the ring",
+        "conditions": [
+          {
+            "type": "not",
+            "conditions": [
+              {
+                "type": "all",
+                "conditions": [
+                  {
+                    "type": "weekday",
+                    "days": [
+                      "faeday"
+                    ]
+                  },
+                  {
+                    "type": "hasItem",
+                    "item": "dryad_blossom",
+                    "count": 1
+                  },
+                  {
+                    "type": "hasItem",
+                    "item": "dream_essence",
+                    "count": 3
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "text": "Village grandmothers say the Briar Queen holds court in this ring on Faeday nights, for anyone who brings her a dryad's blossom and three measures of dreams. They also say nobody who went ever came back quite the same."
+      },
+      {
+        "label": "Leave it alone",
+        "text": "Some things are best left undisturbed."
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "ley_draining",
+        "table": "fairy_ring_ley",
+        "text": "{Leader} draws the magic pooled inside the ring of mushrooms"
+      }
+    ]
+  },
+  {
+    "id": "ring_step",
+    "type": "storyChallenge",
+    "name": "Inside the Ring",
+    "icon": "🍄",
+    "text": "{Leader} steps over the mushrooms. The forest falls silent, and something old turns its attention on {him}.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Favor",
+      "failureLabel": "Offense"
+    },
+    "steps": [
+      {
+        "id": "hold_steady",
+        "name": "Keep a cool head",
+        "label": "Hold steady",
+        "attribute": "wisdom",
+        "difficulty": 65,
+        "text": "Whispers in a language {leader} almost understands. Stay calm, stay respectful, and don't look away.",
+        "onSuccess": {
+          "text": "{Leader} bows, and somewhere, something laughs, delighted.",
+          "effects": [
+            {
+              "type": "addBuff",
+              "buff": "favor_of_the_ring"
+            }
+          ]
+        },
+        "onFailure": {
+          "text": "{Leader} flinches and stumbles out of the ring. Everything feels slightly wrong.",
+          "effects": [
+            {
+              "type": "addBuff",
+              "buff": "fae_curse"
+            }
+          ]
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The ring hums softly as {leader} steps back out. A feeling of being watched over lingers."
+    },
+    "onFailure": {
+      "text": "The ring is just mushrooms again, but the feeling of being watched doesn't go away."
+    }
+  },
+  {
+    "id": "forest_ring_guardians",
+    "type": "battle",
+    "name": "Ring Guardians",
+    "icon": "🍄",
+    "text": "Mushrooms burst from the earth and lurch toward {party}, puffing out choking spores.",
+    "table": [
+      {
+        "id": "sporeling",
+        "weight": 3
+      },
+      {
+        "id": "spore_shambler",
+        "weight": 1
+      }
+    ],
+    "threatBonus": 1
+  },
+  {
+    "id": "forest_path_thornfang_camp",
+    "type": "path",
+    "to": "thornfang_camp",
+    "conditions": [
+      {
+        "type": "reputation",
+        "faction": "thornfang_bandits",
+        "min": "friendly"
+      }
+    ],
+    "text": "Woodsmoke drifts through the trees. A Thornfang lookout steps out, recognizes {leader} and grins. \"Friend of ours? Come on, then. Come and warm yourself at the fire.\" She leads {party} down a hidden track to the Thornfang camp."
+  },
+  {
+    "id": "forest_thornfang_camp",
+    "type": "story",
+    "icon": "🏕️",
+    "oncePerDay": true,
+    "conditions": [
+      {
+        "type": "reputation",
+        "faction": "thornfang_bandits",
+        "max": "neutral"
+      }
+    ],
+    "text": "Smoke through the trees, and voices. Peering through the ferns, {leader} sees a hidden camp of patched tents: the Thornfangs. A lockbox sits half-hidden behind the largest tent.",
+    "choices": [
+      {
+        "label": "Sneak in and raid their stash",
+        "next": "thornfang_camp_raid"
+      },
+      {
+        "label": "Slip away quietly",
+        "text": "{Party} backs away through the ferns before anyone looks over."
+      }
+    ]
+  },
+  {
+    "id": "thornfang_camp_raid",
+    "type": "storyChallenge",
+    "name": "Raid the Thornfang Camp",
+    "icon": "🏕️",
+    "text": "{Leader} creeps toward the camp.",
+    "goal": {
+      "successes": 4,
+      "failures": 2,
+      "successLabel": "Unseen",
+      "failureLabel": "Noticed"
+    },
+    "steps": [
+      {
+        "id": "creep_close",
+        "name": "Creep through the ferns",
+        "label": "Creep",
+        "attribute": "agility",
+        "difficulty": 60,
+        "text": "Quietly now. Every twig is an alarm.",
+        "onSuccess": {
+          "text": "Not a sound."
+        },
+        "onFailure": {
+          "text": "A twig snaps. Someone at the fire looks up… and away again."
+        }
+      },
+      {
+        "id": "watch_guards",
+        "name": "Watch the guards",
+        "label": "Watch",
+        "attribute": "perception",
+        "difficulty": 60,
+        "who": "highest",
+        "text": "Who's on watch, and where are they looking?",
+        "onSuccess": {
+          "text": "Two guards, both bored. {Leader} finds the gap between their rounds.",
+          "nextDifficulty": -10
+        },
+        "onFailure": {
+          "text": "There's no telling where the guards are."
+        }
+      },
+      {
+        "id": "wait_moment",
+        "name": "Wait for the right moment",
+        "label": "Wait",
+        "attribute": "wisdom",
+        "difficulty": 58,
+        "text": "Patience. Wait for the guard change.",
+        "onSuccess": {
+          "text": "The guards turn to swap stories. Now."
+        },
+        "onFailure": {
+          "text": "Too soon. Far too soon."
+        }
+      },
+      {
+        "id": "find_stash",
+        "name": "Find the stash",
+        "label": "Search",
+        "attribute": "perception",
+        "difficulty": 64,
+        "text": "The lockbox, and whatever else they've hidden.",
+        "onSuccess": {
+          "text": "The lockbox, and a sack of loot stuffed under a bedroll."
+        },
+        "onFailure": {
+          "text": "Fumbling around in the dark of the tent."
+        }
+      },
+      {
+        "id": "get_out",
+        "name": "Get out unseen",
+        "label": "Run",
+        "attribute": "agility",
+        "difficulty": 66,
+        "text": "Arms full of loot. Back the way {leader} came.",
+        "onSuccess": {
+          "text": "{Leader} melts back into the trees."
+        },
+        "onFailure": {
+          "text": "\"OI!\" Someone's spotted {leader}."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "{Party} is well away before anyone notices the lockbox is missing. The Thornfangs will be furious.",
+      "effects": [
+        {
+          "type": "rollLoot",
+          "table": "thornfang_stash",
+          "rolls": 2
+        },
+        {
+          "type": "giveXp",
+          "amount": 6
+        },
+        {
+          "type": "reputation",
+          "faction": "thornfang_bandits",
+          "amount": -400
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "Shouts go up all over the camp, and Thornfangs grab their blades.",
+      "effects": [
+        {
+          "type": "reputation",
+          "faction": "thornfang_bandits",
+          "amount": -200
+        }
+      ],
+      "next": "thornfang_camp_ambush"
+    }
+  },
+  {
+    "id": "thornfang_camp_ambush",
+    "type": "battle",
+    "name": "Thornfang Camp",
+    "icon": "🏕️",
+    "text": "Thornfangs pour out of the tents.",
+    "table": [
+      {
+        "id": "thornfang_cutthroat",
+        "weight": 3
+      },
+      {
+        "id": "thornfang_lookout",
+        "weight": 2
+      },
+      {
+        "id": "thornfang_brute",
+        "weight": 2
+      },
+      {
+        "id": "thornfang_archer",
+        "weight": 2
+      },
+      {
+        "id": "thornfang_rogue",
+        "weight": 2
+      },
+      {
+        "id": "thornfang_cleric",
+        "weight": 1
+      },
+      {
+        "id": "thornfang_mage",
+        "weight": 1
+      },
+      {
+        "id": "thornfang_captain",
+        "weight": 1
+      }
+    ],
+    "threatBonus": 1,
+    "provoked": true,
+    "onVictory": [
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "thornfang_dominion_started"
+          }
+        ],
+        "then": [
+          {
+            "type": "setFlag",
+            "flag": "thornfang_dominion_started"
+          },
+          {
+            "type": "factionStat",
+            "faction": "thornfang_bandits",
+            "stat": "dominion",
+            "set": 0
+          }
+        ]
+      },
+      {
+        "type": "factionStat",
+        "faction": "thornfang_bandits",
+        "stat": "dominion",
+        "amount": -5
+      }
+    ]
+  },
+  {
+    "id": "forest_path_isaborne_west_gate",
+    "type": "path",
+    "to": "isaborne_west_gate",
+    "text": "The trees thin out, and {party} steps onto a wide paved road worn smooth by cart wheels. Far to the east, the walls and towers of Isaborne rise above the plain, and the road runs straight to its great West Gate."
+  },
+  {
+    "id": "forest_rocs_nest",
+    "type": "storyChallenge",
+    "name": "Roc's Nest",
+    "icon": "🪺",
+    "oncePerDay": true,
+    "text": "High in the crown of an ancient oak, far above the canopy, sits a nest the size of a cottage, woven from whole branches. Something huge circles overhead. Choose someone to climb up and steal from it, quietly.",
+    "goal": {
+      "successes": 5,
+      "failures": 3,
+      "successLabel": "Progress",
+      "failureLabel": "Slips & noise",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "low_branches",
+        "name": "The lowest branches",
+        "label": "Climb",
+        "text": "The first branch is well overhead. It'll take a real haul to get up there.",
+        "attribute": "strength",
+        "difficulty": "easy",
+        "who": "choose",
+        "onSuccess": {
+          "text": "Up onto the first great bough."
+        },
+        "onFailure": {
+          "text": "A grip slips, and the climber drops back to the ground with a thud.",
+          "effects": [
+            {
+              "type": "hurt",
+              "amount": [
+                2,
+                4
+              ],
+              "damageType": "bludgeoning"
+            }
+          ]
+        }
+      },
+      {
+        "id": "creaking_boughs",
+        "name": "Creaking boughs",
+        "label": "Climb quietly",
+        "text": "The old branches creak and groan under the weight.",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "same",
+        "onSuccess": {
+          "text": "Weight spread, moving without a sound."
+        },
+        "onFailure": {
+          "text": "A dead branch snaps with a crack like a whip. High above, the circling shape tilts its head."
+        }
+      },
+      {
+        "id": "sheer_trunk",
+        "name": "The sheer trunk",
+        "label": "Climb",
+        "text": "A long stretch of bare trunk, with only knots and bark for handholds.",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "same",
+        "onSuccess": {
+          "text": "Hand over hand, inching up the bare trunk."
+        },
+        "onFailure": {
+          "text": "The bark crumbles away, and the climber slides down, scraping and banging, before catching a branch.",
+          "effects": [
+            {
+              "type": "hurt",
+              "amount": [
+                3,
+                6
+              ],
+              "damageType": "bludgeoning"
+            }
+          ]
+        }
+      },
+      {
+        "id": "swaying_crown",
+        "name": "The swaying crown",
+        "label": "Keep balanced",
+        "text": "Above the canopy the wind hits hard, and the whole crown sways.",
+        "attribute": "dexterity",
+        "difficulty": "average",
+        "who": "same",
+        "onSuccess": {
+          "text": "Riding the sway of the treetop, timing each move with the wind."
+        },
+        "onFailure": {
+          "text": "A gust swings the branch away, and the climber crashes down onto the bough below.",
+          "effects": [
+            {
+              "type": "hurt",
+              "amount": [
+                2,
+                5
+              ],
+              "damageType": "bludgeoning"
+            }
+          ]
+        }
+      },
+      {
+        "id": "nest_rim",
+        "name": "The nest's rim",
+        "label": "Creep in",
+        "text": "The nest is right overhead. Peek over the rim without disturbing anything.",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "same",
+        "onSuccess": {
+          "text": "Easing over the rim of the nest: eggs, and a glint of something shiny in the weave."
+        },
+        "onFailure": {
+          "text": "A tangle of twigs comes loose. It rattles all the way down through the branches."
+        }
+      },
+      {
+        "id": "grab_and_go",
+        "name": "Grab and go",
+        "label": "Steal quietly",
+        "text": "Take something and get out before anything comes back.",
+        "attribute": "agility",
+        "difficulty": "difficult",
+        "who": "same",
+        "onSuccess": {
+          "text": "Prize tucked under one arm, the climber slips back over the rim."
+        },
+        "onFailure": {
+          "text": "The eggs clack together at the touch. Far above, a shriek splits the sky."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "{Party} climbs down with the prize, hearts pounding, and is well away before the rocs return.",
+      "effects": [
+        {
+          "type": "rollLoot",
+          "table": "roc_nest_spoils"
+        },
+        {
+          "type": "giveXp",
+          "amount": 8
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "A shadow falls across the tree. With a scream, the nest's owners dive out of the sky!",
+      "next": "forest_roc_attack"
+    }
+  },
+  {
+    "id": "forest_roc_attack",
+    "type": "battle",
+    "icon": "🦅",
+    "text": "Rocs plunge down through the branches, talons first.",
+    "table": [
+      {
+        "id": "roc",
+        "weight": 1
+      }
+    ],
+    "threatBonus": 1
+  },
+  {
+    "id": "forest_path_ezroths_tower",
+    "type": "path",
+    "to": "ezroths_tower",
+    "text": "Wind chimes tinkle somewhere ahead, which makes no sense in the middle of the forest. Following the sound, {party} pushes into a clearing where a crooked stone tower leans out of the trees, coloured smoke curling from its chimney."
+  },
+  {
+    "id": "forest_spirits",
+    "type": "battle",
+    "icon": "🧚",
+    "text": "The light turns green and gold. Glimmers flit between the trunks, and the trees themselves begin to move. The forest's spirits have risen against intruders.",
+    "table": [
+      {
+        "id": "pixie_trickster",
+        "weight": 3
+      },
+      {
+        "id": "treant_sapling",
+        "weight": 3
+      },
+      {
+        "id": "will_o_wisp",
+        "weight": 2
+      },
+      {
+        "id": "dryad_thornweaver",
+        "weight": 2
+      },
+      {
+        "id": "elder_treant",
+        "weight": 1
+      }
+    ]
+  },
+  {
+    "id": "forest_tainted_grove",
+    "type": "story",
+    "icon": "🥀",
+    "conditions": [
+      {
+        "type": "questGoal",
+        "quest": "shrine_water"
+      },
+      {
+        "type": "not",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "shrine_water",
+            "status": "ready"
+          }
+        ]
+      }
+    ],
+    "text": "The trees thin around a small hollow where nothing grows. The bark is blackened, the moss has turned grey, and a sour, rotten smell hangs in the still air. Even the birds have gone quiet.",
+    "choices": [
+      {
+        "label": "Sprinkle the Shrine Water",
+        "text": "{Leader} sprinkles the blessed water over the blackened ground. It hisses softly where it lands, and a breath of clean air stirs the dead leaves. The smell begins to fade.",
+        "effects": [
+          {
+            "type": "questProgress",
+            "quest": "shrine_water"
+          }
+        ]
+      },
+      {
+        "label": "Leave it be",
+        "text": "{Party} leaves the hollow to its rot. It will still be here."
+      }
+    ]
+  },
+  {
+    "id": "forest_path_woodland_cemetery",
+    "type": "path",
+    "to": "woodland_cemetery",
+    "conditions": [
+      {
+        "type": "any",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "ghastly_surprise",
+            "status": "active"
+          },
+          {
+            "type": "quest",
+            "quest": "ghastly_surprise",
+            "status": "done"
+          }
+        ]
+      }
+    ],
+    "text": "The birdsong stops. Through a gap in the trees, {party} glimpses a rusted iron fence and rows of leaning headstones, half sunk in moss and mist. This must be the cemetery Father Komen spoke of."
+  },
+  {
+    "id": "forest_path_woodcutters_camp",
+    "type": "path",
+    "to": "woodcutters_camp",
+    "text": "The thunk of axes echoes through the trees. Following it, {party} comes out into a sunny clearing full of stacked logs: the woodcutters' camp."
+  },
+  {
+    "id": "forest_wandering_cartographer",
+    "type": "story",
+    "npc": "wandering_cartographer",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "cartographer_survey",
+        "status": "available"
+      }
+    ],
+    "text": "A mapmaker sits on a fallen log with a board across her knees, sketching the trees around her and muttering measurements. A wolf's howl makes her drop her pen. \"Oh, thank goodness, people. Are you any good with those weapons?\"",
+    "choices": [
+      {
+        "label": "Offer to guard her survey",
+        "text": "\"Splendid! Stay close, and do try not to stand in front of my staff.\"",
+        "effects": [
+          {
+            "type": "startQuest",
+            "quest": "cartographer_survey"
+          }
+        ]
+      },
+      {
+        "label": "Wish her luck and move on"
+      }
+    ]
+  },
+  {
+    "id": "forest_cartographer_survey",
+    "type": "story",
+    "icon": "📐",
+    "conditions": [
+      {
+        "type": "questGoal",
+        "quest": "cartographer_survey",
+        "goal": 1
+      },
+      {
+        "type": "hasFollower",
+        "npc": "wandering_cartographer"
+      }
+    ],
+    "text": "The cartographer plants her surveyor's staff, sights along it, and scribbles furiously while {leader} keeps watch on the trees. \"Another landmark charted. A few more and the map's done.\"",
+    "choices": [
+      {
+        "label": "Keep watch",
+        "echo": false
+      }
+    ]
+  },
+  {
+    "id": "forest_body_road",
+    "type": "story",
+    "icon": "🛒",
+    "conditions": [
+      {
+        "type": "discovered",
+        "kind": "locations",
+        "id": "isaborne_palace_district"
+      },
+      {
+        "type": "discovered",
+        "kind": "locations",
+        "id": "isaborne_docks"
+      },
+      {
+        "type": "discovered",
+        "kind": "locations",
+        "id": "isaborne_slums"
+      },
+      {
+        "type": "discovered",
+        "kind": "locations",
+        "id": "isaborne_trade_district"
+      },
+      {
+        "type": "flag",
+        "flag": "necro_started"
+      },
+      {
+        "type": "notFlag",
+        "flag": "body_road_done"
+      }
+    ],
+    "text": "Dusk on the old road from the West Gate. A covered cart creaks along ahead, pulled by a mule with white, filmed-over eyes. The tarp doesn't quite hide the shapes underneath: arms, a bare foot, a face. The driver is a gaunt man with chalk-white fingers, and he is humming to his cargo.",
+    "choices": [
+      {
+        "label": "Follow the cart",
+        "text": "{Party} lets it get ahead, then slips into the trees and follows.",
+        "next": "forest_body_road_follow"
+      },
+      {
+        "label": "Stop him now",
+        "text": "\"Hold there!\" The driver turns slowly. Under the tarp, something sits up.",
+        "next": "forest_body_road_fight"
+      },
+      {
+        "label": "Let him pass",
+        "text": "{Party} steps off the road and lets the cart go by. The smell lingers long after it has gone, and that night something moves in the trees that does not breathe.",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "body_road_done"
+          },
+          {
+            "type": "setFlag",
+            "flag": "body_road_let_pass"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "forest_body_road_follow",
+    "type": "storyChallenge",
+    "name": "Following the Cart",
+    "icon": "🌲",
+    "text": "The cart turns off the road onto a track nobody uses. Keep it in sight without being seen.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Unseen",
+      "failureLabel": "Noticed",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "keep_up",
+        "name": "Keep up",
+        "label": "Shadow the cart",
+        "text": "The cart is faster than it looks. Keep it in sight through the dusk.",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "onSuccess": {
+          "text": "Flitting from trunk to trunk, never more than a stone's throw behind."
+        },
+        "onFailure": {
+          "text": "A branch cracks underfoot. The driver stops, listens, and goes on."
+        }
+      },
+      {
+        "id": "the_track",
+        "name": "Lose the track",
+        "label": "Find the trail",
+        "text": "The cart is out of sight. Read the ruts in the dark.",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "onSuccess": {
+          "text": "Deep ruts, and a single dropped finger-bone. This way."
+        },
+        "onFailure": {
+          "text": "A blunder into a clearing, right out in the open."
+        }
+      },
+      {
+        "id": "the_grove",
+        "name": "The grove",
+        "label": "Creep closer",
+        "text": "Torchlight ahead, between dead trees. Get close enough to see.",
+        "attribute": "dexterity",
+        "difficulty": "difficult",
+        "who": "choose",
+        "onSuccess": {
+          "text": "Worming through the brambles to the edge of the grove."
+        },
+        "onFailure": {
+          "text": "A risen corpse standing sentry turns its head toward {party}."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "In a ring of dead trees, the cart's cargo is being laid out in a circle of bones and chalk, around a stake carved with a crowned skull. The driver is gone. Only the dead remain, standing guard over the circle.",
+      "next": "forest_bone_circle"
+    },
+    "onFailure": {
+      "text": "The driver turns on his bench and looks straight at {leader}. \"Master said someone would come.\" He raps on the side of the cart, and the dead climb out.",
+      "next": "forest_body_road_fight"
+    }
+  },
+  {
+    "id": "forest_bone_circle",
+    "type": "battle",
+    "icon": "💀",
+    "provoked": true,
+    "text": "The dead guarding the circle turn as one.",
+    "monsters": [
+      {
+        "id": "shambling_corpse",
+        "count": 2
+      },
+      {
+        "id": "grave_wight",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "{Leader} kicks the circle apart and pulls up the carved stake. The bodies slump, truly dead at last."
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "clue_bone_circle"
+          }
+        ],
+        "then": [
+          {
+            "type": "text",
+            "text": "🔍 The crowned skull carved on the stake is the same seal that was on the opened grave in the Plague Pits. Whoever is raising the dead in the Slums is bringing them out here to work on, where nobody will see."
+          },
+          {
+            "type": "setFlag",
+            "flag": "clue_bone_circle"
+          },
+          {
+            "type": "factionStat",
+            "faction": "necromancer",
+            "stat": "clues",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "type": "setFlag",
+        "flag": "body_road_done"
+      },
+      {
+        "type": "giveXp",
+        "amount": 6
+      }
+    ]
+  },
+  {
+    "id": "forest_body_road_fight",
+    "type": "battle",
+    "icon": "🛒",
+    "provoked": true,
+    "text": "The Corpse Carter climbs down from his bench, a long grave hook in his hands, and the dead clamber out of the cart behind him.",
+    "monsters": [
+      {
+        "id": "corpse_carter",
+        "count": 1
+      },
+      {
+        "id": "shambling_corpse",
+        "count": 2
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "Among the Carter's things is a folded delivery list: dates, numbers, and \"the Pits\" written again and again."
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "clue_delivery_list"
+          }
+        ],
+        "then": [
+          {
+            "type": "text",
+            "text": "🔍 The delivery list: twelve bodies a week from the Plague Pits, to \"the grove\", signed with a little drawing of a crowned skull. The Necromancer has a supply line, and it runs out through the West Gate."
+          },
+          {
+            "type": "setFlag",
+            "flag": "clue_delivery_list"
+          },
+          {
+            "type": "factionStat",
+            "faction": "necromancer",
+            "stat": "clues",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "type": "setFlag",
+        "flag": "body_road_done"
+      },
+      {
+        "type": "giveXp",
+        "amount": 6
+      }
+    ]
+  },
+  {
+    "id": "forest_risen_wanderers",
+    "type": "battle",
+    "icon": "🧟",
+    "conditions": [
+      {
+        "type": "flag",
+        "flag": "body_road_let_pass"
+      }
+    ],
+    "text": "Three corpses shamble out of the trees, still wearing the rags of the Slums. Whatever was done to them in that grove, they've been sent back out to wander.",
+    "monsters": [
+      {
+        "id": "shambling_corpse",
+        "count": 2
+      },
+      {
+        "id": "risen_rat",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "clearFlag",
+        "flag": "body_road_let_pass"
+      },
+      {
+        "type": "text",
+        "text": "They fall, and stay down. With luck, that's the last of the cart's cargo."
+      }
+    ]
+  },
+  {
+    "id": "forest_tribute_day",
+    "type": "story",
+    "icon": "💰",
+    "oncePerDay": true,
+    "conditions": [
+      {
+        "type": "discovered",
+        "kind": "locations",
+        "id": "isaborne_palace_district"
+      },
+      {
+        "type": "discovered",
+        "kind": "locations",
+        "id": "isaborne_docks"
+      },
+      {
+        "type": "discovered",
+        "kind": "locations",
+        "id": "isaborne_slums"
+      },
+      {
+        "type": "discovered",
+        "kind": "locations",
+        "id": "isaborne_trade_district"
+      },
+      {
+        "type": "discovered",
+        "kind": "factions",
+        "id": "nestors_bandits"
+      },
+      {
+        "type": "weekday",
+        "days": [
+          "solday"
+        ]
+      },
+      {
+        "type": "lacksItem",
+        "item": "tribute_ledger"
+      }
+    ],
+    "text": "A Thornfang wagon rumbles down the forest track toward the city, a heavy strongbox chained in the back. Bandits walk beside it, and up front, looking out of place in a good city coat, rides one of Nestor's enforcers. It's Solday: tribute day. The Thornfang are paying their dues to the man who really runs Isaborne.",
+    "choices": [
+      {
+        "label": "Ambush the wagon",
+        "text": "{Party} waits for the wagon to reach the narrow part of the track, then strikes.",
+        "next": "forest_tribute_ambush"
+      },
+      {
+        "label": "Escort it to the West Gate",
+        "text": "{Party} falls in beside the wagon. The enforcer looks {leader} over, decides {he} {is} useful, and says nothing. The wagon reaches the West Gate safely, and the guards wave it through without a glance. The enforcer flicks {leader} a coin as he passes. \"Nestor remembers his friends.\"",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "nestors_bandits",
+            "amount": 150
+          },
+          {
+            "type": "reputation",
+            "faction": "thornfang_bandits",
+            "amount": 150
+          },
+          {
+            "type": "reputation",
+            "faction": "city_guard",
+            "amount": -100
+          },
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 15
+          }
+        ]
+      },
+      {
+        "label": "Tip off the Guard at the West Gate",
+        "text": "{Party} hurries ahead to the West Gate and tells the captain on duty. He gives warm thanks and sends {it} on {its} way. From the trees, {party} watches the wagon arrive. The captain waves it through, and the enforcer drops a fat purse into his hand. The Guard on the West Gate belongs to Nestor.",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "west_gate_captain_bought"
+          },
+          {
+            "type": "giveXp",
+            "amount": 3
+          },
+          {
+            "type": "factionStat",
+            "faction": "nestors_bandits",
+            "stat": "suspicion",
+            "amount": 10
+          }
+        ]
+      },
+      {
+        "label": "Let it go by"
+      }
+    ]
+  },
+  {
+    "id": "forest_tribute_ambush",
+    "type": "battle",
+    "icon": "⚔️",
+    "provoked": true,
+    "text": "The bandits draw steel, and Nestor's enforcer jumps down from the wagon, cracking his knuckles.",
+    "first": "nestor_enforcer",
+    "table": [
+      {
+        "id": "thornfang_cutthroat",
+        "weight": 3
+      },
+      {
+        "id": "thornfang_brute",
+        "weight": 2
+      },
+      {
+        "id": "thornfang_archer",
+        "weight": 2
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "{Leader} smashes the lock off the strongbox: a month of the Thornfang's tribute, and a grease-stained ledger."
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 40
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "tribute_ledger_found"
+          }
+        ],
+        "then": [
+          {
+            "type": "giveItem",
+            "item": "tribute_ledger"
+          },
+          {
+            "type": "setFlag",
+            "flag": "tribute_ledger_found"
+          },
+          {
+            "type": "startQuest",
+            "quest": "tribute_ledger_report"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "forest_singing_stone",
+    "type": "story",
+    "icon": "🪨",
+    "conditions": [
+      {
+        "type": "discovered",
+        "kind": "locations",
+        "id": "isaborne_palace_district"
+      },
+      {
+        "type": "discovered",
+        "kind": "locations",
+        "id": "isaborne_docks"
+      },
+      {
+        "type": "discovered",
+        "kind": "locations",
+        "id": "isaborne_slums"
+      },
+      {
+        "type": "discovered",
+        "kind": "locations",
+        "id": "isaborne_trade_district"
+      },
+      {
+        "type": "flag",
+        "flag": "brine_started"
+      },
+      {
+        "type": "notFlag",
+        "flag": "brine_choir_defeated"
+      },
+      {
+        "type": "notFlag",
+        "flag": "singing_stone_destroyed"
+      },
+      {
+        "type": "factionStat",
+        "faction": "brine_choir",
+        "stat": "tide",
+        "max": 49
+      }
+    ],
+    "text": "The forest stream tastes of salt, and the alders along its banks are dying. {Party} follows it upstream to a carved green stone planted in the streambed. It is humming, a low, endless hymn, and the water around it ripples in time. Two figures in sea-green robes kneel on the bank, singing along.",
+    "choices": [
+      {
+        "label": "Smash the stone",
+        "text": "The singers leap up as {party} charges. The water around the stone boils.",
+        "next": "forest_singing_stone_fight"
+      },
+      {
+        "label": "Study the song",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "brine_song_learned"
+          }
+        ],
+        "text": "{Party} hangs back in the trees and listens, trying to catch the words.",
+        "next": "forest_singing_stone_study"
+      },
+      {
+        "label": "Leave it be"
+      }
+    ]
+  },
+  {
+    "id": "forest_singing_stone_high",
+    "type": "story",
+    "icon": "🪨",
+    "conditions": [
+      {
+        "type": "discovered",
+        "kind": "locations",
+        "id": "isaborne_palace_district"
+      },
+      {
+        "type": "discovered",
+        "kind": "locations",
+        "id": "isaborne_docks"
+      },
+      {
+        "type": "discovered",
+        "kind": "locations",
+        "id": "isaborne_slums"
+      },
+      {
+        "type": "discovered",
+        "kind": "locations",
+        "id": "isaborne_trade_district"
+      },
+      {
+        "type": "flag",
+        "flag": "brine_started"
+      },
+      {
+        "type": "notFlag",
+        "flag": "brine_choir_defeated"
+      },
+      {
+        "type": "notFlag",
+        "flag": "singing_stone_destroyed"
+      },
+      {
+        "type": "factionStat",
+        "faction": "brine_choir",
+        "stat": "tide",
+        "min": 50
+      }
+    ],
+    "text": "The Greenwood stream has become a brackish pool, and the trees around it are grey and dead, crusted with salt. In the middle of the pool stands a carved green stone, and it is singing: a low, endless hymn that buzzes in the teeth. Robed figures wade around it, singing along. Something large moves under the water.",
+    "choices": [
+      {
+        "label": "Smash the stone",
+        "text": "The singers leap up as {party} charges. The water around the stone boils.",
+        "next": "forest_singing_stone_fight_high"
+      },
+      {
+        "label": "Study the song",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "brine_song_learned"
+          }
+        ],
+        "text": "{Party} hangs back in the trees and listens, trying to catch the words.",
+        "next": "forest_singing_stone_study"
+      },
+      {
+        "label": "Leave it be"
+      }
+    ]
+  },
+  {
+    "id": "forest_singing_stone_study",
+    "type": "storyChallenge",
+    "name": "The Drowned Hymn",
+    "icon": "🎶",
+    "text": "The hymn goes round and round. Learn it, and maybe learn how to break it.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Verses learned",
+      "failureLabel": "Lost in the song",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "listen",
+        "name": "Listen",
+        "label": "Catch the words",
+        "text": "The words are in no known language, but they repeat.",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "onSuccess": {
+          "text": "The shape of the first verse comes clear."
+        },
+        "onFailure": {
+          "text": "The words slide away like water."
+        }
+      },
+      {
+        "id": "resist",
+        "name": "Resist the pull",
+        "label": "Hold firm",
+        "text": "The song pulls toward the pool.",
+        "attribute": "wisdom",
+        "difficulty": "difficult",
+        "who": "same",
+        "onSuccess": {
+          "text": "Holding ground, though feet are wet before anyone notices."
+        },
+        "onFailure": {
+          "text": "Waking waist-deep in the pool, choking on salt water.",
+          "effects": [
+            {
+              "type": "hurt",
+              "amount": [
+                2,
+                4
+              ],
+              "damageType": "frost"
+            }
+          ]
+        }
+      },
+      {
+        "id": "understand",
+        "name": "Understand",
+        "label": "Find the turn",
+        "text": "Every hymn has a turn, a place where it can be sung backwards.",
+        "attribute": "intelligence",
+        "difficulty": "difficult",
+        "who": "same",
+        "onSuccess": {
+          "text": "There: the last line turns the whole song inside out."
+        },
+        "onFailure": {
+          "text": "It goes round and round, with no end to be found."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "{Leader} has it: the Drowned Father's hymn, and the counter-verse that unwinds it. If the drowned ever come ashore, {party} will know how to sing them back down. (On Drowned Night, the tide of enemies will be weaker.)",
+      "effects": [
+        {
+          "type": "setFlag",
+          "flag": "brine_song_learned"
+        },
+        {
+          "type": "if",
+          "conditions": [
+            {
+              "type": "notFlag",
+              "flag": "omen_singing_stone_song"
+            }
+          ],
+          "then": [
+            {
+              "type": "setFlag",
+              "flag": "omen_singing_stone_song"
+            },
+            {
+              "type": "factionStat",
+              "faction": "brine_choir",
+              "stat": "omens",
+              "amount": 1
+            }
+          ]
+        },
+        {
+          "type": "giveXp",
+          "amount": 6
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "The song gets inside {leader}'s head, and for a while {he} forget{s} where {he} {is}. Coming back to {himself}, {leader} finds the singers gone and the stone singing louder than ever.",
+      "effects": [
+        {
+          "type": "factionStat",
+          "faction": "brine_choir",
+          "stat": "tide",
+          "amount": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "forest_singing_stone_fight",
+    "type": "battle",
+    "icon": "🌊",
+    "provoked": true,
+    "text": "The acolytes break off their hymn and come at {party}, and something slithers up out of the stream behind them.",
+    "monsters": [
+      {
+        "id": "deepspawn",
+        "count": 1
+      },
+      {
+        "id": "brine_acolyte",
+        "count": 2
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "{Leader} brings the stone down with one great blow. It cracks, and the hymn stops mid-note. Downstream, the water already runs clearer. Out at sea, the Tide falls back."
+      },
+      {
+        "type": "factionStat",
+        "faction": "brine_choir",
+        "stat": "tide",
+        "amount": -15
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "omen_singing_stone"
+          }
+        ],
+        "then": [
+          {
+            "type": "setFlag",
+            "flag": "omen_singing_stone"
+          },
+          {
+            "type": "factionStat",
+            "faction": "brine_choir",
+            "stat": "omens",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "type": "setFlag",
+        "flag": "singing_stone_destroyed"
+      },
+      {
+        "type": "giveXp",
+        "amount": 6
+      }
+    ]
+  },
+  {
+    "id": "forest_singing_stone_fight_high",
+    "type": "battle",
+    "icon": "🌊",
+    "provoked": true,
+    "text": "Cultists surge out of the pool, and behind them a deepspawn heaves itself up out of the salt water.",
+    "monsters": [
+      {
+        "id": "deepspawn",
+        "count": 1
+      },
+      {
+        "id": "brine_cultist",
+        "count": 1
+      },
+      {
+        "id": "brine_acolyte",
+        "count": 2
+      }
+    ],
+    "threatBonus": 1,
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "{Leader} brings the stone down with one great blow. It cracks, and the hymn stops mid-note. Downstream, the water already runs clearer. Out at sea, the Tide falls back."
+      },
+      {
+        "type": "factionStat",
+        "faction": "brine_choir",
+        "stat": "tide",
+        "amount": -15
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "omen_singing_stone"
+          }
+        ],
+        "then": [
+          {
+            "type": "setFlag",
+            "flag": "omen_singing_stone"
+          },
+          {
+            "type": "factionStat",
+            "faction": "brine_choir",
+            "stat": "omens",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "type": "setFlag",
+        "flag": "singing_stone_destroyed"
+      },
+      {
+        "type": "giveXp",
+        "amount": 6
+      }
+    ]
+  },
+  {
+    "id": "nettle_hammer_haggle",
+    "type": "storyChallenge",
+    "name": "Haggling with Nettle",
+    "icon": "🗣️",
+    "npc": "nettle",
+    "text": "Nettle settles in with a smile. He likes a haggle.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Points scored",
+      "failureLabel": "Points lost",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "appraise",
+        "name": "Find the flaw",
+        "label": "Point out its faults",
+        "text": "An old hammer. Surely it has flaws.",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "onSuccess": {
+          "text": "\"A crack in the handle,\" {leader} points out. Nettle winces."
+        },
+        "onFailure": {
+          "text": "There's not a thing wrong with it, and he knows it."
+        }
+      },
+      {
+        "id": "charm",
+        "name": "Talk him down",
+        "label": "Charm him",
+        "text": "Nettle likes flattery almost as much as gold.",
+        "attribute": "charisma",
+        "difficulty": "average",
+        "who": "same",
+        "onSuccess": {
+          "text": "He laughs despite himself."
+        },
+        "onFailure": {
+          "text": "\"Flattery's free, friend. The hammer isn't.\""
+        }
+      },
+      {
+        "id": "walk",
+        "name": "Walk away",
+        "label": "Pretend to leave",
+        "text": "The oldest trick there is.",
+        "attribute": "wisdom",
+        "difficulty": "difficult",
+        "who": "same",
+        "onSuccess": {
+          "text": "\"Wait, wait!\""
+        },
+        "onFailure": {
+          "text": "He lets {leader} walk away. {He} {has} to come back, red-faced."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "\"Thirty gold, and you never tell anyone I went that low.\" Done.",
+      "effects": [
+        {
+          "type": "if",
+          "conditions": [
+            {
+              "type": "hasItem",
+              "item": "gold",
+              "count": 30
+            }
+          ],
+          "then": [
+            {
+              "type": "takeItem",
+              "item": "gold",
+              "count": 30
+            },
+            {
+              "type": "giveItem",
+              "item": "heirloom_smiths_hammer"
+            }
+          ],
+          "else": [
+            {
+              "type": "text",
+              "text": "{Party} doesn't have thirty gold. Nettle promises to hold the price until tomorrow."
+            }
+          ]
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "\"Eighty,\" says Nettle, still smiling. \"Like I said.\""
+    }
+  },
+  {
+    "id": "nettle_hammer_steal",
+    "type": "storyChallenge",
+    "name": "Lifting the Hammer",
+    "icon": "🤫",
+    "npc": "nettle",
+    "text": "Wait for Nettle to turn his back, then work the lock.",
+    "goal": {
+      "successes": 2,
+      "failures": 1,
+      "successLabel": "Progress",
+      "failureLabel": "Caught",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "distract",
+        "name": "Wait for a moment",
+        "label": "Pick the moment",
+        "text": "Watch for him to turn away.",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "onSuccess": {
+          "text": "A customer calls him over. Now."
+        },
+        "onFailure": {
+          "text": "He turns back at exactly the wrong moment."
+        }
+      },
+      {
+        "id": "lock",
+        "name": "The lock",
+        "label": "Pick the lock",
+        "text": "A cheap lock, but it needs quick hands.",
+        "attribute": "dexterity",
+        "difficulty": "difficult",
+        "who": "same",
+        "onSuccess": {
+          "text": "Click. The hammer is under {leader}'s coat."
+        },
+        "onFailure": {
+          "text": "The lid squeaks. Every head turns."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "{Leader} strolls away with the hammer under {his} coat. Somebody is going to notice, eventually.",
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "heirloom_smiths_hammer"
+        },
+        {
+          "type": "reputation",
+          "faction": "thornfang_bandits",
+          "amount": -250
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "\"Thief!\" Nettle bellows, and the whole camp turns to look. {Party} is thrown out on {its} ear, and the Thornfang won't forget it.",
+      "effects": [
+        {
+          "type": "reputation",
+          "faction": "thornfang_bandits",
+          "amount": -150
+        }
+      ]
+    }
+  },
+  {
+    "id": "forest_bewitched_apprentice",
+    "type": "story",
+    "icon": "✨",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "ezroth_lost_apprentice",
+        "status": "active"
+      }
+    ],
+    "text": "Crackles of light flicker between the trees ahead. In a clearing ringed with mushrooms, a young woman in a scorched robe floats a foot off the ground, eyes blazing, laughing at nothing. A dryad watches from inside an oak. When she sees {party}, the laughter stops.",
+    "choices": [
+      {
+        "label": "Calm her down (fight)",
+        "text": "\"Stay back!\" she shrieks, and the air explodes with light.",
+        "next": "forest_bewitched_apprentice_fight"
+      },
+      {
+        "label": "Leave for now"
+      }
+    ]
+  },
+  {
+    "id": "forest_bewitched_apprentice_fight",
+    "type": "battle",
+    "icon": "✨",
+    "provoked": true,
+    "text": "The apprentice lashes out with raw ley-magic, and a dryad steps out of an oak to defend her new friend.",
+    "monsters": [
+      {
+        "id": "bewitched_apprentice",
+        "count": 1
+      },
+      {
+        "id": "dryad_thornweaver",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The last of the glamour bursts like a soap bubble, and the apprentice drops to the moss, blinking. She isn't hurt: the magic took the blows, not her."
+      },
+      {
+        "type": "startQuest",
+        "quest": "ezroth_apprentice_homeward"
+      }
+    ]
+  },
+  {
+    "id": "forest_briar_queen_court",
+    "type": "battle",
+    "icon": "🌹",
+    "provoked": true,
+    "text": "The Briar Queen's court rises all around: a dryad from the oaks, and pixies glittering in the briars.",
+    "monsters": [
+      {
+        "id": "briar_queen",
+        "count": 1
+      },
+      {
+        "id": "dryad_thornweaver",
+        "count": 1
+      },
+      {
+        "id": "pixie_trickster",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The Briar Queen sinks back into the briars, laughing. \"Well played. Bring me another gift some Faeday, and we'll play again.\""
+      },
+      {
+        "type": "record",
+        "record": "briar_queen_defeats"
+      }
+    ],
+    "onDefeat": [
+      {
+        "type": "text",
+        "text": "{Party} wakes at dawn in the middle of the ring, scratched all over, with no gift and no memory of the night. Next Faeday, perhaps."
+      },
+      {
+        "type": "factionStat",
+        "faction": "the_briar_court",
+        "stat": "enchantment",
+        "amount": 20
+      }
+    ]
+  }
+]

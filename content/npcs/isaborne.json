@@ -1,0 +1,2359 @@
+[
+  {
+    "id": "rocco",
+    "name": "Rocco",
+    "icon": "🎩",
+    "race": "human",
+    "level": 4,
+    "description": "A wiry man in a battered hat and a coat with too many pockets. He knows everyone in the Slums, owes most of them money, and is owed more in return. Whatever needs selling, finding or forgetting, Rocco knows a fellow.",
+    "greeting": "\"Well, well. Come to do a little business?\"",
+    "attributes": {
+      "agility": 28,
+      "dexterity": 26,
+      "perception": 28,
+      "charisma": 30,
+      "intelligence": 24
+    },
+    "attack": {
+      "name": "Hidden Knife",
+      "damage": [
+        2,
+        4
+      ],
+      "damageType": "piercing"
+    },
+    "conditions": [
+      {
+        "type": "flag",
+        "flag": "met_rocco"
+      }
+    ],
+    "offersQuests": [
+      "letter_return_to_sender",
+      "letter_pious_duty",
+      "letter_knowledge_for_sale",
+      "letter_read_between_lines"
+    ],
+    "completesQuests": [
+      "the_dropped_letter"
+    ],
+    "behaviors": [
+      {
+        "type": "healSelf",
+        "hp": 40
+      },
+      {
+        "type": "engage",
+        "target": "random"
+      },
+      {
+        "type": "specialAttack",
+        "target": "myTarget"
+      },
+      {
+        "type": "basicAttack",
+        "target": "myTarget"
+      }
+    ],
+    "choices": [
+      {
+        "label": "Find a quiet corner to read the sealed letter",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "sealed_letter",
+            "count": 1
+          },
+          {
+            "type": "quest",
+            "quest": "letter_read_between_lines",
+            "status": "active"
+          },
+          {
+            "type": "notFlag",
+            "flag": "letter_opened"
+          }
+        ],
+        "text": "Rocco jerks his head at an empty booth in the back and slides a candle across. \"Take your time. Not too much time.\"",
+        "next": "reseal_the_letter"
+      }
+    ]
+  },
+  {
+    "id": "orrin_vale",
+    "name": "Master Orrin Vale",
+    "icon": "📜",
+    "race": "human",
+    "faction": "gilded_chamber",
+    "level": 3,
+    "description": "The Lord Chancellor's private secretary: thin, precise and impeccably dressed, with ink-stained fingers and a memory for every favor owed at court.",
+    "greeting": "\"The Chancellor's time is precious. So is mine. State your business.\"",
+    "attributes": {
+      "intelligence": 30,
+      "wisdom": 26,
+      "charisma": 28,
+      "perception": 26
+    },
+    "attack": {
+      "name": "Ornate Dagger",
+      "damage": [
+        1,
+        3
+      ],
+      "damageType": "piercing"
+    },
+    "completesQuests": [
+      "letter_return_to_sender",
+      "letter_read_between_lines",
+      "court_favor_bouquet",
+      "court_favor_banquet_fish",
+      "kv_kings_remedy",
+      "kv_cheese_for_the_king",
+      "throne_gilded_chamber",
+      "palace_writ_of_audience"
+    ],
+    "behaviors": [
+      {
+        "type": "healSelf",
+        "hp": 40
+      },
+      {
+        "type": "engage",
+        "target": "random"
+      },
+      {
+        "type": "specialAttack",
+        "target": "myTarget"
+      },
+      {
+        "type": "basicAttack",
+        "target": "myTarget"
+      }
+    ],
+    "offersQuests": [
+      "throne_gilded_chamber",
+      "palace_writ_of_audience"
+    ],
+    "choices": [
+      {
+        "label": "Return a lost signet ring",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "lost_noble_signet",
+            "count": 1
+          }
+        ],
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "lost_noble_signet",
+            "count": 1
+          },
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 30
+          },
+          {
+            "type": "reputation",
+            "faction": "gilded_chamber",
+            "amount": 100
+          }
+        ],
+        "text": "Vale turns the ring to the light and his eyebrows rise. \"House Merriden's crest. They will be very glad to have this back.\" A purse arrives from the house within the hour, with a note promising that the Chamber will remember the party's honesty.",
+        "stay": true
+      }
+    ]
+  },
+  {
+    "id": "palace_guard_captain",
+    "name": "Captain Hollis",
+    "icon": "💂",
+    "race": "human",
+    "faction": "gilded_chamber",
+    "level": 6,
+    "description": "The captain of the palace gate guard: broad, scarred and unbribable, in a gleaming breastplate with the royal crest.",
+    "greeting": "\"The palace is closed to visitors. By order of the Lord Chancellor.\"",
+    "attributes": {
+      "strength": 32,
+      "constitution": 32,
+      "perception": 26,
+      "wisdom": 24
+    },
+    "attack": {
+      "name": "Halberd",
+      "damage": [
+        4,
+        7
+      ],
+      "damageType": "slashing"
+    },
+    "behaviors": [
+      {
+        "type": "healSelf",
+        "hp": 40
+      },
+      {
+        "type": "engage",
+        "target": "random"
+      },
+      {
+        "type": "specialAttack",
+        "target": "myTarget"
+      },
+      {
+        "type": "basicAttack",
+        "target": "myTarget"
+      }
+    ]
+  },
+  {
+    "id": "magister_selwyn",
+    "name": "Magister Selwyn Ash",
+    "icon": "🧙",
+    "race": "human",
+    "faction": "azure_conclave",
+    "level": 5,
+    "description": "A sharp-eyed magister of the Conclave who handles its dealings with outsiders. Courteous, curious and always taking notes.",
+    "greeting": "\"Ah, a visitor. The Magisterium values those who bring us something worth knowing.\"",
+    "attributes": {
+      "intelligence": 34,
+      "wisdom": 28,
+      "charisma": 24,
+      "perception": 26
+    },
+    "attack": {
+      "name": "Staff",
+      "damage": [
+        1,
+        4
+      ],
+      "damageType": "bludgeoning"
+    },
+    "completesQuests": [
+      "letter_knowledge_for_sale",
+      "court_favor_reagents",
+      "court_favor_spectral_samples",
+      "kv_kings_remedy",
+      "throne_azure_conclave"
+    ],
+    "behaviors": [
+      {
+        "type": "healSelf",
+        "hp": 40
+      },
+      {
+        "type": "engage",
+        "target": "random"
+      },
+      {
+        "type": "specialAttack",
+        "target": "myTarget"
+      },
+      {
+        "type": "basicAttack",
+        "target": "myTarget"
+      }
+    ],
+    "teachesSkills": {
+      "skills": [
+        "scribing"
+      ],
+      "goldPerLevel": 20,
+      "maxLevel": 5
+    },
+    "offersQuests": [
+      "throne_azure_conclave"
+    ]
+  },
+  {
+    "id": "prelate_maudra",
+    "name": "Prelate Maudra",
+    "icon": "🙏",
+    "race": "human",
+    "faction": "radiant_order",
+    "level": 5,
+    "description": "A grey-haired prelate of the Radiant Order who runs the temple's charities with iron discipline and genuine compassion.",
+    "greeting": "\"Ozius's light upon you, child. What brings you to His house?\"",
+    "attributes": {
+      "wisdom": 34,
+      "charisma": 30,
+      "constitution": 24,
+      "intelligence": 24
+    },
+    "attack": {
+      "name": "Mace",
+      "damage": [
+        2,
+        5
+      ],
+      "damageType": "bludgeoning"
+    },
+    "completesQuests": [
+      "letter_pious_duty",
+      "court_favor_infirmary_herbs",
+      "court_favor_lay_the_dead",
+      "kv_kings_remedy",
+      "throne_radiant_order"
+    ],
+    "behaviors": [
+      {
+        "type": "healSelf",
+        "hp": 40
+      },
+      {
+        "type": "engage",
+        "target": "random"
+      },
+      {
+        "type": "specialAttack",
+        "target": "myTarget"
+      },
+      {
+        "type": "basicAttack",
+        "target": "myTarget"
+      }
+    ],
+    "offersQuests": [
+      "throne_radiant_order"
+    ]
+  },
+  {
+    "id": "lady_vessaline",
+    "name": "Lady Vessaline",
+    "icon": "🌹",
+    "race": "human",
+    "level": 5,
+    "description": "Isaborne's most celebrated hostess: witty, warm and famously neutral. Every faction attends her salon, and she seems to know every secret in the city before it happens.",
+    "greeting": "\"Darling, you came! Do have some wine. Everyone who matters is here tonight, and several who only think they do.\"",
+    "attributes": {
+      "charisma": 38,
+      "intelligence": 32,
+      "wisdom": 30,
+      "perception": 32
+    },
+    "behaviors": [
+      {
+        "type": "healSelf",
+        "hp": 40
+      },
+      {
+        "type": "engage",
+        "target": "random"
+      },
+      {
+        "type": "specialAttack",
+        "target": "myTarget"
+      },
+      {
+        "type": "basicAttack",
+        "target": "myTarget"
+      }
+    ],
+    "offersQuests": [
+      "vessaline_invitations",
+      "restore_honest_priest",
+      "restore_kings_remains",
+      "restore_long_live_the_king"
+    ],
+    "completesQuests": [
+      "restore_honest_priest",
+      "restore_kings_remains",
+      "restore_long_live_the_king"
+    ]
+  },
+  {
+    "id": "vessaline_steward",
+    "name": "Vessaline's Steward",
+    "icon": "🤵",
+    "race": "human",
+    "level": 2,
+    "description": "A steward in Lady Vessaline's rose-and-silver livery, carrying a silver tray and an air of quiet importance.",
+    "attributes": {
+      "charisma": 26,
+      "perception": 24
+    },
+    "behaviors": [
+      {
+        "type": "healSelf",
+        "hp": 40
+      },
+      {
+        "type": "engage",
+        "target": "random"
+      },
+      {
+        "type": "specialAttack",
+        "target": "myTarget"
+      },
+      {
+        "type": "basicAttack",
+        "target": "myTarget"
+      }
+    ]
+  },
+  {
+    "id": "krunk",
+    "name": "Krunk",
+    "icon": "👺",
+    "race": "goblin",
+    "level": 6,
+    "description": "Isaborne's richest goblin: owner of the Casino, the Battle Arena and the Endless Dungeon. Gold teeth, a silver-topped cane, a checked suit loud enough to hear, and an unshakeable belief that Krunk loves a winner.",
+    "greeting": "\"Welcome, welcome! Krunk's! Games! Glory! Gold! Krunk loves a winner, and Krunk has a very good feeling about you.\"",
+    "attributes": {
+      "intelligence": 30,
+      "charisma": 34,
+      "perception": 30,
+      "agility": 24
+    }
+  },
+  {
+    "id": "guild_clerk_tess",
+    "name": "Clerk Tess",
+    "icon": "🖋️",
+    "race": "halfling",
+    "level": 2,
+    "description": "The Adventurers' Guild's harried, sharp-tongued clerk, who keeps the register, the contract board and the guild's accounts in perfect order.",
+    "greeting": "\"Name, business, and please don't bleed on the floor.\"",
+    "attributes": {
+      "intelligence": 28,
+      "wisdom": 24,
+      "perception": 26
+    },
+    "completesQuests": [
+      "contract_wolf_cull",
+      "contract_spore_clearance",
+      "contract_thornfang_bounty",
+      "contract_vermin",
+      "contract_cemetery",
+      "contract_fae",
+      "contract_nestor",
+      "contract_grave_wight",
+      "contract_elder_treant",
+      "contract_thornfang_captain"
+    ],
+    "behaviors": [
+      {
+        "type": "engage",
+        "target": "random"
+      },
+      {
+        "type": "specialAttack",
+        "target": "myTarget"
+      },
+      {
+        "type": "basicAttack",
+        "target": "myTarget"
+      }
+    ]
+  },
+  {
+    "id": "guildmaster_halvard",
+    "name": "Guildmaster Halvard",
+    "icon": "🎖️",
+    "race": "human",
+    "faction": "adventurers_guild",
+    "level": 9,
+    "description": "The Adventurers' Guild's Guildmaster: a towering, one-handed veteran with a hook where his left hand used to be. He once commanded a young soldier named Garrett, and still calls him \"lad\".",
+    "greeting": "\"Another hopeful. Good. The Guild always needs more. Prove yourself on the contract board and we'll talk about rank.\"",
+    "attributes": {
+      "strength": 36,
+      "constitution": 36,
+      "wisdom": 32,
+      "charisma": 32
+    },
+    "attack": {
+      "name": "Hook and Sabre",
+      "damage": [
+        4,
+        8
+      ],
+      "damageType": "slashing"
+    },
+    "offersQuests": [
+      "guild_rank_silver",
+      "guild_rank_gold",
+      "guild_green_recruit"
+    ],
+    "behaviors": [
+      {
+        "type": "healSelf",
+        "hp": 40
+      },
+      {
+        "type": "engage",
+        "target": "random"
+      },
+      {
+        "type": "specialAttack",
+        "target": "myTarget"
+      },
+      {
+        "type": "basicAttack",
+        "target": "myTarget"
+      }
+    ]
+  },
+  {
+    "id": "big_mags",
+    "name": "Big Mags",
+    "icon": "🍺",
+    "race": "orc",
+    "level": 5,
+    "description": "The landlady of the Sword & Stein, the Guild Hall's tavern: an enormous, cheerful orc who has thrown out better adventurers than most.",
+    "greeting": "\"Sit, eat, drink, and if you're starting a fight, take it outside.\"",
+    "attributes": {
+      "strength": 36,
+      "constitution": 34,
+      "charisma": 28
+    },
+    "shop": {
+      "currency": "gold",
+      "buys": false,
+      "items": [
+        {
+          "item": "fresh_bread",
+          "price": 3
+        },
+        {
+          "item": "hunters_stew",
+          "price": 10
+        },
+        {
+          "item": "healing_draught",
+          "price": 14
+        }
+      ]
+    },
+    "behaviors": [
+      {
+        "type": "engage",
+        "target": "random"
+      },
+      {
+        "type": "specialAttack",
+        "target": "myTarget"
+      },
+      {
+        "type": "basicAttack",
+        "target": "myTarget"
+      }
+    ],
+    "completesQuests": [
+      "guild_green_recruit"
+    ]
+  },
+  {
+    "id": "sigrun_ironpetal",
+    "name": "Sigrun Ironpetal",
+    "icon": "🌸",
+    "race": "human",
+    "level": 6,
+    "description": "Captain of the Iron Petals, a famous adventuring party of shieldmaidens. Proud, sharp-tongued and very, very good. She enjoys reminding newcomers of all three.",
+    "greeting": "\"Oh look, fresh meat. Come see us in Krunk's Arena some time, if you want to find out what a real party looks like.\"",
+    "attributes": {
+      "strength": 32,
+      "constitution": 30,
+      "agility": 26,
+      "charisma": 30
+    },
+    "attack": {
+      "name": "Rose-Steel Sword",
+      "damage": [
+        3,
+        6
+      ],
+      "damageType": "slashing"
+    },
+    "deck": [
+      {
+        "action": "power_strike",
+        "count": 2
+      },
+      {
+        "action": "rallying_shout",
+        "count": 1
+      },
+      {
+        "action": "shield_bash",
+        "count": 1
+      }
+    ],
+    "behaviors": [
+      {
+        "type": "healSelf",
+        "hp": 40
+      },
+      {
+        "type": "buffAllies",
+        "chance": 40
+      },
+      {
+        "type": "debuffEnemy",
+        "target": "myTarget",
+        "chance": 40
+      },
+      {
+        "type": "engage",
+        "target": "random"
+      },
+      {
+        "type": "specialAttack",
+        "target": "myTarget"
+      },
+      {
+        "type": "basicAttack",
+        "target": "myTarget"
+      }
+    ],
+    "offersQuests": [
+      "iron_petals_challenge"
+    ],
+    "trains": [
+      "iron_petal"
+    ],
+    "trainsConditions": [
+      {
+        "type": "quest",
+        "quest": "iron_petals_challenge",
+        "status": "done"
+      }
+    ]
+  },
+  {
+    "id": "merchant_guildmaster_odile",
+    "name": "Guildmistress Odile",
+    "icon": "⚖️",
+    "race": "human",
+    "faction": "merchants_guild",
+    "level": 4,
+    "description": "The head of Isaborne's Merchant's Guild: brisk, ledger-minded and scrupulously fair, unless it's bad for business.",
+    "greeting": "\"Trade is the lifeblood of this city. Whatever you're selling, make sure it's licensed.\"",
+    "attributes": {
+      "intelligence": 30,
+      "wisdom": 28,
+      "charisma": 30
+    },
+    "offersQuests": [
+      "guild_black_market",
+      "guild_stolen_goods",
+      "odile_audit"
+    ],
+    "shop": {
+      "currency": "gold",
+      "buys": false,
+      "items": [
+        {
+          "item": "trading_license",
+          "price": 60,
+          "stock": 1
+        }
+      ]
+    },
+    "behaviors": [
+      {
+        "type": "healSelf",
+        "hp": 40
+      },
+      {
+        "type": "engage",
+        "target": "random"
+      },
+      {
+        "type": "specialAttack",
+        "target": "myTarget"
+      },
+      {
+        "type": "basicAttack",
+        "target": "myTarget"
+      }
+    ]
+  },
+  {
+    "id": "hannelore",
+    "name": "Hannelore the Provisioner",
+    "icon": "🧺",
+    "race": "dwarf",
+    "faction": "merchants_guild",
+    "level": 3,
+    "description": "A brisk dwarven shopkeeper whose stall sells a bit of everything an adventurer needs. She saves her best stock for Guild friends.",
+    "greeting": "\"Rope, rations, remedies, ready-made armor. If it's useful, I sell it.\"",
+    "attributes": {
+      "charisma": 26,
+      "intelligence": 24
+    },
+    "shop": {
+      "currency": "gold",
+      "buys": true,
+      "priceFactions": [
+        "merchants_guild"
+      ],
+      "licensedSellRate": {
+        "item": "trading_license",
+        "rate": 0.65
+      },
+      "items": [
+        {
+          "item": "healing_draught",
+          "price": 14
+        },
+        {
+          "item": "fresh_bread",
+          "price": 3
+        },
+        {
+          "item": "copper_chain_coif"
+        },
+        {
+          "item": "copper_chainmail_shirt",
+          "conditions": [
+            {
+              "type": "reputation",
+              "faction": "merchants_guild",
+              "min": "friendly"
+            }
+          ]
+        },
+        {
+          "item": "silver_ring_of_focus",
+          "conditions": [
+            {
+              "type": "reputation",
+              "faction": "merchants_guild",
+              "min": "friendly"
+            }
+          ]
+        },
+        {
+          "item": "copper_breastplate",
+          "conditions": [
+            {
+              "type": "reputation",
+              "faction": "merchants_guild",
+              "min": "honored"
+            }
+          ]
+        },
+        {
+          "item": "ring_of_embers",
+          "conditions": [
+            {
+              "type": "reputation",
+              "faction": "merchants_guild",
+              "min": "honored"
+            }
+          ]
+        },
+        {
+          "item": "whistle_stone",
+          "price": 8,
+          "conditions": [
+            {
+              "type": "quest",
+              "quest": "magpie_spy_network",
+              "status": "active"
+            }
+          ]
+        }
+      ],
+      "rotating": {
+        "table": "common_gear",
+        "rolls": 2
+      }
+    },
+    "behaviors": [
+      {
+        "type": "buffAllies",
+        "chance": 25
+      },
+      {
+        "type": "engage",
+        "target": "random"
+      },
+      {
+        "type": "specialAttack",
+        "target": "myTarget"
+      },
+      {
+        "type": "basicAttack",
+        "target": "myTarget"
+      }
+    ]
+  },
+  {
+    "id": "silk",
+    "name": "Silk",
+    "icon": "🕸️",
+    "race": "human",
+    "level": 4,
+    "description": "A soft-voiced black-marketeer who runs a back room in the Slums. She answers to no one, not the Merchant's Guild and not Nestor, which makes her very popular and very unpopular at once.",
+    "greeting": "\"Shut the door behind you. Now: what are you buying, and what are you selling?\"",
+    "attributes": {
+      "charisma": 30,
+      "perception": 30,
+      "agility": 26
+    },
+    "conditions": [
+      {
+        "type": "notFlag",
+        "flag": "silk_shut_down"
+      }
+    ],
+    "shop": {
+      "currency": "gold",
+      "buys": true,
+      "sellRate": 0.6,
+      "rotating": {
+        "table": "black_market_wares",
+        "rolls": 4
+      }
+    },
+    "behaviors": [
+      {
+        "type": "healSelf",
+        "hp": 40
+      },
+      {
+        "type": "engage",
+        "target": "random"
+      },
+      {
+        "type": "specialAttack",
+        "target": "myTarget"
+      },
+      {
+        "type": "basicAttack",
+        "target": "myTarget"
+      }
+    ]
+  },
+  {
+    "id": "watch_captain_brannock",
+    "name": "Watch Captain Brannock",
+    "icon": "🪖",
+    "race": "dwarf",
+    "faction": "city_guard",
+    "level": 7,
+    "description": "The grizzled dwarf who commands the City Guard. Gruff, honest, and permanently short of good people.",
+    "greeting": "\"If you've come to report a crime, take a number. If you've come to help stop one, pull up a chair.\"",
+    "attributes": {
+      "strength": 32,
+      "constitution": 34,
+      "wisdom": 28,
+      "perception": 28
+    },
+    "attack": {
+      "name": "Warhammer",
+      "damage": [
+        4,
+        7
+      ],
+      "damageType": "bludgeoning"
+    },
+    "offersQuests": [
+      "guard_enlist",
+      "nestor_end_rat_king"
+    ],
+    "completesQuests": [
+      "patrol_slums",
+      "patrol_pickpocket",
+      "patrol_racket",
+      "patrol_roads",
+      "patrol_vermin",
+      "bounty_vosk",
+      "bounty_gristle",
+      "bounty_weasel",
+      "tribute_ledger_report",
+      "bounty_velvet_forger",
+      "bounty_sewer_king",
+      "bounty_lamplighter",
+      "nestor_end_rat_king"
+    ],
+    "behaviors": [
+      {
+        "type": "buffAllies",
+        "chance": 25
+      },
+      {
+        "type": "engage",
+        "target": "random"
+      },
+      {
+        "type": "specialAttack",
+        "target": "myTarget"
+      },
+      {
+        "type": "basicAttack",
+        "target": "myTarget"
+      }
+    ]
+  },
+  {
+    "id": "dice_man",
+    "name": "The Dice Man",
+    "icon": "🎲",
+    "race": "human",
+    "faction": "nestors_bandits",
+    "level": 5,
+    "description": "One of Nestor's lieutenants: a dapper man who rolls a pair of bone dice through his fingers while he talks, and decides people's fortunes with them.",
+    "greeting": "\"Word gets around, and word said you might come by. Sit. Let's see what the dice say about you.\"",
+    "attributes": {
+      "charisma": 32,
+      "intelligence": 28,
+      "perception": 30,
+      "agility": 26
+    },
+    "offersQuests": [
+      "nestor_big_shipment",
+      "nestor_collect_debt",
+      "nestor_quiet_delivery",
+      "dice_man_quiet_pickup",
+      "kv_road_tax_nestor",
+      "nestor_end_lieutenant"
+    ],
+    "completesQuests": [
+      "nestor_big_shipment",
+      "nestor_collect_debt",
+      "nestor_quiet_delivery",
+      "dice_man_quiet_pickup",
+      "kv_road_tax_nestor",
+      "nestor_end_lieutenant"
+    ],
+    "behaviors": [
+      {
+        "type": "healSelf",
+        "hp": 40
+      },
+      {
+        "type": "engage",
+        "target": "random"
+      },
+      {
+        "type": "specialAttack",
+        "target": "myTarget"
+      },
+      {
+        "type": "basicAttack",
+        "target": "myTarget"
+      }
+    ]
+  },
+  {
+    "id": "prize_clerk_pip",
+    "name": "Pip, Prize Clerk",
+    "icon": "🎟️",
+    "race": "goblin",
+    "level": 1,
+    "description": "A tiny goblin behind a towering counter of prizes, who counts tickets faster than anyone can hand them over.",
+    "greeting": "\"Tickets! Tickets for prizes! Prizes for tickets! Everything here, tickets only, no gold, no refunds, no crying.\"",
+    "attributes": {
+      "intelligence": 26,
+      "dexterity": 26
+    },
+    "shop": {
+      "currency": "prize_ticket",
+      "buys": false,
+      "items": [
+        {
+          "item": "healing_draught",
+          "price": 3
+        },
+        {
+          "item": "fire_bomb",
+          "price": 5
+        },
+        {
+          "item": "revival_draught",
+          "price": 12
+        },
+        {
+          "item": "krunk_bobblehead",
+          "price": 10
+        },
+        {
+          "item": "pattern_copper_breastplate",
+          "price": 25
+        },
+        {
+          "item": "silver_ring_of_focus",
+          "price": 35
+        },
+        {
+          "item": "ring_of_embers",
+          "price": 50
+        },
+        {
+          "item": "lucky_goblin_coin",
+          "price": 60,
+          "stock": 1
+        },
+        {
+          "item": "krunks_vip_card",
+          "price": 100,
+          "stock": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "dealer_fizzwick",
+    "name": "Fizzwick the Dealer",
+    "icon": "🃏",
+    "race": "goblin",
+    "level": 3,
+    "description": "Krunk's head croupier: a sleek goblin in a green visor who shuffles with both hands and, rumor has it, a third one nobody has ever seen.",
+    "greeting": "\"Step up, step up! Dice, cards, the Wheel! The house always wins, friend, but sometimes it lets you borrow a little.\"",
+    "attributes": {
+      "dexterity": 30,
+      "perception": 28,
+      "charisma": 26
+    }
+  },
+  {
+    "id": "madame_lacquer",
+    "name": "Madame Lacquer",
+    "icon": "💄",
+    "race": "elf",
+    "level": 4,
+    "description": "The High-Roller Room's hostess: an elegant elf in black silk who remembers every guest's name, drink and debt.",
+    "greeting": "\"Welcome to the High-Roller Room. Please, sit. Mister Krunk plays tonight, if you have the nerve.\"",
+    "attributes": {
+      "charisma": 32,
+      "perception": 28
+    },
+    "behaviors": [
+      {
+        "type": "avoidMelee"
+      },
+      {
+        "type": "specialAttack",
+        "target": "lowestHp"
+      },
+      {
+        "type": "basicAttack",
+        "target": "lowestHp"
+      }
+    ]
+  },
+  {
+    "id": "bellows_announcer",
+    "name": "Bellows the Announcer",
+    "icon": "📣",
+    "race": "orc",
+    "level": 3,
+    "description": "The Arena's announcer: an orc with a brass speaking-trumpet he doesn't need, and a voice that rattles the rafters.",
+    "greeting": "\"LAAADIES AND GENTLEFOLK! Another challenger steps into KRUNK'S ARENA! Sign the ladder, place your bets, and try not to die, it's bad for business!\"",
+    "attributes": {
+      "charisma": 30,
+      "constitution": 30
+    },
+    "behaviors": [
+      {
+        "type": "engage",
+        "target": "random"
+      },
+      {
+        "type": "specialAttack",
+        "target": "myTarget"
+      },
+      {
+        "type": "basicAttack",
+        "target": "myTarget"
+      }
+    ]
+  },
+  {
+    "id": "gatekeeper_snik",
+    "name": "Gatekeeper Snik",
+    "icon": "🗝️",
+    "race": "goblin",
+    "level": 2,
+    "description": "The goblin who keeps the gate to the Endless Dungeon, and the board of the deepest delvers. He has never been further than the first step.",
+    "greeting": "\"Down's that way. Up's this way, if you're lucky. Krunk's wardens will fish you out if you fall over; Krunk doesn't like waste.\"",
+    "attributes": {
+      "perception": 26,
+      "intelligence": 24
+    }
+  },
+  {
+    "id": "old_mother_hubb",
+    "name": "Old Mother Hubb",
+    "icon": "🧓",
+    "race": "halfling",
+    "level": 7,
+    "description": "The deepest delver on Krunk's board: a tiny, ancient halfling with a lantern, a frying pan and no fear whatsoever.",
+    "greeting": "\"Lost, dearie? Down's always further than you think. Mind the rats; they've got opinions.\"",
+    "attributes": {
+      "wisdom": 32,
+      "perception": 32,
+      "constitution": 28
+    },
+    "shop": {
+      "currency": "gold",
+      "buys": false,
+      "items": [
+        {
+          "item": "healing_draught",
+          "price": 20
+        },
+        {
+          "item": "revival_draught",
+          "price": 60
+        }
+      ]
+    },
+    "behaviors": [
+      {
+        "type": "engage",
+        "target": "random"
+      },
+      {
+        "type": "specialAttack",
+        "target": "myTarget"
+      },
+      {
+        "type": "basicAttack",
+        "target": "myTarget"
+      }
+    ]
+  },
+  {
+    "id": "ley_touched_apprentice",
+    "name": "Ley-Touched Apprentice",
+    "icon": "🧙‍♀️",
+    "race": "human",
+    "level": 2,
+    "faction": "greenwood_village",
+    "description": "A young wizard in a singed robe, her eyes still glowing faintly from too much raw magic. Ezroth's apprentice, a little sheepish and very glad to be going home.",
+    "greeting": "\"I only meant to take a little. The ring kept giving and giving.\"",
+    "attributes": {
+      "intelligence": 26,
+      "wisdom": 18,
+      "agility": 16
+    },
+    "attack": {
+      "name": "Spark",
+      "damage": [
+        1,
+        3
+      ],
+      "damageType": "shock",
+      "ranged": true
+    },
+    "behaviors": [
+      {
+        "type": "avoidMelee"
+      },
+      {
+        "type": "engage",
+        "target": "random"
+      },
+      {
+        "type": "basicAttack",
+        "target": "myTarget"
+      }
+    ]
+  },
+  {
+    "id": "the_sparrow",
+    "name": "The Sparrow",
+    "icon": "🐦",
+    "race": "human",
+    "level": 0,
+    "faction": "rookery_urchins",
+    "description": "Magpie's little brother: a skinny, quick-fingered boy of nine with a gap-toothed grin and pockets full of other people's things. He runs messages for half the Slums.",
+    "greeting": "\"Wasn't me. Whatever it was.\""
+  },
+  {
+    "id": "maestro_ilario",
+    "name": "Maestro Ilario",
+    "icon": "🤺",
+    "race": "elf",
+    "level": 6,
+    "description": "The finest fencing master in Isaborne: silver-haired, impossibly upright, and fond of correcting people's posture with the flat of his blade. His salle is on a quiet square off the Palace District.",
+    "greeting": "\"Ah. You are the one who bested Crispblade. A brawler's win, I expect, but there was talent in it. Shall we make something of it?\"",
+    "attributes": {
+      "dexterity": 40,
+      "agility": 36,
+      "perception": 32
+    },
+    "trains": [
+      "duelist"
+    ],
+    "trainsConditions": [
+      {
+        "type": "record",
+        "record": "fezzin_defeats",
+        "min": 1
+      }
+    ],
+    "conditions": [
+      {
+        "type": "record",
+        "record": "fezzin_defeats",
+        "min": 1
+      }
+    ]
+  },
+  {
+    "id": "grisk_beast_handler",
+    "name": "Grisk the Beast-Handler",
+    "icon": "🦴",
+    "race": "goblin",
+    "level": 4,
+    "description": "Krunk's head beast-handler: a scarred, one-eared goblin with a whip on her belt and a soft spot for anything with teeth. She keeps the Arena's pens and trains the odd handler.",
+    "greeting": "\"Got a beastie, have you? Let's see if you're fit to handle it.\"",
+    "attributes": {
+      "wisdom": 30,
+      "charisma": 26
+    },
+    "offersQuests": [
+      "houndmaster_trial"
+    ],
+    "completesQuests": [
+      "houndmaster_trial"
+    ],
+    "trains": [
+      "houndmaster"
+    ],
+    "trainsConditions": [
+      {
+        "type": "quest",
+        "quest": "houndmaster_trial",
+        "status": "done"
+      }
+    ],
+    "choices": [
+      {
+        "label": "Hand over the Arena Beast Collar",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "arena_beast_collar",
+            "count": 1
+          }
+        ],
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "arena_beast_collar",
+            "count": 1
+          },
+          {
+            "type": "giveItem",
+            "item": "prize_ticket",
+            "count": 5
+          }
+        ],
+        "text": "Grisk snatches the collar, bites it, and whistles. \"The big one! Krunk was worried sick. Well, Krunk was worried about the insurance.\" He counts prize tickets into {leader}'s hand.",
+        "stay": true
+      }
+    ]
+  },
+  {
+    "id": "magister_corvane",
+    "name": "Magister Corvane",
+    "icon": "🕯️",
+    "race": "human",
+    "level": 6,
+    "description": "A gaunt man in a moth-eaten Magisterium robe, its blue cuffs torn off. Expelled for studying what the Conclave forbids, he hides in a dry corner of the Plague Pits and teaches the craft of the dead to anyone who has seen enough not to flinch.",
+    "greeting": "\"You've been following the dead. So have I. Sit. Don't touch the skulls.\"",
+    "attributes": {
+      "intelligence": 40,
+      "wisdom": 32
+    },
+    "trains": [
+      "gravecaller"
+    ],
+    "conditions": [
+      {
+        "type": "factionStat",
+        "faction": "necromancer",
+        "stat": "clues",
+        "min": 5
+      }
+    ]
+  },
+  {
+    "id": "hooded_tutor",
+    "name": "The Hooded Tutor",
+    "icon": "🥷",
+    "race": "human",
+    "faction": "nestors_bandits",
+    "level": 6,
+    "description": "A slight figure in a deep hood who sits in the darkest corner of the Rusty Crow's back room. Nobody has ever seen their face. They teach Nestor's quiet trades, by the Dice Man's leave.",
+    "greeting": "\"The Dice Man says you can keep your mouth shut. Let's see what else you can do.\"",
+    "attributes": {
+      "agility": 40,
+      "dexterity": 36,
+      "charisma": 28
+    },
+    "trains": [
+      "shadow"
+    ],
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "dice_man_quiet_pickup",
+        "status": "done"
+      }
+    ]
+  },
+  {
+    "id": "physician_morcant",
+    "name": "Physician-Royal Morcant",
+    "icon": "⚕️",
+    "race": "human",
+    "level": 9,
+    "conditions": [
+      {
+        "type": "notFlag",
+        "flag": "morcant_unmasked"
+      },
+      {
+        "type": "notFlag",
+        "flag": "king_dead"
+      }
+    ],
+    "description": "The King's own physician: thin, patient and kind, with cold hands. He has tended the King every day of his long illness.",
+    "greeting": "\"The King rests. He is no better, I'm afraid. These things take... time.\" He smiles gently.",
+    "behaviors": [
+      {
+        "type": "healSelf",
+        "hp": 40
+      },
+      {
+        "type": "engage",
+        "target": "random"
+      },
+      {
+        "type": "specialAttack",
+        "target": "myTarget"
+      },
+      {
+        "type": "basicAttack",
+        "target": "myTarget"
+      }
+    ],
+    "choices": [
+      {
+        "label": "Accuse him before the court (show the casebook)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "morcants_casebook",
+            "count": 1
+          },
+          {
+            "type": "notFlag",
+            "flag": "morcant_unmasked"
+          },
+          {
+            "type": "notFlag",
+            "flag": "king_dead"
+          }
+        ],
+        "next": "palace_unmask_morcant"
+      }
+    ]
+  },
+  {
+    "id": "auctioneer_mirelle",
+    "name": "Auctioneer Mirelle",
+    "icon": "🔨",
+    "race": "human",
+    "gender": "female",
+    "level": 3,
+    "auction": true,
+    "description": "The Auction House's keeper: a sharp-eyed woman with a chalk-dusted gavel, who remembers every lot and every bidder, and takes the house's share of every sale.",
+    "greeting": "\"Selling, bidding, or collecting? Every lot runs until a full day passes without a new bid. Then the gavel falls, and the highest bid takes it.\"",
+    "attributes": {
+      "charisma": 34,
+      "perception": 32,
+      "intelligence": 28
+    },
+    "behaviors": [
+      {
+        "type": "healSelf",
+        "hp": 40
+      },
+      {
+        "type": "engage",
+        "target": "random"
+      },
+      {
+        "type": "specialAttack",
+        "target": "myTarget"
+      },
+      {
+        "type": "basicAttack",
+        "target": "myTarget"
+      }
+    ]
+  },
+  {
+    "id": "chamber_secretary_corisande",
+    "name": "Lady Corisande",
+    "icon": "🖋️",
+    "race": "human",
+    "gender": "female",
+    "level": 5,
+    "faction": "gilded_chamber",
+    "description": "The Gilded Chamber's Secretary of Audiences: an elegant, unhurried woman with ink on one finger and a memory for every favour owed in the city. When the Chamber wants something, it is usually Corisande who asks.",
+    "greeting": "\"The Chancellor is occupied, of course. He is always occupied. But I hear everything he would hear, and rather more quickly.\" She sets down her pen. \"Something for us?\"",
+    "choices": [
+      {
+        "label": "Give them The Conclave's Stipends (against Conclave)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "proof_conclave_stipends",
+            "count": 1
+          },
+          {
+            "type": "not",
+            "conditions": [
+              {
+                "type": "flag",
+                "flag": "secret_revealed_azure_conclave_1"
+              }
+            ]
+          },
+          {
+            "type": "zoneState",
+            "zone": "isaborne",
+            "states": [
+              "fragile_peace"
+            ]
+          }
+        ],
+        "text": "They take it with a thin smile. By evening, the Gilded Chamber has made sure every noble house, tavern and pulpit in the city knows.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "proof_conclave_stipends",
+            "count": 1
+          },
+          {
+            "type": "setFlag",
+            "flag": "secret_revealed_azure_conclave_1"
+          },
+          {
+            "type": "factionStat",
+            "faction": "azure_conclave",
+            "stat": "exposure",
+            "amount": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "azure_conclave",
+            "amount": -500
+          },
+          {
+            "type": "text",
+            "text": "📰 The Gilded Chamber spreads it everywhere. The city learns that the Azure Conclave secretly pays the disgraced Magister Corvane to go on raising the dead Mobs gather at the Magisterium gates with torches and grave-dirt."
+          },
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "factionStat",
+                "faction": "azure_conclave",
+                "stat": "exposure",
+                "min": 2
+              },
+              {
+                "type": "notFlag",
+                "flag": "discredited_azure_conclave"
+              }
+            ],
+            "then": [
+              {
+                "type": "setFlag",
+                "flag": "discredited_azure_conclave"
+              },
+              {
+                "type": "text",
+                "text": "📰 The Azure Conclave is discredited: whatever happens to the throne now, Isaborne will never accept Archmagister Marrow on it."
+              }
+            ]
+          },
+          {
+            "type": "reputation",
+            "faction": "gilded_chamber",
+            "amount": 400
+          },
+          {
+            "type": "factionStat",
+            "faction": "azure_conclave",
+            "stat": "suspicion",
+            "amount": 25
+          },
+          {
+            "type": "giveXp",
+            "amount": 6
+          }
+        ]
+      },
+      {
+        "label": "Give them The Ley Conduit (against Conclave)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "proof_ley_conduit",
+            "count": 1
+          },
+          {
+            "type": "not",
+            "conditions": [
+              {
+                "type": "flag",
+                "flag": "secret_revealed_azure_conclave_2"
+              }
+            ]
+          },
+          {
+            "type": "zoneState",
+            "zone": "isaborne",
+            "states": [
+              "fragile_peace"
+            ]
+          }
+        ],
+        "text": "They take it with a thin smile. By evening, the Gilded Chamber has made sure every noble house, tavern and pulpit in the city knows.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "proof_ley_conduit",
+            "count": 1
+          },
+          {
+            "type": "setFlag",
+            "flag": "secret_revealed_azure_conclave_2"
+          },
+          {
+            "type": "factionStat",
+            "faction": "azure_conclave",
+            "stat": "exposure",
+            "amount": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "azure_conclave",
+            "amount": -500
+          },
+          {
+            "type": "text",
+            "text": "📰 The Gilded Chamber spreads it everywhere. The city learns that the Conclave taps the ley lines under the palace, draining the strength out of everyone above, the sick King most of all The palace demands the conduit be sealed; the Conclave's magisters are booed in the street."
+          },
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "factionStat",
+                "faction": "azure_conclave",
+                "stat": "exposure",
+                "min": 2
+              },
+              {
+                "type": "notFlag",
+                "flag": "discredited_azure_conclave"
+              }
+            ],
+            "then": [
+              {
+                "type": "setFlag",
+                "flag": "discredited_azure_conclave"
+              },
+              {
+                "type": "text",
+                "text": "📰 The Azure Conclave is discredited: whatever happens to the throne now, Isaborne will never accept Archmagister Marrow on it."
+              }
+            ]
+          },
+          {
+            "type": "reputation",
+            "faction": "gilded_chamber",
+            "amount": 400
+          },
+          {
+            "type": "factionStat",
+            "faction": "azure_conclave",
+            "stat": "suspicion",
+            "amount": 25
+          },
+          {
+            "type": "giveXp",
+            "amount": 6
+          }
+        ]
+      },
+      {
+        "label": "Give them The Binding Sigil (against Conclave)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "proof_binding_sigil",
+            "count": 1
+          },
+          {
+            "type": "not",
+            "conditions": [
+              {
+                "type": "flag",
+                "flag": "secret_revealed_azure_conclave_3"
+              }
+            ]
+          },
+          {
+            "type": "zoneState",
+            "zone": "isaborne",
+            "states": [
+              "fragile_peace"
+            ]
+          }
+        ],
+        "text": "They take it with a thin smile. By evening, the Gilded Chamber has made sure every noble house, tavern and pulpit in the city knows.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "proof_binding_sigil",
+            "count": 1
+          },
+          {
+            "type": "setFlag",
+            "flag": "secret_revealed_azure_conclave_3"
+          },
+          {
+            "type": "factionStat",
+            "faction": "azure_conclave",
+            "stat": "exposure",
+            "amount": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "azure_conclave",
+            "amount": -500
+          },
+          {
+            "type": "text",
+            "text": "📰 The Gilded Chamber spreads it everywhere. The city learns that the Conclave has drawn a sigil to bind the King's mind and rule through him The court is aghast. No one will let a magister near the King again."
+          },
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "factionStat",
+                "faction": "azure_conclave",
+                "stat": "exposure",
+                "min": 2
+              },
+              {
+                "type": "notFlag",
+                "flag": "discredited_azure_conclave"
+              }
+            ],
+            "then": [
+              {
+                "type": "setFlag",
+                "flag": "discredited_azure_conclave"
+              },
+              {
+                "type": "text",
+                "text": "📰 The Azure Conclave is discredited: whatever happens to the throne now, Isaborne will never accept Archmagister Marrow on it."
+              }
+            ]
+          },
+          {
+            "type": "reputation",
+            "faction": "gilded_chamber",
+            "amount": 400
+          },
+          {
+            "type": "factionStat",
+            "faction": "azure_conclave",
+            "stat": "suspicion",
+            "amount": 25
+          },
+          {
+            "type": "giveXp",
+            "amount": 6
+          }
+        ]
+      },
+      {
+        "label": "Give them The Purge Testimony (against Order)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "proof_purge_testimony",
+            "count": 1
+          },
+          {
+            "type": "not",
+            "conditions": [
+              {
+                "type": "flag",
+                "flag": "secret_revealed_radiant_order_1"
+              }
+            ]
+          },
+          {
+            "type": "zoneState",
+            "zone": "isaborne",
+            "states": [
+              "fragile_peace"
+            ]
+          }
+        ],
+        "text": "They take it with a thin smile. By evening, the Gilded Chamber has made sure every noble house, tavern and pulpit in the city knows.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "proof_purge_testimony",
+            "count": 1
+          },
+          {
+            "type": "setFlag",
+            "flag": "secret_revealed_radiant_order_1"
+          },
+          {
+            "type": "factionStat",
+            "faction": "radiant_order",
+            "stat": "exposure",
+            "amount": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "radiant_order",
+            "amount": -500
+          },
+          {
+            "type": "text",
+            "text": "📰 The Gilded Chamber spreads it everywhere. The city learns that Inquisitor Calder has been quietly burning refugees from the Encampment as \"witches\" The Encampment rises in fury, and even the faithful turn their backs on the Inquisitor."
+          },
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "factionStat",
+                "faction": "radiant_order",
+                "stat": "exposure",
+                "min": 2
+              },
+              {
+                "type": "notFlag",
+                "flag": "discredited_radiant_order"
+              }
+            ],
+            "then": [
+              {
+                "type": "setFlag",
+                "flag": "discredited_radiant_order"
+              },
+              {
+                "type": "text",
+                "text": "📰 The Radiant Order is discredited: whatever happens to the throne now, Isaborne will never accept Hierophant Hale on it."
+              }
+            ]
+          },
+          {
+            "type": "reputation",
+            "faction": "gilded_chamber",
+            "amount": 400
+          },
+          {
+            "type": "factionStat",
+            "faction": "radiant_order",
+            "stat": "suspicion",
+            "amount": 25
+          },
+          {
+            "type": "giveXp",
+            "amount": 6
+          }
+        ]
+      },
+      {
+        "label": "Give them The Staged Miracles (against Order)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "proof_staged_miracles",
+            "count": 1
+          },
+          {
+            "type": "not",
+            "conditions": [
+              {
+                "type": "flag",
+                "flag": "secret_revealed_radiant_order_2"
+              }
+            ]
+          },
+          {
+            "type": "zoneState",
+            "zone": "isaborne",
+            "states": [
+              "fragile_peace"
+            ]
+          }
+        ],
+        "text": "They take it with a thin smile. By evening, the Gilded Chamber has made sure every noble house, tavern and pulpit in the city knows.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "proof_staged_miracles",
+            "count": 1
+          },
+          {
+            "type": "setFlag",
+            "flag": "secret_revealed_radiant_order_2"
+          },
+          {
+            "type": "factionStat",
+            "faction": "radiant_order",
+            "stat": "exposure",
+            "amount": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "radiant_order",
+            "amount": -500
+          },
+          {
+            "type": "text",
+            "text": "📰 The Gilded Chamber spreads it everywhere. The city learns that the Order's famous miracles are staged with hidden pipes, mirrors and paid \"cripples\" Laughter, then anger. The offering bowls at the Temple go empty."
+          },
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "factionStat",
+                "faction": "radiant_order",
+                "stat": "exposure",
+                "min": 2
+              },
+              {
+                "type": "notFlag",
+                "flag": "discredited_radiant_order"
+              }
+            ],
+            "then": [
+              {
+                "type": "setFlag",
+                "flag": "discredited_radiant_order"
+              },
+              {
+                "type": "text",
+                "text": "📰 The Radiant Order is discredited: whatever happens to the throne now, Isaborne will never accept Hierophant Hale on it."
+              }
+            ]
+          },
+          {
+            "type": "reputation",
+            "faction": "gilded_chamber",
+            "amount": 400
+          },
+          {
+            "type": "factionStat",
+            "faction": "radiant_order",
+            "stat": "suspicion",
+            "amount": 25
+          },
+          {
+            "type": "giveXp",
+            "amount": 6
+          }
+        ]
+      },
+      {
+        "label": "Give them The Suppressed Rite (against Order)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "proof_suppressed_rite",
+            "count": 1
+          },
+          {
+            "type": "not",
+            "conditions": [
+              {
+                "type": "flag",
+                "flag": "secret_revealed_radiant_order_3"
+              }
+            ]
+          },
+          {
+            "type": "zoneState",
+            "zone": "isaborne",
+            "states": [
+              "fragile_peace"
+            ]
+          }
+        ],
+        "text": "They take it with a thin smile. By evening, the Gilded Chamber has made sure every noble house, tavern and pulpit in the city knows.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "proof_suppressed_rite",
+            "count": 1
+          },
+          {
+            "type": "setFlag",
+            "flag": "secret_revealed_radiant_order_3"
+          },
+          {
+            "type": "factionStat",
+            "faction": "radiant_order",
+            "stat": "exposure",
+            "amount": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "radiant_order",
+            "amount": -500
+          },
+          {
+            "type": "text",
+            "text": "📰 The Gilded Chamber spreads it everywhere. The city learns that the Order holds a true resurrection rite, and Hierophant Hale has forbidden it to be used, even for the King The city asks why the Order would let its King die. Hale has no good answer."
+          },
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "factionStat",
+                "faction": "radiant_order",
+                "stat": "exposure",
+                "min": 2
+              },
+              {
+                "type": "notFlag",
+                "flag": "discredited_radiant_order"
+              }
+            ],
+            "then": [
+              {
+                "type": "setFlag",
+                "flag": "discredited_radiant_order"
+              },
+              {
+                "type": "text",
+                "text": "📰 The Radiant Order is discredited: whatever happens to the throne now, Isaborne will never accept Hierophant Hale on it."
+              }
+            ]
+          },
+          {
+            "type": "reputation",
+            "faction": "gilded_chamber",
+            "amount": 400
+          },
+          {
+            "type": "factionStat",
+            "faction": "radiant_order",
+            "stat": "suspicion",
+            "amount": 25
+          },
+          {
+            "type": "giveXp",
+            "amount": 6
+          }
+        ]
+      },
+      {
+        "label": "The plan: secure the Palace Guard",
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "throne_gilded_chamber"
+          },
+          {
+            "type": "notFlag",
+            "flag": "throne_gilded_chamber_step1"
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "throne_gilded_chamber_1"
+          }
+        ]
+      },
+      {
+        "label": "The plan: clear the rival houses out of the palace",
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "throne_gilded_chamber"
+          },
+          {
+            "type": "flag",
+            "flag": "throne_gilded_chamber_step1"
+          },
+          {
+            "type": "notFlag",
+            "flag": "throne_gilded_chamber_step2"
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "throne_gilded_chamber_2"
+          }
+        ]
+      },
+      {
+        "label": "The plan: the King's last night",
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "throne_gilded_chamber"
+          },
+          {
+            "type": "flag",
+            "flag": "throne_gilded_chamber_step2"
+          },
+          {
+            "type": "notFlag",
+            "flag": "throne_gilded_chamber_step3"
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "throne_gilded_chamber_3"
+          }
+        ]
+      },
+      {
+        "label": "Nothing today",
+        "text": "\"Another time, then.\" She is already writing again."
+      }
+    ],
+    "behaviors": [
+      {
+        "type": "healSelf",
+        "hp": 40
+      },
+      {
+        "type": "engage",
+        "target": "random"
+      },
+      {
+        "type": "specialAttack",
+        "target": "myTarget"
+      },
+      {
+        "type": "basicAttack",
+        "target": "myTarget"
+      }
+    ]
+  },
+  {
+    "id": "king_aldric",
+    "name": "King Aldric",
+    "icon": "🤴",
+    "race": "human",
+    "gender": "male",
+    "level": 8,
+    "conditions": [
+      {
+        "type": "record",
+        "record": "isaborne_restorations",
+        "min": 1
+      }
+    ],
+    "description": "King Aldric, restored to life and to his throne: grey, thin, and very much alive, with the look of a man who remembers exactly who betrayed him and is choosing, for now, to be merciful.",
+    "greeting": "\"Ah. My friends.\" The King smiles at {party} as at old companions. \"Isaborne owes you everything. So do I. Sit, if you like. Nobody else in this room ever does.\"",
+    "choices": [
+      {
+        "label": "Answer the King's summons",
+        "conditions": [
+          {
+            "type": "zoneState",
+            "zone": "isaborne",
+            "states": [
+              "fragile_peace"
+            ]
+          },
+          {
+            "type": "record",
+            "record": "isaborne_restorations",
+            "min": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "gilded_chamber",
+            "min": 10000
+          },
+          {
+            "type": "reputation",
+            "faction": "azure_conclave",
+            "min": 10000
+          },
+          {
+            "type": "reputation",
+            "faction": "radiant_order",
+            "min": 10000
+          },
+          {
+            "type": "notFlag",
+            "flag": "king_dead"
+          }
+        ],
+        "next": "royal_abdication"
+      },
+      {
+        "label": "Pay your respects",
+        "text": "\"Always welcome,\" says the King."
+      }
+    ],
+    "behaviors": [
+      {
+        "type": "healSelf",
+        "hp": 40
+      },
+      {
+        "type": "engage",
+        "target": "random"
+      },
+      {
+        "type": "specialAttack",
+        "target": "myTarget"
+      },
+      {
+        "type": "basicAttack",
+        "target": "myTarget"
+      }
+    ]
+  },
+  {
+    "id": "antiquarian_ottoline",
+    "name": "Ottoline Marsh, Antiquarian",
+    "icon": "🏺",
+    "race": "human",
+    "gender": "female",
+    "level": 4,
+    "description": "A small, dusty, delighted woman in half-moon spectacles who appraises relics for the Auction House and spent thirty years digging in ruins before her knees gave out. She teaches Archaeology to anyone patient, and the Mystic Historian's art to those who have handled something truly old.",
+    "greeting": "\"Is that a potsherd in your pack, or are you just pleased to see me? No? Pity. Sit down. Let me tell you how to find one.\"",
+    "attributes": {
+      "intelligence": 32,
+      "wisdom": 30,
+      "perception": 34
+    },
+    "attack": {
+      "name": "Trowel",
+      "damage": [
+        1,
+        3
+      ],
+      "damageType": "piercing"
+    },
+    "teachesSkills": {
+      "skills": [
+        "archaeology"
+      ],
+      "goldPerLevel": 20,
+      "maxLevel": 5
+    },
+    "behaviors": [
+      {
+        "type": "healSelf",
+        "hp": 40
+      },
+      {
+        "type": "engage",
+        "target": "random"
+      },
+      {
+        "type": "specialAttack",
+        "target": "myTarget"
+      },
+      {
+        "type": "basicAttack",
+        "target": "myTarget"
+      }
+    ],
+    "trains": [
+      "mystic_historian"
+    ],
+    "offersQuests": [
+      "mh_provenance"
+    ],
+    "completesQuests": [
+      "mh_provenance"
+    ]
+  },
+  {
+    "id": "adept_halcyon_marr",
+    "name": "Adept Halcyon Marr",
+    "icon": "🔮",
+    "race": "human",
+    "gender": "male",
+    "level": 5,
+    "faction": "azure_conclave",
+    "description": "A pale Conclave adept with ink-stained fingers and a satchel that clinks with stoppered vials. He studies the magic left behind in dead things and in the ley lines under the city, and teaches both, for a fee.",
+    "greeting": "\"Magic doesn't vanish when a creature dies, or when a spell ends. It lingers, it pools, it runs in lines under our feet. Most people waste it. I can teach you not to.\"",
+    "attributes": {
+      "intelligence": 36,
+      "wisdom": 30,
+      "perception": 26
+    },
+    "attack": {
+      "name": "Arc of Force",
+      "damage": [
+        2,
+        4
+      ],
+      "damageType": "force"
+    },
+    "teachesSkills": {
+      "skills": [
+        "essence_collecting",
+        "ley_draining"
+      ],
+      "goldPerLevel": 20,
+      "maxLevel": 5
+    },
+    "behaviors": [
+      {
+        "type": "healSelf",
+        "hp": 40
+      },
+      {
+        "type": "engage",
+        "target": "random"
+      },
+      {
+        "type": "specialAttack",
+        "target": "myTarget"
+      },
+      {
+        "type": "basicAttack",
+        "target": "myTarget"
+      }
+    ]
+  },
+  {
+    "id": "aurelie_vance",
+    "name": "Mistress Aurelie Vance",
+    "icon": "⚗️",
+    "race": "human",
+    "gender": "female",
+    "level": 5,
+    "description": "The proprietor of the Crooked Alembic: precise, impatient, eyebrows singed off twice this year, and the best apothecary in Isaborne by her own account and most other people's. She teaches the Potionmaker's art to anyone who can bring her a clean distillate.",
+    "greeting": "\"Don't touch the blue one. Or the green one. In fact, keep your hands in your pockets. Now: buying, or learning?\"",
+    "attributes": {
+      "intelligence": 34,
+      "wisdom": 32,
+      "dexterity": 30
+    },
+    "attack": {
+      "name": "Flung Flask",
+      "damage": [
+        2,
+        4
+      ],
+      "damageType": "fire"
+    },
+    "trains": [
+      "potionmaker"
+    ],
+    "offersQuests": [
+      "potion_clean_distillate"
+    ],
+    "completesQuests": [
+      "potion_clean_distillate"
+    ],
+    "shop": {
+      "currency": "gold",
+      "buys": true,
+      "items": [
+        {
+          "item": "healing_draught",
+          "price": 14
+        },
+        {
+          "item": "minor_mana_tonic",
+          "price": 14
+        },
+        {
+          "item": "antivenom",
+          "price": 12
+        },
+        {
+          "item": "pattern_healing_draught",
+          "price": 20
+        },
+        {
+          "item": "pattern_antivenom",
+          "price": 20
+        }
+      ]
+    },
+    "behaviors": [
+      {
+        "type": "healSelf",
+        "hp": 40
+      },
+      {
+        "type": "engage",
+        "target": "random"
+      },
+      {
+        "type": "specialAttack",
+        "target": "myTarget"
+      },
+      {
+        "type": "basicAttack",
+        "target": "myTarget"
+      }
+    ]
+  },
+  {
+    "id": "ulrike_stahl",
+    "name": "Master-Armourer Ulrike Stahl",
+    "icon": "🛡️",
+    "race": "human",
+    "gender": "female",
+    "level": 6,
+    "faction": "city_guard",
+    "description": "The Garrison's master-armourer: broad as a door, deaf in one ear from forty years of hammering, and fiercely proud that no Guard under her care has ever died of a strap that gave way. She teaches the Master Armorsmith's craft to friends of the Guard.",
+    "greeting": "\"Speak up! Left side! ... Right. You want your armour fixed, or you want to learn to fix it yourself? The second one's cheaper in the long run.\"",
+    "attributes": {
+      "strength": 36,
+      "constitution": 34,
+      "dexterity": 28
+    },
+    "attack": {
+      "name": "Forge Hammer",
+      "damage": [
+        3,
+        6
+      ],
+      "damageType": "bludgeoning"
+    },
+    "trains": [
+      "master_armorsmith"
+    ],
+    "behaviors": [
+      {
+        "type": "healSelf",
+        "hp": 40
+      },
+      {
+        "type": "engage",
+        "target": "random"
+      },
+      {
+        "type": "specialAttack",
+        "target": "myTarget"
+      },
+      {
+        "type": "basicAttack",
+        "target": "myTarget"
+      }
+    ]
+  }
+]

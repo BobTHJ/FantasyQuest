@@ -1,0 +1,508 @@
+// Effects are things that happen: show text, set a flag, give an item, discover
+// something, move the player. In content they look like:
+//   "effects": [ { "type": "giveItem", "item": "herb", "count": 2 } ]
+//
+// To add a new effect type, add an entry here (and to schemas/common.schema.json).
+// `refs` lists the content it points at, so the validator can catch typos.
+
+import { trimCharges } from './itemUse.js';
+import { addBuff, removeBuff, resistChance } from './buffs.js';
+import { playerSheet } from './gear.js';
+import { derive } from './combat/rules.js';
+import { random } from './rng.js';
+import { MAX_SPELL_COPIES } from './combat/deck.js';
+import { gainXp, shareXp } from './combat/experience.js';
+import { changeReputation, reputationOf } from './reputation.js';
+import { changeFactionStat, statDef } from './factionStats.js';
+import { noteLuck, partyLuck, rollLucky } from './luck.js';
+import { learnSkill, summonCompanion } from './skills.js';
+import { isDiscovered, markDiscovered } from './state.js';
+import { gainCompanion, gainPet, leaderOf, partyMembers, partyPcs, recruitStranger, reviveEffect } from './party.js';
+import { recordMeal } from './foods.js';
+import { noteDroppedGear } from './gearModifiers.js';
+import { noteGot } from './ripening.js';
+import { acceptQuest, advanceQuest } from './quests.js';
+import { checkAll, itemMatches } from './conditions.js';
+import { dayKey } from './time.js';
+import { setZoneState as setZoneStateNow } from './zoneStates.js';
+import { endEvent, setEventHooks, startEvent } from './events.js';
+import { record } from './records.js';
+import { addTalentSlots, unlockTalent } from './talents.js';
+import { descend, endRun, foundStairs, setCheckpoint, startRun, DUNGEON_EXIT } from './dungeon.js';
+
+// Effects on "you" outside battle work on ctx.pc when it's set (the character using an item or skill), else on the
+// main character.
+const me = (ctx) => ctx.pc ?? leaderOf(ctx.state); // story effects on "the hero" land on the party leader
+const you = (ctx, youText, theyText) => theyText.replace('{name}', me(ctx).name); // everyone is named (third person)
+
+export const effectTypes = {
+  text: {
+    apply: (ctx, e) => ctx.log(e.text, e.style ?? 'narration'),
+  },
+  setFlag: {
+    apply: (ctx, e) => { ctx.state.flags[e.flag] = e.value ?? true; },
+  },
+  clearFlag: {
+    apply: (ctx, e) => { delete ctx.state.flags[e.flag]; },
+  },
+  // Change a zone's state (zoneStates.js): { "zone": "isaborne", "state": "restoration", "then"?: "fragile_peace", "days"?: 3 }
+  setZoneState: {
+    apply: (ctx, e) => setZoneStateNow(ctx, e.zone, e.state, { then: e.then ?? null, days: e.days ?? 0 }),
+    refs: (e) => [['zones', e.zone]],
+  },
+  // End a seasonal event early this season (zoneStates.js): { "zone": "greenwood", "event": "wolf_winter" }
+  endSeasonalEvent: { apply: (ctx, e) => endEvent(ctx, e.event), refs: (e) => [['events', e.event]] }, // (old name)
+  // World events (events.js): { "type": "startEvent" / "endEvent", "event": "falling_star" }
+  startEvent: { apply: (ctx, e) => { if (!ctx.state.events?.[e.event] || ctx.state.events[e.event].endedAt != null || (ctx.state.events[e.event].end != null && ctx.state.events[e.event].end <= Date.now())) startEvent(ctx, e.event); }, refs: (e) => [['events', e.event]] },
+  endEvent: { apply: (ctx, e) => endEvent(ctx, e.event), refs: (e) => [['events', e.event]] },
+  // Start a storyline over (a city restored to peace…): forget its flags, faction stats, quests, records and items.
+  // { "flags": [...], "flagPrefixes": ["secret_"], "factionStats": ["gilded_chamber", "necromancer.dread"],
+  //   "quests": [...], "questPrefixes": ["throne_"], "records": [...], "items": [...] }
+  resetStoryline: {
+    apply(ctx, e) {
+      const s = ctx.state;
+      for (const f of e.flags ?? []) delete s.flags[f];
+      for (const p of e.flagPrefixes ?? []) for (const f of Object.keys(s.flags)) if (f.startsWith(p)) delete s.flags[f];
+      for (const x of e.factionStats ?? []) { const [f, st] = String(x).split('.'); if (!s.factionStats?.[f]) continue; if (st) delete s.factionStats[f][st]; else delete s.factionStats[f]; }
+      for (const q of e.quests ?? []) delete s.quests?.[q];
+      for (const p of e.questPrefixes ?? []) for (const q of Object.keys(s.quests ?? {})) if (q.startsWith(p)) delete s.quests[q];
+      for (const r of e.records ?? []) delete s.records?.[r];
+      for (const i of e.items ?? []) delete s.inventory?.[i];
+    },
+  },
+  discover: {
+    apply: (ctx, e) => discover(ctx, e.kind, e.id),
+    refs: (e) => [[e.kind, e.id]],
+  },
+  // "count" can be a number or a range, [2, 4] (rolled each time).
+  giveItem: {
+    apply(ctx, e) {
+      const count = Array.isArray(e.count) ? Number(e.count[0]) + Math.floor(random() * (Number(e.count[1]) - Number(e.count[0]) + 1)) : Number(e.count ?? 1);
+      if (!(count > 0)) return;
+      const inv = ctx.state.inventory;
+      inv[e.item] = (inv[e.item] ?? 0) + count;
+      noteGot(ctx.db, ctx.state, e.item, count); // items that ripen start their clock (ripening.js)
+      discover(ctx, 'items', e.item, { quiet: true });
+      ctx.log(`{Party} receives ${label(ctx.db.items[e.item], e.item)}${count > 1 ? ` ×${count}` : ''}.`, 'reward', { kind: 'items', id: e.item });
+    },
+    refs: (e) => [['items', e.item]],
+  },
+  takeItem: {
+    apply(ctx, e) {
+      const inv = ctx.state.inventory;
+      let need = e.count ?? 1;
+      const plain = Math.min(need, inv[e.item] ?? 0);
+      const left = (inv[e.item] ?? 0) - plain;
+      if (left > 0) inv[e.item] = left;
+      else delete inv[e.item];
+      need -= plain;
+      // Then unworn gear pieces of that item ("sunheart#4"): the piece goes (any gems in it come back to the bag).
+      for (const k of Object.keys(inv)) {
+        if (need <= 0) break;
+        const piece = ctx.state.gear?.[k];
+        if (piece?.base !== e.item) continue;
+        for (const so of piece.sockets ?? []) if (so.gem) inv[so.gem] = (inv[so.gem] ?? 0) + 1;
+        delete inv[k]; delete ctx.state.gear[k]; delete ctx.db.items[k];
+        need -= 1;
+      }
+      trimCharges(ctx.state, e.item); // forget charges of copies that are gone
+    },
+    refs: (e) => [['items', e.item]],
+  },
+  // Roll on a loot table: { "type": "rollLoot", "table": "forest_finds", "rolls": 1, "extraRollChance": 0.2, "chance": 1 }
+  rollLoot: {
+    apply: (ctx, e) => {
+      const drops = rollLucky(ctx.db, e, partyLuck(ctx.db, ctx.state), ctx.state); // the party's best Luck
+      noteLuck(ctx, drops.lucky);
+      giveDrops(ctx, drops);
+    },
+    refs: (e) => (e.table ? [['lootTables', e.table]] : []),
+  },
+  // Give the player an extra gear slot: { "type": "addGearSlot", "slot": "ring", "name": "Ring (blessing)" }
+  addGearSlot: {
+    apply(ctx, e) {
+      const p = me(ctx);
+      const extra = (p.extraSlots ??= []);
+      const id = e.id ?? `${e.slot}_extra${extra.length + 1}`;
+      if (extra.some((s) => s.id === id)) return;
+      extra.push({ id, type: e.slot, ...(e.name ? { name: e.name } : {}) });
+      ctx.log(`${you(ctx, 'You', '{name}')} gained a new gear slot: ${e.name ?? e.slot}.`, 'reward');
+    },
+  },
+  // Buffs on the player (outside battle): { "type": "addBuff", "buff": "blessed", "stacks": 1 }
+  // { "type": "addBuff", "buff": "well_fed", "party": true }: "party" gives it to every living character in the party.
+  addBuff: {
+    apply(ctx, e) {
+      if (e.party && !ctx.forOnePc) {
+        for (const pc of partyPcs(ctx.state).filter((p) => !p.dead)) effectTypes.addBuff.apply({ ...ctx, pc, forOnePc: true }, e);
+        return;
+      }
+      const def = ctx.db.buffs?.[e.buff];
+      if (random() < resistChance(def, derive(playerSheet(ctx.db, me(ctx))))) {
+        ctx.log(`${you(ctx, 'You resist', '{name} resists')} ${def?.name ?? e.buff}!`, 'resist', { kind: 'buffs', id: e.buff });
+        return;
+      }
+      const r = addBuff(ctx.db, (me(ctx).buffs ??= []), e.buff, Math.max(1, Number(e.stacks ?? 1)));
+      if (!r.stacks) return;
+      ctx.log(`${you(ctx, 'You are', '{name} is')} affected by ${def?.name ?? e.buff}${r.stacks > 1 ? ` (×${r.stacks})` : ''}.`, 'buff', { kind: 'buffs', id: e.buff });
+    },
+    refs: (e) => [['buffs', e.buff]],
+  },
+  // { "type": "removeBuff", "buff": "poisoned" } (all stacks) or with "stacks": 1
+  // { "type": "removeBuff", "buff": "bleeding", "party": true } clears it from every living party member.
+  removeBuff: {
+    apply(ctx, e) {
+      if (e.party) {
+        const cleared = partyMembers(ctx.state).filter((m) => !m.dead && removeBuff(m.buffs ?? [], e.buff, e.stacks ?? null));
+        if (cleared.length) ctx.log(`${cleared.map((m) => m.name).join(', ')} ${cleared.length > 1 ? 'are' : 'is'} no longer affected by ${ctx.db.buffs?.[e.buff]?.name ?? e.buff}.`, 'buff');
+        return;
+      }
+      if (removeBuff(me(ctx).buffs ?? [], e.buff, e.stacks ?? null)) {
+        ctx.log(`${you(ctx, 'You are', '{name} is')} no longer affected by ${ctx.db.buffs?.[e.buff]?.name ?? e.buff}.`, 'buff');
+      }
+    },
+    refs: (e) => [['buffs', e.buff]],
+  },
+  // Learn a spell from a scroll: { "type": "learnSpell", "action": "flame_dart", "scroll": "scroll_flame_dart" }. The character
+  // using it gains a copy of the card for good (up to MAX_SPELL_COPIES); a saved deck gets the new copy too. Pets can't
+  // learn spells, and a character who already knows it as often as they can keeps the scroll ("scroll" is given back).
+  learnSpell: {
+    apply(ctx, e) {
+      const pc = me(ctx); const def = ctx.db.actions?.[e.action];
+      if (!pc || !def) return;
+      const refund = (why) => { ctx.log(why, 'system'); if (e.scroll) ctx.state.inventory[e.scroll] = (ctx.state.inventory[e.scroll] ?? 0) + 1; };
+      if (pc.isPet) return refund(`${pc.name} can't learn spells from a scroll.`);
+      const have = Number(pc.spells?.[e.action] ?? 0);
+      if (have >= MAX_SPELL_COPIES) return refund(`${pc.name} already knows ${def.name} by heart. The scroll is kept.`);
+      (pc.spells ??= {})[e.action] = have + 1;
+      if (pc.deck) pc.deck[e.action] = (pc.deck[e.action] ?? 0) + 1;
+      ctx.log(`📜 ${pc.name} studies the scroll as it crumbles to dust, and learns ${def.icon ?? ''} ${def.name}${have ? ' (a second copy)' : ''}.`, 'reward');
+    },
+    refs: (e) => [['actions', e.action], ...(e.scroll ? [['items', e.scroll]] : [])],
+  },
+  // XP: { "type": "giveXp", "amount": 10 }. When one character is acting (drinking a potion, using a skill, attempting a
+  // challenge step) it's theirs; otherwise (encounter choices, quest rewards, a challenge's outcome) the party shares it
+  // equally, like battle XP: every living PC and pet gets an even share (the Dead get none).
+  giveXp: {
+    apply: (ctx, e) => shareXp(ctx, Number(e.amount)),
+  },
+  // Gain or lose standing with a faction: { "type": "reputation", "faction": "greenwood_village", "amount": 250 }
+  reputation: {
+    apply: (ctx, e) => changeReputation(ctx, e.faction, e.amount),
+    refs: (e) => [['factions', e.faction]],
+  },
+  // Learn a skill, or raise it a level: { "type": "learnSkill", "skill": "alchemy", "levels": 1 } (skill potions)
+  // Talents (talents.js): { "type": "unlockTalent", "talent": "pack_hunters" }; { "type": "talentSlot", "amount": 1 }
+  unlockTalent: {
+    apply: (ctx, e) => { unlockTalent(ctx, e.talent); },
+    refs: (e) => [['talents', e.talent]],
+  },
+  talentSlot: {
+    apply: (ctx, e) => addTalentSlots(ctx, e.amount ?? 1),
+  },
+  learnSkill: {
+    apply: (ctx, e) => learnSkill(ctx, me(ctx), e.skill, e.levels ?? 1),
+    refs: (e) => [['skills', e.skill]],
+  },
+  // Call a monster from this location to fight for the party for a few battles (Call Companion):
+  // { "type": "summonCompanion", "battles": 3 }. Its level is the skill's level.
+  summonCompanion: {
+    apply: (ctx, e) => summonCompanion(ctx, e),
+  },
+  // A meal that isn't an item (see foods.js): { "type": "eatFood", "food": "village_feast", "name": "Village Feast", "icon": "🍲", "party": true }
+  eatFood: {
+    apply: (ctx, e) => {
+      const eaters = e.party ? partyPcs(ctx.state).filter((p) => !p.dead) : [me(ctx)];
+      for (const pc of eaters) recordMeal(ctx.state, e.food, pc, e);
+    },
+  },
+  // A new pet for the party: { "type": "gainPet", "pet": "pony", "name": "Biscuit" } (see party.js)
+  gainPet: {
+    apply: (ctx, e) => { gainPet(ctx, e.pet, e.name ?? null); },
+    refs: (e) => [['pets', e.pet]],
+  },
+  // A companion joins the party for good: { "type": "gainCompanion", "companion": "bram" }
+  gainCompanion: {
+    apply: (ctx, e) => gainCompanion(ctx, e.companion),
+    refs: (e) => [['companions', e.companion]],
+  },
+  // Bring a Dead party member back: { "type": "revive", "hp": 0.25 } (share of max HP; outside battle)
+  revive: {
+    apply: (ctx, e) => reviveEffect(ctx, e),
+  },
+  // Damage outside battle (a fall, a trap): { "type": "hurt", "amount": [3, 6], "damageType": "bludgeoning", "text"? }.
+  // Hits the character the effect is for; it can't take them below 1 HP.
+  hurt: {
+    apply(ctx, e) {
+      const pc = me(ctx);
+      if (!pc || pc.dead) return;
+      const [lo, hi] = Array.isArray(e.amount) ? e.amount : [e.amount ?? 1, e.amount ?? 1];
+      const n = Math.min(Math.max(0, (pc.hp ?? 0) - 1), Math.floor(Number(lo) + Math.random() * (Number(hi) - Number(lo) + 1)));
+      pc.hp = (pc.hp ?? 0) - n;
+      const who = `${pc.name} takes`;
+      ctx.log(`${who} ${n} ${e.damageType ? `${e.damageType} ` : ''}damage.`, 'hurt');
+    },
+  },
+  // The stranger met in this encounter ("stranger": true on it) joins as a new PC: { "type": "recruitStranger", "level": 0 }
+  recruitStranger: {
+    apply: (ctx, e) => recruitStranger(ctx, e),
+  },
+  // Open a route for good (a map, a key, directions): { "type": "openPath", "from": "forest", "to": "thornfang_cave" }.
+  // The "from" location must have a connection to "to"; this makes it travelable without its discovery encounter.
+  openPath: {
+    apply(ctx, e) {
+      const list = ((ctx.state.openedPaths ??= {})[e.from] ??= []);
+      if (!list.includes(e.to)) list.push(e.to);
+      discover(ctx, 'locations', e.to, { quiet: true });
+      ctx.log(`A new path opens from ${label(ctx.db.locations?.[e.from], e.from)} to ${label(ctx.db.locations?.[e.to], e.to)}.`, 'reward', { kind: 'locations', id: e.to });
+    },
+    refs: (e) => [['locations', e.from], ['locations', e.to]],
+  },
+  // Start an encounter once the current action is done (e.g. from using an item):
+  // { "type": "startEncounter", "encounter": "watch_tower_gorgoroth" }
+  startEncounter: {
+    apply: (ctx, e) => { ctx.state.queuedEncounter = e.encounter; },
+    refs: (e) => [['encounters', e.encounter]],
+  },
+  travel: {
+    apply: (ctx, e) => ctx.enterLocation(e.location),
+    refs: (e) => [['locations', e.location]],
+  },
+  // One of several buffs, at random: { "type": "addRandomBuff", "options": [{ "buff": "fae_luck", "weight": 2 }, …] }
+  addRandomBuff: {
+    apply(ctx, e) {
+      const opts = (e.options ?? []).filter((o) => ctx.db.buffs?.[o.buff] && Number(o.weight ?? 1) > 0);
+      const total = opts.reduce((s, o) => s + Number(o.weight ?? 1), 0);
+      let r = random() * total;
+      const pick = opts.find((o) => (r -= Number(o.weight ?? 1)) < 0) ?? opts[opts.length - 1];
+      if (pick) effectTypes.addBuff.apply(ctx, { buff: pick.buff, stacks: pick.stacks ?? e.stacks });
+    },
+    refs: (e) => (e.options ?? []).map((o) => ['buffs', o.buff]),
+  },
+  // A faction's tracked stat (factionStats.js): { "type": "factionStat", "faction", "stat": "suspicion", "amount": 10 } or "set": 0
+  factionStat: {
+    apply: (ctx, e) => changeFactionStat(ctx, e.faction, e.stat, { amount: e.amount, set: e.set }, (effs) => applyEffects(ctx, effs)),
+    refs: (e) => [['factions', e.faction]],
+  },
+  // Set reputation outright: { "type": "setReputation", "faction", "value": -1000, "onlyIfHigher"?: true }
+  // (onlyIfHigher: only ever lowers it, e.g. losing your standing when a faction exposes you).
+  setReputation: {
+    apply(ctx, e) {
+      const cur = reputationOf(ctx.db, ctx.state, e.faction);
+      const target = Number(e.value ?? 0);
+      if (e.onlyIfHigher && cur <= target) return;
+      changeReputation(ctx, e.faction, target - cur);
+    },
+    refs: (e) => [['factions', e.faction]],
+  },
+  // Make a place the party's Home (where they wake up after a defeat and can change the party):
+  // { "type": "setHome", "location"?: "trade_guild_hall" } (default: where the party is now)
+  setHome: {
+    apply(ctx, e) {
+      const loc = e.location ?? ctx.state.location;
+      if (!ctx.db.locations?.[loc] || ctx.state.home === loc) return;
+      ctx.state.home = loc;
+      ctx.log(`🏠 ${label(ctx.db.locations[loc], loc)} is now the party's Home: the party wakes up here after a defeat, and can change its members and leader here.`, 'reward', { kind: 'locations', id: loc });
+    },
+    refs: (e) => (e.location ? [['locations', e.location]] : []),
+  },
+  // The NPC in the current scene leaves the room (e.g. a stray that joins you as a pet when its quest is done):
+  // { "type": "dismissNpc", "npc"?: "stray_hound", "text"?: "…" }. The scene's other choices go too (just Continue).
+  dismissNpc: {
+    apply(ctx, e) {
+      const sc = ctx.state.scene;
+      if (!sc?.npc || (e.npc && e.npc !== sc.npc)) return;
+      sc.npc = null;
+      sc.choices = [{ label: 'Continue', echo: false }];
+      if (e.text) ctx.log(e.text, 'narration');
+    },
+    refs: (e) => (e.npc ? [['npcs', e.npc]] : []),
+  },
+  // Turn items into others, e.g. smelting: { "type": "convertItems", "from": "copper_ore", "to": "copper_bar",
+  //   "max": 10, "fromCount": 1, "toCount": 1 }   (up to "max" batches; each takes fromCount and gives toCount)
+  convertItems: {
+    apply(ctx, e) {
+      const per = Math.max(1, Math.floor(Number(e.fromCount ?? 1)));
+      const give = Math.max(1, Math.floor(Number(e.toCount ?? 1)));
+      const have = Math.floor((ctx.state.inventory[e.from] ?? 0) / per);
+      const batches = Math.min(have, e.max == null ? have : Math.max(0, Math.floor(Number(e.max))));
+      const fromName = label(ctx.db.items?.[e.from], e.from);
+      if (batches <= 0) { ctx.log(`{Party} doesn't have any ${fromName}.`, 'error'); return; }
+      effectTypes.takeItem.apply(ctx, { item: e.from, count: batches * per });
+      effectTypes.giveItem.apply(ctx, { item: e.to, count: batches * give });
+    },
+    refs: (e) => [['items', e.from], ['items', e.to]],
+  },
+  // One of several outcomes, picked by weight: { "type": "random", "outcomes": [
+  //   { "weight": 20, "text": "The coin bounces away…", "effects": [{ "type": "addBuff", "buff": "unlucky" }] },
+  //   { "weight": 80, "text": "Plunk." } ] }   (weights are relative: 20 + 80 = a 20% / 80% split)
+  // Restore the living party's HP and MP: { "type": "heal", "fraction": 0.5 } (of max; default 1 = fully).
+  heal: {
+    apply(ctx, e) {
+      const f = Math.max(0, Number(e.fraction ?? 1));
+      for (const m of partyMembers(ctx.state)) {
+        if (m.dead) continue;
+        const d = derive(playerSheet(ctx.db, m));
+        m.hp = Math.min(d.maxHp, (m.hp ?? 0) + Math.ceil(d.maxHp * f));
+        m.mp = Math.min(d.maxMp, (m.mp ?? 0) + Math.ceil(d.maxMp * f));
+      }
+    },
+  },
+  // Branch: { "type": "if", "conditions": [...], "then": [effects], "else": [effects] }
+  if: {
+    apply: (ctx, e) => applyEffects(ctx, checkAll(ctx.state, e.conditions, { db: ctx.db }) ? e.then ?? [] : e.else ?? []),
+  },
+  // Once-a-day things: pairs with the "doneToday" / "notDoneToday" conditions.
+  markToday: {
+    apply: (ctx, e) => { (ctx.state.today ??= {})[e.key] = dayKey(); },
+  },
+  // A personal record or tally (records.js): { "record": "arena_wins", "value": 1, "mode": "add" | "max" | "set" }
+  record: {
+    apply: (ctx, e) => { record(ctx.state, e.record, e.value ?? 1, e.mode ?? 'add'); },
+  },
+  // The Endless Dungeon (dungeon.js)
+  dungeonStart: { apply: (ctx, e) => startRun(ctx, e.from ?? 'start') },
+  dungeonStairs: { apply: (ctx) => foundStairs(ctx) },
+  dungeonDescend: { apply: (ctx) => descend(ctx) },
+  dungeonCheckpoint: { apply: (ctx) => setCheckpoint(ctx) },
+  dungeonLeave: {
+    apply: (ctx, e) => endRun(ctx, 'left', e.to ?? (ctx.db.locations?.[DUNGEON_EXIT] ? DUNGEON_EXIT : null)),
+    refs: (e) => (e.to ? [['locations', e.to]] : []),
+  },
+  random: {
+    apply(ctx, e) {
+      // Outcomes with "conditions" only count while those pass (e.g. only paths not yet found).
+      const opts = (e.outcomes ?? []).filter((o) => Number(o?.weight ?? 1) > 0 && checkAll(ctx.state, o.conditions, { db: ctx.db }));
+      const total = opts.reduce((s, o) => s + Number(o.weight ?? 1), 0);
+      if (!total) return;
+      let r = random() * total;
+      const pick = opts.find((o) => (r -= Number(o.weight ?? 1)) < 0) ?? opts[opts.length - 1];
+      if (pick.text) ctx.log(pick.text, pick.style ?? 'narration');
+      applyEffects(ctx, pick.effects ?? []);
+    },
+  },
+  // Hand over items of a type and/or tag: { "type": "takeItemOfType", "itemType": "gem", "tag"?: "food", "count": 1, "prefer": "cheapest" | "dearest" }
+  takeItemOfType: {
+    apply(ctx, e) {
+      const { db, state } = ctx;
+      let need = Math.max(1, Number(e.count ?? 1));
+      const stacks = Object.keys(state.inventory ?? {}).filter((k) => itemMatches(db.items?.[k], e.itemType, e.tag) && state.inventory[k] > 0)
+        .sort((a, b) => (Number(db.items[a].value ?? 0) - Number(db.items[b].value ?? 0)) * (e.prefer === 'dearest' ? -1 : 1));
+      for (const k of stacks) {
+        if (need <= 0) break;
+        const n = Math.min(need, state.inventory[k]);
+        state.inventory[k] -= n; need -= n;
+        if (state.inventory[k] <= 0) delete state.inventory[k];
+        ctx.log(`{Party} hands over ${db.items[k].name ?? k}${n > 1 ? ` ×${n}` : ''}.`, 'system', { kind: 'items', id: k });
+      }
+    },
+  },
+  // Advance an active quest's "progress" goal: { "type": "questProgress", "quest": "shrine_water", "amount"?: 1, "goal"?: 1 }
+  // (goal = which goal by number; default the first unfinished progress goal). Does nothing if the quest isn't active.
+  questProgress: {
+    apply: (ctx, e) => { advanceQuest(ctx.db, ctx.state, e.quest, e.goal ?? null, e.amount ?? 1); },
+    refs: (e) => [['quests', e.quest]],
+  },
+  // Take on a quest straight away (no NPC needed): { "type": "startQuest", "quest": "lost_woodcutter" }
+  startQuest: {
+    apply(ctx, e) {
+      const err = acceptQuest(ctx, e.quest);
+      if (err) ctx.log(`(${err})`, 'system');
+    },
+    refs: (e) => [['quests', e.quest]],
+  },
+};
+
+export function applyEffects(ctx, effects = []) {
+  for (const effect of effects) {
+    const def = effectTypes[effect?.type];
+    if (!def) {
+      console.warn(`Unknown effect type "${effect?.type}"`);
+      continue;
+    }
+    def.apply(ctx, effect);
+  }
+}
+
+/** Mark something as discovered. Returns true if it was new. */
+export function discover(ctx, kind, id, { quiet = false } = {}) {
+  if (isDiscovered(ctx.state, kind, id)) return false;
+  markDiscovered(ctx.state, kind, id);
+  // Meeting a faction's member introduces the faction (it appears under Menu → Reputation).
+  const faction = (kind === 'npcs' || kind === 'monsters') && ctx.db[kind]?.[id]?.faction;
+  if (faction && ctx.db.factions?.[faction]) markDiscovered(ctx.state, 'factions', faction);
+  if (!quiet) ctx.log(`New discovery: ${label(ctx.db[kind]?.[id], id)}`, 'discovery', { kind, id });
+  return true;
+}
+
+/** Display name, falling back to the id. (Icons are drawn separately by the UI.) */
+/**
+ * A short, player-facing summary of what a list of effects does: [{ text, icon?, tone?, personal? }] where tone is 'good' or
+ * 'bad', and personal marks effects on one character (buffs, XP, skills) rather than the party (items, loot, reputation).
+ * Behind-the-scenes effects (story text, flags, discovering things other than places) are left out.
+ */
+export function describeEffects(db, effects = []) {
+  const out = [];
+  const n = (x, d = 1) => Number(x ?? d);
+  const times = (x) => (n(x) > 1 ? ` ×${n(x)}` : '');
+  for (const e of effects ?? []) {
+    switch (e?.type) {
+      case 'giveItem': out.push({ text: `Gain ${label(db.items?.[e.item], e.item)}${times(e.count)}`, icon: { kind: 'items', id: e.item }, tone: 'good' }); break;
+      case 'takeItem': out.push({ text: `Lose ${label(db.items?.[e.item], e.item)}${times(e.count)}`, icon: { kind: 'items', id: e.item }, tone: 'bad' }); break;
+      case 'rollLoot': out.push({ text: `Loot: ${label(db.lootTables?.[e.table], 'a random find')}${times(e.rolls)}`, tone: 'good' }); break;
+      case 'giveXp': out.push({ text: `${n(e.amount) >= 0 ? '+' : ''}${e.amount} XP`, tone: n(e.amount) >= 0 ? 'good' : 'bad' }); break;
+      case 'addBuff': {
+        const b = db.buffs?.[e.buff];
+        out.push({ text: `${b?.kind === 'debuff' ? 'Debuff' : b?.kind === 'neutral' ? 'Effect' : 'Buff'}: ${label(b, e.buff)}${times(e.stacks)}${e.party ? ' (whole party)' : ''}`, icon: { kind: 'buffs', id: e.buff },
+          tone: b?.kind === 'debuff' ? 'bad' : b?.kind === 'neutral' ? null : 'good' });
+        break;
+      }
+      case 'removeBuff': {
+        const b = db.buffs?.[e.buff];
+        out.push({ text: `Removes ${label(b, e.buff)}`, icon: { kind: 'buffs', id: e.buff }, tone: b?.kind === 'debuff' ? 'good' : 'bad' });
+        break;
+      }
+      case 'reputation': out.push({ text: `${n(e.amount) >= 0 ? '+' : ''}${e.amount} reputation with ${label(db.factions?.[e.faction], e.faction)}`, icon: { kind: 'factions', id: e.faction }, tone: n(e.amount) >= 0 ? 'good' : 'bad' }); break;
+      case 'unlockTalent': out.push({ text: `Talent: ${label(db.talents?.[e.talent], e.talent)}`, icon: { kind: 'talents', id: e.talent }, tone: 'good' }); break;
+      case 'talentSlot': out.push({ text: `+${n(e.amount ?? 1)} talent slot${n(e.amount ?? 1) > 1 ? 's' : ''}`, tone: 'good' }); break;
+      case 'learnSkill': out.push({ text: `Learn ${label(db.skills?.[e.skill], e.skill)}${n(e.levels) > 1 ? ` (+${e.levels} levels)` : ''}`, icon: { kind: 'skills', id: e.skill }, tone: 'good' }); break;
+      case 'addGearSlot': out.push({ text: `New gear slot: ${e.name ?? e.slot}`, tone: 'good' }); break;
+      case 'gainPet': out.push({ text: `New pet: ${e.name ?? label(db.pets?.[e.pet], e.pet)}`, icon: { kind: 'pets', id: e.pet }, tone: 'good' }); break;
+      case 'gainCompanion': out.push({ text: `${label(db.companions?.[e.companion], e.companion)} joins the party`, icon: { kind: 'companions', id: e.companion }, tone: 'good' }); break;
+      case 'summonCompanion': out.push({ text: 'A creature joins the fight', tone: 'good' }); break;
+      case 'revive': out.push({ text: 'Revives a Dead party member', tone: 'good' }); break;
+      case 'addRandomBuff': out.push({ text: 'A random blessing', tone: 'good', personal: true }); break;
+      case 'takeItemOfType': out.push({ text: `Hand over ${e.count > 1 ? `${e.count} items` : 'an item'} (${[e.itemType, e.tag].filter(Boolean).join(', ')})`, tone: 'bad' }); break;
+      case 'hurt': out.push({ text: `Hurt: ${Array.isArray(e.amount) ? e.amount.join('–') : e.amount ?? 1} damage`, tone: 'bad', personal: true }); break;
+      case 'startEncounter': break;
+      case 'recruitStranger': out.push({ text: 'They join the party', tone: 'good' }); break;
+      case 'openPath': out.push({ text: `Path to ${label(db.locations?.[e.to], e.to)}`, icon: { kind: 'locations', id: e.to }, tone: 'good' }); break;
+      case 'random': out.push({ text: 'One of several outcomes' }); break;
+      case 'dismissNpc': break;
+      case 'factionStat': { const d = statDef(db, e.faction, e.stat); out.push({ text: e.set != null ? `${d?.name ?? e.stat} with ${label(db.factions?.[e.faction], e.faction)} set to ${e.set}` : `${Number(e.amount) >= 0 ? '+' : ''}${e.amount} ${d?.name ?? e.stat} with ${label(db.factions?.[e.faction], e.faction)}`, tone: Number(e.amount) > 0 ? 'bad' : 'good', icon: { kind: 'factions', id: e.faction } }); break; }
+      case 'setReputation': out.push({ text: `${label(db.factions?.[e.faction], e.faction)} reputation ${e.onlyIfHigher ? 'drops to' : 'set to'} ${e.value}`, tone: 'bad', icon: { kind: 'factions', id: e.faction } }); break;
+      case 'convertItems': out.push({ text: `${label(db.items?.[e.from], e.from)} → ${label(db.items?.[e.to], e.to)}${e.max ? ` (up to ${e.max})` : ''}`, icon: { kind: 'items', id: e.to } }); break;
+      case 'questProgress': out.push({ text: `Advances ${label(db.quests?.[e.quest], e.quest)}`, icon: { kind: 'quests', id: e.quest } }); break;
+      case 'startQuest': out.push({ text: `New quest: ${label(db.quests?.[e.quest], e.quest)}`, icon: { kind: 'quests', id: e.quest } }); break;
+      case 'travel': out.push({ text: `Go to ${label(db.locations?.[e.location], e.location)}`, icon: { kind: 'locations', id: e.location } }); break;
+      case 'discover': if (e.kind === 'locations') out.push({ text: `Directions to ${label(db.locations?.[e.id], e.id)}`, icon: { kind: 'locations', id: e.id }, tone: 'good' }); break;
+      default: break; // text, flags…: nothing to show
+    }
+    if (['addBuff', 'removeBuff', 'giveXp', 'learnSkill'].includes(e?.type) && out.length) out[out.length - 1].personal = true;
+  }
+  return out;
+}
+
+export function label(entry, fallback = '???') {
+  return entry?.name ?? entry?.id ?? fallback;
+}
+
+/** Hand out loot drops ([{ item, count }]) as "Ash receives …" lines. */
+export function giveDrops(ctx, drops) {
+  for (const d of drops) {
+    noteDroppedGear(ctx.db, ctx.state, d.item, d.count); // dropped gear can roll modifiers (gearModifiers.js)
+    effectTypes.giveItem.apply(ctx, { item: d.item, count: d.count });
+  }
+}
+
+setEventHooks({ effects: (ctx, effects) => applyEffects(ctx, effects ?? []) });

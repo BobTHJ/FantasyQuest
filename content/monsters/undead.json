@@ -1,0 +1,790 @@
+[
+  {
+    "id": "rattling_skeleton",
+    "name": "Rattling Skeleton",
+    "race": "skeleton",
+    "icon": "💀",
+    "level": 1,
+    "description": "A clattering skeleton in the rags of a burial shroud, swinging a corroded blade with grim persistence.",
+    "attack": {
+      "name": "Corroded Blade",
+      "damage": [
+        1,
+        3
+      ],
+      "damageType": "slashing"
+    },
+    "behaviors": [
+      {
+        "type": "engage",
+        "target": "random"
+      },
+      {
+        "type": "specialAttack",
+        "target": "myTarget"
+      },
+      {
+        "type": "basicAttack",
+        "target": "myTarget"
+      }
+    ]
+  },
+  {
+    "id": "skeleton_archer",
+    "name": "Skeleton Archer",
+    "race": "skeleton",
+    "icon": "🏹",
+    "level": 2,
+    "description": "A skeleton that still remembers the bow, loosing black-fletched arrows from behind the headstones.",
+    "attributes": {
+      "dexterity": 26,
+      "perception": 24
+    },
+    "attack": {
+      "name": "Bone Bow",
+      "damage": [
+        1,
+        3
+      ],
+      "damageType": "piercing"
+    },
+    "deck": [
+      {
+        "action": "aimed_shot",
+        "count": 2
+      }
+    ],
+    "behaviors": [
+      {
+        "type": "avoidMelee"
+      },
+      {
+        "type": "specialAttack",
+        "target": "lowestHp"
+      },
+      {
+        "type": "basicAttack",
+        "target": "lowestHp"
+      }
+    ],
+    "extraLoot": [
+      {
+        "table": "patterns_carpentry",
+        "chance": 0.06
+      }
+    ]
+  },
+  {
+    "id": "shambling_corpse",
+    "name": "Shambling Corpse",
+    "race": "risen_corpse",
+    "icon": "🧟",
+    "level": 2,
+    "description": "A rotting body clawed up out of its grave, reaching for the living with festering hands.",
+    "attack": {
+      "name": "Rotting Grasp",
+      "damage": [
+        2,
+        4
+      ],
+      "damageType": "bludgeoning"
+    },
+    "procs": [
+      {
+        "name": "Festering Touch",
+        "on": "hit",
+        "chance": 0.25,
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "poisoned",
+            "target": "other"
+          }
+        ]
+      }
+    ],
+    "behaviors": [
+      {
+        "type": "engage",
+        "target": "random"
+      },
+      {
+        "type": "specialAttack",
+        "target": "myTarget"
+      },
+      {
+        "type": "basicAttack",
+        "target": "myTarget"
+      }
+    ]
+  },
+  {
+    "id": "restless_spirit",
+    "name": "Restless Spirit",
+    "race": "spirit",
+    "icon": "👻",
+    "level": 2,
+    "description": "A pale, weeping shape that drifts between the graves. Hard to hit, and its wail chills the blood.",
+    "attack": {
+      "name": "Chilling Touch",
+      "damage": [
+        1,
+        3
+      ],
+      "damageType": "frost"
+    },
+    "deck": [
+      {
+        "action": "mournful_wail",
+        "count": 2
+      }
+    ],
+    "behaviors": [
+      {
+        "type": "avoidMelee"
+      },
+      {
+        "type": "debuffEnemy",
+        "target": "lowestHp",
+        "chance": 60
+      },
+      {
+        "type": "specialAttack",
+        "target": "lowestHp"
+      },
+      {
+        "type": "basicAttack",
+        "target": "lowestHp"
+      }
+    ]
+  },
+  {
+    "id": "grave_wight",
+    "name": "Grave Wight",
+    "race": "risen_corpse",
+    "icon": "☠️",
+    "rank": "elite",
+    "level": 3,
+    "description": "A dead warlord in rusted mail, its eyes burning cold blue. It commands the lesser dead, and its touch drains the warmth from the living.",
+    "attributes": {
+      "strength": 30,
+      "constitution": 32,
+      "intelligence": 24,
+      "wisdom": 20
+    },
+    "attack": {
+      "name": "Rusted Greatsword",
+      "damage": [
+        3,
+        5
+      ],
+      "damageType": "slashing"
+    },
+    "deck": [
+      {
+        "action": "grave_touch",
+        "count": 2
+      },
+      {
+        "action": "frost_shard",
+        "count": 1
+      }
+    ],
+    "extraLoot": [
+      {
+        "table": "rare_treasures",
+        "chance": 0.35
+      }
+    ],
+    "behaviors": [
+      {
+        "type": "avoidMelee"
+      },
+      {
+        "type": "debuffEnemy",
+        "target": "lowestHp",
+        "chance": 60
+      },
+      {
+        "type": "specialAttack",
+        "target": "lowestHp"
+      },
+      {
+        "type": "basicAttack",
+        "target": "lowestHp"
+      }
+    ],
+    "skillLoot": {
+      "essence_collecting": {
+        "table": "spirit_essences"
+      }
+    }
+  },
+  {
+    "id": "corpse_carter",
+    "name": "Corpse Carter",
+    "icon": "🛒",
+    "race": "human",
+    "level": 3,
+    "rank": "elite",
+    "description": "A gaunt, chalk-fingered man who hauls the dead out of the city by night for a master he will not name. Something has hollowed him out: he talks to the bodies, and sometimes they answer.",
+    "attributes": {
+      "strength": 22,
+      "agility": 18,
+      "constitution": 26,
+      "perception": 20,
+      "dexterity": 20,
+      "intelligence": 22,
+      "wisdom": 18,
+      "charisma": 10
+    },
+    "attack": {
+      "name": "Grave hook",
+      "damage": [
+        2,
+        5
+      ],
+      "damageType": "piercing"
+    },
+    "deck": [
+      {
+        "action": "power_strike",
+        "count": 1
+      },
+      {
+        "action": "quick_jab",
+        "count": 1
+      }
+    ],
+    "extraLoot": [
+      {
+        "table": "coin_purse",
+        "chance": 1
+      }
+    ],
+    "behaviors": [
+      {
+        "type": "avoidMelee"
+      },
+      {
+        "type": "debuffEnemy",
+        "target": "lowestHp",
+        "chance": 40
+      },
+      {
+        "type": "engage",
+        "target": "weakest"
+      },
+      {
+        "type": "specialAttack",
+        "target": "myTarget"
+      },
+      {
+        "type": "basicAttack",
+        "target": "myTarget"
+      }
+    ]
+  },
+  {
+    "rank": "boss",
+    "id": "bone_shepherd",
+    "name": "The Bone Shepherd",
+    "icon": "💀",
+    "race": "skeleton",
+    "level": 6,
+    "properName": true,
+    "description": "A tall, robed skeleton with a shepherd's crook, who walks the Woodland Cemetery on Solday midnights and calls the dead out of their graves like sheep. Whoever raised the Slums' dead learned it from him, or serves the same master.",
+    "attributes": {
+      "strength": 22,
+      "agility": 20,
+      "constitution": 40,
+      "perception": 26,
+      "dexterity": 20,
+      "intelligence": 36,
+      "wisdom": 32,
+      "charisma": 20
+    },
+    "attack": {
+      "name": "Crook",
+      "damage": [
+        3,
+        5
+      ],
+      "damageType": "bludgeoning"
+    },
+    "deck": [
+      {
+        "action": "grave_drain",
+        "count": 3
+      }
+    ],
+    "damageTypes": {
+      "light": {
+        "resistance": -0.3
+      },
+      "dark": {
+        "resistance": 0.5
+      }
+    },
+    "procs": [
+      {
+        "name": "Shepherd of the Dead",
+        "on": "battleStart",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "attuned_dark",
+            "stacks": 2,
+            "target": "self"
+          }
+        ]
+      },
+      {
+        "name": "Grave Call",
+        "on": "round",
+        "chance": 0.25,
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "attuned_dark",
+            "stacks": 1,
+            "target": "self"
+          },
+          {
+            "type": "summon",
+            "monster": "shambling_corpse",
+            "max": 3,
+            "text": "claws its way up out of a grave"
+          }
+        ]
+      },
+      {
+        "name": "Rise Again",
+        "on": "kill",
+        "effects": [
+          {
+            "type": "summon",
+            "monster": "shambling_corpse",
+            "max": 4,
+            "text": "rises again at the Shepherd's call"
+          }
+        ]
+      }
+    ],
+    "behaviors": [
+      {
+        "type": "avoidMelee"
+      },
+      {
+        "type": "specialAttack",
+        "target": "lowestHp"
+      },
+      {
+        "type": "basicAttack",
+        "target": "random"
+      }
+    ],
+    "extraLoot": [
+      {
+        "table": "bone_shepherd_spoils",
+        "chance": 1
+      }
+    ]
+  },
+  {
+    "id": "pit_gravecrone",
+    "name": "Pit Gravecrone",
+    "race": "human",
+    "icon": "🧙",
+    "level": 3,
+    "rank": "elite",
+    "description": "A hunched old woman in a shroud of grave-moss who lives among the plague dead and talks to them. Her hexes fill a fighter's head with dread, so their hands won't do what they're told.",
+    "attributes": {
+      "intelligence": 30,
+      "wisdom": 32,
+      "constitution": 22,
+      "perception": 24
+    },
+    "attack": {
+      "name": "Bone Wand",
+      "damage": [
+        2,
+        4
+      ],
+      "damageType": "dark"
+    },
+    "deck": [
+      {
+        "action": "crones_hex",
+        "count": 4
+      }
+    ],
+    "behaviors": [
+      {
+        "type": "avoidMelee"
+      },
+      {
+        "type": "useCard",
+        "card": "crones_hex",
+        "target": "highestHp"
+      },
+      {
+        "type": "engage",
+        "target": "random"
+      },
+      {
+        "type": "basicAttack",
+        "target": "myTarget"
+      }
+    ],
+    "outlaw": true
+  },
+  {
+    "id": "risen_king",
+    "name": "Risen King",
+    "icon": "👑",
+    "race": "skeleton",
+    "level": 6,
+    "rank": "elite",
+    "description": "One of the first kings of Isaborne, dragged up out of his niche in rusted crown and mail.",
+    "attributes": {
+      "strength": 30,
+      "agility": 18,
+      "constitution": 32,
+      "perception": 22,
+      "dexterity": 20,
+      "charisma": 20
+    },
+    "attack": {
+      "name": "Ancient sword",
+      "damage": [
+        4,
+        7
+      ],
+      "damageType": "slashing"
+    },
+    "deck": [
+      {
+        "action": "deathless_blade",
+        "count": 1
+      }
+    ],
+    "damageTypes": {
+      "light": {
+        "resistance": -0.4
+      },
+      "physical": {
+        "reduction": 1
+      }
+    },
+    "behaviors": [
+      {
+        "type": "engage",
+        "target": "random"
+      },
+      {
+        "type": "specialAttack",
+        "target": "myTarget"
+      },
+      {
+        "type": "basicAttack",
+        "target": "myTarget"
+      }
+    ],
+    "extraLoot": [
+      {
+        "table": "sunken_ruins_dig",
+        "chance": 0.6
+      }
+    ]
+  },
+  {
+    "id": "risen_enforcer",
+    "name": "Risen Enforcer",
+    "icon": "🧟",
+    "race": "risen_corpse",
+    "level": 5,
+    "description": "Someone who resisted the Necromancer, executed and raised to enforce his law. They still wear what they died in.",
+    "attributes": {
+      "strength": 28,
+      "agility": 14,
+      "constitution": 30,
+      "perception": 18,
+      "dexterity": 14
+    },
+    "attack": {
+      "name": "Grasping hands",
+      "damage": [
+        3,
+        6
+      ],
+      "damageType": "bludgeoning"
+    },
+    "deck": [],
+    "damageTypes": {
+      "light": {
+        "resistance": -0.4
+      }
+    },
+    "behaviors": [
+      {
+        "type": "engage",
+        "target": "random"
+      },
+      {
+        "type": "specialAttack",
+        "target": "myTarget"
+      },
+      {
+        "type": "basicAttack",
+        "target": "myTarget"
+      }
+    ]
+  },
+  {
+    "id": "morcant_necromancer",
+    "name": "Morcant, the Hollow Crown",
+    "icon": "💀",
+    "race": "human",
+    "level": 9,
+    "rank": "boss",
+    "properName": true,
+    "faction": "necromancer",
+    "description": "The Physician-Royal, the Hand That Moves the Dead, the Hollow Crown: a thin, patient man in a physician's black coat, surrounded by the cold light of a hundred bound souls.",
+    "attributes": {
+      "strength": 20,
+      "agility": 28,
+      "constitution": 36,
+      "perception": 34,
+      "dexterity": 26,
+      "intelligence": 46,
+      "wisdom": 40,
+      "charisma": 30
+    },
+    "attack": {
+      "name": "Bone scalpel",
+      "damage": [
+        4,
+        7
+      ],
+      "damageType": "dark"
+    },
+    "deck": [
+      {
+        "action": "drain_life",
+        "count": 2
+      },
+      {
+        "action": "shadow_bolt",
+        "count": 2
+      },
+      {
+        "action": "grave_command",
+        "count": 1
+      }
+    ],
+    "damageTypes": {
+      "dark": {
+        "resistance": 0.6
+      },
+      "light": {
+        "resistance": -0.3
+      }
+    },
+    "procs": [
+      {
+        "name": "Rise, My Kings",
+        "on": "bloodied",
+        "effects": [
+          {
+            "type": "summon",
+            "monster": "risen_king",
+            "count": 2,
+            "max": 2,
+            "text": "climbs out of its niche at its master's word"
+          }
+        ]
+      },
+      {
+        "name": "Soul Feast",
+        "on": "round",
+        "chance": 0.3,
+        "effects": [
+          {
+            "type": "heal",
+            "amount": [
+              4,
+              8
+            ],
+            "target": "self"
+          }
+        ]
+      }
+    ],
+    "behaviors": [
+      {
+        "type": "avoidMelee"
+      },
+      {
+        "type": "useCard",
+        "card": "grave_command",
+        "chance": 25
+      },
+      {
+        "type": "specialAttack",
+        "target": "lowestHp"
+      },
+      {
+        "type": "basicAttack",
+        "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "random"
+      }
+    ],
+    "extraLoot": [
+      {
+        "table": "rare_treasures",
+        "chance": 1
+      },
+      {
+        "table": "spell_scrolls",
+        "chance": 0.5
+      }
+    ]
+  },
+  {
+    "id": "the_hollow_king",
+    "name": "The Hollow King",
+    "icon": "👑",
+    "race": "skeleton",
+    "level": 9,
+    "rank": "boss",
+    "properName": true,
+    "description": "King Aldric of Isaborne, dead and risen, the Hollow Crown fused to his brow. His eyes are empty; someone else looks out through them.",
+    "attributes": {
+      "strength": 36,
+      "agility": 22,
+      "constitution": 44,
+      "perception": 26,
+      "dexterity": 24,
+      "intelligence": 20,
+      "wisdom": 20,
+      "charisma": 30
+    },
+    "attack": {
+      "name": "Royal sword",
+      "damage": [
+        5,
+        9
+      ],
+      "damageType": "slashing"
+    },
+    "deck": [
+      {
+        "action": "deathless_blade",
+        "count": 3
+      },
+      {
+        "action": "grave_command",
+        "count": 1
+      }
+    ],
+    "damageTypes": {
+      "light": {
+        "resistance": -0.4
+      },
+      "dark": {
+        "resistance": 0.6
+      },
+      "physical": {
+        "reduction": 2
+      }
+    },
+    "procs": [
+      {
+        "name": "The Crown Commands",
+        "on": "bloodied",
+        "effects": [
+          {
+            "type": "summon",
+            "monster": "risen_enforcer",
+            "count": 2,
+            "max": 3,
+            "text": "shambles in to defend its king"
+          }
+        ]
+      }
+    ],
+    "behaviors": [
+      {
+        "type": "useCard",
+        "card": "grave_command",
+        "chance": 25
+      },
+      {
+        "type": "engage",
+        "target": "strongest"
+      },
+      {
+        "type": "specialAttack",
+        "target": "myTarget"
+      },
+      {
+        "type": "basicAttack",
+        "target": "myTarget"
+      }
+    ]
+  },
+  {
+    "id": "spectral_guardian",
+    "name": "Spectral Guardian",
+    "race": "spirit",
+    "icon": "👻",
+    "level": 4,
+    "description": "The shade of a soldier from a war nobody remembers, called back by someone who still knows his name.",
+    "attributes": {
+      "strength": 26,
+      "constitution": 26,
+      "agility": 18,
+      "perception": 24
+    },
+    "attack": {
+      "name": "Ghostly Blade",
+      "damage": [
+        2,
+        4
+      ],
+      "damageType": "slashing"
+    },
+    "damageTypes": {
+      "physical": {
+        "resistance": 0.3
+      },
+      "light": {
+        "resistance": -0.3
+      }
+    },
+    "deck": [
+      {
+        "action": "brace",
+        "count": 1
+      }
+    ],
+    "behaviors": [
+      {
+        "type": "engage",
+        "target": "random"
+      },
+      {
+        "type": "specialAttack",
+        "target": "myTarget"
+      },
+      {
+        "type": "basicAttack",
+        "target": "myTarget"
+      }
+    ]
+  }
+]

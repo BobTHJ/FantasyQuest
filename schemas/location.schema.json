@@ -1,0 +1,168 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Location file (one location, or a list of them)",
+  "oneOf": [
+    {
+      "$ref": "#/definitions/location"
+    },
+    {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/location"
+      }
+    }
+  ],
+  "definitions": {
+    "location": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "description"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/definitions/id"
+        },
+        "name": {
+          "type": "string"
+        },
+        "icon": {
+          "type": "string",
+          "description": "Emoji shown when there's no image yet, e.g. 🌲"
+        },
+        "description": {
+          "type": "string",
+          "description": "Shown when the player arrives."
+        },
+        "connections": {
+          "type": "array",
+          "description": "Places the player can travel to from here (once discovered). distance = how many times they must Explore here first.",
+          "items": {
+            "oneOf": [
+              {
+                "type": "string",
+                "description": "Location id (distance 0)"
+              },
+              {
+                "type": "object",
+                "required": [
+                  "id"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "distance": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "default": 0,
+                    "description": "Explores needed here before travelling"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "encounters": {
+          "type": "array",
+          "description": "The Explore table. One is picked at random, weighted.",
+          "items": {
+            "type": "object",
+            "required": [
+              "id"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Encounter id"
+              },
+              "weight": {
+                "type": "number",
+                "minimum": 0,
+                "default": 1,
+                "description": "Higher = more likely. Default 1."
+              },
+              "conditions": {
+                "$ref": "common.schema.json#/definitions/conditions"
+              }
+            }
+          }
+        },
+        "emptyText": {
+          "type": "string",
+          "description": "Shown when Explore finds nothing available."
+        },
+        "onEnter": {
+          "$ref": "common.schema.json#/definitions/effects"
+        },
+        "image": {
+          "type": "string",
+          "description": "Path to a picture in the public/ folder, e.g. images/monsters/wolf.png. Shown at 50×50 (square images look best)."
+        },
+        "sanctuary": {
+          "type": "boolean",
+          "description": "Resting here is free (no time units)."
+        },
+        "zone": {
+          "type": "string",
+          "description": "Zone id: monsters killed here can roll on the zone's loot table"
+        },
+        "tags": {
+          "$ref": "common.schema.json#/definitions/tags"
+        },
+        "gathering": {
+          "type": "array",
+          "description": "Gathering points: characters with the skill spend TU to roll the loot table",
+          "items": {
+            "type": "object",
+            "required": [
+              "skill"
+            ],
+            "properties": {
+              "skill": {
+                "type": "string"
+              },
+              "table": {
+                "type": "string"
+              },
+              "rolls": {
+                "type": "integer"
+              },
+              "extraRollChance": {
+                "type": "number"
+              },
+              "minLevel": {
+                "type": "integer"
+              },
+              "tu": {
+                "type": "number"
+              },
+              "label": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "tavern": {
+          "type": "object",
+          "description": "Makes this a Tavern: companions the party can hire here.",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "companions": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

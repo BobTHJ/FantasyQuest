@@ -1,0 +1,153 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Quest file (one quest, or a list)",
+  "oneOf": [
+    {
+      "$ref": "#/definitions/quest"
+    },
+    {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/quest"
+      }
+    }
+  ],
+  "definitions": {
+    "goal": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "kill",
+            "gather",
+            "escort",
+            "use"
+          ],
+          "description": "kill: defeat monsters \u00b7 gather: have items (handed over on turn-in) \u00b7 escort: an NPC follows until you reach a location \u00b7 use: use an item"
+        },
+        "monster": {
+          "type": "string",
+          "description": "kill: a monster id"
+        },
+        "mobType": {
+          "type": "string",
+          "description": "kill: any monster of this mob type (instead of monster)"
+        },
+        "item": {
+          "type": "string",
+          "description": "gather/use: an item id"
+        },
+        "keep": {
+          "type": "boolean",
+          "description": "gather: the party keeps the items on turn-in"
+        },
+        "npc": {
+          "type": "string",
+          "description": "escort: the NPC who joins the party (and fights). The quest fails if they die or the party is defeated"
+        },
+        "to": {
+          "type": "string",
+          "description": "escort: the destination location id"
+        },
+        "location": {
+          "type": "string",
+          "description": "use: only uses at this location count"
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "How many (default 1)"
+        },
+        "text": {
+          "type": "string",
+          "description": "Optional text replacing the automatic goal description"
+        }
+      }
+    },
+    "quest": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "goals"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]+$"
+        },
+        "name": {
+          "type": "string"
+        },
+        "icon": {
+          "type": "string"
+        },
+        "image": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "offerText": {
+          "type": "string",
+          "description": "Said by the NPC when the party accepts"
+        },
+        "completeText": {
+          "type": "string",
+          "description": "Said by the NPC when the party turns it in"
+        },
+        "goals": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/definitions/goal"
+          }
+        },
+        "rewards": {
+          "$ref": "common.schema.json#/definitions/effects",
+          "description": "Effects applied on turn-in: giveItem, giveXp, addBuff, rollLoot\u2026"
+        },
+        "onAccept": {
+          "$ref": "common.schema.json#/definitions/effects"
+        },
+        "conditions": {
+          "$ref": "common.schema.json#/definitions/conditions",
+          "description": "When NPCs offer it"
+        },
+        "repeatable": {
+          "type": "boolean"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "timeLimit": {
+          "type": "object",
+          "required": [
+            "amount"
+          ],
+          "properties": {
+            "amount": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "unit": {
+              "enum": [
+                "minutes",
+                "hours",
+                "explores"
+              ],
+              "description": "Default minutes (real time)"
+            }
+          },
+          "description": "Fails if not turned in within this time"
+        }
+      }
+    }
+  }
+}

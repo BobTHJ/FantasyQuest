@@ -1,0 +1,1674 @@
+[
+  {
+    "id": "kv_rising_begins",
+    "type": "story",
+    "icon": "🥁",
+    "text": "The drums stop. Then, all at once, the hills are full of torches: every tribe of the Boar's Teeth, goblins, hobgoblins, bugbears and ogres, coming down the passes together under a single banner. Hollin Farm is already burning.",
+    "choices": [
+      {
+        "label": "Run for Derrick's Mill",
+        "text": "{Party} reaches the mill as the gates close. The Boar's Teeth have risen.",
+        "effects": [
+          {
+            "type": "setZoneState",
+            "zone": "kedric_valley",
+            "state": "boars_teeth_rising"
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "type": "zoneState",
+        "zone": "kedric_valley",
+        "states": [
+          "kings_peace",
+          "long_winter",
+          "concord"
+        ]
+      },
+      {
+        "type": "factionStat",
+        "faction": "boars_teeth_tribes",
+        "stat": "war_drums",
+        "min": 100
+      }
+    ]
+  },
+  {
+    "id": "kv_terror_begins",
+    "type": "story",
+    "icon": "🐉",
+    "text": "A shadow falls across the whole valley at noon. Verdigrax isn't hiding in her cave any more. She circles the King's Road in broad daylight, and where her shadow passes the grass turns black.",
+    "choices": [
+      {
+        "label": "Take cover",
+        "text": "From now on, the valley belongs to the dragon.",
+        "effects": [
+          {
+            "type": "setZoneState",
+            "zone": "kedric_valley",
+            "state": "green_terror"
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "type": "zoneState",
+        "zone": "kedric_valley",
+        "states": [
+          "kings_peace",
+          "long_winter",
+          "concord"
+        ]
+      },
+      {
+        "type": "factionStat",
+        "faction": "the_green_dragon",
+        "stat": "wrath",
+        "min": 100
+      }
+    ]
+  },
+  {
+    "id": "kv_tide_triumphs",
+    "type": "story",
+    "icon": "💨",
+    "text": "A roar of steam from the basin, louder than any geyser: the Hissing Tide has broken the Cinder Court. White fog rolls out over the lava fields, then over the road, then down the valley toward the river.",
+    "choices": [
+      {
+        "label": "Watch it come",
+        "text": "By evening the fog lies over the whole lower valley, and the river is rising.",
+        "effects": [
+          {
+            "type": "setZoneState",
+            "zone": "kedric_valley",
+            "state": "tide_ascendant"
+          },
+          {
+            "type": "factionStat",
+            "faction": "hissing_tide",
+            "stat": "ascendancy",
+            "set": 0
+          },
+          {
+            "type": "reputation",
+            "faction": "cinder_court",
+            "amount": -300
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "type": "zoneState",
+        "zone": "kedric_valley",
+        "states": [
+          "kings_peace",
+          "long_winter",
+          "concord"
+        ]
+      },
+      {
+        "type": "factionStat",
+        "faction": "hissing_tide",
+        "stat": "ascendancy",
+        "min": 100
+      }
+    ]
+  },
+  {
+    "id": "kv_cinder_triumphs",
+    "type": "story",
+    "icon": "🔥",
+    "text": "The basin explodes in fire: the Cinder Court has broken the Hissing Tide. The springs boil dry, and a river of lava starts its slow way out of the basin toward the King's Road.",
+    "choices": [
+      {
+        "label": "Watch it come",
+        "text": "By evening the grass along the road is smoking.",
+        "effects": [
+          {
+            "type": "setZoneState",
+            "zone": "kedric_valley",
+            "state": "cinder_ascendant"
+          },
+          {
+            "type": "factionStat",
+            "faction": "cinder_court",
+            "stat": "ascendancy",
+            "set": 0
+          },
+          {
+            "type": "reputation",
+            "faction": "hissing_tide",
+            "amount": -300
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "type": "zoneState",
+        "zone": "kedric_valley",
+        "states": [
+          "kings_peace",
+          "long_winter",
+          "concord"
+        ]
+      },
+      {
+        "type": "factionStat",
+        "faction": "cinder_court",
+        "stat": "ascendancy",
+        "min": 100
+      }
+    ]
+  },
+  {
+    "id": "kv_barrows_wake_begins",
+    "type": "story",
+    "icon": "💀",
+    "text": "At dusk, every crow in the valley takes off at once. Up in the hills, the barrows are open, and something is walking out of them in rusted crowns.",
+    "choices": [
+      {
+        "label": "Hurry to Derrick's Mill",
+        "text": "The dead are walking the King's Road. The barrows are awake.",
+        "effects": [
+          {
+            "type": "setZoneState",
+            "zone": "kedric_valley",
+            "state": "barrows_wake"
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "type": "zoneState",
+        "zone": "kedric_valley",
+        "states": [
+          "kings_peace",
+          "long_winter",
+          "concord"
+        ]
+      },
+      {
+        "type": "factionStat",
+        "faction": "necromancer",
+        "stat": "dread",
+        "min": 60
+      },
+      {
+        "type": "notFlag",
+        "flag": "necromancer_defeated"
+      }
+    ]
+  },
+  {
+    "id": "kv_rebinding",
+    "type": "storyChallenge",
+    "name": "Fire and Water",
+    "icon": "♨️",
+    "text": "At Ithnar's bier, fire essence in one hand and steam in the other. The Lich-Knight's runes wake on the walls.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "balance",
+        "name": "Balance them",
+        "label": "Balance them",
+        "attribute": "wisdom",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Pour them together, neither faster.",
+        "onSuccess": {
+          "text": "Fire and steam meet, and hold."
+        },
+        "onFailure": {
+          "text": "A burst of scalding steam."
+        }
+      },
+      {
+        "id": "runes",
+        "name": "Speak Ithnar's words",
+        "label": "Speak Ithnar's words",
+        "attribute": "intelligence",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "From the rubbing.",
+        "onSuccess": {
+          "text": "The runes answer."
+        },
+        "onFailure": {
+          "text": "The runes flicker and die."
+        }
+      },
+      {
+        "id": "hold",
+        "name": "Hold the binding",
+        "label": "Hold the binding",
+        "attribute": "constitution",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Through the heat and the cold.",
+        "onSuccess": {
+          "text": "It holds."
+        },
+        "onFailure": {
+          "text": "Too hot, too cold."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "Fire and water lock together over the bier, and far away in the basin every geyser and every lava pool goes quiet at once. Tell Sister Anwen.",
+      "effects": [
+        {
+          "type": "setFlag",
+          "flag": "kv_rebound_this_time"
+        },
+        {
+          "type": "questProgress",
+          "quest": "kv_fire_and_water"
+        },
+        {
+          "type": "giveXp",
+          "amount": 10
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "The binding shatters. The essences are still good: try again.",
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            3,
+            6
+          ],
+          "damageType": "fire"
+        }
+      ]
+    }
+  },
+  {
+    "id": "rising_break_siege",
+    "type": "battle",
+    "icon": "⚔️",
+    "provoked": true,
+    "text": "Goblin siege lines ring Derrick's Mill. Corra's soldiers wait for {party} to lead the charge.",
+    "monsters": [
+      {
+        "id": "bt_hobgoblin",
+        "count": 2
+      },
+      {
+        "id": "bt_goblin_raider",
+        "count": 2
+      },
+      {
+        "id": "bt_ogre",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The siege lines break, and the mill's gates open to cheers."
+      }
+    ],
+    "conditions": [
+      {
+        "type": "questGoal",
+        "quest": "kv_long_road_back",
+        "goal": 1
+      }
+    ]
+  },
+  {
+    "id": "rising_burn_camp",
+    "type": "battle",
+    "icon": "🔥",
+    "provoked": true,
+    "text": "Torches into the war tents, and the camp's warriors charge.",
+    "monsters": [
+      {
+        "id": "bt_goblin_raider",
+        "count": 2
+      },
+      {
+        "id": "bt_bugbear",
+        "count": 1
+      },
+      {
+        "id": "bt_goblin_slinger",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The camp goes up in flames."
+      },
+      {
+        "type": "questProgress",
+        "quest": "kv_long_road_back"
+      }
+    ]
+  },
+  {
+    "id": "rising_skarn",
+    "type": "battle",
+    "icon": "👹",
+    "provoked": true,
+    "text": "Warchief Skarn blows his horn, and the camp answers.",
+    "monsters": [
+      {
+        "id": "bt_warchief_skarn",
+        "count": 1
+      },
+      {
+        "id": "bt_hobgoblin",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "Skarn falls, and the tribes start arguing over his axe before he hits the ground."
+      },
+      {
+        "type": "factionStat",
+        "faction": "boars_teeth_tribes",
+        "stat": "war_drums",
+        "amount": -50
+      }
+    ]
+  },
+  {
+    "id": "terror_hunt",
+    "type": "battle",
+    "icon": "🔱",
+    "provoked": true,
+    "text": "Verdigrax drops out of the sky in a storm of green poison, wings blotting out the sun. Throw the harpoons!",
+    "monsters": [
+      {
+        "id": "verdigrax_ascendant",
+        "count": 1
+      },
+      {
+        "id": "kobold_cultist",
+        "count": 2
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The Terror of the Valley crashes down into the mire. She will crawl back to her lair to lick her wounds, smaller and far more careful."
+      },
+      {
+        "type": "factionStat",
+        "faction": "the_green_dragon",
+        "stat": "wrath",
+        "set": 0
+      },
+      {
+        "type": "record",
+        "record": "verdigrax_defeats",
+        "value": 1
+      }
+    ]
+  },
+  {
+    "id": "road_storm_waypost",
+    "type": "battle",
+    "icon": "🏯",
+    "provoked": true,
+    "text": "The Brotherhood's men line the waypost stockade with crossbows.",
+    "monsters": [
+      {
+        "id": "masked_raider",
+        "count": 3
+      },
+      {
+        "id": "masked_captain",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The waypost is retaken. In the commander's room, Road-Marshal Crane is waiting."
+      },
+      {
+        "type": "setFlag",
+        "flag": "kv_waypost_stormed"
+      }
+    ]
+  },
+  {
+    "id": "road_crane",
+    "type": "battle",
+    "icon": "🎭",
+    "provoked": true,
+    "text": "Road-Marshal Crane bows politely and raises his crossbow.",
+    "monsters": [
+      {
+        "id": "road_marshal_crane",
+        "count": 1
+      },
+      {
+        "id": "masked_raider",
+        "count": 1
+      }
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "winter_frost_wolves",
+    "type": "battle",
+    "icon": "🐺",
+    "provoked": true,
+    "text": "White shapes in the snow, too many of them: frost wolves, come down from the mountains.",
+    "monsters": [
+      {
+        "id": "frost_wolf",
+        "count": 3
+      }
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "winter_avalanche",
+    "type": "storyChallenge",
+    "name": "Avalanche!",
+    "icon": "🏔️",
+    "text": "A crack like thunder from the slopes above, and then a roar.",
+    "goal": {
+      "successes": 1,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "run",
+        "name": "Run",
+        "label": "Run",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Downhill, sideways, anywhere.",
+        "onSuccess": {
+          "text": "Clear."
+        },
+        "onFailure": {
+          "text": "Buried to the waist."
+        }
+      },
+      {
+        "id": "dig",
+        "name": "Dig out",
+        "label": "Dig out",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Before it sets hard.",
+        "onSuccess": {
+          "text": "Out."
+        },
+        "onFailure": {
+          "text": "Still stuck."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "Out, cold and shaken. Under the snow, something the avalanche dug up glints.",
+      "effects": [
+        {
+          "type": "rollLoot",
+          "table": "curious_trinkets"
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "Dug out at last, half-frozen.",
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            3,
+            6
+          ],
+          "damageType": "frost"
+        },
+        {
+          "type": "addBuff",
+          "buff": "chilled",
+          "party": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "winter_stranded_travellers",
+    "type": "story",
+    "icon": "🛞",
+    "text": "A family's cart is snowed in on the King's Road, the children blue with cold.",
+    "choices": [
+      {
+        "label": "Share food and a fire",
+        "conditions": [
+          {
+            "type": "hasItemOfType",
+            "itemType": "food"
+          }
+        ],
+        "text": "They live through the night, and the father insists on paying.",
+        "effects": [
+          {
+            "type": "takeItemOfType",
+            "itemType": "food",
+            "count": 1
+          },
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 20
+          },
+          {
+            "type": "reputation",
+            "faction": "kings_guard",
+            "amount": 100
+          },
+          {
+            "type": "giveXp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Dig the cart out",
+        "text": "An hour of shovelling, and the cart rolls on to the Caravanserai.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "kings_guard",
+            "amount": 100
+          },
+          {
+            "type": "giveXp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk on"
+      }
+    ]
+  },
+  {
+    "id": "winter_blizzard_spirits",
+    "type": "story",
+    "icon": "❄️",
+    "text": "Shapes of ice dance inside the blizzard, howling.",
+    "choices": [
+      {
+        "label": "Bottle the cold",
+        "conditions": [
+          {
+            "type": "skill",
+            "skill": "ley_draining",
+            "min": 1
+          }
+        ],
+        "text": "A flask of living frost, humming.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "static_wisp",
+            "count": 1
+          },
+          {
+            "type": "giveItem",
+            "item": "frostmint",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "label": "Fight them",
+        "next": "winter_blizzard_fight"
+      },
+      {
+        "label": "Find shelter"
+      }
+    ],
+    "conditions": [
+      {
+        "type": "weather",
+        "weather": [
+          "blizzard",
+          "snowing"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "winter_blizzard_fight",
+    "type": "battle",
+    "icon": "❄️",
+    "provoked": true,
+    "text": "The blizzard spirits turn on {party}.",
+    "monsters": [
+      {
+        "id": "blizzard_spirit",
+        "count": 2
+      }
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "winter_frozen_mire",
+    "type": "story",
+    "icon": "🧊",
+    "text": "The Blackroot Mire has frozen solid. Through the clear black ice, drowned streets and treasures that are usually under the water lie in plain sight.",
+    "choices": [
+      {
+        "label": "Chip something out of the ice",
+        "text": "An hour with a knife and a lot of swearing.",
+        "effects": [
+          {
+            "type": "rollLoot",
+            "table": "sunken_ruins_dig"
+          }
+        ]
+      },
+      {
+        "label": "Walk on the ice",
+        "text": "The ice holds. The mire is easier to cross than it has ever been.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "amount": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rising_war_band",
+    "type": "battle",
+    "icon": "👺",
+    "provoked": true,
+    "text": "A Boar's Teeth war band holds the road: goblins, a hobgoblin and an ogre, painted for war.",
+    "monsters": [
+      {
+        "id": "bt_goblin_raider",
+        "count": 2
+      },
+      {
+        "id": "bt_hobgoblin",
+        "count": 1
+      },
+      {
+        "id": "bt_ogre",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "factionStat",
+        "faction": "boars_teeth_tribes",
+        "stat": "war_drums",
+        "amount": -5
+      }
+    ]
+  },
+  {
+    "id": "rising_refugees",
+    "type": "storyChallenge",
+    "name": "Refugees",
+    "icon": "🧳",
+    "text": "Farm families from the upper valley, fleeing the war bands with whatever they could carry. They need an escort to the Caravanserai.",
+    "goal": {
+      "successes": 1,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "lead",
+        "name": "Lead them",
+        "label": "Lead them",
+        "attribute": "wisdom",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "The back ways, the low ground.",
+        "onSuccess": {
+          "text": "Not a goblin in sight."
+        },
+        "onFailure": {
+          "text": "A war band's scouts!"
+        }
+      },
+      {
+        "id": "guard",
+        "name": "Guard the rear",
+        "label": "Guard the rear",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Watch behind.",
+        "onSuccess": {
+          "text": "Clear."
+        },
+        "onFailure": {
+          "text": "Too late."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "Safe at the Caravanserai. The families can't pay, but the Guard hears of it.",
+      "effects": [
+        {
+          "type": "reputation",
+          "faction": "kings_guard",
+          "amount": 200
+        },
+        {
+          "type": "giveXp",
+          "amount": 4
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "Goblins fall on the column!",
+      "next": "rising_war_band"
+    }
+  },
+  {
+    "id": "rising_burning_farm",
+    "type": "story",
+    "icon": "🔥",
+    "text": "Hollin Farm is burning. Bertram Hollin is in the yard with a pitchfork, holding off bugbears from the barn where his family is hiding.",
+    "choices": [
+      {
+        "label": "Help him",
+        "next": "rising_farm_fight"
+      },
+      {
+        "label": "There are too many"
+      }
+    ]
+  },
+  {
+    "id": "rising_farm_fight",
+    "type": "battle",
+    "icon": "🐻",
+    "provoked": true,
+    "text": "The bugbears turn from the barn.",
+    "monsters": [
+      {
+        "id": "bt_bugbear",
+        "count": 2
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The bugbears flee. Bertram leans on his pitchfork, weeping and laughing. \"The cows are all right. The cows are all right!\""
+      },
+      {
+        "type": "giveItem",
+        "item": "valley_cheese",
+        "count": 2
+      },
+      {
+        "type": "reputation",
+        "faction": "kings_guard",
+        "amount": 150
+      }
+    ]
+  },
+  {
+    "id": "rising_supply_run",
+    "type": "storyChallenge",
+    "name": "The Siege Lines",
+    "icon": "🌾",
+    "text": "Derrick's Mill is surrounded and running out of food. Someone has to get a cart of flour through the goblin lines.",
+    "goal": {
+      "successes": 1,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "sneak",
+        "name": "Sneak it through",
+        "label": "Sneak it through",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "At night.",
+        "onSuccess": {
+          "text": "Through."
+        },
+        "onFailure": {
+          "text": "A goblin sentry!"
+        }
+      },
+      {
+        "id": "bluff",
+        "name": "Bluff the sentries",
+        "label": "Bluff the sentries",
+        "attribute": "charisma",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "\"Tribute for the warchief!\"",
+        "onSuccess": {
+          "text": "They wave the cart on."
+        },
+        "onFailure": {
+          "text": "They want a look."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The cart rolls into the mill to cheering. Mirabel kisses {leader} on both cheeks.",
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": 40
+        },
+        {
+          "type": "reputation",
+          "faction": "kings_guard",
+          "amount": 150
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "The goblins take the cart.",
+      "effects": []
+    }
+  },
+  {
+    "id": "terror_dragon_strafe",
+    "type": "storyChallenge",
+    "name": "The Dragon's Shadow",
+    "icon": "🐉",
+    "text": "Verdigrax stoops out of the sun, breathing.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "hide",
+        "name": "Get under cover",
+        "label": "Get under cover",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Into the ditch!",
+        "onSuccess": {
+          "text": "The poison cloud rolls over."
+        },
+        "onFailure": {
+          "text": "Caught in it."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "She passes over, laughing, and wheels away.",
+      "effects": []
+    },
+    "onFailure": {
+      "text": "Poisoned and choking.",
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            4,
+            8
+          ],
+          "damageType": "poison"
+        },
+        {
+          "type": "addBuff",
+          "buff": "poisoned",
+          "party": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "terror_kobold_tribute",
+    "type": "story",
+    "icon": "🦎",
+    "text": "Kobold cultists have set up a tribute table in Derrick's Mill's square. \"Tribute for the Green Queen! Gold, or she visits tonight!\"",
+    "choices": [
+      {
+        "label": "Pay (20 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 20
+          }
+        ],
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 20
+          }
+        ],
+        "text": "The kobolds bow very low."
+      },
+      {
+        "label": "Overturn the table",
+        "next": "terror_kobold_fight"
+      }
+    ]
+  },
+  {
+    "id": "terror_kobold_fight",
+    "type": "battle",
+    "icon": "🦎",
+    "provoked": true,
+    "text": "The kobolds shriek for their dragon.",
+    "monsters": [
+      {
+        "id": "kobold_cultist",
+        "count": 3
+      },
+      {
+        "id": "kobold_shaman",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "reputation",
+        "faction": "kings_guard",
+        "amount": 100
+      },
+      {
+        "type": "factionStat",
+        "faction": "the_green_dragon",
+        "stat": "wrath",
+        "amount": 5
+      }
+    ]
+  },
+  {
+    "id": "terror_scorched_caravan",
+    "type": "story",
+    "icon": "🛞",
+    "text": "A caravan lies blackened in the road, its oxen gone, its drivers fled. The dragon didn't take everything.",
+    "choices": [
+      {
+        "label": "Search the wreck",
+        "text": "A few things the poison didn't ruin.",
+        "effects": [
+          {
+            "type": "rollLoot",
+            "table": "caravanserai_wares"
+          },
+          {
+            "type": "hurt",
+            "amount": [
+              1,
+              3
+            ],
+            "damageType": "poison"
+          }
+        ]
+      },
+      {
+        "label": "Leave it"
+      }
+    ]
+  },
+  {
+    "id": "tide_flood",
+    "type": "storyChallenge",
+    "name": "The Flood",
+    "icon": "🌊",
+    "text": "The river has burst its banks under the steam-fog. Derrick's Mill is waist-deep, and people are trapped on their roofs.",
+    "goal": {
+      "successes": 1,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "wade",
+        "name": "Wade out",
+        "label": "Wade out",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Against the current.",
+        "onSuccess": {
+          "text": "A family pulled to safety."
+        },
+        "onFailure": {
+          "text": "Knocked off your feet."
+        }
+      },
+      {
+        "id": "boat",
+        "name": "Find a boat",
+        "label": "Find a boat",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "There must be one.",
+        "onSuccess": {
+          "text": "A washtub. It'll do."
+        },
+        "onFailure": {
+          "text": "Nothing."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The trapped are rescued. Mirabel cries with relief.",
+      "effects": [
+        {
+          "type": "reputation",
+          "faction": "kings_guard",
+          "amount": 200
+        },
+        {
+          "type": "giveXp",
+          "amount": 4
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "Soaked to the bone and beaten back.",
+      "effects": [
+        {
+          "type": "addBuff",
+          "buff": "soaked",
+          "party": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "tide_patrol",
+    "type": "battle",
+    "icon": "💨",
+    "provoked": true,
+    "text": "Steam elementals of the triumphant Tide patrol the road, scalding anything that moves.",
+    "monsters": [
+      {
+        "id": "steam_elemental",
+        "count": 2
+      },
+      {
+        "id": "scalding_wisp",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "factionStat",
+        "faction": "hissing_tide",
+        "stat": "ascendancy",
+        "amount": -5
+      }
+    ]
+  },
+  {
+    "id": "tide_scalding_fog",
+    "type": "story",
+    "icon": "🌫️",
+    "text": "Scalding fog lies over the road, thick and hot as a bathhouse.",
+    "choices": [
+      {
+        "label": "Push through",
+        "text": "Scalded, but through.",
+        "effects": [
+          {
+            "type": "hurt",
+            "amount": [
+              2,
+              4
+            ],
+            "damageType": "fire"
+          },
+          {
+            "type": "addBuff",
+            "buff": "soaked",
+            "party": true
+          }
+        ]
+      },
+      {
+        "label": "Wait it out",
+        "text": "An hour lost, but unhurt. Something in the fog left a gift.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "steam_essence",
+            "count": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cinder_wildfire",
+    "type": "storyChallenge",
+    "name": "Wildfire",
+    "icon": "🔥",
+    "text": "The meadows by the road are burning, and the fire is racing toward a farm.",
+    "goal": {
+      "successes": 1,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "break",
+        "name": "Cut a firebreak",
+        "label": "Cut a firebreak",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Dig, fast.",
+        "onSuccess": {
+          "text": "The fire stops at the break."
+        },
+        "onFailure": {
+          "text": "Not fast enough."
+        }
+      },
+      {
+        "id": "beat",
+        "name": "Beat it out",
+        "label": "Beat it out",
+        "attribute": "constitution",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Wet sacks.",
+        "onSuccess": {
+          "text": "Out."
+        },
+        "onFailure": {
+          "text": "Burned."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The farm is saved.",
+      "effects": [
+        {
+          "type": "reputation",
+          "faction": "kings_guard",
+          "amount": 200
+        },
+        {
+          "type": "giveXp",
+          "amount": 4
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "Burned and smoke-blind.",
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            3,
+            6
+          ],
+          "damageType": "fire"
+        },
+        {
+          "type": "addBuff",
+          "buff": "scorched",
+          "party": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "cinder_patrol",
+    "type": "battle",
+    "icon": "🔥",
+    "provoked": true,
+    "text": "Fire elementals of the triumphant Court stalk the road, setting it alight.",
+    "monsters": [
+      {
+        "id": "fire_elemental",
+        "count": 1
+      },
+      {
+        "id": "fire_salamander",
+        "count": 2
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "factionStat",
+        "faction": "cinder_court",
+        "stat": "ascendancy",
+        "amount": -5
+      }
+    ]
+  },
+  {
+    "id": "cinder_lava_creep",
+    "type": "story",
+    "icon": "🌋",
+    "text": "A tongue of lava has crept out of the basin and across the King's Road. On the far side, obsidian cools in great glassy sheets.",
+    "choices": [
+      {
+        "label": "Harvest the obsidian",
+        "conditions": [
+          {
+            "type": "skill",
+            "skill": "mining",
+            "min": 1
+          }
+        ],
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "obsidian_shard",
+            "count": [
+              2,
+              3
+            ]
+          }
+        ],
+        "text": "Sharp, black and beautiful."
+      },
+      {
+        "label": "Go round",
+        "text": "A long way round."
+      }
+    ]
+  },
+  {
+    "id": "concord_traders",
+    "type": "story",
+    "icon": "♨️",
+    "text": "A steam elemental and a fire elemental are trading at the roadside together, for once without trying to kill each other.",
+    "choices": [
+      {
+        "label": "Buy fire essence (20 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 20
+          }
+        ],
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 20
+          },
+          {
+            "type": "giveItem",
+            "item": "fire_essence",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "label": "Buy steam essence (20 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 20
+          }
+        ],
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 20
+          },
+          {
+            "type": "giveItem",
+            "item": "steam_essence",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "label": "Wish them well",
+        "text": "They hiss and crackle, pleased.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "hissing_tide",
+            "amount": 25
+          },
+          {
+            "type": "reputation",
+            "faction": "cinder_court",
+            "amount": 25
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "concord_hot_springs",
+    "type": "story",
+    "icon": "♨️",
+    "text": "Where fire and water meet in the basin there are hot springs now, warm and clear, and both sides share them.",
+    "choices": [
+      {
+        "label": "Bathe",
+        "text": "Every ache melts away.",
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 1
+          },
+          {
+            "type": "addBuff",
+            "buff": "well_fed",
+            "party": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "road_toll",
+    "type": "story",
+    "icon": "🎭",
+    "text": "Masked men of the Road Brotherhood have a chain across the King's Road. \"Toll for the Road. Fifteen gold. By order of the Road-Marshal.\"",
+    "choices": [
+      {
+        "label": "Pay (15 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 15
+          }
+        ],
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 15
+          }
+        ],
+        "text": "The chain drops."
+      },
+      {
+        "label": "Show Nestor's ring",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "nestor_lieutenant"
+          }
+        ],
+        "text": "The chain drops very fast. \"Lieutenant.\"",
+        "effects": []
+      },
+      {
+        "label": "Break the chain",
+        "next": "road_toll_fight"
+      }
+    ]
+  },
+  {
+    "id": "road_toll_fight",
+    "type": "battle",
+    "icon": "🎭",
+    "provoked": true,
+    "text": "The Brotherhood draws steel.",
+    "monsters": [
+      {
+        "id": "masked_raider",
+        "count": 3
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "reputation",
+        "faction": "kings_guard",
+        "amount": 150
+      },
+      {
+        "type": "reputation",
+        "faction": "nestors_bandits",
+        "amount": -100
+      }
+    ]
+  },
+  {
+    "id": "road_brotherhood_wagon",
+    "type": "story",
+    "icon": "🛞",
+    "text": "A Brotherhood wagon, heavy with \"tolls\", rolls toward the city with two guards.",
+    "choices": [
+      {
+        "label": "Rob it",
+        "next": "road_wagon_fight"
+      },
+      {
+        "label": "Ride along as guards",
+        "conditions": [
+          {
+            "type": "reputation",
+            "faction": "nestors_bandits",
+            "min": 0
+          }
+        ],
+        "text": "An easy day, and Nestor pays well.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 30
+          },
+          {
+            "type": "reputation",
+            "faction": "nestors_bandits",
+            "amount": 150
+          }
+        ]
+      },
+      {
+        "label": "Let it pass"
+      }
+    ]
+  },
+  {
+    "id": "road_wagon_fight",
+    "type": "battle",
+    "icon": "🛞",
+    "provoked": true,
+    "text": "The guards drop the reins and draw.",
+    "monsters": [
+      {
+        "id": "masked_raider",
+        "count": 2
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "rollLoot",
+        "table": "coin_purse"
+      },
+      {
+        "type": "rollLoot",
+        "table": "caravanserai_wares"
+      },
+      {
+        "type": "reputation",
+        "faction": "nestors_bandits",
+        "amount": -150
+      }
+    ]
+  },
+  {
+    "id": "wake_dead_march",
+    "type": "battle",
+    "icon": "💀",
+    "provoked": true,
+    "text": "A column of the dead marches down the King's Road toward the city: first kings, drowned men, and the barrows' oldest bones.",
+    "monsters": [
+      {
+        "id": "risen_king",
+        "count": 1
+      },
+      {
+        "id": "drowned_dead",
+        "count": 2
+      }
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "wake_city_refugees",
+    "type": "story",
+    "icon": "🧳",
+    "text": "Refugees from Isaborne crowd Derrick's Mill, telling stories of the dead in the streets.",
+    "choices": [
+      {
+        "label": "Give what you can (20 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 20
+          }
+        ],
+        "text": "Mirabel organises soup. Brother Anselm's order would be proud.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 20
+          },
+          {
+            "type": "reputation",
+            "faction": "encampment",
+            "amount": 150
+          },
+          {
+            "type": "reputation",
+            "faction": "kings_guard",
+            "amount": 100
+          }
+        ]
+      },
+      {
+        "label": "Listen to their stories",
+        "text": "Everyone has seen something. Every story points to the barrows.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "amount": 2
+          },
+          {
+            "type": "reputation",
+            "faction": "kings_guard",
+            "amount": 50
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "wake_grave_light",
+    "type": "storyChallenge",
+    "name": "Grave-Light",
+    "icon": "🕯️",
+    "text": "Green lights move over the mire at night: corpse-candles, leading the drowned dead toward the barrows.",
+    "goal": {
+      "successes": 2,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "follow",
+        "name": "Follow them",
+        "label": "Follow them",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Keep them in sight.",
+        "onSuccess": {
+          "text": "Toward the hills, and the barrows."
+        },
+        "onFailure": {
+          "text": "Lost."
+        }
+      },
+      {
+        "id": "snuff",
+        "name": "Snuff them out",
+        "label": "Snuff them out",
+        "attribute": "wisdom",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "A prayer, a handful of salt.",
+        "onSuccess": {
+          "text": "They go out, one by one."
+        },
+        "onFailure": {
+          "text": "They burn brighter."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The lights go out, and the drowned dead lie down in the water again.",
+      "effects": [
+        {
+          "type": "giveXp",
+          "amount": 4
+        },
+        {
+          "type": "reputation",
+          "faction": "kings_guard",
+          "amount": 100
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "The drowned dead rise around {party}!",
+      "next": "wake_dead_march"
+    }
+  }
+]

@@ -1,0 +1,108 @@
+[
+  {
+    "id": "woodcutters_camp",
+    "name": "Woodcutters' Camp",
+    "icon": "🪓",
+    "zone": "greenwood",
+    "explorable": false,
+    "description": "A sunny clearing deep in the Greenwood, ringed by stacked logs and stumps. Axes thunk, saws rasp, and resin buckets hang from the old pines. Woodcutters from the village work here from dawn to dusk.",
+    "npcs": [
+      "foreman_ashgrove"
+    ],
+    "gathering": [
+      {
+        "skill": "lumberjacking",
+        "table": "woodcutters_timber",
+        "text": "{Leader} taps the old pines and fells a little timber",
+        "effects": [
+          {
+            "type": "factionStat",
+            "faction": "greenwood_village",
+            "stat": "felling",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "skill": "lumberjacking",
+        "table": "old_growth_timber",
+        "minLevel": 3,
+        "text": "{Leader} heads past the camp to the ancient trees the foreman leaves alone",
+        "effects": [
+          {
+            "type": "record",
+            "record": "old_growth_felled"
+          },
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "record",
+                "record": "old_growth_felled",
+                "min": 20
+              },
+              {
+                "type": "notFlag",
+                "flag": "grimbark_warned"
+              },
+              {
+                "type": "notFlag",
+                "flag": "grimbark_awake"
+              }
+            ],
+            "then": [
+              {
+                "type": "setFlag",
+                "flag": "grimbark_warned"
+              },
+              {
+                "type": "text",
+                "text": "🌳 Foreman Ashgrove catches {leader}'s arm. \"Easy with the old trees. My gran said there's something in the deep wood that sleeps while we take a little, and wakes when we take too much.\" Somewhere far off, something groans like a falling oak."
+              }
+            ]
+          },
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "record",
+                "record": "old_growth_felled",
+                "min": 25
+              },
+              {
+                "type": "notFlag",
+                "flag": "grimbark_awake"
+              }
+            ],
+            "then": [
+              {
+                "type": "setFlag",
+                "flag": "grimbark_awake"
+              },
+              {
+                "type": "startEncounter",
+                "encounter": "woodcutters_grimbark"
+              }
+            ]
+          },
+          {
+            "type": "factionStat",
+            "faction": "greenwood_village",
+            "stat": "felling",
+            "amount": 4
+          }
+        ]
+      }
+    ],
+    "connections": [
+      {
+        "id": "forest",
+        "distance": 0,
+        "alwaysAvailable": true
+      }
+    ],
+    "objects": [
+      "grimbarks_trail"
+    ]
+  }
+]

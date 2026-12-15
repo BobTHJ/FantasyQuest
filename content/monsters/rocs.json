@@ -1,0 +1,218 @@
+[
+  {
+    "id": "roc",
+    "name": "Roc",
+    "race": "roc",
+    "icon": "🦅",
+    "level": 2,
+    "tags": [
+      "beast",
+      "noisy"
+    ],
+    "description": "A giant bird of prey with a wingspan wider than a cart. Starts in the air, so only ranged attacks reach it until it dives.",
+    "attack": {
+      "name": "Talons",
+      "damage": [
+        2,
+        4
+      ],
+      "damageType": "slashing"
+    },
+    "startingStance": "flying",
+    "procs": [
+      {
+        "name": "Buffeting Wings",
+        "on": "hit",
+        "chance": 0.1,
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "dazed",
+            "target": "other"
+          }
+        ]
+      }
+    ],
+    "behaviors": [
+      {
+        "type": "fleeBelowHp",
+        "hp": 20
+      },
+      {
+        "type": "keepStance",
+        "stance": "flying"
+      },
+      {
+        "type": "engage",
+        "target": "lowestHp"
+      },
+      {
+        "type": "specialAttack",
+        "target": "myTarget"
+      },
+      {
+        "type": "basicAttack",
+        "target": "myTarget"
+      }
+    ]
+  },
+  {
+    "id": "gorgoroth",
+    "name": "Gorgoroth the Cloud-Terror",
+    "race": "roc",
+    "icon": "🌩️",
+    "rank": "boss",
+    "level": 4,
+    "tags": [
+      "beast",
+      "noisy"
+    ],
+    "description": "Roc boss: a storm-grey roc of legend, so vast its shadow darkens whole hillsides. It answers when one of its eggs is broken on high ground, and it does not forgive.",
+    "attributes": {
+      "strength": 32,
+      "agility": 26,
+      "perception": 34,
+      "constitution": 22,
+      "intelligence": 10
+    },
+    "attack": {
+      "name": "Storm Talons",
+      "damage": [
+        3,
+        6
+      ],
+      "damageType": "slashing"
+    },
+    "startingStance": "flying",
+    "procs": [
+      {
+        "name": "Cloud-Terror's Wrath",
+        "on": "bloodied",
+        "chance": 1,
+        "effects": [
+          {
+            "type": "text",
+            "text": "Gorgoroth screams, and the sky darkens with storm clouds!"
+          },
+          {
+            "type": "addBuff",
+            "buff": "storm_fury",
+            "target": "self"
+          }
+        ]
+      },
+      {
+        "name": "Gale",
+        "on": "hit",
+        "chance": 0.2,
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "dazed",
+            "target": "other"
+          }
+        ]
+      }
+    ],
+    "deck": [
+      {
+        "action": "dive",
+        "count": 3
+      },
+      {
+        "action": "savage_maul",
+        "count": 1
+      }
+    ],
+    "bonuses": {
+      "critResist": 0.5,
+      "critAvoidance": 0.05
+    },
+    "loot": {
+      "table": "rare_treasures",
+      "rolls": 2
+    },
+    "extraLoot": [
+      {
+        "table": "rocking_egg_chance",
+        "chance": 0.25
+      }
+    ],
+    "behaviors": [
+      {
+        "type": "keepStance",
+        "stance": "flying"
+      },
+      {
+        "type": "engage",
+        "target": "lowestHp"
+      },
+      {
+        "type": "specialAttack",
+        "target": "myTarget"
+      },
+      {
+        "type": "basicAttack",
+        "target": "myTarget"
+      }
+    ],
+    "skillLoot": {
+      "butchering": {
+        "table": "great_roc_carcass"
+      },
+      "skinning": {
+        "table": "great_roc_feathers"
+      }
+    }
+  },
+  {
+    "id": "roc_chick",
+    "name": "Roc Chick",
+    "race": "roc",
+    "icon": "🐣",
+    "level": 1,
+    "tags": [
+      "beast"
+    ],
+    "description": "A fluffy, enormous-footed roc chick. It already thinks it can fly.",
+    "attributes": {
+      "strength": 16,
+      "agility": 22,
+      "perception": 26,
+      "constitution": 14,
+      "intelligence": 8
+    },
+    "attack": {
+      "name": "Peck",
+      "damage": [
+        1,
+        3
+      ],
+      "damageType": "piercing"
+    },
+    "deck": [
+      {
+        "action": "dive",
+        "count": 2
+      }
+    ],
+    "behaviors": [
+      {
+        "type": "fleeBelowHp",
+        "hp": 20
+      },
+      {
+        "type": "engage",
+        "target": "random"
+      },
+      {
+        "type": "specialAttack",
+        "target": "myTarget"
+      },
+      {
+        "type": "basicAttack",
+        "target": "myTarget"
+      }
+    ]
+  }
+]

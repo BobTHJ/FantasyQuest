@@ -1,0 +1,1196 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "common.schema.json",
+  "title": "Shared definitions: effects and conditions",
+  "definitions": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]+$",
+      "description": "Lowercase letters, numbers and underscores, e.g. dark_forest"
+    },
+    "effects": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/effect"
+      }
+    },
+    "conditions": {
+      "type": "array",
+      "description": "All of these must be true.",
+      "items": {
+        "$ref": "#/definitions/condition"
+      }
+    },
+    "effect": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "oneOf": [
+        {
+          "properties": {
+            "type": {
+              "const": "text"
+            },
+            "text": {
+              "type": "string"
+            },
+            "style": {
+              "enum": [
+                "narration",
+                "system",
+                "discovery",
+                "reward"
+              ]
+            }
+          },
+          "required": [
+            "type",
+            "text"
+          ]
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "setFlag"
+            },
+            "flag": {
+              "type": "string"
+            },
+            "value": {}
+          },
+          "required": [
+            "type",
+            "flag"
+          ]
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "clearFlag"
+            },
+            "flag": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "flag"
+          ]
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "discover"
+            },
+            "kind": {
+              "type": "string",
+              "examples": [
+                "locations",
+                "monsters",
+                "items"
+              ]
+            },
+            "id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "kind",
+            "id"
+          ]
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "giveItem"
+            },
+            "item": {
+              "type": "string"
+            },
+            "count": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "required": [
+            "type",
+            "item"
+          ]
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "takeItem"
+            },
+            "item": {
+              "type": "string"
+            },
+            "count": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "required": [
+            "type",
+            "item"
+          ]
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "travel"
+            },
+            "location": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "location"
+          ]
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "giveXp"
+            },
+            "amount": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "Experience points; fractions allowed"
+            }
+          },
+          "required": [
+            "type",
+            "amount"
+          ]
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "rollLoot"
+            },
+            "table": {
+              "type": "string"
+            },
+            "rolls": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "extraRollChance": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "chance": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          "required": [
+            "type",
+            "table"
+          ]
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "addGearSlot"
+            },
+            "slot": {
+              "type": "string",
+              "description": "Slot type, e.g. ring"
+            },
+            "name": {
+              "type": "string"
+            },
+            "id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "slot"
+          ]
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "addBuff"
+            },
+            "buff": {
+              "type": "string"
+            },
+            "stacks": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "required": [
+            "type",
+            "buff"
+          ]
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "removeBuff"
+            },
+            "buff": {
+              "type": "string"
+            },
+            "stacks": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Blank = all stacks"
+            }
+          },
+          "required": [
+            "type",
+            "buff"
+          ]
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "reputation"
+            },
+            "faction": {
+              "type": "string"
+            },
+            "amount": {
+              "type": "number",
+              "description": "+/− reputation (range −10000…10000)"
+            }
+          },
+          "required": [
+            "type",
+            "faction",
+            "amount"
+          ]
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "learnSkill"
+            },
+            "skill": {
+              "type": "string"
+            },
+            "levels": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "required": [
+            "type",
+            "skill"
+          ]
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "summonCompanion"
+            },
+            "battles": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "required": [
+            "type"
+          ]
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "setStance"
+            },
+            "stance": {
+              "type": "string"
+            },
+            "target": {
+              "enum": [
+                "self",
+                "other"
+              ]
+            }
+          },
+          "required": [
+            "type",
+            "stance"
+          ]
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "gainPet"
+            },
+            "pet": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "pet"
+          ]
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "gainCompanion"
+            },
+            "companion": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "companion"
+          ]
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "revive"
+            },
+            "hp": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1
+            }
+          },
+          "required": [
+            "type"
+          ]
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "attack"
+            },
+            "name": {
+              "type": "string"
+            },
+            "damage": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "damageType": {
+              "type": "string"
+            },
+            "ranged": {
+              "type": "boolean"
+            },
+            "accuracy": {
+              "type": "number"
+            },
+            "multiplier": {
+              "type": "number"
+            },
+            "bonus": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "description": "Item use only: a real attack roll with the item."
+        }
+      ]
+    },
+    "condition": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "oneOf": [
+        {
+          "properties": {
+            "type": {
+              "const": "flag"
+            },
+            "flag": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "flag"
+          ]
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "notFlag"
+            },
+            "flag": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "flag"
+          ]
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "discovered"
+            },
+            "kind": {
+              "type": "string"
+            },
+            "id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "kind",
+            "id"
+          ]
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "notDiscovered"
+            },
+            "kind": {
+              "type": "string"
+            },
+            "id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "kind",
+            "id"
+          ]
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "hasItem"
+            },
+            "item": {
+              "type": "string"
+            },
+            "count": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "required": [
+            "type",
+            "item"
+          ]
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "lacksItem"
+            },
+            "item": {
+              "type": "string"
+            },
+            "count": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "required": [
+            "type",
+            "item"
+          ]
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "seen"
+            },
+            "encounter": {
+              "type": "string"
+            },
+            "count": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "required": [
+            "type",
+            "encounter"
+          ]
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "notSeen"
+            },
+            "encounter": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "encounter"
+          ]
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "chance"
+            },
+            "chance": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "description": "0.25 = 25%"
+            }
+          },
+          "required": [
+            "type",
+            "chance"
+          ]
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "any"
+            },
+            "conditions": {
+              "$ref": "#/definitions/conditions"
+            }
+          },
+          "required": [
+            "type",
+            "conditions"
+          ]
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "not"
+            },
+            "conditions": {
+              "$ref": "#/definitions/conditions"
+            }
+          },
+          "required": [
+            "type",
+            "conditions"
+          ]
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "locationTag"
+            },
+            "tag": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "tag"
+          ]
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "creatureTag"
+            },
+            "tag": {
+              "type": "string"
+            },
+            "target": {
+              "enum": [
+                "self",
+                "other"
+              ]
+            }
+          },
+          "required": [
+            "type",
+            "tag"
+          ]
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "equippedTag"
+            },
+            "tag": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "tag"
+          ]
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "quest"
+            },
+            "quest": {
+              "type": "string"
+            },
+            "status": {
+              "enum": [
+                "done",
+                "active",
+                "ready",
+                "failed",
+                "none"
+              ],
+              "description": "done (default): completed at least once · active: accepted · ready: all goals met · none: never accepted · failed: last attempt failed"
+            }
+          },
+          "required": [
+            "type",
+            "quest"
+          ]
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "reputation"
+            },
+            "faction": {
+              "type": "string"
+            },
+            "min": {
+              "oneOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "enum": [
+                    "arch_nemesis",
+                    "enemy",
+                    "hated",
+                    "disliked",
+                    "neutral",
+                    "friendly",
+                    "honored",
+                    "close_ally",
+                    "champion"
+                  ]
+                }
+              ]
+            },
+            "max": {
+              "oneOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "enum": [
+                    "arch_nemesis",
+                    "enemy",
+                    "hated",
+                    "disliked",
+                    "neutral",
+                    "friendly",
+                    "honored",
+                    "close_ally",
+                    "champion"
+                  ]
+                }
+              ]
+            }
+          },
+          "required": [
+            "type",
+            "faction"
+          ]
+        }
+      ]
+    },
+    "lootEntry": {
+      "type": "object",
+      "description": "One loot table row: exactly one of item, table or nothing.",
+      "properties": {
+        "item": {
+          "type": "string",
+          "description": "Item id"
+        },
+        "table": {
+          "type": "string",
+          "description": "Roll on this sub-table instead"
+        },
+        "nothing": {
+          "type": "boolean",
+          "description": "No drop (use its weight to set the odds of nothing)"
+        },
+        "weight": {
+          "type": "number",
+          "minimum": 0,
+          "default": 1
+        },
+        "count": {
+          "description": "How many: a number or [min, max]",
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 1
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            }
+          ]
+        },
+        "rolls": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Sub-table only: rolls on it (default 1)"
+        }
+      }
+    },
+    "lootCall": {
+      "type": "object",
+      "description": "Use a loot table: a named table or inline entries.",
+      "properties": {
+        "table": {
+          "type": "string",
+          "description": "Loot table id"
+        },
+        "entries": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/lootEntry"
+          },
+          "description": "An inline table (instead of 'table')"
+        },
+        "rolls": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 1
+        },
+        "extraRollChance": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Chance of one additional roll"
+        },
+        "chance": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Chance this loot is rolled at all (default 1)"
+        }
+      }
+    },
+    "procs": {
+      "type": "array",
+      "description": "Battle procs: a chance for a special effect when something happens",
+      "items": {
+        "type": "object",
+        "required": [
+          "on",
+          "effects"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "on": {
+            "enum": [
+              "round",
+              "battleStart",
+              "attack",
+              "hit",
+              "miss",
+              "damaged",
+              "dodge",
+              "kill"
+            ]
+          },
+          "chance": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "effects": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "type"
+              ],
+              "properties": {
+                "type": {
+                  "enum": [
+                    "damage",
+                    "heal",
+                    "restoreMp",
+                    "gainAp",
+                    "text",
+                    "addBuff",
+                    "removeBuff"
+                  ]
+                },
+                "amount": {
+                  "description": "A number or [min, max]",
+                  "oneOf": [
+                    {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      },
+                      "minItems": 2,
+                      "maxItems": 2
+                    }
+                  ]
+                },
+                "target": {
+                  "enum": [
+                    "self",
+                    "other"
+                  ]
+                },
+                "text": {
+                  "type": "string"
+                },
+                "buff": {
+                  "type": "string",
+                  "description": "addBuff/removeBuff: buff id"
+                },
+                "stacks": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          },
+          "conditions": {
+            "$ref": "#/definitions/conditions"
+          }
+        }
+      }
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Tag ids (content/tags/), e.g. [\"outdoor\", \"magic\"]"
+    },
+    "damageType": {
+      "enum": [
+        "slashing",
+        "bludgeoning",
+        "piercing",
+        "poison",
+        "fire",
+        "frost",
+        "shock",
+        "wind",
+        "earth",
+        "light",
+        "dark",
+        "force"
+      ],
+      "description": "Physical: slashing, bludgeoning, piercing, poison · Magical: fire, frost, shock, wind, earth, light, dark, force"
+    },
+    "damageTypes": {
+      "type": "object",
+      "description": "Per damage type (or physical / magical / all): bonus, multiplier, resistance, reduction",
+      "properties": {
+        "slashing": {
+          "type": "object",
+          "properties": {
+            "bonus": {
+              "type": "number"
+            },
+            "multiplier": {
+              "type": "number"
+            },
+            "resistance": {
+              "type": "number"
+            },
+            "reduction": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
+        "bludgeoning": {
+          "type": "object",
+          "properties": {
+            "bonus": {
+              "type": "number"
+            },
+            "multiplier": {
+              "type": "number"
+            },
+            "resistance": {
+              "type": "number"
+            },
+            "reduction": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
+        "piercing": {
+          "type": "object",
+          "properties": {
+            "bonus": {
+              "type": "number"
+            },
+            "multiplier": {
+              "type": "number"
+            },
+            "resistance": {
+              "type": "number"
+            },
+            "reduction": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
+        "fire": {
+          "type": "object",
+          "properties": {
+            "bonus": {
+              "type": "number"
+            },
+            "multiplier": {
+              "type": "number"
+            },
+            "resistance": {
+              "type": "number"
+            },
+            "reduction": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
+        "frost": {
+          "type": "object",
+          "properties": {
+            "bonus": {
+              "type": "number"
+            },
+            "multiplier": {
+              "type": "number"
+            },
+            "resistance": {
+              "type": "number"
+            },
+            "reduction": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
+        "shock": {
+          "type": "object",
+          "properties": {
+            "bonus": {
+              "type": "number"
+            },
+            "multiplier": {
+              "type": "number"
+            },
+            "resistance": {
+              "type": "number"
+            },
+            "reduction": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
+        "wind": {
+          "type": "object",
+          "properties": {
+            "bonus": {
+              "type": "number"
+            },
+            "multiplier": {
+              "type": "number"
+            },
+            "resistance": {
+              "type": "number"
+            },
+            "reduction": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
+        "earth": {
+          "type": "object",
+          "properties": {
+            "bonus": {
+              "type": "number"
+            },
+            "multiplier": {
+              "type": "number"
+            },
+            "resistance": {
+              "type": "number"
+            },
+            "reduction": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
+        "light": {
+          "type": "object",
+          "properties": {
+            "bonus": {
+              "type": "number"
+            },
+            "multiplier": {
+              "type": "number"
+            },
+            "resistance": {
+              "type": "number"
+            },
+            "reduction": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
+        "dark": {
+          "type": "object",
+          "properties": {
+            "bonus": {
+              "type": "number"
+            },
+            "multiplier": {
+              "type": "number"
+            },
+            "resistance": {
+              "type": "number"
+            },
+            "reduction": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
+        "force": {
+          "type": "object",
+          "properties": {
+            "bonus": {
+              "type": "number"
+            },
+            "multiplier": {
+              "type": "number"
+            },
+            "resistance": {
+              "type": "number"
+            },
+            "reduction": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
+        "physical": {
+          "type": "object",
+          "properties": {
+            "bonus": {
+              "type": "number"
+            },
+            "multiplier": {
+              "type": "number"
+            },
+            "resistance": {
+              "type": "number"
+            },
+            "reduction": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
+        "magical": {
+          "type": "object",
+          "properties": {
+            "bonus": {
+              "type": "number"
+            },
+            "multiplier": {
+              "type": "number"
+            },
+            "resistance": {
+              "type": "number"
+            },
+            "reduction": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
+        "all": {
+          "type": "object",
+          "properties": {
+            "bonus": {
+              "type": "number"
+            },
+            "multiplier": {
+              "type": "number"
+            },
+            "resistance": {
+              "type": "number"
+            },
+            "reduction": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
+        "poison": {
+          "type": "object",
+          "properties": {
+            "bonus": {
+              "type": "number"
+            },
+            "multiplier": {
+              "type": "number"
+            },
+            "resistance": {
+              "type": "number"
+            },
+            "reduction": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

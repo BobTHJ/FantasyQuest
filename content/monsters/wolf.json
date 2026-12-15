@@ -1,0 +1,87 @@
+{
+  "id": "wolf",
+  "name": "Grey Wolf",
+  "race": "wolf",
+  "icon": "🐺",
+  "description": "Wolf family: the ordinary grey wolf. Lean, grey and hungry.",
+  "level": 1,
+  "attributes": {
+    "strength": 20,
+    "agility": 24,
+    "perception": 28,
+    "intelligence": 6,
+    "constitution": 10
+  },
+  "attack": {
+    "name": "Bite",
+    "damage": [
+      1,
+      2
+    ],
+    "damageType": "piercing"
+  },
+  "procs": [
+    {
+      "name": "Savage Bite",
+      "on": "hit",
+      "chance": 0.1,
+      "effects": [
+        {
+          "type": "damage",
+          "amount": 1,
+          "damageType": "piercing"
+        }
+      ]
+    },
+    {
+      "name": "Blood Frenzy",
+      "on": "hit",
+      "chance": 0.3,
+      "effects": [
+        {
+          "type": "addBuff",
+          "buff": "frenzy",
+          "target": "self"
+        }
+      ]
+    }
+  ],
+  "tags": [
+    "beast",
+    "noisy"
+  ],
+  "deck": [
+    {
+      "action": "howl",
+      "count": 1
+    }
+  ],
+  "reputation": [
+    {
+      "faction": "greenwood_village",
+      "amount": 25
+    }
+  ],
+  "behaviors": [
+    {
+      "type": "fleeBelowHp",
+      "hp": 20
+    },
+    {
+      "type": "buffAllies",
+      "chance": 25
+    },
+    {
+      "type": "engage",
+      "target": "lowestHpShare"
+    },
+    {
+      "type": "specialAttack",
+      "target": "myTarget"
+    },
+    {
+      "type": "basicAttack",
+      "target": "myTarget"
+    }
+  ]
+}

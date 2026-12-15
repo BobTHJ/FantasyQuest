@@ -1,0 +1,160 @@
+[
+  {
+    "id": "palace_path_docks",
+    "type": "path",
+    "to": "isaborne_docks",
+    "text": "A long stairway beside the palace walls drops toward the harbor. Gulls wheel below, and at the bottom the masts of the docks come into view."
+  },
+  {
+    "id": "palace_path_trade_district",
+    "type": "path",
+    "to": "isaborne_trade_district",
+    "text": "{Party} follows a stream of merchants' carts along a grand avenue until the mansions give way to market squares: the Trade District."
+  },
+  {
+    "id": "docks_path_palace_district",
+    "type": "path",
+    "to": "isaborne_palace_district",
+    "text": "Behind the customs house, a long stairway climbs away from the harbor. At the top, banners fly from the palace towers."
+  },
+  {
+    "id": "docks_path_slums",
+    "type": "path",
+    "to": "isaborne_slums",
+    "text": "A dockhand points {party} down a narrow alley behind the warehouses. It winds into crowded, leaning tenements: the Slums."
+  },
+  {
+    "id": "slums_path_docks",
+    "type": "path",
+    "to": "isaborne_docks",
+    "text": "The lane slopes downhill, and soon the air smells of salt and tar. Between the tenements, the masts of the docks come into view."
+  },
+  {
+    "id": "slums_path_trade_district",
+    "type": "path",
+    "to": "isaborne_trade_district",
+    "text": "A gap between two crumbling houses opens onto a busy street. Up ahead, the noise of market stalls: the Trade District."
+  },
+  {
+    "id": "trade_path_palace_district",
+    "type": "path",
+    "to": "isaborne_palace_district",
+    "text": "Past the richest shops, the street widens into a marble avenue that climbs toward the palace."
+  },
+  {
+    "id": "trade_path_slums",
+    "type": "path",
+    "to": "isaborne_slums",
+    "text": "Behind the market stalls, a muddy back lane leads away from the bustle and into the crooked streets of the Slums."
+  },
+  {
+    "id": "isaborne_city_fountain",
+    "type": "story",
+    "icon": "⛲",
+    "text": "A broad stone fountain splashes in the middle of the square, crowned with a weathered statue. The bottom of the basin glitters with coins tossed in for luck, and fat goldfish drift lazily between them.",
+    "gathering": [
+      {
+        "skill": "fishing",
+        "table": "fountain_fishing",
+        "text": "{Leader} dangles a line into the fountain"
+      }
+    ],
+    "choices": [
+      {
+        "label": "Toss a coin for good luck (1 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 1
+          }
+        ],
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 1
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 20,
+                "text": "The coin hits the edge of the fountain and bounces away across the cobbles. This must be a bad omen.",
+                "effects": [
+                  {
+                    "type": "addBuff",
+                    "buff": "unlucky"
+                  }
+                ]
+              },
+              {
+                "weight": 30,
+                "text": "The coin lands with a plunk and sinks to the bottom. Nothing happens."
+              },
+              {
+                "weight": 49,
+                "text": "The coin splashes into the fountain. {Leader} feels lucky!",
+                "effects": [
+                  {
+                    "type": "addBuff",
+                    "buff": "lucky"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "A golden fish leaps out of the fountain, catches the coin in its mouth, and lands flapping in {leader}'s arms!",
+                "effects": [
+                  {
+                    "type": "giveItem",
+                    "item": "lucky_fish"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "isaborne_city_park",
+    "type": "story",
+    "icon": "🌳",
+    "text": "Behind a low iron railing lies a tended city park: gravel paths, clipped hedges, and flower beds bright with color. Nursemaids push prams past the benches, and a gardener in a straw hat is trimming the roses.",
+    "gathering": [
+      {
+        "skill": "herbalism",
+        "table": "city_park_herbs",
+        "text": "{Leader} searches the flower beds and hedgerows, picking carefully when the gardener isn't looking"
+      },
+      {
+        "skill": "foraging",
+        "table": "park_forage",
+        "text": "{Leader} picks through the hedgerows and orchard trees"
+      }
+    ],
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "palace_path_fencing_salle",
+    "type": "path",
+    "to": "palace_fencing_salle",
+    "conditions": [
+      {
+        "type": "record",
+        "record": "fezzin_defeats",
+        "min": 1
+      }
+    ],
+    "text": "The ring of steel on steel and a sharp voice counting \"One! Two! Again!\" lead {party} across a quiet square to a tall-windowed hall: Maestro Ilario's fencing salle."
+  }
+]

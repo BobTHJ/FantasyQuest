@@ -1,0 +1,497 @@
+[
+  {
+    "id": "chamber_informant",
+    "name": "Chamber Informant",
+    "race": "human",
+    "icon": "🕵️",
+    "faction": "gilded_chamber",
+    "level": 2,
+    "description": "A well-dressed spy in the pay of the noble houses, quick with a blade and quicker to run.",
+    "attributes": {
+      "agility": 26,
+      "dexterity": 24,
+      "perception": 26
+    },
+    "attack": {
+      "name": "Stiletto",
+      "damage": [
+        2,
+        4
+      ],
+      "damageType": "piercing"
+    },
+    "deck": [
+      {
+        "action": "quick_jab",
+        "count": 2
+      }
+    ],
+    "reputation": [
+      {
+        "faction": "gilded_chamber",
+        "amount": -150
+      }
+    ],
+    "behaviors": [
+      {
+        "type": "fleeBelowHp",
+        "hp": 30
+      },
+      {
+        "type": "healSelf",
+        "hp": 40
+      },
+      {
+        "type": "engage",
+        "target": "random"
+      },
+      {
+        "type": "specialAttack",
+        "target": "myTarget"
+      },
+      {
+        "type": "basicAttack",
+        "target": "myTarget"
+      }
+    ],
+    "extraLoot": [
+      {
+        "table": "patterns_jewelcrafting",
+        "chance": 0.06
+      }
+    ]
+  },
+  {
+    "id": "conclave_watcher",
+    "name": "Conclave Watcher",
+    "race": "human",
+    "icon": "🧿",
+    "faction": "azure_conclave",
+    "level": 2,
+    "description": "An apprentice-spy of the Magisterium in a plain grey cloak, who fights with bolts of frost.",
+    "attributes": {
+      "intelligence": 30,
+      "perception": 24,
+      "agility": 20
+    },
+    "attack": {
+      "name": "Rune-carved Staff",
+      "damage": [
+        1,
+        3
+      ],
+      "damageType": "bludgeoning"
+    },
+    "deck": [
+      {
+        "action": "frost_shard",
+        "count": 2
+      }
+    ],
+    "reputation": [
+      {
+        "faction": "azure_conclave",
+        "amount": -150
+      }
+    ],
+    "behaviors": [
+      {
+        "type": "fleeBelowHp",
+        "hp": 25
+      },
+      {
+        "type": "healSelf",
+        "hp": 40
+      },
+      {
+        "type": "avoidMelee"
+      },
+      {
+        "type": "debuffEnemy",
+        "target": "lowestHp",
+        "chance": 60
+      },
+      {
+        "type": "specialAttack",
+        "target": "lowestHp"
+      },
+      {
+        "type": "basicAttack",
+        "target": "lowestHp"
+      }
+    ],
+    "extraLoot": [
+      {
+        "table": "patterns_jewelcrafting",
+        "chance": 0.06
+      },
+      {
+        "table": "attunement_trinkets",
+        "chance": 0.06
+      },
+      {
+        "entries": [
+          {
+            "item": "mirror_shard"
+          }
+        ],
+        "chance": 0.08
+      }
+    ]
+  },
+  {
+    "id": "order_inquisitor",
+    "name": "Order Inquisitor",
+    "race": "human",
+    "icon": "⚖️",
+    "faction": "radiant_order",
+    "level": 2,
+    "description": "A grim lay-brother of the Radiant Order who hunts heretics and troublemakers with a heavy mace and holy light.",
+    "attributes": {
+      "strength": 26,
+      "constitution": 26,
+      "wisdom": 26,
+      "intelligence": 18
+    },
+    "attack": {
+      "name": "Flanged Mace",
+      "damage": [
+        2,
+        4
+      ],
+      "damageType": "bludgeoning"
+    },
+    "deck": [
+      {
+        "action": "smite",
+        "count": 1
+      }
+    ],
+    "reputation": [
+      {
+        "faction": "radiant_order",
+        "amount": -150
+      }
+    ],
+    "behaviors": [
+      {
+        "type": "fleeBelowHp",
+        "hp": 20
+      },
+      {
+        "type": "healSelf",
+        "hp": 40
+      },
+      {
+        "type": "engage",
+        "target": "random"
+      },
+      {
+        "type": "specialAttack",
+        "target": "myTarget"
+      },
+      {
+        "type": "basicAttack",
+        "target": "myTarget"
+      }
+    ],
+    "extraLoot": [
+      {
+        "table": "patterns_tailoring",
+        "chance": 0.06
+      },
+      {
+        "entries": [
+          {
+            "item": "mirror_shard"
+          }
+        ],
+        "chance": 0.08
+      }
+    ]
+  },
+  {
+    "id": "bewitched_apprentice",
+    "name": "Bewitched Apprentice",
+    "icon": "🧙‍♀️",
+    "race": "human",
+    "level": 3,
+    "description": "Ezroth's apprentice, drunk on ley-magic and fae glamour. She doesn't know who anyone is, and the magic pouring out of her doesn't care.",
+    "attributes": {
+      "intelligence": 30,
+      "wisdom": 20,
+      "agility": 18,
+      "constitution": 22,
+      "perception": 20,
+      "dexterity": 18
+    },
+    "attack": {
+      "name": "Wild spark",
+      "damage": [
+        2,
+        4
+      ],
+      "damageType": "shock",
+      "ranged": true
+    },
+    "deck": [
+      {
+        "action": "kinetic_blast",
+        "count": 2
+      },
+      {
+        "action": "arcing_zap",
+        "count": 1
+      }
+    ],
+    "procs": [
+      {
+        "name": "Overflowing Ley",
+        "on": "battleStart",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "attuned_shock",
+            "stacks": 2,
+            "target": "self"
+          },
+          {
+            "type": "addBuff",
+            "buff": "attuned_force",
+            "stacks": 1,
+            "target": "self"
+          }
+        ]
+      }
+    ],
+    "behaviors": [
+      {
+        "type": "avoidMelee"
+      },
+      {
+        "type": "specialAttack",
+        "target": "lowestHp"
+      },
+      {
+        "type": "basicAttack",
+        "target": "random"
+      }
+    ]
+  },
+  {
+    "id": "arena_pyromancer",
+    "name": "Arena Pyromancer",
+    "icon": "🔥",
+    "race": "human",
+    "level": 4,
+    "faction": "merchants_guild",
+    "description": "A battle-mage of the arena circuit, wreathed in sparks. She builds Fire Attunement and spends it on huge blasts.",
+    "attributes": {
+      "intelligence": 30,
+      "wisdom": 22,
+      "constitution": 24,
+      "agility": 18,
+      "perception": 20,
+      "dexterity": 18,
+      "strength": 14
+    },
+    "attack": {
+      "name": "Spellbolt",
+      "damage": [
+        2,
+        4
+      ],
+      "damageType": "fire",
+      "ranged": true
+    },
+    "deck": [
+      {
+        "action": "fireburst",
+        "count": 3
+      }
+    ],
+    "procs": [
+      {
+        "name": "Fire Attunement",
+        "on": "battleStart",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "attuned_fire",
+            "stacks": 2,
+            "target": "self"
+          }
+        ]
+      },
+      {
+        "name": "Channel",
+        "on": "round",
+        "chance": 0.3,
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "attuned_fire",
+            "target": "self"
+          }
+        ]
+      }
+    ],
+    "behaviors": [
+      {
+        "type": "avoidMelee"
+      },
+      {
+        "type": "specialAttack",
+        "target": "lowestHp"
+      },
+      {
+        "type": "basicAttack",
+        "target": "random"
+      }
+    ]
+  },
+  {
+    "id": "arena_stormcaller",
+    "name": "Arena Stormcaller",
+    "icon": "⚡",
+    "race": "human",
+    "level": 4,
+    "faction": "merchants_guild",
+    "description": "A crackling arena battle-mage whose zaps arc through a whole party once he is attuned.",
+    "attributes": {
+      "intelligence": 30,
+      "wisdom": 22,
+      "constitution": 24,
+      "agility": 18,
+      "perception": 20,
+      "dexterity": 18,
+      "strength": 14
+    },
+    "attack": {
+      "name": "Spellbolt",
+      "damage": [
+        2,
+        4
+      ],
+      "damageType": "shock",
+      "ranged": true
+    },
+    "deck": [
+      {
+        "action": "arcing_zap",
+        "count": 3
+      }
+    ],
+    "procs": [
+      {
+        "name": "Shock Attunement",
+        "on": "battleStart",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "attuned_shock",
+            "stacks": 2,
+            "target": "self"
+          }
+        ]
+      },
+      {
+        "name": "Channel",
+        "on": "round",
+        "chance": 0.3,
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "attuned_shock",
+            "target": "self"
+          }
+        ]
+      }
+    ],
+    "behaviors": [
+      {
+        "type": "avoidMelee"
+      },
+      {
+        "type": "specialAttack",
+        "target": "lowestHp"
+      },
+      {
+        "type": "basicAttack",
+        "target": "random"
+      }
+    ]
+  },
+  {
+    "id": "arena_frost_warden",
+    "name": "Arena Frost Warden",
+    "icon": "❄️",
+    "race": "human",
+    "level": 4,
+    "faction": "merchants_guild",
+    "description": "A cold, patient arena battle-mage who pins her foes with lances of ice.",
+    "attributes": {
+      "intelligence": 30,
+      "wisdom": 22,
+      "constitution": 24,
+      "agility": 18,
+      "perception": 20,
+      "dexterity": 18,
+      "strength": 14
+    },
+    "attack": {
+      "name": "Spellbolt",
+      "damage": [
+        2,
+        4
+      ],
+      "damageType": "frost",
+      "ranged": true
+    },
+    "deck": [
+      {
+        "action": "frost_lance",
+        "count": 3
+      }
+    ],
+    "procs": [
+      {
+        "name": "Frost Attunement",
+        "on": "battleStart",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "attuned_frost",
+            "stacks": 2,
+            "target": "self"
+          }
+        ]
+      },
+      {
+        "name": "Channel",
+        "on": "round",
+        "chance": 0.3,
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "attuned_frost",
+            "target": "self"
+          }
+        ]
+      }
+    ],
+    "behaviors": [
+      {
+        "type": "avoidMelee"
+      },
+      {
+        "type": "specialAttack",
+        "target": "lowestHp"
+      },
+      {
+        "type": "basicAttack",
+        "target": "random"
+      }
+    ]
+  }
+]

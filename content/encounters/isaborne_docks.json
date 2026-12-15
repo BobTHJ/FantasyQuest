@@ -1,0 +1,4416 @@
+[
+  {
+    "id": "docks_path_long_pier",
+    "type": "path",
+    "to": "docks_long_pier",
+    "text": "Past the fish market, a long, weathered pier runs far out into the harbour, lined with fishermen."
+  },
+  {
+    "id": "docks_path_harbourmaster",
+    "type": "path",
+    "to": "docks_harbourmaster",
+    "text": "A brass anchor hangs over a door stacked with ledgers: the Harbourmaster's Office."
+  },
+  {
+    "id": "docks_path_bazaar",
+    "type": "path",
+    "to": "docks_bazaar",
+    "text": "Colored awnings and shouting in foreign tongues: traders from a foreign ship have set up a market right on the quay, the Bazaar of Far Shores."
+  },
+  {
+    "id": "docks_path_barnacle",
+    "type": "path",
+    "to": "docks_barnacle",
+    "text": "Singing, very loud and very bad, spills out of a tavern made from an old shipwreck: the Barnacle."
+  },
+  {
+    "id": "docks_path_warehouse_row",
+    "type": "path",
+    "to": "docks_warehouse_row",
+    "text": "Behind the wharves, a long street of tall warehouses stretches away: Warehouse Row."
+  },
+  {
+    "id": "docks_path_mission",
+    "type": "path",
+    "to": "docks_seamens_mission",
+    "text": "A whitewashed hall with a painted sign: THE SEAMEN'S MISSION, FOR THE FAMILIES OF THOSE LOST AT SEA. Someone inside is humming."
+  },
+  {
+    "id": "docks_unload_ship",
+    "type": "storyChallenge",
+    "name": "Unload a Ship",
+    "icon": "📦",
+    "text": "A foreman waves {party} over. \"Two hands short! Shift these crates and I'll pay you.\"",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s0",
+        "name": "Haul crates",
+        "label": "Lift",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Put some back into it.",
+        "onSuccess": {
+          "text": "Crate after crate goes down the gangplank."
+        },
+        "onFailure": {
+          "text": "One nearly goes into the harbour."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The foreman pays up, impressed.",
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": 12
+        },
+        {
+          "type": "giveXp",
+          "amount": 2
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "\"Bit much for you, eh?\" He pays a few coppers anyway.",
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "docks_crane_accident",
+    "type": "storyChallenge",
+    "name": "Crane Accident",
+    "icon": "🏗️",
+    "text": "A crane's rope snaps! A pallet of barrels swings loose over a dockhand who hasn't noticed.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s0",
+        "name": "Dive",
+        "label": "Dodge",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Dive at him.",
+        "onSuccess": {
+          "text": "A tackle clears him just as the barrels smash down where he stood."
+        },
+        "onFailure": {
+          "text": "A step too slow."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The dockhand stares at the wreckage, then at {leader}, and buys {party} a drink at the Barnacle that night.",
+      "effects": [
+        {
+          "type": "giveXp",
+          "amount": 4
+        },
+        {
+          "type": "reputation",
+          "faction": "merchants_guild",
+          "amount": 25
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "A barrel clips the dockhand's leg. He'll live, but he won't work for a month.",
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            2,
+            4
+          ],
+          "damageType": "bludgeoning"
+        }
+      ]
+    }
+  },
+  {
+    "id": "docks_strike",
+    "type": "story",
+    "icon": "✊",
+    "text": "Dockhands have downed tools. Their union boss, a huge woman called Big Hattie, faces off against Merchant's Guild strike-breakers. \"Fair pay or no ships unloaded!\"",
+    "choices": [
+      {
+        "label": "Back the dockhands",
+        "text": "{Party} stands with the strikers. The Guild men back off, and the Guild remembers {leader}'s face.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "merchants_guild",
+            "amount": -100
+          },
+          {
+            "type": "reputation",
+            "faction": "nestors_bandits",
+            "amount": 25
+          }
+        ]
+      },
+      {
+        "label": "Back the Guild",
+        "text": "{Party} helps the Guild men break the line. Big Hattie spits at {leader}'s feet.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "merchants_guild",
+            "amount": 100
+          },
+          {
+            "type": "reputation",
+            "faction": "nestors_bandits",
+            "amount": -25
+          }
+        ]
+      },
+      {
+        "label": "Broker a deal",
+        "next": "docks_strike_deal"
+      },
+      {
+        "label": "Stay out of it"
+      }
+    ]
+  },
+  {
+    "id": "docks_strike_deal",
+    "type": "storyChallenge",
+    "name": "Broker a Deal",
+    "icon": "🤝",
+    "text": "Find a deal both sides can live with.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s0",
+        "name": "Negotiate",
+        "label": "Persuade",
+        "attribute": "charisma",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Talk both sides down from the edge.",
+        "onSuccess": {
+          "text": "Hattie and the Guild man shake hands, warily."
+        },
+        "onFailure": {
+          "text": "Both sides shout {leader} down."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "A small raise, a little less work. Nobody is happy, which means it's fair.",
+      "effects": [
+        {
+          "type": "reputation",
+          "faction": "merchants_guild",
+          "amount": 75
+        },
+        {
+          "type": "reputation",
+          "faction": "nestors_bandits",
+          "amount": 25
+        },
+        {
+          "type": "giveXp",
+          "amount": 4
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "The strike drags on."
+    }
+  },
+  {
+    "id": "docks_press_gang",
+    "type": "story",
+    "icon": "⛓️",
+    "text": "Three sailors with a cosh and a sack fall into step around {leader}. \"Fancy a trip to sea, friend? Long trip. Very long.\"",
+    "choices": [
+      {
+        "label": "Fight",
+        "next": "docks_press_gang_fight"
+      },
+      {
+        "label": "Point them at a drunk sailor instead",
+        "text": "\"He's stronger than me, honest.\" They consider the snoring sailor, shrug and take him. He'll wake up somewhere off the coast of Qasrimar.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "amount": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "docks_press_gang_fight",
+    "type": "battle",
+    "icon": "⛓️",
+    "provoked": true,
+    "text": "\"The hard way, then.\"",
+    "monsters": [
+      {
+        "id": "press_ganger",
+        "count": 3
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The press-gang limps off to find easier crew."
+      },
+      {
+        "type": "reputation",
+        "faction": "city_guard",
+        "amount": 25
+      }
+    ]
+  },
+  {
+    "id": "docks_tall_tale",
+    "type": "story",
+    "icon": "🧔",
+    "text": "A sunburnt sailor buys {leader} a drink and tells a tale: becalmed off the coast, the crew heard singing from under the water, and the next morning the cabin boy was gone, his bunk soaked through.",
+    "choices": [
+      {
+        "label": "Ask where it happened",
+        "effects": [
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "notFlag",
+                "flag": "omen_tale"
+              }
+            ],
+            "then": [
+              {
+                "type": "text",
+                "text": "🌊 \"Right here, in the harbour mouth. Three nights out of port, singing under the keel.\" The sea-singing isn't a sailors' story."
+              },
+              {
+                "type": "setFlag",
+                "flag": "omen_tale"
+              },
+              {
+                "type": "factionStat",
+                "faction": "brine_choir",
+                "stat": "omens",
+                "amount": 1
+              },
+              {
+                "type": "if",
+                "conditions": [
+                  {
+                    "type": "notFlag",
+                    "flag": "brine_started"
+                  }
+                ],
+                "then": [
+                  {
+                    "type": "setFlag",
+                    "flag": "brine_started"
+                  },
+                  {
+                    "type": "setFlag",
+                    "flag": "brine_tide_started"
+                  },
+                  {
+                    "type": "factionStat",
+                    "faction": "brine_choir",
+                    "stat": "tide",
+                    "set": 10
+                  },
+                  {
+                    "type": "startQuest",
+                    "quest": "brine_main"
+                  },
+                  {
+                    "type": "text",
+                    "text": "Somewhere under the harbour, something has begun to stir. (The Brine Choir's ritual clock, The Tide Rises, now climbs a little every day. Disrupt their rituals to push it back.)"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Laugh it off"
+      }
+    ]
+  },
+  {
+    "id": "docks_runaway_monkey",
+    "type": "story",
+    "icon": "🐒",
+    "text": "A small monkey in a tiny red waistcoat leaps onto {leader}'s shoulder, snatches a handful of coins from {his} purse and bounds off along the rigging!",
+    "choices": [
+      {
+        "label": "Chase it!",
+        "next": "docks_monkey_chase"
+      },
+      {
+        "label": "Let it go",
+        "text": "It sits on a yardarm and eats one of the coins.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "docks_monkey_chase",
+    "type": "storyChallenge",
+    "name": "Chase the Monkey",
+    "icon": "🐒",
+    "text": "Get the money back from a monkey. This is life now.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s0",
+        "name": "Climb",
+        "label": "Climb",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Up the rigging after it.",
+        "onSuccess": {
+          "text": "Cornered on a yardarm."
+        },
+        "onFailure": {
+          "text": "It throws a coin at {leader}'s head."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The monkey hands back the coins, and a shiny earring it stole from someone else. Its owner, a sailor from the Jade Lantern, is mortified.",
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": 8
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "It's gone, along with five gold.",
+      "effects": [
+        {
+          "type": "takeItem",
+          "item": "gold",
+          "count": 5
+        }
+      ]
+    }
+  },
+  {
+    "id": "docks_krunk_beasts",
+    "type": "story",
+    "icon": "🐺",
+    "text": "A crate marked KRUNK'S ARENA: LIVE ANIMALS slips from a crane and splits open on the quay. Something inside growls.",
+    "choices": [
+      {
+        "label": "Stop the beasts",
+        "next": "docks_krunk_beasts_fight"
+      },
+      {
+        "label": "Run",
+        "text": "{Party} runs. Behind, dockhands scream. Krunk's men arrive eventually with nets."
+      }
+    ]
+  },
+  {
+    "id": "docks_krunk_beasts_fight",
+    "type": "battle",
+    "icon": "🐺",
+    "provoked": true,
+    "text": "They come out snarling.",
+    "table": [
+      {
+        "id": "pack_alpha",
+        "weight": 2
+      },
+      {
+        "id": "scarfaced_wolf",
+        "weight": 2
+      },
+      {
+        "id": "roc_chick",
+        "weight": 2
+      },
+      {
+        "id": "giant_crab",
+        "weight": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "Krunk's handlers arrive with nets, far too late. One presses a fistful of prize tickets into {leader}'s hand. \"Krunk says thank you. Krunk says don't tell anyone.\""
+      },
+      {
+        "type": "giveItem",
+        "item": "prize_ticket",
+        "count": 5
+      }
+    ]
+  },
+  {
+    "id": "docks_foreign_envoy",
+    "type": "story",
+    "icon": "🎎",
+    "conditions": [
+      {
+        "type": "notSeen",
+        "encounter": "docks_envoy_escort"
+      }
+    ],
+    "text": "A nervous envoy from Tsurenai in rich silks clutches a sealed scroll. \"I must reach the Palace without being seen. There are people who don't want this treaty signed.\"",
+    "choices": [
+      {
+        "label": "Escort her",
+        "next": "docks_envoy_escort"
+      },
+      {
+        "label": "Decline"
+      }
+    ]
+  },
+  {
+    "id": "docks_envoy_escort",
+    "type": "storyChallenge",
+    "name": "Escort the Envoy",
+    "icon": "🎎",
+    "text": "Get the envoy to the Palace without anyone noticing.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s0",
+        "name": "Backstreets",
+        "label": "Lead",
+        "attribute": "wisdom",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Choose a quiet route.",
+        "onSuccess": {
+          "text": "Through the back lanes, unseen."
+        },
+        "onFailure": {
+          "text": "A man in a gold mask watches {party} pass."
+        }
+      },
+      {
+        "id": "s1",
+        "name": "Blend in",
+        "label": "Disguise",
+        "attribute": "charisma",
+        "difficulty": "average",
+        "who": "same",
+        "text": "Make her look like a fishwife.",
+        "onSuccess": {
+          "text": "Nobody looks twice."
+        },
+        "onFailure": {
+          "text": "She's far too elegant to be a fishwife."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The envoy reaches the Palace gates and presses a jade token into {leader}'s hand. \"Tsurenai does not forget.\"",
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": 40
+        },
+        {
+          "type": "giveXp",
+          "amount": 6
+        },
+        {
+          "type": "factionStat",
+          "faction": "gilded_chamber",
+          "stat": "suspicion",
+          "amount": 10
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "{Party} gets her there, but the Gilded Chamber saw everything.",
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": 20
+        },
+        {
+          "type": "factionStat",
+          "faction": "gilded_chamber",
+          "stat": "suspicion",
+          "amount": 20
+        }
+      ]
+    }
+  },
+  {
+    "id": "docks_refugee_ship",
+    "type": "story",
+    "icon": "⛵",
+    "text": "A battered ship limps into harbour, packed with refugees: reed-weavers from the southern marshes, Hizard's homeland. \"The dead came out of the marshes again,\" one says. \"Worse this time.\"",
+    "choices": [
+      {
+        "label": "Help them ashore",
+        "text": "{Party} carries children and bundles down the gangplank, and points them towards the Encampment. Hizard will want to know.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "encampment",
+            "amount": 100
+          },
+          {
+            "type": "giveXp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Watch"
+      }
+    ]
+  },
+  {
+    "id": "docks_contraband_handoff",
+    "type": "story",
+    "icon": "🤫",
+    "text": "Behind a stack of barrels, a sailor passes a heavy oilcloth bundle to one of Nestor's men. They both freeze when they see {party}.",
+    "choices": [
+      {
+        "label": "Report it to customs",
+        "text": "Inspector Dunmore's men seize the bundle. Nestor will hear who talked.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "city_guard",
+            "amount": 75
+          },
+          {
+            "type": "factionStat",
+            "faction": "nestors_bandits",
+            "stat": "suspicion",
+            "amount": 15
+          }
+        ]
+      },
+      {
+        "label": "Ask for a cut",
+        "text": "Nestor's man sighs and flips {leader} a coin. \"Saw nothing, right?\"",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 10
+          },
+          {
+            "type": "reputation",
+            "faction": "nestors_bandits",
+            "amount": 25
+          }
+        ]
+      },
+      {
+        "label": "Walk on",
+        "text": "{Party} didn't see a thing.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "nestors_bandits",
+            "amount": 10
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "docks_customs_check",
+    "type": "story",
+    "icon": "🔍",
+    "text": "Inspector Dunmore's officers are searching everyone coming off the quay. \"Bags open, please.\"",
+    "choices": [
+      {
+        "label": "Open the bags",
+        "text": "They rummage, find nothing interesting, and wave {party} on.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "city_guard",
+            "amount": 10
+          }
+        ]
+      },
+      {
+        "label": "Slip the officer 5 gold to skip it",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 5
+          }
+        ],
+        "text": "The officer pockets it and looks the other way. Dunmore, across the quay, does not.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 5
+          },
+          {
+            "type": "reputation",
+            "faction": "city_guard",
+            "amount": -25
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "docks_knitting_circle",
+    "type": "story",
+    "icon": "🧶",
+    "text": "Four old women sit on crates by the harbour wall, knitting. Their eyes never stop moving. Everyone knows they're Mother Gristle's lookouts.",
+    "choices": [
+      {
+        "label": "Ask what's happening on the docks",
+        "conditions": [
+          {
+            "type": "reputation",
+            "faction": "nestors_bandits",
+            "min": "friendly"
+          }
+        ],
+        "text": "\"Customs are short-staffed on the east quay,\" one murmurs, needles clicking. \"And there's singing under the Long Pier at night, dearie. Stay away from that.\"",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 5
+          }
+        ]
+      },
+      {
+        "label": "Tip a hat and move on"
+      }
+    ]
+  },
+  {
+    "id": "docks_midnight_singing",
+    "type": "story",
+    "icon": "🎶",
+    "conditions": [
+      {
+        "type": "notFlag",
+        "flag": "omen_singing"
+      }
+    ],
+    "text": "Late in the evening, a hymn drifts up from under the Long Pier: many voices, in no language {leader} knows. The sound makes the water ripple.",
+    "choices": [
+      {
+        "label": "Follow the singing",
+        "next": "docks_singing_follow"
+      },
+      {
+        "label": "Walk away, quickly"
+      }
+    ]
+  },
+  {
+    "id": "docks_singing_follow",
+    "type": "storyChallenge",
+    "name": "Under the Pier",
+    "icon": "🎶",
+    "text": "Climb down among the pilings without being heard.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s0",
+        "name": "Creep",
+        "label": "Sneak",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Down the slippery ladder.",
+        "onSuccess": {
+          "text": "Down to the bottom without a sound."
+        },
+        "onFailure": {
+          "text": "A boot slips on weed with a splash."
+        }
+      },
+      {
+        "id": "s1",
+        "name": "Watch",
+        "label": "Watch",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "same",
+        "text": "Look through the pilings.",
+        "onSuccess": {
+          "text": "Robed figures stand waist-deep in the black water, singing to the sea."
+        },
+        "onFailure": {
+          "text": "It's too dark to see anything."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "That's enough to see.",
+      "effects": [
+        {
+          "type": "if",
+          "conditions": [
+            {
+              "type": "notFlag",
+              "flag": "omen_singing"
+            }
+          ],
+          "then": [
+            {
+              "type": "text",
+              "text": "🌊 A dozen robed figures stand in the water under the pier, singing. When the hymn ends, every one of them ducks under the surface, and stays under far too long."
+            },
+            {
+              "type": "setFlag",
+              "flag": "omen_singing"
+            },
+            {
+              "type": "factionStat",
+              "faction": "brine_choir",
+              "stat": "omens",
+              "amount": 1
+            },
+            {
+              "type": "if",
+              "conditions": [
+                {
+                  "type": "notFlag",
+                  "flag": "brine_started"
+                }
+              ],
+              "then": [
+                {
+                  "type": "setFlag",
+                  "flag": "brine_started"
+                },
+                {
+                  "type": "setFlag",
+                  "flag": "brine_tide_started"
+                },
+                {
+                  "type": "factionStat",
+                  "faction": "brine_choir",
+                  "stat": "tide",
+                  "set": 10
+                },
+                {
+                  "type": "startQuest",
+                  "quest": "brine_main"
+                },
+                {
+                  "type": "text",
+                  "text": "Somewhere under the harbour, something has begun to stir. (The Brine Choir's ritual clock, The Tide Rises, now climbs a little every day. Disrupt their rituals to push it back.)"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "The singing stops. Footsteps splash away into the dark."
+    }
+  },
+  {
+    "id": "docks_idol_in_nets",
+    "type": "story",
+    "icon": "🗿",
+    "conditions": [
+      {
+        "type": "notFlag",
+        "flag": "omen_idol"
+      }
+    ],
+    "text": "Fishermen are arguing over their catch. Tangled in the net, among the fish, is a carved green stone idol of something with far too many arms.",
+    "choices": [
+      {
+        "label": "Look closer",
+        "effects": [
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "notFlag",
+                "flag": "omen_idol"
+              }
+            ],
+            "then": [
+              {
+                "type": "text",
+                "text": "🌊 The idol is new, the carving fresh, but crusted with barnacles as if it had lain on the seabed for years. Someone has been dropping them into the harbour."
+              },
+              {
+                "type": "setFlag",
+                "flag": "omen_idol"
+              },
+              {
+                "type": "factionStat",
+                "faction": "brine_choir",
+                "stat": "omens",
+                "amount": 1
+              },
+              {
+                "type": "if",
+                "conditions": [
+                  {
+                    "type": "notFlag",
+                    "flag": "brine_started"
+                  }
+                ],
+                "then": [
+                  {
+                    "type": "setFlag",
+                    "flag": "brine_started"
+                  },
+                  {
+                    "type": "setFlag",
+                    "flag": "brine_tide_started"
+                  },
+                  {
+                    "type": "factionStat",
+                    "faction": "brine_choir",
+                    "stat": "tide",
+                    "set": 10
+                  },
+                  {
+                    "type": "startQuest",
+                    "quest": "brine_main"
+                  },
+                  {
+                    "type": "text",
+                    "text": "Somewhere under the harbour, something has begun to stir. (The Brine Choir's ritual clock, The Tide Rises, now climbs a little every day. Disrupt their rituals to push it back.)"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave them to it"
+      }
+    ]
+  },
+  {
+    "id": "docks_drowned_walks",
+    "type": "battle",
+    "icon": "🧜",
+    "provoked": true,
+    "conditions": [
+      {
+        "type": "notFlag",
+        "flag": "omen_drowned"
+      }
+    ],
+    "text": "A fisherman screams. A drowned man they just hauled up in their net sits up, opens his white eyes, and climbs out of the boat toward {party}.",
+    "monsters": [
+      {
+        "id": "drowned_sailor",
+        "count": 2
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "omen_drowned"
+          }
+        ],
+        "then": [
+          {
+            "type": "text",
+            "text": "🌊 The drowned men's lungs are full of seawater and tiny green stones. They didn't drown by accident; they were offered."
+          },
+          {
+            "type": "setFlag",
+            "flag": "omen_drowned"
+          },
+          {
+            "type": "factionStat",
+            "faction": "brine_choir",
+            "stat": "omens",
+            "amount": 1
+          },
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "notFlag",
+                "flag": "brine_started"
+              }
+            ],
+            "then": [
+              {
+                "type": "setFlag",
+                "flag": "brine_started"
+              },
+              {
+                "type": "setFlag",
+                "flag": "brine_tide_started"
+              },
+              {
+                "type": "factionStat",
+                "faction": "brine_choir",
+                "stat": "tide",
+                "set": 10
+              },
+              {
+                "type": "startQuest",
+                "quest": "brine_main"
+              },
+              {
+                "type": "text",
+                "text": "Somewhere under the harbour, something has begun to stir. (The Brine Choir's ritual clock, The Tide Rises, now climbs a little every day. Disrupt their rituals to push it back.)"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "docks_missing_dockhand",
+    "type": "story",
+    "icon": "😢",
+    "conditions": [
+      {
+        "type": "notFlag",
+        "flag": "omen_missing"
+      }
+    ],
+    "text": "A young woman stops {leader}, red-eyed. \"My husband Tam, he works the night shift. He didn't come home. Nobody will help me look.\"",
+    "choices": [
+      {
+        "label": "Help her look",
+        "next": "docks_missing_search"
+      },
+      {
+        "label": "Sorry, there's no time to help"
+      }
+    ]
+  },
+  {
+    "id": "docks_missing_search",
+    "type": "storyChallenge",
+    "name": "Search for Tam",
+    "icon": "🔎",
+    "text": "Find out what happened to the missing dockhand.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s0",
+        "name": "Ask around",
+        "label": "Ask",
+        "attribute": "charisma",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Ask the night shift.",
+        "onSuccess": {
+          "text": "\"Tam? Went to the Seamen's Mission after shift. Said they were giving out free soup.\""
+        },
+        "onFailure": {
+          "text": "Nobody saw anything."
+        }
+      },
+      {
+        "id": "s1",
+        "name": "Search",
+        "label": "Search",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "same",
+        "text": "Search the quays.",
+        "onSuccess": {
+          "text": "At the end of the Long Pier: Tam's boots, neatly side by side, and wet footprints leading into the sea."
+        },
+        "onFailure": {
+          "text": "Nothing."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "That's enough to see.",
+      "effects": [
+        {
+          "type": "if",
+          "conditions": [
+            {
+              "type": "notFlag",
+              "flag": "omen_missing"
+            }
+          ],
+          "then": [
+            {
+              "type": "text",
+              "text": "🌊 Tam left his boots at the end of the pier and walked into the sea, after an evening at the Seamen's Mission. His wife doesn't believe it. Neither does {leader}."
+            },
+            {
+              "type": "setFlag",
+              "flag": "omen_missing"
+            },
+            {
+              "type": "factionStat",
+              "faction": "brine_choir",
+              "stat": "omens",
+              "amount": 1
+            },
+            {
+              "type": "if",
+              "conditions": [
+                {
+                  "type": "notFlag",
+                  "flag": "brine_started"
+                }
+              ],
+              "then": [
+                {
+                  "type": "setFlag",
+                  "flag": "brine_started"
+                },
+                {
+                  "type": "setFlag",
+                  "flag": "brine_tide_started"
+                },
+                {
+                  "type": "factionStat",
+                  "faction": "brine_choir",
+                  "stat": "tide",
+                  "set": 10
+                },
+                {
+                  "type": "startQuest",
+                  "quest": "brine_main"
+                },
+                {
+                  "type": "text",
+                  "text": "Somewhere under the harbour, something has begun to stir. (The Brine Choir's ritual clock, The Tide Rises, now climbs a little every day. Disrupt their rituals to push it back.)"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "No trace of him. Yet."
+    }
+  },
+  {
+    "id": "docks_chalk_drowned",
+    "type": "story",
+    "icon": "✍️",
+    "conditions": [
+      {
+        "type": "notFlag",
+        "flag": "omen_drowned_chalk"
+      },
+      {
+        "type": "flag",
+        "flag": "clue_chalk"
+      }
+    ],
+    "text": "Washed up under the harbour wall: a drowned body. Someone has chalked the Necromancer's spiral on its forehead, and someone else has scrubbed it half off and pressed a green stone into its mouth.",
+    "choices": [
+      {
+        "label": "Examine the body",
+        "effects": [
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "notFlag",
+                "flag": "omen_drowned_chalk"
+              }
+            ],
+            "then": [
+              {
+                "type": "text",
+                "text": "🌊 Two hands have fought over this corpse: the Necromancer's chalk, and the Brine Choir's green stone. They're rivals for the same city, and the same dead."
+              },
+              {
+                "type": "setFlag",
+                "flag": "omen_drowned_chalk"
+              },
+              {
+                "type": "factionStat",
+                "faction": "brine_choir",
+                "stat": "omens",
+                "amount": 1
+              },
+              {
+                "type": "if",
+                "conditions": [
+                  {
+                    "type": "notFlag",
+                    "flag": "brine_started"
+                  }
+                ],
+                "then": [
+                  {
+                    "type": "setFlag",
+                    "flag": "brine_started"
+                  },
+                  {
+                    "type": "setFlag",
+                    "flag": "brine_tide_started"
+                  },
+                  {
+                    "type": "factionStat",
+                    "faction": "brine_choir",
+                    "stat": "tide",
+                    "set": 10
+                  },
+                  {
+                    "type": "startQuest",
+                    "quest": "brine_main"
+                  },
+                  {
+                    "type": "text",
+                    "text": "Somewhere under the harbour, something has begun to stir. (The Brine Choir's ritual clock, The Tide Rises, now climbs a little every day. Disrupt their rituals to push it back.)"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "notFlag",
+                "flag": "clue_drowned_chalk"
+              }
+            ],
+            "then": [
+              {
+                "type": "text",
+                "text": "🔍 The Necromancer tried to claim a drowned body from the Brine Choir, and lost. He isn't the only one trying to take Isaborne."
+              },
+              {
+                "type": "setFlag",
+                "flag": "clue_drowned_chalk"
+              },
+              {
+                "type": "factionStat",
+                "faction": "necromancer",
+                "stat": "clues",
+                "amount": 1
+              },
+              {
+                "type": "if",
+                "conditions": [
+                  {
+                    "type": "notFlag",
+                    "flag": "necro_started"
+                  }
+                ],
+                "then": [
+                  {
+                    "type": "setFlag",
+                    "flag": "necro_started"
+                  },
+                  {
+                    "type": "startQuest",
+                    "quest": "necro_main"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "docks_ritual_breakwater",
+    "type": "story",
+    "icon": "🔥",
+    "conditions": [
+      {
+        "type": "factionStat",
+        "faction": "brine_choir",
+        "stat": "omens",
+        "min": 2
+      },
+      {
+        "type": "notFlag",
+        "flag": "brine_choir_defeated"
+      },
+      {
+        "type": "notDoneToday",
+        "key": "brine_ritual"
+      }
+    ],
+    "text": "On the breakwater, robed Brine Choir cultists ring a circle of green fires, singing to the sea. The water is rising around their feet, and it shouldn't be.",
+    "choices": [
+      {
+        "label": "Break up the ritual",
+        "effects": [
+          {
+            "type": "markToday",
+            "key": "brine_ritual"
+          }
+        ],
+        "next": "docks_ritual_fight"
+      },
+      {
+        "label": "Leave them to it",
+        "text": "The hymn swells behind {party}. The tide rises.",
+        "effects": [
+          {
+            "type": "markToday",
+            "key": "brine_ritual"
+          },
+          {
+            "type": "factionStat",
+            "faction": "brine_choir",
+            "stat": "tide",
+            "amount": 5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "docks_ritual_fight",
+    "type": "battle",
+    "icon": "🔥",
+    "provoked": true,
+    "text": "The singing stops. Every hooded head turns towards {party}.",
+    "table": [
+      {
+        "id": "brine_cultist",
+        "weight": 3
+      },
+      {
+        "id": "brine_acolyte",
+        "weight": 3
+      },
+      {
+        "id": "deepspawn",
+        "weight": 1
+      }
+    ],
+    "threatBonus": 1,
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "{Leader} kicks the green fires into the sea. The water drops back with a sigh."
+      },
+      {
+        "type": "factionStat",
+        "faction": "brine_choir",
+        "stat": "tide",
+        "amount": -20
+      },
+      {
+        "type": "reputation",
+        "faction": "city_guard",
+        "amount": 50
+      }
+    ]
+  },
+  {
+    "id": "docks_vessaline_grain",
+    "type": "story",
+    "icon": "🌾",
+    "text": "Lady Vessaline's steward is buying up a whole grain ship's cargo, paying well over the market price. \"For her ladyship's charity in the Slums,\" he says loudly, to anyone listening.",
+    "choices": [
+      {
+        "label": "Ask the grain merchant",
+        "text": "\"Buying it all, she is. Bread prices'll double in the city by spring. Then she gives it away free in the Slums, and everyone loves her.\" Clever.",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "vessaline_grain_known"
+          }
+        ]
+      },
+      {
+        "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "docks_hollow_crown",
+    "type": "story",
+    "icon": "👑",
+    "conditions": [
+      {
+        "type": "flag",
+        "flag": "necro_pits_cleared"
+      },
+      {
+        "type": "flag",
+        "flag": "brine_choir_defeated"
+      },
+      {
+        "type": "notSeen",
+        "encounter": "docks_hollow_crown"
+      }
+    ],
+    "text": "On the end of the Long Pier, {leader} lays out the Necromancer's sealed letter beside the note from Sister Morwenna's hymnal. The same crowned skull. The same hand.",
+    "choices": [
+      {
+        "label": "Think it through",
+        "text": "The Hollow Crown was never the cult's rival. He wanted them to succeed: a drowned city is a city full of dead, and the dead are his. Two plots, one hand. And the trail leads out through the Pauper's Gate, to the barrows of Kedric.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "amount": 15
+          },
+          {
+            "type": "setFlag",
+            "flag": "hollow_crown_revealed"
+          },
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "notFlag",
+                "flag": "necro_rites_begun"
+              },
+              {
+                "type": "notFlag",
+                "flag": "necromancer_defeated"
+              }
+            ],
+            "then": [
+              {
+                "type": "setFlag",
+                "flag": "necro_rites_begun"
+              },
+              {
+                "type": "factionStat",
+                "faction": "necromancer",
+                "stat": "dread",
+                "set": 0
+              },
+              {
+                "type": "text",
+                "text": "💀 Somewhere, the Necromancer has begun his great work. Dread will rise every day now, and with it, one by one, his Rites will be done, unless {party} stops them."
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "row_loading_job",
+    "type": "storyChallenge",
+    "name": "Loading Job",
+    "icon": "📦",
+    "text": "A Merchant's Guild clerk needs a wagon loaded before the tide turns.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s0",
+        "name": "Load",
+        "label": "Lift",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Heave the bales up.",
+        "onSuccess": {
+          "text": "The wagon's loaded in record time."
+        },
+        "onFailure": {
+          "text": "A bale bursts open everywhere."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The clerk pays up and notes {leader}'s name.",
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": 10
+        },
+        {
+          "type": "reputation",
+          "faction": "merchants_guild",
+          "amount": 25
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "The clerk sighs and pays half.",
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": 5
+        }
+      ]
+    }
+  },
+  {
+    "id": "row_guild_inspector",
+    "type": "story",
+    "icon": "📋",
+    "text": "A Merchant's Guild inspector is checking warehouse seals. \"Seen anything odd? Crates going in at night? No paperwork?\"",
+    "choices": [
+      {
+        "label": "Mention Warehouse Nine",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "nestor_contact"
+          }
+        ],
+        "text": "His eyes light up. Nestor won't be thankful.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "merchants_guild",
+            "amount": 75
+          },
+          {
+            "type": "factionStat",
+            "faction": "nestors_bandits",
+            "stat": "suspicion",
+            "amount": 15
+          }
+        ]
+      },
+      {
+        "label": "Nothing to report"
+      }
+    ]
+  },
+  {
+    "id": "row_rival_smugglers",
+    "type": "story",
+    "icon": "🏴‍☠️",
+    "text": "Black Gannet pirates from Port Vey are prying open one of Nestor's warehouses. \"Nestor's had this harbour long enough.\"",
+    "choices": [
+      {
+        "label": "Stop them",
+        "next": "row_rival_fight"
+      },
+      {
+        "label": "Not the party's fight"
+      }
+    ]
+  },
+  {
+    "id": "row_rival_fight",
+    "type": "battle",
+    "icon": "🏴‍☠️",
+    "provoked": true,
+    "text": "The pirates draw cutlasses.",
+    "monsters": [
+      {
+        "id": "gannet_cutthroat",
+        "count": 2
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "Nestor's people will hear about this."
+      },
+      {
+        "type": "reputation",
+        "faction": "nestors_bandits",
+        "amount": 100
+      }
+    ]
+  },
+  {
+    "id": "row_warehouse_rats",
+    "type": "battle",
+    "icon": "🐀",
+    "text": "A grain warehouse is overrun with rats, and they don't want to leave.",
+    "table": [
+      {
+        "id": "giant_rat",
+        "weight": 3
+      },
+      {
+        "id": "skittering_rat",
+        "weight": 3
+      },
+      {
+        "id": "rat_matriarch",
+        "weight": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "reputation",
+        "faction": "merchants_guild",
+        "amount": 25
+      }
+    ]
+  },
+  {
+    "id": "row_gilded_ship",
+    "type": "story",
+    "icon": "🎩",
+    "text": "Armed men in Gilded Chamber livery guard a ship unloading long, coffin-sized crates straight into a Chamber warehouse at dusk. No customs officer in sight.",
+    "choices": [
+      {
+        "label": "Watch closely",
+        "next": "row_gilded_watch"
+      },
+      {
+        "label": "Keep heads down"
+      }
+    ]
+  },
+  {
+    "id": "row_gilded_watch",
+    "type": "storyChallenge",
+    "name": "Watch the Chamber's Ship",
+    "icon": "👀",
+    "text": "See what the Chamber doesn't want seen.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s0",
+        "name": "Watch",
+        "label": "Watch",
+        "attribute": "perception",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Look for a label, a mark, anything.",
+        "onSuccess": {
+          "text": "One crate cracks open: Tsurenai steel, enough to arm a small army."
+        },
+        "onFailure": {
+          "text": "A guard looks over. Time to leave."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "Someone in the Gilded Chamber is buying weapons, quietly, in bulk.",
+      "effects": [
+        {
+          "type": "setFlag",
+          "flag": "chamber_weapons_seen"
+        },
+        {
+          "type": "giveXp",
+          "amount": 5
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "Nothing learned, except that they're watching for watchers."
+    }
+  },
+  {
+    "id": "pier_fishing_contest",
+    "type": "story",
+    "icon": "🏆",
+    "conditions": [
+      {
+        "type": "notDoneToday",
+        "key": "fishing_contest"
+      }
+    ],
+    "text": "Barnaby Hook is running his daily fishing contest. \"One gold to enter, biggest fish by sundown wins the pot!\"",
+    "choices": [
+      {
+        "label": "Enter (1 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 1
+          }
+        ],
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 1
+          },
+          {
+            "type": "markToday",
+            "key": "fishing_contest"
+          }
+        ],
+        "next": "pier_contest_fish"
+      },
+      {
+        "label": "Just watch"
+      }
+    ]
+  },
+  {
+    "id": "pier_contest_fish",
+    "type": "storyChallenge",
+    "name": "Fishing Contest",
+    "icon": "🎣",
+    "text": "Land the biggest fish on the pier.",
+    "goal": {
+      "successes": 2,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s0",
+        "name": "Read the water",
+        "label": "Watch",
+        "attribute": "wisdom",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Find where the big ones are.",
+        "onSuccess": {
+          "text": "A dark shape moves under the pier."
+        },
+        "onFailure": {
+          "text": "Nothing's biting here."
+        }
+      },
+      {
+        "id": "s1",
+        "name": "Land it",
+        "label": "Reel",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "same",
+        "text": "It's a big one!",
+        "onSuccess": {
+          "text": "Up it comes. The crowd gasps."
+        },
+        "onFailure": {
+          "text": "The line snaps."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "{Leader}'s sea bass is the biggest of the day! Barnaby hands over the pot and a little bottle of his secret fishing tonic.",
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": 15
+        },
+        {
+          "type": "giveItem",
+          "item": "potion_fishing",
+          "count": 1
+        },
+        {
+          "type": "giveItem",
+          "item": "silver_sea_bass",
+          "count": 1
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "An old woman with a bucket wins again. She always wins."
+    }
+  },
+  {
+    "id": "pier_strange_catch",
+    "type": "story",
+    "icon": "🐡",
+    "conditions": [
+      {
+        "type": "notFlag",
+        "flag": "omen_eyes"
+      }
+    ],
+    "text": "A boy on the pier lands a fish and drops his rod with a yell. The fish has eleven eyes, and all of them are looking at {leader}.",
+    "choices": [
+      {
+        "label": "Take it to Barnaby",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "many_eyed_fish",
+            "count": 1
+          },
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "notFlag",
+                "flag": "omen_eyes"
+              }
+            ],
+            "then": [
+              {
+                "type": "text",
+                "text": "🌊 Barnaby goes pale. \"Not since my grandfather's time. When they come up with eyes like that, something's waking down there.\""
+              },
+              {
+                "type": "setFlag",
+                "flag": "omen_eyes"
+              },
+              {
+                "type": "factionStat",
+                "faction": "brine_choir",
+                "stat": "omens",
+                "amount": 1
+              },
+              {
+                "type": "if",
+                "conditions": [
+                  {
+                    "type": "notFlag",
+                    "flag": "brine_started"
+                  }
+                ],
+                "then": [
+                  {
+                    "type": "setFlag",
+                    "flag": "brine_started"
+                  },
+                  {
+                    "type": "setFlag",
+                    "flag": "brine_tide_started"
+                  },
+                  {
+                    "type": "factionStat",
+                    "faction": "brine_choir",
+                    "stat": "tide",
+                    "set": 10
+                  },
+                  {
+                    "type": "startQuest",
+                    "quest": "brine_main"
+                  },
+                  {
+                    "type": "text",
+                    "text": "Somewhere under the harbour, something has begun to stir. (The Brine Choir's ritual clock, The Tide Rises, now climbs a little every day. Disrupt their rituals to push it back.)"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pier_giant_crab",
+    "type": "battle",
+    "icon": "🦀",
+    "text": "The planks shudder. A crab the size of a cart heaves itself onto the pier, claws clacking.",
+    "monsters": [
+      {
+        "id": "giant_crab",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "Barnaby looks at the crab and licks his lips. \"That'll feed the whole pier.\""
+      },
+      {
+        "type": "giveItem",
+        "item": "raw_meat",
+        "count": 2
+      }
+    ]
+  },
+  {
+    "id": "pier_gulls",
+    "type": "story",
+    "icon": "🕊️",
+    "text": "A gull lands beside {leader}, looks {him} dead in the eye, and is joined by forty friends.",
+    "choices": [
+      {
+        "label": "Guard the food",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "fresh_bread"
+          }
+        ],
+        "text": "A swooping gull makes off with a loaf anyway. The others cheer.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "fresh_bread"
+          }
+        ]
+      },
+      {
+        "label": "Back away slowly",
+        "text": "The gulls watch {party} go. They'll remember."
+      }
+    ]
+  },
+  {
+    "id": "pier_barnaby_legend",
+    "type": "story",
+    "icon": "🎣",
+    "npc": "barnaby_hook",
+    "conditions": [
+      {
+        "type": "factionStat",
+        "faction": "brine_choir",
+        "stat": "omens",
+        "min": 1
+      },
+      {
+        "type": "notFlag",
+        "flag": "omen_barnaby"
+      }
+    ],
+    "text": "Barnaby sees the look on {leader}'s face and pats the bench. \"You've seen something. Sit. I'll tell you about the Drowned Father.\"",
+    "choices": [
+      {
+        "label": "Listen",
+        "effects": [
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "notFlag",
+                "flag": "omen_barnaby"
+              }
+            ],
+            "then": [
+              {
+                "type": "text",
+                "text": "🌊 \"Thalgorr, the old folk called him. Sleeps under the harbour. Every hundred years or so, fools try to sing him awake. Last time, the sea came over the wall and took half the docks. My grandfather saw it.\""
+              },
+              {
+                "type": "setFlag",
+                "flag": "omen_barnaby"
+              },
+              {
+                "type": "factionStat",
+                "faction": "brine_choir",
+                "stat": "omens",
+                "amount": 1
+              },
+              {
+                "type": "if",
+                "conditions": [
+                  {
+                    "type": "notFlag",
+                    "flag": "brine_started"
+                  }
+                ],
+                "then": [
+                  {
+                    "type": "setFlag",
+                    "flag": "brine_started"
+                  },
+                  {
+                    "type": "setFlag",
+                    "flag": "brine_tide_started"
+                  },
+                  {
+                    "type": "factionStat",
+                    "faction": "brine_choir",
+                    "stat": "tide",
+                    "set": 10
+                  },
+                  {
+                    "type": "startQuest",
+                    "quest": "brine_main"
+                  },
+                  {
+                    "type": "text",
+                    "text": "Somewhere under the harbour, something has begun to stir. (The Brine Choir's ritual clock, The Tide Rises, now climbs a little every day. Disrupt their rituals to push it back.)"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "mission_hymn",
+    "type": "storyChallenge",
+    "name": "The Mission Hymn",
+    "icon": "🎶",
+    "text": "The widows at the Mission sing a hymn for the drowned. Listen closely.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s0",
+        "name": "Listen",
+        "label": "Listen",
+        "attribute": "wisdom",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Listen past the tune to the words.",
+        "onSuccess": {
+          "text": "The words aren't mourning the drowned. They're calling something up."
+        },
+        "onFailure": {
+          "text": "It's just a sad old hymn."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "That's enough to see.",
+      "effects": [
+        {
+          "type": "if",
+          "conditions": [
+            {
+              "type": "notFlag",
+              "flag": "omen_mission"
+            }
+          ],
+          "then": [
+            {
+              "type": "text",
+              "text": "🌊 The Mission hymn isn't a lament. It's the same song the robed figures sing under the pier: a waking song."
+            },
+            {
+              "type": "setFlag",
+              "flag": "omen_mission"
+            },
+            {
+              "type": "factionStat",
+              "faction": "brine_choir",
+              "stat": "omens",
+              "amount": 1
+            },
+            {
+              "type": "if",
+              "conditions": [
+                {
+                  "type": "notFlag",
+                  "flag": "brine_started"
+                }
+              ],
+              "then": [
+                {
+                  "type": "setFlag",
+                  "flag": "brine_started"
+                },
+                {
+                  "type": "setFlag",
+                  "flag": "brine_tide_started"
+                },
+                {
+                  "type": "factionStat",
+                  "faction": "brine_choir",
+                  "stat": "tide",
+                  "set": 10
+                },
+                {
+                  "type": "startQuest",
+                  "quest": "brine_main"
+                },
+                {
+                  "type": "text",
+                  "text": "Somewhere under the harbour, something has begun to stir. (The Brine Choir's ritual clock, The Tide Rises, now climbs a little every day. Disrupt their rituals to push it back.)"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "Just a hymn. Probably."
+    }
+  },
+  {
+    "id": "mission_cellar_search",
+    "type": "storyChallenge",
+    "name": "Search the Cellar",
+    "icon": "🚪",
+    "text": "Find out where the water is coming from.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s0",
+        "name": "Search",
+        "label": "Search",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Search the flooded cellar.",
+        "onSuccess": {
+          "text": "Behind a rack of barrels: a hole in the wall, and steps down to the sea caves."
+        },
+        "onFailure": {
+          "text": "Just barrels and damp."
+        }
+      },
+      {
+        "id": "s1",
+        "name": "Squeeze",
+        "label": "Climb",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "same",
+        "text": "Squeeze through the gap.",
+        "onSuccess": {
+          "text": "Through."
+        },
+        "onFailure": {
+          "text": "Stuck, briefly and embarrassingly."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The steps lead down into the sea caves under the harbour.",
+      "effects": [
+        {
+          "type": "setFlag",
+          "flag": "found_mission_tunnel"
+        },
+        {
+          "type": "openPath",
+          "from": "docks_seamens_mission",
+          "to": "docks_sea_caves"
+        },
+        {
+          "type": "openPath",
+          "from": "isaborne_docks",
+          "to": "docks_sea_caves"
+        },
+        {
+          "type": "openPath",
+          "from": "docks_sea_caves",
+          "to": "docks_seamens_mission"
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "Sister Morwenna appears in the doorway. \"Lost, child?\" Time to leave."
+    }
+  },
+  {
+    "id": "barnacle_shanty_contest",
+    "type": "storyChallenge",
+    "name": "Shanty Contest",
+    "icon": "🎶",
+    "text": "Sing louder, longer and better than a room full of drunk sailors.",
+    "goal": {
+      "successes": 2,
+      "failures": 1,
+      "successLabel": "Cheers",
+      "failureLabel": "Boos",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s0",
+        "name": "First verse",
+        "label": "Sing",
+        "attribute": "charisma",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Belt it out.",
+        "onSuccess": {
+          "text": "The room joins the chorus."
+        },
+        "onFailure": {
+          "text": "Someone throws a herring."
+        }
+      },
+      {
+        "id": "s1",
+        "name": "The long note",
+        "label": "Hold it",
+        "attribute": "constitution",
+        "difficulty": "average",
+        "who": "same",
+        "text": "Hold the last note longer than anyone.",
+        "onSuccess": {
+          "text": "The windows rattle. The room erupts."
+        },
+        "onFailure": {
+          "text": "Out of breath."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "Peg Saltmarsh declares {leader} the winner and drapes a tarred bosun's coat over {his} shoulders. The sailors carry {him} round the room.",
+      "effects": [
+        {
+          "type": "if",
+          "conditions": [
+            {
+              "type": "notFlag",
+              "flag": "shanty_coat"
+            }
+          ],
+          "then": [
+            {
+              "type": "giveItem",
+              "item": "bosuns_tarred_coat",
+              "count": 1
+            },
+            {
+              "type": "setFlag",
+              "flag": "shanty_coat"
+            }
+          ],
+          "else": [
+            {
+              "type": "giveItem",
+              "item": "gold",
+              "count": 10
+            }
+          ]
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "A one-eyed sailor with a voice like a foghorn wins again."
+    }
+  },
+  {
+    "id": "barnacle_arm_wrestle",
+    "type": "storyChallenge",
+    "name": "Arm-Wrestling",
+    "icon": "💪",
+    "text": "Elbows on the barrel.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Win",
+      "failureLabel": "Lose",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s0",
+        "name": "Wrestle",
+        "label": "Push",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Push!",
+        "onSuccess": {
+          "text": "His knuckles hit the barrel."
+        },
+        "onFailure": {
+          "text": "Knuckles hit the barrel."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The sailor pays up with good grace.",
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": 20
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "He pockets the stake and offers a rematch."
+    }
+  },
+  {
+    "id": "big_shipment_customs",
+    "type": "story",
+    "icon": "🔍",
+    "text": "At the customs house, Inspector Dunmore's officers are checking every crate. The party's crate hums gently.",
+    "choices": [
+      {
+        "label": "Bribe the officer (40 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 40
+          }
+        ],
+        "text": "The officer pockets the gold and stamps the crate without looking.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 40
+          }
+        ],
+        "next": "big_shipment_buyer"
+      },
+      {
+        "label": "Sneak it past",
+        "next": "big_shipment_sneak"
+      },
+      {
+        "label": "Hand it to Inspector Dunmore",
+        "text": "Dunmore opens the crate, sees the idol, and swears. \"Cultists. Smugglers. In my harbour.\" He confiscates it. Nestor will know exactly who did this.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "city_guard",
+            "amount": 300
+          },
+          {
+            "type": "reputation",
+            "faction": "merchants_guild",
+            "amount": 100
+          },
+          {
+            "type": "reputation",
+            "faction": "nestors_bandits",
+            "amount": -300
+          },
+          {
+            "type": "factionStat",
+            "faction": "nestors_bandits",
+            "stat": "suspicion",
+            "amount": 30
+          },
+          {
+            "type": "setFlag",
+            "flag": "big_shipment_done"
+          },
+          {
+            "type": "setFlag",
+            "flag": "big_shipment_betrayed"
+          },
+          {
+            "type": "questProgress",
+            "quest": "nestor_big_shipment"
+          },
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "notFlag",
+                "flag": "omen_crate"
+              }
+            ],
+            "then": [
+              {
+                "type": "if",
+                "conditions": [
+                  {
+                    "type": "notFlag",
+                    "flag": "omen_crate"
+                  }
+                ],
+                "then": [
+                  {
+                    "type": "text",
+                    "text": "🌊 Nestor was smuggling a Brine Choir idol to the Seamen's Mission."
+                  },
+                  {
+                    "type": "setFlag",
+                    "flag": "omen_crate"
+                  },
+                  {
+                    "type": "factionStat",
+                    "faction": "brine_choir",
+                    "stat": "omens",
+                    "amount": 1
+                  },
+                  {
+                    "type": "if",
+                    "conditions": [
+                      {
+                        "type": "notFlag",
+                        "flag": "brine_started"
+                      }
+                    ],
+                    "then": [
+                      {
+                        "type": "setFlag",
+                        "flag": "brine_started"
+                      },
+                      {
+                        "type": "setFlag",
+                        "flag": "brine_tide_started"
+                      },
+                      {
+                        "type": "factionStat",
+                        "faction": "brine_choir",
+                        "stat": "tide",
+                        "set": 10
+                      },
+                      {
+                        "type": "startQuest",
+                        "quest": "brine_main"
+                      },
+                      {
+                        "type": "text",
+                        "text": "Somewhere under the harbour, something has begun to stir. (The Brine Choir's ritual clock, The Tide Rises, now climbs a little every day. Disrupt their rituals to push it back.)"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "big_shipment_sneak",
+    "type": "storyChallenge",
+    "name": "Sneak the Crate Past Customs",
+    "icon": "🤫",
+    "text": "Get a humming crate past a customs house.",
+    "goal": {
+      "successes": 2,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s0",
+        "name": "Distract",
+        "label": "Distract",
+        "attribute": "charisma",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Start a loud argument about herring prices.",
+        "onSuccess": {
+          "text": "The officers are all looking the other way."
+        },
+        "onFailure": {
+          "text": "\"Nice try. Bags open.\""
+        }
+      },
+      {
+        "id": "s1",
+        "name": "Slip past",
+        "label": "Sneak",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "same",
+        "text": "Wheel it through while they're busy.",
+        "onSuccess": {
+          "text": "Through."
+        },
+        "onFailure": {
+          "text": "A wheel squeaks."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "Through customs with the crate.",
+      "next": "big_shipment_buyer"
+    },
+    "onFailure": {
+      "text": "An officer stops {leader}. {Party} leaves the crate on the quay and walks away briskly. Bosun Krake fishes it back later, furious.",
+      "effects": [
+        {
+          "type": "factionStat",
+          "faction": "nestors_bandits",
+          "stat": "suspicion",
+          "amount": 10
+        }
+      ]
+    }
+  },
+  {
+    "id": "big_shipment_buyer",
+    "type": "story",
+    "icon": "🕊️",
+    "text": "The buyers wait behind the Seamen's Mission: three figures in sea-green robes. \"The Father's gift,\" one breathes. \"Bring it to us.\"",
+    "choices": [
+      {
+        "label": "Deliver the crate",
+        "text": "They carry it inside, singing softly. Krake's money arrives that night. Somewhere under the harbour, the hymn grows louder.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 80
+          },
+          {
+            "type": "reputation",
+            "faction": "nestors_bandits",
+            "amount": 300
+          },
+          {
+            "type": "factionStat",
+            "faction": "brine_choir",
+            "stat": "tide",
+            "amount": 15
+          },
+          {
+            "type": "setFlag",
+            "flag": "big_shipment_done"
+          },
+          {
+            "type": "questProgress",
+            "quest": "nestor_big_shipment"
+          }
+        ]
+      },
+      {
+        "label": "Smash the idol",
+        "text": "{Leader} tips the crate and brings a heel down on the idol. It shatters with a sound like a wave breaking. The robed figures scream and flee. Nestor won't be paid, and won't be pleased.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "nestors_bandits",
+            "amount": -100
+          },
+          {
+            "type": "factionStat",
+            "faction": "brine_choir",
+            "stat": "tide",
+            "amount": -20
+          },
+          {
+            "type": "setFlag",
+            "flag": "big_shipment_done"
+          },
+          {
+            "type": "questProgress",
+            "quest": "nestor_big_shipment"
+          },
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "notFlag",
+                "flag": "omen_crate"
+              }
+            ],
+            "then": [
+              {
+                "type": "if",
+                "conditions": [
+                  {
+                    "type": "notFlag",
+                    "flag": "omen_crate"
+                  }
+                ],
+                "then": [
+                  {
+                    "type": "text",
+                    "text": "🌊 Nestor was smuggling a Brine Choir idol to the Seamen's Mission."
+                  },
+                  {
+                    "type": "setFlag",
+                    "flag": "omen_crate"
+                  },
+                  {
+                    "type": "factionStat",
+                    "faction": "brine_choir",
+                    "stat": "omens",
+                    "amount": 1
+                  },
+                  {
+                    "type": "if",
+                    "conditions": [
+                      {
+                        "type": "notFlag",
+                        "flag": "brine_started"
+                      }
+                    ],
+                    "then": [
+                      {
+                        "type": "setFlag",
+                        "flag": "brine_started"
+                      },
+                      {
+                        "type": "setFlag",
+                        "flag": "brine_tide_started"
+                      },
+                      {
+                        "type": "factionStat",
+                        "faction": "brine_choir",
+                        "stat": "tide",
+                        "set": 10
+                      },
+                      {
+                        "type": "startQuest",
+                        "quest": "brine_main"
+                      },
+                      {
+                        "type": "text",
+                        "text": "Somewhere under the harbour, something has begun to stir. (The Brine Choir's ritual clock, The Tide Rises, now climbs a little every day. Disrupt their rituals to push it back.)"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Take it back to Krake and tell him what's inside",
+        "text": "Krake stares at the idol for a long time. \"Nestor doesn't deal with cults. Nestor will want words with these singers.\" He's grateful. Nestor's people will be watching the Mission now.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "nestors_bandits",
+            "amount": 200
+          },
+          {
+            "type": "setFlag",
+            "flag": "nestor_vs_choir"
+          },
+          {
+            "type": "setFlag",
+            "flag": "big_shipment_done"
+          },
+          {
+            "type": "questProgress",
+            "quest": "nestor_big_shipment"
+          },
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "notFlag",
+                "flag": "omen_crate"
+              }
+            ],
+            "then": [
+              {
+                "type": "if",
+                "conditions": [
+                  {
+                    "type": "notFlag",
+                    "flag": "omen_crate"
+                  }
+                ],
+                "then": [
+                  {
+                    "type": "text",
+                    "text": "🌊 Nestor was smuggling a Brine Choir idol to the Seamen's Mission."
+                  },
+                  {
+                    "type": "setFlag",
+                    "flag": "omen_crate"
+                  },
+                  {
+                    "type": "factionStat",
+                    "faction": "brine_choir",
+                    "stat": "omens",
+                    "amount": 1
+                  },
+                  {
+                    "type": "if",
+                    "conditions": [
+                      {
+                        "type": "notFlag",
+                        "flag": "brine_started"
+                      }
+                    ],
+                    "then": [
+                      {
+                        "type": "setFlag",
+                        "flag": "brine_started"
+                      },
+                      {
+                        "type": "setFlag",
+                        "flag": "brine_tide_started"
+                      },
+                      {
+                        "type": "factionStat",
+                        "faction": "brine_choir",
+                        "stat": "tide",
+                        "set": 10
+                      },
+                      {
+                        "type": "startQuest",
+                        "quest": "brine_main"
+                      },
+                      {
+                        "type": "text",
+                        "text": "Somewhere under the harbour, something has begun to stir. (The Brine Choir's ritual clock, The Tide Rises, now climbs a little every day. Disrupt their rituals to push it back.)"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "caves_drowned",
+    "type": "battle",
+    "icon": "🧜",
+    "text": "Drowned sailors shamble out of the dark water.",
+    "table": [
+      {
+        "id": "drowned_sailor",
+        "weight": 3
+      },
+      {
+        "id": "deepspawn",
+        "weight": 1
+      }
+    ]
+  },
+  {
+    "id": "caves_acolytes",
+    "type": "battle",
+    "icon": "🐚",
+    "text": "Brine Choir acolytes, carrying green lanterns, stop dead when they see {party}.",
+    "table": [
+      {
+        "id": "brine_acolyte",
+        "weight": 3
+      },
+      {
+        "id": "brine_cultist",
+        "weight": 2
+      }
+    ]
+  },
+  {
+    "id": "caves_deepspawn",
+    "type": "battle",
+    "icon": "🐟",
+    "text": "Something with gills and too many teeth heaves itself out of a pool.",
+    "table": [
+      {
+        "id": "deepspawn",
+        "weight": 3
+      },
+      {
+        "id": "giant_crab",
+        "weight": 1
+      }
+    ]
+  },
+  {
+    "id": "caves_tide_pool",
+    "type": "story",
+    "icon": "🐚",
+    "text": "A tide pool glitters with things the smugglers dropped over the years.",
+    "choices": [
+      {
+        "label": "Search the pool",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 50,
+                "text": "Old coins.",
+                "effects": [
+                  {
+                    "type": "giveItem",
+                    "item": "gold",
+                    "count": 15
+                  }
+                ]
+              },
+              {
+                "weight": 30,
+                "text": "A smuggler's forgotten stash.",
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "common_gear",
+                    "rolls": 1
+                  }
+                ]
+              },
+              {
+                "weight": 20,
+                "text": "A crab pinches, hard.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      1,
+                      3
+                    ],
+                    "damageType": "piercing"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave it"
+      }
+    ]
+  },
+  {
+    "id": "caves_ritual",
+    "type": "story",
+    "icon": "🔥",
+    "conditions": [
+      {
+        "type": "notFlag",
+        "flag": "brine_choir_defeated"
+      },
+      {
+        "type": "notDoneToday",
+        "key": "caves_ritual"
+      }
+    ],
+    "text": "In a side cave, acolytes are feeding a green fire with dried seaweed and singing. Behind them, the water level is visibly rising.",
+    "choices": [
+      {
+        "label": "Stop them",
+        "effects": [
+          {
+            "type": "markToday",
+            "key": "caves_ritual"
+          }
+        ],
+        "next": "docks_ritual_fight"
+      },
+      {
+        "label": "Leave them"
+      }
+    ]
+  },
+  {
+    "id": "drowned_grotto_finale",
+    "type": "battle",
+    "icon": "🐙",
+    "provoked": true,
+    "text": "{Party} bursts through the weed. Morwenna turns, still singing, and the great pool boils. Something vast rises from it: tentacles, coral, a hundred drowned eyes.",
+    "monsters": [
+      {
+        "id": "avatar_of_thalgorr",
+        "count": 1
+      },
+      {
+        "id": "morwenna_voice",
+        "count": 1
+      },
+      {
+        "id": "brine_cultist",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The avatar sinks back into the pool with a sound like the whole sea sighing. Morwenna's hymn dies with her. The green light goes out. In the silence, {leader} finds her hymnal floating on the black water."
+      },
+      {
+        "type": "giveItem",
+        "item": "choir_hymnal",
+        "count": 1
+      },
+      {
+        "type": "setFlag",
+        "flag": "brine_choir_defeated"
+      },
+      {
+        "type": "clearFlag",
+        "flag": "brine_tide_started"
+      },
+      {
+        "type": "factionStat",
+        "faction": "brine_choir",
+        "stat": "tide",
+        "set": 0
+      },
+      {
+        "type": "questProgress",
+        "quest": "brine_main"
+      },
+      {
+        "type": "giveXp",
+        "amount": 25
+      },
+      {
+        "type": "reputation",
+        "faction": "city_guard",
+        "amount": 200
+      }
+    ]
+  },
+  {
+    "id": "docks_drowned_night",
+    "type": "battle",
+    "icon": "🌊",
+    "provoked": true,
+    "text": "DROWNED NIGHT. The harbour bells are ringing. The sea has come over the wall, and out of it march the drowned, the deepspawn, and the Choir singing behind them. Dockhands flee. The Guard is nowhere. It's up to {party}.",
+    "first": "drowned_night_horror",
+    "table": [
+      {
+        "id": "drowned_sailor",
+        "weight": 3
+      },
+      {
+        "id": "deepspawn",
+        "weight": 2
+      },
+      {
+        "id": "brine_cultist",
+        "weight": 2
+      }
+    ],
+    "threatBonus": 3,
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The Tidecaller Horror falls, and the sea pulls back with a roar. The drowned collapse where they stand. Dawn finds the docks wrecked, but standing. The Choir's ritual is set back, for now."
+      },
+      {
+        "type": "reputation",
+        "faction": "city_guard",
+        "amount": 200
+      },
+      {
+        "type": "reputation",
+        "faction": "merchants_guild",
+        "amount": 150
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 60
+      },
+      {
+        "type": "record",
+        "record": "drowned_nights"
+      }
+    ],
+    "onDefeat": [
+      {
+        "type": "text",
+        "text": "The drowned drag {party} down. Coming to, {leader} finds the sea gone back and the docks in ruins. The Choir's hymn goes on."
+      }
+    ]
+  },
+  {
+    "id": "caves_rising_tide",
+    "type": "storyChallenge",
+    "name": "Rising Tide",
+    "icon": "🌊",
+    "text": "A deep boom echoes through the caves, and seawater comes surging in around {party}'s ankles, then knees, far faster than any normal tide. The way in is already filling. Get out before the caves flood!",
+    "goal": {
+      "successes": 3,
+      "failures": 2,
+      "successLabel": "Progress",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "slick_rocks",
+        "name": "The slick rocks",
+        "label": "Scramble across",
+        "text": "A ridge of weed-slick rocks leads toward higher ground.",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "onSuccess": {
+          "text": "Bounding from rock to rock, onto the ledge beyond."
+        },
+        "onFailure": {
+          "text": "A foot skids off the weed and into the churning water, scraping along the rocks.",
+          "effects": [
+            {
+              "type": "hurt",
+              "amount": [
+                2,
+                5
+              ],
+              "damageType": "bludgeoning"
+            }
+          ]
+        },
+        "conditions": [
+          {
+            "type": "factionStat",
+            "faction": "brine_choir",
+            "stat": "tide",
+            "max": 49
+          }
+        ]
+      },
+      {
+        "id": "slick_rocks_high",
+        "name": "The slick rocks",
+        "label": "Scramble across",
+        "text": "A ridge of weed-slick rocks leads toward higher ground. With the Tide this high, the sea is wilder than it should be.",
+        "attribute": "agility",
+        "difficulty": "difficult",
+        "who": "choose",
+        "onSuccess": {
+          "text": "Bounding from rock to rock, onto the ledge beyond."
+        },
+        "onFailure": {
+          "text": "A foot skids off the weed and into the churning water, scraping along the rocks.",
+          "effects": [
+            {
+              "type": "hurt",
+              "amount": [
+                2,
+                5
+              ],
+              "damageType": "bludgeoning"
+            }
+          ]
+        },
+        "conditions": [
+          {
+            "type": "factionStat",
+            "faction": "brine_choir",
+            "stat": "tide",
+            "min": 50
+          }
+        ]
+      },
+      {
+        "id": "stuck_fast",
+        "name": "Stuck fast",
+        "label": "Haul them free",
+        "text": "Someone is caught: a boot wedged in a crack, the water rising past their chest.",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "onSuccess": {
+          "text": "A brace and a heave, and the trapped boot comes free with a sucking pop."
+        },
+        "onFailure": {
+          "text": "Pulling until arms burn. It comes free at last, but only after a wave has slammed both of them against the wall.",
+          "effects": [
+            {
+              "type": "hurt",
+              "amount": [
+                2,
+                4
+              ],
+              "damageType": "bludgeoning"
+            }
+          ]
+        },
+        "conditions": [
+          {
+            "type": "factionStat",
+            "faction": "brine_choir",
+            "stat": "tide",
+            "max": 49
+          }
+        ]
+      },
+      {
+        "id": "stuck_fast_high",
+        "name": "Stuck fast",
+        "label": "Haul them free",
+        "text": "Someone is caught: a boot wedged in a crack, the water rising past their chest. With the Tide this high, the sea is wilder than it should be.",
+        "attribute": "strength",
+        "difficulty": "difficult",
+        "who": "choose",
+        "onSuccess": {
+          "text": "A brace and a heave, and the trapped boot comes free with a sucking pop."
+        },
+        "onFailure": {
+          "text": "Pulling until arms burn. It comes free at last, but only after a wave has slammed both of them against the wall.",
+          "effects": [
+            {
+              "type": "hurt",
+              "amount": [
+                2,
+                4
+              ],
+              "damageType": "bludgeoning"
+            }
+          ]
+        },
+        "conditions": [
+          {
+            "type": "factionStat",
+            "faction": "brine_choir",
+            "stat": "tide",
+            "min": 50
+          }
+        ]
+      },
+      {
+        "id": "read_currents",
+        "name": "Read the currents",
+        "label": "Find the way out",
+        "text": "Three tunnels, all flooding. Only one of them leads up and out.",
+        "attribute": "wisdom",
+        "difficulty": "average",
+        "who": "choose",
+        "onSuccess": {
+          "text": "Watching which way the foam drifts, {leader} picks the tunnel the sea is flowing out of. It climbs, and {party} climbs with it."
+        },
+        "onFailure": {
+          "text": "The tunnel ends in a flooded dead end. A long swim back against the current."
+        },
+        "conditions": [
+          {
+            "type": "factionStat",
+            "faction": "brine_choir",
+            "stat": "tide",
+            "max": 49
+          }
+        ]
+      },
+      {
+        "id": "read_currents_high",
+        "name": "Read the currents",
+        "label": "Find the way out",
+        "text": "Three tunnels, all flooding. Only one of them leads up and out. With the Tide this high, the sea is wilder than it should be.",
+        "attribute": "wisdom",
+        "difficulty": "difficult",
+        "who": "choose",
+        "onSuccess": {
+          "text": "Watching which way the foam drifts, {leader} picks the tunnel the sea is flowing out of. It climbs, and {party} climbs with it."
+        },
+        "onFailure": {
+          "text": "The tunnel ends in a flooded dead end. A long swim back against the current."
+        },
+        "conditions": [
+          {
+            "type": "factionStat",
+            "faction": "brine_choir",
+            "stat": "tide",
+            "min": 50
+          }
+        ]
+      }
+    ],
+    "onSuccess": {
+      "text": "{Party} hauls {itself} out onto a dry ledge above the flood, gasping. As the water drains away, the tide leaves something glinting among the weed.",
+      "effects": [
+        {
+          "type": "rollLoot",
+          "table": "sea_cave_salvage"
+        },
+        {
+          "type": "giveXp",
+          "amount": 6
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "The sea takes {party}, tumbling {it} through the dark and spitting {it} out, half-drowned, onto the rocks outside the caves. From somewhere under the water comes what could almost be singing.",
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            3,
+            6
+          ],
+          "damageType": "bludgeoning"
+        },
+        {
+          "type": "factionStat",
+          "faction": "brine_choir",
+          "stat": "tide",
+          "amount": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "row_unlabelled_crate",
+    "type": "story",
+    "icon": "📦",
+    "text": "Stacked in a shadowed corner of the row is a big crate with no shipping marks at all: no owner's stamp, no customs seal. It's humming, very faintly. When {leader} puts a hand on it, something inside shifts.",
+    "choices": [
+      {
+        "label": "Pry it open",
+        "text": "{Leader} gets a crowbar under the lid and leans on it. The nails shriek, the lid flies off, and something wet and many-limbed unfolds out of the straw.",
+        "next": "row_crate_horror"
+      },
+      {
+        "label": "Report it to the Harbourmaster",
+        "text": "Harbourmaster Quill listens, goes pale, and sends a squad of the Guard to haul it away. \"Unmarked cargo. Nestor's, most likely. Good eye.\" Somewhere along the row, someone watching from a doorway slips away.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 10
+          },
+          {
+            "type": "reputation",
+            "faction": "city_guard",
+            "amount": 100
+          },
+          {
+            "type": "factionStat",
+            "faction": "nestors_bandits",
+            "stat": "suspicion",
+            "amount": 15
+          }
+        ]
+      },
+      {
+        "label": "Sell the tip to Nestor's people",
+        "text": "A quiet word in the right ear, and a man in a docker's cap presses a purse into {leader}'s hand. By the time the Guard comes along, the crate is long gone.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 25
+          },
+          {
+            "type": "reputation",
+            "faction": "nestors_bandits",
+            "amount": 100
+          },
+          {
+            "type": "reputation",
+            "faction": "city_guard",
+            "amount": -50
+          }
+        ]
+      },
+      {
+        "label": "Leave it alone"
+      }
+    ]
+  },
+  {
+    "id": "row_crate_horror",
+    "type": "battle",
+    "icon": "🦑",
+    "provoked": true,
+    "text": "Whatever was shipped in that crate was never meant to see daylight.",
+    "monsters": [
+      {
+        "id": "deepspawn",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "Under the straw at the bottom of the crate is a bundle of oilcloth, and inside it, whatever the smugglers were really paid to carry."
+      },
+      {
+        "type": "rollLoot",
+        "table": "rare_treasures"
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 15
+      }
+    ]
+  },
+  {
+    "id": "pier_old_hooks_bet",
+    "type": "storyChallenge",
+    "name": "Old Hook's Bet",
+    "icon": "🎣",
+    "npc": "old_hook",
+    "oncePerDay": true,
+    "text": "A one-handed old fisherman with an iron hook in place of his left hand squints up at {leader} from the end of the pier. \"Fancy yourself a fisher? Bet you can't out-fish me before the tide turns.\"",
+    "goal": {
+      "successes": 3,
+      "failures": 2,
+      "successLabel": "Good catches",
+      "failureLabel": "Hook's catches",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "the_bet",
+        "type": "decision",
+        "name": "The stakes",
+        "text": "\"Ten gold says I land more than you. Or we fish for pride, if your purse is light.\"",
+        "options": [
+          {
+            "label": "Bet 10 gold",
+            "if": [
+              {
+                "type": "hasItem",
+                "item": "gold",
+                "count": 10
+              }
+            ],
+            "text": "{Leader} slaps ten gold down on the planks. Old Hook matches it with a grin.",
+            "effects": [
+              {
+                "type": "takeItem",
+                "item": "gold",
+                "count": 10
+              },
+              {
+                "type": "setFlag",
+                "flag": "old_hook_bet_on"
+              }
+            ]
+          },
+          {
+            "label": "Fish for pride",
+            "text": "\"Pride's the dearest stake there is,\" he says, and casts."
+          }
+        ]
+      },
+      {
+        "id": "pick_spot",
+        "name": "Pick a spot",
+        "label": "Choose a spot",
+        "text": "Where the gulls gather, or where the water runs dark under the pilings?",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "onSuccess": {
+          "text": "A shadowed patch by the pilings, and the first tug comes almost at once."
+        },
+        "onFailure": {
+          "text": "Dead water. Meanwhile Old Hook pulls a fat mackerel out from right alongside."
+        }
+      },
+      {
+        "id": "patience",
+        "name": "Patience",
+        "label": "Wait it out",
+        "text": "The float bobs, and bobs, and does nothing. Strike too soon and it's lost.",
+        "attribute": "wisdom",
+        "difficulty": "average",
+        "who": "same",
+        "onSuccess": {
+          "text": "Waiting, and waiting, until the float goes under for good."
+        },
+        "onFailure": {
+          "text": "Too early, and the fish is gone. \"Patience,\" says Old Hook, landing another."
+        }
+      },
+      {
+        "id": "the_strike",
+        "name": "The strike",
+        "label": "Set the hook",
+        "text": "Something big takes the bait and runs.",
+        "attribute": "dexterity",
+        "difficulty": "difficult",
+        "who": "same",
+        "onSuccess": {
+          "text": "A flick of the wrist and the hook is set. The line sings."
+        },
+        "onFailure": {
+          "text": "The line goes slack. It spat the hook."
+        }
+      },
+      {
+        "id": "land_it",
+        "name": "Land it",
+        "label": "Reel it in",
+        "text": "It fights like a demon, bending the rod nearly double.",
+        "attribute": "strength",
+        "difficulty": "difficult",
+        "who": "same",
+        "onSuccess": {
+          "text": "Up over the edge of the pier comes a great silver thrashing thing. Even Old Hook whistles."
+        },
+        "onFailure": {
+          "text": "The line snaps with a crack. Old Hook shakes his head sadly."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The tide turns and the count is in: {leader} has out-fished him. Old Hook laughs and claps {him} on the shoulder with his good hand. \"Well I'll be. Come back tomorrow, I want my revenge.\"",
+      "effects": [
+        {
+          "type": "if",
+          "conditions": [
+            {
+              "type": "flag",
+              "flag": "old_hook_bet_on"
+            }
+          ],
+          "then": [
+            {
+              "type": "text",
+              "text": "He pays up with good grace."
+            },
+            {
+              "type": "giveItem",
+              "item": "gold",
+              "count": 20
+            }
+          ]
+        },
+        {
+          "type": "clearFlag",
+          "flag": "old_hook_bet_on"
+        },
+        {
+          "type": "giveXp",
+          "amount": 4
+        },
+        {
+          "type": "record",
+          "record": "old_hook_wins",
+          "value": 1
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "The tide turns, and Old Hook's bucket is the fuller one. \"Better luck tomorrow,\" he says, not unkindly.",
+      "effects": [
+        {
+          "type": "if",
+          "conditions": [
+            {
+              "type": "flag",
+              "flag": "old_hook_bet_on"
+            }
+          ],
+          "then": [
+            {
+              "type": "text",
+              "text": "He pockets the ten gold."
+            }
+          ]
+        },
+        {
+          "type": "clearFlag",
+          "flag": "old_hook_bet_on"
+        },
+        {
+          "type": "giveXp",
+          "amount": 1
+        },
+        {
+          "type": "record",
+          "record": "old_hook_losses",
+          "value": 1
+        },
+        {
+          "type": "if",
+          "conditions": [
+            {
+              "type": "record",
+              "record": "old_hook_losses",
+              "min": 5
+            },
+            {
+              "type": "notFlag",
+              "flag": "old_hook_taught"
+            }
+          ],
+          "then": [
+            {
+              "type": "text",
+              "text": "\"You keep coming back, I'll give you that.\" Old Hook works an old iron fishhook, bent into a ring, off his little finger and drops it in {leader}'s palm. \"Wear it when you fish. And stop striking so early.\""
+            },
+            {
+              "type": "giveItem",
+              "item": "fishhook_ring"
+            },
+            {
+              "type": "setFlag",
+              "flag": "old_hook_taught"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "docks_drowned_night_countersung",
+    "type": "battle",
+    "icon": "🌊",
+    "provoked": true,
+    "text": "DROWNED NIGHT. The harbour bells are ringing. The sea has come over the wall, and out of it march the drowned, the deepspawn, and the Choir singing behind them. Dockhands flee. The Guard is nowhere. It's up to {party}. But {leader} knows the counter-verse. As the drowned come over the wall {he} sing{s} it, and half of them falter and sink back into the sea.",
+    "first": "drowned_night_horror",
+    "table": [
+      {
+        "id": "drowned_sailor",
+        "weight": 3
+      },
+      {
+        "id": "deepspawn",
+        "weight": 2
+      },
+      {
+        "id": "brine_cultist",
+        "weight": 2
+      }
+    ],
+    "threatBonus": 1,
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The Tidecaller Horror falls, and the sea pulls back with a roar. The drowned collapse where they stand. Dawn finds the docks wrecked, but standing. The Choir's ritual is set back, for now."
+      },
+      {
+        "type": "reputation",
+        "faction": "city_guard",
+        "amount": 200
+      },
+      {
+        "type": "reputation",
+        "faction": "merchants_guild",
+        "amount": 150
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 60
+      },
+      {
+        "type": "record",
+        "record": "drowned_nights"
+      }
+    ],
+    "onDefeat": [
+      {
+        "type": "text",
+        "text": "The drowned drag {party} down. Coming to, {leader} finds the sea gone back and the docks in ruins. The Choir's hymn goes on."
+      }
+    ]
+  },
+  {
+    "id": "letters_drop_point",
+    "type": "story",
+    "icon": "🕯️",
+    "text": "The door clicks shut. Morwenna's \"condolence letter\" just went to the Brine Choir. Customs Inspector Dunmore would very much like to know about this warehouse.",
+    "choices": [
+      {
+        "label": "Tell Inspector Dunmore",
+        "text": "Dunmore listens grimly and raids the warehouse that night. They find salt, candles and a half-burned hymnal, but the singers are gone. Still, the Choir has lost a hiding place.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "city_guard",
+            "amount": 100
+          },
+          {
+            "type": "factionStat",
+            "faction": "brine_choir",
+            "stat": "tide",
+            "amount": -5
+          },
+          {
+            "type": "setFlag",
+            "flag": "brine_drop_point_raided"
+          }
+        ]
+      },
+      {
+        "label": "Keep it quiet for now"
+      }
+    ]
+  },
+  {
+    "id": "row_parrot_chase",
+    "type": "storyChallenge",
+    "name": "The Rooftop Parrot",
+    "icon": "🦜",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "jessamy_parrot",
+        "status": "active"
+      },
+      {
+        "type": "not",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "stolen_gold_ring"
+          }
+        ]
+      }
+    ],
+    "text": "A green parrot with a gold ring in its beak cackles at {party} from a warehouse gutter. \"Pieces of eight! Pieces of eight!\" Then it hops off along the rooftops.",
+    "goal": {
+      "successes": 3,
+      "failures": 2,
+      "successLabel": "Closing in",
+      "failureLabel": "It gets away",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "spot",
+        "name": "Spot it",
+        "label": "Track the bird",
+        "text": "Green against grey slate: where did it go?",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "onSuccess": {
+          "text": "There, on the chimney!"
+        },
+        "onFailure": {
+          "text": "It's lost among the chimneys."
+        }
+      },
+      {
+        "id": "climb",
+        "name": "Up the drainpipe",
+        "label": "Climb after it",
+        "text": "A rusty drainpipe up to the roofs.",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "onSuccess": {
+          "text": "Up onto the roof."
+        },
+        "onFailure": {
+          "text": "The pipe groans, and down it all slides.",
+          "effects": [
+            {
+              "type": "hurt",
+              "amount": [
+                1,
+                3
+              ],
+              "damageType": "bludgeoning"
+            }
+          ]
+        }
+      },
+      {
+        "id": "leap",
+        "name": "The gap",
+        "label": "Jump the gap",
+        "text": "The parrot flutters across an alley. It'll take a jump.",
+        "attribute": "agility",
+        "difficulty": "difficult",
+        "who": "same",
+        "onSuccess": {
+          "text": "A roll on landing, onto the far roof."
+        },
+        "onFailure": {
+          "text": "Fingers catch the edge, dangling for an awful moment."
+        }
+      },
+      {
+        "id": "grab",
+        "name": "Grab it",
+        "label": "Snatch the ring",
+        "text": "The bird is right there, preening.",
+        "attribute": "dexterity",
+        "difficulty": "average",
+        "who": "same",
+        "onSuccess": {
+          "text": "Gotcha!"
+        },
+        "onFailure": {
+          "text": "Feathers everywhere, and a nasty bite."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "{Leader} comes down with the ring in one hand and an outraged parrot under {his} arm. \"Mutiny! Mutiny!\"",
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "stolen_gold_ring"
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "The parrot flaps off over the harbour, cackling. It'll be back; it always comes back to the Row."
+    }
+  },
+  {
+    "id": "docks_gutting_race",
+    "type": "story",
+    "icon": "🐟",
+    "text": "A row of fishwives sits gutting the morning catch, knives flashing, with coins stacked by each bucket. \"Five gold to race us, love. Fastest knife takes the pot!\"",
+    "choices": [
+      {
+        "label": "Join the race (5 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 5
+          }
+        ],
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 5
+          }
+        ],
+        "next": "docks_gutting_race_run"
+      },
+      {
+        "label": "Watch"
+      }
+    ]
+  },
+  {
+    "id": "docks_gutting_race_run",
+    "type": "storyChallenge",
+    "name": "Gutting Race",
+    "icon": "🔪",
+    "text": "A bucket of herring, a knife, and a crowd counting aloud.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "angler",
+        "name": "Gut (practised)",
+        "label": "Gut",
+        "attribute": "dexterity",
+        "difficulty": "easy",
+        "who": "choose",
+        "conditions": [
+          {
+            "type": "skill",
+            "skill": "fishing",
+            "min": 3
+          }
+        ],
+        "text": "Years with a fishing knife make this easy work.",
+        "onSuccess": {
+          "text": "Slit, scrape, toss. The fishwives stop talking.",
+          "end": "success"
+        },
+        "onFailure": {
+          "text": "A slip, and the knife skids.",
+          "end": "failure"
+        }
+      },
+      {
+        "id": "novice",
+        "name": "Gut",
+        "label": "Gut",
+        "attribute": "dexterity",
+        "difficulty": "average",
+        "who": "choose",
+        "conditions": [
+          {
+            "type": "not",
+            "conditions": [
+              {
+                "type": "skill",
+                "skill": "fishing",
+                "min": 3
+              }
+            ]
+          }
+        ],
+        "text": "Quick and clean.",
+        "onSuccess": {
+          "text": "The last fish hits the bucket first."
+        },
+        "onFailure": {
+          "text": "Scales everywhere, and the fishwives cackle."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The pot is {party}'s, and the fishwives throw in a couple of fish for the trouble.",
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": 15
+        },
+        {
+          "type": "giveItem",
+          "item": "harbour_mackerel",
+          "count": 2
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "The fishwives split the pot between them, laughing."
+    }
+  },
+  {
+    "id": "docks_loose_mooring",
+    "type": "story",
+    "icon": "⚓",
+    "text": "A rowboat's mooring line has slipped its post, and the boat is drifting toward open water. Its owner is nowhere in sight.",
+    "choices": [
+      {
+        "label": "Haul it back",
+        "next": "docks_loose_mooring_haul"
+      },
+      {
+        "label": "Leave it"
+      }
+    ]
+  },
+  {
+    "id": "docks_loose_mooring_haul",
+    "type": "storyChallenge",
+    "name": "Haul the Boat",
+    "icon": "⚓",
+    "text": "The rope is wet and the current is strong.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s0",
+        "name": "Haul",
+        "label": "Haul",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Grab the rope and pull.",
+        "onSuccess": {
+          "text": "Hand over hand, the boat comes back to the quay."
+        },
+        "onFailure": {
+          "text": "The rope burns through {leader}'s hands and {leader} goes in after it."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The owner comes running and pays {party} for saving his boat. The harbourmaster's clerk, watching, makes a note.",
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": 8
+        },
+        {
+          "type": "reputation",
+          "faction": "merchants_guild",
+          "amount": 10
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "{Leader} crawls out of the harbour, dripping and cold.",
+      "effects": [
+        {
+          "type": "addBuff",
+          "buff": "soaked"
+        },
+        {
+          "type": "hurt",
+          "amount": 1,
+          "damageType": "bludgeoning"
+        }
+      ]
+    }
+  },
+  {
+    "id": "docks_gull_thief",
+    "type": "story",
+    "icon": "🕊️",
+    "conditions": [
+      {
+        "type": "hasItemOfType",
+        "tag": "food"
+      }
+    ],
+    "text": "A gull the size of a small dog lands on {leader}'s pack and starts tearing at the food inside.",
+    "choices": [
+      {
+        "label": "Swat it away",
+        "next": "docks_gull_swat"
+      },
+      {
+        "label": "Fight it",
+        "next": "docks_gull_fight"
+      },
+      {
+        "label": "Let it have the food",
+        "text": "The gull flaps off with its prize.",
+        "effects": [
+          {
+            "type": "takeItemOfType",
+            "tag": "food",
+            "prefer": "cheapest"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "docks_gull_swat",
+    "type": "storyChallenge",
+    "name": "Swat the Gull",
+    "icon": "🕊️",
+    "text": "It is quick, and very determined.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s0",
+        "name": "Swat",
+        "label": "Swat",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Time the swing.",
+        "onSuccess": {
+          "text": "A clean swat sends it tumbling, shedding feathers."
+        },
+        "onFailure": {
+          "text": "The gull dodges, grabs and goes."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The food is saved, and a few good feathers drift down.",
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "soft_feathers",
+          "count": 2
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "The gull lands on a mast and eats {party}'s supplies in full view.",
+      "effects": [
+        {
+          "type": "takeItemOfType",
+          "tag": "food",
+          "prefer": "dearest"
+        }
+      ]
+    }
+  },
+  {
+    "id": "docks_gull_fight",
+    "type": "battle",
+    "icon": "🕊️",
+    "provoked": true,
+    "text": "The gull rises, screaming, and wheels back to attack.",
+    "monsters": [
+      {
+        "id": "harbour_gull",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The gull drops onto the planks. The dockhands cheer; they hate the things."
+      }
+    ]
+  },
+  {
+    "id": "caves_grotto_survivor",
+    "type": "story",
+    "icon": "🛟",
+    "stranger": true,
+    "oncePerDay": true,
+    "conditions": [
+      {
+        "type": "discovered",
+        "kind": "locations",
+        "id": "sea_caves_weed_curtain"
+      },
+      {
+        "type": "notFlag",
+        "flag": "grotto_survivor_rescued"
+      }
+    ],
+    "text": "Beyond the Weed Curtain the tide is coming in fast. On a rock in the middle of a flooding cavern, a {race} {man} in a torn sailor's shirt clings on and shouts for help. Pale shapes are wading through the water toward {them}.",
+    "choices": [
+      {
+        "label": "Wade out to {them}",
+        "text": "{Leader} plunges into the cold water.",
+        "next": "caves_grotto_survivor_rescue"
+      },
+      {
+        "label": "There's no time",
+        "text": "{Party} turns back. The shouting follows {it} a long way through the caves."
+      }
+    ]
+  },
+  {
+    "id": "caves_grotto_survivor_rescue",
+    "type": "storyChallenge",
+    "name": "The Rising Tide",
+    "icon": "🌊",
+    "text": "Reach the survivor and get back before the water closes over the cave mouth.",
+    "goal": {
+      "successes": 3,
+      "failures": 2,
+      "successLabel": "Progress",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure",
+      "track": {
+        "name": "Water",
+        "icon": "🌊",
+        "start": 2,
+        "failure": {
+          "atLeast": 6
+        }
+      }
+    },
+    "steps": [
+      {
+        "id": "wade",
+        "name": "Wade out",
+        "label": "Wade",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "The current drags at every step.",
+        "onSuccess": {
+          "text": "Shoulder-deep, but still standing, and the rock is close."
+        },
+        "onFailure": {
+          "text": "The current knocks {leader} off {his} feet.",
+          "track": 2
+        }
+      },
+      {
+        "id": "calm",
+        "name": "Calm the survivor",
+        "label": "Calm",
+        "attribute": "charisma",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "The sailor is panicking, and a panicking swimmer drowns two.",
+        "onSuccess": {
+          "text": "A steady voice and a firm grip, and the sailor stops thrashing."
+        },
+        "onFailure": {
+          "text": "The sailor grabs and both go under for a terrible moment.",
+          "track": 2
+        }
+      },
+      {
+        "id": "way_back",
+        "name": "Find the way back",
+        "label": "Look",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "The water has changed the cave. Which way is out?",
+        "onSuccess": {
+          "text": "There: a ledge above the waterline, and the faint grey of daylight."
+        },
+        "onFailure": {
+          "text": "A dead end, and the drowned dead are closer.",
+          "track": 2
+        }
+      },
+      {
+        "id": "last_push",
+        "name": "Last push",
+        "label": "Push",
+        "attribute": "constitution",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "One more stretch of black water.",
+        "onSuccess": {
+          "text": "Hands find the ledge."
+        },
+        "onFailure": {
+          "text": "Lungs burning, almost there.",
+          "track": 1
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "They haul themselves out onto the ledge, coughing seawater. The survivor clutches {leader}'s arm. \"Last of the crew of the Gannet. I'd be food for those things now. Wherever you're going, I'm going too.\"",
+      "effects": [
+        {
+          "type": "recruitStranger",
+          "level": 0
+        },
+        {
+          "type": "setFlag",
+          "flag": "grotto_survivor_rescued"
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "The tide wins. {Party} is dragged back through the Weed Curtain, half-drowned. On the rock, somehow, the survivor is still holding on. There may be another chance before the next tide.",
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            2,
+            5
+          ],
+          "damageType": "bludgeoning"
+        },
+        {
+          "type": "addBuff",
+          "buff": "soaked",
+          "party": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "pier_path_bait_shack",
+    "type": "path",
+    "to": "docks_bait_shack",
+    "text": "At the very end of the Long Pier, a tarred shack hung with nets, and an old man on an upturned crate with a line in the water."
+  },
+  {
+    "id": "row_path_warehouse_nine",
+    "type": "path",
+    "to": "docks_warehouse_nine_door",
+    "text": "One warehouse on the Row is different: an iron-bound door, a painted 9, and two very large men who watch {party} walk past."
+  },
+  {
+    "id": "caves_path_tunnel_mouth",
+    "type": "path",
+    "to": "sea_caves_tunnel_mouth",
+    "text": "At the back of the caves, a narrow tunnel heads inland, its walls worn smooth by many shoulders."
+  },
+  {
+    "id": "caves_path_weed_curtain",
+    "type": "path",
+    "to": "sea_caves_weed_curtain",
+    "text": "Deep in the caves, green light glows behind a curtain of dripping weed, and from somewhere behind it comes singing."
+  },
+  {
+    "id": "docks_quiet_contact",
+    "type": "story",
+    "icon": "🎁",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "nestor_quiet_delivery",
+        "status": "active"
+      },
+      {
+        "type": "questGoal",
+        "quest": "nestor_quiet_delivery",
+        "goal": 1,
+        "done": false
+      },
+      {
+        "type": "hasItem",
+        "item": "quiet_package",
+        "count": 1
+      }
+    ],
+    "text": "Between two warehouses, a one-eyed sailor leans on a bollard, whittling. He looks at the package under {leader}'s arm, then at nothing in particular. He says nothing at all.",
+    "choices": [
+      {
+        "label": "Hand over the package",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "quiet_package",
+            "count": 1
+          },
+          {
+            "type": "questProgress",
+            "quest": "nestor_quiet_delivery",
+            "goal": 1
+          }
+        ],
+        "text": "A one-eyed sailor takes the package without a word and vanishes between the warehouses."
+      },
+      {
+        "label": "Not here, not now"
+      }
+    ]
+  },
+  {
+    "id": "docks_whistle_stone_spot",
+    "type": "story",
+    "icon": "🪶",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "magpie_spy_network",
+        "status": "active"
+      },
+      {
+        "type": "questGoal",
+        "quest": "magpie_spy_network",
+        "goal": 3,
+        "done": false
+      },
+      {
+        "type": "hasItem",
+        "item": "whistle_stone",
+        "count": 1
+      }
+    ],
+    "text": "A Rookery urchin perched on a stack of crates catches {leader}'s eye and taps a loose stone in the harbour wall beside her, twice. A good spot: the whole quay can hear a whistle from here.",
+    "choices": [
+      {
+        "label": "Hide a whistle stone",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "whistle_stone",
+            "count": 1
+          },
+          {
+            "type": "questProgress",
+            "quest": "magpie_spy_network",
+            "goal": 3
+          }
+        ],
+        "text": "{Leader} tucks the whistle stone into a crack where an urchin will find it."
+      },
+      {
+        "label": "Later"
+      }
+    ]
+  },
+  {
+    "id": "pier_mourning_letter",
+    "type": "story",
+    "icon": "✉️",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "morwenna_letters",
+        "status": "active"
+      },
+      {
+        "type": "questGoal",
+        "quest": "morwenna_letters",
+        "goal": 2,
+        "done": false
+      },
+      {
+        "type": "hasItem",
+        "item": "mourning_letter",
+        "count": 1
+      }
+    ],
+    "text": "Halfway down the Long Pier, an old woman sits mending nets alone. The name on Morwenna's letter is painted on the upturned boat beside her.",
+    "choices": [
+      {
+        "label": "Deliver the letter",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "mourning_letter",
+            "count": 1
+          },
+          {
+            "type": "questProgress",
+            "quest": "morwenna_letters",
+            "goal": 2
+          }
+        ],
+        "text": "An old woman mending nets on the pier takes the letter without a word and holds it against her chest."
+      },
+      {
+        "label": "Not yet"
+      }
+    ]
+  },
+  {
+    "id": "warehouse_row_mourning_letter",
+    "type": "story",
+    "icon": "✉️",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "morwenna_letters",
+        "status": "active"
+      },
+      {
+        "type": "questGoal",
+        "quest": "morwenna_letters",
+        "goal": 3,
+        "done": false
+      },
+      {
+        "type": "hasItem",
+        "item": "mourning_letter",
+        "count": 1
+      }
+    ],
+    "text": "The address on the last letter is a shuttered warehouse halfway down the row. There is no name on the door, only a chalk mark like a hooked wave.",
+    "choices": [
+      {
+        "label": "Deliver the letter",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "mourning_letter",
+            "count": 1
+          },
+          {
+            "type": "questProgress",
+            "quest": "morwenna_letters",
+            "goal": 3
+          },
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "notFlag",
+                "flag": "omen_mourning_letters"
+              }
+            ],
+            "then": [
+              {
+                "type": "text",
+                "text": "🌊 The \"mourning letter\" was a message. The warehouse is a Brine Choir drop point, and Sister Morwenna wrote the letter."
+              },
+              {
+                "type": "setFlag",
+                "flag": "omen_mourning_letters"
+              },
+              {
+                "type": "factionStat",
+                "faction": "brine_choir",
+                "stat": "omens",
+                "amount": 1
+              },
+              {
+                "type": "if",
+                "conditions": [
+                  {
+                    "type": "notFlag",
+                    "flag": "brine_started"
+                  }
+                ],
+                "then": [
+                  {
+                    "type": "setFlag",
+                    "flag": "brine_started"
+                  },
+                  {
+                    "type": "setFlag",
+                    "flag": "brine_tide_started"
+                  },
+                  {
+                    "type": "factionStat",
+                    "faction": "brine_choir",
+                    "stat": "tide",
+                    "set": 10
+                  },
+                  {
+                    "type": "startQuest",
+                    "quest": "brine_main"
+                  },
+                  {
+                    "type": "text",
+                    "text": "Somewhere under the harbour, something has begun to stir. (The Brine Choir's ritual clock, The Tide Rises, now climbs a little every day.)"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "startEncounter",
+            "encounter": "letters_drop_point"
+          }
+        ],
+        "text": "The address is a shuttered warehouse. Nobody grieving lives here. A man in a sea-green scarf snatches the letter, glances at the seal, and slips inside. Through the door {leader} glimpses a room full of salt and candles."
+      },
+      {
+        "label": "Not yet"
+      }
+    ]
+  }
+]

@@ -1,0 +1,1551 @@
+[
+  {
+    "id": "gw_clearcut_begins",
+    "type": "story",
+    "icon": "🪓",
+    "text": "Men in Merchants' Guild livery are nailing notices to the oldest oaks: CUTTING RIGHTS TO THE GREENWOOD SOLD TO THE MERCHANTS' GUILD OF ISABORNE. By the next morning, there are two hundred axes in the forest.",
+    "choices": [
+      {
+        "label": "Watch them go to work",
+        "text": "The deep wood comes down, tree by tree.",
+        "effects": [
+          {
+            "type": "setZoneState",
+            "zone": "greenwood",
+            "state": "clear_cut"
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "type": "zoneState",
+        "zone": "greenwood",
+        "states": [
+          "quiet_wood"
+        ]
+      },
+      {
+        "type": "factionStat",
+        "faction": "greenwood_village",
+        "stat": "felling",
+        "min": 100
+      }
+    ]
+  },
+  {
+    "id": "gw_briar_begins",
+    "type": "story",
+    "icon": "🌹",
+    "text": "The birdsong stops. Then it starts again, but the birds are singing words. Petals fall from a clear sky, the path {party} came by isn't there any more, and somewhere a great many small voices are laughing. The Briar Court has taken the Greenwood.",
+    "choices": [
+      {
+        "label": "Find a way back",
+        "text": "Every path leads somewhere new now.",
+        "effects": [
+          {
+            "type": "setZoneState",
+            "zone": "greenwood",
+            "state": "briar_court"
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "type": "zoneState",
+        "zone": "greenwood",
+        "states": [
+          "quiet_wood"
+        ]
+      },
+      {
+        "type": "factionStat",
+        "faction": "the_briar_court",
+        "stat": "enchantment",
+        "min": 100
+      }
+    ]
+  },
+  {
+    "id": "gw_thornfang_begins",
+    "type": "story",
+    "icon": "🗡️",
+    "text": "Thornfang bandits ride into Greenwood Village in broad daylight, a dozen of them, and nail a notice to the shrine: THE GREENWOOD IS UNDER THE PROTECTION OF THE THORNFANG. TRIBUTE IS DUE.",
+    "choices": [
+      {
+        "label": "Stand aside",
+        "text": "The village pays. Everybody pays now.",
+        "effects": [
+          {
+            "type": "setZoneState",
+            "zone": "greenwood",
+            "state": "thornfang_rule"
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "type": "zoneState",
+        "zone": "greenwood",
+        "states": [
+          "quiet_wood"
+        ]
+      },
+      {
+        "type": "factionStat",
+        "faction": "thornfang_bandits",
+        "stat": "dominion",
+        "min": 100
+      }
+    ]
+  },
+  {
+    "id": "gw_blight_begins",
+    "type": "story",
+    "icon": "🌫️",
+    "text": "Grey fog rolls out of the Woodland Cemetery and doesn't go back. Where it touches, leaves curl and drop. That night, the dead animals of the forest get up.",
+    "choices": [
+      {
+        "label": "Hurry to the village",
+        "text": "Father Komen is ringing the shrine bell, over and over. The Grey Blight has come.",
+        "effects": [
+          {
+            "type": "setZoneState",
+            "zone": "greenwood",
+            "state": "grey_blight"
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "type": "zoneState",
+        "zone": "greenwood",
+        "states": [
+          "quiet_wood"
+        ]
+      },
+      {
+        "type": "factionStat",
+        "faction": "necromancer",
+        "stat": "dread",
+        "min": 40
+      },
+      {
+        "type": "notFlag",
+        "flag": "necromancer_defeated"
+      },
+      {
+        "type": "discovered",
+        "kind": "locations",
+        "id": "woodland_cemetery"
+      }
+    ]
+  },
+  {
+    "id": "cc_shut_office",
+    "type": "storyChallenge",
+    "name": "The Logging Office",
+    "icon": "📜",
+    "text": "The Guild's clerks have contracts, ledgers and guards.",
+    "goal": {
+      "successes": 1,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "argue",
+        "name": "Find a flaw in the contract",
+        "label": "Find a flaw in the contract",
+        "attribute": "intelligence",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "There's always one.",
+        "onSuccess": {
+          "text": "The contract was signed by a forged village seal."
+        },
+        "onFailure": {
+          "text": "It's airtight."
+        }
+      },
+      {
+        "id": "scare",
+        "name": "Scare the clerks",
+        "label": "Scare the clerks",
+        "attribute": "charisma",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "\"Grimbark sends his regards.\"",
+        "onSuccess": {
+          "text": "The clerks pack their tents."
+        },
+        "onFailure": {
+          "text": "They call the guards."
+        }
+      },
+      {
+        "id": "burn",
+        "name": "Burn the ledgers",
+        "label": "Burn the ledgers",
+        "attribute": "dexterity",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "One candle.",
+        "onSuccess": {
+          "text": "Up in smoke."
+        },
+        "onFailure": {
+          "text": "Caught red-handed."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The office is shut. The Guild's axes fall silent.",
+      "effects": [
+        {
+          "type": "setFlag",
+          "flag": "gw_office_shut"
+        },
+        {
+          "type": "questProgress",
+          "quest": "gw_roots_and_saplings"
+        },
+        {
+          "type": "reputation",
+          "faction": "merchants_guild",
+          "amount": -200
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "Thrown out. Try again another day.",
+      "effects": []
+    }
+  },
+  {
+    "id": "cc_replant",
+    "type": "story",
+    "icon": "🌱",
+    "text": "A wide grey scar of stumps where the deep wood stood. Marta's saplings are waiting in their sacks.",
+    "choices": [
+      {
+        "label": "Plant the living-wood saplings (3 Living Wood)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "living_wood",
+            "count": 3
+          }
+        ],
+        "text": "{Party} plants all afternoon. By evening the stumps are ringed with green.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "living_wood",
+            "count": 3
+          },
+          {
+            "type": "questProgress",
+            "quest": "gw_roots_and_saplings"
+          },
+          {
+            "type": "giveXp",
+            "amount": 5
+          }
+        ]
+      },
+      {
+        "label": "Not yet",
+        "text": "Bring Living Wood (Lumberjacking at the camp, or treants)."
+      }
+    ],
+    "conditions": [
+      {
+        "type": "questGoal",
+        "quest": "gw_roots_and_saplings"
+      },
+      {
+        "type": "flag",
+        "flag": "gw_office_shut"
+      }
+    ]
+  },
+  {
+    "id": "cc_displaced_wolves",
+    "type": "battle",
+    "icon": "🐺",
+    "provoked": true,
+    "text": "With the deep wood gone, the wolves have nowhere to hunt but the farms.",
+    "monsters": [
+      {
+        "id": "grey_wolf_darter",
+        "count": 2
+      },
+      {
+        "id": "scarfaced_wolf",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "reputation",
+        "faction": "greenwood_village",
+        "amount": 100
+      }
+    ]
+  },
+  {
+    "id": "cc_angry_treants",
+    "type": "battle",
+    "icon": "🌳",
+    "provoked": true,
+    "text": "The trees that are left are awake, and angry.",
+    "monsters": [
+      {
+        "id": "treant_sapling",
+        "count": 2
+      },
+      {
+        "id": "elder_treant",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "rollLoot",
+        "table": "treant_remnants"
+      }
+    ]
+  },
+  {
+    "id": "cc_logging_road",
+    "type": "story",
+    "icon": "🛤️",
+    "text": "A new logging road runs straight through what was the deep wood, piled with cut timber waiting for the carts.",
+    "choices": [
+      {
+        "label": "Help yourself to some timber",
+        "text": "Nobody's watching.",
+        "effects": [
+          {
+            "type": "rollLoot",
+            "table": "woodcutters_timber"
+          },
+          {
+            "type": "reputation",
+            "faction": "merchants_guild",
+            "amount": -50
+          }
+        ]
+      },
+      {
+        "label": "Walk on"
+      }
+    ]
+  },
+  {
+    "id": "bc_glamoured_chest",
+    "type": "story",
+    "icon": "🎁",
+    "text": "A chest of gold sits in the middle of the path, lid open, glittering. Far too easy.",
+    "choices": [
+      {
+        "label": "Take the gold",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 1,
+                "text": "Real gold! The fae can be generous.",
+                "effects": [
+                  {
+                    "type": "giveItem",
+                    "item": "gold",
+                    "count": [
+                      20,
+                      40
+                    ]
+                  }
+                ]
+              },
+              {
+                "weight": 2,
+                "text": "By the next bend, the gold is a pocketful of dry leaves. Somewhere, laughter.",
+                "effects": [
+                  {
+                    "type": "addBuff",
+                    "buff": "fae_curse",
+                    "party": true
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave it",
+        "text": "The chest sighs, and fades.",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "fae_luck",
+            "party": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "bc_fae_bargain",
+    "type": "story",
+    "icon": "🧚",
+    "text": "A tall figure with antlers and silver eyes steps out of a birch. \"A bargain, mortal? A year of your memories for a gift.\"",
+    "choices": [
+      {
+        "label": "Accept",
+        "text": "Something is gone, and {leader} can't remember what. But the gift is real.",
+        "effects": [
+          {
+            "type": "addRandomBuff",
+            "options": [
+              {
+                "buff": "greater_fae_luck",
+                "weight": 1
+              },
+              {
+                "buff": "starlit_grace",
+                "weight": 1
+              },
+              {
+                "buff": "heartwood_vigor",
+                "weight": 1
+              }
+            ]
+          },
+          {
+            "type": "giveItem",
+            "item": "fae_dust",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "label": "Refuse politely",
+        "text": "The figure bows and is gone."
+      }
+    ]
+  },
+  {
+    "id": "bc_changeling",
+    "type": "storyChallenge",
+    "name": "The Changeling",
+    "icon": "👶",
+    "text": "A miller's baby in the village has been swapped for a fae changeling: it laughs at the wrong times and eats only honey. The real child is in the forest.",
+    "goal": {
+      "successes": 2,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "track",
+        "name": "Follow the honey trail",
+        "label": "Follow the honey trail",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Drops of honey on the leaves.",
+        "onSuccess": {
+          "text": "A cradle in a hollow oak."
+        },
+        "onFailure": {
+          "text": "The trail goes in circles."
+        }
+      },
+      {
+        "id": "trade",
+        "name": "Bargain for the child",
+        "label": "Bargain for the child",
+        "attribute": "charisma",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "The fae like a fair trade.",
+        "onSuccess": {
+          "text": "The child for the changeling, and everyone happy."
+        },
+        "onFailure": {
+          "text": "The fae laugh."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The miller's baby is home. The changeling skips back into the forest, giggling.",
+      "effects": [
+        {
+          "type": "reputation",
+          "faction": "greenwood_village",
+          "amount": 250
+        },
+        {
+          "type": "giveXp",
+          "amount": 5
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "Lost in the glamour for hours.",
+      "effects": [
+        {
+          "type": "addBuff",
+          "buff": "fae_curse",
+          "party": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "bc_pixie_tricks",
+    "type": "battle",
+    "icon": "🧚",
+    "provoked": true,
+    "text": "Pixies swarm out of a foxglove patch, giggling, and go for the party's purses.",
+    "monsters": [
+      {
+        "id": "pixie_trickster",
+        "count": 3
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "giveItem",
+        "item": "fae_dust",
+        "count": 2
+      }
+    ]
+  },
+  {
+    "id": "bc_queen_any_night",
+    "type": "story",
+    "icon": "🌹",
+    "text": "The Mushroom Ring blazes with light. With the Court ascendant, the Briar Queen holds court every night.",
+    "choices": [
+      {
+        "label": "Approach her court",
+        "next": "forest_briar_queen_court"
+      },
+      {
+        "label": "Not tonight"
+      }
+    ]
+  },
+  {
+    "id": "bc_bind_ring",
+    "type": "story",
+    "icon": "📌",
+    "text": "The Mushroom Ring, blazing with fae light. The Briar Queen watches {party} from her throne of thorns.",
+    "choices": [
+      {
+        "label": "Bind the Ring with warded cold iron (3 Cold-Iron Nails)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "cold_iron_nails",
+            "count": 3
+          },
+          {
+            "type": "flag",
+            "flag": "gw_nails_warded"
+          }
+        ],
+        "next": "bc_binding"
+      },
+      {
+        "label": "Challenge her to a riddle-game",
+        "next": "bc_riddle_game"
+      },
+      {
+        "label": "Not yet"
+      }
+    ],
+    "conditions": [
+      {
+        "type": "questGoal",
+        "quest": "gw_cold_iron"
+      }
+    ]
+  },
+  {
+    "id": "bc_binding",
+    "type": "storyChallenge",
+    "name": "Cold Iron",
+    "icon": "📌",
+    "text": "Nail by nail, round the Ring.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "hammer",
+        "name": "Drive the nails",
+        "label": "Drive the nails",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Through the glamour.",
+        "onSuccess": {
+          "text": "They bite."
+        },
+        "onFailure": {
+          "text": "The nail bends."
+        }
+      },
+      {
+        "id": "pray",
+        "name": "Speak Komen's prayer",
+        "label": "Speak Komen's prayer",
+        "attribute": "wisdom",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Every word.",
+        "onSuccess": {
+          "text": "The light dims."
+        },
+        "onFailure": {
+          "text": "The words slip away."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The Ring goes dark. The Briar Queen rises, furious and beautiful, and then simply isn't there. The paths are paths again.",
+      "effects": [
+        {
+          "type": "takeItem",
+          "item": "cold_iron_nails",
+          "count": 3
+        },
+        {
+          "type": "questProgress",
+          "quest": "gw_cold_iron"
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "The glamour throws {party} out of the Ring.",
+      "effects": [
+        {
+          "type": "addBuff",
+          "buff": "fae_curse",
+          "party": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "bc_riddle_game",
+    "type": "storyChallenge",
+    "name": "The Riddle-Game",
+    "icon": "❓",
+    "text": "\"Three riddles, mortal. Answer mine and ask one I cannot answer, and my court goes home. Fail, and you dance for me for a year and a day.\"",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "answer",
+        "name": "Answer her riddles",
+        "label": "Answer her riddles",
+        "attribute": "intelligence",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Fae riddles are crooked.",
+        "onSuccess": {
+          "text": "Right!"
+        },
+        "onFailure": {
+          "text": "Wrong."
+        }
+      },
+      {
+        "id": "ask",
+        "name": "Ask one she can't answer",
+        "label": "Ask one she can't answer",
+        "attribute": "charisma",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Something only a mortal would know.",
+        "onSuccess": {
+          "text": "She laughs, and admits it."
+        },
+        "onFailure": {
+          "text": "She answers it at once."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "\"Well asked.\" The Briar Queen bows, and her court goes home under the hill. The fae keep their word.",
+      "effects": [
+        {
+          "type": "questProgress",
+          "quest": "gw_cold_iron"
+        },
+        {
+          "type": "reputation",
+          "faction": "greenwood_village",
+          "amount": 200
+        },
+        {
+          "type": "giveXp",
+          "amount": 10
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "\"Dance, then.\" {Party} dances until dawn and wakes exhausted and strangely lucky.",
+      "effects": [
+        {
+          "type": "addBuff",
+          "buff": "fae_luck",
+          "party": true
+        },
+        {
+          "type": "hurt",
+          "amount": [
+            3,
+            6
+          ],
+          "damageType": "force"
+        },
+        {
+          "type": "factionStat",
+          "faction": "the_briar_court",
+          "stat": "enchantment",
+          "amount": 5
+        }
+      ]
+    }
+  },
+  {
+    "id": "tr_kidnapped_villagers",
+    "type": "battle",
+    "icon": "⛓️",
+    "provoked": true,
+    "text": "In a Thornfang camp off the path, three villagers sit tied to a tree with sacks over their heads, waiting for ransom.",
+    "monsters": [
+      {
+        "id": "thornfang_cutthroat",
+        "count": 2
+      },
+      {
+        "id": "thornfang_brute",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The villagers stumble home, weeping with relief."
+      },
+      {
+        "type": "reputation",
+        "faction": "greenwood_village",
+        "amount": 250
+      }
+    ]
+  },
+  {
+    "id": "tr_tribute_wagon",
+    "type": "story",
+    "icon": "💰",
+    "text": "A Thornfang wagon rumbles down the forest road, loaded with the village's tribute, guarded by a pair of cutthroats.",
+    "choices": [
+      {
+        "label": "Ambush it and burn it",
+        "next": "tr_wagon_fight"
+      },
+      {
+        "label": "Let it pass"
+      }
+    ]
+  },
+  {
+    "id": "tr_wagon_fight",
+    "type": "battle",
+    "icon": "🔥",
+    "provoked": true,
+    "text": "The guards leap down.",
+    "monsters": [
+      {
+        "id": "thornfang_cutthroat",
+        "count": 2
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The wagon burns. The tribute goes back to the village."
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "gw_long_knives",
+            "status": "active"
+          }
+        ],
+        "then": [
+          {
+            "type": "questProgress",
+            "quest": "gw_long_knives"
+          }
+        ]
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          15,
+          30
+        ]
+      },
+      {
+        "type": "factionStat",
+        "faction": "thornfang_bandits",
+        "stat": "dominion",
+        "amount": -5
+      }
+    ]
+  },
+  {
+    "id": "tr_checkpoint",
+    "type": "story",
+    "icon": "🗡️",
+    "text": "A Thornfang checkpoint on the forest road. \"Tribute. Ten gold. Or something you'd miss.\"",
+    "choices": [
+      {
+        "label": "Pay (10 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 10
+          }
+        ],
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 10
+          }
+        ],
+        "text": "Through."
+      },
+      {
+        "label": "Name your friends in the Thornfang",
+        "conditions": [
+          {
+            "type": "reputation",
+            "faction": "thornfang_bandits",
+            "min": 1000
+          }
+        ],
+        "text": "They wave {party} through, grinning.",
+        "effects": []
+      },
+      {
+        "label": "Fight",
+        "next": "tr_checkpoint_fight"
+      }
+    ]
+  },
+  {
+    "id": "tr_checkpoint_fight",
+    "type": "battle",
+    "icon": "🗡️",
+    "provoked": true,
+    "text": "The bandits draw steel.",
+    "monsters": [
+      {
+        "id": "thornfang_cutthroat",
+        "count": 1
+      },
+      {
+        "id": "thornfang_archer",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "reputation",
+        "faction": "greenwood_village",
+        "amount": 100
+      },
+      {
+        "type": "factionStat",
+        "faction": "thornfang_bandits",
+        "stat": "dominion",
+        "amount": -3
+      }
+    ]
+  },
+  {
+    "id": "tr_fezzin_turns",
+    "type": "story",
+    "icon": "🤺",
+    "text": "Fezzin Crispblade steps out from behind a tree and salutes {party} with his sword. \"You beat me fair. These new Thornfang are bullies, not bandits. For the next fight, consider me your friend.\"",
+    "choices": [
+      {
+        "label": "Accept his help",
+        "text": "Fezzin shows {party} the cave's back ways and a trick or two with the blade.",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "en_garde",
+            "party": true
+          },
+          {
+            "type": "addBuff",
+            "buff": "rallied",
+            "party": true
+          },
+          {
+            "type": "giveXp",
+            "amount": 5
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "gw_long_knives",
+        "status": "active"
+      },
+      {
+        "type": "record",
+        "record": "fezzin_defeats",
+        "min": 1
+      },
+      {
+        "type": "notSeen",
+        "encounter": "tr_fezzin_turns"
+      }
+    ]
+  },
+  {
+    "id": "gb_corpse_wolves",
+    "type": "battle",
+    "icon": "🐺",
+    "provoked": true,
+    "text": "Grey shapes lope through the fog: wolves, dead, hungry anyway.",
+    "monsters": [
+      {
+        "id": "corpse_wolf",
+        "count": 3
+      }
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "gb_bone_owls",
+    "type": "battle",
+    "icon": "🦉",
+    "provoked": true,
+    "text": "Owls without feathers swoop out of the fog, silent as ever.",
+    "monsters": [
+      {
+        "id": "bone_owl",
+        "count": 3
+      }
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "gb_blighted_grove",
+    "type": "story",
+    "icon": "🌫️",
+    "text": "A grove where the fog is thickest. Every tree is grey and dead, and the ground is cold.",
+    "choices": [
+      {
+        "label": "Pour out blessed water",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "blessed_water",
+            "count": 1
+          }
+        ],
+        "text": "The water hisses on the grey ground. Green spreads out from it like ink in water.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "blessed_water",
+            "count": 1
+          },
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "quest",
+                "quest": "gw_cleanse_the_blight",
+                "status": "active"
+              }
+            ],
+            "then": [
+              {
+                "type": "questProgress",
+                "quest": "gw_cleanse_the_blight"
+              }
+            ]
+          },
+          {
+            "type": "giveXp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Pray over it",
+        "next": "gb_pray_grove"
+      },
+      {
+        "label": "Leave it"
+      }
+    ]
+  },
+  {
+    "id": "gb_pray_grove",
+    "type": "storyChallenge",
+    "name": "Cleanse the Grove",
+    "icon": "🙏",
+    "text": "Without blessed water, it will take faith.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "pray",
+        "name": "Pray",
+        "label": "Pray",
+        "attribute": "wisdom",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "For the forest.",
+        "onSuccess": {
+          "text": "The fog parts."
+        },
+        "onFailure": {
+          "text": "The fog thickens."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The grove breathes again.",
+      "effects": [
+        {
+          "type": "if",
+          "conditions": [
+            {
+              "type": "quest",
+              "quest": "gw_cleanse_the_blight",
+              "status": "active"
+            }
+          ],
+          "then": [
+            {
+              "type": "questProgress",
+              "quest": "gw_cleanse_the_blight"
+            }
+          ]
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "The dead rise out of the fog!",
+      "next": "gb_corpse_wolves"
+    }
+  },
+  {
+    "id": "gb_barred_doors",
+    "type": "story",
+    "icon": "🚪",
+    "text": "Every door in the village is barred by dusk. Someone is hammering on one, crying to be let in, with the fog coming down the street behind them.",
+    "choices": [
+      {
+        "label": "Pull them to safety",
+        "text": "Into the shrine, just in time. Father Komen bars the door behind you.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "greenwood_village",
+            "amount": 150
+          }
+        ]
+      },
+      {
+        "label": "Look away",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "unlucky",
+            "party": true
+          }
+        ],
+        "text": "The hammering stops."
+      }
+    ]
+  },
+  {
+    "id": "faire_archery",
+    "type": "storyChallenge",
+    "name": "The Archery Butts",
+    "icon": "🏹",
+    "text": "The Faire's archery contest. The prize is a fat purse and a goose.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "shoot",
+        "name": "Shoot",
+        "label": "Shoot",
+        "attribute": "dexterity",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Three arrows.",
+        "onSuccess": {
+          "text": "Bullseye!"
+        },
+        "onFailure": {
+          "text": "The goose is safe."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The crowd roars. A purse and a goose.",
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": 25
+        },
+        {
+          "type": "giveItem",
+          "item": "fresh_bread",
+          "count": 2
+        },
+        {
+          "type": "reputation",
+          "faction": "greenwood_village",
+          "amount": 50
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "A good try. The goose is relieved.",
+      "effects": []
+    }
+  },
+  {
+    "id": "faire_wrestling",
+    "type": "storyChallenge",
+    "name": "The Wrestling Ring",
+    "icon": "🤼",
+    "text": "Hedda the blacksmith's daughter has thrown every man in the village.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "grapple",
+        "name": "Wrestle",
+        "label": "Wrestle",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Into the sawdust.",
+        "onSuccess": {
+          "text": "Thrown! The crowd goes wild."
+        },
+        "onFailure": {
+          "text": "Flat on your back."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "Champion of the Faire!",
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": 25
+        },
+        {
+          "type": "reputation",
+          "faction": "greenwood_village",
+          "amount": 75
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "Hedda helps {leader} up, grinning.",
+      "effects": []
+    }
+  },
+  {
+    "id": "faire_log_roll",
+    "type": "storyChallenge",
+    "name": "The Log-Rolling",
+    "icon": "🪵",
+    "text": "Two woodcutters on a floating log in the pond. Last one dry wins.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "balance",
+        "name": "Keep your feet",
+        "label": "Keep your feet",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Spin it!",
+        "onSuccess": {
+          "text": "Your opponent goes in with a splash."
+        },
+        "onFailure": {
+          "text": "Splash."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "Dry and victorious.",
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": 20
+        },
+        {
+          "type": "reputation",
+          "faction": "greenwood_village",
+          "amount": 50
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "Soaked, and cheered anyway.",
+      "effects": [
+        {
+          "type": "addBuff",
+          "buff": "soaked"
+        }
+      ]
+    }
+  },
+  {
+    "id": "faire_pie_contest",
+    "type": "story",
+    "icon": "🥧",
+    "text": "The pie-judging tent. Every grandmother in the Greenwood has entered.",
+    "choices": [
+      {
+        "label": "Judge the pies",
+        "text": "A great honour, and a great many pies.",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "well_fed",
+            "party": true
+          },
+          {
+            "type": "reputation",
+            "faction": "greenwood_village",
+            "amount": 50
+          }
+        ]
+      },
+      {
+        "label": "Buy a whole pie (5 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 5
+          }
+        ],
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 5
+          },
+          {
+            "type": "addBuff",
+            "buff": "full_belly",
+            "party": true
+          }
+        ],
+        "text": "Still warm."
+      }
+    ]
+  },
+  {
+    "id": "faire_travelling_merchant",
+    "type": "story",
+    "icon": "🎪",
+    "text": "A painted wagon from the far south, with rare goods spread out on carpets: seeds, eggs, and curiosities.",
+    "choices": [
+      {
+        "label": "Buy an Everbloom Seed (40 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 40
+          }
+        ],
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 40
+          },
+          {
+            "type": "giveItem",
+            "item": "everbloom_seed",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "label": "Buy a mystery egg (80 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 80
+          }
+        ],
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 80
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "effects": [
+                  {
+                    "type": "giveItem",
+                    "item": "roc_egg",
+                    "count": 1
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "effects": [
+                  {
+                    "type": "giveItem",
+                    "item": "rocking_egg",
+                    "count": 1
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "text": "It's warm."
+      },
+      {
+        "label": "Just browse"
+      }
+    ]
+  },
+  {
+    "id": "faire_garland",
+    "type": "story",
+    "icon": "🌾",
+    "text": "Under the harvest pole, the village girls are crowning everyone with garlands of wheat and cornflowers.",
+    "choices": [
+      {
+        "label": "Take a garland (once a day)",
+        "conditions": [
+          {
+            "type": "notDoneToday",
+            "key": "faire_garland"
+          }
+        ],
+        "effects": [
+          {
+            "type": "markToday",
+            "key": "faire_garland"
+          },
+          {
+            "type": "addBuff",
+            "buff": "harvest_blessing",
+            "party": true
+          }
+        ],
+        "text": "Wheat and cornflowers, and a kiss on the cheek for luck."
+      },
+      {
+        "label": "Dance instead",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "rallied",
+            "party": true
+          }
+        ],
+        "text": "Round and round the pole."
+      }
+    ]
+  },
+  {
+    "id": "ww_hungry_pack",
+    "type": "battle",
+    "icon": "🐺",
+    "provoked": true,
+    "text": "A pack of starving wolves, ribs showing, comes out of the rain at {party}.",
+    "monsters": [
+      {
+        "id": "grey_wolf_darter",
+        "count": 2
+      },
+      {
+        "id": "scarfaced_wolf",
+        "count": 1
+      }
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "ww_livestock_raid",
+    "type": "story",
+    "icon": "🐑",
+    "text": "Screams from a farm at the edge of the village: wolves are in the sheepfold.",
+    "choices": [
+      {
+        "label": "Drive them off",
+        "next": "ww_fold_fight"
+      },
+      {
+        "label": "Too late to help"
+      }
+    ]
+  },
+  {
+    "id": "ww_fold_fight",
+    "type": "battle",
+    "icon": "🐺",
+    "provoked": true,
+    "text": "The wolves turn from the sheep.",
+    "monsters": [
+      {
+        "id": "wolf_pup",
+        "count": 2
+      },
+      {
+        "id": "scarfaced_wolf",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The farmer counts his sheep and finds most of them."
+      },
+      {
+        "type": "reputation",
+        "faction": "greenwood_village",
+        "amount": 150
+      }
+    ]
+  },
+  {
+    "id": "ww_alpha_tracks",
+    "type": "story",
+    "icon": "🐾",
+    "text": "Huge paw prints in the mud, bigger than any wolf's, leading off into the rain. The pack's alpha came this way.",
+    "choices": [
+      {
+        "label": "Follow them",
+        "next": "ww_alpha_hunt"
+      },
+      {
+        "label": "Not today"
+      }
+    ]
+  },
+  {
+    "id": "ww_alpha_hunt",
+    "type": "battle",
+    "icon": "🐺",
+    "provoked": true,
+    "text": "In a hollow under a fallen oak, the Hungry Alpha raises its head, and the pack rises with it.",
+    "monsters": [
+      {
+        "id": "winter_pack_alpha",
+        "count": 1
+      },
+      {
+        "id": "grey_wolf_darter",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The Hungry Alpha falls. Without it, the starving packs scatter back into the hills. The Wolf Winter is over for this year."
+      },
+      {
+        "type": "endSeasonalEvent",
+        "zone": "greenwood",
+        "event": "wolf_winter"
+      },
+      {
+        "type": "reputation",
+        "faction": "greenwood_village",
+        "amount": 300
+      }
+    ]
+  }
+]

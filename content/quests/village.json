@@ -1,0 +1,1144 @@
+[
+  {
+    "id": "wolf_cull",
+    "name": "Wolf Cull",
+    "icon": "🐺",
+    "description": "The Old Man wants the wolves in the forest thinned out.",
+    "offerText": "\"Those wolves get bolder every night. Put down three of them and I'll make it worth your while.\"",
+    "completeText": "\"Three fewer wolves. The village will sleep easier tonight.\"",
+    "goals": [
+      {
+        "type": "kill",
+        "race": "wolf",
+        "count": 3,
+        "text": "Defeat wolves"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "amount": 5
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 15
+      },
+      {
+        "type": "giveItem",
+        "item": "healing_draught",
+        "count": 2
+      },
+      {
+        "type": "reputation",
+        "faction": "greenwood_village",
+        "amount": 250
+      }
+    ],
+    "repeatable": "daily"
+  },
+  {
+    "id": "pelts_for_brenna",
+    "name": "Warm Cloaks",
+    "icon": "🧥",
+    "description": "Guild Trainer Brenna needs wolf pelts to line the recruits' cloaks.",
+    "offerText": "\"Winter's coming and the recruits' cloaks are thin. Bring me two wolf pelts.\"",
+    "completeText": "\"Good, thick pelts. Here — something to keep you sharp.\"",
+    "goals": [
+      {
+        "type": "gather",
+        "item": "wolf_pelt",
+        "count": 2
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "amount": 3
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 10
+      },
+      {
+        "type": "giveItem",
+        "item": "leather_cap"
+      },
+      {
+        "type": "reputation",
+        "faction": "greenwood_village",
+        "amount": 150
+      }
+    ],
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "basic_training",
+        "status": "done"
+      }
+    ]
+  },
+  {
+    "id": "escort_ottilie",
+    "name": "Into the Woods",
+    "icon": "🧺",
+    "description": "Ottilie needs herbs from the Greenwood Forest for her grandfather. Take her there, let her fill her basket, and bring her home to the village safely. Leaving the Greenwood fails the quest.",
+    "offerText": "\"Grandpa needs herbs from the forest, but he says I'm not to go alone. Will you take me? I have to be back before dark, though!\"",
+    "completeText": "\"You brought Ottilie home safe, and with a full basket! Bless you. Take this, it was my wife's.\"",
+    "goals": [
+      {
+        "type": "encounter",
+        "encounter": "forest_herbs",
+        "withNpc": "ottilie",
+        "count": 1,
+        "text": "Let Ottilie gather herbs in the forest"
+      },
+      {
+        "type": "escort",
+        "npc": "ottilie",
+        "to": "village",
+        "text": "Bring Ottilie home to the village"
+      }
+    ],
+    "inOrder": true,
+    "stayInZone": "greenwood",
+    "rewards": [
+      {
+        "type": "giveXp",
+        "amount": 4
+      },
+      {
+        "type": "giveItem",
+        "item": "copper_ring"
+      },
+      {
+        "type": "reputation",
+        "faction": "greenwood_village",
+        "amount": 300
+      }
+    ],
+    "timeLimit": {
+      "amount": 20,
+      "unit": "explores"
+    },
+    "conditions": [
+      {
+        "type": "seen",
+        "encounter": "village_path_forest"
+      }
+    ]
+  },
+  {
+    "id": "shrine_water",
+    "name": "Cleansing the Grove",
+    "icon": "💧",
+    "description": "From Father Komen, available after Wolf Cull. While it's active, tainted groves turn up in the Greenwood Forest; sprinkling shrine water on three of them completes it. Afterwards he trains Clerics.",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "wolf_cull",
+        "status": "done"
+      }
+    ],
+    "offerText": "\"The forest has felt sour since the wolves came. There are groves out there where the rot has taken hold. Find them and sprinkle this shrine water on the ground; three should be enough. The gods will see to the rest.\"",
+    "completeText": "\"I can feel it from here: the grove breathes easier. You have a gift for this work, friend. If you wish, I can teach you the ways of a cleric.\"",
+    "goals": [
+      {
+        "type": "progress",
+        "text": "Cleanse tainted groves in the Greenwood Forest",
+        "count": 3
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "amount": 4
+      },
+      {
+        "type": "addBuff",
+        "buff": "blessed"
+      },
+      {
+        "type": "reputation",
+        "faction": "greenwood_village",
+        "amount": 200
+      }
+    ]
+  },
+  {
+    "id": "hound_trust",
+    "name": "A Hound's Trust",
+    "icon": "🐕",
+    "description": "The stray hound at the Training Ground has warmed to {leader}. Bring it a feast of rat tails and it may decide to stay.",
+    "offerText": "The hound drops a chewed-up rat tail at {leader}'s feet, nudges it forward with its nose, then looks up, tail sweeping the dirt. It wants more of these. A lot more.",
+    "completeText": "The hound wolfs down the rat tails one after another, then leans its whole weight against {leader}'s leg and sighs. It isn't going anywhere without {him} now.",
+    "goals": [
+      {
+        "type": "gather",
+        "item": "rat_tail",
+        "count": 5,
+        "text": "Bring the hound rat tails"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "gainPet",
+        "pet": "hound",
+        "name": "Stray Hound"
+      },
+      {
+        "type": "giveXp",
+        "amount": 4
+      },
+      {
+        "type": "setFlag",
+        "flag": "stray_hound_adopted"
+      },
+      {
+        "type": "dismissNpc",
+        "npc": "stray_hound"
+      }
+    ]
+  },
+  {
+    "id": "basic_training",
+    "name": "Basic Training",
+    "icon": "🎖️",
+    "description": "Guild Captain Garrett won't send anyone out on guild business until they've proven themselves in every exercise at the Training Ground.",
+    "offerText": "\"Before the guild trusts you with real work, you'll pass every exercise in the yard: the obstacle course, the throwing targets, a bout with the drill instructor, and the banner chase, if some young fool runs off with it again. Do all four and there's a piece of proper kit in it for you.\"",
+    "completeText": "Garrett runs a finger down the drill instructor's notes and nods slowly. \"All four. Not bad at all.\" He unlocks a chest behind his desk and rummages inside. \"Here. Something from the guild's stores, a cut above practice kit.\"",
+    "goals": [
+      {
+        "type": "win",
+        "encounter": "obstacle_course",
+        "count": 1,
+        "text": "Finish the Obstacle Course"
+      },
+      {
+        "type": "win",
+        "encounter": "target_practice",
+        "count": 1,
+        "text": "Pass Target Practice"
+      },
+      {
+        "type": "win",
+        "encounter": "sparring_bout",
+        "count": 1,
+        "text": "Win a Sparring Match"
+      },
+      {
+        "type": "win",
+        "encounter": "banner_chase",
+        "count": 1,
+        "text": "Catch the Banner-Thief"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "rollLoot",
+        "table": "uncommon_gear",
+        "rolls": 1
+      },
+      {
+        "type": "giveXp",
+        "amount": 10
+      }
+    ]
+  },
+  {
+    "id": "lost_woodcutter",
+    "name": "Lost in the Greenwood",
+    "icon": "🪓",
+    "description": "{Party} found Jory the Woodcutter in the forest with a twisted ankle. Get him safely home to Greenwood Village, then let his wife Marta know.",
+    "offerText": "Jory grins weakly through the pain. \"Thank the stars. Help me home? I can still swing an axe, just don't ask me to run.\"",
+    "completeText": "Marta throws her arms around Jory, then around {leader}. \"I don't know how to thank you. Here, it isn't much, but it's yours.\"",
+    "goals": [
+      {
+        "type": "escort",
+        "npc": "jory",
+        "to": "village",
+        "text": "Escort Jory home to Greenwood Village"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 20
+      },
+      {
+        "type": "giveItem",
+        "item": "hunters_stew",
+        "count": 2
+      },
+      {
+        "type": "giveXp",
+        "amount": 8
+      },
+      {
+        "type": "reputation",
+        "faction": "greenwood_village",
+        "amount": 300
+      }
+    ]
+  },
+  {
+    "id": "thornfang_bounty",
+    "name": "Thornfang Bounty",
+    "icon": "🏷️",
+    "description": "Garrett pays a bounty on Thornfang patches: proof of bandits dealt with. Bring him five each week.",
+    "offerText": "\"The Thornfangs are bleeding this valley dry. Bring me their patches, five at a time, and the Guild will pay. Every week, as long as they keep coming.\"",
+    "completeText": "\"Five more of them off the road. Good work. Here's your bounty.\"",
+    "goals": [
+      {
+        "type": "gather",
+        "item": "thornfang_patch",
+        "count": 5,
+        "text": "Collect Thornfang patches"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 30
+      },
+      {
+        "type": "reputation",
+        "faction": "greenwood_village",
+        "amount": 150
+      },
+      {
+        "type": "giveXp",
+        "amount": 5
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "thornfang_dominion_started"
+          }
+        ],
+        "then": [
+          {
+            "type": "setFlag",
+            "flag": "thornfang_dominion_started"
+          },
+          {
+            "type": "factionStat",
+            "faction": "thornfang_bandits",
+            "stat": "dominion",
+            "set": 0
+          }
+        ]
+      },
+      {
+        "type": "factionStat",
+        "faction": "thornfang_bandits",
+        "stat": "dominion",
+        "amount": -30
+      }
+    ],
+    "repeatable": "weekly"
+  },
+  {
+    "id": "ezroth_herbal_supplies",
+    "name": "Herbal Supplies",
+    "icon": "🌿",
+    "description": "Ezroth needs common herbs and honeycomb from the Greenwood Forest for his tinctures.",
+    "offerText": "\"My shelves are bare. Six good herbs and a couple of honeycombs, that's all. Nothing a sensible person can't find in the forest.\"",
+    "completeText": "\"Splendid, splendid. These will do nicely. Perhaps you're more useful than you look.\"",
+    "goals": [
+      {
+        "type": "gather",
+        "item": "herb",
+        "count": 6,
+        "text": "Gather herbs"
+      },
+      {
+        "type": "gather",
+        "item": "honeycomb",
+        "count": 2,
+        "text": "Find honeycomb"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 12
+      },
+      {
+        "type": "giveXp",
+        "amount": 5
+      }
+    ]
+  },
+  {
+    "id": "ezroth_beast_reagents",
+    "name": "Beast Reagents",
+    "icon": "🦴",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "ezroth_herbal_supplies",
+        "status": "done"
+      }
+    ],
+    "description": "For his next experiment Ezroth wants wolf sinew and bone fragments: they'll have to come from the forest's beasts.",
+    "offerText": "\"Now for something a little more... robust. Two lengths of wolf sinew and five bone fragments. The wolves won't hand them over, I'm afraid.\"",
+    "completeText": "\"Ah, still warm. Well, not warm. You know what I mean. Excellent work.\"",
+    "goals": [
+      {
+        "type": "gather",
+        "item": "wolf_sinew",
+        "count": 2,
+        "text": "Collect wolf sinew"
+      },
+      {
+        "type": "gather",
+        "item": "bone_fragments",
+        "count": 5,
+        "text": "Collect bone fragments"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 20
+      },
+      {
+        "type": "giveXp",
+        "amount": 8
+      }
+    ]
+  },
+  {
+    "id": "ezroth_rare_ingredient",
+    "name": "A Rare Ingredient",
+    "icon": "🥚",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "ezroth_beast_reagents",
+        "status": "done"
+      }
+    ],
+    "description": "Ezroth's great work needs a roc egg from a nest high in the Greenwood, and three wolf fangs ground to powder.",
+    "offerText": "\"One last thing, and then I'll know you're serious. A roc egg, fresh from the nest, and three wolf fangs. The rocs nest in the tallest trees. Do try not to fall.\"",
+    "completeText": "\"You actually did it. Hmm. You have patience and nerve, and that's most of magic. If you wish to learn, I'll teach you the Mage's arts. And take this, for your trouble.\"",
+    "goals": [
+      {
+        "type": "gather",
+        "item": "roc_egg",
+        "count": 1,
+        "text": "Steal a roc egg"
+      },
+      {
+        "type": "gather",
+        "item": "wolf_fang",
+        "count": 3,
+        "text": "Collect wolf fangs"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 30
+      },
+      {
+        "type": "giveItem",
+        "item": "healing_draught",
+        "count": 2
+      },
+      {
+        "type": "giveXp",
+        "amount": 12
+      }
+    ]
+  },
+  {
+    "id": "ghastly_surprise",
+    "name": "A Ghastly Surprise",
+    "icon": "💀",
+    "description": "Father Komen has heard of strange goings-on at the old Woodland Cemetery, somewhere deep in the Greenwood Forest. Find it and find out what's happening there.",
+    "conditions": [
+      {
+        "type": "reputation",
+        "faction": "greenwood_village",
+        "min": "friendly"
+      }
+    ],
+    "offerText": "\"You've done right by this village, so I'll trust you with something troubling. Woodcutters speak of lights and cries at the old cemetery in the Greenwood, the one the forest swallowed long ago. Graves found open. I fear something has woken the dead. Find the cemetery, see what's happening, and put it right if you can.\"",
+    "completeText": "\"The dead, walking...? Then it is worse than I feared. You've done the village a great service, and I'll pray they stay quiet. Here, take this, with my thanks. And keep your eyes on that place.\"",
+    "goals": [
+      {
+        "type": "win",
+        "encounter": "cemetery_undead",
+        "text": "Investigate the Woodland Cemetery"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 40
+      },
+      {
+        "type": "giveXp",
+        "amount": 10
+      },
+      {
+        "type": "reputation",
+        "faction": "greenwood_village",
+        "amount": 250
+      },
+      {
+        "type": "giveItem",
+        "item": "healing_draught",
+        "count": 2
+      }
+    ]
+  },
+  {
+    "id": "the_broken_blade",
+    "name": "The Broken Blade",
+    "icon": "🗡️",
+    "description": "{Party} found a broken magical dagger on a Thornfang rogue. Take it to a skilled blacksmith (Dagny the Smith in Greenwood Village) to see whether it can be mended.",
+    "offerText": "The blade is snapped halfway down, but frost still creeps along the steel. A skilled smith might be able to mend it.",
+    "completeText": "Dagny turns the pieces over, frowning. \"Fine steel, and old. I can forge it whole again, but whatever magic was in it is beyond my hammer.\" A few hours later she hands it back, sound but cold and lifeless. \"If you want the frost back in it, you'll need a wizard. There's a crazy old one who lives out in the woods, in a tower past the Greenwood. Try him.\"",
+    "goals": [
+      {
+        "type": "gather",
+        "item": "broken_icy_dagger",
+        "count": 1,
+        "text": "Bring the broken dagger to a blacksmith"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveItem",
+        "item": "mended_icy_dagger"
+      },
+      {
+        "type": "giveXp",
+        "amount": 5
+      }
+    ]
+  },
+  {
+    "id": "the_broken_blade_enchant",
+    "name": "Frost and Steel",
+    "icon": "❄️",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "the_broken_blade",
+        "status": "done"
+      }
+    ],
+    "description": "Dagny mended the icy dagger, but its magic is gone. She suggests the \"crazy wizard in the woods\", Ezroth, whose tower lies beyond the Greenwood Forest.",
+    "offerText": "\"The steel's sound now, but the cold's gone out of it. Take it to that crazy wizard in the woods, Ezroth. If anyone can wake that enchantment, it's him. Mind he doesn't turn you into a newt.\"",
+    "completeText": "Ezroth peers at the dagger, sniffs it, and mutters over it for a long while. Frost blooms along the blade. \"There. Your enchantment is back.\" He hands it over, then holds on a moment longer. \"But be warned: whoever made this blade bound it to the Thornfang. The taint is in the magic now. Every life it takes, they'll know of it, and they'll think a little better of you for it. Use it as you see fit.\"",
+    "goals": [
+      {
+        "type": "gather",
+        "item": "mended_icy_dagger",
+        "count": 1,
+        "text": "Bring the mended dagger to Ezroth"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveItem",
+        "item": "icy_backstabbers_dagger"
+      },
+      {
+        "type": "giveXp",
+        "amount": 10
+      }
+    ]
+  },
+  {
+    "id": "cartographer_survey",
+    "name": "Charting the Greenwood",
+    "icon": "🗺️",
+    "description": "A wandering cartographer is mapping the Greenwood and the roads to the city. Keep her safe while she takes her measurements, then bring her to the Guild Hall, where the guild buys maps. Her map shows one path the party hasn't found. If she is killed, the survey is lost. She comes back each week while there are paths left to chart.",
+    "offerText": "\"I'm charting the Greenwood for the Adventurers' Guild, but the wolves keep interrupting me. Walk with me while I take my measurements and I'll make it worth your while.\"",
+    "completeText": "\"Another proper survey! The guild will copy this a dozen times. And here, the mapmaker insisted you have the first copy.\"",
+    "goals": [
+      {
+        "type": "encounter",
+        "encounter": "forest_cartographer_survey",
+        "withNpc": "wandering_cartographer",
+        "count": 3,
+        "text": "Guard the cartographer while she surveys the forest"
+      },
+      {
+        "type": "escort",
+        "npc": "wandering_cartographer",
+        "to": "guild_hall",
+        "text": "Bring the cartographer to the Guild Hall"
+      }
+    ],
+    "inOrder": true,
+    "stayInZone": "greenwood",
+    "rewards": [
+      {
+        "type": "giveXp",
+        "amount": 8
+      },
+      {
+        "type": "reputation",
+        "faction": "adventurers_guild",
+        "amount": 150
+      },
+      {
+        "type": "random",
+        "outcomes": [
+          {
+            "conditions": [
+              {
+                "type": "notDiscovered",
+                "kind": "locations",
+                "id": "isaborne_west_gate"
+              }
+            ],
+            "effects": [
+              {
+                "type": "openPath",
+                "from": "forest",
+                "to": "isaborne_west_gate"
+              }
+            ]
+          },
+          {
+            "conditions": [
+              {
+                "type": "notDiscovered",
+                "kind": "locations",
+                "id": "ezroths_tower"
+              }
+            ],
+            "effects": [
+              {
+                "type": "openPath",
+                "from": "forest",
+                "to": "ezroths_tower"
+              }
+            ]
+          },
+          {
+            "conditions": [
+              {
+                "type": "notDiscovered",
+                "kind": "locations",
+                "id": "woodland_cemetery"
+              }
+            ],
+            "effects": [
+              {
+                "type": "openPath",
+                "from": "forest",
+                "to": "woodland_cemetery"
+              }
+            ]
+          },
+          {
+            "conditions": [
+              {
+                "type": "notDiscovered",
+                "kind": "locations",
+                "id": "woodcutters_camp"
+              }
+            ],
+            "effects": [
+              {
+                "type": "openPath",
+                "from": "forest",
+                "to": "woodcutters_camp"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "discovered",
+            "kind": "locations",
+            "id": "isaborne_west_gate"
+          },
+          {
+            "type": "discovered",
+            "kind": "locations",
+            "id": "ezroths_tower"
+          },
+          {
+            "type": "discovered",
+            "kind": "locations",
+            "id": "woodland_cemetery"
+          },
+          {
+            "type": "discovered",
+            "kind": "locations",
+            "id": "woodcutters_camp"
+          }
+        ],
+        "then": [
+          {
+            "type": "text",
+            "text": "The party already knows every path she charted, so the guild pays for a copy instead."
+          },
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 30
+          }
+        ]
+      }
+    ],
+    "repeatable": "weekly",
+    "conditions": [
+      {
+        "type": "any",
+        "conditions": [
+          {
+            "type": "notDiscovered",
+            "kind": "locations",
+            "id": "isaborne_west_gate"
+          },
+          {
+            "type": "notDiscovered",
+            "kind": "locations",
+            "id": "ezroths_tower"
+          },
+          {
+            "type": "notDiscovered",
+            "kind": "locations",
+            "id": "woodland_cemetery"
+          },
+          {
+            "type": "notDiscovered",
+            "kind": "locations",
+            "id": "woodcutters_camp"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hedda_midwinter_remedy",
+    "name": "Hedda's Midwinter Remedy",
+    "icon": "🌼",
+    "description": "A fever is going round Greenwood Village. Hedda has one dose of her tonic ready for Marta's children, and needs herbs to brew more: three Feverfew, three Yarrow and a sprig of Frostmint.",
+    "offerText": "\"Fever, and half the village coughing. Take this to Marta's, her little ones are worst. Then bring me feverfew, yarrow and a bit of frostmint, and I'll brew for the rest.\"",
+    "completeText": "\"That's the stuff.\" Hedda crushes the herbs straight into her pot. \"There. The whole village will be on its feet by the end of the week. Here, take one of my recipes. You've earned it.\"",
+    "onAccept": [
+      {
+        "type": "giveItem",
+        "item": "fever_tonic"
+      }
+    ],
+    "goals": [
+      {
+        "type": "deliver",
+        "item": "fever_tonic",
+        "location": "village_martas_cottage",
+        "button": "Leave the tonic at Marta's door",
+        "text": "Bring the Fever Tonic to Marta's house in the village",
+        "deliverText": "Marta opens the door with a child on her hip, both of them flushed with fever. She takes the bottle in both hands. \"Bless Hedda. And bless you.\""
+      },
+      {
+        "type": "gather",
+        "item": "feverfew",
+        "count": 3
+      },
+      {
+        "type": "gather",
+        "item": "yarrow",
+        "count": 3
+      },
+      {
+        "type": "gather",
+        "item": "frostmint",
+        "count": 1
+      }
+    ],
+    "rewards": [
+      {
+        "type": "reputation",
+        "faction": "greenwood_village",
+        "amount": 200
+      },
+      {
+        "type": "giveItem",
+        "item": "pattern_soothing_salve"
+      },
+      {
+        "type": "giveXp",
+        "amount": 6
+      }
+    ]
+  },
+  {
+    "id": "dagny_lost_hammer",
+    "name": "The Smith's Lost Hammer",
+    "icon": "🔨",
+    "description": "Dagny's grandfather's hammer was stolen years ago, and she's heard it's turned up on Nettle the Fence's stall in the Thornfang camp. Get it back: buy it, haggle for it, or take it.",
+    "offerText": "\"My grandfather's hammer. Stolen when I was a girl, and now some Thornfang fence has it on his stall like it's scrap. Get it back for me. However you like. I'll make it worth your while.\"",
+    "completeText": "Dagny turns the hammer over in her hands for a long time without speaking. Then she wipes her eyes with a sooty sleeve, heats the forge white-hot, and spends the rest of the day making a sword. \"The first thing it's made in twenty years. It should go to you.\"",
+    "goals": [
+      {
+        "type": "gather",
+        "item": "heirloom_smiths_hammer",
+        "count": 1
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveItem",
+        "item": "village_forged_longsword"
+      },
+      {
+        "type": "reputation",
+        "faction": "greenwood_village",
+        "amount": 150
+      },
+      {
+        "type": "giveXp",
+        "amount": 6
+      }
+    ]
+  },
+  {
+    "id": "ezroth_lost_apprentice",
+    "name": "Ezroth's Missing Apprentice",
+    "icon": "🧙",
+    "description": "Ezroth's apprentice went to drain the ley lines at the Mushroom Ring in the Greenwood and never came back. Find her, and bring her to her senses.",
+    "offerText": "\"My apprentice. A bright girl, far too impatient. She went to the Mushroom Ring to draw on the ley lines and that was three days ago. The fae pool their magic there; too much of it goes to the head. Find her. Gently, if you can.\"",
+    "completeText": "\"You found her!\" Ezroth says, and then, sternly, to the girl: \"Three days!\"",
+    "goals": [
+      {
+        "type": "win",
+        "encounter": "forest_bewitched_apprentice_fight",
+        "text": "Find the apprentice in the Greenwood and calm her"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "amount": 6
+      }
+    ]
+  },
+  {
+    "id": "ezroth_apprentice_homeward",
+    "name": "Homeward, Apprentice",
+    "icon": "🧙‍♀️",
+    "description": "Bring Ezroth's apprentice safely home to his tower.",
+    "offerText": "The apprentice blinks at {leader}, the glow fading from her eyes. \"Did I... did I zap you? I'm so sorry. Can you take me home?\"",
+    "completeText": "Ezroth hugs his apprentice, then holds her at arm's length and scolds her for a full minute. Then he turns to {leader}. \"Let me show you how it's done properly, so you don't end up like her.\"",
+    "goals": [
+      {
+        "type": "escort",
+        "npc": "ley_touched_apprentice",
+        "to": "ezroths_tower",
+        "text": "Bring the apprentice to Ezroth's Tower"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "learnSkill",
+        "skill": "ley_draining"
+      },
+      {
+        "type": "giveItem",
+        "item": "ley_crystal",
+        "count": 2
+      },
+      {
+        "type": "giveXp",
+        "amount": 6
+      }
+    ]
+  },
+  {
+    "id": "bess_harvest_supper",
+    "name": "Bess's Harvest Supper",
+    "icon": "🍗",
+    "description": "Bess is cooking the harvest supper for the whole village and has run out of hands. She needs a Roast Fowl Feast and three Wild Berry Tarts: cooked by the party or bought from someone who can.",
+    "offerText": "\"The harvest supper's tomorrow and I've two hands and forty mouths. Bring me a roast fowl feast and three berry tarts, and I'll owe you forever.\"",
+    "completeText": "The harvest supper is the best anyone can remember. Bess presses a little iron pot into {leader}'s hands at the end of the night. \"My mother's. Everything tastes better near it. You'll see.\"",
+    "goals": [
+      {
+        "type": "gather",
+        "item": "roast_fowl_feast",
+        "count": 1
+      },
+      {
+        "type": "gather",
+        "item": "berry_tart",
+        "count": 3
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveItem",
+        "item": "well_seasoned_pot"
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 30
+      },
+      {
+        "type": "reputation",
+        "faction": "greenwood_village",
+        "amount": 200
+      },
+      {
+        "type": "giveXp",
+        "amount": 6
+      }
+    ]
+  },
+  {
+    "icon": "🌱",
+    "id": "gw_roots_and_saplings",
+    "name": "Roots and Saplings",
+    "conditions": [
+      {
+        "type": "zoneState",
+        "zone": "greenwood",
+        "states": [
+          "clear_cut"
+        ]
+      }
+    ],
+    "description": "The Merchants' Guild is clear-cutting the Greenwood, and even Foreman Ashgrove, pushed aside in his own camp, wants it stopped and the forest replanted: shut down the Guild's logging office at the Woodcutters' Camp, then plant living-wood saplings in the clear-cut (bring 3 Living Wood).",
+    "offerText": "\"I took a little from the old wood all my life, and put a little back. These Guild men take everything. Stop them. And then we plant. The forest will remember who helped it.\"",
+    "completeText": "Ashgrove presses his hands into the earth where the saplings are, and smiles. \"It'll be a hundred years before they're oaks. But it's a start.\"",
+    "goals": [
+      {
+        "type": "progress",
+        "count": 1,
+        "text": "Shut down the Guild's logging office (the Woodcutters' Camp)"
+      },
+      {
+        "type": "progress",
+        "count": 1,
+        "text": "Plant living-wood saplings in the clear-cut (the forest; bring 3 Living Wood)"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 150
+      },
+      {
+        "type": "reputation",
+        "faction": "greenwood_village",
+        "amount": 1000
+      },
+      {
+        "type": "reputation",
+        "faction": "merchants_guild",
+        "amount": -300
+      },
+      {
+        "type": "giveXp",
+        "amount": 40
+      },
+      {
+        "type": "factionStat",
+        "faction": "greenwood_village",
+        "stat": "felling",
+        "set": 0
+      },
+      {
+        "type": "setZoneState",
+        "zone": "greenwood",
+        "state": "regrowing",
+        "then": "quiet_wood",
+        "days": 3
+      }
+    ]
+  },
+  {
+    "icon": "📌",
+    "id": "gw_cold_iron",
+    "name": "Cold Iron",
+    "conditions": [
+      {
+        "type": "zoneState",
+        "zone": "greenwood",
+        "states": [
+          "briar_court"
+        ]
+      }
+    ],
+    "description": "The Briar Court holds the Greenwood in its glamour. Father Komen knows the old ways: bring him three Cold-Iron Nails (Mara sells them now, at a price) and he will ward them; then bind the Mushroom Ring with them. Or, if {party} is bold, win the Queen's riddle-game and she will take her court home of her own accord.",
+    "offerText": "\"The fair folk aren't evil. But they aren't ours. Cold iron, and an honest prayer. Or a riddle she can't answer: they keep their word, you know, the fae. It's all they have.\"",
+    "completeText": "The birds are singing birdsong again. Father Komen lets out a breath he seems to have held for days.",
+    "goals": [
+      {
+        "type": "progress",
+        "count": 1,
+        "text": "Send the Briar Court home: bind the Ring with warded Cold-Iron Nails, or win the Queen's riddle-game (the Mushroom Ring, in the forest)"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 120
+      },
+      {
+        "type": "reputation",
+        "faction": "greenwood_village",
+        "amount": 800
+      },
+      {
+        "type": "giveXp",
+        "amount": 40
+      },
+      {
+        "type": "factionStat",
+        "faction": "the_briar_court",
+        "stat": "enchantment",
+        "set": 0
+      },
+      {
+        "type": "setZoneState",
+        "zone": "greenwood",
+        "state": "quiet_wood"
+      }
+    ]
+  },
+  {
+    "icon": "🗡️",
+    "id": "gw_long_knives",
+    "name": "The Long Knives",
+    "conditions": [
+      {
+        "type": "zoneState",
+        "zone": "greenwood",
+        "states": [
+          "thornfang_rule"
+        ]
+      }
+    ],
+    "description": "The Thornfang rule the Greenwood. The guild captain is gathering everyone who'll fight: rescue the villagers the Thornfang have taken, burn two tribute wagons, and kill the Thornfang captain in his cave.",
+    "offerText": "\"The village pays them, the forest belongs to them, and they've started taking people. No more. Are you with us?\"",
+    "completeText": "\"Their captain's dead and their wagons are ash.\" The captain grins. \"The Thornfang will be squabbling over the leftovers for a year.\"",
+    "goals": [
+      {
+        "type": "win",
+        "encounter": "tr_kidnapped_villagers",
+        "count": 1,
+        "text": "Rescue the kidnapped villagers (the forest)"
+      },
+      {
+        "type": "progress",
+        "count": 2,
+        "text": "Burn Thornfang tribute wagons (the forest)"
+      },
+      {
+        "type": "kill",
+        "monster": "thornfang_captain",
+        "count": 1,
+        "text": "Kill the Thornfang captain (Thornfang Cave)"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 200
+      },
+      {
+        "type": "reputation",
+        "faction": "greenwood_village",
+        "amount": 1000
+      },
+      {
+        "type": "reputation",
+        "faction": "thornfang_bandits",
+        "amount": -1500
+      },
+      {
+        "type": "giveXp",
+        "amount": 50
+      },
+      {
+        "type": "factionStat",
+        "faction": "thornfang_bandits",
+        "stat": "dominion",
+        "set": 0
+      },
+      {
+        "type": "setZoneState",
+        "zone": "greenwood",
+        "state": "quiet_wood"
+      }
+    ]
+  },
+  {
+    "icon": "💧",
+    "id": "gw_cleanse_the_blight",
+    "name": "The Grey Blight",
+    "conditions": [
+      {
+        "type": "zoneState",
+        "zone": "greenwood",
+        "states": [
+          "grey_blight"
+        ]
+      }
+    ],
+    "description": "Father Komen believes the Blight flows from the Woodland Cemetery. Cleanse three blighted groves in the forest (blessed water helps), then lay the Bone Shepherd to rest at the blight's heart in the cemetery, any night it walks.",
+    "offerText": "\"It's coming from the graves. It always comes from the graves. Take this water, and my prayers, and find its heart.\"",
+    "completeText": "The fog thins and drifts away like smoke. Green shoots are already pushing up through the grey. Father Komen weeps openly.",
+    "goals": [
+      {
+        "type": "progress",
+        "count": 3,
+        "text": "Cleanse blighted groves (the forest)"
+      },
+      {
+        "type": "kill",
+        "monster": "bone_shepherd",
+        "count": 1,
+        "text": "Lay the Bone Shepherd to rest (the blight's heart, Woodland Cemetery)"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 150
+      },
+      {
+        "type": "reputation",
+        "faction": "greenwood_village",
+        "amount": 1000
+      },
+      {
+        "type": "giveXp",
+        "amount": 40
+      },
+      {
+        "type": "setZoneState",
+        "zone": "greenwood",
+        "state": "quiet_wood"
+      }
+    ]
+  }
+]
