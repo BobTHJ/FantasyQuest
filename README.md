@@ -2229,6 +2229,9 @@ Every entry (location, encounter, monster, NPC, item) can have:
   Shown at 50×50, so square images look best. PNG, JPG, WebP and SVG all work.
 - `"icon": "🐺"`: an emoji shown until you have an image.
 
+Icons are drawn as SVGs in one shared style; see `docs/icon-style.md`. `node scripts/icons.mjs stats` shows how many are
+done and `node scripts/icons.mjs queue` lists what's next (most-seen first).
+
 Frame colors: locations and encounters grey, monsters red, NPCs yellow, items by `"rarity"`:
 `common` (white, the default), `uncommon` (green), `rare` (blue), `epic` (purple),
 `legendary` (orange), `mythical` (red). Change colors in `src/ui/icons.js` and `src/engine/rarity.js`.
