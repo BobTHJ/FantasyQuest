@@ -51,6 +51,7 @@ import { createAuctionClient } from '../engine/auctionClient.js';
 import { applyModifiers, MODIFIER_CHANCE, SECOND_MODIFIER_CHANCE, SHOP_MODIFIER_CHANCE } from '../engine/gearModifiers.js';
 import { ARCANA_SKILL, carryInfo, ENCUMBRANCE_SKILL, gearStats, MATERIALS } from '../engine/gearLevel.js';
 import { timeLeftText } from '../engine/ripening.js';
+import { updateTutorial, watchTutorial } from './tutorial.js';
 
 // Menu panels. Each only appears in the menu once the player has discovered something
 // for it, so systems stay hidden until they're found. Add new panels (spells, recipes...) here.
@@ -357,6 +358,7 @@ export function mountUI(root, game, { problems = { errors: [], warnings: [] }, a
   });
 
   // Earn time units while the game is open, and keep the "next TU in…" hint current.
+  watchTutorial(() => render());
   setInterval(() => { game.tickTime(); if (!menuOpen && view.type === 'story' && !inspecting) render(); }, 60 * 1000);
 
   // Esc closes the creature stats popup.
@@ -458,6 +460,9 @@ export function mountUI(root, game, { problems = { errors: [], warnings: [] }, a
       inspectingItem && itemPopup(),
     ].filter(Boolean));
     afterRender?.();
+    // Tutorial tips for a new character (after the layout settles, so they point at the right place).
+    const panelsNow = panels;
+    requestAnimationFrame(() => updateTutorial(game, { view: view.type ?? 'story', panels: panelsNow, popupOpen: Boolean(inspecting || inspectingBuff || inspectingItem || menuOpen) }));
   }
 
   /** Stats popup for a creature in the sidebar. Rebuilt each render, so HP/AP stay live in battle. */
@@ -545,6 +550,10 @@ export function mountUI(root, game, { problems = { errors: [], warnings: [] }, a
           role: 'menuitem',
           onclick: () => show({ type: 'settings' }),
         }, '⚙️ Settings'),
+        !game.creating && el('button', {
+          class: 'menu-item', role: 'menuitem',
+          onclick: () => { menuOpen = false; game.setTutorial(Boolean(game.state.tutorial?.off)); render(); },
+        }, game.state.tutorial?.off ? '💡 Show tips (from the start)' : '🔕 Turn off tips'),
         el('hr'),
         characterList(),
         newGameButton(),

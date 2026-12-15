@@ -26,6 +26,7 @@ export function newState(db, choices = {}) {
     seen: {},         // encounter id -> times seen
     scene: null,      // the encounter in progress (its choices), or null
     log: [],          // story feed: [{ text, style }]
+    tutorial: { seen: {} }, // tutorial tips already shown (ui/tutorial.js); { off: true } turns them off
   };
 }
 

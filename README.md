@@ -3069,3 +3069,16 @@ Smaller than a zone state. An event can span several zones, and it keeps running
 |---|---|---|
 | 🎪 **The Harvest Faire** (world event) | Goldharvest, while the party is Friendly with Greenwood Village. Any upheaval cancels it | Archery, wrestling, log-rolling, pie-judging, a travelling merchant (Everbloom Seeds, mystery eggs), and harvest garlands (**Harvest Blessing**: +6 Max HP, +2 CON, +5% luck for 4 hours, once a day). Prices ×0.85 |
 | 🐺 **The Wolf Winter** | Mistwane and Frostfall, after a wet stretch (2 game days of rain and storms scoring 20+: rain 1, storm 3). About half of autumns | Hungry packs in the forest, sheepfold raids, a **wolf bounty** (3 pelts for 36 gold, at Marta's cottage). Killing **the Hungry Alpha** ends it early; otherwise it ends at Hearthmoon |
+
+## Tutorial tips
+
+A new character gets short tips that dim the screen around the part they explain (`src/ui/tutorial.js`):
+- **The main screen** (the log, the location bar, the actions, the party sidebar, the Menu), the first time the party is
+  out of a battle and not in a conversation.
+- **Battle** (whose turn and AP, the combatants, basic actions, cards, Auto-battle), at the party's first turn in a fight.
+- **The character sheet's tabs**, the first time a sheet is opened.
+- **Each new screen** in the toolbar or the Menu (Inventory, Quests, Reputation, Party…), when it first becomes available.
+
+Each tip shows once per character; what's been seen is saved with the character (`state.tutorial`). **Skip all tips**
+turns them off. The Menu has **💡 Show tips (from the start)** / **🔕 Turn off tips**. Characters made before tips existed
+start with them off. Tip texts are in `TIP_GROUPS` and `PANEL_TIPS` in `tutorial.js`.

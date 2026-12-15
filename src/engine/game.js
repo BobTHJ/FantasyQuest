@@ -488,6 +488,16 @@ export function createGame(db, initialState, { onChange } = {}) {
   function autoBattle() {
     if (startAutoBattle(ctx)) { if (!state.battle) startQueued(); commit(); }
   }
+  /** Tutorial tips (ui/tutorial.js): mark tip groups as seen; turn tips on (from the start again) or off. */
+  function tutorialSeen(keys) {
+    const t = (state.tutorial ??= { seen: {} });
+    for (const k of keys) (t.seen ??= {})[k] = true;
+    commit();
+  }
+  function setTutorial(on) {
+    state.tutorial = on ? { seen: {} } : { ...(state.tutorial ?? {}), off: true };
+    commit();
+  }
   /** A PC's or pet's behaviors (null = the defaults), and setting them: game.setBehaviors(list, key). */
   function behaviorsFor(key = null) { return who(key)?.behaviors ?? null; }
   function setBehaviors(list, key = null) {
@@ -1192,6 +1202,7 @@ export function createGame(db, initialState, { onChange } = {}) {
     registerAllPieces(db, state);            // unique gear pieces (sockets, gems, taint, broken)
     normalizeGear(db, state);                // gear from older saves becomes pieces
     state.party.companions ??= [];   // summoned creatures (Call Companion)
+    state.tutorial ??= { seen: {}, off: true }; // characters from before tips existed: off (the Menu turns them on)
     // The trail to the Greenwood Forest used to be a discovery encounter; the Old Man's directions open it now.
     if ((state.seen?.village_path_forest ?? 0) > 0 || (state.visits?.forest ?? 0) > 0) {
       const opened = ((state.openedPaths ??= {}).village ??= []);
@@ -1318,6 +1329,8 @@ export function createGame(db, initialState, { onChange } = {}) {
     deliveries,
     deliver: deliverHere,
     behaviorsFor,
+    tutorialSeen,
+    setTutorial,
     setBehaviors,
     act,
     roster,
