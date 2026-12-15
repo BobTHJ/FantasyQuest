@@ -182,7 +182,7 @@ whose list has no `fleeBelowHp` **never flees**: if nothing it can do reaches an
 
 | Group | Behaviors |
 |---|---|
-| Self-preservation | `fleeBelowHp` (hp %), `healSelf` (hp %), `avoidMelee` (never advances; withdraws from melee once a round if it has ranged attacks and a melee target of its own; being closed in on never makes it leave the battle), `stanceWhenHurt` (hp %, stance), `keepStance` (stance, e.g. flyers back into Flying) |
+| Self-preservation | `fleeBelowHp` (hp %), `healSelf` (hp %), `avoidMelee` (never advances; Withdraws from melee once a round if it has ranged attacks; never leaves the battle), `stanceWhenHurt` (hp %, stance), `keepStance` (stance, e.g. flyers back into Flying) |
 | Choosing an action | `healAlly` (hp %, target), `buffAllies`, `debuffEnemy` (skip targets that already have it), `buffSelf` (a buff card or item on itself, if the buff isn't up), `useDefense` (a `defense` card, optionally only at or below an HP %), `useUtility` (a `utility` card), `useCard` (`card`: one chosen card, whenever it's in hand), `useTag` (tag, target), `specialAttack`, `basicAttack` |
 | Choosing a target | `engage` (target, switch): advance on an enemy, optionally leaving a fight for a better target |
 | Auto-battle (PCs/pets) | `stopBelowHp` (hp %), `stopAllyDown`, `stopTough` (elite/boss): hand control back to the player (each once per battle) |
@@ -221,7 +221,7 @@ Story NPCs and named quest targets have no flee behavior, so a quest can't be lo
 
 **Choosing actions.** On a character's turn the actions show as two rows of cards (shaped like trading cards):
 the **🃏 Hand** (cards drawn from the deck; ones with nothing in reach show dimmed) and the **⚔️ Actions** that are
-always there (Attack, Advance, Flee, Dismount, Shift stance, Use Item). Each card shows its AP cost in the corner.
+always there (Attack, Advance, Withdraw, Flee, Dismount, Shift stance, Use Item). Each card shows its AP cost in the corner.
 An action that could go several ways (🎯 2 = two targets) opens a chooser of targets, with each target's HP; with
 only one possible target it happens at once. Shift stance and Use Item open their own lists the same way.
 A basic action that can't be used right now (Attack with nothing in reach, Advance or Flee in a stance that holds you in
@@ -281,7 +281,7 @@ Console tip: `game.giveXp(25)`. Tune it in `rules.js` (`XP_PER_KILL`, `XP_PER_KI
 | Damage, recovery (STR, STR / WIS) | ×0.75 | ×1 | ×1.25 | ×1.75 | ×3 |
 | Dodge (AGI) | −4% | 0% | 4% | 12% | 32% |
 
-AP is fractional. Base action costs: Attack 10, Advance 5, Flee 7. Hit chance is 85% minus the target's dodge.
+AP is fractional. Base action costs: Attack 10, Advance 5, Withdraw 5, Flee 7. Hit chance is 85% minus the target's dodge.
 
 **Turns (Action Points).** At the start of a battle, each creature gets random AP from 0 to its initiative.
 The creature with the most AP acts and pays the action's cost. If anyone ends up below 0 AP, the round ends
@@ -296,12 +296,12 @@ and everyone gains their AP-per-round. Monsters act automatically; the game wait
   Melee attacks are the Basic Attack unarmed or with a melee weapon, cards with `"target": "engaged"`, and items with `"target": "engaged"`.
   So if two wolves advance on you, you can hit both of them, but not a third wolf that hasn't come for you until you advance on it.
 - **Ranged attacks hit anyone:** weapons with `"attack": { …, "ranged": true }`, and cards or items with `"target": "enemy"` (the sample Throwing Knife and Fire Bomb). The Short Bow and Leather Sling are ranged weapons.
-- **Flee:**
-  - **With a melee target of your own**, the button reads **Flee (withdraw from melee)**. It always works: it clears
-    your melee target and everyone else's on you, and you stay in the battle.
-  - **With no melee target**, it reads **Flee (leave battle, 70%)**: a roll to get away. The chance is 70%, minus 10% for
-    each enemy whose melee target is you, plus any `"fleeChance"` bonus (the Hare's-Foot Charm adds 10%). On a failure
-    you spend the AP and stay ("You try to flee, but can't get away!").
+- **Withdraw** (5 AP): shown whenever a character has a melee target or is someone's melee target. It always works:
+  it clears the character's melee target and everyone else's on them, and they stay in the battle. Allowed in challenge
+  matches too.
+- **Flee (leave battle, 70%)** (7 AP): only with no melee target of one's own (Withdraw first). A roll to get away: 70%,
+  minus 10% for each enemy whose melee target the character is, plus any `"fleeChance"` bonus (the Hare's-Foot Charm adds
+  10%). On a failure the AP is spent and the character stays. Never in a challenge match.
   - Monsters follow the same rules, so a monster that wants to flee may need a turn or two to get away.
 - The sidebar shows `⚔→ Wolf A` (your melee target) and `⚔← Wolf A, Wolf B` (who has you as theirs).
 - A defeated creature stops being anyone's target.
@@ -1269,7 +1269,7 @@ creatures included). It's meant for training bouts, and later for arena matches 
 - `"onDefeat"` also works on ordinary battles (applied before the party wakes up at Home).
 - **The Dead fight too:** party members (and pets) who are Dead are revived at full HP for the match, and are Dead again
   once it's over.
-- **Nobody runs:** a match isn't to the death, so leaving the battle is greyed out (Flee can still withdraw from melee),
+- **Nobody runs:** a match isn't to the death, so leaving the battle is greyed out (Withdraw can still step out of melee),
   and flee behaviors (`fleeBelowHp`, old `"ai": { "fleeBelow" }`) are ignored on both sides.
 
 The example is the Training Ground's **Sparring Match**: the Drill Instructor offers a bout, and accepting it goes to the
@@ -1938,7 +1938,7 @@ and `"damage"` (flat extra damage per hit).
 
 ## Special actions (cards)
 
-Every creature always has the basic actions (**Attack**, **Advance**, **Flee**) plus a **deck of special actions**.
+Every creature always has the basic actions (**Attack**, **Advance**, **Withdraw**, **Flee**) plus a **deck of special actions**.
 In battle each creature **draws 3** cards at the start and **1 more each new round**; cards in hand are usable (they appear as
 buttons with their icon). A used card goes to the **discard** pile, and an empty deck is refilled by shuffling the discard pile.
 **Blank cards:** a deck with fewer than 10 cards is topped up to 10 with blanks in battle. Drawing a blank gives nothing (it
@@ -2518,10 +2518,9 @@ The threat budget for a random battle (`threat.js`) is:
 
 The Dead don't count. Every random battle opens with its calculation, e.g. "⚖️ Threat 21: PCs 7 + pets & allies 2 (half of 5) + 2 surges 10 + encounter 2". Most fights now match the party; hard ones come from surges.
 
-**Melee targets and Flee:**
+**Melee targets, Withdraw and Flee:**
 - Advancing on someone sets only the attacker's melee target. The defender can still strike back (melee reach works both ways) but hasn't committed.
-- A character with no melee target of their own who Flees tries to leave the battle: 70% −10% per enemy on them.
-- A character who advanced Flees by withdrawing from melee, which always works.
+- Withdraw steps out of melee (always works); Flee leaves the battle (70% −10% per enemy on them) and needs no melee target of one's own.
 
 ## Five new classes
 

@@ -959,7 +959,7 @@ function battleButtons(game) {
 
   const hand = groups.filter((g) => g.first.card);
   // Basic actions in a fixed order; ones that can't be used right now show greyed out, with why (hover or tap).
-  const ORDER = ['attack', 'advance', 'flee', 'dismount', 'shift', 'items'];
+  const ORDER = ['attack', 'advance', 'withdraw', 'flee', 'dismount', 'shift', 'items'];
   const at = (k) => (ORDER.includes(k) ? ORDER.indexOf(k) : ORDER.length - 1);
   const basic = [
     ...groups.filter((g) => !g.first.card),

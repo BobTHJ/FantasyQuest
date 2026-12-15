@@ -238,26 +238,15 @@ export const ACTIONS = {
     icon: '🏃',
     physical: true,
     targets: null,
-    // Not while Planted, Focused…; and in a challenge match (not to the death) only to withdraw from melee, never to leave.
-    available: (battle, a) => canMove(a) && (!battle.challenge || Boolean(a.meleeTarget)),
-    // With a melee target of your own, Flee withdraws you from melee (always works): everyone fighting you loses you
-    // as a target, and you lose yours. With no melee target, Flee tries to leave the battle: FLEE_BASE_CHANCE, minus
-    // FLEE_PER_ATTACKER for each enemy whose melee target is you, plus the creature's "fleeChance" bonus.
-    labelFor: (battle, a) => (a.meleeTarget ? 'Flee (withdraw from melee)' : `Flee (leave battle, ${Math.round(fleeChance(battle, a) * 100)}%)`),
+    // Leave the battle. Only with no melee target of its own (Withdraw first), never in a challenge match (not to the
+    // death), and not while Planted, Focused… Chance: FLEE_BASE_CHANCE, minus FLEE_PER_ATTACKER for each enemy whose
+    // melee target it is, plus the creature's "fleeChance" bonus.
+    available: (battle, a) => canMove(a) && !battle.challenge && !a.meleeTarget,
+    labelFor: (battle, a) => `Flee (leave battle, ${Math.round(fleeChance(battle, a) * 100)}%)`,
     perform(ctx, battle, a) {
       const attackers = meleeAttackers(battle, a);
       // A mount takes its rider along.
       const rider = battle.combatants.find((c) => c.uid === a.riderUid && c.mountUid === a.uid && rulesOf(c).mounted && isActive(c));
-      if (a.meleeTarget) {
-        const foes = [...new Set([...attackers, ...battle.combatants.filter((c) => c.uid === a.meleeTarget)])];
-        disengageAll(battle, a);
-        ctx.log(`${subject(a)} ${verb(a, 'withdraw', 'withdraws')} from melee with ${foes.map(object).join(' and ')}.`, 'combat');
-        if (rider && (rider.meleeTarget || meleeAttackers(battle, rider).length)) {
-          disengageAll(battle, rider);
-          ctx.log(`${subject(rider)} ${verb(rider, 'are', 'is')} carried out of melee.`, 'combat');
-        }
-        return;
-      }
       const chance = fleeChance(battle, a);
       if (random() >= chance) {
         ctx.log(`${subject(a)} ${verb(a, 'try', 'tries')} to flee, but can't get away${attackers.length ? ` from ${attackers.map(object).join(' and ')}` : ''}! (${Math.round(chance * 100)}%)`, 'combat');
@@ -270,6 +259,28 @@ export const ACTIONS = {
         disengageAll(battle, rider);
         rider.fled = true;
         ctx.log(`${subject(rider)} ${verb(rider, 'ride', 'rides')} away too.`, 'combat');
+      }
+    },
+  },
+
+  // Step out of melee (always works): it drops its own melee target, and everyone fighting it loses it as theirs.
+  // Possible whenever it has a melee target or something has it as one; allowed in challenge matches too.
+  withdraw: {
+    id: 'withdraw',
+    label: 'Withdraw',
+    icon: '↩️',
+    physical: true,
+    targets: null,
+    available: (battle, a) => canMove(a) && (Boolean(a.meleeTarget) || meleeAttackers(battle, a).length > 0),
+    perform(ctx, battle, a) {
+      const foes = [...new Set([...meleeAttackers(battle, a), ...battle.combatants.filter((c) => c.uid === a.meleeTarget)])];
+      disengageAll(battle, a);
+      ctx.log(`${subject(a)} ${verb(a, 'withdraw', 'withdraws')} from melee${foes.length ? ` with ${foes.map(object).join(' and ')}` : ''}.`, 'combat');
+      // A mount carries its rider out with it.
+      const rider = battle.combatants.find((c) => c.uid === a.riderUid && c.mountUid === a.uid && rulesOf(c).mounted && isActive(c));
+      if (rider && (rider.meleeTarget || meleeAttackers(battle, rider).length)) {
+        disengageAll(battle, rider);
+        ctx.log(`${subject(rider)} ${verb(rider, 'are', 'is')} carried out of melee.`, 'combat');
       }
     },
   },
@@ -349,7 +360,7 @@ export function chooseAction(battle, actor, db) {
   const stance = stanceDef(db, actor.stance);
   if (stance?.rules?.bad && (actor.knownStances ?? []).includes(usual) && actor.stance !== usual) return { action: 'shift', target: usual };
   const fleeBelow = actor.ai?.fleeBelow ?? 0;
-  if (fleeBelow > 0 && actor.hp / actor.maxHp < fleeBelow && canMove(actor) && !battle.challenge) return { action: 'flee' };
+  if (fleeBelow > 0 && actor.hp / actor.maxHp < fleeBelow && canMove(actor) && !battle.challenge) return { action: actor.meleeTarget ? 'withdraw' : 'flee' };
 
   const hand = (actor.hand ?? []).map((id, i) => ({ i, def: db?.actions?.[id] })).filter((x) => x.def && meetsEquipped(actor, x.def));
   const selfCards = hand.filter((x) => defaultTarget(x.def) === 'self' && actionType(x.def) !== 'attack');
@@ -394,7 +405,7 @@ export function chooseAction(battle, actor, db) {
   if (!canMove(actor) && known.includes('balanced') && actor.stance !== 'balanced') return { action: 'shift', target: 'balanced' };
   if (known.includes('flying') && actor.stance !== 'flying' && opponents(battle, actor).some(isFlying)) return { action: 'shift', target: 'flying' };
   if (!canMove(actor)) return { action: 'shift', target: known.find((id) => id !== actor.stance) ?? 'balanced' };
-  return battle.challenge ? { action: 'wait' } : { action: 'flee' };
+  return ACTIONS.flee.available(battle, actor) ? { action: 'flee' } : ACTIONS.withdraw.available(battle, actor) ? { action: 'withdraw' } : { action: 'wait' };
 }
 
 // ---- Why a basic action can't be used right now (shown on its greyed-out card) ----
@@ -406,7 +417,7 @@ const listNames = (cs) => {
 };
 
 /**
- * Why `actionId` (attack, advance, flee, shift) has nothing to offer `a` right now, in plain words, or null if it can be
+ * Why `actionId` (attack, advance, withdraw, flee, shift) has nothing to offer `a` right now, in plain words, or null if it can be
  * used (or isn't something this creature would ever have: Dismount when not riding).
  */
 export function whyUnavailable(battle, a, db, actionId) {
@@ -442,8 +453,16 @@ export function whyUnavailable(battle, a, db, actionId) {
   }
   if (actionId === 'flee') {
     if (!action.available || action.available(battle, a)) return null;
-    if (battle.challenge && canMove(a)) return 'A challenge match isn\'t to the death: nobody leaves until it\'s won or lost. (Flee can still withdraw from melee.)';
-    return mounted ? `${a.name} is riding: the mount decides when to leave.` : `${a.name}'s ${stanceName} stance keeps them in place. Shift to another stance first.`;
+    if (battle.challenge && canMove(a)) return 'A challenge match isn\'t to the death: nobody leaves until it\'s won or lost. (Withdraw can still step out of melee.)';
+    if (mounted) return `${a.name} is riding: the mount decides when to leave.`;
+    if (!canMove(a)) return `${a.name}'s ${stanceName} stance keeps them in place. Shift to another stance first.`;
+    return `${a.name} is fighting someone in melee. Withdraw first, then flee.`;
+  }
+  if (actionId === 'withdraw') {
+    // Not in melee at all: nothing to withdraw from (the card isn't shown).
+    if (!a.meleeTarget && !meleeAttackers(battle, a).length) return null;
+    if (action.available(battle, a)) return null;
+    return mounted ? `${a.name} is riding: the mount decides when to pull back.` : `${a.name}'s ${stanceName} stance keeps them in place. Shift to another stance first.`;
   }
   if (actionId === 'shift') {
     if (action.choices(battle, a, db).length) return null;

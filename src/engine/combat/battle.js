@@ -310,7 +310,7 @@ export function blockedBasics(battle, db) {
   const actor = battle?.turn && battle.combatants.find((c) => c.uid === battle.turn);
   if (!actor) return [];
   const out = [];
-  for (const id of ['attack', 'advance', 'flee', 'shift']) {
+  for (const id of ['attack', 'advance', 'withdraw', 'flee', 'shift']) {
     const reason = whyUnavailable(battle, actor, db, id);
     if (!reason) continue;
     const a = ACTIONS[id];

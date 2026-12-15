@@ -61,24 +61,21 @@ const targetParam = (dflt = 'random') => ({ key: 'target', label: 'Target', type
 export const BEHAVIORS = {
   // -- Self-preservation --
   fleeBelowHp: { group: 'survival', label: 'Flee when hurt', params: [hpParam(20)],
-    about: (p) => `Flee the battle (or withdraw from melee) at ${p.hp ?? 20}% HP or less.`,
-    run: (dc, p) => (hpPct(dc.actor) > num(p.hp, 20) ? null : dc.basic('flee')) },
+    about: (p) => `At ${p.hp ?? 20}% HP or less, flee the battle (withdrawing from melee first if it has a melee target).`,
+    run: (dc, p) => (hpPct(dc.actor) > num(p.hp, 20) ? null : dc.basic('flee') ?? (dc.actor.meleeTarget ? dc.basic('withdraw') : null)) },
   healSelf: { group: 'survival', label: 'Heal itself when hurt', params: [hpParam(40)],
     about: (p) => `At ${p.hp ?? 40}% HP or less, use a healing card or item on itself.`,
     run: (dc, p) => (hpPct(dc.actor) > num(p.hp, 40) ? null : dc.tagged('Heal').find((o) => o.target == null || o.target === dc.actor.uid) ?? null) },
   avoidMelee: { group: 'survival', label: 'Avoid melee', params: [],
-    about: () => 'Never advances; if it is in melee with its own target and has ranged attacks, it withdraws (once a round). Being closed in on never makes it leave the battle: it keeps shooting.',
+    about: () => 'Never advances; if it is in melee (fighting someone, or closed in on) and has ranged attacks, it withdraws (once a round). It never leaves the battle this way.',
     run: (dc) => {
       dc.flags.noAdvance = true;
-      // Flee only withdraws a creature with a melee target of its own; one that was merely closed in on would leave
-      // the battle instead, so it stands and shoots (fleeing for real is "Flee when hurt").
-      if (!dc.actor.meleeTarget) return null;
       const engaged = meleeAttackers(dc.battle, dc.actor).length > 0 || Boolean(dc.actor.meleeTarget);
       const ranged = dc.actor.attack?.ranged || dc.tagged('Ranged').length > 0;
       if (!engaged || !ranged || dc.actor.withdrewRound === dc.battle.round) return null;
-      const flee = dc.basic('flee');
-      if (flee) dc.actor.withdrewRound = dc.battle.round; // then it fights back until next round
-      return flee;
+      const out = dc.basic('withdraw');
+      if (out) dc.actor.withdrewRound = dc.battle.round; // then it fights back until next round
+      return out;
     } },
   stanceWhenHurt: { group: 'survival', label: 'Change stance when hurt', params: [hpParam(50), { key: 'stance', label: 'Stance', type: 'stance', default: 'defensive' }],
     about: (p) => `At ${p.hp ?? 50}% HP or less, shift into ${p.stance ?? 'defensive'}.`,
@@ -280,7 +277,7 @@ export function chooseByBehaviors(battle, actor, db, state = null, list = actor.
   // Only a creature whose list includes fleeing gives up and leaves; anything else fights on (waits for an opening).
   const mayFlee = !battle.challenge && (own ?? DEFAULT_BEHAVIORS).some((b) => b?.type === 'fleeBelowHp');
   if (mayFlee && dc.basic('flee')) return pick(dc.basic('flee'));
-  const any = dc.options.find((o) => o.action !== 'flee');
+  const any = dc.options.find((o) => o.action !== 'flee' && o.action !== 'withdraw');
   return any ? pick(any) : { action: 'wait', target: null };
 }
 

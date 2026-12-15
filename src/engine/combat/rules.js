@@ -89,6 +89,7 @@ export const BASE_INITIATIVE = 10;       // at average DEX and PER: a battle sta
 export const ACTION_COSTS = {
   attack: 10,
   advance: 5,
+  withdraw: 5,
   flee: 7,
 };
 
