@@ -6,7 +6,6 @@ import { iconForEntry } from '../ui/icons.js';
 import { validate } from '../engine/validate.js';
 import { fieldsFor, templateFor, kindLabel } from './fields.js';
 import { renderFields, createFormContext, hasInvalid } from './form.js';
-import { aiStatus, revise } from './ai.js';
 import { referencesTo } from './references.js';
 
 const ID_PATTERN = /^[a-z0-9_]+$/;
@@ -49,16 +48,11 @@ export function createEditor({ db, kind, id = null, copyFrom = null, draft: aiDr
   const modeBtn = el('button', { class: 'small', onclick: toggleMode }, 'JSON view');
   const saveBtn = el('button', { class: 'primary', onclick: save }, saveLabel);
   const deleteBtn = !isNew && !draftMode && el('button', { class: 'danger-outline', onclick: remove }, 'Delete');
-  const aiBtn = el('button', { class: 'small', onclick: () => { aiOpen = !aiOpen; renderBody(); } }, '✨ AI');
-  let aiOpen = false;
-  let aiRequest = '';
-  let aiBusy = false;
 
   const node = el('section', { class: 'panel-view editor' },
     el('div', { class: 'bar' },
       preview,
       el('h2', {}, draftMode ? `Review ${noun} draft` : isNew ? `New ${noun}` : `Edit ${noun}`),
-      aiBtn,
       modeBtn,
       el('button', { class: 'small', onclick: () => hooks.onClose() }, '✕ Close'),
     ),
@@ -92,9 +86,9 @@ export function createEditor({ db, kind, id = null, copyFrom = null, draft: aiDr
     ctx.computed.length = 0;
     const head = el('div', { class: 'editor-file muted' },
       isNew ? fileChooser() : `File: content/${existing._file}${existing._changed ? ' (browser copy)' : ''}`,
-      el('div', { class: 'small-note' }, draftMode ? 'AI draft: not saved yet.' : backend.local ? backend.describe() : ''),
+      el('div', { class: 'small-note' }, backend.local || backend.id === 'server' ? backend.describe() : ''),
     );
-    const ai = aiOpen && aiBox();
+    const ai = null;
 
     if (mode === 'form') {
       const known = new Set(fields.map((f) => f.key));
@@ -147,45 +141,6 @@ export function createEditor({ db, kind, id = null, copyFrom = null, draft: aiDr
             link,
             r.how.length > 0 && el('span', { class: 'ref-how muted' }, r.how.join(' · ')));
         })));
-  }
-
-  // ✨ AI: describe a change ("make it creepier", "add a choice to bribe the guard") and get a revised draft.
-  function aiBox() {
-    const input = el('textarea', {
-      rows: 2,
-      placeholder: isNew ? `Describe the ${noun.toLowerCase()} to fill in…` : 'Describe the change, e.g. "add a choice to bribe the guard"',
-      'aria-label': 'Describe the change for the AI',
-    });
-    input.value = aiRequest;
-    input.addEventListener('input', () => { aiRequest = input.value; });
-    const go = el('button', { class: 'small primary', disabled: aiBusy }, aiBusy ? 'Working…' : 'Apply');
-    const note = el('span', { class: 'field-help' });
-    aiStatus().then((s) => {
-      if (!s.configured) {
-        go.disabled = true;
-        note.textContent = s.devServer ? 'Needs an API key in .env.local (see README).' : 'Needs npm run dev and an API key (see README).';
-      }
-    });
-    go.addEventListener('click', async () => {
-      if (!aiRequest.trim() || aiBusy) return;
-      if (jsonError || hasInvalid(ctx)) return showMessages(['Fix the invalid JSON first.'], 'error');
-      aiBusy = true;
-      renderBody();
-      try {
-        const current = tidy(ordered(draft));
-        const { entry, others } = await revise(db, kind, current, aiRequest, (m) => showMessages([m]));
-        draft = isNew ? entry : { ...entry, id };
-        jsonText = null;
-        aiRequest = '';
-        showMessages([`AI changes applied. Review them, then ${saveLabel}.${others ? ` (It also suggested ${others} other entr${others === 1 ? 'y' : 'ies'}; use ✨ Generate in Content for multi-entry changes.)` : ''}`]);
-      } catch (err) {
-        showMessages([`AI request failed: ${err.message}`], 'error');
-      } finally {
-        aiBusy = false;
-        renderBody();
-      }
-    });
-    return el('div', { class: 'ai-box' }, input, el('div', { class: 'gen-row' }, go, note));
   }
 
   function toggleMode() {
@@ -261,7 +216,7 @@ export function createEditor({ db, kind, id = null, copyFrom = null, draft: aiDr
       setTimeout(() => { confirmDelete = false; if (deleteBtn.isConnected) deleteBtn.textContent = 'Delete'; }, 4000);
       return;
     }
-    await write(`Deleted ${noun.toLowerCase()} "${id}".`, () => backend.remove(kind, id));
+    await write(`Deleted ${noun.toLowerCase()} "${id}".`, () => backend.remove(kind, id, { file: existing?._file }));
   }
 
   async function write(message, action) {

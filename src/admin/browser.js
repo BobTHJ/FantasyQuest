@@ -8,7 +8,7 @@ import { kindLabel, kindPlural } from './fields.js';
 
 /**
  * view: { kind, filter }   (kept between redraws)
- * actions: { edit(kind,id), create(kind), generate(), goTo(id), run(id), close(), rerender() }
+ * actions: { edit(kind,id), create(kind), goTo(id), run(id), close(), rerender() }
  */
 export function contentBrowser(game, view, backend, actions) {
   const { db } = game;
@@ -72,7 +72,6 @@ export function contentBrowser(game, view, backend, actions) {
     el('div', { class: 'browser-tools' },
       search,
       el('button', { title: 'Open the editor for a random entry of any kind', onclick: openRandom }, '🎲 Random Object'),
-      el('button', { onclick: actions.generate }, '✨ Generate'),
       el('button', { class: 'primary', onclick: () => actions.create(view.kind) }, `+ New ${kindLabel(view.kind).toLowerCase()}`)),
     el('div', { class: 'scroll-area' }, list),
   );

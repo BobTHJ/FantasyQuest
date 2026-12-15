@@ -6,17 +6,11 @@
 // POST /__admin/save-many  { items: [{ kind, entry, file? }] }
 // POST /__admin/save-config { changes: { startLocation, respawnLocation, gearModifiers: { chance, secondChance, shopChance } } }  (game.json; null removes a setting)
 // POST /__admin/delete     { kind, id }            -> remove the entry (deletes the file if it becomes empty)
-// GET  /__admin/ai-status                          -> is an API key set up?
-// POST /__admin/generate   { system, messages, tools, tool_choice } -> relays to the Claude API
-//
-// The API key is read from .env.local on your computer and never sent to the browser.
 
 import { readdir, readFile, writeFile, mkdir, unlink } from 'node:fs/promises';
 import path from 'node:path';
 
 const ID = /^[a-z0-9_]+$/;
-const DEFAULT_MODEL = 'claude-sonnet-5-5';
-const API_VERSION = '2026-10-21';
 const KIND = /^[A-Za-z0-9_-]+$/; // content folder names: lootTables, mobTypes, bodyTypes…
 
 export function adminPlugin({ contentDir, env = {} }) {
@@ -26,9 +20,6 @@ export function adminPlugin({ contentDir, env = {} }) {
     configureServer(server) {
       server.middlewares.use('/__admin', async (req, res) => {
         try {
-          if (req.method === 'GET' && req.url === '/ai-status') {
-            return send(res, 200, { ok: true, configured: Boolean(env.ANTHROPIC_API_KEY), model: env.RPG_AI_MODEL || DEFAULT_MODEL });
-          }
           if (req.method !== 'POST') throw httpError(405, 'POST only');
           const body = JSON.parse((await readBody(req)) || '{}');
           let result;
@@ -36,7 +27,6 @@ export function adminPlugin({ contentDir, env = {} }) {
           else if (req.url === '/save-many') result = await saveMany(contentDir, body);
           else if (req.url === '/delete') result = await remove(contentDir, body);
           else if (req.url === '/save-config') result = await saveConfig(contentDir, body);
-          else if (req.url === '/generate') result = await generate(env, body);
           else throw httpError(404, 'Unknown admin action');
           send(res, 200, { ok: true, ...result });
         } catch (err) {
@@ -99,33 +89,6 @@ async function saveMany(contentDir, { items = [] }) {
 }
 
 // Relays one request to the Claude API, adding the key, model and limits here on the server side.
-async function generate(env, { system, messages, tools, tool_choice }) {
-  const key = env.ANTHROPIC_API_KEY;
-  if (!key) throw httpError(400, 'No API key. Add ANTHROPIC_API_KEY to .env.local, then restart npm run dev.');
-  const headers = {
-    'content-type': 'application/json',
-    authorization: `Bearer ${key}`,
-    'anthropic-version': API_VERSION,
-  };
-  if (env.ANTHROPIC_WORKSPACE_ID) headers['anthropic-workspace-id'] = env.ANTHROPIC_WORKSPACE_ID;
-
-  const baseUrl = (env.ANTHROPIC_BASE_URL || 'https://api.anthropic.com').replace(/\/$/, '');
-  const res = await fetch(`${baseUrl}/v1/messages`, {
-    method: 'POST',
-    headers,
-    body: JSON.stringify({
-      model: env.RPG_AI_MODEL || DEFAULT_MODEL,
-      max_tokens: Number(env.RPG_AI_MAX_TOKENS) || 16000,
-      system,
-      messages,
-      tools,
-      tool_choice,
-    }),
-  });
-  const data = await res.json().catch(() => null);
-  if (!res.ok) throw httpError(res.status, `Claude API error (${res.status}): ${data?.error?.message ?? res.statusText}`);
-  return { content: data.content, stop_reason: data.stop_reason, usage: data.usage, model: data.model };
-}
 
 async function remove(contentDir, { kind, id }) {
   checkKind(kind);

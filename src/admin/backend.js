@@ -1,6 +1,6 @@
 // Where admin edits are saved. Each backend has the same shape:
 //   save(kind, entry, { file }), remove(kind, id) and saveConfig(changes) (game.json settings; null removes one)
-// Later, a server backend with an admin login can be added here.
+// On the public playtest server, an admin's edits are committed to GitHub by the server (serverBackend below).
 
 // ---- Dev: writes real files through the dev-server plugin (scripts/admin-plugin.js) ----
 
@@ -24,24 +24,6 @@ export const fileBackend = {
   remove: (kind, id) => post('delete', { kind, id }),
   saveConfig: (changes) => post('save-config', { changes }),
 };
-
-// ---- AI (dev server only: the API key lives in .env.local on your computer) ----
-
-let statusPromise = null;
-
-/** { configured, model, devServer } — cached for the page's lifetime. */
-export function aiStatus() {
-  statusPromise ??= (import.meta.env.DEV
-    ? fetch('/__admin/ai-status').then((r) => r.json()).then((j) => ({ ...j, devServer: true }))
-    : Promise.resolve({ configured: false, devServer: false })
-  ).catch(() => ({ configured: false, devServer: false }));
-  return statusPromise;
-}
-
-/** One Claude API call, relayed by the dev server. Returns { content, stop_reason, usage, model }. */
-export function callAi(request) {
-  return post('generate', request);
-}
 
 // ---- Built game (no dev server): keeps changes in this browser, with export ----
 
@@ -108,5 +90,65 @@ export const browserBackend = {
       }
     }
     return lines.join('\n');
+  },
+};
+
+// ---- The public playtest server: an admin's edits are committed to the GitHub repository (server/worker.js) ----
+// The commit redeploys the site in a couple of minutes. Until then the admin's own browser shows the edits from a
+// short-lived local copy, which stops applying as soon as a build newer than the edit is running.
+
+const SERVER_EDITS_KEY = 'text-rpg-admin-server-edits';
+const BUILD_TIME = Number(import.meta.env.VITE_BUILD_TIME ?? 0);
+
+function readServerEdits() { try { return JSON.parse(localStorage.getItem(SERVER_EDITS_KEY)) ?? []; } catch { return []; } }
+function rememberServerEdit(apply) {
+  const list = readServerEdits().filter((e) => e.at > BUILD_TIME);
+  list.push({ at: Date.now(), ...apply });
+  try { localStorage.setItem(SERVER_EDITS_KEY, JSON.stringify(list)); } catch { /* storage full: the deploy brings it */ }
+}
+
+/** Edits saved since this build: as overrides, like the browser backend's (see loadContent). */
+export function pendingServerOverrides() {
+  const list = readServerEdits().filter((e) => e.at > BUILD_TIME);
+  try { localStorage.setItem(SERVER_EDITS_KEY, JSON.stringify(list)); } catch {}
+  const out = {};
+  for (const e of list) {
+    if (e.config) out.config = { ...(out.config ?? {}), ...e.config };
+    for (const { kind, entry, id, file } of e.entries ?? []) (out[kind] ??= {})[entry?.id ?? id] = entry ? { ...strip(entry), _file: `${kind}/${file}` } : null;
+  }
+  return out;
+}
+
+async function serverPost(body) {
+  const res = await fetch('/api/admin/content', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const json = await res.json().catch(() => ({ ok: false, error: `HTTP ${res.status}` }));
+  if (!json.ok) throw new Error(json.error ?? 'Save failed');
+  return json;
+}
+
+export const serverBackend = {
+  id: 'server',
+  local: false,
+  describe: () => 'Saves to the GitHub repository; the playtest redeploys with it in about 2 minutes.',
+  async save(kind, entry, { file }) {
+    const r = await serverPost({ action: 'save', kind, entry: strip(entry), file });
+    rememberServerEdit({ entries: [{ kind, entry, file: file || `${entry.id}.json` }] });
+    return r;
+  },
+  async saveMany(items) {
+    const r = await serverPost({ action: 'save-many', items: items.map((i) => ({ ...i, entry: strip(i.entry) })) });
+    rememberServerEdit({ entries: items.map((i) => ({ kind: i.kind, entry: i.entry, file: i.file || `${i.entry.id}.json` })) });
+    return r;
+  },
+  async remove(kind, id, { file } = {}) {
+    const rel = String(file ?? '').startsWith(`${kind}/`) ? file.slice(kind.length + 1) : file;
+    const r = await serverPost({ action: 'delete', kind, id, file: rel });
+    rememberServerEdit({ entries: [{ kind, id, file: rel }] });
+    return r;
+  },
+  async saveConfig(changes) {
+    const r = await serverPost({ action: 'save-config', changes });
+    rememberServerEdit({ config: changes });
+    return r;
   },
 };

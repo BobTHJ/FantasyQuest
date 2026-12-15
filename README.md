@@ -65,39 +65,10 @@ IDs can't be renamed after creating, because other content refers to them. Use D
 Admin mode is open to anyone for now. When there's a login, restrict it in `src/admin/session.js`
 (`available`), and swap the save adapter in `src/admin/backend.js` for one that talks to your server.
 
-## AI content generation (✨ Generate)
+## Content changes with Claude
 
-In admin mode, **☰ Menu → ✨ Generate** (also in the Content view) lets you describe what you want,
-e.g. *"an abandoned mill east of the village, haunted by the miller, 4 encounters and one rare item"*.
-Claude writes it in the game's format, linking to your existing content. Then:
-- The content checker runs on the result; problems are sent back to Claude to fix automatically (up to 2 times).
-- Everything comes back as **drafts**, marked *new* or *update* (e.g. the village gets a new path added to its table).
-  **✏️ Review** opens a draft in the editor; **✕** drops it; **Save all** writes them to your files together.
-- In any editor, **✨ AI** revises that one entry: *"add a choice to bribe the guard"*, *"make this creepier"*.
-- **World notes**: put your setting, tone and naming style in `"worldNotes"` in `content/game.json`.
-  It's included in every request, so generated content stays consistent.
-
-### Setup (one time)
-1. Create a Claude API account at https://platform.claude.com and add billing/credits.
-   API usage is billed separately from a Claude.ai subscription.
-2. Create a key at https://platform.claude.com/settings/keys (it starts with `sk-ant-`, and is only shown once).
-3. In the project folder, copy `.env.example` to a new file named `.env.local` and paste the key after `ANTHROPIC_API_KEY=`.
-4. Stop `npm run dev` (Ctrl+C in the terminal) and start it again. "Using claude-sonnet-5-5" appears under the Generate button.
-
-`.env.local` stays on your computer. It's only read by the dev server, never sent to the browser or
-included in builds, and it's in `.gitignore` so it won't be uploaded if you use Git.
-(If you've set `ANTHROPIC_API_KEY` as a Windows environment variable, that takes priority over the file.)
-
-Options in `.env.local`: `RPG_AI_MODEL` (`claude-haiku-5-5` is cheaper and faster, `claude-opus-5-5` most capable),
-and `ANTHROPIC_WORKSPACE_ID` (only needed if your key isn't scoped to a workspace).
-Each Generate shows the tokens it used, which you can compare against pricing in the Console.
-
-**No API key?** Click **Use a chat instead**: it copies the full prompt so you can paste it into a regular
-Claude chat, then paste the JSON reply back in to get the same drafts.
-
-How it's built: `src/admin/ai.js` builds the prompt from the JSON schemas, encounter types, existing content
-and world notes. When you add a new encounter type, add a line for it in `ENCOUNTER_NOTES` there.
-`scripts/admin-plugin.js` relays the request to the Claude API with your key.
+The in-game AI generator has been removed: content is written with Claude in chat and pushed to the GitHub repository,
+which redeploys the public playtest server. (No API key is needed or used by the game.)
 
 ## Public playtest server (Cloudflare)
 
@@ -121,6 +92,13 @@ to their account, so they can play from any device.
   first used it, so nobody can post, bid or collect mail as someone else's character.
 - **Without the server** (`npm run dev`, the published preview, tests) there's no log-in: `src/ui/account.js` finds no
   account server and the game starts as before.
+
+- **Admin mode on the live site:** an admin account (`ADMIN_EMAILS` / `ADMIN_EMAIL_HASHES`) gets **🛠 Admin mode** in
+  the menu, with the Content browser, editor and Settings. Saving an edit commits it to the GitHub repository
+  (`GITHUB_REPO`, `GITHUB_BRANCH`) through `POST /api/admin/content`, which redeploys the site in about 2 minutes; until
+  then the admin's own browser shows the edit from a short-lived local copy. The server checks the admin on every save.
+  It needs a Worker secret **`GITHUB_TOKEN`**: a GitHub fine-grained personal access token for just this repository,
+  with **Contents: Read and write**. Commits made this way say "Admin edit on the playtest server", without anyone's email.
 
 **Files:** `wrangler.toml` (Worker, assets, D1 database `DB`, Durable Object `AUCTION`, settings), `server/migrations/`
 (database tables), `.github/workflows/deploy.yml` (every push to `main` builds the playtest, applies database migrations

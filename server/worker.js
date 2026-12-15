@@ -12,6 +12,9 @@
 //   POST /api/auth/forgot    { email }                    -> { ok, emailDisabled? } (sends a reset link when mail is set up)
 //   POST /api/auth/reset     { token, password }          -> { ok, user }        (from the emailed link; logs in)
 //   POST /api/admin/reset-link { email }                  -> { ok, link }        (admins only: for players who can't get email)
+//   POST /api/admin/content  { action, … }                -> { ok, files }       (admins only: the in-game editor's saves,
+//        committed to the GitHub repository, which redeploys the site; actions as in scripts/admin-plugin.js:
+//        save { kind, entry, file }, save-many { items }, delete { kind, id, file }, save-config { changes })
 //
 //   /api/saves …   the same API as the dev server's scripts/save-plugin.js, but each account has its own characters.
 //   /api/auction … the same API as scripts/auction-plugin.js, run by one Durable Object (the AuctionHouse class below)
@@ -43,6 +46,7 @@ export default {
       if (!sameOrigin(request, url)) return json({ ok: false, error: 'Bad origin' }, 403);
       if (url.pathname.startsWith('/api/auth/')) return await auth(request, env, url);
       if (url.pathname === '/api/admin/reset-link') return await adminResetLink(request, env);
+      if (url.pathname === '/api/admin/content') return await adminContent(request, env);
       const user = await currentUser(request, env);
       if (!user) return json({ ok: false, auth: true, error: 'Please log in.' }, 401);
       if (url.pathname === '/api/saves' || url.pathname.startsWith('/api/saves/')) return await saves(request, env, url, user);
@@ -342,4 +346,125 @@ export class AuctionHouse {
     await this.state.storage.put('book', book);
     return json(r.error ? { ok: false, error: r.error } : { ok: true, ...r });
   }
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// The in-game editor on the live site: each save becomes a commit to the GitHub repository (GITHUB_REPO, GITHUB_BRANCH,
+// secret GITHUB_TOKEN with Contents: read and write on that one repository). The push redeploys the site, so the
+// repository stays the one source of truth.
+
+const ENTRY_ID = /^[a-z0-9_]+$/;
+const KIND = /^[A-Za-z0-9_-]+$/;
+const FILE = /^[A-Za-z0-9_-]+(\/[A-Za-z0-9_-]+)*\.json$/;
+const CONFIG_KEYS = ['startLocation', 'respawnLocation', 'gearModifiers'];
+const strip = (entry) => Object.fromEntries(Object.entries(entry ?? {}).filter(([k]) => !k.startsWith('_')));
+const toJson = (data) => JSON.stringify(data, null, 2) + '\n';
+
+async function github(env, path, init = {}) {
+  if (!env.GITHUB_TOKEN || !env.GITHUB_REPO) throw fail(503, 'Saving edits on the live site needs the GITHUB_TOKEN secret (see the README).');
+  const r = await fetch(`${env.GITHUB_API || 'https://api.github.com'}/repos/${env.GITHUB_REPO}${path}`, {
+    ...init,
+    headers: { Authorization: `Bearer ${env.GITHUB_TOKEN}`, Accept: 'application/vnd.github+json', 'User-Agent': 'fantasyquest-playtest', 'X-GitHub-Api-Version': '2022-11-28', ...(init.headers ?? {}) },
+  });
+  return r;
+}
+const branchOf = (env) => env.GITHUB_BRANCH || 'main';
+
+async function readRepoFile(env, path) {
+  const r = await github(env, `/contents/${path}?ref=${encodeURIComponent(branchOf(env))}`, { headers: { Accept: 'application/vnd.github.raw' } });
+  if (r.status === 404) return null;
+  if (!r.ok) throw fail(502, `GitHub: couldn't read ${path} (${r.status})`);
+  return r.text();
+}
+
+/** One commit with every change: [{ path, text | null (delete) }]. Retries once if someone else pushed meanwhile. */
+async function commitChanges(env, message, build) {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const ref = await github(env, `/git/ref/heads/${branchOf(env)}`);
+    if (!ref.ok) throw fail(502, `GitHub: couldn't read the branch (${ref.status})`);
+    const head = (await ref.json()).object.sha;
+    const changes = await build(); // read files fresh on every attempt
+    if (!changes.length) return [];
+    const base = await (await github(env, `/git/commits/${head}`)).json();
+    const tree = await github(env, '/git/trees', { method: 'POST', body: JSON.stringify({
+      base_tree: base.tree.sha,
+      tree: changes.map((c) => (c.text == null ? { path: c.path, mode: '100644', type: 'blob', sha: null } : { path: c.path, mode: '100644', type: 'blob', content: c.text })),
+    }) });
+    if (!tree.ok) throw fail(502, `GitHub: couldn't build the commit (${tree.status})`);
+    const commit = await github(env, '/git/commits', { method: 'POST', body: JSON.stringify({ message, tree: (await tree.json()).sha, parents: [head] }) });
+    if (!commit.ok) throw fail(502, `GitHub: couldn't commit (${commit.status})`);
+    const move = await github(env, `/git/refs/heads/${branchOf(env)}`, { method: 'PATCH', body: JSON.stringify({ sha: (await commit.json()).sha }) });
+    if (move.ok) return changes.map((c) => c.path);
+    if (move.status !== 422 || attempt) throw fail(502, `GitHub: couldn't update the branch (${move.status})`);
+  }
+  return [];
+}
+
+async function adminContent(request, env) {
+  if (request.method !== 'POST') throw fail(404, 'Unknown request');
+  const me = await currentUser(request, env);
+  if (!(await isAdminAsync(env, me))) throw fail(403, 'Admins only.');
+  const body = await readJson(request, 512 * 1024);
+  const checkKind = (k) => { if (!KIND.test(k ?? '')) throw fail(400, `Bad content kind "${k}"`); };
+  const pathOf = (kind, file) => {
+    const f = String(file ?? '');
+    if (!FILE.test(f) || f.includes('..')) throw fail(400, `Bad file name "${f}"`);
+    return `content/${kind}/${f}`;
+  };
+
+  // Apply edits to files read from the repository: files = Map(path -> data | null)
+  const applySave = async (files, { kind, entry, file }) => {
+    checkKind(kind);
+    if (!entry || !ENTRY_ID.test(entry.id ?? '')) throw fail(400, 'Entry needs a valid "id"');
+    const path = pathOf(kind, file || `${entry.id}.json`);
+    if (!files.has(path)) { const t = await readRepoFile(env, path); files.set(path, t == null ? undefined : JSON.parse(t)); }
+    const data = files.get(path);
+    const clean = strip(entry);
+    if (data === undefined) files.set(path, clean);
+    else {
+      const list = Array.isArray(data) ? data : [data];
+      const i = list.findIndex((e) => e?.id === entry.id);
+      const next = i >= 0 ? list.map((e, k) => (k === i ? clean : e)) : [...list, clean];
+      files.set(path, Array.isArray(data) || next.length > 1 ? next : next[0]);
+    }
+  };
+  const applyDelete = async (files, { kind, id, file }) => {
+    checkKind(kind);
+    const path = pathOf(kind, file);
+    if (!files.has(path)) { const t = await readRepoFile(env, path); files.set(path, t == null ? undefined : JSON.parse(t)); }
+    const data = files.get(path);
+    if (data === undefined) throw fail(404, `No ${kind} file ${file}`);
+    const list = Array.isArray(data) ? data : [data];
+    const left = list.filter((e) => e?.id !== id);
+    if (left.length === list.length) throw fail(404, `No ${kind} entry "${id}" in ${file}`);
+    files.set(path, left.length ? left : null);
+  };
+  const applyConfig = async (files, { changes = {} }) => {
+    const path = 'content/game.json';
+    const data = JSON.parse((await readRepoFile(env, path)) ?? '{}');
+    for (const [k, v] of Object.entries(changes)) {
+      if (!CONFIG_KEYS.includes(k)) throw fail(400, `Unknown setting "${k}"`);
+      if (k === 'gearModifiers') {
+        const okv = v === null || (v && typeof v === 'object' && !Array.isArray(v)
+          && Object.entries(v).every(([kk, n]) => ['chance', 'secondChance', 'shopChance'].includes(kk) && typeof n === 'number' && n >= 0 && n <= 1));
+        if (!okv) throw fail(400, 'Bad value for "gearModifiers"');
+      } else if (v !== null && !ENTRY_ID.test(String(v))) throw fail(400, `Bad value for "${k}"`);
+      if (v === null) delete data[k]; else data[k] = v;
+    }
+    files.set(path, data);
+  };
+
+  const action = body.action;
+  const label = action === 'save' ? `${body.kind} "${body.entry?.id}"` : action === 'delete' ? `delete ${body.kind} "${body.id}"`
+    : action === 'save-many' ? `${(body.items ?? []).length} entries` : 'game settings';
+  const changed = await commitChanges(env, `Admin edit on the playtest server: ${label}`, async () => {
+    const files = new Map();
+    if (action === 'save') await applySave(files, body);
+    else if (action === 'save-many') { if (!Array.isArray(body.items) || body.items.length > 200) throw fail(400, 'Bad items'); for (const it of body.items) await applySave(files, it); }
+    else if (action === 'delete') await applyDelete(files, body);
+    else if (action === 'save-config') await applyConfig(files, body);
+    else throw fail(400, 'Unknown admin action');
+    return [...files].map(([path, data]) => ({ path, text: data === null ? null : toJson(data) }));
+  });
+  return json({ ok: true, files: changed.map((p) => p.replace(/^content\//, '')) });
 }

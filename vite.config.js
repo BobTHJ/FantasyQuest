@@ -14,7 +14,7 @@ export default ({ mode }) => {
     // a static host, or inside a mobile wrapper (Capacitor) later.
     base: './',
     // `npm run build:playtest` (mode "playtest"): a public build for playtesters, with no admin mode or editor.
-    define: mode === 'playtest' ? { 'import.meta.env.VITE_PLAYTEST': JSON.stringify('1') } : {},
+    define: { 'import.meta.env.VITE_BUILD_TIME': JSON.stringify(String(Date.now())), ...(mode === 'playtest' ? { 'import.meta.env.VITE_PLAYTEST': JSON.stringify('1') } : {}) },
     plugins: [
       // Lets admin mode save edits into /content and use AI generation while running `npm run dev`.
       adminPlugin({ contentDir: fileURLToPath(new URL('./content', import.meta.url)), env }),

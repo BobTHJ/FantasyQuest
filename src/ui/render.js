@@ -7,7 +7,6 @@
 //   panel    — Inventory, Bestiary, ... opened from the menu, until closed
 //   browser  — admin: list of all content, with + New
 //   editor   — admin: edit or create one entry
-//   generator — admin: ✨ Generate content with AI, review drafts, save them together
 
 import { adminResetDialog, changePasswordDialog, logOut } from './account.js';
 import { BEHAVIORS, BEHAVIOR_GROUPS, DEFAULT_PC_BEHAVIORS, TARGET_RULES, defaultsOf, describeBehavior } from '../engine/combat/behaviors.js';
@@ -47,8 +46,6 @@ import { ATTRIBUTES, creatureSheet, derive, MONSTER_RANKS, describeAttribute, fo
 import { xpProgress } from '../engine/combat/experience.js';
 import { createEditor } from '../admin/editor.js';
 import { contentBrowser } from '../admin/browser.js';
-import { generatorView } from '../admin/generator.js';
-import { checkDrafts } from '../admin/ai.js';
 import { closesAt, HOUSE_CUT, minBid, sellerShare, auctionables, goldOf, MAX_LISTINGS } from '../engine/auction.js';
 import { createAuctionClient } from '../engine/auctionClient.js';
 import { applyModifiers, MODIFIER_CHANCE, SECOND_MODIFIER_CHANCE, SHOP_MODIFIER_CHANCE } from '../engine/gearModifiers.js';
@@ -394,7 +391,6 @@ export function mountUI(root, game, { problems = { errors: [], warnings: [] }, a
 
   // A view that can be restored after the page reloads (editors can't).
   function snapshot(v) {
-    if (v.type === 'generator') return v; // keeps its drafts (it isn't restored after a reload)
     if (v.type === 'browser') return { type: 'browser', kind: v.kind, filter: v.filter };
     if (v.type === 'panel') return { type: 'panel', id: v.id };
     if (v.type === 'character') return { type: 'character', pc: v.pc, tab: v.tab };
@@ -427,7 +423,6 @@ export function mountUI(root, game, { problems = { errors: [], warnings: [] }, a
     else if (view.type === 'panel') main = panelView(panels.find((p) => p.id === view.id), editFn);
     else if (view.type === 'browser') main = browserView();
     else if (view.type === 'editor') main = editorView();
-    else if (view.type === 'generator') main = genView();
     else if (view.type === 'trainer') main = trainerView(game, view, () => show({ type: 'story' }));
     else if (view.type === 'skillTrainer') main = skillTrainerView(game, view, () => show({ type: 'story' }));
     else if (view.type === 'settings') main = isAdmin() ? settingsView(game, admin, () => show({ type: 'story' })) : storyView(game, editFn, inspect, {});
@@ -551,11 +546,6 @@ export function mountUI(root, game, { problems = { errors: [], warnings: [] }, a
           role: 'menuitem',
           onclick: () => show({ type: 'settings' }),
         }, '⚙️ Settings'),
-        isAdmin() && el('button', {
-          class: view.type === 'generator' ? 'menu-item active' : 'menu-item',
-          role: 'menuitem',
-          onclick: () => show(genState),
-        }, '✨ Generate'),
         el('hr'),
         characterList(),
         newGameButton(),
@@ -644,46 +634,10 @@ export function mountUI(root, game, { problems = { errors: [], warnings: [] }, a
     return contentBrowser(game, view, admin.backend, {
       edit: (kind, id) => edit(kind, id),
       create: (kind) => edit(kind, null),
-      generate: () => show(genState),
       goTo: (id) => { game.goTo(id); show({ type: 'story' }); },
       run: (id) => { game.startEncounter(id); show({ type: 'story' }); },
       close: () => show({ type: 'story' }),
       rerender: render,
-    });
-  }
-
-  // One generator session per page, so drafts survive closing and reopening the screen.
-  const genState = { type: 'generator' };
-
-  function genView() {
-    return generatorView(game, view, {
-      rerender: () => { if (view === genState) render(); },
-      close: () => show({ type: 'browser' }),
-      editDraft: (i) => {
-        const d = genState.drafts[i];
-        show({
-          type: 'editor', kind: d.kind, id: d.isUpdate ? d.entry.id : null, draft: d, returnTo: genState,
-          onDone: (entry, file) => {
-            genState.drafts[i] = { ...d, entry, file };
-            checkDrafts(game.db, genState.drafts);
-            genState.confirmSave = false;
-            show(genState);
-          },
-        });
-      },
-      saveAll: async (drafts) => {
-        const message = `Saved ${drafts.length} generated entr${drafts.length === 1 ? 'y' : 'ies'}.`;
-        admin.setPending({ view: { type: 'browser' }, message });
-        try {
-          await admin.backend.saveMany(drafts.map((d) => ({ kind: d.kind, entry: d.entry, file: d.file.slice(d.kind.length + 1) })));
-          setTimeout(() => location.reload(), admin.backend.local ? 0 : 1500);
-        } catch (err) {
-          admin.clearPending();
-          genState.status = 'error';
-          genState.message = `Couldn't save: ${err.message}`;
-          render();
-        }
-      },
     });
   }
 
