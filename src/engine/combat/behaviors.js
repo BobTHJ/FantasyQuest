@@ -77,9 +77,10 @@ export const BEHAVIORS = {
       if (out) dc.actor.withdrewRound = dc.battle.round; // then it fights back until next round
       return out;
     } },
-  escape: { group: 'survival', label: 'Escape the battle', params: [],
-    about: () => 'Never fights: withdraws from melee if it has a melee target, then flees the battle (tries again if it fails).',
-    run: (dc) => {
+  escape: { group: 'survival', label: 'Escape the battle when hurt', params: [hpParam(50)],
+    about: (p) => `At ${p.hp ?? 50}% HP or less, stops fighting: withdraws from melee if it has a melee target, then flees the battle (trying again if it fails).`,
+    run: (dc, p) => {
+      if (hpPct(dc.actor) > num(p.hp, 50)) return null;
       if (dc.actor.meleeTarget) return dc.basic('withdraw') ?? { action: 'wait', target: null };
       return dc.basic('flee') ?? dc.basic('withdraw') ?? { action: 'wait', target: null }; // can't leave (a challenge match): step back
     } },

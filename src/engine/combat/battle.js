@@ -15,7 +15,7 @@ import { activeBuffs, gearSheet, playerSheet } from '../gear.js';
 import { grantedBuffs, isGranted, tickBuffs } from '../buffs.js';
 import { refreshCombatant } from './combatant.js';
 import { ACTIONS, isActive, isEngaged, performSpecial, specialTargets, whyUnavailable } from './actions.js';
-import { behaviorsOf, chooseByBehaviors } from './behaviors.js';
+import { behaviorsOf, chooseByBehaviors, DEFAULT_BEHAVIORS } from './behaviors.js';
 import { buildDeck, countList, creatureDeck, deckCounts, draw, DRAW_PER_ROUND, HAND_START, playCard } from './deck.js';
 import { applyKillReputation, applyZoneKillReputation } from '../reputation.js';
 import { recordRemains } from '../skills.js';
@@ -178,9 +178,10 @@ export function startBattle(ctx, { monsters = [], foes: extra = [], allies: help
     dealCards(ally, creatureDeck(npc));
     const hp = state.party.followerHp?.[id];
     if (hp != null) ally.hp = Math.max(1, Math.min(hp, ally.maxHp));
-    // Followers aren't fighters: they get out of melee and flee rather than fight to the death. One who gets away is
-    // safe and still travels with the party afterwards.
-    ally.behaviors = [{ type: 'escape' }];
+    // Followers fight until they're hurt, then get out of melee and flee rather than fight to the death (at 50% HP,
+    // unless their own behaviors set an Escape threshold). One who gets away is safe and still travels with the party.
+    const own = ally.behaviors ?? DEFAULT_BEHAVIORS;
+    ally.behaviors = own.some((b) => b?.type === 'escape') ? own : [{ type: 'escape', hp: 50 }, ...own];
     return ally;
   });
 
