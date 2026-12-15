@@ -447,7 +447,6 @@ export function mountUI(root, game, { problems = { errors: [], warnings: [] }, a
 
     root.replaceChildren(...[
       el('header', { class: 'topbar' },
-        el('h1', {}, game.db.config.title ?? 'Untitled RPG'),
         isAdmin() && el('span', { class: 'admin-badge' }, 'ADMIN'),
         el('span', { class: 'topbar-right' }, !game.creating && toolbar(panels), menu(game.creating ? [] : panels.filter((p) => !p.toolbar))),
       ),
