@@ -192,7 +192,7 @@
     "id": "guild_register",
     "name": "Guild Register",
     "icon": "📖",
-    "description": "A huge leather-bound register on a lectern, listing every adventurer who calls this hall home.",
+    "description": "A huge leather-bound register on a lectern, listing every adventurer who calls this place home.",
     "text": "The register lies open on its lectern, a quill beside it. Page after page of names, some crossed out, some with a small skull beside them.",
     "choices": [
       {
@@ -207,7 +207,7 @@
             ]
           }
         ],
-        "text": "{Leader} signs {his} name in a bold hand. Big Mags blots it and nods: there'll be beds upstairs for the party, and this is where {they} will be carried after a fall.",
+        "text": "{Leader} signs {his} name in a bold hand. The keeper blots it and nods: there'll be beds upstairs for the party, and this is where {they} will be carried after a fall.",
         "effects": [
           {
             "type": "setHome"
@@ -11721,6 +11721,55 @@
       },
       {
         "label": "Leave"
+      }
+    ]
+  },
+  {
+    "id": "hearth_hall_bunks",
+    "name": "The Guest-Bunks",
+    "icon": "🛏️",
+    "description": "A row of deep stone alcoves off the Hearth Hall, each with a fur-heaped bunk and a little shelf for a lamp: the Greyhelm's guest-bunks, kept for friends of the hold.",
+    "text": "The bunks are warm from the great hearth on the other side of the wall.",
+    "choices": [
+      {
+        "label": "Take a bunk (make the Hearth Hall the party's Home)",
+        "conditions": [
+          {
+            "type": "not",
+            "conditions": [
+              {
+                "type": "atHome"
+              }
+            ]
+          },
+          {
+            "type": "reputation",
+            "faction": "greyhelm_dwarves",
+            "min": "friendly"
+          }
+        ],
+        "text": "Hearthmother Ulla chalks {leader}'s name above an alcove, the Greyhelm way. \"Yours, for as long as you're a friend of the hold. Fall in the snows, and this is where they'll carry you.\"",
+        "effects": [
+          {
+            "type": "setHome"
+          }
+        ]
+      },
+      {
+        "label": "Ask about a bunk",
+        "conditions": [
+          {
+            "type": "not",
+            "conditions": [
+              {
+                "type": "reputation",
+                "faction": "greyhelm_dwarves",
+                "min": "friendly"
+              }
+            ]
+          }
+        ],
+        "text": "\"Friends of the hold only,\" says Ulla, not unkindly. \"Prove yourselves to the Greyhelm first.\""
       }
     ]
   }

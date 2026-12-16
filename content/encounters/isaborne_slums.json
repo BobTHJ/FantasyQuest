@@ -4165,5 +4165,69 @@
         "done": false
       }
     ]
+  },
+  {
+    "id": "slums_alley_cat",
+    "type": "story",
+    "icon": "🐈",
+    "text": "A scrawny one-eared tomcat sits on a rain barrel in an alley, watching {party} with great contempt and some interest. He looks hungry.",
+    "choices": [
+      {
+        "label": "Offer it something to eat",
+        "conditions": [
+          {
+            "type": "hasItemOfType",
+            "tag": "food"
+          }
+        ],
+        "effects": [
+          {
+            "type": "takeItemOfType",
+            "tag": "food",
+            "prefer": "cheapest"
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 1,
+                "effects": [
+                  {
+                    "type": "text",
+                    "text": "He eats it, washes his face, and then follows {party} out of the alley as if that had always been the plan."
+                  },
+                  {
+                    "type": "gainPet",
+                    "pet": "alley_cat"
+                  },
+                  {
+                    "type": "setFlag",
+                    "flag": "pet_alley_cat"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "effects": [
+                  {
+                    "type": "text",
+                    "text": "He snatches it and is gone over the wall. Maybe next time."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave him to it"
+      }
+    ],
+    "conditions": [
+      {
+        "type": "notFlag",
+        "flag": "pet_alley_cat"
+      }
+    ]
   }
 ]

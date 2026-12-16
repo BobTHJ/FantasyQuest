@@ -1292,7 +1292,11 @@ The example is the Training Ground's **Sparring Match**: the Drill Instructor of
   heals everyone, escorted NPCs and companions included.
 - Each character can also **rest alone** from their character page, using the Rest button by their TU. That heals only them.
 - In a location marked **Sanctuary** (a checkbox in the location editor, or `"sanctuary": true`), resting is **free**,
-  and a 🛡️ badge shows by the location name.
+  and a 🛡️ badge shows by the location name. Sanctuaries: the Rusty Flagon (Greenwood), Mother Brindle's Soup Kitchen and
+  the Sword & Stein (Isaborne), the Millwheel Inn (Kedric Valley), the Thirsty Jackal (Saltreach) and the Hearth Hall
+  (the Boar's Teeth). Each zone's sanctuary also lets the party make it Home: the Guild Register (Flagon's Guild Hall,
+  Sword & Stein, Millwheel Inn, Thirsty Jackal) or the Greyhelm's Guest-Bunks in the Hearth Hall (Friendly with the Greyhelm).
+- **Every new zone gets** at least one Sanctuary where the party can set a new Home, and 2–5 new pets.
 - Rest is greyed out during battles and conversations, or when everyone is already at full health.
 
 TU also pay for **skills** (below). Numbers live in `src/engine/time.js`. Console tip: `game.addTu(5)`.
@@ -2660,6 +2664,19 @@ What each class gets:
 | Greenscale Wyrmling | Egg in Verdigrax's hoard; hatches in 7 days |
 
 Each pet item sets a `pet_<id>` flag when used.
+
+### All pets by zone
+| Zone | Pets |
+|---|---|
+| Greenwood | Pony (Mara's wares), Wolf Pup (forest wolves; Wolf-Pup Whistle), Hound (*Hound's Trust*), Roc Chick (Rocking Egg: the Roc's Nest, Gorgoroth) |
+| Kedric Valley | Mire Frog, Kedric Sheepdog, Ember Salamander, Giant Bee Drone, Greenscale Wyrmling (above) |
+| Saltreach | Sand Fox (Badlands), Bronze Scarab (Old Solace) |
+| Isaborne | **Alley Cat** (a rare slums encounter: feed him, 50%), **Harbour Parrot** (a rare docks encounter: 90 gold), **Clockwork Mouse** (Adept Halcyon Marr, Friendly with the Azure Conclave, 160 gold); Roc Chick (Krunk's beast fights) |
+| The Boar's Teeth | **Snow Leopard Cub** (a rare High Snows story challenge), **Yeti Kit** (a rare Rimeholl encounter), **Gnawbone Boarlet** (Mother Nettlebite, Friendly with the Gnawbone, 120 gold) |
+| Rare loot (Rare treasures, the 1% global table) | **Wisp** (Bottled Wisp), **Chestling** (Suspicious Coin-Chest, a baby mimic), **Moonmoth** (Moonmoth Cocoon) |
+
+Each new pet has its own card (Hiss, Squawk Insults, Gnaw Straps, Pounce, Snowball, Tusk Charge, Will-Light, Snap Shut,
+Moon Dust); new races **cat** (Pounce) and **boar** (Tusk Charge). Pet monsters: `content/monsters/pets.json`.
 
 ### Achievements
 - Valley Warden
