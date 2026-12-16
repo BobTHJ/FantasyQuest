@@ -1477,7 +1477,7 @@ function describeUse(item, db) {
   const when = { anywhere: 'anywhere', battle: 'battle only', outside: 'outside battle' }[item.use.when ?? 'anywhere'];
   const target = item.use.target && item.use.target !== 'self' ? `, on ${item.use.target === 'enemy' ? 'any enemy' : 'an enemy in melee'}` : '';
   const charges = Number(item.charges ?? 1);
-  const life = `${charges} charge${charges === 1 ? '' : 's'}${(item.consumable ?? item.type === 'consumable') ? ', used up when empty' : ''}`;
+  const life = item.charges === 'unlimited' ? 'never used up' : `${charges} charge${charges === 1 ? '' : 's'}${(item.consumable ?? item.type === 'consumable') ? ', used up when empty' : ''}`;
   const cost = item.use.when === 'outside' ? '' : `, ${item.use.cost ?? 5} AP in battle`;
   return `Use (${when}${target}${cost}): ${fx || 'special effect'} · ${life}`;
 }
@@ -1916,7 +1916,9 @@ function equipmentSection(game) {
                   el('div', { class: 'grow' },
                     el('div', { class: 'entry-name' }, broken && brokenBadge(), el('button', { class: 'link-btn', style: `color: ${rarity.color}`, onclick: () => openItemPopup(itemId) }, item?.name ?? itemId),
                       el('span', { class: 'rarity', style: `color: ${rarity.color}` }, rarity.label),
-                      item?.use && el('span', { class: 'muted small-text' }, ` · ${game.equippedCharges(slot.id)}/${item.charges ?? 1} charges`),
+                      item?.use && item.charges !== 'unlimited' && el('span', { class: 'muted small-text' }, ` · ${game.equippedCharges(slot.id)}/${item.charges ?? 1} charges`),
+                      (() => { const k = item?.use?.effects?.find((e) => e?.type === 'recall' && e.to === 'bound')?.key; const at = k && db.locations?.[state.boundPlaces?.[k]];
+                        return at && el('span', { class: 'muted small-text' }, ` · bound to ${at.name}`); })(),
                       state.gear?.[itemId]?.boundTo && el('span', { class: 'muted small-text' }, ` · ${p.name}'s own`)),
                     item?.description && el('div', { class: 'entry-desc' }, item.description),
                     item && gearDetails(db, item, state.gear?.[itemId])))

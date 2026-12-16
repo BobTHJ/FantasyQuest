@@ -1033,7 +1033,12 @@ export function createGame(db, initialState, { onChange } = {}) {
     if (!item?.use) return null;
     if (item.use.conditions?.length && !checkAll(state, item.use.conditions, { db }))
       return item.use.blockedText ?? `The ${item.name ?? itemId} does nothing here.`;
-    if ((state.scene || state.battle) && (item.use.effects ?? []).some((e) => e?.type === 'startEncounter')) return 'Finish the current encounter first.';
+    if ((state.scene || state.battle) && (item.use.effects ?? []).some((e) => e?.type === 'startEncounter' || e?.type === 'recall')) return 'Finish the current encounter first.';
+    for (const e of item.use.effects ?? []) { // a recall to where the party already is would waste the item
+      if (e?.type !== 'recall') continue;
+      const to = e.to === 'bound' ? state.boundPlaces?.[e.key ?? 'recall'] : homeLocation(db, state);
+      if (to && to === state.location) return e.to === 'bound' ? `The party is already at ${label(db.locations[to], to)}.` : 'The party is already at Home.';
+    }
     return ripeBlocker(db, state, itemId);
   }
 
@@ -1044,6 +1049,8 @@ export function createGame(db, initialState, { onChange } = {}) {
     if (state.battle) return 'Use items with the Use Item button during battle.';
     if (pc?.dead) return 'They are Dead.';
     if (!usableIn(item, false)) return `The ${item?.name ?? 'item'} can't be used here.`;
+    const blocked = itemUseBlocker(item.id);
+    if (blocked) return blocked;
     const spent = spendEquippedCharge(db, state, slotId, pc);
     if (!spent.ok) return spent.reason;
     ctx.log(`${pc.name} uses the ${item.name}.${useNote(item, spent)}`, 'special', { kind: 'items', id: item.id });

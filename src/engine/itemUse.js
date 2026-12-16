@@ -23,7 +23,9 @@ export const USE_WHEN = { anywhere: 'In and out of battle', battle: 'Only in bat
 export const USE_TARGETS = { self: 'Yourself', enemy: 'Any enemy (battle only)', engaged: 'An enemy in melee (battle only)' };
 export const USE_COST = 5;
 
-export const maxCharges = (item) => Math.max(1, Math.floor(Number(item?.charges ?? 1)));
+/** "charges": "unlimited": the item is never spent (a pocketwatch, a ring). */
+export const unlimitedCharges = (item) => item?.charges === 'unlimited';
+export const maxCharges = (item) => (unlimitedCharges(item) ? 1 : Math.max(1, Math.floor(Number(item?.charges ?? 1))));
 export const isConsumable = (item) => (item?.consumable ?? item?.type === 'consumable') === true;
 export const useTarget = (item) => item?.use?.target ?? 'self';
 export const usableIn = (item, inBattle) => {
@@ -59,6 +61,7 @@ export function equippedCharges(db, player, slotId) {
 export function spendInventoryCharge(db, state, id) {
   const item = db.items?.[id];
   const status = inventoryCharges(db, state, id);
+  if (unlimitedCharges(item) && status.copies > 0) return { ok: true, destroyed: false, left: 1 };
   if (status.usable <= 0) return { ok: false, reason: status.copies ? `The ${item?.name ?? id} has no charges left.` : `The party doesn't have a ${item?.name ?? id}.` };
   const list = usedList(state, id);
   list.length = Math.min(list.length, status.copies);
@@ -83,6 +86,7 @@ export function spendEquippedCharge(db, state, slotId, p = state.player) {
   const id = p.equipment?.[slotId];
   const item = db.items?.[id];
   if (!item) return { ok: false, reason: 'Nothing is equipped there.' };
+  if (unlimitedCharges(item)) return { ok: true, destroyed: false, left: 1 };
   const now = equippedCharges(db, p, slotId);
   if (now <= 0) return { ok: false, reason: `The ${item.name ?? id} has no charges left.` };
   const left = now - 1;

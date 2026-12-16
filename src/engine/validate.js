@@ -408,7 +408,7 @@ export function validate(db, { onRef = null } = {}) {
   // ---- Usable items ----
   for (const item of Object.values(db.items ?? {})) {
     const at = where(item);
-    if (item.charges !== undefined && !(Number.isInteger(item.charges) && item.charges >= 1)) errors.push(`${at}: "charges" should be a whole number, 1 or more`);
+    if (item.charges !== undefined && item.charges !== 'unlimited' && !(Number.isInteger(item.charges) && item.charges >= 1)) errors.push(`${at}: "charges" should be a whole number, 1 or more, or "unlimited"`);
     if (item.consumable !== undefined && typeof item.consumable !== 'boolean') errors.push(`${at}: "consumable" should be true or false`);
     const u = item.use;
     if (u === undefined) continue;

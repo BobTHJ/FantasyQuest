@@ -1765,6 +1765,16 @@ Any item can have a **Use** ability:
   a list of items (and targets) with their AP costs. Outside battle, use items from the **Inventory** (Use button). **Gear** with a Use
   ability can only be used **while equipped**: from the Use Item list in battle, or the **Use** button on the Equipment tab.
 - Item details show the Use ability and charges ("Use (battle only, on any enemy, 8 AP in battle): 4–6 damage · 1 charge, used up when empty").
+- **`"charges": "unlimited"`:** never spent (Iuor's Pocketwatch).
+- **Recall** (the `recall` effect; outside battle, not mid-encounter, and not when the party is already there, so the item isn't wasted):
+  - `{ "type": "recall", "to": "home", "text"? }`: the whole party (followers included) goes Home at once. **Potion of Recall**
+    (uncommon, 40 gold): Aurelie Vance, Old Mother Hubb, Hearthmother Ulla.
+  - `{ "type": "recall", "to": "bound", "key", "bindText"?, "text"? }`: the first use binds to where the party is
+    (`state.boundPlaces[key]`; `{place}` in `bindText` names it); later uses return there. It won't bind inside a
+    dungeon or at an event-only place. **Iuor's Pocketwatch** (rare trinket, curious-trinkets loot; +1 INT, +1 PER):
+    the Equipment tab shows where it's bound.
+  - No travel time and no leave hooks; a maze (Lost) or a dungeon run is left behind, and quests that must stay in a zone
+    fail as usual.
 Rules are in `src/engine/itemUse.js`.
 
 ## Loot

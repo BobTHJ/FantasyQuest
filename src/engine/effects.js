@@ -19,7 +19,7 @@ import { changeFactionStat, statDef } from './factionStats.js';
 import { noteLuck, partyLuck, rollLucky } from './luck.js';
 import { learnSkill, masterworkOf, summonCompanion } from './skills.js';
 import { isDiscovered, markDiscovered } from './state.js';
-import { gainCompanion, gainPet, leaderOf, partyMembers, partyPcs, recruitStranger, reviveEffect } from './party.js';
+import { gainCompanion, gainPet, homeLocation, leaderOf, partyMembers, partyPcs, recruitStranger, reviveEffect } from './party.js';
 import { recordMeal } from './foods.js';
 import { noteDroppedGear } from './gearModifiers.js';
 import { noteGot } from './ripening.js';
@@ -271,6 +271,35 @@ export const effectTypes = {
     apply: (ctx, e) => ctx.enterLocation(e.location),
     refs: (e) => [['locations', e.location]],
   },
+  // Magic travel for the whole party, out of the blue (no travel time, no leave hooks; a maze or a dungeon run is left behind):
+  //   { "type": "recall", "to": "home" }                    to the party's Home
+  //   { "type": "recall", "to": "bound", "key": "<item>" }  the first use binds to where the party is; later uses return there
+  recall: {
+    apply(ctx, e) {
+      const { db, state } = ctx;
+      const here = db.locations?.[state.location];
+      if (e.to === 'bound') {
+        const key = e.key ?? 'recall';
+        const bound = state.boundPlaces?.[key];
+        if (!bound || !db.locations?.[bound]) {
+          if (here?.dungeon || !connectionsOf(here).length) { ctx.log(e.cantBindText ?? 'Nothing here will hold: this place is too strange or too fleeting to bind to.', 'system'); return; }
+          (state.boundPlaces ??= {})[key] = state.location;
+          ctx.log((e.bindText ?? 'It binds itself to {place}.').replaceAll('{place}', label(here, state.location)), 'special', { kind: 'locations', id: state.location });
+          return;
+        }
+        if (bound === state.location) { ctx.log(e.alreadyText ?? `{Party} is already at ${label(db.locations[bound], bound)}.`, 'system'); return; }
+        if (e.text) ctx.log(e.text, 'special');
+        state.remains = null;
+        ctx.enterLocation(bound);
+        return;
+      }
+      const home = homeLocation(db, state);
+      if (home === state.location) { ctx.log(e.alreadyText ?? '{Party} is already at Home.', 'system'); return; }
+      if (e.text) ctx.log(e.text, 'special');
+      state.remains = null;
+      ctx.enterLocation(home);
+    },
+  },
   // { "type": "seekShelter" }: the party hurries to the nearest place it knows (by open routes) marked "shelter": true
   // or "indoors": true, in the same zone. If it knows none, it has to weather the storm where it is.
   seekShelter: {
@@ -495,6 +524,7 @@ export function describeEffects(db, effects = []) {
   const times = (x) => (n(x) > 1 ? ` ×${n(x)}` : '');
   for (const e of effects ?? []) {
     switch (e?.type) {
+      case 'recall': out.push({ text: e.to === 'bound' ? 'Binds to a place, then returns the party there' : 'Returns the party Home', tone: 'good' }); break;
       case 'giveMasterwork': out.push({ text: `Gain a Masterwork ${label(db.items?.[e.item], e.item)}`, icon: { kind: 'items', id: e.item }, tone: 'good' }); break;
       case 'giveItem': out.push({ text: `Gain ${label(db.items?.[e.item], e.item)}${times(e.count)}`, icon: { kind: 'items', id: e.item }, tone: 'good' }); break;
       case 'takeItem': out.push({ text: `Lose ${label(db.items?.[e.item], e.item)}${times(e.count)}`, icon: { kind: 'items', id: e.item }, tone: 'bad' }); break;
