@@ -30,7 +30,7 @@
 //   - The mob type's "extraLoot": more loot calls for every monster of that type (like a monster's own extraLoot).
 //   - The zone's table: the battle location's "zone" -> content/zones/<zone>.json "loot".
 //     Rolled with the zone's "chance" (default DEFAULT_ZONE_LOOT_CHANCE); override with "zoneLootChance".
-//   - GLOBAL tables: any loot table with "global": { "chance": 0.01 } (optional "rolls", "extraRollChance")
+//   - GLOBAL tables: any loot table with "global": { "chance": 0.01 } (optional "rolls", "extraRollChance", "conditions")
 //     is rolled for every monster killed anywhere in the game. A monster can override with "globalLootChance".
 //   - Any encounter or choice: the effect { "type": "rollLoot", "table": "...", "rolls": 1, ... }.
 // Monster loot drops when the player wins; monsters that fled drop nothing.
@@ -79,7 +79,7 @@ export function rollTable(db, table, rng = random, depth = 0, state = null) {
 }
 
 /** The loot calls for one defeated monster, fought at `location`. */
-export function monsterLootCalls(db, monster, location) {
+export function monsterLootCalls(db, monster, location, state = null) {
   if (!monster) return [];
   const calls = [];
   if (monster.loot && (monster.loot.entries?.length || monster.loot.table)) calls.push(monster.loot);
@@ -93,6 +93,7 @@ export function monsterLootCalls(db, monster, location) {
   if (zone?.loot) calls.push({ ...zone.loot, chance: monster.zoneLootChance ?? zone.loot.chance ?? DEFAULT_ZONE_LOOT_CHANCE });
   for (const table of globalTables(db)) {
     const g = table.global;
+    if (g.conditions?.length && !(state && checkAll(state, g.conditions, { db }))) continue; // e.g. only while wearing a Wayfinding Compass
     calls.push({ table: table.id, rolls: g.rolls, extraRollChance: g.extraRollChance, chance: monster.globalLootChance ?? g.chance ?? DEFAULT_GLOBAL_LOOT_CHANCE });
   }
   return calls;

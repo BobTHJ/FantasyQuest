@@ -6141,7 +6141,7 @@
         "perception": 1
       }
     },
-    "description": "A heavy silver pocketwatch with thirteen hours on its face, made by Iuor the Wanderer, a clockmaker-mage who hated walking the same road twice. Wound the first time, it binds itself to the place where it was wound; after that, winding it (outside battle) brings the whole party back there. +1 INT, +1 PER.",
+    "description": "A heavy silver pocketwatch with thirteen hours on its face, made by Iuor the Wanderer, a clockmaker-mage who hated walking the same road twice. Wound the first time, it binds itself to the place where it was wound; after that, winding it outside battle brings the whole party back there: once a game day, for 1 TU. +1 INT, +1 PER.",
     "use": {
       "when": "outside",
       "cost": 5,
@@ -6151,7 +6151,92 @@
           "to": "bound",
           "key": "iuors_pocketwatch",
           "bindText": "⏱️ The watch ticks once, loudly, and its thirteenth hand settles on this place: {place}. It will remember.",
-          "text": "⏱️ {Leader} winds the watch backward. The world blurs, the hours run the wrong way, and the party is standing where the watch remembers."
+          "text": "⏱️ {Leader} winds the watch backward. The world blurs, the hours run the wrong way, and the party is standing where the watch remembers.",
+          "mark": "iuors_pocketwatch"
+        }
+      ],
+      "tu": 1,
+      "conditions": [
+        {
+          "type": "notDoneToday",
+          "key": "iuors_pocketwatch"
+        }
+      ],
+      "blockedText": "The watch's hands are still winding back: once a game day."
+    }
+  },
+  {
+    "id": "hourglass_of_the_last_step",
+    "name": "Hourglass of the Last Step",
+    "icon": "⏳",
+    "rarity": "rare",
+    "type": "gear",
+    "slot": "trinket",
+    "material": "none",
+    "value": 200,
+    "charges": "unlimited",
+    "bonuses": {
+      "attributes": {
+        "wisdom": 1,
+        "agility": 1
+      }
+    },
+    "description": "A palm-sized hourglass whose sand runs upward. Turned over outside battle, it takes the whole party back to the place they were in before this one. Once a game day, for 1 TU. +1 WIS, +1 AGI.",
+    "use": {
+      "when": "outside",
+      "cost": 5,
+      "tu": 1,
+      "conditions": [
+        {
+          "type": "notDoneToday",
+          "key": "hourglass_of_the_last_step"
+        }
+      ],
+      "blockedText": "The sand is still running back up: once a game day.",
+      "effects": [
+        {
+          "type": "recall",
+          "to": "previous",
+          "mark": "hourglass_of_the_last_step",
+          "text": "⏳ The sand runs up, the last step untakes itself, and {party} is back where it was."
+        }
+      ]
+    }
+  },
+  {
+    "id": "wayfinding_compass",
+    "name": "Wayfinding Compass",
+    "icon": "🧭",
+    "rarity": "epic",
+    "type": "gear",
+    "slot": "trinket",
+    "material": "metal",
+    "value": 600,
+    "charges": "unlimited",
+    "bonuses": {
+      "attributes": {
+        "perception": 2,
+        "intelligence": 1
+      }
+    },
+    "description": "A great brass compass with three empty sockets around its face. While someone in the party wears it, Waypoint Needles turn up now and then on the bodies of the fallen; each one fixes a waypoint (up to three). Used outside battle, the compass takes the whole party to any waypoint: once a game day, for 1 TU. +2 PER, +1 INT.",
+    "use": {
+      "when": "outside",
+      "cost": 5,
+      "conditions": [
+        {
+          "type": "notDoneToday",
+          "key": "wayfinding_compass"
+        }
+      ],
+      "blockedText": "The needle is still spinning from the last journey: once a game day.",
+      "effects": [
+        {
+          "type": "recall",
+          "to": "waypoints",
+          "tu": 1,
+          "mark": "wayfinding_compass",
+          "text": "🧭 The needle locks, the world swings around it, and {party} is standing at the waypoint."
         }
       ]
     }

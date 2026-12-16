@@ -11,8 +11,9 @@
 import { classPerks } from '../classes.js';
 import { applyEffects, giveDrops } from '../effects.js';
 import { monsterLootCalls } from '../loot.js';
+import { homecomingBlocker } from './homecoming.js';
 import { activeBuffs, gearSheet, playerSheet } from '../gear.js';
-import { grantedBuffs, isGranted, tickBuffs } from '../buffs.js';
+import { addBuff, grantedBuffs, isGranted, tickBuffs } from '../buffs.js';
 import { refreshCombatant } from './combatant.js';
 import { ACTIONS, isActive, isEngaged, performSpecial, specialTargets, whyUnavailable } from './actions.js';
 import { behaviorsOf, chooseByBehaviors, DEFAULT_BEHAVIORS } from './behaviors.js';
@@ -392,6 +393,10 @@ function perform(ctx, actor, actionId, targetUid) {
     const itemId = where === 'slot' ? pc.equipment?.[key] : key;
     const item = ctx.db.items?.[itemId];
     if (!item?.use) return;
+    if ((item.use.effects ?? []).some((e) => e?.type === 'recall')) { // the Scroll of Homecoming: not against a boss
+      const why = homecomingBlocker(battle);
+      if (why) { ctx.log(why, 'system'); return; }
+    }
     const cost = item.use.cost ?? USE_COST;
     actor.ap = round2(actor.ap - cost);
     const spent = where === 'slot' ? spendEquippedCharge(ctx.db, ctx.state, key, pc) : spendInventoryCharge(ctx.db, ctx.state, itemId);
@@ -554,7 +559,7 @@ function finish(ctx, outcome) {
       const monster = db[c.kind]?.[c.id];
       applyEffects(ctx, monster?.rewards);
       // Loot: its own table, its mob type's table, and the zone's table (each with its own chance).
-      for (const call of monsterLootCalls(db, monster, location)) {
+      for (const call of monsterLootCalls(db, monster, location, state)) {
         const drops = rollLucky(db, call, luck, state); // the party's best Luck
         noteLuck(ctx, drops.lucky);
         giveDrops(ctx, drops);
@@ -585,6 +590,14 @@ function finish(ctx, outcome) {
     who.dead = true;
     who.hp = 0;
     ctx.log(`💀 ${who.name} is Dead until revived.`, 'hurt');
+  }
+  // Escaped by a Scroll of Homecoming: everyone lands at Home, Exhausted.
+  if (outcome === 'escape' && battle.recallHome) {
+    for (const pc of partyPcs(state)) addBuff(db, (pc.buffs ??= []), 'exhausted');
+    state.lostIn = null;
+    const home = homeLocation(db, state);
+    if (state.location !== home) ctx.enterLocation(home);
+    ctx.log('{Party} tumbles out of the air at Home, Exhausted.', 'system');
   }
 }
 

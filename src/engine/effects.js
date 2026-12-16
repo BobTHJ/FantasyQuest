@@ -31,6 +31,8 @@ import { endEvent, setEventHooks, startEvent } from './events.js';
 import { record } from './records.js';
 import { addTalentSlots, unlockTalent } from './talents.js';
 import { descend, endRun, foundStairs, setCheckpoint, startRun, DUNGEON_EXIT } from './dungeon.js';
+import { MAX_WAYPOINTS, recallTarget, waypointBlocker } from './recall.js';
+import { homecoming } from './combat/homecoming.js';
 
 // Effects on "you" outside battle work on ctx.pc when it's set (the character using an item or skill), else on the
 // main character.
@@ -271,33 +273,62 @@ export const effectTypes = {
     apply: (ctx, e) => ctx.enterLocation(e.location),
     refs: (e) => [['locations', e.location]],
   },
-  // Magic travel for the whole party, out of the blue (no travel time, no leave hooks; a maze or a dungeon run is left behind):
-  //   { "type": "recall", "to": "home" }                    to the party's Home
-  //   { "type": "recall", "to": "bound", "key": "<item>" }  the first use binds to where the party is; later uses return there
+  // Magic travel for the whole party (recall.js has the destinations). No travel time and no leave hooks; a maze (Lost)
+  // or a dungeon run is left behind. In battle (Scroll of Homecoming) the party escapes to Home, Exhausted.
   recall: {
     apply(ctx, e) {
       const { db, state } = ctx;
-      const here = db.locations?.[state.location];
-      if (e.to === 'bound') {
-        const key = e.key ?? 'recall';
-        const bound = state.boundPlaces?.[key];
-        if (!bound || !db.locations?.[bound]) {
-          if (here?.dungeon || !connectionsOf(here).length) { ctx.log(e.cantBindText ?? 'Nothing here will hold: this place is too strange or too fleeting to bind to.', 'system'); return; }
-          (state.boundPlaces ??= {})[key] = state.location;
-          ctx.log((e.bindText ?? 'It binds itself to {place}.').replaceAll('{place}', label(here, state.location)), 'special', { kind: 'locations', id: state.location });
-          return;
-        }
-        if (bound === state.location) { ctx.log(e.alreadyText ?? `{Party} is already at ${label(db.locations[bound], bound)}.`, 'system'); return; }
-        if (e.text) ctx.log(e.text, 'special');
-        state.remains = null;
-        ctx.enterLocation(bound);
+      if (state.battle) { homecoming(ctx, e); return; }
+      const t = recallTarget(db, state, e);
+      if (t.error) { ctx.log(t.error, 'system'); return; }
+      if (t.bind) {
+        (state.boundPlaces ??= {})[e.key ?? 'recall'] = state.location;
+        ctx.log((e.bindText ?? 'It binds itself to {place}.').replaceAll('{place}', label(db.locations[state.location], state.location)), 'special', { kind: 'locations', id: state.location });
         return;
       }
-      const home = homeLocation(db, state);
-      if (home === state.location) { ctx.log(e.alreadyText ?? '{Party} is already at Home.', 'system'); return; }
+      if (t.menu) { // the Wayfinding Compass: choose a waypoint
+        const tu = Math.max(0, Number(e.tu ?? 0));
+        state.scene = {
+          encounterId: null,
+          choices: [
+            ...t.menu.map((id) => ({ label: `🧭 ${label(db.locations[id], id)}${tu ? ` (${tu} TU)` : ''}`, tu, echo: false,
+              effects: [{ type: 'recall', to: 'place', location: id, text: e.text, mark: e.mark }] })),
+            { label: 'Put the compass away', echo: false },
+          ],
+        };
+        ctx.log(e.menuText ?? '🧭 The compass needle swings between the waypoints it remembers.', 'special');
+        return;
+      }
+      if (e.mark) (state.today ??= {})[e.mark] = dayKey(); // a once-a-day item (the cooldown starts on a trip, not a binding)
       if (e.text) ctx.log(e.text, 'special');
       state.remains = null;
-      ctx.enterLocation(home);
+      if (t.dungeon) { endRun(ctx, 'left', DUNGEON_EXIT); return; }
+      state.lostIn = null;
+      ctx.enterLocation(t.to);
+    },
+  },
+  // A Waypoint Needle: { "type": "setWaypoint" } (or, from its own menu, "replace": index)
+  setWaypoint: {
+    apply(ctx, e) {
+      const { db, state } = ctx;
+      const why = waypointBlocker(db, state);
+      if (why) { ctx.log(why, 'system'); return; }
+      const list = (state.waypoints ??= []);
+      const here = label(db.locations[state.location], state.location);
+      if (e.replace != null && list[e.replace]) list[e.replace] = state.location;
+      else if (list.length < MAX_WAYPOINTS) list.push(state.location);
+      else {
+        state.scene = {
+          encounterId: null,
+          choices: [
+            ...list.map((id, i) => ({ label: `Replace the waypoint at ${label(db.locations[id], id)}`, effects: [{ type: 'setWaypoint', replace: i }] })),
+            { label: 'Keep the old waypoints', text: 'The needle goes back in its case.', effects: [{ type: 'giveItem', item: e.item ?? 'waypoint_needle', quiet: true }] },
+          ],
+        };
+        ctx.log(`📍 The compass already holds ${MAX_WAYPOINTS} waypoints. Which one should ${here} replace?`, 'special');
+        return;
+      }
+      ctx.log(`📍 The needle sinks into the compass face with a click: ${here} is a waypoint.`, 'special', { kind: 'locations', id: state.location });
     },
   },
   // { "type": "seekShelter" }: the party hurries to the nearest place it knows (by open routes) marked "shelter": true
@@ -524,7 +555,8 @@ export function describeEffects(db, effects = []) {
   const times = (x) => (n(x) > 1 ? ` ×${n(x)}` : '');
   for (const e of effects ?? []) {
     switch (e?.type) {
-      case 'recall': out.push({ text: e.to === 'bound' ? 'Binds to a place, then returns the party there' : 'Returns the party Home', tone: 'good' }); break;
+      case 'recall': out.push({ text: { home: 'Returns the party Home', bound: 'Binds to a place, then returns the party there', place: `Takes the party to ${label(db.locations?.[e.location], e.location)}`, sanctuary: 'Returns the party to the last Sanctuary visited', previous: 'Takes the party back to the place before this one', entrance: 'Leads the party out of a maze or dungeon', waypoints: 'Takes the party to a waypoint' }[e.to] ?? 'Moves the party', tone: 'good' }); break;
+      case 'setWaypoint': out.push({ text: 'Sets a waypoint here', tone: 'good' }); break;
       case 'giveMasterwork': out.push({ text: `Gain a Masterwork ${label(db.items?.[e.item], e.item)}`, icon: { kind: 'items', id: e.item }, tone: 'good' }); break;
       case 'giveItem': out.push({ text: `Gain ${label(db.items?.[e.item], e.item)}${times(e.count)}`, icon: { kind: 'items', id: e.item }, tone: 'good' }); break;
       case 'takeItem': out.push({ text: `Lose ${label(db.items?.[e.item], e.item)}${times(e.count)}`, icon: { kind: 'items', id: e.item }, tone: 'bad' }); break;

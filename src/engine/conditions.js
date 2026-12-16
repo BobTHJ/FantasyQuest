@@ -104,6 +104,11 @@ export const conditionTypes = {
       .some((pc) => skillLevel(env.db, pc, c.skill).total >= (c.min ?? 1)),
     refs: (c) => [['skills', c.skill]],
   },
+  // { "type": "equipped", "item": "wayfinding_compass" }: someone in the party has the item equipped.
+  equipped: {
+    check: (s, c) => pcsIn(s).filter(Boolean).some((pc) => Object.values(pc.equipment ?? {}).some((id) => id && String(id).split('#')[0] === c.item)),
+    refs: (c) => [['items', c.item]],
+  },
   // { "type": "equippedTag", "tag": "magic" }: the player has equipped an item with the tag.
   equippedTag: {
     check: (s, c, env) => Object.values(leaderIn(s)?.equipment ?? {}).some((id) => (env?.db?.items?.[id]?.tags ?? []).includes(c.tag)),

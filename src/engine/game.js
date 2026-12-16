@@ -17,6 +17,7 @@ import { grantedBuffs, isGranted, tickBuffs } from './buffs.js';
 import { connectionOpen, connectionsOf } from './travel.js';
 import { accrueTime, msUntilNextTu, newParty, newTu, REST_COST, spendTu, TU_MAX, tuMaxOf } from './time.js';
 import { applyEffects, discover, label } from './effects.js';
+import { recallTarget, waypointBlocker } from './recall.js';
 import { runHooks } from './hooks.js';
 import { dayKey } from './time.js';
 import { formatDate, formatHour, gameDate, MONTHS } from './calendar.js';
@@ -105,6 +106,8 @@ export function createGame(db, initialState, { onChange } = {}) {
     if (!loc) return ctx.log(`(Missing location "${id}")`, 'error');
     const from = state.location;
     state.location = id;
+    if (from && from !== id) state.prevLocation = from; // the Hourglass of the Last Step, the Rope of Retreat
+    if (loc.sanctuary) state.lastSanctuary = id; // Waystone Shard
     if (state.lostIn && state.lostIn !== id) state.lostIn = null; // out of the maze, by whatever route
     if (state.dungeon && !loc.dungeon) endRun(ctx, 'left'); // walked out of an Endless Dungeon run
     (state.visits ??= {})[id] = (state.visits[id] ?? 0) + 1; // for "visited" conditions
@@ -1007,6 +1010,7 @@ export function createGame(db, initialState, { onChange } = {}) {
     if (!target || (!reviving && target.dead)) return 'They are Dead: revive them first.';
     const spent = spendInventoryCharge(db, state, itemId);
     if (!spent.ok) return spent.reason;
+    payUseTu(item);
     const on = target === leaderOf(state) || reviving ? '' : ` on ${target.name}`;
     ctx.log(`{Leader} uses the ${item.name ?? itemId}${on}.${useNote(item, spent)}`, 'special', { kind: 'items', id: itemId });
     if (reviving) {
@@ -1034,12 +1038,19 @@ export function createGame(db, initialState, { onChange } = {}) {
     if (item.use.conditions?.length && !checkAll(state, item.use.conditions, { db }))
       return item.use.blockedText ?? `The ${item.name ?? itemId} does nothing here.`;
     if ((state.scene || state.battle) && (item.use.effects ?? []).some((e) => e?.type === 'startEncounter' || e?.type === 'recall')) return 'Finish the current encounter first.';
-    for (const e of item.use.effects ?? []) { // a recall to where the party already is would waste the item
-      if (e?.type !== 'recall') continue;
-      const to = e.to === 'bound' ? state.boundPlaces?.[e.key ?? 'recall'] : homeLocation(db, state);
-      if (to && to === state.location) return e.to === 'bound' ? `The party is already at ${label(db.locations[to], to)}.` : 'The party is already at Home.';
+    for (const e of item.use.effects ?? []) { // a recall that can't go anywhere would waste the item
+      if (e?.type === 'recall' && !state.battle) { const t = recallTarget(db, state, e); if (t.error) return t.error; }
+      if (e?.type === 'setWaypoint') { const why = waypointBlocker(db, state); if (why) return why; }
     }
+    const tu = Math.max(0, Number(item.use.tu ?? 0)); // outside battle, some items cost the party leader TU ("use.tu")
+    if (tu && !state.battle) { const payer = leaderOf(state); accrueTime(payer); if (Math.floor(payer.tu ?? 0) < tu) return `Not enough TU: the ${item.name} needs ${tu} TU.`; }
     return ripeBlocker(db, state, itemId);
+  }
+
+  /** An item's "use.tu", paid by the party leader (outside battle). */
+  function payUseTu(item) {
+    const tu = Math.max(0, Number(item?.use?.tu ?? 0));
+    if (tu) spendTu(leaderOf(state), tu);
   }
 
   /** Use a character's equipped gear outside battle. */
@@ -1053,6 +1064,7 @@ export function createGame(db, initialState, { onChange } = {}) {
     if (blocked) return blocked;
     const spent = spendEquippedCharge(db, state, slotId, pc);
     if (!spent.ok) return spent.reason;
+    payUseTu(item);
     ctx.log(`${pc.name} uses the ${item.name}.${useNote(item, spent)}`, 'special', { kind: 'items', id: item.id });
     asPc(pc, () => onPlayer((me, battle) => applyUseEffects(ctx, battle, me, null, item.use.effects), pc));
     recordUse(db, state, item.id);

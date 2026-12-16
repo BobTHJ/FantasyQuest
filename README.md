@@ -1766,15 +1766,37 @@ Any item can have a **Use** ability:
   ability can only be used **while equipped**: from the Use Item list in battle, or the **Use** button on the Equipment tab.
 - Item details show the Use ability and charges ("Use (battle only, on any enemy, 8 AP in battle): 4–6 damage · 1 charge, used up when empty").
 - **`"charges": "unlimited"`:** never spent (Iuor's Pocketwatch).
-- **Recall** (the `recall` effect; outside battle, not mid-encounter, and not when the party is already there, so the item isn't wasted):
-  - `{ "type": "recall", "to": "home", "text"? }`: the whole party (followers included) goes Home at once. **Potion of Recall**
-    (uncommon, 40 gold): Aurelie Vance, Old Mother Hubb, Hearthmother Ulla.
-  - `{ "type": "recall", "to": "bound", "key", "bindText"?, "text"? }`: the first use binds to where the party is
-    (`state.boundPlaces[key]`; `{place}` in `bindText` names it); later uses return there. It won't bind inside a
-    dungeon or at an event-only place. **Iuor's Pocketwatch** (rare trinket, curious-trinkets loot; +1 INT, +1 PER):
-    the Equipment tab shows where it's bound.
-  - No travel time and no leave hooks; a maze (Lost) or a dungeon run is left behind, and quests that must stay in a zone
-    fail as usual.
+- **`"use": { "tu": 1 }`:** outside battle, using it costs the party leader that many TU.
+- **Once a game day:** `"use": { "conditions": [{ "type": "notDoneToday", "key": "<k>" }], "blockedText": "…" }` with
+  `"mark": "<k>"` on the recall effect (the cooldown starts on a trip, not on binding).
+- **Recall** (the `recall` effect, `src/engine/recall.js`): the whole party, followers included, moves at once. No travel
+  time and no leave hooks; a maze (Lost) is left behind, and quests that must stay in a zone fail as usual. Never mid-encounter,
+  and an item that couldn't go anywhere (already there, nothing bound…) is refused, not spent.
+
+  | `"to"` | Where | Item |
+  |---|---|---|
+  | `home` | the party's Home | **Potion of Recall** (uncommon, 40 g: Aurelie Vance, Old Mother Hubb, Hearthmother Ulla) |
+  | `home`, in battle | escapes the fight to Home; everyone gets **Exhausted** (−2 STR/AGI/DEX/CON, 2 h). Not vs a boss or in a challenge (the scroll isn't spent) | **Scroll of Homecoming** (uncommon, 60 g, 6 AP: Aurelie, Hubb, Ulla) |
+  | `bound` (`key`, `bindText`) | first use binds to the place (`state.boundPlaces`), later uses go back; the Equipment tab shows where | **Iuor's Pocketwatch** (rare trinket, curious trinkets; once a game day, 1 TU) |
+  | `sanctuary` | the last Sanctuary visited (`state.lastSanctuary`) | **Waystone Shard** (uncommon, 25 g: Aurelie, Hannelore, Tibbs) |
+  | `previous` | the place before this one (`state.prevLocation`) | **Hourglass of the Last Step** (rare trinket, curious trinkets; once a game day, 1 TU) |
+  | `entrance` | out of a maze (back where the party came in) or an Endless Dungeon run (to the exit, ending it) | **Rope of Retreat** (common, 12 g: Hubb, Hannelore, Hakon, Tamsin) |
+  | `waypoints` (`tu`) | a menu of the party's waypoints (`state.waypoints`, up to 3) | **Wayfinding Compass** (epic trinket, rare treasures; once a game day, 1 TU a trip) |
+  | `place` (`location`) | a fixed place | **Way-Runes** (rare, 3 charges, 1 TU each, 200 g) |
+
+  Nothing binds or sets a waypoint inside a dungeon or at a temporary event place (a place with no roads of its own).
+- **Waypoint Needles** (`{ "type": "setWaypoint" }`): mark where the party is as a waypoint; with three set, a menu asks
+  which to replace (or gives the needle back). They drop from the global `waypoint_needles` table (3% a kill), which is
+  only rolled while someone in the party wears a Wayfinding Compass: global tables can have `"conditions"` (here the new
+  `{ "type": "equipped", "item" }` condition).
+- **Way-Runes:** one for each faction with a home, sold by a faction NPC there once the party is a **Close Ally** (shop item
+  `conditions`): Greenwood Village (Mara), the Adventurers' Guild (Halvard), the Azure Conclave (Halcyon Marr), the Radiant
+  Order (Prelate Maudra), the City Guard (Ulrike Stahl), the King's Guard (Lieutenant Corra), the Gilded Chamber
+  (Corisande), the Merchants' Guild (Odile), Nestor's bandits (Tibbs), the Rookery (Magpie), the Thornfang (Nettle), the
+  Encampment (Amira), the Well Council (Tamsin), the Saltreach Company (Brennic Vane), the Lamplighters (Ilyas), the
+  Hissing Tide (Vashe), the Cinder Court (Ignar), the Iron Tusk (Grell), the Hollow Eye (Kett), the Gnawbone (Nettlebite),
+  the Pale Lanterns (Muro) and the Greyhelm (Ulla). Not the nomads (Sirocco Clans), the Qasrimari consulate or the hidden
+  factions.
 Rules are in `src/engine/itemUse.js`.
 
 ## Loot

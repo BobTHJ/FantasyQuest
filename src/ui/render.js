@@ -1478,7 +1478,7 @@ function describeUse(item, db) {
   const target = item.use.target && item.use.target !== 'self' ? `, on ${item.use.target === 'enemy' ? 'any enemy' : 'an enemy in melee'}` : '';
   const charges = Number(item.charges ?? 1);
   const life = item.charges === 'unlimited' ? 'never used up' : `${charges} charge${charges === 1 ? '' : 's'}${(item.consumable ?? item.type === 'consumable') ? ', used up when empty' : ''}`;
-  const cost = item.use.when === 'outside' ? '' : `, ${item.use.cost ?? 5} AP in battle`;
+  const cost = (item.use.when === 'outside' ? '' : `, ${item.use.cost ?? 5} AP in battle`) + (item.use.tu ? `, ${item.use.tu} TU` : '');
   return `Use (${when}${target}${cost}): ${fx || 'special effect'} · ${life}`;
 }
 
