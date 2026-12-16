@@ -2897,5 +2897,201 @@
         "description": "Every battle begins with a Greyhelm ancestor fighting beside the party."
       }
     ]
+  },
+  {
+    "id": "bard",
+    "name": "Bard",
+    "icon": "🪕",
+    "maxLevel": 5,
+    "description": "The minstrel's art: songs that steady the party's hands, close their wounds and quicken their feet. Taught by Fennick Larkspur at the Millwheel Inn, to those who have recovered the Lost Verses.",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "bard_lost_verses",
+        "status": "done"
+      }
+    ],
+    "attributePoints": [
+      {
+        "attribute": "charisma",
+        "points": 1
+      },
+      {
+        "from": [
+          "charisma",
+          "dexterity",
+          "wisdom"
+        ],
+        "points": 1
+      }
+    ],
+    "abilities": [
+      {
+        "name": "Battle Hymn",
+        "level": 1,
+        "actions": [
+          {
+            "action": "battle_hymn",
+            "count": 2
+          }
+        ],
+        "description": "Two Battle Hymn cards: the whole party gets +1 damage and +5% hit for 3 rounds."
+      },
+      {
+        "name": "Soothing Refrain",
+        "level": 2,
+        "actions": [
+          {
+            "action": "soothing_refrain",
+            "count": 2
+          }
+        ],
+        "description": "Two Soothing Refrain cards: the whole party heals 2–4 HP."
+      },
+      {
+        "name": "Song of Swiftness",
+        "level": 3,
+        "actions": [
+          {
+            "action": "song_of_swiftness",
+            "count": 1
+          }
+        ],
+        "bonuses": {
+          "attributes": {
+            "charisma": 2
+          }
+        },
+        "description": "A Song of Swiftness card (the whole party gains 2 AP and +5% dodge for 2 rounds), and +2 CHA."
+      },
+      {
+        "name": "Anthem of Valor",
+        "level": 4,
+        "actions": [
+          {
+            "action": "anthem_of_valor",
+            "count": 1
+          }
+        ],
+        "description": "An Anthem of Valor card: the whole party gets +3 STR, +3 CON and +8% crit for 3 rounds."
+      },
+      {
+        "name": "Overture",
+        "level": 5,
+        "procs": [
+          {
+            "name": "Overture",
+            "on": "battleStart",
+            "effects": [
+              {
+                "type": "addBuff",
+                "buff": "battle_hymn",
+                "target": "allies"
+              }
+            ]
+          }
+        ],
+        "bonuses": {
+          "handSize": 1
+        },
+        "description": "Every battle opens with a song: the whole party starts with Battle Hymn. And +1 card in hand."
+      }
+    ]
+  },
+  {
+    "id": "cleanser",
+    "name": "Cleanser",
+    "icon": "💧",
+    "maxLevel": 5,
+    "description": "The plague-nuns' art of making things clean: stripping the dark magic off an enemy, and the poison, the fever and the curse out of a friend. Taught by Sister Maren Ashby at Mother Brindle's Soup Kitchen, to those who have helped her cleanse the Plague Pits.",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "cleanser_pits_made_clean",
+        "status": "done"
+      }
+    ],
+    "attributePoints": [
+      {
+        "attribute": "wisdom",
+        "points": 1
+      },
+      {
+        "from": [
+          "wisdom",
+          "charisma",
+          "constitution"
+        ],
+        "points": 1
+      }
+    ],
+    "abilities": [
+      {
+        "name": "Purge",
+        "level": 1,
+        "actions": [
+          {
+            "action": "purge",
+            "count": 2
+          }
+        ],
+        "description": "Two Purge cards: strip the newest buff from any enemy."
+      },
+      {
+        "name": "Cleansing Touch",
+        "level": 2,
+        "actions": [
+          {
+            "action": "cleansing_touch",
+            "count": 2
+          }
+        ],
+        "description": "Two Cleansing Touch cards: cleanse up to 2 debuffs from the user or an ally, and heal 2–3."
+      },
+      {
+        "name": "Purity",
+        "level": 3,
+        "bonuses": {
+          "attributes": {
+            "wisdom": 2,
+            "charisma": 1,
+            "constitution": 1
+          }
+        },
+        "description": "+2 WIS, +1 CHA and +1 CON: a better chance to shrug off debuffs in the first place."
+      },
+      {
+        "name": "Purging Wave",
+        "level": 4,
+        "actions": [
+          {
+            "action": "purging_wave",
+            "count": 1
+          }
+        ],
+        "description": "A Purging Wave card: strip one buff from every enemy, and 1–3 light damage to each."
+      },
+      {
+        "name": "Font of Purity",
+        "level": 5,
+        "procs": [
+          {
+            "name": "Font of Purity",
+            "on": "round",
+            "chance": 0.35,
+            "effects": [
+              {
+                "type": "dispel",
+                "kind": "debuff",
+                "count": 1,
+                "target": "allies",
+                "quiet": true
+              }
+            ]
+          }
+        ],
+        "description": "At the start of each round, a 35% chance to cleanse one debuff from everyone on the Cleanser's side."
+      }
+    ]
   }
 ]

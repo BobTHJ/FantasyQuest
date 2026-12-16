@@ -6662,5 +6662,187 @@
     "type": "path",
     "to": "derricks_far_bank",
     "text": "Across the bridge, the road leaves the village for lands beyond the valley, and at the far end King's Guards have set up a barricade."
+  },
+  {
+    "id": "bard_verse_kedric",
+    "type": "storyChallenge",
+    "name": "Reapers' Lament",
+    "icon": "🌾",
+    "text": "A harvest crew resting by the King's Road, and one old woman among them singing low and sad: the Reapers' Lament, for the ones who didn't see the harvest in.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "bv_k1",
+        "name": "Sit and listen",
+        "label": "Sit and listen",
+        "attribute": "wisdom",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "It isn't a song to interrupt.",
+        "onSuccess": {
+          "text": "{Leader} listens to the end, and the old woman nods."
+        },
+        "onFailure": {
+          "text": "Fidgeting. She stops."
+        }
+      },
+      {
+        "id": "bv_k2",
+        "name": "Ask her to teach it",
+        "label": "Ask her to teach it",
+        "attribute": "charisma",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "She doesn't sing it for strangers.",
+        "onSuccess": {
+          "text": "\"For you, then. Once.\""
+        },
+        "onFailure": {
+          "text": "\"Not for strangers.\""
+        }
+      },
+      {
+        "id": "bv_k3",
+        "name": "Sing it back to her",
+        "label": "Sing it back to her",
+        "attribute": "charisma",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "In front of the whole crew.",
+        "onSuccess": {
+          "text": "The crew goes quiet, and someone is crying."
+        },
+        "onFailure": {
+          "text": "A wrong note, and a snort of laughter."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "{Leader} has the Reapers' Lament by heart now: every word, every turn of the tune.",
+      "effects": [
+        {
+          "type": "setFlag",
+          "flag": "bard_verse_kedric"
+        },
+        {
+          "type": "questProgress",
+          "quest": "bard_lost_verses"
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "The song slips away half-learned. Maybe another time.",
+      "effects": []
+    },
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "bard_lost_verses",
+        "status": "active"
+      },
+      {
+        "type": "notFlag",
+        "flag": "bard_verse_kedric"
+      }
+    ]
+  },
+  {
+    "id": "bard_performance",
+    "type": "storyChallenge",
+    "name": "The Performance",
+    "icon": "🎤",
+    "text": "The Millwheel Inn on a busy night: drovers, guardsmen, millhands and one very drunk tinker, all of them talking at once. Fennick hands over his lute. \"They're yours. Make them listen.\"",
+    "goal": {
+      "successes": 3,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "bp_1",
+        "name": "Open with the Woodcutters' Round",
+        "label": "Open with the Woodcutters' Round",
+        "attribute": "dexterity",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Something they can stamp along to.",
+        "onSuccess": {
+          "text": "Boots hit the floor in time."
+        },
+        "onFailure": {
+          "text": "Nobody looks up."
+        }
+      },
+      {
+        "id": "bp_2",
+        "name": "The Reapers' Lament",
+        "label": "The Reapers' Lament",
+        "attribute": "wisdom",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Now bring them down.",
+        "onSuccess": {
+          "text": "The taproom falls silent."
+        },
+        "onFailure": {
+          "text": "Somebody laughs at the wrong moment."
+        }
+      },
+      {
+        "id": "bp_3",
+        "name": "The Sailor's Farewell",
+        "label": "The Sailor's Farewell",
+        "attribute": "charisma",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "And send them home.",
+        "onSuccess": {
+          "text": "The whole inn sings the last chorus."
+        },
+        "onFailure": {
+          "text": "The tinker heckles."
+        }
+      },
+      {
+        "id": "bp_4",
+        "name": "Win back the room",
+        "label": "Win back the room",
+        "attribute": "charisma",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "There is always a way back.",
+        "onSuccess": {
+          "text": "They're listening again."
+        },
+        "onFailure": {
+          "text": "A tankard flies."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "When the last note dies there is a silence, and then the Millwheel Inn comes apart: stamping, cheering, coins on the stage. Fennick isn't cheering. He's just smiling.",
+      "effects": [
+        {
+          "type": "setFlag",
+          "flag": "bard_performed"
+        },
+        {
+          "type": "questProgress",
+          "quest": "bard_lost_verses"
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "The taproom goes back to its drinks. \"Not tonight,\" Fennick says gently. \"Try again when you're ready. They'll still be here.\"",
+      "effects": []
+    }
   }
 ]

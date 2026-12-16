@@ -4459,5 +4459,94 @@
         "flag": "pet_harbour_parrot"
       }
     ]
+  },
+  {
+    "id": "bard_verse_docks",
+    "type": "storyChallenge",
+    "name": "Sailor's Farewell",
+    "icon": "⚓",
+    "text": "Down on the docks, an old sailor is sitting on a coil of rope, half drunk, singing the Sailor's Farewell to the gulls. He breaks off. \"What are you staring at?\"",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "bv_d1",
+        "name": "Buy him a drink",
+        "label": "Buy him a drink",
+        "attribute": "charisma",
+        "difficulty": "easy",
+        "who": "choose",
+        "text": "It's the docks.",
+        "onSuccess": {
+          "text": "He brightens considerably."
+        },
+        "onFailure": {
+          "text": "He drinks it and says nothing."
+        }
+      },
+      {
+        "id": "bv_d2",
+        "name": "Sing the first line",
+        "label": "Sing the first line",
+        "attribute": "charisma",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Badly, if need be.",
+        "onSuccess": {
+          "text": "\"No, no, no. Like THIS.\""
+        },
+        "onFailure": {
+          "text": "He laughs until he coughs."
+        }
+      },
+      {
+        "id": "bv_d3",
+        "name": "Remember it all",
+        "label": "Remember it all",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "He sings it fast, and only once.",
+        "onSuccess": {
+          "text": "Every word, and the little turn at the end."
+        },
+        "onFailure": {
+          "text": "It goes by too fast."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "{Leader} has the Sailor's Farewell by heart now: every word, every turn of the tune.",
+      "effects": [
+        {
+          "type": "setFlag",
+          "flag": "bard_verse_docks"
+        },
+        {
+          "type": "questProgress",
+          "quest": "bard_lost_verses"
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "The song slips away half-learned. Maybe another time.",
+      "effects": []
+    },
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "bard_lost_verses",
+        "status": "active"
+      },
+      {
+        "type": "notFlag",
+        "flag": "bard_verse_docks"
+      }
+    ]
   }
 ]

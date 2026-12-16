@@ -1969,6 +1969,16 @@ they are an alternative to a trainer: no skill is needed to start them.
 | 🛡️ Master Armorsmith | Master-Armourer Ulrike Stahl, City Garrison; Friendly with the City Guard | Blacksmithing 5, Leatherworking 2 | +15% repairs that never destroy; party gear breaks half as often; +10% masterwork; Shore Up and Sunder cards; damage reduction; no Taint on their own breaks |
 | 📜 Mystic Historian | Ottoline Marsh, Antiquarian, the Auction House; quest **Provenance** (take a sun-disc from the wall niches in the Saltreach's Sun Vaults) | Archaeology 5, Scribing 2 | 20% second finds digging; 25% extra scrolls; Echo of the Fallen and Call the Honoured Dead (a Spectral Guardian) cards; +1–3 force damage against undead, spirits and constructs (the `creatureRace` condition); enemies start Read |
 
+**Support classes:**
+
+| Class | Trainer and unlock | Levels |
+|---|---|---|
+| 🪕 **Bard** (CHA) | Fennick Larkspur, the Millwheel Inn (Kedric Valley); quest **The Lost Verses**: learn three songs in story challenges (the Woodcutters' Round in the Greenwood Forest, the Reapers' Lament on the King's Road, the Sailor's Farewell on the Isaborne docks), then win a 4-step performance at the inn | 1 Battle Hymn ×2 (party: +1 damage, +5% hit, 3 rounds) · 2 Soothing Refrain ×2 (party heals 2–4) · 3 Song of Swiftness (party +2 AP, +5% dodge), +2 CHA · 4 Anthem of Valor (party +3 STR, +3 CON, +8% crit) · 5 Overture (every battle opens with Battle Hymn), +1 hand size |
+| 💧 **Cleanser** (WIS) | Sister Maren Ashby, Mother Brindle's Soup Kitchen (Isaborne slums); quest **The Pits Made Clean**: cleanse three fouled wells in the Plague Pits (story challenges; each success raises a plague ghoul fight) | 1 Purge ×2 (strip an enemy's newest buff) · 2 Cleansing Touch ×2 (cleanse 2 debuffs from the user or an ally, heal 2–3) · 3 Purity: +2 WIS, +1 CHA, +1 CON (better debuff resistance) · 4 Purging Wave (one buff from every enemy, 1–3 light damage each) · 5 Font of Purity (each round, 35%: cleanse one debuff from everyone on the side) |
+
+The **`dispel`** effect (`{ "type": "dispel", "kind": "buff" | "debuff", "count": 1 | "all", "target"? }`, newest first)
+never touches gear/race/class-granted buffs or a buff marked `"dispellable": false` (Disorganized).
+
 **New combat stats** (usable in gear, buff and class bonuses): `"accuracy"` (0.02 = +2% hit chance), `"dodge"` (0.02 = attackers −2%)
 and `"damage"` (flat extra damage per hit).
 

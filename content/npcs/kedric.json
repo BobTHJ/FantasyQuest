@@ -887,5 +887,80 @@
         "target": "myTarget"
       }
     ]
+  },
+  {
+    "id": "fennick_larkspur",
+    "name": "Fennick Larkspur",
+    "icon": "🪕",
+    "race": "halfling",
+    "gender": "male",
+    "level": 9,
+    "description": "A travelling minstrel with a battered lute, a feathered hat and a voice that can quiet a taproom or start a brawl in it. He has been looking for the Lost Verses of the old songs for thirty years, and he is getting tired.",
+    "greeting": "\"A song for the road? No, no, put your money away. Sit. Tell me where you've been. Every road has a song, and I'm missing three.\"",
+    "attack": {
+      "name": "Lute",
+      "damage": [
+        2,
+        5
+      ],
+      "damageType": "bludgeoning"
+    },
+    "behaviors": [
+      {
+        "type": "engage",
+        "target": "random"
+      },
+      {
+        "type": "specialAttack",
+        "target": "myTarget"
+      },
+      {
+        "type": "basicAttack",
+        "target": "myTarget"
+      }
+    ],
+    "trains": [
+      "bard"
+    ],
+    "offersQuests": [
+      "bard_lost_verses"
+    ],
+    "completesQuests": [
+      "bard_lost_verses"
+    ],
+    "choices": [
+      {
+        "label": "Perform the Lost Verses for the taproom",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "bard_lost_verses",
+            "status": "active"
+          },
+          {
+            "type": "flag",
+            "flag": "bard_verse_forest"
+          },
+          {
+            "type": "flag",
+            "flag": "bard_verse_kedric"
+          },
+          {
+            "type": "flag",
+            "flag": "bard_verse_docks"
+          },
+          {
+            "type": "notFlag",
+            "flag": "bard_performed"
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "bard_performance"
+          }
+        ]
+      }
+    ]
   }
 ]

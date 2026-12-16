@@ -26,7 +26,7 @@ import { damageLabel, EFFECT_DAMAGE_TYPE, typedDamage } from './damageTypes.js';
 import { random } from '../rng.js';
 import { changeReputation } from '../reputation.js';
 import { disengageAll } from './actions.js';
-import { addBuff, removeBuff, resistChance } from '../buffs.js';
+import { addBuff, buffKind, isGranted, removeBuff, resistChance } from '../buffs.js';
 import { refreshCombatant } from './combatant.js';
 import { checkAll } from '../conditions.js';
 import { changeStance } from './stances.js';
@@ -220,6 +220,29 @@ export const PROC_EFFECTS = {
       ctx.log(`${TheName(who)} ${verb(who, 'are', 'is')} no longer affected by ${ctx.db.buffs?.[e.buff]?.name ?? e.buff}.`, 'buff');
     },
   },
+  // Strip buffs (from a foe) or debuffs (from a friend): { "type": "dispel", "kind": "buff" | "debuff", "count": 1 | "all" }.
+  // Newest first; never gear/race/class-granted buffs, and never a buff marked "dispellable": false. Default target: self.
+  dispel: {
+    about: 'removes buffs of a "kind" (buff from enemies, debuff from allies), newest first: "count" (default 1, or "all") (default target: self)',
+    apply(ctx, battle, owner, other, e) {
+      const who = pick(e, owner, other, 'self');
+      if (!who || who.hp <= 0) return;
+      const kind = e.kind === 'buff' ? 'buff' : 'debuff';
+      let left = e.count === 'all' ? Infinity : Math.max(1, Math.floor(Number(e.count ?? 1)));
+      const gone = [];
+      for (let i = (who.buffs ?? []).length - 1; i >= 0 && left > 0; i--) {
+        const b = who.buffs[i];
+        const def = ctx.db.buffs?.[b.id];
+        if (isGranted(b) || !def || buffKind(def) !== kind || def.dispellable === false) continue;
+        who.buffs.splice(i, 1);
+        gone.push(def.name ?? b.id);
+        left--;
+      }
+      if (!gone.length) { if (e.quiet !== true) ctx.log(`${TheName(who)} ${verb(who, 'have', 'has')} nothing to ${kind === 'buff' ? 'strip away' : 'cleanse'}.`, 'buff'); return; }
+      refreshCombatant(ctx.db, who);
+      ctx.log(`${kind === 'buff' ? '🫧' : '💧'} ${TheName(who)} ${verb(who, 'are', 'is')} ${kind === 'buff' ? 'stripped of' : 'cleansed of'} ${gone.join(', ')}.`, 'buff');
+    },
+  },
   // Shuffle cards into a creature's deck for the rest of the battle (curses…): { "type": "addCards", "card": "curse",
   // "count": 2, "into": "deck" | "hand" | "discard" } (default target: other). Only for this battle: decks are rebuilt
   // from the character's saved deck next time.
@@ -325,6 +348,7 @@ export function describeProc(proc, db = null) {
     if (e.type === 'setStance') return `${e.target === 'self' ? 'enters' : 'puts the target in'} the ${db?.stances?.[e.stance]?.name ?? e.stance} stance`;
     if (e.type === 'addBuff') return `${e.target === 'other' ? 'inflicts' : 'gains'} ${buffName(e.buff)}${e.stacks > 1 ? ` ×${e.stacks}` : ''}`;
     if (e.type === 'removeBuff') return `removes ${buffName(e.buff)}`;
+    if (e.type === 'dispel') { const n = e.count === 'all' ? 'all' : Number(e.count ?? 1); return e.kind === 'buff' ? `strips ${n === 'all' ? 'every buff' : n === 1 ? 'a buff' : `${n} buffs`}${e.target === 'enemies' ? ' from each enemy' : ''}` : `cleanses ${n === 'all' ? 'every debuff' : n === 1 ? 'a debuff' : `${n} debuffs`}${e.target === 'allies' ? ' from each ally' : ''}`; }
     if (e.type === 'reputation') return `${Number(e.amount ?? 1) >= 0 ? '+' : ''}${e.amount ?? 1} ${db?.factions?.[e.faction]?.name ?? e.faction} reputation`;
     return null;
   };

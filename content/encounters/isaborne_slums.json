@@ -4229,5 +4229,131 @@
         "flag": "pet_alley_cat"
       }
     ]
+  },
+  {
+    "id": "cleanser_well",
+    "type": "storyChallenge",
+    "name": "A Fouled Well",
+    "icon": "🪣",
+    "text": "An old well-head among the plague graves, its water black and stinking, its stones crusted with something that moves when nobody looks at it. One of Sister Maren's three.",
+    "goal": {
+      "successes": 3,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "cw_1",
+        "name": "Scour the stones",
+        "label": "Scour the stones",
+        "attribute": "constitution",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "With lye, and holding a breath.",
+        "onSuccess": {
+          "text": "The crust comes away, screaming faintly."
+        },
+        "onFailure": {
+          "text": "Retching. Back away and try again."
+        }
+      },
+      {
+        "id": "cw_2",
+        "name": "Bless the water",
+        "label": "Bless the water",
+        "attribute": "wisdom",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "The way the Sister showed.",
+        "onSuccess": {
+          "text": "The water stills and clears a little."
+        },
+        "onFailure": {
+          "text": "The water seethes."
+        }
+      },
+      {
+        "id": "cw_3",
+        "name": "Seal the well-head",
+        "label": "Seal the well-head",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "The stone lid weighs as much as a man.",
+        "onSuccess": {
+          "text": "It grinds into place."
+        },
+        "onFailure": {
+          "text": "It slips."
+        }
+      },
+      {
+        "id": "cw_4",
+        "name": "Find the source",
+        "label": "Find the source",
+        "attribute": "intelligence",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Something keeps fouling it.",
+        "onSuccess": {
+          "text": "A plague-grave drains into it: stopped."
+        },
+        "onFailure": {
+          "text": "No idea where it comes from."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The well is clean. Something below the water didn't want it to be, and it comes up the shaft to say so.",
+      "effects": [
+        {
+          "type": "questProgress",
+          "quest": "cleanser_pits_made_clean"
+        },
+        {
+          "type": "startEncounter",
+          "encounter": "cleanser_well_guardian"
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "The water boils black again. This one will have to wait.",
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            2,
+            4
+          ],
+          "damageType": "poison"
+        }
+      ]
+    },
+    "conditions": [
+      {
+        "type": "questGoal",
+        "quest": "cleanser_pits_made_clean"
+      }
+    ]
+  },
+  {
+    "id": "cleanser_well_guardian",
+    "type": "battle",
+    "icon": "☣️",
+    "provoked": true,
+    "text": "Up out of the cleansed well, dripping, comes the thing that fouled it: a bloated plague ghoul and the dead that follow it.",
+    "monsters": [
+      {
+        "id": "plague_ghoul",
+        "count": 1
+      },
+      {
+        "id": "shambling_corpse",
+        "count": 1
+      }
+    ],
+    "onVictory": []
   }
 ]

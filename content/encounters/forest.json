@@ -2456,5 +2456,94 @@
         "amount": 20
       }
     ]
+  },
+  {
+    "id": "bard_verse_forest",
+    "type": "storyChallenge",
+    "name": "Woodcutters' Round",
+    "icon": "🪓",
+    "text": "Somewhere among the trees, axes are falling in time, and a gruff voice is singing: the Woodcutters' Round. The old woodcutter stops when he sees {party}.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "bv_f1",
+        "name": "Ask him to sing it again",
+        "label": "Ask him to sing it again",
+        "attribute": "charisma",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "He is shy about it.",
+        "onSuccess": {
+          "text": "He clears his throat, and sings."
+        },
+        "onFailure": {
+          "text": "He grunts and goes back to chopping."
+        }
+      },
+      {
+        "id": "bv_f2",
+        "name": "Keep time with the axes",
+        "label": "Keep time with the axes",
+        "attribute": "dexterity",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "The round only works in time.",
+        "onSuccess": {
+          "text": "Clap, chop, clap, chop. He grins."
+        },
+        "onFailure": {
+          "text": "Out of time. He winces."
+        }
+      },
+      {
+        "id": "bv_f3",
+        "name": "Learn the words",
+        "label": "Learn the words",
+        "attribute": "intelligence",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Seven verses, and they all rhyme with \"oak\".",
+        "onSuccess": {
+          "text": "Every one of them."
+        },
+        "onFailure": {
+          "text": "The words tangle."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "{Leader} has the Woodcutters' Round by heart now: every word, every turn of the tune.",
+      "effects": [
+        {
+          "type": "setFlag",
+          "flag": "bard_verse_forest"
+        },
+        {
+          "type": "questProgress",
+          "quest": "bard_lost_verses"
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "The song slips away half-learned. Maybe another time.",
+      "effects": []
+    },
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "bard_lost_verses",
+        "status": "active"
+      },
+      {
+        "type": "notFlag",
+        "flag": "bard_verse_forest"
+      }
+    ]
   }
 ]
