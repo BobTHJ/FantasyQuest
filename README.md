@@ -3136,6 +3136,8 @@ A warm, dry frontier south of the Kedric Valley, at levels 7–12. The Guard's b
 ## World events (`content/events/*.json`, `src/engine/events.js`)
 Smaller than a zone state. An event can span several zones, and it keeps running through zone-state changes unless it says otherwise.
 
+An event's start and end notices only reach a party inside one of its `zones` (no zones = everywhere). Elsewhere it runs silently; its badge shows on arriving in its zone.
+
 ```json
 { "id", "name", "icon", "description", "zones": [...], "startText"?, "endText"?,
   "triggers": [

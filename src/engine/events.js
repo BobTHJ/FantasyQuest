@@ -50,6 +50,12 @@ export function eventActive(db, state, id, now = Date.now()) {
 export const activeEvents = (db, state, zoneId = null, now = Date.now()) => Object.values(db.events ?? {})
   .filter((ev) => (!zoneId || (ev.zones ?? []).includes(zoneId)) && eventActive(db, state, ev.id, now));
 
+/**
+ * Start and end notices only reach a party inside one of the event's zones (an event with no zones is everywhere):
+ * the Mirage Market closing is no news in the Greenwood. Its badge still shows on arriving while it runs.
+ */
+const nearby = (db, state, ev) => !ev.zones?.length || ev.zones.includes(zoneOfLocation(db, state.location));
+
 /** Start an event now (for "days" game days, or until `end`). */
 export function startEvent(ctx, id, { start = Date.now(), end = undefined, seasonStart = undefined } = {}) {
   const ev = ctx.db.events?.[id];
@@ -57,7 +63,7 @@ export function startEvent(ctx, id, { start = Date.now(), end = undefined, seaso
   const prev = recOf(ctx.state, id) ?? {};
   const until = end !== undefined ? end : ev.days ? start + ev.days * GAME_DAY_MS : null;
   (ctx.state.events ??= {})[id] = { ...prev, start, end: until, endedAt: null, seasonStart: seasonStart ?? prev.seasonStart ?? null, times: (prev.times ?? 0) + 1, lastDaily: null };
-  if (eventActive(ctx.db, ctx.state, id)) {
+  if (eventActive(ctx.db, ctx.state, id) && nearby(ctx.db, ctx.state, ev)) {
     ctx.log(`${ev.icon ?? '🎉'} ${ev.name}${ev.startText ? `: ${ev.startText}` : ''}`, 'system');
   }
   runEffects?.(ctx, ev.onStart);
@@ -66,8 +72,9 @@ export function startEvent(ctx, id, { start = Date.now(), end = undefined, seaso
 export function endEvent(ctx, id, { at = Date.now(), quiet = false } = {}) {
   const ev = ctx.db.events?.[id]; const r = recOf(ctx.state, id);
   if (!ev || !r || r.endedAt != null) return;
+  const seen = eventActive(ctx.db, ctx.state, id, Math.max(r.start, at - 1)) && nearby(ctx.db, ctx.state, ev);
   r.endedAt = at;
-  if (!quiet && ev.endText) ctx.log(`${ev.icon ?? '🎉'} ${ev.endText}`, 'narration');
+  if (!quiet && ev.endText && seen) ctx.log(`${ev.icon ?? '🎉'} ${ev.endText}`, 'narration');
   runEffects?.(ctx, ev.onEnd);
 }
 
