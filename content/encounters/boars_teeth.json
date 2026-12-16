@@ -1352,5 +1352,725 @@
         }
       ]
     }
+  },
+  {
+    "id": "pk_path_snows",
+    "type": "path",
+    "to": "pk_high_snows",
+    "text": "Above the last trees, a long white slope runs up into the High Snows, crossed by tracks."
+  },
+  {
+    "id": "pk_path_snows_canyon",
+    "type": "path",
+    "to": "pk_high_snows",
+    "text": "At the canyon's head, a frozen stair of waterfalls climbs out into the snowfields above."
+  },
+  {
+    "id": "pk_path_lodge",
+    "type": "path",
+    "to": "pk_sigrun_lodge",
+    "text": "Smoke from a half-buried lodge, with antlers over the door and a dwarf in white furs splitting wood outside."
+  },
+  {
+    "id": "pk_path_wolf_den",
+    "type": "path",
+    "to": "pk_wolf_den",
+    "text": "The wolf tracks all lead one way: to a hollow under a lip of rock, where the snow is trodden flat."
+  },
+  {
+    "id": "pk_path_rimeholl",
+    "type": "path",
+    "to": "pk_rimeholl",
+    "text": "Blue light from a crack in the snowfield: the mouth of an ice cave, breathing cold even colder than the air."
+  },
+  {
+    "id": "pk_path_glacier",
+    "type": "path",
+    "to": "pk_shattered_glacier",
+    "text": "Over the col, the world drops away: a vast river of broken ice between the two highest peaks, steaming at its edges."
+  },
+  {
+    "id": "pk_path_throne",
+    "type": "path",
+    "to": "pk_whitemane_throne",
+    "text": "The yeti trails all lead deeper, down a long ramp of ice into a hall so tall the roof is lost in mist."
+  },
+  {
+    "id": "pk_snows_wolf_pack",
+    "type": "battle",
+    "icon": "🐺",
+    "provoked": true,
+    "text": "The snow moves. It's wolves: four white shapes that were lying flat in the drifts, rising together.",
+    "monsters": [
+      {
+        "id": "snow_wolf",
+        "count": 3
+      }
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "pk_snows_leopard",
+    "type": "battle",
+    "icon": "🐆",
+    "provoked": true,
+    "text": "Something pale drops off a rock ledge without a sound.",
+    "monsters": [
+      {
+        "id": "snow_leopard",
+        "count": 1
+      },
+      {
+        "id": "snow_wolf",
+        "count": 1
+      }
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "pk_snows_young_yetis",
+    "type": "battle",
+    "icon": "🦍",
+    "provoked": true,
+    "text": "Two young yetis are wrestling in the snow. They stop, look at {party}, and decide this is more fun.",
+    "monsters": [
+      {
+        "id": "yeti_youngling",
+        "count": 2
+      }
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "pk_snows_yeti",
+    "type": "battle",
+    "icon": "🦍",
+    "provoked": true,
+    "text": "A roar that brings snow down off the rocks, and a full-grown yeti comes over the ridge, beating its chest.",
+    "monsters": [
+      {
+        "id": "yeti",
+        "count": 1
+      }
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "pk_snows_yeti_tracks",
+    "type": "story",
+    "icon": "👣",
+    "text": "Tracks in the snow: bare, five-toed, as long as {leader}'s forearm, going straight up the slope with a long stride.",
+    "choices": [
+      {
+        "label": "Follow them",
+        "text": "The tracks wind up and over a ridge, and down toward a crack in the snowfield breathing blue light.",
+        "effects": [
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "quest",
+                "quest": "pk_white_hunt_2",
+                "status": "active"
+              }
+            ],
+            "then": [
+              {
+                "type": "questProgress",
+                "quest": "pk_white_hunt_2"
+              }
+            ]
+          },
+          {
+            "type": "openPath",
+            "from": "pk_high_snows",
+            "to": "pk_rimeholl"
+          }
+        ]
+      },
+      {
+        "label": "Leave them"
+      }
+    ]
+  },
+  {
+    "id": "pk_snows_avalanche",
+    "type": "story",
+    "icon": "🏔️",
+    "text": "A crack like a thunderclap, high above. The whole slope above {party} starts, very slowly, to move.",
+    "choices": [
+      {
+        "label": "Run for the rocks",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "pk_avalanche"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pk_avalanche",
+    "type": "storyChallenge",
+    "name": "Avalanche!",
+    "icon": "🏔️",
+    "text": "A white wall, coming down.",
+    "goal": {
+      "successes": 1,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "pk_av_1",
+        "name": "Sprint for the rocks",
+        "label": "Sprint for the rocks",
+        "attribute": "agility",
+        "difficulty": 15,
+        "who": "choose",
+        "text": "Across the slope, not down it.",
+        "onSuccess": {
+          "text": "Into the lee of a boulder as the snow roars past."
+        },
+        "onFailure": {
+          "text": "Too slow: the edge of it catches everyone."
+        }
+      },
+      {
+        "id": "pk_av_2",
+        "name": "Dig out",
+        "label": "Dig out",
+        "attribute": "strength",
+        "difficulty": 14,
+        "who": "choose",
+        "text": "Under the snow, which way is up?",
+        "onSuccess": {
+          "text": "Out, gasping, into the light."
+        },
+        "onFailure": {
+          "text": "A long, cold, airless struggle."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "{Party} comes out of it shaken, but whole. The slope below is scoured to the rock."
+    },
+    "onFailure": {
+      "text": "Battered and half-frozen, {party} digs out at last.",
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            6,
+            12
+          ],
+          "damageType": "bludgeoning"
+        },
+        {
+          "type": "addBuff",
+          "buff": "frostbitten",
+          "party": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "pk_snows_lotus",
+    "type": "story",
+    "icon": "🪷",
+    "text": "On a ledge where the snow lies thin over dark rock: a single white flower, open, glowing faintly in the cold. A snow lotus.",
+    "choices": [
+      {
+        "label": "Pick it carefully",
+        "text": "{Leader} lifts it out with the roots wrapped in snow, as the Greyhelm do.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "snow_lotus",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "label": "Leave it to bloom",
+        "text": "Some things should stay on the mountain.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "greyhelm_dwarves",
+            "amount": 30
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pk_snows_frozen_climber",
+    "type": "story",
+    "icon": "🧗",
+    "text": "A rope hangs down a frozen cliff, and at the bottom of it, a dwarf in old-fashioned furs, quite dead, preserved by the cold. A pack lies beside him.",
+    "choices": [
+      {
+        "label": "Search the pack",
+        "text": "A chisel, a hammer, a little bag of pale ore, and a map of the High Snows in faded ink.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "frostsilver_ore",
+            "count": 1
+          },
+          {
+            "type": "rollLoot",
+            "table": "coin_purse"
+          }
+        ]
+      },
+      {
+        "label": "Bring word to the hold",
+        "text": "{Party} marks the place. The Greyhelm will want to bring him home.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "greyhelm_dwarves",
+            "amount": 80
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pk_rime_wraiths",
+    "type": "battle",
+    "icon": "👻",
+    "provoked": true,
+    "text": "The air goes colder, if that's possible. Two shapes of hoarfrost drift out of the ice wall, reaching.",
+    "monsters": [
+      {
+        "id": "rime_wraith",
+        "count": 2
+      }
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "pk_rime_crawlers",
+    "type": "battle",
+    "icon": "🕷️",
+    "provoked": true,
+    "text": "Ice Crawlers, three of them, skittering across the ceiling.",
+    "monsters": [
+      {
+        "id": "ice_crawler",
+        "count": 3
+      }
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "pk_rime_yeti_family",
+    "type": "battle",
+    "icon": "🦍",
+    "provoked": true,
+    "text": "A yeti family's hall: a big female, and two young ones behind her. She does not want visitors.",
+    "monsters": [
+      {
+        "id": "yeti",
+        "count": 1
+      },
+      {
+        "id": "yeti_youngling",
+        "count": 1
+      }
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "pk_rime_larder",
+    "type": "story",
+    "icon": "🍖",
+    "text": "A yeti larder: a side-cave packed with frozen goats, a frozen deer, and the belongings of several travellers who weren't as lucky as {party}.",
+    "choices": [
+      {
+        "label": "Search the travellers' things",
+        "effects": [
+          {
+            "type": "rollLoot",
+            "table": "pk_yeti_larder"
+          }
+        ]
+      },
+      {
+        "label": "Leave quickly"
+      }
+    ]
+  },
+  {
+    "id": "pk_rime_frozen_hall",
+    "type": "story",
+    "icon": "🧊",
+    "text": "Deep in the ice, a wall of perfectly clear blue, and frozen in it, upright, a dwarf in ancient armour, eyes open, a hammer raised. Behind him, further in, more shapes.",
+    "choices": [
+      {
+        "label": "Look closer",
+        "text": "The armour is Greyhelm, very old, with the citadel's crown on the breastplate. Whoever he was, he died facing the way out of the mountain, not in.",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "pk_frozen_warden_seen"
+          },
+          {
+            "type": "reputation",
+            "faction": "greyhelm_dwarves",
+            "amount": 30
+          }
+        ]
+      },
+      {
+        "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "pk_glacier_wyvern",
+    "type": "battle",
+    "icon": "🐉",
+    "provoked": true,
+    "text": "A shadow, then a scream, and a frost wyvern comes down out of the glare like a falling spear.",
+    "monsters": [
+      {
+        "id": "frost_wyvern",
+        "count": 1
+      }
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "pk_glacier_mammoths",
+    "type": "battle",
+    "icon": "🦣",
+    "provoked": true,
+    "text": "A mammoth bull and his herd are crossing the ice. He sees {party}, lifts his trunk, and trumpets.",
+    "monsters": [
+      {
+        "id": "woolly_mammoth",
+        "count": 1
+      }
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "pk_glacier_crawlers",
+    "type": "battle",
+    "icon": "🕷️",
+    "provoked": true,
+    "text": "The ice under {party}'s feet is hollow, and full of Ice Crawlers.",
+    "monsters": [
+      {
+        "id": "ice_crawler",
+        "count": 2
+      },
+      {
+        "id": "rime_wraith",
+        "count": 1
+      }
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "pk_glacier_crevasse",
+    "type": "story",
+    "icon": "🕳️",
+    "text": "A crevasse across the way, narrow at the top, bottomless below, with a snow-bridge over it that might hold.",
+    "choices": [
+      {
+        "label": "Cross the snow-bridge",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "pk_crevasse"
+          }
+        ]
+      },
+      {
+        "label": "Go the long way round",
+        "text": "It takes an hour, but nobody falls into anything."
+      }
+    ]
+  },
+  {
+    "id": "pk_crevasse",
+    "type": "storyChallenge",
+    "name": "The Snow-Bridge",
+    "icon": "🕳️",
+    "text": "One at a time, light on the feet.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "pk_cr_1",
+        "name": "Test the bridge",
+        "label": "Test the bridge",
+        "attribute": "perception",
+        "difficulty": 14,
+        "who": "choose",
+        "text": "Where is it thick, and where is it rotten?",
+        "onSuccess": {
+          "text": "A safe line across."
+        },
+        "onFailure": {
+          "text": "A crack, a lurch: back, quick!"
+        }
+      },
+      {
+        "id": "pk_cr_2",
+        "name": "Cross",
+        "label": "Cross",
+        "attribute": "agility",
+        "difficulty": 15,
+        "who": "choose",
+        "text": "Light and fast.",
+        "onSuccess": {
+          "text": "Over, all of {party}, as the bridge sighs behind."
+        },
+        "onFailure": {
+          "text": "A foot goes through. Someone grabs a collar."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "On the far side, the ice has been scoured by the wind, and something glints in it.",
+      "effects": [
+        {
+          "type": "rollLoot",
+          "table": "pk_glacier_ice"
+        },
+        {
+          "type": "rollLoot",
+          "table": "pk_glacier_ice"
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "The bridge goes. {Party} hangs on the crevasse wall a long, terrible minute before climbing back.",
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            6,
+            12
+          ],
+          "damageType": "bludgeoning"
+        }
+      ]
+    }
+  },
+  {
+    "id": "pk_glacier_vents",
+    "type": "story",
+    "icon": "♨️",
+    "text": "A line of steam vents along the glacier's edge, hissing, with rust-red lichen growing thick on the warm rocks around them.",
+    "choices": [
+      {
+        "label": "Gather ember lichen",
+        "text": "The lichen comes away warm in {leader}'s hand.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "ember_lichen",
+            "count": 1
+          },
+          {
+            "type": "removeBuff",
+            "buff": "frostbitten",
+            "party": true
+          }
+        ]
+      },
+      {
+        "label": "Warm up and move on",
+        "effects": [
+          {
+            "type": "removeBuff",
+            "buff": "frostbitten",
+            "party": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pk_glacier_drake_sign",
+    "type": "story",
+    "icon": "🐾",
+    "text": "Gouges in the ice, as deep as a sword is long, and a smell like a struck flint. Something huge has passed this way, recently, and gone down into the glacier.",
+    "choices": [
+      {
+        "label": "Study the signs",
+        "text": "{Leader} measures the gouges, and doesn't like the numbers.",
+        "effects": [
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "quest",
+                "quest": "pk_white_hunt_5",
+                "status": "active"
+              }
+            ],
+            "then": [
+              {
+                "type": "questProgress",
+                "quest": "pk_white_hunt_5"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave, quickly"
+      }
+    ]
+  },
+  {
+    "id": "pk_glacier_drake",
+    "type": "battle",
+    "icon": "🐲",
+    "provoked": true,
+    "text": "The glacier splits. Out of the blue heart of the ice, shedding a white storm from its wings, rises the Glacier Drake.",
+    "monsters": [
+      {
+        "id": "glacier_drake",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The Glacier Drake falls, and the glacier groans under it like a dying thing. Every warden in Greyhelm Hold hears the echo."
+      },
+      {
+        "type": "setFlag",
+        "flag": "pk_drake_slain"
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "pk_white_hunt_5",
+            "status": "active"
+          }
+        ],
+        "then": [
+          {
+            "type": "questProgress",
+            "quest": "pk_white_hunt_5"
+          }
+        ]
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "pk_drake_hunt",
+            "status": "active"
+          }
+        ],
+        "then": [
+          {
+            "type": "questProgress",
+            "quest": "pk_drake_hunt"
+          }
+        ]
+      },
+      {
+        "type": "reputation",
+        "faction": "greyhelm_dwarves",
+        "amount": 500
+      }
+    ]
+  },
+  {
+    "id": "pk_alpha_fight",
+    "type": "battle",
+    "icon": "🐺",
+    "provoked": true,
+    "text": "The alpha circles once, sizing {party} up, then comes in fast.",
+    "monsters": [
+      {
+        "id": "snow_wolf_alpha",
+        "count": 1
+      },
+      {
+        "id": "snow_wolf",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "setFlag",
+        "flag": "pk_alpha_beaten"
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "pk_white_hunt_3",
+            "status": "active"
+          }
+        ],
+        "then": [
+          {
+            "type": "questProgress",
+            "quest": "pk_white_hunt_3"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pk_whitemane_fight",
+    "type": "battle",
+    "icon": "🦍",
+    "provoked": true,
+    "text": "Old Whitemane beats his chest, and the ice-vault rings like a bell.",
+    "monsters": [
+      {
+        "id": "old_whitemane",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "setFlag",
+        "flag": "pk_whitemane_beaten"
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "pk_white_hunt_4",
+            "status": "active"
+          }
+        ],
+        "then": [
+          {
+            "type": "questProgress",
+            "quest": "pk_white_hunt_4"
+          }
+        ]
+      }
+    ]
   }
 ]

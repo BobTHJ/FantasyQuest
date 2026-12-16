@@ -10696,5 +10696,139 @@
         "label": "Leave"
       }
     ]
+  },
+  {
+    "id": "lodge_stove",
+    "name": "The Lodge Stove",
+    "icon": "🔥",
+    "description": "An iron stove glowing cherry-red, with a pot of stew on it that never seems to run out.",
+    "text": "Warm, smoky, and smelling of venison.",
+    "choices": [
+      {
+        "label": "Warm up by the stove",
+        "text": "The cold goes out of {party} slowly, and then all at once.",
+        "effects": [
+          {
+            "type": "removeBuff",
+            "buff": "frostbitten",
+            "party": true
+          },
+          {
+            "type": "addBuff",
+            "buff": "hearth_warmth",
+            "party": true
+          }
+        ]
+      },
+      {
+        "label": "Share the stew (once a day)",
+        "conditions": [
+          {
+            "type": "notDoneToday",
+            "key": "pk_lodge_stew"
+          }
+        ],
+        "text": "Venison, barley and something green. Hot enough to burn.",
+        "effects": [
+          {
+            "type": "markToday",
+            "key": "pk_lodge_stew"
+          },
+          {
+            "type": "heal",
+            "fraction": 0.4
+          }
+        ]
+      },
+      {
+        "label": "Leave"
+      }
+    ]
+  },
+  {
+    "id": "wolf_den_mouth",
+    "name": "The Den Mouth",
+    "icon": "🐺",
+    "description": "The dark mouth of the den, and the yellow eyes behind it.",
+    "text": "A low growl comes out of the dark, from more than one throat.",
+    "choices": [
+      {
+        "label": "Challenge the alpha (once a day)",
+        "conditions": [
+          {
+            "type": "notDoneToday",
+            "key": "pk_alpha"
+          }
+        ],
+        "text": "The alpha comes out of the dark, slowly, head low.",
+        "effects": [
+          {
+            "type": "markToday",
+            "key": "pk_alpha"
+          },
+          {
+            "type": "startEncounter",
+            "encounter": "pk_alpha_fight"
+          }
+        ]
+      },
+      {
+        "label": "Leave meat for the pack (2 Trail Rations)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "trail_rations",
+            "count": 2
+          }
+        ],
+        "text": "A grey muzzle takes the meat, and the growling stops. For now.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "trail_rations",
+            "count": 2
+          },
+          {
+            "type": "addBuff",
+            "buff": "fae_luck"
+          }
+        ]
+      },
+      {
+        "label": "Back away"
+      }
+    ]
+  },
+  {
+    "id": "whitemane_throne",
+    "name": "The Snow Throne",
+    "icon": "🦍",
+    "description": "A throne of packed snow and great bones, with the yeti king on it.",
+    "text": "Old Whitemane opens one eye. Then the other.",
+    "choices": [
+      {
+        "label": "Challenge Old Whitemane (once a day)",
+        "conditions": [
+          {
+            "type": "notDoneToday",
+            "key": "pk_whitemane"
+          }
+        ],
+        "text": "The yeti king stands up. And up.",
+        "effects": [
+          {
+            "type": "markToday",
+            "key": "pk_whitemane"
+          },
+          {
+            "type": "startEncounter",
+            "encounter": "pk_whitemane_fight"
+          }
+        ]
+      },
+      {
+        "label": "Leave him to his throne"
+      }
+    ]
   }
 ]

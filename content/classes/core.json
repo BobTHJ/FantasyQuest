@@ -2522,5 +2522,128 @@
         "description": "At the start of every battle, every enemy is Read: −10% dodge and 10% less resistance to all damage for 3 rounds."
       }
     ]
+  },
+  {
+    "id": "hunter",
+    "name": "Hunter",
+    "icon": "🏹",
+    "maxLevel": 5,
+    "description": "The Greyhelm hunter's craft: tracking, trapping, and the patient, killing shot. Every level teaches Skinning, so no other training is needed. Taught by Huntmaster Sigrun at the Hearth Hall in Greyhelm Hold, to those who have walked the White Hunt with her.",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "pk_white_hunt_2",
+        "status": "done"
+      }
+    ],
+    "attributePoints": [
+      {
+        "attribute": "perception",
+        "points": 1
+      },
+      {
+        "from": [
+          "perception",
+          "dexterity",
+          "agility"
+        ],
+        "points": 1
+      }
+    ],
+    "abilities": [
+      {
+        "name": "Hunter's Training",
+        "level": 1,
+        "every": 1,
+        "skills": [
+          {
+            "skill": "skinning",
+            "levels": 1
+          }
+        ],
+        "description": "Skinning +1 at every Hunter level."
+      },
+      {
+        "name": "Mark the Prey",
+        "level": 1,
+        "actions": [
+          {
+            "action": "hunters_mark",
+            "count": 2
+          }
+        ],
+        "description": "Two Hunter's Mark cards: any enemy is Hunted (−10% dodge, 12% less resistance to all damage) for 3 rounds."
+      },
+      {
+        "name": "Trapper",
+        "level": 2,
+        "actions": [
+          {
+            "action": "snare_trap",
+            "count": 2
+          }
+        ],
+        "skills": [
+          {
+            "skill": "butchering",
+            "levels": 1
+          }
+        ],
+        "description": "Two Snare Trap cards (a light hit that Entangles and Hamstrings any enemy, flyers included), and Butchering +1."
+      },
+      {
+        "name": "Forager's Eye",
+        "level": 3,
+        "perks": {
+          "gather": {
+            "foraging": {
+              "extraRoll": 0.25
+            }
+          }
+        },
+        "bonuses": {
+          "attributes": {
+            "perception": 2
+          }
+        },
+        "description": "+2 PER, and a 25% chance of a second find when Foraging."
+      },
+      {
+        "name": "Killing Shot",
+        "level": 4,
+        "actions": [
+          {
+            "action": "killing_shot",
+            "count": 1
+          }
+        ],
+        "bonuses": {
+          "damageTypes": {
+            "frost": {
+              "resistance": 0.15
+            }
+          }
+        },
+        "description": "A Killing Shot card (160% damage at any enemy, +20% hit, +15% crit chance), and 15% frost resistance from a life in the snows."
+      },
+      {
+        "name": "Apex Predator",
+        "level": 5,
+        "procs": [
+          {
+            "name": "Apex Predator",
+            "on": "kill",
+            "effects": [
+              {
+                "type": "addBuff",
+                "buff": "apex_focus",
+                "target": "self"
+              }
+            ]
+          }
+        ],
+        "description": "Every kill gives Apex Focus (+6% crit, +4% hit chance per stack, up to 3) for 3 rounds."
+      }
+    ]
   }
 ]
