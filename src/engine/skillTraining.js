@@ -1,6 +1,7 @@
 // Skill trainers: NPCs who teach skills for gold and the character's time (TU).
 //
-// On an NPC: "teachesSkills": { "skills": ["skinning", "butchering"], "goldPerLevel": 15, "maxLevel": 5 }
+// On an NPC: "teachesSkills": { "skills": ["skinning", "butchering"], "goldPerLevel": 15, "maxLevel": 5,
+//   "conditions": [ … ], "lockedText": "…" }   optional: they only teach once the conditions hold (e.g. a quest is done)
 //   skills        what they teach
 //   goldPerLevel  gold for each level = goldPerLevel × the level being learned (default 15: level 1 = 15, level 3 = 45)
 //   The level being learned is the one after the character's current level, counting levels from classes too
@@ -14,6 +15,7 @@
 // When the TU is all paid, the character learns the level.
 
 import { label, discover } from './effects.js';
+import { checkAll } from './conditions.js';
 import { skillLevel } from './skills.js';
 import { accrueTime, spendTu } from './time.js';
 import { mainCurrency, formatPrice } from './shop.js';
@@ -62,7 +64,8 @@ export function trainingOptions(db, state, pc, npcId) {
     const goldPaid = Boolean(prog);
     const gold = perLevel * level;
     let reason = null;
-    if (pc.dead) reason = `${pc.name ?? 'They'} can't train while Dead.`;
+    if (t.conditions?.length && !checkAll(state, t.conditions, { db })) reason = t.lockedText ?? `${label(db.npcs[npcId], npcId)} won't teach this yet.`;
+    else if (pc.dead) reason = `${pc.name ?? 'They'} can't train while Dead.`;
     else if (!prog && level > cap) reason = `${label(db.npcs[npcId], npcId)} can't teach beyond level ${cap}.`;
     else if (!prog && skillMax > 0 && level > skillMax) reason = 'Already mastered.';
     else if (!goldPaid && have < gold) reason = `Not enough ${label(db.items?.[currency], currency)} (${formatPrice(db, gold, currency)}).`;

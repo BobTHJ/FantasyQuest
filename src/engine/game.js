@@ -18,6 +18,7 @@ import { connectionOpen, connectionsOf } from './travel.js';
 import { accrueTime, msUntilNextTu, newParty, newTu, REST_COST, spendTu, TU_MAX, tuMaxOf } from './time.js';
 import { applyEffects, discover, label } from './effects.js';
 import { recallTarget, waypointBlocker } from './recall.js';
+import { enchant as enchantPiece, enchantInfo, enchantTargets } from './enchanting.js';
 import { runHooks } from './hooks.js';
 import { dayKey } from './time.js';
 import { formatDate, formatHour, gameDate, MONTHS } from './calendar.js';
@@ -1191,6 +1192,8 @@ export function createGame(db, initialState, { onChange } = {}) {
       gatherRemains: (id) => api.gatherRemains(id, pc),
       craftInfo: (id, chosen = []) => api.craftInfo(id, chosen, pc),
       craft: (id, chosen = []) => api.craft(id, chosen, pc),
+      enchantInfo: (id, piece) => api.enchantInfo(id, piece, pc),
+      enchant: (id, piece) => api.enchant(id, piece, pc),
       skillUseInfo: (id) => api.skillUseInfo(id, pc),
       useSkill: (id) => api.useSkill(id, pc),
       repairInfo: (id) => api.repairInfo(id, pc),
@@ -1401,6 +1404,9 @@ export function createGame(db, initialState, { onChange } = {}) {
     patternsFor: (skillId) => patternsFor(db, state, skillId),
     craftInfo: (patternId, chosen = [], pc = null) => craftInfo(db, state, who(pc), patternId, chosen),
     craft: (patternId, chosen = [], pc = null) => skillAction(() => asPc(who(pc), () => craftItem(ctx, who(pc), patternId, chosen))),
+    enchantInfo: (patternId, pieceId, pc = null) => enchantInfo(db, state, who(pc), patternId, pieceId),
+    enchantTargets: (patternId) => enchantTargets(db, state, patternId),
+    enchant: (patternId, pieceId, pc = null) => skillAction(() => asPc(who(pc), () => enchantPiece(ctx, who(pc), patternId, pieceId))),
     skillUseInfo: (skillId, pc = null) => skillUseInfo(db, state, who(pc), skillId),
     useSkill: (skillId, pc = null) => skillAction(() => (who(pc)?.dead ? 'They are Dead.' : asPc(who(pc), () => runSkill(ctx, who(pc), skillId, onPcFor(who(pc)))))),
     currentNpc,

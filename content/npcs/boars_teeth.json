@@ -1053,5 +1053,81 @@
         "target": "myTarget"
       }
     ]
+  },
+  {
+    "id": "runesmith_thora",
+    "name": "Runesmith Thora Deepvein",
+    "icon": "🪨",
+    "race": "dwarf",
+    "gender": "female",
+    "level": 14,
+    "faction": "greyhelm_dwarves",
+    "description": "The Greyhelm's last runesmith: an old dwarf woman with a voice like a grinding wheel, who cuts runes into Greyhelm steel the way her grandmother's grandmother did, and thinks the Conclave's ink-and-circles enchanting is for children.",
+    "greeting": "\"Hm. Another one who thinks magic comes out of a bottle. Sit down. Watch my hands.\"",
+    "attack": {
+      "name": "Rune-Chisel",
+      "damage": [
+        3,
+        6
+      ],
+      "damageType": "piercing"
+    },
+    "behaviors": [
+      {
+        "type": "engage",
+        "target": "random"
+      },
+      {
+        "type": "specialAttack",
+        "target": "myTarget"
+      },
+      {
+        "type": "basicAttack",
+        "target": "myTarget"
+      }
+    ],
+    "offersQuests": [
+      "enchant_runes_old_way"
+    ],
+    "completesQuests": [
+      "enchant_runes_old_way"
+    ],
+    "teachesSkills": {
+      "skills": [
+        "enchanting"
+      ],
+      "goldPerLevel": 30,
+      "maxLevel": 5,
+      "conditions": [
+        {
+          "type": "quest",
+          "quest": "enchant_runes_old_way",
+          "status": "done"
+        }
+      ],
+      "lockedText": "\"Prove your hands first. Bring me what I asked for, and cut the rune.\""
+    },
+    "choices": [
+      {
+        "label": "Cut the proving-rune into frostsilver",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "enchant_runes_old_way",
+            "status": "active"
+          },
+          {
+            "type": "notFlag",
+            "flag": "enchant_rune_cut"
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "enchant_proving_rune"
+          }
+        ]
+      }
+    ]
   }
 ]

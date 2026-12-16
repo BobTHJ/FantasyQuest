@@ -2536,5 +2536,81 @@
     "completesQuests": [
       "cleanser_pits_made_clean"
     ]
+  },
+  {
+    "id": "enchantress_viveka",
+    "name": "Enchantress Viveka Lorne",
+    "icon": "🔮",
+    "race": "human",
+    "gender": "female",
+    "level": 12,
+    "faction": "azure_conclave",
+    "description": "The Magisterium's ward-keeper: a tall, ink-stained woman with silver rings on every finger, each of them humming faintly, who spends her days re-inking the tower's wards and her nights enchanting anything that holds still.",
+    "greeting": "\"Mind the circles. No, the other circles. Did you want something enchanted, or are you here to make yourself useful?\"",
+    "attack": {
+      "name": "Ringed Fist",
+      "damage": [
+        2,
+        5
+      ],
+      "damageType": "force"
+    },
+    "behaviors": [
+      {
+        "type": "engage",
+        "target": "random"
+      },
+      {
+        "type": "specialAttack",
+        "target": "myTarget"
+      },
+      {
+        "type": "basicAttack",
+        "target": "myTarget"
+      }
+    ],
+    "offersQuests": [
+      "enchant_guttering_wards"
+    ],
+    "completesQuests": [
+      "enchant_guttering_wards"
+    ],
+    "teachesSkills": {
+      "skills": [
+        "enchanting"
+      ],
+      "goldPerLevel": 25,
+      "maxLevel": 3,
+      "conditions": [
+        {
+          "type": "quest",
+          "quest": "enchant_guttering_wards",
+          "status": "done"
+        }
+      ],
+      "lockedText": "\"Help me with the wards first. Then we'll see whether you have the hands for it.\""
+    },
+    "choices": [
+      {
+        "label": "Re-ink the guttering ward-circle",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "enchant_guttering_wards",
+            "status": "active"
+          },
+          {
+            "type": "notFlag",
+            "flag": "enchant_wards_inked"
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "enchant_ward_circle"
+          }
+        ]
+      }
+    ]
   }
 ]

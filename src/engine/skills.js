@@ -130,12 +130,12 @@ export function costBlocker(state, pc, tu, mp = 0) {
   return null;
 }
 
-function pay(pc, tu, mp = 0) {
+export function pay(pc, tu, mp = 0) {
   spendTu(pc, tu);
   if (mp > 0) pc.mp -= mp;
 }
 
-const costText = (tu, mp = 0) => [tu && `−${tu} TU`, mp && `−${mp} MP`].filter(Boolean).join(', ');
+export const costText = (tu, mp = 0) => [tu && `−${tu} TU`, mp && `−${mp} MP`].filter(Boolean).join(', ');
 
 // ---- Gathering ----
 
@@ -400,6 +400,7 @@ export function craft(ctx, pc, patternId, chosen = [], rng = random) {
   const { db, state } = ctx;
   const info = craftInfo(db, state, pc, patternId, chosen);
   if (!info) return "That isn't a pattern.";
+  if (info.pattern.enchant) return 'Choose a piece of gear to enchant.';
   if (info.reason) return info.reason;
   pay(pc, info.tu);
   const result = db.items[info.pattern.result];

@@ -2327,7 +2327,7 @@ function inventoryTile(g, id, count, type, edit) {
   const pic = icon(g.db, { kind: 'items', id });
   pic.classList.add('clickable');
   pic.addEventListener('click', () => openItemPopup(id));
-  const details = type === 'gear' ? item && gearDetails(g.db, item) : item?.pattern ? [patternLine(g.db, item, { chip: false }), resultSummary(g.db, item.pattern.result)] : item?.gem ? gemLine(g.db, item) : item?.use && el('div', { class: 'use-line' }, describeUse(item, g.db));
+  const details = type === 'gear' ? item && gearDetails(g.db, item) : item?.pattern ? [patternLine(g.db, item, { chip: false }), resultSummary(g.db, item.pattern.result, item.pattern.enchant)] : item?.gem ? gemLine(g.db, item) : item?.use && el('div', { class: 'use-line' }, describeUse(item, g.db));
   const t = tile({
     pic,
     name: el('button', { class: 'link-btn', onclick: () => openItemPopup(id) }, label(item, id)),
@@ -2336,6 +2336,7 @@ function inventoryTile(g, id, count, type, edit) {
       el('div', { class: 'small-text tile-meta' }, el('span', { style: `color: ${rarity.color}` }, rarity.label),
         isSellable(item) && el('span', { class: 'muted' }, ` · worth ${formatPrice(g.db, itemValue(item), mainCurrency(g.db))}`), broken && brokenBadge()),
       charges && el('div', { class: 'muted small-text' }, charges),
+      item?.pattern?.enchant && el('div', { class: 'small-text' }, '🔮 Adds ', g.db.gearModifiers?.[item.pattern.enchant]?.name ?? item.pattern.enchant),
       item?.pattern && g.db.items?.[item.pattern.result] && el('div', { class: 'small-text' }, '📐 Makes ',
         el('span', { style: `color: ${rarityOf(g.db.items[item.pattern.result]).color}` }, g.db.items[item.pattern.result].name)),
       ripe && el('div', { class: ripe.ready ? 'ripe-line ready' : 'ripe-line' },
@@ -2802,6 +2803,7 @@ function craftingList(game, skillId, view) {
   if (!patterns.length) return el('p', { class: 'muted small-text' }, 'The party has no patterns for this skill. Patterns are items: find or buy them.');
   view.craft ??= {};
   return el('div', { class: 'pattern-list' }, patterns.map((pid) => {
+    if (db.items[pid]?.pattern?.enchant) return enchantRow(game, pid, view);
     const chosen = view.craft[pid] ?? [];
     const info = game.craftInfo(pid, chosen);
     const result = db.items[info.pattern.result];
@@ -2822,6 +2824,38 @@ function craftingList(game, skillId, view) {
         el('button', { class: 'primary', disabled: Boolean(info.reason), title: info.reason ?? `Spend ${info.tu} TU`, onclick: () => { const err = game.craft(pid, chosen); if (err) alertLine(err); else showStory(); } }, // back to the log to see what was made
           'Craft', el('span', { class: 'cost' }, `${info.tu} TU`))));
   }));
+}
+
+/** An enchanting pattern: pick a piece of gear, see the odds (lower for every modifier it already has), Enchant. */
+function enchantRow(game, pid, view) {
+  const { db, state } = game;
+  const pattern = db.items[pid].pattern;
+  const mod = db.gearModifiers?.[pattern.enchant];
+  view.enchant ??= {};
+  const targets = game.enchantTargets(pid);
+  if (!targets.some((t) => t.id === view.enchant[pid])) view.enchant[pid] = targets[0]?.id ?? null;
+  const piece = view.enchant[pid];
+  const info = game.enchantInfo(pid, piece);
+  const have = (item, need) => el('span', { class: (state.inventory[item] ?? 0) >= need ? 'have-ok' : 'have-missing' },
+    `${db.items[item]?.name ?? item} ${state.inventory[item] ?? 0}/${need}`);
+  const where = mod?.slots?.length ? mod.slots.map((x) => x.replace('_', ' ')).join(', ') : 'any gear';
+  const odds = info ? `${Math.round(info.chance * 100)}% success${info.existing ? ` (it already has ${info.existing} modifier${info.existing === 1 ? '' : 's'}: ${Math.round(info.baseChance * 100)}% × ${info.existing === 1 ? '0.4' : info.existing === 2 ? '0.1' : '0.04'})` : ''} · a failure uses up the components, never the piece` : '';
+  return el('div', { class: 'pattern-row' },
+    el('div', { class: 'class-head' },
+      icon(db, { kind: 'items', id: pid }),
+      el('div', { class: 'grow' },
+        el('div', { class: 'entry-name' }, `${mod?.icon ?? '✨'} ${mod?.name ?? pattern.enchant}`, el('span', { class: 'muted small-text' }, ` · ${db.items[pid]?.name ?? pid} · needs level ${info?.need ?? pattern.level} · ${where}`)),
+        mod?.description && el('div', { class: 'small-text muted' }, mod.description),
+        el('div', { class: 'small-text' }, 'Components: ', (pattern.components ?? []).map((c, i) => [i ? ', ' : '', have(c.item, c.count ?? 1)])),
+        targets.length
+          ? el('label', { class: 'small-text' }, 'Enchant: ', el('select', { onchange: (e) => { view.enchant[pid] = e.target.value; game.refresh(); } },
+            targets.map((t) => el('option', { value: t.id, selected: t.id === piece },
+              `${db.items[t.id]?.name ?? t.id}${t.where === 'pack' ? '' : ` (${t.where})`}${state.gear[t.id].mods?.length ? ` · ${state.gear[t.id].mods.length} modifier${state.gear[t.id].mods.length === 1 ? '' : 's'}` : ''}`))))
+          : el('div', { class: 'muted small-text' }, `The party has no ${where} this fits.`),
+        targets.length > 0 && el('div', { class: 'muted small-text' }, odds)),
+      el('button', { class: 'primary', disabled: !info || Boolean(info.reason), title: info?.reason ?? `Spend ${info?.tu} TU`,
+        onclick: () => { const err = game.enchant(pid, piece); if (err) alertLine(err); else showStory(); } },
+        'Enchant', el('span', { class: 'cost' }, `${info?.tu ?? 1} TU`))));
 }
 
 /** Broken gear the party owns that this crafting skill repairs, each with its odds and a Repair button. */
@@ -2857,11 +2891,19 @@ function patternLine(db, item, { chip = true } = {}) {
   if (!p) return null;
   const comps = (p.components ?? []).map((c) => `${db.items?.[c.item]?.name ?? c.item} ×${c.count ?? 1}`).join(', ');
   const opt = (p.optional ?? []).length ? ` · optional: ${(p.optional ?? []).map((o) => db.items?.[o.item]?.name ?? o.item).join(', ')}` : '';
+  if (p.enchant) {
+    const m = db.gearModifiers?.[p.enchant];
+    return el('div', { class: 'use-line' }, `🔮 ${skillName(db, p.skill)} ${p.level ?? 1}: adds ${m?.icon ?? ''} ${m?.name ?? p.enchant} to ${m?.slots?.length ? m.slots.map((x) => x.replace('_', ' ')).join(', ') + ' gear' : 'any gear'}, from ${comps}`);
+  }
   return el('div', { class: 'use-line' }, `📐 ${skillName(db, p.skill)} ${p.level ?? 1}: makes `, chip ? resultChip(db, p.result) : (db.items?.[p.result]?.name ?? p.result), ` from ${comps}${opt}`);
 }
 
 /** What a recipe makes, for inside a tooltip: name, rarity, description and what it does. */
-function resultSummary(db, id) {
+function resultSummary(db, id, enchant = null) {
+  if (enchant) {
+    const m = db.gearModifiers?.[enchant];
+    return m && el('div', { class: 'tip-result' }, el('div', { class: 'tip-text muted' }, '🔮 Adds:'), el('div', { class: 'tip-title' }, `${m.icon ?? ''} ${m.name}`), el('div', { class: 'tip-text' }, m.description ?? ''));
+  }
   const item = db.items?.[id];
   if (!item) return null;
   const rarity = rarityOf(item);

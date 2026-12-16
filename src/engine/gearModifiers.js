@@ -12,6 +12,7 @@
 //     "procs": [ … ],                            like gear procs (e.g. fire damage on hit)
 //     "buffs": ["keen_eyes"],                    ongoing buffs while equipped
 //     "skillBonuses": { "alchemy": 1 },          skill levels while equipped (only skills the wearer knows)
+//     "tags": ["warm"],                           tags the piece gains (e.g. warm against mountain storms)
 //     "value": 15 }                              extra gold the piece is worth
 // "position": "prefix" goes before the gear's name, "suffix" after it ("name": "of the Wolf").
 //
@@ -74,7 +75,10 @@ export function modifiedName(db, baseName, mods = []) {
   const list = mods.map((id) => db.gearModifiers?.[id]).filter(Boolean);
   const pre = list.filter((m) => positionOf(m) === 'prefix').map((m) => m.name ?? m.id);
   const suf = list.filter((m) => positionOf(m) === 'suffix').map((m) => m.name ?? m.id);
-  return [...pre, baseName, ...suf].join(' ');
+  // Several suffixes share one "of": "Heavy Axe of Warding and Vigilance", "… of Warding, the Wolf and Vigilance".
+  const tail = suf.map((n, i) => (i ? n.replace(/^of\s+/i, '') : n));
+  const joined = tail.length > 1 ? `${tail.slice(0, -1).join(', ')} and ${tail.at(-1)}` : tail[0];
+  return [...pre, baseName, ...(joined ? [joined] : [])].join(' ');
 }
 
 /** Add bonuses together, attributes and damage types included. */
@@ -102,6 +106,7 @@ export function applyModifiers(db, def, mods = []) {
     if (m.buffs?.length) def.buffs = [...(def.buffs ?? []), ...m.buffs];
     if (m.skillBonuses) { def.skillBonuses = { ...(def.skillBonuses ?? {}) }; for (const [k, v] of Object.entries(m.skillBonuses)) def.skillBonuses[k] = Number(def.skillBonuses[k] ?? 0) + Number(v); }
     if (m.value) def.value = Number(def.value ?? 0) + Number(m.value);
+    if (m.tags?.length) def.tags = [...new Set([...(def.tags ?? []), ...m.tags])]; // e.g. "warm" (Fur-Lined)
   }
   return def;
 }

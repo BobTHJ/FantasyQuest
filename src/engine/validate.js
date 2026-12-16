@@ -533,7 +533,8 @@ export function validate(db, { onRef = null } = {}) {
     const at = `${where(item)} › pattern`;
     if (item.type !== 'pattern') warnings.push(`${where(item)}: has a "pattern" but its type isn't "pattern"`);
     skillOfType(at, p.skill, 'crafting');
-    ref(`${at} › result`, 'items', p.result);
+    if (p.enchant) { if (!db.gearModifiers?.[p.enchant]) errors.push(`${at} › enchant: no gear modifier "${p.enchant}"`); } // an enchanting pattern
+    else ref(`${at} › result`, 'items', p.result);
     if (!(p.components ?? []).length) errors.push(`${at}: needs at least one component`);
     for (const c of [...(p.components ?? []), ...(p.optional ?? [])]) {
       ref(`${at} › components`, 'items', c?.item);

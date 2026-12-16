@@ -1626,6 +1626,32 @@ Quest rewards and ordinary shop stock never get modifiers.
   - **of the Wanderer** (feet, back): +8% double Explores, +1 AGI.
 - Modifiers can carry `"skillBonuses"` (like gear), added to the piece's own.
 
+### Enchanting (`src/engine/enchanting.js`)
+A crafting skill whose patterns add a gear modifier to a piece of gear the party owns (in the pack or worn by anyone):
+`"pattern": { "skill": "enchanting", "level": 2, "enchant": "of_warding", "components": [ … ] }` (no `"result"`).
+- **Skills tab → Enchanting:** each enchantment pattern lists the pieces it fits (the modifier's `slots`, and not already
+  on the piece), the components and the odds, with an **Enchant** button.
+- **Odds:** the usual crafting chance (70% at the pattern's level, +10% a level above it, max 98%) × a penalty for the
+  modifiers already on the piece: none ×1, one ×0.4 (a second modifier fails more often than not), two ×0.1, three or
+  more ×0.04. TU is paid and the components are used up either way; a fizzle never harms the piece.
+- **Trainers** (`teachesSkills` can now have `"conditions"` and `"lockedText"`):
+  - **Enchantress Viveka Lorne**, Magisterium Tower (Isaborne), to level 3, after **The Guttering Wards** (bring 4 Ley
+    Motes, then re-ink a ward-circle: an easy-to-average Story Challenge; reward: Enchantment: Sturdy).
+  - **Runesmith Thora Deepvein**, the Deep Forge (Greyhelm Hold), to level 5, after **Runes in the Old Way** (2 Frostsilver
+    Ore and a Rime Crystal, then cut a proving-rune: an average Story Challenge; reward: Enchantment: Fur-Lined).
+- **32 enchantments** (`enchant_<modifier>`, in `patterns_<rarity>` and `patterns_enchanting`): level 1 Keen, Sturdy,
+  Nimble, of the Wolf, of the Fox, Blessed, Reinforced · 2 Flaming, of Frost, Hallowed, of the Bear, of the Owl, Fur-Lined,
+  of Swiftness, Spiked · 3 Venomous, Thundering, Radiant, Brutal, of Thorns, of Warding, Lucent, of the Wanderer ·
+  4 Shattering, of Draining, of the Scholar, of Fortune, of the Magi · 5 Vampiric, of Vigilance, of Regeneration, of the
+  Phoenix. (Gilded, Elemental and of the Craftsman stay drop-only.)
+- **13 new modifiers:** weapons: Shattering (12%: Sundered), Radiant (15%: 1–3 light), Brutal (+1 damage), of Draining
+  (15%: restore 1–2 MP) · armour: Reinforced (+2 HP, 5% physical resistance), Fur-Lined (15% frost, and **Warm**:
+  modifiers can add `"tags"`), of Thorns (chest, shoulders, shields: 50% when hit, 1–2 piercing back), of Regeneration
+  (chest, legs: 50% each round, heal 1–2) · rings/necks/trinkets: of Fortune (+4% luck), of the Magi (+4 MP, +1 INT),
+  Lucent (+1 PER, 10% light and dark) · feet: of Swiftness (+1 AGI, +3% dodge, +5% flee) · any: Blessed (+3 HP, +1 WIS).
+- **Names with several suffixes** share one "of": "Heavy Axe of Warding and Vigilance", "Lucent Ring of Fortune, the Magi
+  and the Wolf".
+
 ## Gear wear, repair, sockets and gems
 
 **Every piece of gear is unique.** When the party gets a piece of gear it becomes its own piece (id like `ember_blade#3`) with its own sockets, Taint and condition, so gear no longer stacks in the Inventory. Click any item's icon or name (Inventory, Equipment, shops, Skills) to open its info popup.
