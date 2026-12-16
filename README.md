@@ -3249,6 +3249,36 @@ gives **Into the Teeth** (after The Defence of Derrick's Mill).
 - **`weeklyCount`** effect and condition: a tally that starts again each game week (`{ "key", "amount" }` / `{ "key", "min", "max" }`).
 - **`hpBelow` procs:** fire once per battle when HP drops to `"hp"` (a share) or less, for boss phases.
 
+## Rare bosses (`content/monsters/rare_bosses.json`)
+
+Twelve repeatable bosses, not tied to any story, that are hard to find. Each one opens with a story (Fight! or slip away)
+then a boss battle (`first` = the boss, `table` = its scaled escort). Each one drops 2 rolls of `rare_treasures`, and has a
+35% chance of its own trophy (`<id>_trophy` table). Bloodied, each one gains Storm Fury.
+
+**Summoned:** carry the item while exploring the right place, and a summon encounter comes up (weight 25, `hasItem`). It has a "use it" choice and a "Not yet" choice.
+
+| Boss | Lv | Where | Summon item and where it drops | Trophy |
+|---|---|---|---|---|
+| Grumblebark the Elder | 5 | Greenwood Forest | Heartwood Acorn: deep forest foraging, Elder Treant 4% | Grumblebark Shield |
+| Bloodmane the Wolf-King | 9 | King's Road | Bloodmane's Horn: Frost Wolf / Corpse Wolf 2%, Winter Pack Alpha 25% | Bloodmane Cloak |
+| The Abyssal Child | 12 | Sea Caves | Sunken Conch: sea-cave pools and deep-water fishing | Eye of the Abyss |
+| The Glass Wyrm | 14 | Glass Flats, hours 11–13 only | Singing Shard: Glass Flats mining | Wyrmglass Crown |
+| Gravelmaw the Stone Troll | 15 | Tusk Road | Troll's Knucklebone: Yeti 3%, War Boar 2%, Tusk Road mining | Gravelmaw's Knuckles |
+
+**Timed:** a weight-1 row with `oncePerDay` that exists only under these conditions:
+
+| Boss | Lv | Where | When | Trophy |
+|---|---|---|---|---|
+| The Pale Hart | 5 | Greenwood Forest | Faeday nights | Antler of the Pale Hart |
+| The Drowned Bell-Ringer | 9 | Blackroot Mire | rainy or stormy nights | The Drowned Bell |
+| The Harvest Lord | 8 | Derrick's Mill | evenings in Goldharvest and Reapmoon | Harvest Lord's Scythe |
+| The Pale King of the Sewers | 11 | Sewers | Moonday, midnight to 3 | Pale King's Hide Boots |
+| Captain Saltbones | 11 | Shoreline | rainy or stormy nights | Saltbones' Cutlass |
+| Mother of Storms | 13 | Scorchstone Badlands | dust storms | Stormcaller's Bangle |
+| Isskara the White Wyrm | 16 | Shattered Glacier | blizzards | Isskara's Fang |
+
+Built by `rarebosses.cjs`. Tested by `/tmp/rarebosses.mjs`, which checks that each boss's conditions come true, that summons need their item and use it up, and that each fight can be won.
+
 ## Tutorial tips
 
 A new character gets short tips that dim the screen around the part they explain (`src/ui/tutorial.js`):
