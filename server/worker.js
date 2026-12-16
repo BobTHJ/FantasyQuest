@@ -264,13 +264,19 @@ async function adminResetLink(request, env) {
 async function saves(request, env, url, user) {
   const parts = url.pathname.split('/').filter(Boolean).slice(2); // [] | ['index'] | ['slot', id]
   if (request.method === 'GET' && parts.length === 0) {
-    const rows = (await env.DB.prepare('SELECT slot_id, data FROM saves WHERE user_id = ?').bind(user.id).all()).results ?? [];
+    const rows = (await env.DB.prepare('SELECT slot_id, data, rev FROM saves WHERE user_id = ?').bind(user.id).all()).results ?? [];
     let index = null;
     const slots = {};
+    const revs = {};
     for (const r of rows) {
-      try { if (r.slot_id === INDEX_SLOT) index = JSON.parse(r.data); else slots[r.slot_id] = JSON.parse(r.data); } catch { /* skip damaged */ }
+      try { if (r.slot_id === INDEX_SLOT) index = JSON.parse(r.data); else { slots[r.slot_id] = JSON.parse(r.data); revs[r.slot_id] = r.rev ?? 0; } } catch { /* skip damaged */ }
     }
-    return json({ ok: true, index, slots });
+    return json({ ok: true, index, slots, revs });
+  }
+  // GET /api/saves/rev: each character's save revision (cheap: a resumed tab checks it before play goes on).
+  if (request.method === 'GET' && parts[0] === 'rev' && parts.length === 1) {
+    const rows = (await env.DB.prepare('SELECT slot_id, rev FROM saves WHERE user_id = ? AND slot_id != ?').bind(user.id, INDEX_SLOT).all()).results ?? [];
+    return json({ ok: true, revs: Object.fromEntries(rows.map((r) => [r.slot_id, r.rev ?? 0])) });
   }
   const put = async (slotId, text) => {
     await env.DB.prepare('INSERT INTO saves (user_id, slot_id, data, updated_at) VALUES (?, ?, ?, ?) ON CONFLICT (user_id, slot_id) DO UPDATE SET data = excluded.data, updated_at = excluded.updated_at')
@@ -286,14 +292,37 @@ async function saves(request, env, url, user) {
   }
   if (parts[0] === 'slot' && parts.length === 2 && SLOT_ID.test(parts[1]) && parts[1] !== INDEX_SLOT) {
     const id = parts[1];
+    if (request.method === 'GET') { // one character's save, with its revision
+      const row = await env.DB.prepare('SELECT data, rev FROM saves WHERE user_id = ? AND slot_id = ?').bind(user.id, id).first();
+      if (!row) throw fail(404, 'No such character.');
+      return json({ ok: true, data: JSON.parse(row.data), rev: row.rev ?? 0 });
+    }
     if (request.method === 'PUT' || request.method === 'POST') {
       const text = await request.text();
       if (text.length > MAX_SAVE_BYTES) throw fail(413, 'Save too large');
       JSON.parse(text);
-      const count = await env.DB.prepare('SELECT COUNT(*) AS n FROM saves WHERE user_id = ? AND slot_id != ? AND slot_id != ?').bind(user.id, INDEX_SLOT, id).first();
-      if ((count?.n ?? 0) >= MAX_SLOTS) throw fail(400, 'Too many characters on this account.');
-      await put(id, text);
-      return json({ ok: true });
+      const now = Date.now();
+      // ?rev=N: the revision this browser last had. A save made on an older copy is refused (409), so a tab left open
+      // can't overwrite progress made elsewhere; it has to sync first. (No ?rev: an old client, saved as before.)
+      const base = url.searchParams.get('rev');
+      const existing = await env.DB.prepare('SELECT rev FROM saves WHERE user_id = ? AND slot_id = ?').bind(user.id, id).first();
+      if (!existing) {
+        const count = await env.DB.prepare('SELECT COUNT(*) AS n FROM saves WHERE user_id = ? AND slot_id != ? AND slot_id != ?').bind(user.id, INDEX_SLOT, id).first();
+        if ((count?.n ?? 0) >= MAX_SLOTS) throw fail(400, 'Too many characters on this account.');
+        await env.DB.prepare('INSERT INTO saves (user_id, slot_id, data, updated_at, rev) VALUES (?, ?, ?, ?, 1) ON CONFLICT (user_id, slot_id) DO NOTHING').bind(user.id, id, text, now).run();
+        const row = await env.DB.prepare('SELECT rev FROM saves WHERE user_id = ? AND slot_id = ?').bind(user.id, id).first();
+        return json({ ok: true, rev: row?.rev ?? 1 });
+      }
+      if (base == null) {
+        await env.DB.prepare('UPDATE saves SET data = ?, updated_at = ?, rev = rev + 1 WHERE user_id = ? AND slot_id = ?').bind(text, now, user.id, id).run();
+        return json({ ok: true, rev: (existing.rev ?? 0) + 1 });
+      }
+      const r = await env.DB.prepare('UPDATE saves SET data = ?, updated_at = ?, rev = rev + 1 WHERE user_id = ? AND slot_id = ? AND rev = ?').bind(text, now, user.id, id, Number(base)).run();
+      if (!(r.meta?.changes > 0)) {
+        const cur = await env.DB.prepare('SELECT rev FROM saves WHERE user_id = ? AND slot_id = ?').bind(user.id, id).first();
+        return json({ ok: false, conflict: true, rev: cur?.rev ?? 0, error: 'This character was played on another device. Sync first.' }, 409);
+      }
+      return json({ ok: true, rev: Number(base) + 1 });
     }
     if (request.method === 'DELETE') {
       await env.DB.prepare('DELETE FROM saves WHERE user_id = ? AND slot_id = ?').bind(user.id, id).run();

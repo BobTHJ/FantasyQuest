@@ -26,6 +26,13 @@ let mode = 'local';  // 'server' | 'local'
 let memory = null;   // server mode: { index, slots: { id: state } }
 const pending = new Map(); // server mode: what still has to be sent: 'index' | slot id -> timer
 let onStatus = null; // (status) => void: 'saving' | 'saved' | 'error'
+// Server mode: each character save's revision as this browser last knew it. A save is sent with it (?rev=N) and the
+// server refuses it if the save has moved on since (played on another device): then onConflict(id) is called and
+// the game must sync (resync()) before going on. checkSync() asks the server, cheaply, whether that has happened.
+const revs = {};
+let onConflict = null;
+/** Get told when the server refuses a save because the character was played on another device. */
+export const watchConflicts = (fn) => { onConflict = fn; };
 
 /** Where saves go right now: 'server' or 'local' (this browser). */
 export const saveMode = () => mode;
@@ -48,6 +55,7 @@ export async function initSaves({ sendDelay = null, askImport = null } = {}) {
     if (!data?.ok) throw new Error('no save server');
     mode = 'server';
     memory = { index: data.index ?? { active: null, slots: [] }, slots: data.slots ?? {} };
+    Object.assign(revs, data.revs ?? {});
     if (!data.index && Object.keys(memory.slots).length) { // characters saved, but their list never arrived: rebuild it
       const ids = Object.keys(memory.slots);
       memory.index = { active: ids[0], slots: ids.map((id) => ({ id, ...summarize(memory.slots[id]) })) };
@@ -58,9 +66,8 @@ export async function initSaves({ sendDelay = null, askImport = null } = {}) {
       else queue('index'); // an empty character list, so the question isn't asked again
     }
     if (typeof window !== 'undefined') {
-      const flush = () => flushAll(true);
-      window.addEventListener('pagehide', flush);
-      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); });
+      window.addEventListener('pagehide', () => flushAll(true)); // closing: only a beacon is sure to go out
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushAll(false); }); // hidden: a normal send, so its new revision comes back
     }
   } catch {
     mode = 'local';
@@ -150,12 +157,12 @@ function queue(key) {
 function sendKey(key, beacon = false) {
   pending.delete(key);
   if (key === 'index') return send('PUT', `${API}/index`, memory.index, beacon);
-  if (memory.slots[key]) return send('PUT', `${API}/slot/${key}`, memory.slots[key], beacon);
+  if (memory.slots[key]) return send('PUT', `${API}/slot/${key}${revs[key] != null ? `?rev=${revs[key]}` : ''}`, memory.slots[key], beacon, key);
   return null;
 }
 
 let inFlight = 0;
-function send(method, url, body, beacon = false) {
+function send(method, url, body, beacon = false, slotId = null) {
   const json = body === undefined ? undefined : JSON.stringify(body);
   // On page close only a beacon (POST) is sure to go out.
   if (beacon && json && typeof navigator !== 'undefined' && navigator.sendBeacon) {
@@ -166,8 +173,54 @@ function send(method, url, body, beacon = false) {
   onStatus?.('saving');
   return fetch(url, { method, headers: json ? { 'Content-Type': 'application/json' } : {}, body: json, keepalive: !beacon && (json?.length ?? 0) < 60000 })
     .then((r) => r.json())
-    .then((r) => { if (!r?.ok) throw new Error(r?.error ?? 'save failed'); if (--inFlight === 0) onStatus?.('saved'); })
+    .then((r) => {
+      if (r?.conflict && slotId) { // played on another device since this browser's copy: don't overwrite, sync
+        if (--inFlight === 0) onStatus?.('saved');
+        clearTimeout(pending.get(slotId));
+        pending.delete(slotId);
+        onConflict?.(slotId);
+        return;
+      }
+      if (!r?.ok) throw new Error(r?.error ?? 'save failed');
+      if (slotId && r.rev != null) revs[slotId] = r.rev;
+      if (--inFlight === 0) onStatus?.('saved');
+    })
     .catch(() => { inFlight = Math.max(0, inFlight - 1); onStatus?.('error'); });
+}
+
+/**
+ * Has the active character been saved from another device since this browser's copy? Resolves true if so (then call
+ * resync() before letting play go on), false if this copy is current (or there's no server).
+ */
+export async function checkSync() {
+  if (mode !== 'server') return false;
+  try {
+    const r = await fetch(`${API}/rev`, { cache: 'no-store' });
+    const data = r.ok ? await r.json() : null;
+    if (!data?.ok) return false;
+    const active = memory.index?.active;
+    if (!active) return false;
+    const server = data.revs?.[active];
+    return server != null && server !== (revs[active] ?? null);
+  } catch {
+    return false; // offline: carry on; the server still refuses a stale save
+  }
+}
+
+/** Throw away this browser's copy (and any unsent changes) and load everything fresh from the server. */
+export async function resync() {
+  if (mode !== 'server') return false;
+  const r = await fetch(API, { cache: 'no-store' });
+  const data = r.ok ? await r.json() : null;
+  if (!data?.ok) return false;
+  for (const t of pending.values()) clearTimeout(t);
+  pending.clear();
+  const active = memory.index?.active;
+  memory = { index: data.index ?? { active: null, slots: [] }, slots: data.slots ?? {} };
+  if (active && memory.slots[active]) memory.index.active = active; // stay on the character this tab was playing
+  for (const k of Object.keys(revs)) delete revs[k];
+  Object.assign(revs, data.revs ?? {});
+  return true;
 }
 
 /** Send everything still waiting (page hidden / closed: as beacons). */

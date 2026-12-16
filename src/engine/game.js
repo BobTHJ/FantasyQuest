@@ -658,6 +658,15 @@ export function createGame(db, initialState, { onChange } = {}) {
   /** The saved characters, for the menu: { active, slots: [{ id, name, race, level, location, creating? }] }. */
   const characters = () => listCharacters();
 
+  /** Take up a fresh copy of the save (synced from another device): no saving, just show it. */
+  function replaceState(fresh, note = null) {
+    if (!fresh) return;
+    state = fresh;
+    repairState();
+    if (note) ctx.log(note, 'system');
+    onChange?.();
+  }
+
   /** Forget the active slot if its character was never finished (creation abandoned). */
   function dropUnfinished() {
     const { active } = listCharacters();
@@ -1358,6 +1367,7 @@ export function createGame(db, initialState, { onChange } = {}) {
     travel,
     newGame,
     repairState,
+    replaceState,
     battleOptions,
     blockedActions,
     autoBattle,

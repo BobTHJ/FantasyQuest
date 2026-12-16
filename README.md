@@ -1723,6 +1723,16 @@ most every ~1 second, and right away when the tab is hidden or closed). If a sav
 bottom says so; the next change sends it again.
 - API (what a real game server will need to answer, plus player accounts): `GET /api/saves` (everything),
   `PUT /api/saves/index`, `PUT`/`POST`/`DELETE /api/saves/slot/<id>`.
+- **Several devices, one character.** Each character's save has a **revision** (D1 column `rev`, migration 0002; the dev
+  server keeps them in `saves/_revs.meta`). The browser sends each save with the revision it last had (`?rev=N`); if the
+  save has moved on since (played on another device), the server refuses it (409 `{ conflict }`) instead of overwriting.
+  `GET /api/saves/rev` gives every revision cheaply and `GET /api/saves/slot/<id>` one save.
+  - When a tab comes back (shown again, focused, back from the page cache), a **"Syncing your game…"** cover blocks play
+    until the server confirms this copy is the latest; if another device saved since, the fresh save is loaded and a note
+    says so (`main.js` `keepInSync`, `saves.js` `checkSync`/`resync`, `game.replaceState`).
+  - A window left visible but unused checks quietly every 30 seconds; the first click after a longer quiet spell waits for
+    a check (and then goes ahead if nothing changed). A refused save also syncs at once.
+  - Unsent changes on the stale copy are dropped: the other device's progress wins.
 - With no game server (a static build such as the published preview), saves fall back to the browser's localStorage
   (`text-rpg-saves` and `text-rpg-save:<id>`). The first time the server is used, characters saved in that browser
   are copied up to it (the browser copies stay as a backup). `saves/` is in `.gitignore`.

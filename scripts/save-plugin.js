@@ -7,6 +7,9 @@
 // PUT    /api/saves/slot/<id>     <state>                              one character's save
 // POST   /api/saves/slot/<id>     <state>                              same (for navigator.sendBeacon on page close)
 // DELETE /api/saves/slot/<id>                                          delete a character's save
+// GET    /api/saves/rev           -> { revs: { id: n } }               each save's revision (a resumed tab checks it)
+// GET    /api/saves/slot/<id>     -> { data, rev }                     one character's save
+// PUT/POST …/slot/<id>?rev=N: refused (409, { conflict }) if the save has moved past N (played elsewhere)
 
 import { mkdir, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -23,7 +26,8 @@ export function savePlugin({ savesDir }) {
         try {
           const url = new URL(req.url, 'http://x');
           const parts = url.pathname.split('/').filter(Boolean); // [] | ['index'] | ['slot', id]
-          if (req.method === 'GET' && parts.length === 0) return send(res, 200, { ok: true, ...(await readAll(savesDir)) });
+          if (req.method === 'GET' && parts.length === 0) return send(res, 200, { ok: true, ...(await readAll(savesDir)), revs: await readRevs(savesDir) });
+          if (req.method === 'GET' && parts[0] === 'rev' && parts.length === 1) return send(res, 200, { ok: true, revs: await readRevs(savesDir) });
           if (parts[0] === 'index' && parts.length === 1 && (req.method === 'PUT' || req.method === 'POST')) { // POST: a beacon on page close
             const index = JSON.parse(await readBody(req));
             if (!index || !Array.isArray(index.slots)) throw httpError(400, 'Bad index');
@@ -33,11 +37,20 @@ export function savePlugin({ savesDir }) {
           if (parts[0] === 'slot' && parts.length === 2) {
             const id = parts[1];
             if (!SLOT_ID.test(id)) throw httpError(400, 'Bad character id');
+            if (req.method === 'GET') {
+              const data = JSON.parse(await readFile(path.join(savesDir, `${id}.json`), 'utf8'));
+              return send(res, 200, { ok: true, data, rev: (await readRevs(savesDir))[id] ?? 0 });
+            }
             if (req.method === 'PUT' || req.method === 'POST') {
               const raw = await readBody(req);
               JSON.parse(raw); // must be valid JSON
+              const revs = await readRevs(savesDir);
+              const base = url.searchParams.get('rev');
+              if (base != null && revs[id] != null && Number(base) !== revs[id]) return send(res, 409, { ok: false, conflict: true, rev: revs[id], error: 'Played elsewhere: sync first.' });
               await writeJson(savesDir, `${id}.json`, raw);
-              return send(res, 200, { ok: true });
+              revs[id] = (revs[id] ?? 0) + 1;
+              await writeJson(savesDir, '_revs.meta', revs);
+              return send(res, 200, { ok: true, rev: revs[id] });
             }
             if (req.method === 'DELETE') {
               await rm(path.join(savesDir, `${id}.json`), { force: true });
@@ -51,6 +64,10 @@ export function savePlugin({ savesDir }) {
       });
     },
   };
+}
+
+async function readRevs(savesDir) {
+  try { return JSON.parse(await readFile(path.join(savesDir, '_revs.meta'), 'utf8')); } catch { return {}; }
 }
 
 async function readAll(savesDir) {
