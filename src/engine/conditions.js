@@ -13,7 +13,7 @@ import { skillLevel } from './skills.js';
 import { isDiscovered } from './state.js';
 import { goalProgress, goalTarget, isAvailable, isReady } from './quests.js';
 import { dayKey } from './time.js';
-import { gameDate, MONTHS, WEATHER, WEEKDAYS as WEEKDAY_DEFS, weatherAt } from './calendar.js';
+import { gameDate, MONTHS, WEATHER, WEEKDAYS as WEEKDAY_DEFS, weatherAt, weekKey } from './calendar.js';
 import { zoneOfLocation, zoneStateOf } from './zoneStates.js';
 import { eventActive, setEventHooks } from './events.js';
 
@@ -186,6 +186,8 @@ export const conditionTypes = {
   record: { check: (s, c) => { const v = recordOf(s, c.record); return (c.min == null || v >= c.min) && (c.max == null || v <= c.max); } },
   // Once a day: a "markToday" effect with the same key sets it (resets at the start of each game day: every 4 real hours).
   doneToday:    { check: (s, c) => s.today?.[c.key] === dayKey() },
+  // This game week's tally from a "weeklyCount" effect: { "type": "weeklyCount", "key": "pk_shards", "min": 3, "max"? }
+  weeklyCount: { check: (s, c) => { const t = s.weekly?.[c.key]; const n = t && t.week === weekKey() ? Number(t.n) : 0; return (c.min == null || n >= Number(c.min)) && (c.max == null || n <= Number(c.max)); } },
   notDoneToday: { check: (s, c) => s.today?.[c.key] !== dayKey() },
   // One of several things is "on" each day, the same all day: { "key": "ships", "of": 5, "is": 2 } is true on days
   // when today's pick (0 … of-1) for that key is 2. E.g. which ship is in port, which trader is in town.
@@ -247,6 +249,7 @@ export function describeCondition(db, c) {
   if (c?.type === 'achievement') return `Earn the achievement "${db.achievements?.[c.achievement]?.name ?? c.achievement}"`;
   if (c?.type === 'talent') return `${c.active ? 'Have the talent' : 'Unlock the talent'} "${db.talents?.[c.talent]?.name ?? c.talent}"${c.active ? ' active' : ''}`;
   if (c?.type === 'notDoneToday') return 'Once a day (come back tomorrow)';
+  if (c?.type === 'weeklyCount' && c.min != null) return `${c.min} this week`;
   if (c?.type === 'hasItem') return `Have ${db.items?.[c.item]?.name ?? c.item}${(c.count ?? 1) > 1 ? ` ×${c.count}` : ''}`;
   return null;
 }

@@ -6,6 +6,7 @@
 // `refs` lists the content it points at, so the validator can catch typos.
 
 import { connectionOpen, connectionsOf } from './travel.js';
+import { weekKey } from './calendar.js';
 import { trimCharges } from './itemUse.js';
 import { addBuff, removeBuff, resistChance } from './buffs.js';
 import { playerSheet } from './gear.js';
@@ -387,6 +388,15 @@ export const effectTypes = {
   // A personal record or tally (records.js): { "record": "arena_wins", "value": 1, "mode": "add" | "max" | "set" }
   record: {
     apply: (ctx, e) => { record(ctx.state, e.record, e.value ?? 1, e.mode ?? 'add'); },
+  },
+  // A tally that starts again every game week: { "type": "weeklyCount", "key": "pk_shards", "amount": 1 }
+  // (condition { "type": "weeklyCount", "key": "pk_shards", "min": 3 } reads this week's count).
+  weeklyCount: {
+    apply: (ctx, e) => {
+      const w = weekKey(); const t = ((ctx.state.weekly ??= {})[e.key] ??= { week: w, n: 0 });
+      if (t.week !== w) { t.week = w; t.n = 0; }
+      t.n += Number(e.amount ?? 1);
+    },
   },
   // The Endless Dungeon (dungeon.js)
   dungeonStart: { apply: (ctx, e) => startRun(ctx, e.from ?? 'start') },

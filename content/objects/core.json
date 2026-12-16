@@ -10693,6 +10693,72 @@
         ]
       },
       {
+        "label": "Destroy a Phylactery Shard in the ancestor-fire",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "phylactery_shard",
+            "count": 1
+          }
+        ],
+        "text": "Ancestor-Speaker Orla takes the shard in tongs and lays it in the shrine's fire. It screams, a thin high sound like wind through a crack, and burns black, and is gone. Somewhere far above, in the citadel, a bell misses a beat.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "phylactery_shard",
+            "count": 1
+          },
+          {
+            "type": "weeklyCount",
+            "key": "pk_shards",
+            "amount": 1
+          },
+          {
+            "type": "factionStat",
+            "faction": "hollow_crown",
+            "stat": "hunger",
+            "amount": -10
+          },
+          {
+            "type": "reputation",
+            "faction": "greyhelm_dwarves",
+            "amount": 100
+          },
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "quest",
+                "quest": "pk_expedition_4",
+                "status": "active"
+              }
+            ],
+            "then": [
+              {
+                "type": "questProgress",
+                "quest": "pk_expedition_4"
+              }
+            ]
+          },
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "quest",
+                "quest": "pk_shatter_shards",
+                "status": "active"
+              }
+            ],
+            "then": [
+              {
+                "type": "questProgress",
+                "quest": "pk_shatter_shards"
+              }
+            ]
+          }
+        ]
+      },
+      {
         "label": "Leave"
       }
     ]
@@ -10828,6 +10894,90 @@
       },
       {
         "label": "Leave him to his throne"
+      }
+    ]
+  },
+  {
+    "id": "deepgate_seal",
+    "name": "The Deepgate Seal",
+    "icon": "🚪",
+    "description": "The round iron door at the bottom of the mine-stair, chained and sealed with lead and runes.",
+    "text": "Two wardens stand before the door. On the other side, faintly, something scratches.",
+    "choices": [
+      {
+        "label": "Break the seal, as the Thane ordered",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "pk_sealed_deepgate",
+            "status": "active"
+          },
+          {
+            "type": "notFlag",
+            "flag": "pk_deepgate_open"
+          }
+        ],
+        "text": "The wardens strike the chains, crack the lead, and put their shoulders to the iron. The door grinds open on a breath of cold, dry air that smells of old bones. Beyond it, stairs go down into the dark.",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "pk_deepgate_open"
+          },
+          {
+            "type": "openPath",
+            "from": "pk_deepgate",
+            "to": "pk_undercroft"
+          },
+          {
+            "type": "questProgress",
+            "quest": "pk_sealed_deepgate"
+          }
+        ]
+      },
+      {
+        "label": "Ask the wardens about the scratching",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "pk_deepgate_open"
+          }
+        ],
+        "text": "\"Started last winter,\" says one, not taking her eyes off the door. \"Every night. Patient, like. Like something digging.\""
+      },
+      {
+        "label": "Leave"
+      }
+    ]
+  },
+  {
+    "id": "barrow_door",
+    "name": "The Bronze Door",
+    "icon": "👑",
+    "description": "A bronze door green with age, at the heart of the barrow, with KING. DO NOT. over it.",
+    "text": "Cold comes through the cracks of the door. And, very faintly, the sound of someone breathing who doesn't need to.",
+    "choices": [
+      {
+        "label": "Open the door (once a day)",
+        "conditions": [
+          {
+            "type": "notDoneToday",
+            "key": "pk_gorrath"
+          }
+        ],
+        "text": "The bronze door shrieks open. In the dark, on a throne of bones, a crowned skeleton lifts its head.",
+        "effects": [
+          {
+            "type": "markToday",
+            "key": "pk_gorrath"
+          },
+          {
+            "type": "startEncounter",
+            "encounter": "pk_gorrath_fight"
+          }
+        ]
+      },
+      {
+        "label": "Do not"
       }
     ]
   }

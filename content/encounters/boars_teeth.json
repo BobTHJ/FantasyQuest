@@ -2072,5 +2072,349 @@
         ]
       }
     ]
+  },
+  {
+    "id": "pk_uc_tunnel_snows",
+    "type": "path",
+    "to": "pk_high_snows",
+    "text": "A long, climbing tunnel ends in a hole in the snow, and daylight, and wind: the High Snows."
+  },
+  {
+    "id": "pk_uc_tunnel_ridges",
+    "type": "path",
+    "to": "pk_warring_ridges",
+    "text": "An old goblin tunnel climbs and climbs, and comes out behind a boulder on the Warring Ridges, in the smoke of the camps."
+  },
+  {
+    "id": "pk_uc_tunnel_rimeholl",
+    "type": "path",
+    "to": "pk_rimeholl",
+    "text": "The rock gives way to ice: a tunnel melted through the glacier's roots into the blue halls of the Rimeholl."
+  },
+  {
+    "id": "pk_uc_path_barrow",
+    "type": "path",
+    "to": "pk_barrow_of_gorrath",
+    "text": "Down a stair of rough-cut steps, older than the Greyhelm's: a low hall of piled stones, ringed with the skulls of war-boars."
+  },
+  {
+    "id": "pk_uc_tunnelers",
+    "type": "battle",
+    "icon": "⛏️",
+    "provoked": true,
+    "text": "Picks ring in the dark ahead: skeletons in rotten miners' rags, still digging the Hollow King's tunnels. They turn round, all together.",
+    "monsters": [
+      {
+        "id": "bone_tunneler",
+        "count": 3
+      }
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "pk_uc_shades",
+    "type": "battle",
+    "icon": "👤",
+    "provoked": true,
+    "text": "The lamps gutter. Shapes come out of the walls, goblin-shaped and hollow.",
+    "monsters": [
+      {
+        "id": "hollow_shade",
+        "count": 2
+      }
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "pk_uc_ghouls",
+    "type": "battle",
+    "icon": "🧟",
+    "provoked": true,
+    "text": "Something has been eating in the ossuary. Two somethings. They look up.",
+    "monsters": [
+      {
+        "id": "catacomb_ghoul",
+        "count": 2
+      },
+      {
+        "id": "tithed_thrall",
+        "count": 1
+      }
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "pk_uc_shard_niche",
+    "type": "story",
+    "icon": "🖤",
+    "text": "A deep ossuary, every wall stacked with goblin skulls, and in a niche at the end, on a cushion of bone, something black and glassy pulses with a slow, red light. Standing before it, motionless, a thing made of bones.",
+    "choices": [
+      {
+        "label": "Take the shard",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "pk_uc_guardian"
+          }
+        ]
+      },
+      {
+        "label": "Back away"
+      }
+    ]
+  },
+  {
+    "id": "pk_uc_guardian",
+    "type": "battle",
+    "icon": "💀",
+    "provoked": true,
+    "text": "The bone-thing turns its faceless head, and the shard in its chest flares.",
+    "monsters": [
+      {
+        "id": "ossuary_guardian",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The guardian collapses into a heap of bones. {Leader} lifts the shard out of its niche. It's warm, and it beats."
+      },
+      {
+        "type": "giveItem",
+        "item": "phylactery_shard",
+        "count": 1
+      },
+      {
+        "type": "rollLoot",
+        "table": "pk_ossuary_finds"
+      }
+    ]
+  },
+  {
+    "id": "pk_uc_inscription",
+    "type": "story",
+    "icon": "📜",
+    "text": "A Greyhelm inscription on a fallen lintel, deep-cut and old: runes, and under them, a newer carving in a different, angular hand, cut across the dwarf work as if to cancel it.",
+    "choices": [
+      {
+        "label": "Take a rubbing",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "pk_expedition_2",
+            "status": "active"
+          }
+        ],
+        "text": "{Leader} lays a sheet over the stone and works the chalk across it, carefully. Pell will want this.",
+        "effects": [
+          {
+            "type": "questProgress",
+            "quest": "pk_expedition_2"
+          }
+        ]
+      },
+      {
+        "label": "Study it",
+        "text": "The dwarf runes say HERE WE BURIED OUR KINGS. The angular carving says nothing {party} can read, but whoever cut it was angry."
+      }
+    ]
+  },
+  {
+    "id": "pk_uc_chalk_marks",
+    "type": "story",
+    "icon": "🖍️",
+    "text": "Chalk marks on the pillars: arrows, numbers, a little drawing of a dwarf with a lamp. Someone has been mapping these passages, very carefully, quite recently.",
+    "choices": [
+      {
+        "label": "Follow the marks",
+        "text": "The marks lead to a dry niche with a satchel left in it: spare chalk, a stub of candle, a half-eaten biscuit, and a note: \"PELL WAS HERE (AGAIN).\"",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "greyhelm_chalk",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "label": "Leave them"
+      }
+    ]
+  },
+  {
+    "id": "pk_uc_lost_goblin",
+    "type": "story",
+    "icon": "🧒",
+    "text": "A small, sobbing sound in the dark: a Gnawbone child, lost in the tunnels, who followed a \"nice light\" down from the ridges and can't find the way back.",
+    "choices": [
+      {
+        "label": "Take the child home",
+        "text": "{Party} carries the child up the long tunnel to the ridges. Mother Nettlebite herself comes out to meet them, and says nothing, and grips {leader}'s hand very hard.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "gnawbone_tribe",
+            "amount": 250
+          },
+          {
+            "type": "openPath",
+            "from": "pk_undercroft",
+            "to": "pk_warring_ridges"
+          }
+        ]
+      },
+      {
+        "label": "Point the way",
+        "text": "The child runs off, and with luck, finds the way."
+      }
+    ]
+  },
+  {
+    "id": "pk_uc_collapsed_hall",
+    "type": "story",
+    "icon": "🏛️",
+    "text": "A Greyhelm hall half-buried by a rockfall: carved pillars, a long table, cups still on it, all under a fur of dust. A whole family's life, left behind in a hurry.",
+    "choices": [
+      {
+        "label": "Search carefully",
+        "text": "Under the dust: a brooch, a rune-cut cup, a child's toy hammer.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "greyhelm_relic",
+            "count": 1
+          },
+          {
+            "type": "rollLoot",
+            "table": "pk_undercroft_dig"
+          }
+        ]
+      },
+      {
+        "label": "Leave it as it is",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "greyhelm_dwarves",
+            "amount": 30
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pk_uc_lantern_hermit",
+    "type": "story",
+    "icon": "🏮",
+    "text": "A tiny goblin in grey rags sits in a niche with a paper lantern, muttering names. A Pale Lantern who came down here long ago and never left. \"Lost, lost,\" it croons. \"Everyone's lost down here.\"",
+    "choices": [
+      {
+        "label": "Buy chalk from the hermit (5 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 5
+          }
+        ],
+        "text": "It hands over a stick of chalk and a piece of advice: \"Left hand on the wall. Always left. Always.\"",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 5
+          },
+          {
+            "type": "giveItem",
+            "item": "greyhelm_chalk",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "label": "Ask about the King",
+        "text": "\"He split his heart,\" the hermit whispers. \"Split it and hid the pieces down here, in the dark, so he can never die. But the pieces are warm. You can find warm things in the cold. Yes. Warm things.\"",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "pk_heard_of_shards"
+          },
+          {
+            "type": "reputation",
+            "faction": "pale_lanterns",
+            "amount": 50
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pk_uc_breach",
+    "type": "story",
+    "icon": "⛏️",
+    "text": "A Greyhelm mine-gallery, its walls hung with old lanterns, ends in a ragged hole: someone has dug through from the other side. Goblin bones and dwarf bones lie tangled in the rubble, and from beyond the hole come cold air and a smell of the citadel.",
+    "choices": [
+      {
+        "label": "Mark it for the wardens",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "pk_sealed_deepgate",
+            "status": "active"
+          }
+        ],
+        "text": "This is where the dead came through. {Leader} marks the breach with chalk for the wardens to wall up.",
+        "effects": [
+          {
+            "type": "questProgress",
+            "quest": "pk_sealed_deepgate"
+          }
+        ]
+      },
+      {
+        "label": "Look through",
+        "text": "Beyond the hole: a long tunnel, climbing. Very far off, a bell."
+      }
+    ]
+  },
+  {
+    "id": "pk_gorrath_fight",
+    "type": "battle",
+    "icon": "👑",
+    "provoked": true,
+    "text": "Gorrath, the First King, rises from his throne of bones, and the barrow shakes with the scream of a hundred dead war-boars.",
+    "monsters": [
+      {
+        "id": "barrow_king_gorrath",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The First King falls back onto his throne, and is still. His crown rolls across the floor."
+      },
+      {
+        "type": "setFlag",
+        "flag": "pk_gorrath_beaten"
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "pk_expedition_3",
+            "status": "active"
+          }
+        ],
+        "then": [
+          {
+            "type": "questProgress",
+            "quest": "pk_expedition_3"
+          }
+        ]
+      }
+    ]
   }
 ]

@@ -146,6 +146,10 @@
       {
         "id": "pk_high_snows",
         "distance": 3
+      },
+      {
+        "id": "pk_undercroft",
+        "distance": 2
       }
     ],
     "encounters": [
@@ -400,6 +404,11 @@
         "id": "pk_ancestor_shrine",
         "distance": 0,
         "alwaysAvailable": true
+      },
+      {
+        "id": "pk_deepgate",
+        "distance": 0,
+        "alwaysAvailable": true
       }
     ],
     "encounters": [
@@ -440,7 +449,8 @@
     "npcs": [
       "hearthmother_ulla",
       "guide_hakon",
-      "huntmaster_sigrun"
+      "huntmaster_sigrun",
+      "pell_varrow"
     ],
     "objects": [
       "hearth_hall_fire"
@@ -522,6 +532,10 @@
       {
         "id": "pk_shattered_glacier",
         "distance": 4
+      },
+      {
+        "id": "pk_undercroft",
+        "distance": 2
       }
     ],
     "encounters": [
@@ -643,6 +657,10 @@
       },
       {
         "id": "pk_whitemane_throne",
+        "distance": 2
+      },
+      {
+        "id": "pk_undercroft",
         "distance": 2
       }
     ],
@@ -766,6 +784,174 @@
         "table": "pk_vent_forage",
         "text": "{Leader} searches the rocks around a steam vent"
       }
+    ]
+  },
+  {
+    "id": "pk_deepgate",
+    "name": "The Deepgate",
+    "icon": "🚪",
+    "zone": "boars_teeth",
+    "explorable": false,
+    "indoors": true,
+    "shelter": true,
+    "description": "At the bottom of the Greyhelm's oldest mine-stair: a round iron door, three times a dwarf's height, barred, chained and sealed with lead and runes. Wardens stand watch on it day and night. On the far side, sometimes, something scratches.",
+    "connections": [
+      {
+        "id": "pk_greyhelm_hold",
+        "distance": 0,
+        "alwaysAvailable": true
+      },
+      {
+        "id": "pk_undercroft",
+        "distance": 1
+      }
+    ],
+    "objects": [
+      "deepgate_seal"
+    ]
+  },
+  {
+    "id": "pk_undercroft",
+    "name": "The Undercroft",
+    "icon": "🦴",
+    "zone": "boars_teeth",
+    "indoors": true,
+    "description": "Under the Boar's Teeth, a maze: Greyhelm mine-galleries, goblin tunnels and the Hollowcrown's catacombs, all run together in the dark. Ossuaries stacked with goblin bones, collapsed halls with dwarf-carved pillars, stairs that go down forever. Easy to get into. Easy to get lost.",
+    "emptyText": "Water drips. Bones shift in a niche. Far off, a pick strikes rock, and keeps striking.",
+    "connections": [
+      {
+        "id": "pk_deepgate",
+        "distance": 1
+      },
+      {
+        "id": "pk_high_snows",
+        "distance": 2
+      },
+      {
+        "id": "pk_warring_ridges",
+        "distance": 2
+      },
+      {
+        "id": "pk_rimeholl",
+        "distance": 2
+      },
+      {
+        "id": "pk_barrow_of_gorrath",
+        "distance": 2
+      }
+    ],
+    "maze": {
+      "lostChance": 0.22,
+      "findChance": 0.4,
+      "guides": [
+        {
+          "item": "greyhelm_chalk",
+          "less": 0.06
+        },
+        {
+          "item": "undercroft_map",
+          "less": 0.1
+        }
+      ],
+      "skill": "archaeology",
+      "perLevel": 0.015,
+      "lostText": "🦴 The passage forks, and forks again, and the chalk marks are gone. {Party} is lost in the Undercroft.",
+      "stillLostText": "🦴 More bones, more dark, more passages that all look the same. {Party} is still lost.",
+      "foundText": "🖍️ A chalk mark on a pillar, and then another. {Party} has found the way again."
+    },
+    "encounters": [
+      {
+        "id": "pk_uc_tunnel_snows",
+        "weight": 2
+      },
+      {
+        "id": "pk_uc_tunnel_ridges",
+        "weight": 2
+      },
+      {
+        "id": "pk_uc_tunnel_rimeholl",
+        "weight": 1
+      },
+      {
+        "id": "pk_uc_path_barrow",
+        "weight": 1
+      },
+      {
+        "id": "pk_uc_tunnelers",
+        "weight": 4
+      },
+      {
+        "id": "pk_uc_shades",
+        "weight": 3
+      },
+      {
+        "id": "pk_uc_ghouls",
+        "weight": 3
+      },
+      {
+        "id": "pk_uc_shard_niche",
+        "weight": 2
+      },
+      {
+        "id": "pk_uc_inscription",
+        "weight": 3
+      },
+      {
+        "id": "pk_uc_chalk_marks",
+        "weight": 2
+      },
+      {
+        "id": "pk_uc_lost_goblin",
+        "weight": 1
+      },
+      {
+        "id": "pk_uc_collapsed_hall",
+        "weight": 2
+      },
+      {
+        "id": "pk_uc_lantern_hermit",
+        "weight": 2
+      },
+      {
+        "id": "pk_uc_breach",
+        "weight": 2,
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "pk_sealed_deepgate",
+            "goal": 2
+          }
+        ]
+      },
+      {
+        "id": "pk_dead_march_begins",
+        "weight": 60
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "archaeology",
+        "table": "pk_undercroft_dig",
+        "text": "{Leader} digs carefully in a collapsed side-chamber"
+      }
+    ]
+  },
+  {
+    "id": "pk_barrow_of_gorrath",
+    "name": "The Barrow of the First King",
+    "icon": "👑",
+    "zone": "boars_teeth",
+    "explorable": false,
+    "indoors": true,
+    "description": "A burial hall older than anything the Greyhelm built: a low barrow of piled stones, ringed by the skulls of a hundred war-boars, with a bronze door at its heart. Goblin runes on the lintel say, roughly: KING. DO NOT.",
+    "connections": [
+      {
+        "id": "pk_undercroft",
+        "distance": 2
+      }
+    ],
+    "objects": [
+      "barrow_door"
     ]
   }
 ]

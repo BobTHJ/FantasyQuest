@@ -24,6 +24,7 @@ import { teacherOf, trainingOf, trainingOptions, trainSkill } from './skillTrain
 import { attemptStep, chooseOption, stepOptions } from './storyChallenge.js';
 import { checkAll, unmetRequirements, weatherHere } from './conditions.js';
 import { applyHazards } from './hazards.js';
+import { isLost, mazeStep } from './maze.js';
 import { hereStateDef, settleZoneStates, stateDescription, stateDistance, stateEncounterRows, stateNpcs, zoneOfLocation, routeClosed } from './zoneStates.js';
 import { activeEvents, eventConnections, eventDescriptions, eventEncounterRows, eventNpcs, tickEvents } from './events.js';
 import { isHostile, RANK_VALUES } from './reputation.js';
@@ -104,6 +105,7 @@ export function createGame(db, initialState, { onChange } = {}) {
     if (!loc) return ctx.log(`(Missing location "${id}")`, 'error');
     const from = state.location;
     state.location = id;
+    if (state.lostIn && state.lostIn !== id) state.lostIn = null; // out of the maze, by whatever route
     if (state.dungeon && !loc.dungeon) endRun(ctx, 'left'); // walked out of an Endless Dungeon run
     (state.visits ??= {})[id] = (state.visits[id] ?? 0) + 1; // for "visited" conditions
     state.exploresHere = 0; // travel distances count Explores since arriving
@@ -128,7 +130,7 @@ export function createGame(db, initialState, { onChange } = {}) {
   /** Known destinations from here: [{ id, distance, remaining }] (remaining = Explores still needed). */
   function travelOptions() {
     return [...connectionsOf(currentLocation()), ...eventConnections(db, state, state.location)].map((c) => ({ ...c, distance: stateDistance(db, state, state.location, c) }))
-      .filter((c) => db.locations[c.id] && connectionOpen(db, state, state.location, c) && !routeClosed(db, state, state.location, c.id))
+      .filter((c) => db.locations[c.id] && connectionOpen(db, state, state.location, c) && !routeClosed(db, state, state.location, c.id) && !isLost(state))
       .map((c) => ({ ...c, remaining: canExplore() ? Math.max(0, c.distance - (state.exploresHere ?? 0)) : 0 }));
   }
 
@@ -330,6 +332,7 @@ export function createGame(db, initialState, { onChange } = {}) {
     if (madeGoodTime) ctx.log('🧭 {Party} makes good time: this Explore counts twice toward travel distances.', 'system');
     state.remains = null; // the last battle's remains are left behind
     if (!regenTick()) { commit(); return; } // collapsed (e.g. poison) — woke up somewhere else
+    if (mazeStep(ctx)) { commit(); return; } // lost in a maze: this Explore is spent finding the way (maze.js)
     const struck = applyHazards(ctx); // the weather's toll on the road (hazards.js)
     const shelterEnc = struck.find((h) => h.encounter && db.encounters?.[h.encounter])?.encounter;
     const row = shelterEnc ? { id: shelterEnc } : pickExploreEncounter(); // a squall: seek shelter first
