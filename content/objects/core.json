@@ -11395,5 +11395,333 @@
         "label": "Leave"
       }
     ]
+  },
+  {
+    "id": "pk_kindling_games",
+    "name": "The Kindling Games",
+    "icon": "🏆",
+    "description": "Half the Hearth Hall is cleared for the games: a great anvil on a stump, a line chalked on the floor for the stone-throw, the riddle-masters' bench, and a long table where the cooks wait to be judged.",
+    "text": "Drums, stamping, and a crowd of dwarves roaring at a goblin who has just thrown a stone further than any of them.",
+    "choices": [
+      {
+        "label": "Ring the Great Anvil (once a day)",
+        "conditions": [
+          {
+            "type": "notDoneToday",
+            "key": "pk_kindle_anvil"
+          }
+        ],
+        "effects": [
+          {
+            "type": "markToday",
+            "key": "pk_kindle_anvil"
+          },
+          {
+            "type": "startEncounter",
+            "encounter": "pk_kindle_anvil"
+          }
+        ]
+      },
+      {
+        "label": "Throw the stone (once a day)",
+        "conditions": [
+          {
+            "type": "notDoneToday",
+            "key": "pk_kindle_stone"
+          }
+        ],
+        "effects": [
+          {
+            "type": "markToday",
+            "key": "pk_kindle_stone"
+          },
+          {
+            "type": "startEncounter",
+            "encounter": "pk_kindle_stone"
+          }
+        ]
+      },
+      {
+        "label": "Sit at the riddle-masters' bench (once a day)",
+        "conditions": [
+          {
+            "type": "notDoneToday",
+            "key": "pk_kindle_riddles"
+          }
+        ],
+        "effects": [
+          {
+            "type": "markToday",
+            "key": "pk_kindle_riddles"
+          },
+          {
+            "type": "startEncounter",
+            "encounter": "pk_kindle_riddles"
+          }
+        ]
+      },
+      {
+        "label": "Enter the cook-off with a dish (once a day)",
+        "conditions": [
+          {
+            "type": "notDoneToday",
+            "key": "pk_kindle_cook"
+          },
+          {
+            "type": "hasItemOfType",
+            "tag": "food"
+          }
+        ],
+        "effects": [
+          {
+            "type": "markToday",
+            "key": "pk_kindle_cook"
+          },
+          {
+            "type": "takeItemOfType",
+            "tag": "food",
+            "prefer": "dearest"
+          },
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "skill",
+                "skill": "cooking",
+                "min": 3
+              }
+            ],
+            "then": [
+              {
+                "type": "random",
+                "outcomes": [
+                  {
+                    "weight": 3,
+                    "effects": [
+                      {
+                        "type": "text",
+                        "text": "The judges taste, and chew, and taste again, and then the eldest bangs the table: the prize goes to {leader}!"
+                      },
+                      {
+                        "type": "reputation",
+                        "faction": "greyhelm_dwarves",
+                        "amount": 60
+                      },
+                      {
+                        "type": "giveItem",
+                        "item": "gold",
+                        "count": 25
+                      },
+                      {
+                        "type": "giveXp",
+                        "amount": 20
+                      },
+                      {
+                        "type": "addBuff",
+                        "buff": "festival_champion",
+                        "party": true
+                      }
+                    ]
+                  },
+                  {
+                    "weight": 2,
+                    "effects": [
+                      {
+                        "type": "text",
+                        "text": "\"Not bad,\" say the judges, \"for an outlander.\" Third place, and a mug of stout."
+                      },
+                      {
+                        "type": "reputation",
+                        "faction": "greyhelm_dwarves",
+                        "amount": 25
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "else": [
+              {
+                "type": "random",
+                "outcomes": [
+                  {
+                    "weight": 1,
+                    "effects": [
+                      {
+                        "type": "text",
+                        "text": "To everyone's surprise, including {leader}'s, the judges love it. First prize!"
+                      },
+                      {
+                        "type": "reputation",
+                        "faction": "greyhelm_dwarves",
+                        "amount": 60
+                      },
+                      {
+                        "type": "giveItem",
+                        "item": "gold",
+                        "count": 25
+                      },
+                      {
+                        "type": "giveXp",
+                        "amount": 20
+                      },
+                      {
+                        "type": "addBuff",
+                        "buff": "festival_champion",
+                        "party": true
+                      }
+                    ]
+                  },
+                  {
+                    "weight": 3,
+                    "effects": [
+                      {
+                        "type": "text",
+                        "text": "The judges are polite about it. One of them asks for the recipe so he can avoid it."
+                      },
+                      {
+                        "type": "reputation",
+                        "faction": "greyhelm_dwarves",
+                        "amount": 15
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Watch the games",
+        "text": "The goblin wins the stone-throw again, and the dwarves carry him round the hall on their shoulders anyway."
+      }
+    ]
+  },
+  {
+    "id": "pk_kindled_forge",
+    "name": "The Kindled Forge",
+    "icon": "🔥",
+    "description": "The Deep Forge's great hearth, new-kindled for the year with coal from the deepest seam and blessed by the Hearthmother. The Greyhelm say anything made at its first fire is made to last.",
+    "text": "The heat is like a living thing. Every anvil in the forge is ringing at once.",
+    "choices": [
+      {
+        "label": "Work an hour at the new-kindled fire (once a day)",
+        "conditions": [
+          {
+            "type": "notDoneToday",
+            "key": "pk_kindled_forge"
+          }
+        ],
+        "text": "Forgemaster Durgan shows {leader} how the Greyhelm hold a hammer at the Kindling: loose, and patient. Something of the forge's heat stays in {party}'s hands.",
+        "effects": [
+          {
+            "type": "markToday",
+            "key": "pk_kindled_forge"
+          },
+          {
+            "type": "addBuff",
+            "buff": "forge_kindled",
+            "party": true
+          }
+        ]
+      },
+      {
+        "label": "Leave"
+      }
+    ]
+  },
+  {
+    "id": "pk_cull_hush_stand",
+    "name": "The Culling at the Pines",
+    "icon": "🔔",
+    "description": "Every night of the Culling Bell, the dead come for the Hollow Eye.",
+    "text": "Far above, the bell tolls, and every head in the camp turns toward the citadel.",
+    "choices": [
+      {
+        "label": "Stand with the Hollow Eye against the cull (once a day)",
+        "conditions": [
+          {
+            "type": "notDoneToday",
+            "key": "pk_cull_hush_stand"
+          }
+        ],
+        "effects": [
+          {
+            "type": "markToday",
+            "key": "pk_cull_hush_stand"
+          },
+          {
+            "type": "startEncounter",
+            "encounter": "pk_cull_raid_hush"
+          }
+        ]
+      },
+      {
+        "label": "Leave"
+      }
+    ]
+  },
+  {
+    "id": "pk_cull_scree_stand",
+    "name": "The Culling at the Scree",
+    "icon": "🔔",
+    "description": "Every night of the Culling Bell, the dead come for the Gnawbone.",
+    "text": "Far above, the bell tolls, and every head in the camp turns toward the citadel.",
+    "choices": [
+      {
+        "label": "Stand with the Gnawbone against the cull (once a day)",
+        "conditions": [
+          {
+            "type": "notDoneToday",
+            "key": "pk_cull_scree_stand"
+          }
+        ],
+        "effects": [
+          {
+            "type": "markToday",
+            "key": "pk_cull_scree_stand"
+          },
+          {
+            "type": "startEncounter",
+            "encounter": "pk_cull_raid_scree"
+          }
+        ]
+      },
+      {
+        "label": "Leave"
+      }
+    ]
+  },
+  {
+    "id": "pk_cull_steps_stand",
+    "name": "The Culling at the Steps",
+    "icon": "🔔",
+    "description": "Every night of the Culling Bell, the dead come for the Pale Lanterns.",
+    "text": "Far above, the bell tolls, and every head in the camp turns toward the citadel.",
+    "choices": [
+      {
+        "label": "Stand with the Pale Lanterns against the cull (once a day)",
+        "conditions": [
+          {
+            "type": "notDoneToday",
+            "key": "pk_cull_steps_stand"
+          }
+        ],
+        "effects": [
+          {
+            "type": "markToday",
+            "key": "pk_cull_steps_stand"
+          },
+          {
+            "type": "startEncounter",
+            "encounter": "pk_cull_raid_steps"
+          }
+        ]
+      },
+      {
+        "label": "Leave"
+      }
+    ]
   }
 ]

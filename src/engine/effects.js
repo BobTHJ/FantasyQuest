@@ -17,7 +17,7 @@ import { gainXp, shareXp } from './combat/experience.js';
 import { changeReputation, reputationOf } from './reputation.js';
 import { changeFactionStat, statDef } from './factionStats.js';
 import { noteLuck, partyLuck, rollLucky } from './luck.js';
-import { learnSkill, summonCompanion } from './skills.js';
+import { learnSkill, masterworkOf, summonCompanion } from './skills.js';
 import { isDiscovered, markDiscovered } from './state.js';
 import { gainCompanion, gainPet, leaderOf, partyMembers, partyPcs, recruitStranger, reviveEffect } from './party.js';
 import { recordMeal } from './foods.js';
@@ -391,6 +391,16 @@ export const effectTypes = {
   },
   // A tally that starts again every game week: { "type": "weeklyCount", "key": "pk_shards", "amount": 1 }
   // (condition { "type": "weeklyCount", "key": "pk_shards", "min": 3 } reads this week's count).
+  // A masterwork of an item (a smith's commission): { "type": "giveMasterwork", "item": "frostsilver_blade" }
+  giveMasterwork: {
+    apply(ctx, e) {
+      if (!ctx.db.items?.[e.item]) return;
+      const id = masterworkOf(ctx.db, ctx.state, e.item);
+      ctx.state.inventory[id] = (ctx.state.inventory[id] ?? 0) + 1;
+      discover(ctx, 'items', id, { quiet: true });
+      ctx.log(`Got ${label(ctx.db.items[id], id)}!`, 'reward', { kind: 'items', id });
+    },
+  },
   weeklyCount: {
     apply: (ctx, e) => {
       const w = weekKey(); const t = ((ctx.state.weekly ??= {})[e.key] ??= { week: w, n: 0 });
@@ -485,6 +495,7 @@ export function describeEffects(db, effects = []) {
   const times = (x) => (n(x) > 1 ? ` ×${n(x)}` : '');
   for (const e of effects ?? []) {
     switch (e?.type) {
+      case 'giveMasterwork': out.push({ text: `Gain a Masterwork ${label(db.items?.[e.item], e.item)}`, icon: { kind: 'items', id: e.item }, tone: 'good' }); break;
       case 'giveItem': out.push({ text: `Gain ${label(db.items?.[e.item], e.item)}${times(e.count)}`, icon: { kind: 'items', id: e.item }, tone: 'good' }); break;
       case 'takeItem': out.push({ text: `Lose ${label(db.items?.[e.item], e.item)}${times(e.count)}`, icon: { kind: 'items', id: e.item }, tone: 'bad' }); break;
       case 'rollLoot': out.push({ text: `Loot: ${label(db.lootTables?.[e.table], 'a random find')}${times(e.rolls)}`, tone: 'good' }); break;

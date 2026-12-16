@@ -1,0 +1,299 @@
+[
+  {
+    "id": "pk_thunder_of_peaks",
+    "name": "The Thunder of the Peaks",
+    "icon": "🏔️",
+    "zones": [
+      "boars_teeth"
+    ],
+    "days": 6,
+    "triggers": [
+      {
+        "type": "season",
+        "months": [
+          "thawmonth",
+          "seedtide"
+        ],
+        "weather": {
+          "snowing": 1,
+          "squall": 2,
+          "blizzard": 3
+        },
+        "window": 24,
+        "min": 30
+      }
+    ],
+    "onStart": [
+      {
+        "type": "clearFlag",
+        "flag": "pk_thunder_sledge"
+      },
+      {
+        "type": "clearFlag",
+        "flag": "pk_thunder_adit"
+      },
+      {
+        "type": "clearFlag",
+        "flag": "pk_scar_warden"
+      }
+    ],
+    "startText": "Thunder in the Boar's Teeth, from a clear sky: the spring avalanches have begun.",
+    "endText": "The snow on the Boar's Teeth settles at last. The Avalanche Scar is buried again under fresh falls.",
+    "description": "A snowy late winter has loaded the Boar's Teeth, and the spring thaw is bringing it down. Avalanches across the High Snows and the Warring Ridges: a buried Legion sledge-train, Greyhelm miners trapped in an adit, starving yeti on the lower trails, and the Avalanche Scar, where the slide has laid bare an Old Kingdom hill-fort for a few days. It lasts six game days.",
+    "connections": [
+      {
+        "from": "pk_high_snows",
+        "to": "pk_avalanche_scar",
+        "distance": 2
+      }
+    ],
+    "places": {
+      "pk_tusk_road": {
+        "encounters": [
+          {
+            "id": "pk_thunder_sledge",
+            "weight": 4
+          },
+          {
+            "id": "pk_thunder_yeti",
+            "weight": 2
+          }
+        ],
+        "description": "Fresh avalanche debris lies across the road in places, and the peaks rumble."
+      },
+      "pk_warring_ridges": {
+        "encounters": [
+          {
+            "id": "pk_thunder_adit",
+            "weight": 4
+          },
+          {
+            "id": "pk_thunder_yeti",
+            "weight": 2
+          },
+          {
+            "id": "pk_thunder_slide",
+            "weight": 1
+          }
+        ]
+      },
+      "pk_high_snows": {
+        "encounters": [
+          {
+            "id": "pk_thunder_slide",
+            "weight": 3
+          }
+        ],
+        "description": "Half the slope below the peaks has come away in a great slide. Where it tore loose, old stone shows through the snow."
+      }
+    }
+  },
+  {
+    "id": "pk_kindling",
+    "name": "The Kindling of the Deep Forge",
+    "icon": "🔨",
+    "zones": [
+      "boars_teeth"
+    ],
+    "priceFactor": 0.9,
+    "conditions": [
+      {
+        "type": "reputation",
+        "faction": "greyhelm_dwarves",
+        "min": 1000
+      }
+    ],
+    "notInStates": {
+      "boars_teeth": [
+        "dead_march",
+        "iron_tusk_ascendant"
+      ]
+    },
+    "triggers": [
+      {
+        "type": "season",
+        "months": [
+          "highsun"
+        ]
+      }
+    ],
+    "onStart": [
+      {
+        "type": "clearFlag",
+        "flag": "pk_kindle_commission"
+      }
+    ],
+    "startText": "Drums in Shieldgate Canyon: the Greyhelm are kindling the Deep Forge for the year.",
+    "endText": "The Kindling is over. The tribal traders pack up and go home under the truce, and the Greyhelm go back to work.",
+    "description": "Every Highsun the Greyhelm relight the Deep Forge with coal from the deepest seam, and for friends of the hold there are games in the Hearth Hall, traders from the tribes under a forge-truce, a blessing on everything crafted at the new fire, and a single Masterwork Commission from Forgemaster Durgan. Prices are down. It doesn't happen while the Legion or the dead rule the mountains.",
+    "places": {
+      "pk_hearth_hall": {
+        "npcs": [
+          "trader_silent_nesh",
+          "trader_old_gristle",
+          "trader_wick"
+        ],
+        "objects": [
+          "pk_kindling_games"
+        ],
+        "description": "Bunting of red and gold over the long tables, drums, and traders from the tribes under the forge-truce: it's the Kindling."
+      },
+      "pk_deep_forge": {
+        "objects": [
+          "pk_kindled_forge"
+        ],
+        "description": "The great forge burns white-hot, new-kindled for the year."
+      },
+      "pk_shieldgate_canyon": {
+        "description": "Banners on the canyon wall and drums from inside the hold: the Kindling of the Deep Forge."
+      }
+    }
+  },
+  {
+    "id": "pk_culling_bell",
+    "name": "The Culling Bell",
+    "icon": "🔔",
+    "zones": [
+      "boars_teeth"
+    ],
+    "days": 5,
+    "cooldownDays": 15,
+    "triggers": [
+      {
+        "type": "random",
+        "chance": 0.06,
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "pk_hunger_started"
+          },
+          {
+            "type": "factionStat",
+            "faction": "hollow_crown",
+            "stat": "hunger",
+            "min": 50
+          }
+        ],
+        "modifiers": [
+          {
+            "conditions": [
+              {
+                "type": "factionStat",
+                "faction": "hollow_crown",
+                "stat": "hunger",
+                "min": 75
+              }
+            ],
+            "factor": 2
+          }
+        ]
+      }
+    ],
+    "notInStates": {
+      "boars_teeth": [
+        "dead_march"
+      ]
+    },
+    "onStart": [
+      {
+        "type": "clearFlag",
+        "flag": "pk_bell_silenced"
+      }
+    ],
+    "endConditions": [
+      {
+        "type": "flag",
+        "flag": "pk_bell_silenced"
+      }
+    ],
+    "dailyEffects": [
+      {
+        "type": "factionStat",
+        "faction": "hollow_crown",
+        "stat": "hunger",
+        "amount": 2
+      }
+    ],
+    "onEnd": [
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "pk_bell_silenced"
+          }
+        ],
+        "then": [
+          {
+            "type": "factionStat",
+            "faction": "hollow_crown",
+            "stat": "hunger",
+            "amount": 10
+          },
+          {
+            "type": "text",
+            "text": "🔔 The Culling Bell falls silent on its own, and the Hollow King has had his harvest. Up in the citadel, something is stronger than it was."
+          }
+        ]
+      }
+    ],
+    "startText": "🔔 A bell tolls from the Hollowcrown Citadel, deep and slow, and goes on tolling: the Culling Bell. The dead are coming down for the tribes.",
+    "endText": "The Culling Bell is silent. The camps of the Boar's Teeth count their losses.",
+    "description": "The Hollow King is hungry, and the Bell Aerie tolls each night for the culling: dead war-bands raid the Hush Pines, the Gnawbone Scree and the Lantern Steps, and Bone Columns drag goblin captives up the roads to the citadel. Every day it rings, the Hollow King's Hunger grows. Beat Bonewing at the Bell Aerie to silence it, or it ends on its own after five game days, and the King feeds.",
+    "places": {
+      "pk_hush_pines": {
+        "objects": [
+          "pk_cull_hush_stand"
+        ],
+        "description": "The Hollow Eye are in the branches with bows strung, watching the road from the citadel."
+      },
+      "pk_gnawbone_scree": {
+        "objects": [
+          "pk_cull_scree_stand"
+        ],
+        "description": "The Gnawbone have piled rocks across the top of the scree and sit behind them, waiting for the dead."
+      },
+      "pk_lantern_steps": {
+        "objects": [
+          "pk_cull_steps_stand"
+        ],
+        "description": "Every lantern on the steps is lit, against the bell."
+      },
+      "pk_warring_ridges": {
+        "encounters": [
+          {
+            "id": "pk_cull_column",
+            "weight": 5
+          }
+        ]
+      },
+      "pk_tusk_road": {
+        "encounters": [
+          {
+            "id": "pk_cull_column",
+            "weight": 3
+          }
+        ]
+      },
+      "pk_citadel_approach": {
+        "encounters": [
+          {
+            "id": "pk_cull_column",
+            "weight": 3
+          }
+        ]
+      },
+      "pk_undercroft": {
+        "encounters": [
+          {
+            "id": "pk_cull_marks",
+            "weight": 3
+          }
+        ]
+      },
+      "pk_hc_bell_aerie": {
+        "description": "The great bell is swinging, tolling, and every toll shakes frost from the walls."
+      }
+    }
+  }
+]

@@ -3101,7 +3101,19 @@ gives **Into the Teeth** (after The Defence of Derrick's Mill).
 - **Weather:** an alpine climate (squalls, Frostbitten, Seek shelter; warm gear protects). Shelters: the Cairn Hut, the
   Huntmaster's Lodge, Greyhelm Hold, the Rimeholl, the Wayshrine and the citadel's floors.
 
+**Events** (`content/events/boars_teeth.json`):
+
+| Event | How it starts | What happens | How it ends |
+|---|---|---|---|
+| 🏔️ **The Thunder of the Peaks** | Thawmonth–Seedtide, after a snowy stretch (snowing 1, squall 2, blizzard 3; 30 in a 3-day window). About two springs in three | A buried Legion sledge-train on the Tusk Road (dig out the drivers for the Legion, or loot it for the Hollow Eye); Greyhelm miners trapped in an adit on the ridges; starving yeti; more avalanches. **The Avalanche Scar** opens off the High Snows: Old Kingdom terraces (archaeology), fresh ore (starsteel), snow lotus, a frozen Old Kingdom warden, sliding snow | 6 game days |
+| 🔨 **The Kindling of the Deep Forge** | Every Highsun, while the party is Friendly with the Greyhelm. Not during the Dead March or the Iron Tusk Ascendant | The Kindling Games in the Hearth Hall (anvil STR, stone-throw DEX, riddles INT, a cook-off: once a day each; a win gives the **Kindling Champion** buff); tribal traders under the forge-truce (Silent Nesh, Old Gristle, Wick) with wares sold nowhere else; the Kindled Forge (**Forge-Kindled**: +10% success, +5% masterwork at blacksmithing, leatherworking and jewelcrafting); Durgan's **Masterwork Commission** (once a Kindling: 3 Frostsilver Bars, 1 Starsteel Ore, 100 gold → a masterwork frostsilver piece). Prices ×0.9 | The end of Highsun |
+| 🔔 **The Culling Bell** | 6% a game day while the Hollow King's Hunger is 50+ (×2 at 75+). Not during the Dead March. 15-day cooldown | Culling raids on the Hush Pines, Gnawbone Scree and Lantern Steps (defend each once a day with the tribe's fighters: rep, Hunger −3); Bone Columns on the roads (free captives: rep with every tribe; Snikk asks to be escorted home, **Snikk's Way Home**, daily); culling marks in the Undercroft leading to a phylactery shard. Hunger +2 a day | Beat Bonewing at the Bell Aerie (rep with the tribes, Hunger −10), or after 5 game days, when the King feeds (Hunger +10) |
+
 ### Engine features added for it
+- **Crafting buffs:** a buff with `"craft": { "<skill>": { "success": 0.1, "masterwork": 0.05 } }` adds to the crafting odds
+  (on top of class perks).
+- **`giveMasterwork` effect** (`{ "item" }`): gives the masterwork version of an item, as if crafted (next rarity, the
+  pattern's masterwork bonuses).
 - **Alpine climate** (`"climate": "alpine"`): weather changes every game hour; snow most of the year; sudden **squalls**.
 - **Hazards:** `"wornTag": "warm"` (party members wearing gear with that tag are safe) and `"encounter": "…"` (a choice that
   comes up instead of an ordinary encounter when the hazard strikes, e.g. "Seek shelter!").

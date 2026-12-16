@@ -3186,6 +3186,46 @@
             "quest": "pk_climb_5"
           }
         ]
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "event",
+            "event": "pk_culling_bell"
+          }
+        ],
+        "then": [
+          {
+            "type": "setFlag",
+            "flag": "pk_bell_silenced"
+          },
+          {
+            "type": "text",
+            "text": "Below, in the camps of the Boar's Teeth, the goblins hear the Culling Bell stop mid-toll, and do not hear it start again."
+          },
+          {
+            "type": "reputation",
+            "faction": "hollow_eye_clan",
+            "amount": 150
+          },
+          {
+            "type": "reputation",
+            "faction": "gnawbone_tribe",
+            "amount": 150
+          },
+          {
+            "type": "reputation",
+            "faction": "pale_lanterns",
+            "amount": 150
+          },
+          {
+            "type": "factionStat",
+            "faction": "hollow_crown",
+            "stat": "hunger",
+            "amount": -10
+          }
+        ]
       }
     ],
     "conditions": [
@@ -3832,6 +3872,1041 @@
             "amount": 50
           }
         ]
+      }
+    ]
+  },
+  {
+    "id": "pk_thunder_sledge",
+    "type": "story",
+    "icon": "🛷",
+    "text": "A Legion supply sledge-train, or what is left of it: three sledges buried to the rails in avalanche snow, a dead war-boar in the traces, and from under the snow, faint and furious, goblin voices shouting for help.",
+    "choices": [
+      {
+        "label": "Dig out the drivers",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "pk_thunder_sledge"
+          },
+          {
+            "type": "startEncounter",
+            "encounter": "pk_thunder_sledge_dig"
+          }
+        ]
+      },
+      {
+        "label": "Loot the wreck while nobody is looking",
+        "text": "{Party} works fast. Crates of iron, Legion rations, a strongbox. By the time the shouting stops, the sledges are bare. The Hollow Eye will hear about this, and so will the Legion.",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "pk_thunder_sledge"
+          },
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 40
+          },
+          {
+            "type": "giveItem",
+            "item": "iron_bar",
+            "count": 3
+          },
+          {
+            "type": "giveItem",
+            "item": "trail_rations",
+            "count": 3
+          },
+          {
+            "type": "rollLoot",
+            "table": "pk_legion_spoils"
+          },
+          {
+            "type": "reputation",
+            "faction": "hollow_eye_clan",
+            "amount": 150
+          },
+          {
+            "type": "reputation",
+            "faction": "iron_tusk_legion",
+            "amount": -250
+          }
+        ]
+      },
+      {
+        "label": "Leave them to it"
+      }
+    ],
+    "conditions": [
+      {
+        "type": "notFlag",
+        "flag": "pk_thunder_sledge"
+      }
+    ]
+  },
+  {
+    "id": "pk_thunder_sledge_dig",
+    "type": "storyChallenge",
+    "name": "Under the Snow",
+    "icon": "🛷",
+    "text": "The snow is packed hard as stone, and the voices are getting weaker.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "pk_ts_1",
+        "name": "Dig toward the voices",
+        "label": "Dig toward the voices",
+        "attribute": "strength",
+        "difficulty": 15,
+        "who": "choose",
+        "text": "Hands, shields, anything.",
+        "onSuccess": {
+          "text": "A gloved hand, then a furious goblin face."
+        },
+        "onFailure": {
+          "text": "The hole keeps filling in."
+        }
+      },
+      {
+        "id": "pk_ts_2",
+        "name": "Listen for the others",
+        "label": "Listen for the others",
+        "attribute": "perception",
+        "difficulty": 14,
+        "who": "choose",
+        "text": "Somewhere under here there are more.",
+        "onSuccess": {
+          "text": "A knocking, faint, to the left. Another one."
+        },
+        "onFailure": {
+          "text": "Nothing but the wind."
+        }
+      },
+      {
+        "id": "pk_ts_3",
+        "name": "Keep them warm",
+        "label": "Keep them warm",
+        "attribute": "wisdom",
+        "difficulty": 13,
+        "who": "choose",
+        "text": "The first ones out are blue with cold.",
+        "onSuccess": {
+          "text": "Furs, a fire, hot cider. They live."
+        },
+        "onFailure": {
+          "text": "They shiver and shiver."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "Five Legion drivers, dug out alive. The sledge-master, a squat hobgoblin with frost in his eyebrows, clasps {leader}'s arm and says nothing, which for the Iron Tusk is a great deal. Later a runner comes down the road with a purse and a message: \"The Legion remembers.\"",
+      "effects": [
+        {
+          "type": "reputation",
+          "faction": "iron_tusk_legion",
+          "amount": 250
+        },
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": 30
+        },
+        {
+          "type": "giveXp",
+          "amount": 30
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "Two of the drivers come out alive. The rest are still under the snow when the light goes. The survivors thank {party} anyway, stiffly.",
+      "effects": [
+        {
+          "type": "reputation",
+          "faction": "iron_tusk_legion",
+          "amount": 80
+        },
+        {
+          "type": "giveXp",
+          "amount": 15
+        }
+      ]
+    }
+  },
+  {
+    "id": "pk_thunder_adit",
+    "type": "story",
+    "icon": "⛏️",
+    "text": "A Greyhelm warden comes running along the ridge, wild-eyed: the avalanche has buried the mouth of a mining adit, with six miners inside, and the wardens are an hour away.",
+    "choices": [
+      {
+        "label": "Dig them out",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "pk_thunder_adit"
+          },
+          {
+            "type": "startEncounter",
+            "encounter": "pk_thunder_adit_dig"
+          }
+        ]
+      },
+      {
+        "label": "Point the warden toward help"
+      }
+    ],
+    "conditions": [
+      {
+        "type": "notFlag",
+        "flag": "pk_thunder_adit"
+      }
+    ]
+  },
+  {
+    "id": "pk_thunder_adit_dig",
+    "type": "storyChallenge",
+    "name": "The Buried Adit",
+    "icon": "⛏️",
+    "text": "Rock and snow, packed into the mouth of the tunnel. Somewhere behind it, the miners are running out of air.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "pk_ta_1",
+        "name": "Shore up the timbers",
+        "label": "Shore up the timbers",
+        "attribute": "strength",
+        "difficulty": 16,
+        "who": "choose",
+        "text": "Before the rest of the slope comes down on the diggers.",
+        "onSuccess": {
+          "text": "The props hold. The slope groans and stays."
+        },
+        "onFailure": {
+          "text": "A timber cracks; everyone scrambles back."
+        }
+      },
+      {
+        "id": "pk_ta_2",
+        "name": "Find the air-shaft",
+        "label": "Find the air-shaft",
+        "attribute": "perception",
+        "difficulty": 15,
+        "who": "choose",
+        "text": "The Greyhelm always cut a second way in.",
+        "onSuccess": {
+          "text": "A plume of warm air, rising through the snow. There."
+        },
+        "onFailure": {
+          "text": "Snow, rock, snow."
+        }
+      },
+      {
+        "id": "pk_ta_3",
+        "name": "Read the old workings",
+        "label": "Read the old workings",
+        "attribute": "intelligence",
+        "difficulty": 15,
+        "who": "choose",
+        "text": "The warden has a map; it is fifty years out of date.",
+        "onSuccess": {
+          "text": "Here the old seam turns, so the miners will be here."
+        },
+        "onFailure": {
+          "text": "The map makes less sense the longer {leader} looks."
+        }
+      },
+      {
+        "id": "pk_ta_4",
+        "name": "Haul the miners out",
+        "label": "Haul the miners out",
+        "attribute": "constitution",
+        "difficulty": 14,
+        "who": "choose",
+        "text": "Up the air-shaft on a rope, one at a time.",
+        "onSuccess": {
+          "text": "All six, grey with dust and grinning."
+        },
+        "onFailure": {
+          "text": "Slow, slow work."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "All six miners come up the air-shaft blinking and coughing, and the eldest presses a lump of frostsilver ore into {leader}'s hands. \"From the seam we were working. You've earned it. Thane Brannoc will hear of this.\"",
+      "effects": [
+        {
+          "type": "reputation",
+          "faction": "greyhelm_dwarves",
+          "amount": 300
+        },
+        {
+          "type": "giveItem",
+          "item": "frostsilver_ore",
+          "count": 2
+        },
+        {
+          "type": "giveXp",
+          "amount": 40
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "By the time the wardens arrive, {party} has reached four of the miners. The wardens dig out the last two, alive but barely. \"You did what you could,\" the warden says.",
+      "effects": [
+        {
+          "type": "reputation",
+          "faction": "greyhelm_dwarves",
+          "amount": 100
+        },
+        {
+          "type": "giveXp",
+          "amount": 20
+        }
+      ]
+    }
+  },
+  {
+    "id": "pk_thunder_yeti",
+    "type": "battle",
+    "icon": "🦍",
+    "provoked": true,
+    "text": "Driven down from the high snows by the slides, a starving yeti and its half-grown young come out of the rocks, too hungry to be afraid.",
+    "monsters": [
+      {
+        "id": "yeti",
+        "count": 1
+      },
+      {
+        "id": "yeti_youngling",
+        "count": 1
+      }
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "pk_thunder_slide",
+    "type": "story",
+    "icon": "🏔️",
+    "text": "A deep, rolling thunder from the peaks, and then another. The whole mountainside is restless today.",
+    "choices": [
+      {
+        "label": "Run for the rocks",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "pk_avalanche"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pk_scar_terrace",
+    "type": "story",
+    "icon": "🏛️",
+    "text": "A stretch of Old Kingdom terrace, stripped bare by the slide: a stone floor, the stumps of pillars, and a doorway cut into the hillside, half full of rubble.",
+    "choices": [
+      {
+        "label": "Dig in the doorway",
+        "conditions": [
+          {
+            "type": "skill",
+            "skill": "archaeology",
+            "min": 1
+          }
+        ],
+        "text": "{Leader} clears the rubble a handful at a time, the way the Greyhelm taught.",
+        "effects": [
+          {
+            "type": "rollLoot",
+            "table": "pk_scar_dig"
+          },
+          {
+            "type": "rollLoot",
+            "table": "pk_scar_dig"
+          },
+          {
+            "type": "giveXp",
+            "amount": 10
+          }
+        ]
+      },
+      {
+        "label": "Search the floor",
+        "text": "{Leader} turns over a few loose stones.",
+        "effects": [
+          {
+            "type": "rollLoot",
+            "table": "pk_scar_dig"
+          }
+        ]
+      },
+      {
+        "label": "Leave it",
+        "text": "The ruins have waited a thousand years. They can wait a little longer."
+      }
+    ]
+  },
+  {
+    "id": "pk_scar_rumble",
+    "type": "story",
+    "icon": "🌨️",
+    "text": "The snow underfoot shivers. Above, a long crack opens across the slope with a sound like tearing canvas.",
+    "choices": [
+      {
+        "label": "Run!",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "pk_avalanche"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pk_scar_wolves",
+    "type": "battle",
+    "icon": "🐺",
+    "provoked": true,
+    "text": "Snow wolves have come down to pick over what the slide uncovered, and they don't mean to share it.",
+    "monsters": [
+      {
+        "id": "snow_wolf",
+        "count": 3
+      }
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "pk_scar_frozen_warden",
+    "type": "story",
+    "icon": "🛡️",
+    "text": "In the broken ice at the foot of the slide, a dwarf in ancient mail, perfectly preserved, still gripping a hammer: a Greyhelm warden of the Old Kingdom, killed on the terrace he was guarding a thousand years ago.",
+    "choices": [
+      {
+        "label": "Take his hammer-badge back to the Ancestor Shrine",
+        "text": "{Party} breaks the badge free from the ice, gently. At the Ancestor Shrine, Ancestor-Speaker Orla reads the name on it aloud, and the whole shrine falls silent.",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "pk_scar_warden"
+          },
+          {
+            "type": "giveItem",
+            "item": "greyhelm_relic",
+            "count": 2
+          },
+          {
+            "type": "reputation",
+            "faction": "greyhelm_dwarves",
+            "amount": 200
+          },
+          {
+            "type": "giveXp",
+            "amount": 20
+          }
+        ]
+      },
+      {
+        "label": "Leave him to his watch"
+      }
+    ]
+  },
+  {
+    "id": "pk_kindle_anvil",
+    "type": "storyChallenge",
+    "name": "Ring the Great Anvil",
+    "icon": "🔨",
+    "text": "One blow with the Forgemaster's sledge, and the anvil must ring loud enough to be heard at the canyon gate.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "pk_kindle_anvil_1",
+        "name": "Ring the Great Anvil",
+        "label": "Ring the Great Anvil",
+        "attribute": "strength",
+        "difficulty": 17,
+        "who": "choose",
+        "text": "One blow with the Forgemaster's sledge, and the anvil must ring loud enough to be heard at the canyon gate.",
+        "onSuccess": {
+          "text": "BONG. The whole hall winces, then cheers."
+        },
+        "onFailure": {
+          "text": "A dull clank. Somebody laughs."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "They hear it at the canyon gate, and the wardens there bang their shields in answer. The prize goes to {leader}.",
+      "effects": [
+        {
+          "type": "reputation",
+          "faction": "greyhelm_dwarves",
+          "amount": 60
+        },
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": 15
+        },
+        {
+          "type": "giveXp",
+          "amount": 20
+        },
+        {
+          "type": "addBuff",
+          "buff": "festival_champion",
+          "party": true
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "A good blow, but not a winning one. The crowd claps anyway.",
+      "effects": [
+        {
+          "type": "reputation",
+          "faction": "greyhelm_dwarves",
+          "amount": 15
+        }
+      ]
+    }
+  },
+  {
+    "id": "pk_kindle_stone",
+    "type": "storyChallenge",
+    "name": "Throw the Stone",
+    "icon": "🪨",
+    "text": "A round stone the size of a dwarf's head, thrown from the chalk line at a mark painted on the far wall.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "pk_kindle_stone_1",
+        "name": "Throw the Stone",
+        "label": "Throw the Stone",
+        "attribute": "dexterity",
+        "difficulty": 16,
+        "who": "choose",
+        "text": "A round stone the size of a dwarf's head, thrown from the chalk line at a mark painted on the far wall.",
+        "onSuccess": {
+          "text": "It cracks against the mark, dead centre."
+        },
+        "onFailure": {
+          "text": "It thuds into the crowd. Nobody is hurt, much."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "Dead on the mark: the goblin champion of the last three Kindlings bows to {leader}, very low. A prize!",
+      "effects": [
+        {
+          "type": "reputation",
+          "faction": "greyhelm_dwarves",
+          "amount": 60
+        },
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": 15
+        },
+        {
+          "type": "giveXp",
+          "amount": 20
+        },
+        {
+          "type": "addBuff",
+          "buff": "festival_champion",
+          "party": true
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "The goblin wins again. Of course he does.",
+      "effects": [
+        {
+          "type": "reputation",
+          "faction": "greyhelm_dwarves",
+          "amount": 15
+        }
+      ]
+    }
+  },
+  {
+    "id": "pk_kindle_riddles",
+    "type": "storyChallenge",
+    "name": "The Riddle-Masters' Bench",
+    "icon": "❓",
+    "text": "\"What walks in the dark with a stone on its back, and is never lost?\" The riddle-masters wait, smiling.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "pk_kindle_riddles_1",
+        "name": "The Riddle-Masters' Bench",
+        "label": "The Riddle-Masters' Bench",
+        "attribute": "intelligence",
+        "difficulty": 16,
+        "who": "choose",
+        "text": "\"What walks in the dark with a stone on its back, and is never lost?\" The riddle-masters wait, smiling.",
+        "onSuccess": {
+          "text": "\"A Greyhelm, of course, with the mountain over him.\" The riddle-masters groan."
+        },
+        "onFailure": {
+          "text": "Silence, then a polite cough."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "Three riddles answered, and one asked back that the masters can't solve. The bench declares {leader} the winner, with bad grace.",
+      "effects": [
+        {
+          "type": "reputation",
+          "faction": "greyhelm_dwarves",
+          "amount": 60
+        },
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": 15
+        },
+        {
+          "type": "giveXp",
+          "amount": 20
+        },
+        {
+          "type": "addBuff",
+          "buff": "festival_champion",
+          "party": true
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "The riddle-masters win, as they do most years.",
+      "effects": [
+        {
+          "type": "reputation",
+          "faction": "greyhelm_dwarves",
+          "amount": 15
+        }
+      ]
+    }
+  },
+  {
+    "id": "pk_kindle_commission",
+    "type": "story",
+    "icon": "⚒️",
+    "text": "Durgan lays the frostsilver bars on the anvil and weighs the starsteel ore in his hand. \"One piece, made at the first fire of the year. I make one a Kindling, for whoever I think deserves it. Tell me what it should be.\"",
+    "choices": [
+      {
+        "label": "A Frostsilver Blade",
+        "text": "Three days of ringing hammers, and then Durgan sets it down in front of {leader} without a word. He doesn't need one.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "frostsilver_bar",
+            "count": 3
+          },
+          {
+            "type": "takeItem",
+            "item": "starsteel_ore",
+            "count": 1
+          },
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 100
+          },
+          {
+            "type": "setFlag",
+            "flag": "pk_kindle_commission"
+          },
+          {
+            "type": "giveMasterwork",
+            "item": "frostsilver_blade"
+          },
+          {
+            "type": "reputation",
+            "faction": "greyhelm_dwarves",
+            "amount": 100
+          }
+        ]
+      },
+      {
+        "label": "A Frostsilver Warhammer",
+        "text": "Three days of ringing hammers, and then Durgan sets it down in front of {leader} without a word. He doesn't need one.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "frostsilver_bar",
+            "count": 3
+          },
+          {
+            "type": "takeItem",
+            "item": "starsteel_ore",
+            "count": 1
+          },
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 100
+          },
+          {
+            "type": "setFlag",
+            "flag": "pk_kindle_commission"
+          },
+          {
+            "type": "giveMasterwork",
+            "item": "frostsilver_warhammer"
+          },
+          {
+            "type": "reputation",
+            "faction": "greyhelm_dwarves",
+            "amount": 100
+          }
+        ]
+      },
+      {
+        "label": "A Frostsilver Hauberk",
+        "text": "Three days of ringing hammers, and then Durgan sets it down in front of {leader} without a word. He doesn't need one.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "frostsilver_bar",
+            "count": 3
+          },
+          {
+            "type": "takeItem",
+            "item": "starsteel_ore",
+            "count": 1
+          },
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 100
+          },
+          {
+            "type": "setFlag",
+            "flag": "pk_kindle_commission"
+          },
+          {
+            "type": "giveMasterwork",
+            "item": "frostsilver_hauberk"
+          },
+          {
+            "type": "reputation",
+            "faction": "greyhelm_dwarves",
+            "amount": 100
+          }
+        ]
+      },
+      {
+        "label": "A Frostsilver Helm",
+        "text": "Three days of ringing hammers, and then Durgan sets it down in front of {leader} without a word. He doesn't need one.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "frostsilver_bar",
+            "count": 3
+          },
+          {
+            "type": "takeItem",
+            "item": "starsteel_ore",
+            "count": 1
+          },
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 100
+          },
+          {
+            "type": "setFlag",
+            "flag": "pk_kindle_commission"
+          },
+          {
+            "type": "giveMasterwork",
+            "item": "frostsilver_helm"
+          },
+          {
+            "type": "reputation",
+            "faction": "greyhelm_dwarves",
+            "amount": 100
+          }
+        ]
+      },
+      {
+        "label": "Not yet",
+        "text": "\"The fire will burn all month. Come back when you know.\""
+      }
+    ]
+  },
+  {
+    "id": "pk_cull_raid_hush",
+    "type": "battle",
+    "icon": "🔔",
+    "provoked": true,
+    "text": "A culling party comes out of the pines in a silent line: Tithed spearmen, and bone archers behind them, with hooks and chains. The Hollow Eye hunters drop from the branches to meet them.",
+    "monsters": [
+      {
+        "id": "tithed_legionary",
+        "count": 1
+      },
+      {
+        "id": "bone_archer",
+        "count": 2
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The culling party falls apart in the snow. Grandmother Hush, in the mouth of her den, inclines her great head to {leader}."
+      },
+      {
+        "type": "reputation",
+        "faction": "hollow_eye_clan",
+        "amount": 150
+      },
+      {
+        "type": "factionStat",
+        "faction": "hollow_crown",
+        "stat": "hunger",
+        "amount": -3
+      },
+      {
+        "type": "giveXp",
+        "amount": 25
+      }
+    ],
+    "allies": [
+      {
+        "id": "hollow_eye_stalker",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "pk_cull_raid_scree",
+    "type": "battle",
+    "icon": "🔔",
+    "provoked": true,
+    "text": "Down the scree come the culling hooks: a Tithed bugbear, huge and grey, dragging a chain, and two dead thralls behind it. The Gnawbone grab knives and stones.",
+    "monsters": [
+      {
+        "id": "tithed_bugbear",
+        "count": 1
+      },
+      {
+        "id": "tithed_thrall",
+        "count": 2
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The last of the dead goes rolling down the scree in pieces. Mother Nettlebite spits after it, then shakes {leader}'s hand, hard."
+      },
+      {
+        "type": "reputation",
+        "faction": "gnawbone_tribe",
+        "amount": 150
+      },
+      {
+        "type": "factionStat",
+        "faction": "hollow_crown",
+        "stat": "hunger",
+        "amount": -3
+      },
+      {
+        "type": "giveXp",
+        "amount": 25
+      }
+    ],
+    "allies": [
+      {
+        "id": "gnawbone_scrapper",
+        "count": 2
+      }
+    ]
+  },
+  {
+    "id": "pk_cull_raid_steps",
+    "type": "battle",
+    "icon": "🔔",
+    "provoked": true,
+    "text": "A lich-acolyte climbs the Lantern Steps with the dead at its back, blowing out the lanterns one by one as it comes. The Pale Lanterns raise their lamps.",
+    "monsters": [
+      {
+        "id": "lich_acolyte",
+        "count": 1
+      },
+      {
+        "id": "tithed_legionary",
+        "count": 1
+      },
+      {
+        "id": "bone_archer",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The acolyte falls, and the Pale Lanterns relight every lamp on the steps, slowly, one by one, singing."
+      },
+      {
+        "type": "reputation",
+        "faction": "pale_lanterns",
+        "amount": 150
+      },
+      {
+        "type": "factionStat",
+        "faction": "hollow_crown",
+        "stat": "hunger",
+        "amount": -3
+      },
+      {
+        "type": "giveXp",
+        "amount": 25
+      }
+    ],
+    "allies": [
+      {
+        "id": "pale_lantern_acolyte",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "pk_cull_column",
+    "type": "battle",
+    "icon": "⛓️",
+    "provoked": true,
+    "text": "The Bone Column: a drover on a dead war-boar, Tithed guards, and behind them a chain of goblin captives from every tribe, stumbling up toward the citadel in the snow.",
+    "monsters": [
+      {
+        "id": "tithe_drover",
+        "count": 1
+      },
+      {
+        "id": "tithed_legionary",
+        "count": 1
+      },
+      {
+        "id": "tithed_thrall",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The column breaks, and {party} strikes the chains off the captives: Hollow Eye, Gnawbone and Pale Lanterns, too frozen and frightened even to thank anyone. They will carry the story home."
+      },
+      {
+        "type": "reputation",
+        "faction": "hollow_eye_clan",
+        "amount": 80
+      },
+      {
+        "type": "reputation",
+        "faction": "gnawbone_tribe",
+        "amount": 80
+      },
+      {
+        "type": "reputation",
+        "faction": "pale_lanterns",
+        "amount": 80
+      },
+      {
+        "type": "factionStat",
+        "faction": "hollow_crown",
+        "stat": "hunger",
+        "amount": -3
+      },
+      {
+        "type": "giveXp",
+        "amount": 25
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "notDoneToday",
+            "key": "pk_snikk"
+          },
+          {
+            "type": "not",
+            "conditions": [
+              {
+                "type": "quest",
+                "quest": "pk_cull_captive",
+                "status": "active"
+              }
+            ]
+          }
+        ],
+        "then": [
+          {
+            "type": "markToday",
+            "key": "pk_snikk"
+          },
+          {
+            "type": "text",
+            "text": "One of the freed captives, a skinny Gnawbone youngster with a split lip, won't let go of {leader}'s sleeve. \"Snikk. I'm Snikk. Take me home? Please? The scree. I know the way, I just can't... not alone.\""
+          },
+          {
+            "type": "startQuest",
+            "quest": "pk_cull_captive"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pk_cull_marks",
+    "type": "story",
+    "icon": "🪝",
+    "text": "Fresh drag-marks in the dust, and a broken culling-hook. The cullers have been coming this way, again and again, down a side passage that wasn't on any map. Whatever they come for, they don't want it found.",
+    "choices": [
+      {
+        "label": "Follow the marks",
+        "text": "The marks lead down and down, to a door of bone.",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "pk_uc_shard_niche"
+          }
+        ]
+      },
+      {
+        "label": "Leave it"
       }
     ]
   }

@@ -297,7 +297,10 @@ export function craftInfo(db, state, pc, patternId, chosen = []) {
   const level = skillLevel(db, pc, pattern.skill).total;
   const need = Math.max(1, Math.floor(Number(pattern.level ?? 1)));
   const above = level - need;
-  const perk = classPerks(db, pc).craft?.[pattern.skill] ?? {}; // class perks (Potionmaker…)
+  const perk = { ...(classPerks(db, pc).craft?.[pattern.skill] ?? {}) }; // class perks (Potionmaker…)
+  for (const b of pc?.buffs ?? []) { // buffs with "craft": { skill: { success, masterwork } } (the Forge-Kindled buff…)
+    for (const [k, v] of Object.entries(db.buffs?.[b.id]?.craft?.[pattern.skill] ?? {})) perk[k] = Number(perk[k] ?? 0) + Number(v);
+  }
   const chance = clamp(Number(pattern.successChance ?? CRAFT_BASE_CHANCE) + CRAFT_CHANCE_PER_LEVEL * above + Number(perk.success ?? 0), 0.05, Math.max(CRAFT_MAX_CHANCE, Math.min(1, CRAFT_MAX_CHANCE + Number(perk.success ?? 0))));
   const masterworkChance = clamp(MASTERWORK_BASE_CHANCE + MASTERWORK_PER_LEVEL * above + Number(perk.masterwork ?? 0), 0, MASTERWORK_MAX_CHANCE + Number(perk.masterwork ?? 0));
   const extraChance = clamp(Number(perk.extra ?? 0), 0, 1);
@@ -383,6 +386,12 @@ export function craftedVariant(db, state, baseId, extras, masterwork, pattern) {
 }
 
 /** Put crafted item variants (from a save) into the database. */
+/** A masterwork of an item, made outside crafting (a smith's commission): its variant id. */
+export function masterworkOf(db, state, baseId) {
+  const pattern = Object.values(db.items ?? {}).find((i) => i?.type === 'pattern' && i.pattern?.result === baseId)?.pattern ?? {};
+  return craftedVariant(db, state, baseId, [], true, pattern);
+}
+
 export function registerCrafted(db, items = {}) {
   for (const [id, def] of Object.entries(items ?? {})) db.items[id] = { ...def, id, _file: '(crafted)', _crafted: true };
 }
