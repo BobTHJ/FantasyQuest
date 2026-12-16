@@ -281,8 +281,10 @@ export function chooseByBehaviors(battle, actor, db, state = null, list = actor.
     }
     return { stop: 'nothing it can do reaches the enemy' };
   }
-  // Only a creature whose list includes fleeing gives up and leaves; anything else fights on (waits for an opening).
-  const mayFlee = !battle.challenge && (own ?? DEFAULT_BEHAVIORS).some((b) => b?.type === 'fleeBelowHp');
+  // Only a creature whose list includes fleeing gives up and leaves, and only once it's hurt down to that behavior's
+  // threshold: a healthy support caster with nothing in reach waits for an opening (new cards next turn) instead.
+  const fleeRule = (own ?? DEFAULT_BEHAVIORS).find((b) => b?.type === 'fleeBelowHp');
+  const mayFlee = !battle.challenge && fleeRule && hpPct(actor) <= num(fleeRule.hp, 20);
   if (mayFlee && dc.basic('flee')) return pick(dc.basic('flee'));
   const any = dc.options.find((o) => o.action !== 'flee' && o.action !== 'withdraw');
   return any ? pick(any) : { action: 'wait', target: null };

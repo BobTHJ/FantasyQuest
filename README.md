@@ -183,6 +183,10 @@ whose list has no `fleeBelowHp` **never flees**: if nothing it can do reaches an
 | Group | Behaviors |
 |---|---|
 | Self-preservation | `fleeBelowHp` (hp %), `escape` (hp %: at or below it, stops fighting, Withdraws from melee, then Flees; followers use it at 50% unless they have their own), `healSelf` (hp %), `avoidMelee` (never advances; Withdraws from melee once a round if it has ranged attacks; never leaves the battle), `stanceWhenHurt` (hp %, stance), `keepStance` (stance, e.g. flyers back into Flying) |
+
+A creature with nothing in reach (a support caster that won't advance, with no usable card in hand) waits for an
+opening; one with `fleeBelowHp` leaves the battle only once it is hurt down to that threshold, never at full health.
+Slingers, archers and casters meant to hang back need a `"ranged": true` basic attack.
 | Choosing an action | `healAlly` (hp %, target), `buffAllies`, `debuffEnemy` (skip targets that already have it), `buffSelf` (a buff card or item on itself, if the buff isn't up), `useDefense` (a `defense` card, optionally only at or below an HP %), `useUtility` (a `utility` card), `useCard` (`card`: one chosen card, whenever it's in hand), `useTag` (tag, target), `specialAttack`, `basicAttack` |
 | Choosing a target | `engage` (target, switch): advance on an enemy, optionally leaving a fight for a better target |
 | Auto-battle (PCs/pets) | `stopBelowHp` (hp %), `stopAllyDown`, `stopTough` (elite/boss): hand control back to the player (each once per battle) |
