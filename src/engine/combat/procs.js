@@ -42,9 +42,10 @@ export const PROC_TRIGGERS = {
   kill:        'when defeating a creature',
   crit:        'when landing a critical hit',
   bloodied:    'the first time it drops to half HP or less in a battle (e.g. a boss enrages)',
+  hpBelow:     'the first time it drops to a share of its HP or less in a battle ("hp": 0.25 = a quarter): a boss\'s next phase',
 };
 
-const SHORT_TRIGGER = { crit: 'on a crit', bloodied: 'at half HP', round: 'each round', battleStart: 'at battle start', attack: 'on attack', hit: 'on hit', miss: 'on miss', damaged: 'when hit', dodge: 'on dodge', kill: 'on kill' };
+const SHORT_TRIGGER = { crit: 'on a crit', bloodied: 'at half HP', hpBelow: 'at low HP', round: 'each round', battleStart: 'at battle start', attack: 'on attack', hit: 'on hit', miss: 'on miss', damaged: 'when hit', dodge: 'on dodge', kill: 'on kill' };
 
 const round2 = (x) => Math.round(x * 100) / 100;
 const isPlayer = (c) => c.uid === 'p' || (!c.kind && c.side === 'player'); // the main character ("you")
@@ -266,16 +267,23 @@ for (const [type, fx] of Object.entries(PROC_EFFECTS)) {
 
 /** The first time a creature is at half HP or less (and still standing) in a battle: its "bloodied" procs fire. */
 export function checkBloodied(ctx, battle, c, other) {
-  if (c.bloodied || c.hp <= 0 || c.hp > c.maxHp / 2) return;
+  if (c.hp <= 0) return;
+  // "hpBelow" procs: each fires once, the first time HP is at its "hp" share or less (a boss's phases).
+  (c.procs ?? []).forEach((proc, i) => {
+    if (proc.on !== 'hpBelow' || (c.phasesFired ??= []).includes(i) || c.hp > c.maxHp * Number(proc.hp ?? 0.5)) return;
+    c.phasesFired.push(i);
+    triggerProcs(ctx, battle, c, 'hpBelow', other, (p) => p === proc);
+  });
+  if (c.bloodied || c.hp > c.maxHp / 2) return;
   c.bloodied = true;
   triggerProcs(ctx, battle, c, 'bloodied', other);
 }
 
 /** Fire the owner's procs for an event. `other` is the creature on the other side (may be null). */
-export function triggerProcs(ctx, battle, owner, event, other = null) {
+export function triggerProcs(ctx, battle, owner, event, other = null, only = null) {
   if (!owner || owner.hp <= 0 || owner.fled) return;
   for (const proc of owner.procs ?? []) {
-    if (proc.on !== event) continue;
+    if (proc.on !== event || (only && !only(proc))) continue;
     // Optional conditions, e.g. [{ "type": "locationTag", "tag": "outdoor" }] (self = the proc's owner).
     if (proc.conditions?.length && !checkAll(ctx.state, proc.conditions, { db: ctx.db, self: owner, other })) continue;
     if (random() >= (proc.chance ?? 1)) continue;

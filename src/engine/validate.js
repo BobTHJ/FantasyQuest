@@ -306,6 +306,8 @@ export function validate(db, { onRef = null } = {}) {
       for (const w of hz?.weather ?? []) if (!WEATHER[w]) errors.push(`${where(z)} › hazards: unknown weather "${w}"`);
       if (hz?.buff) ref(`${where(z)} › hazards`, 'buffs', hz.buff);
       if (hz?.protectedBy) ref(`${where(z)} › hazards`, 'items', hz.protectedBy);
+      if (hz?.encounter) ref(`${where(z)} › hazards`, 'encounters', hz.encounter);
+      if (hz?.wornTag) ref(`${where(z)} › hazards`, 'tags', hz.wornTag);
     }
     for (const ss of z.seasonalStates ?? []) for (const w of Object.keys(ss?.trigger?.weather ?? {})) if (!Object.keys(WEATHER).filter((x) => x !== 'indoors').includes(w)) errors.push(`${where(z)} › seasonalStates › trigger: unknown weather "${w}"`);
     const ids = new Set();
@@ -1143,6 +1145,7 @@ export function validate(db, { onRef = null } = {}) {
   for (const npc of Object.values(db.npcs ?? {})) if (npc.hostileEncounter) usedEncounters.add(npc.hostileEncounter);
   for (const z of Object.values(db.zones ?? {})) for (const st of z.states ?? []) for (const rows of Object.values(st.encounters ?? {})) for (const r of rows ?? []) if (r?.id) usedEncounters.add(r.id); // zone states add encounters
   for (const ev of Object.values(db.events ?? {})) for (const pl of Object.values(ev.places ?? {})) for (const r of pl?.encounters ?? []) if (r?.id) usedEncounters.add(r.id); // world events add encounters
+  for (const z of Object.values(db.zones ?? {})) for (const hz of z.hazards ?? []) if (hz?.encounter) usedEncounters.add(hz.encounter); // a hazard's shelter choice
   for (const o of Object.values(db.objects ?? {})) for (const c of o.choices ?? []) if (c.next) usedEncounters.add(c.next);
   for (const n of Object.values(db.npcs ?? {})) for (const c of n.choices ?? []) if (c.next) usedEncounters.add(c.next);
   // Started by a "startEncounter" effect anywhere (an item's use, a choice…)

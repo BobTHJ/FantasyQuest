@@ -5,6 +5,7 @@
 // To add a new effect type, add an entry here (and to schemas/common.schema.json).
 // `refs` lists the content it points at, so the validator can catch typos.
 
+import { connectionOpen, connectionsOf } from './travel.js';
 import { trimCharges } from './itemUse.js';
 import { addBuff, removeBuff, resistChance } from './buffs.js';
 import { playerSheet } from './gear.js';
@@ -24,7 +25,7 @@ import { noteGot } from './ripening.js';
 import { acceptQuest, advanceQuest } from './quests.js';
 import { checkAll, itemMatches } from './conditions.js';
 import { dayKey } from './time.js';
-import { setZoneState as setZoneStateNow } from './zoneStates.js';
+import { setZoneState as setZoneStateNow, routeClosed } from './zoneStates.js';
 import { endEvent, setEventHooks, startEvent } from './events.js';
 import { record } from './records.js';
 import { addTalentSlots, unlockTalent } from './talents.js';
@@ -268,6 +269,32 @@ export const effectTypes = {
   travel: {
     apply: (ctx, e) => ctx.enterLocation(e.location),
     refs: (e) => [['locations', e.location]],
+  },
+  // { "type": "seekShelter" }: the party hurries to the nearest place it knows (by open routes) marked "shelter": true
+  // or "indoors": true, in the same zone. If it knows none, it has to weather the storm where it is.
+  seekShelter: {
+    apply(ctx, e) {
+      const { db, state } = ctx;
+      const zoneOf = (id) => db.locations?.[id]?.zone;
+      const here = state.location; const zone = zoneOf(here);
+      const isShelter = (id) => id !== here && zoneOf(id) === zone && (db.locations[id]?.shelter || db.locations[id]?.indoors);
+      // Cheapest route first (distance in Explores; a step costs at least 1).
+      const best = new Map([[here, 0]]); const queue = [[here, 0]];
+      let found = null;
+      while (queue.length) {
+        queue.sort((a, b) => a[1] - b[1]);
+        const [id, cost] = queue.shift();
+        if (isShelter(id)) { found = id; break; }
+        for (const c of connectionsOf(db.locations?.[id])) {
+          if (!db.locations?.[c.id] || zoneOf(c.id) !== zone || !connectionOpen(db, state, id, c) || routeClosed(db, state, id, c.id)) continue;
+          const n = cost + Math.max(1, Number(c.distance ?? 0));
+          if (n < (best.get(c.id) ?? Infinity)) { best.set(c.id, n); queue.push([c.id, n]); }
+        }
+      }
+      if (!found) { ctx.log(e.noneText ?? '{Party} knows of no shelter near enough, and has to weather the storm in the open.', 'system'); return; }
+      ctx.log(e.text ?? `{Party} hurries for shelter at ${db.locations[found].name}.`, 'system');
+      ctx.enterLocation(found);
+    },
   },
   // One of several buffs, at random: { "type": "addRandomBuff", "options": [{ "buff": "fae_luck", "weight": 2 }, …] }
   addRandomBuff: {

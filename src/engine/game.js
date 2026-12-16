@@ -24,7 +24,7 @@ import { teacherOf, trainingOf, trainingOptions, trainSkill } from './skillTrain
 import { attemptStep, chooseOption, stepOptions } from './storyChallenge.js';
 import { checkAll, unmetRequirements, weatherHere } from './conditions.js';
 import { applyHazards } from './hazards.js';
-import { hereStateDef, settleZoneStates, stateDescription, stateDistance, stateEncounterRows, stateNpcs, zoneOfLocation } from './zoneStates.js';
+import { hereStateDef, settleZoneStates, stateDescription, stateDistance, stateEncounterRows, stateNpcs, zoneOfLocation, routeClosed } from './zoneStates.js';
 import { activeEvents, eventConnections, eventDescriptions, eventEncounterRows, eventNpcs, tickEvents } from './events.js';
 import { isHostile, RANK_VALUES } from './reputation.js';
 import { buyItem, sellItem, shopInfo } from './shop.js';
@@ -128,7 +128,7 @@ export function createGame(db, initialState, { onChange } = {}) {
   /** Known destinations from here: [{ id, distance, remaining }] (remaining = Explores still needed). */
   function travelOptions() {
     return [...connectionsOf(currentLocation()), ...eventConnections(db, state, state.location)].map((c) => ({ ...c, distance: stateDistance(db, state, state.location, c) }))
-      .filter((c) => db.locations[c.id] && connectionOpen(db, state, state.location, c))
+      .filter((c) => db.locations[c.id] && connectionOpen(db, state, state.location, c) && !routeClosed(db, state, state.location, c.id))
       .map((c) => ({ ...c, remaining: canExplore() ? Math.max(0, c.distance - (state.exploresHere ?? 0)) : 0 }));
   }
 
@@ -330,8 +330,9 @@ export function createGame(db, initialState, { onChange } = {}) {
     if (madeGoodTime) ctx.log('🧭 {Party} makes good time: this Explore counts twice toward travel distances.', 'system');
     state.remains = null; // the last battle's remains are left behind
     if (!regenTick()) { commit(); return; } // collapsed (e.g. poison) — woke up somewhere else
-    applyHazards(ctx); // the weather's toll on the road (hazards.js)
-    const row = pickExploreEncounter();
+    const struck = applyHazards(ctx); // the weather's toll on the road (hazards.js)
+    const shelterEnc = struck.find((h) => h.encounter && db.encounters?.[h.encounter])?.encounter;
+    const row = shelterEnc ? { id: shelterEnc } : pickExploreEncounter(); // a squall: seek shelter first
     if (row) startEncounter(row.id);
     else ctx.log(currentLocation()?.emptyText ?? '{Party} looks around but finds nothing of interest.', 'system');
     commit();

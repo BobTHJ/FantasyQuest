@@ -120,11 +120,14 @@ export const WEATHER = {
   thunderstorms: { id: 'thunderstorms', name: 'Thunderstorms', icon: '⛈️' },
   snowing: { id: 'snowing', name: 'Snowing', icon: '🌨️' },
   blizzard: { id: 'blizzard', name: 'Blizzard', icon: '❄️' },
+  squall: { id: 'squall', name: 'Squall', icon: '🌬️' },          // alpine zones: a sudden storm of wind and snow
   dust_storm: { id: 'dust_storm', name: 'Dust Storm', icon: '🌪️' }, // arid zones
   scorching: { id: 'scorching', name: 'Scorching', icon: '🥵' },     // arid zones
   indoors: { id: 'indoors', name: 'Indoors', icon: '🏠' }, // shown for indoor places ("indoors": true on the location or zone)
 };
 export const WEATHER_SPAN = 3; // game hours per weather period
+/** Game hours per weather period in a zone: alpine weather turns every hour, everywhere else every three. */
+export const weatherSpanOf = (zone) => (climateOf(zone) === 'alpine' ? 1 : WEATHER_SPAN);
 
 // Season pushes: cloud (wetter), storm (more violent when wet), cold (snow chance in cold zones).
 const SEASON = {
@@ -146,8 +149,8 @@ function smooth(seed, t) {
   return hash01(seed, i) * (1 - e) + hash01(seed, i + 1) * e;
 }
 
-/** The zone's climate: "temperate", "cold" or "arid". */
-export const CLIMATES = ['temperate', 'cold', 'arid'];
+/** The zone's climate: "temperate", "cold", "arid" or "alpine" (high mountains: cold, and quick to turn). */
+export const CLIMATES = ['temperate', 'cold', 'arid', 'alpine'];
 export const climateOf = (zone) => (CLIMATES.includes(zone?.climate) ? zone.climate : 'temperate');
 
 // Arid zones: dry, so rain is rare (and violent when it comes: a flash flood); wind raises dust storms; and the heat
@@ -166,14 +169,26 @@ function aridWeather(zoneId, period, d, cloud, storm) {
 /** The weather in a zone at a moment: { id, name, icon, period, values }. Indoors still has weather outside. */
 export function weatherAt(zone, now = Date.now()) {
   const zoneId = zone?.id ?? String(zone ?? 'world');
-  const period = Math.floor((now - CALENDAR_EPOCH) / (GAME_HOUR_MS * WEATHER_SPAN));
+  const alpine = climateOf(zone) === 'alpine';
+  const period = Math.floor((now - CALENDAR_EPOCH) / (GAME_HOUR_MS * weatherSpanOf(zone)));
   const d = gameDate(now);
   const s = SEASON[d.season] ?? SEASON.spring;
-  const cold = climateOf(zone) === 'cold';
+  const cold = climateOf(zone) === 'cold' || alpine;
   // Weather systems last a game day or two (slow), with a little hour-to-hour wobble (fast).
   const cloud = 0.75 * smooth(`${zoneId}:cloud`, period / 6) + 0.25 * smooth(`${zoneId}:cloud2`, period / 2) + s.cloud + (d.dark ? 0.15 : 0);
   const storm = 0.7 * smooth(`${zoneId}:storm`, period / 3) + 0.3 * hash01(zoneId, 'storm', period) + s.storm;
-  const chill = smooth(`${zoneId}:cold`, period / 10) + s.cold + (cold ? 0.1 : -1); // cold zones: snow all winter, about half the time in spring and autumn, never in summer
+  const chill = smooth(`${zoneId}:cold`, period / 10) + s.cold + (alpine ? 0.45 : cold ? 0.1 : -1); // cold zones: snow all winter, about half the time in spring and autumn, never in summer; alpine: snow most of the year
+  if (alpine) {
+    // High mountains: an hour at a time, and a storm can blow up out of a clear sky (a squall), worst in winter.
+    const gust = 0.45 * smooth(`${zoneId}:gust`, period / 2) + 0.55 * hash01(zoneId, 'gust', period) + (d.season === 'winter' ? 0.06 : d.season === 'summer' ? -0.15 : 0);
+    let id;
+    if (chill > 0.5 && gust > 0.8) id = 'squall';
+    else if (cloud < 0.4) id = 'sunny';
+    else if (cloud < 0.6) id = 'cloudy';
+    else if (chill > 0.5) id = storm > 0.7 ? 'blizzard' : 'snowing';
+    else id = storm > 0.75 ? 'thunderstorms' : 'rainy';
+    return { ...WEATHER[id], period, values: { cloud, storm, chill, gust } };
+  }
   if (climateOf(zone) === 'arid') {
     const a = aridWeather(zoneId, period, d, cloud, storm);
     return { ...WEATHER[a.id], period, values: { cloud, storm, heat: a.heat, wind: a.wind } };

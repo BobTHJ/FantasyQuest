@@ -7,10 +7,18 @@
 //                 "text": "The heat…", "protectedText": "{Party} drinks…" }]
 // If the party carries the "protectedBy" item, it's protected (and one is used up with "consume"); if not, every
 // party member gets the buff. Indoor places ("indoors": true) are safe.
+//   "wornTag": "warm"   party members wearing gear with that tag are safe (furs against the cold); the rest get the buff
+//   "encounter": "…"    when it strikes, this encounter comes up instead of an ordinary one (a "Seek shelter!" choice)
 
 import { weatherAt } from './calendar.js';
 import { zoneOfLocation } from './zoneStates.js';
 import { applyEffects } from './effects.js';
+import { partyPcs } from './party.js';
+
+/** Is this PC wearing any gear with the tag (e.g. "warm")? */
+export function wearsTag(db, pc, tag) {
+  return Object.values(pc.equipment ?? {}).some((id) => (db.items?.[id]?.tags ?? []).includes(tag));
+}
 
 export function applyHazards(ctx) {
   const { db, state } = ctx;
@@ -26,8 +34,13 @@ export function applyHazards(ctx) {
       if (hz.protectedText) ctx.log(hz.protectedText, 'system');
       continue;
     }
+    const exposed = hz.wornTag ? partyPcs(state).filter((pc) => !pc.dead && !wearsTag(db, pc, hz.wornTag)) : null;
+    if (exposed && !exposed.length) { if (hz.protectedText) ctx.log(hz.protectedText, 'system'); continue; }
     if (hz.text) ctx.log(hz.text, 'hurt');
-    if (hz.buff) applyEffects(ctx, [{ type: 'addBuff', buff: hz.buff, party: true }]);
+    if (hz.buff) {
+      if (exposed) for (const pc of exposed) applyEffects({ ...ctx, pc, forOnePc: true }, [{ type: 'addBuff', buff: hz.buff, stacks: hz.stacks }]);
+      else applyEffects(ctx, [{ type: 'addBuff', buff: hz.buff, party: true, stacks: hz.stacks }]);
+    }
     struck.push(hz);
   }
   return struck;

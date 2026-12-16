@@ -11,6 +11,7 @@
 //       "encounters": { "isaborne_slums": [{ "id": "…", "weight": 3, "conditions"? }] },  added to a place's table
 //       "hideEncounters": ["…"], "hideNpcs": ["…"], "hideObjects": ["…"],                 gone in this state
 //       "npcs": { "location": ["…"] }, "objects": { "location": ["…"] }                     here only in this state
+//       "closedRoutes": [["from", "to"], …]                                              routes shut both ways
 //     }, …]
 // Save data: state.zoneStates = { zone: { id, since, next?, at? } }. With "next"/"at" the zone is on its way to another
 // state: it changes on its own once "at" (a real time) has passed (e.g. a few game days of Restoration).
@@ -91,6 +92,14 @@ export function zoneStateOf(db, state, zoneId, now = Date.now()) {
 export const zoneStateDef = (db, state, zoneId, now = Date.now()) => zoneStatesOf(db, zoneId).find((s) => s.id === zoneStateOf(db, state, zoneId, now)) ?? null;
 /** The current state of the zone the party is in. */
 export const hereStateDef = (db, state) => zoneStateDef(db, state, zoneOfLocation(db, state.location));
+/**
+ * Is the route between two places closed by the zone's state? A state's "closedRoutes": [["from", "to"], …] shuts
+ * those routes both ways while it lasts (snowed-in passes in the Whiteout).
+ */
+export function routeClosed(db, state, fromId, toId, now = Date.now()) {
+  const def = zoneStateDef(db, state, zoneOfLocation(db, fromId), now);
+  return (def?.closedRoutes ?? []).some(([a, b]) => (a === fromId && b === toId) || (a === toId && b === fromId));
+}
 
 /** Change a zone's state now (and optionally again later). */
 export function setZoneState(ctx, zoneId, to, { then = null, days = 0 } = {}) {

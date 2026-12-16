@@ -10035,5 +10035,666 @@
         "text": "{Leader} lifts a single sun-disc from its niche, slowly, watching the coils of glass along the walls. The wyrm sleeps on. The disc is warm to the touch."
       }
     ]
+  },
+  {
+    "id": "cairn_hut_hearth",
+    "name": "The Cairn Hut Hearth",
+    "icon": "🔥",
+    "description": "A blackened stone hearth with a stack of split wood beside it, and a rule carved over the door: TAKE WOOD, LEAVE WOOD.",
+    "text": "The wind screams over the roof, but in here it's still, and there's wood for a fire.",
+    "choices": [
+      {
+        "label": "Build up the fire and get warm",
+        "text": "{Party} huddles round the flames until the feeling comes back into every finger.",
+        "effects": [
+          {
+            "type": "removeBuff",
+            "buff": "frostbitten",
+            "party": true
+          },
+          {
+            "type": "addBuff",
+            "buff": "hearth_warmth",
+            "party": true
+          },
+          {
+            "type": "heal",
+            "fraction": 0.2
+          }
+        ]
+      },
+      {
+        "label": "Leave a pine log for the next traveller",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "pine_log",
+            "count": 1
+          },
+          {
+            "type": "notDoneToday",
+            "key": "cairn_wood"
+          }
+        ],
+        "text": "{Leader} adds a log to the pile, as the rule says. It feels like the mountain noticed.",
+        "effects": [
+          {
+            "type": "markToday",
+            "key": "cairn_wood"
+          },
+          {
+            "type": "takeItem",
+            "item": "pine_log",
+            "count": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "greyhelm_dwarves",
+            "amount": 25
+          },
+          {
+            "type": "addBuff",
+            "buff": "fae_luck"
+          }
+        ]
+      },
+      {
+        "label": "Leave an oak log for the next traveller",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "oak_log",
+            "count": 1
+          },
+          {
+            "type": "not",
+            "conditions": [
+              {
+                "type": "hasItem",
+                "item": "pine_log",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "type": "notDoneToday",
+            "key": "cairn_wood"
+          }
+        ],
+        "text": "{Leader} adds a log to the pile, as the rule says. It feels like the mountain noticed.",
+        "effects": [
+          {
+            "type": "markToday",
+            "key": "cairn_wood"
+          },
+          {
+            "type": "takeItem",
+            "item": "oak_log",
+            "count": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "greyhelm_dwarves",
+            "amount": 25
+          },
+          {
+            "type": "addBuff",
+            "buff": "fae_luck"
+          }
+        ]
+      },
+      {
+        "label": "Leave"
+      }
+    ]
+  },
+  {
+    "id": "tusk_bastion_gate",
+    "name": "The Bastion Gate",
+    "icon": "🐗",
+    "description": "The gate of the Iron Tusk's fort: a drawbridge over a ditch of stakes, with legionaries on the rampart.",
+    "text": "A dozen spears turn toward {party}. \"Halt! State your business with the Legion.\"",
+    "choices": [
+      {
+        "label": "Ask to speak with the Quartermaster",
+        "conditions": [
+          {
+            "type": "reputation",
+            "faction": "iron_tusk_legion",
+            "min": -999
+          }
+        ],
+        "text": "The legionaries look at each other, then wave {party} through to Quartermaster Grell."
+      },
+      {
+        "label": "Sell the Tithe Ledger back to the Legion",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "tithe_ledger",
+            "count": 1
+          },
+          {
+            "type": "quest",
+            "quest": "pk_the_ledger",
+            "status": "active"
+          }
+        ],
+        "text": "Quartermaster Grell turns the ledger over in his hands, counts out the coin twice, and puts the book in his coat. \"The Legion is grateful. The Legion does not forget gratitude. Or silence.\"",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "tithe_ledger",
+            "count": 1
+          },
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 250
+          },
+          {
+            "type": "reputation",
+            "faction": "iron_tusk_legion",
+            "amount": 1200
+          },
+          {
+            "type": "reputation",
+            "faction": "hollow_eye_clan",
+            "amount": -300
+          },
+          {
+            "type": "reputation",
+            "faction": "pale_lanterns",
+            "amount": -300
+          },
+          {
+            "type": "setFlag",
+            "flag": "pk_ledger_sold"
+          },
+          {
+            "type": "questProgress",
+            "quest": "pk_the_ledger"
+          },
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "notFlag",
+                "flag": "pk_dominion_started"
+              }
+            ],
+            "then": [
+              {
+                "type": "setFlag",
+                "flag": "pk_dominion_started"
+              },
+              {
+                "type": "factionStat",
+                "faction": "iron_tusk_legion",
+                "stat": "dominion",
+                "set": 0
+              }
+            ]
+          },
+          {
+            "type": "factionStat",
+            "faction": "iron_tusk_legion",
+            "stat": "dominion",
+            "amount": 15
+          }
+        ]
+      },
+      {
+        "label": "Challenge Legate Vorkh (once a day)",
+        "conditions": [
+          {
+            "type": "reputation",
+            "faction": "iron_tusk_legion",
+            "max": 999
+          },
+          {
+            "type": "notDoneToday",
+            "key": "pk_vorkh"
+          }
+        ],
+        "text": "The horns sound. The Legate comes out of his tent with his glaive, and the Legion forms a square around {party}.",
+        "effects": [
+          {
+            "type": "markToday",
+            "key": "pk_vorkh"
+          },
+          {
+            "type": "startEncounter",
+            "encounter": "pk_vorkh_fight"
+          }
+        ]
+      },
+      {
+        "label": "The Legion is watching",
+        "conditions": [
+          {
+            "type": "doneToday",
+            "key": "pk_vorkh"
+          }
+        ],
+        "text": "The Legate's tent is closed. The legionaries on the rampart don't take their eyes off {party}."
+      },
+      {
+        "label": "Slip into the Quartermaster's tent",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "pk_the_ledger",
+            "status": "active"
+          },
+          {
+            "type": "lacksItem",
+            "item": "tithe_ledger"
+          },
+          {
+            "type": "notFlag",
+            "flag": "pk_ledger_taken"
+          },
+          {
+            "type": "notDoneToday",
+            "key": "pk_ledger_try"
+          }
+        ],
+        "effects": [
+          {
+            "type": "markToday",
+            "key": "pk_ledger_try"
+          },
+          {
+            "type": "startEncounter",
+            "encounter": "pk_ledger_theft"
+          }
+        ]
+      },
+      {
+        "label": "Clear the Gnawbone off the Scree",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "pk_break_gnawbone",
+            "status": "active"
+          }
+        ],
+        "text": "Grell gives {party} a squad of legionaries and a map with the Scree circled in red.",
+        "effects": [
+          {
+            "type": "travel",
+            "location": "pk_gnawbone_scree"
+          },
+          {
+            "type": "startEncounter",
+            "encounter": "pk_scree_eviction"
+          }
+        ]
+      },
+      {
+        "label": "Leave"
+      }
+    ]
+  },
+  {
+    "id": "hush_pines_den",
+    "name": "The Hush Den",
+    "icon": "🐻",
+    "description": "A great den dug under the roots of the oldest pine, hung with bones and furs. Something huge breathes slowly inside.",
+    "text": "The pines go quiet. Every one of them, all at once.",
+    "choices": [
+      {
+        "label": "Buy the Hollow Eye's goodwill (50 gold, once a day)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 50
+          },
+          {
+            "type": "notDoneToday",
+            "key": "pk_hush_bribe"
+          }
+        ],
+        "text": "Whisper Kett takes the purse without a sound. Somewhere in the pines, someone chuckles.",
+        "effects": [
+          {
+            "type": "markToday",
+            "key": "pk_hush_bribe"
+          },
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 50
+          },
+          {
+            "type": "reputation",
+            "faction": "hollow_eye_clan",
+            "amount": 150
+          }
+        ]
+      },
+      {
+        "label": "Show the Hollow Eye the Tithe Ledger",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "tithe_ledger",
+            "count": 1
+          },
+          {
+            "type": "quest",
+            "quest": "pk_the_ledger",
+            "status": "active"
+          }
+        ],
+        "text": "Grandmother Hush reads the ledger by the light of a single candle, page after page. When she gets to the names of her own grandsons, she closes it very gently. \"So. The Legion has been paying for its peace with our blood.\" The pines are silent. Then, one by one, the Hollow Eye turn their backs on the Iron Tusk banner.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "tithe_ledger",
+            "count": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "hollow_eye_clan",
+            "amount": 2600
+          },
+          {
+            "type": "reputation",
+            "faction": "iron_tusk_legion",
+            "amount": -800
+          },
+          {
+            "type": "reputation",
+            "faction": "pale_lanterns",
+            "amount": 300
+          },
+          {
+            "type": "setFlag",
+            "flag": "pk_hollow_eye_turned"
+          },
+          {
+            "type": "questProgress",
+            "quest": "pk_the_ledger"
+          },
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "notFlag",
+                "flag": "pk_dominion_started"
+              }
+            ],
+            "then": [
+              {
+                "type": "setFlag",
+                "flag": "pk_dominion_started"
+              },
+              {
+                "type": "factionStat",
+                "faction": "iron_tusk_legion",
+                "stat": "dominion",
+                "set": 0
+              }
+            ]
+          },
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "notFlag",
+                "flag": "pk_hunger_started"
+              }
+            ],
+            "then": [
+              {
+                "type": "setFlag",
+                "flag": "pk_hunger_started"
+              },
+              {
+                "type": "factionStat",
+                "faction": "hollow_crown",
+                "stat": "hunger",
+                "set": 0
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Challenge Grandmother Hush (once a day)",
+        "conditions": [
+          {
+            "type": "reputation",
+            "faction": "hollow_eye_clan",
+            "max": 999
+          },
+          {
+            "type": "notDoneToday",
+            "key": "pk_hush"
+          }
+        ],
+        "text": "The den goes dark. Then Grandmother Hush comes out of it.",
+        "effects": [
+          {
+            "type": "markToday",
+            "key": "pk_hush"
+          },
+          {
+            "type": "startEncounter",
+            "encounter": "pk_hush_fight"
+          }
+        ]
+      },
+      {
+        "label": "Leave, quietly"
+      }
+    ]
+  },
+  {
+    "id": "lantern_steps_shrine",
+    "name": "The Lamp of Names",
+    "icon": "🏮",
+    "description": "A great paper lantern at the foot of the steps, covered in tiny goblin writing: names, hundreds of them, in every tribe's marks.",
+    "text": "The shamans keep the lamp burning. Every name on it walked up these steps.",
+    "choices": [
+      {
+        "label": "Light a lamp for the dead (2 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 2
+          }
+        ],
+        "text": "A grey-robed acolyte bows, very low, and hangs one more small light on the stair.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 2
+          },
+          {
+            "type": "reputation",
+            "faction": "pale_lanterns",
+            "amount": 25
+          }
+        ]
+      },
+      {
+        "label": "Return 3 Tithe Tokens to the Lanterns",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "tithe_token",
+            "count": 3
+          }
+        ],
+        "text": "Lanternkeeper Muro takes the tokens and drops them one by one into the lamp. \"Three who will not be counted. Thank you.\"",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "tithe_token",
+            "count": 3
+          },
+          {
+            "type": "reputation",
+            "faction": "pale_lanterns",
+            "amount": 150
+          },
+          {
+            "type": "reputation",
+            "faction": "hollow_crown",
+            "amount": -50
+          },
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 20
+          },
+          {
+            "type": "factionStat",
+            "faction": "hollow_crown",
+            "stat": "hunger",
+            "amount": -3
+          }
+        ]
+      },
+      {
+        "label": "Look up the road",
+        "text": "The steps climb into cloud. Somewhere far above, very faintly, a bell tolls once. Every shaman on the stair flinches."
+      },
+      {
+        "label": "Leave"
+      }
+    ]
+  },
+  {
+    "id": "hearth_hall_fire",
+    "name": "The Great Hearth",
+    "icon": "🔥",
+    "description": "The Hearth Hall's fire-pit, as long as a ship, where travellers dry out and dwarves tell lies about their grandfathers.",
+    "text": "The heat hits like a wall. Somebody pushes a mug into {leader}'s hand.",
+    "choices": [
+      {
+        "label": "Warm up by the fire",
+        "text": "The cold goes out of {party} like water out of a sponge.",
+        "effects": [
+          {
+            "type": "removeBuff",
+            "buff": "frostbitten",
+            "party": true
+          },
+          {
+            "type": "addBuff",
+            "buff": "hearth_warmth",
+            "party": true
+          }
+        ]
+      },
+      {
+        "label": "Stay the night as the Greyhelm's guest (once a day)",
+        "conditions": [
+          {
+            "type": "reputation",
+            "faction": "greyhelm_dwarves",
+            "min": 1000
+          },
+          {
+            "type": "notDoneToday",
+            "key": "pk_guest"
+          }
+        ],
+        "text": "A bed of furs by the fire, a dwarf's breakfast, and a blessing from the Hearthmother on the way out.",
+        "effects": [
+          {
+            "type": "markToday",
+            "key": "pk_guest"
+          },
+          {
+            "type": "removeBuff",
+            "buff": "frostbitten",
+            "party": true
+          },
+          {
+            "type": "addBuff",
+            "buff": "greyhelm_guest",
+            "party": true
+          },
+          {
+            "type": "heal",
+            "fraction": 1
+          }
+        ]
+      },
+      {
+        "label": "Turn in 5 Iron Tusk Insignias (40 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "tusk_insignia",
+            "count": 5
+          }
+        ],
+        "text": "Warden Kira counts them onto the table. \"Five fewer spears on our wall. Good.\"",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "tusk_insignia",
+            "count": 5
+          },
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 40
+          },
+          {
+            "type": "reputation",
+            "faction": "greyhelm_dwarves",
+            "amount": 100
+          }
+        ]
+      },
+      {
+        "label": "Leave"
+      }
+    ]
+  },
+  {
+    "id": "ancestor_wall",
+    "name": "The Ancestor Wall",
+    "icon": "🕯️",
+    "description": "The end of the Ancestor Shrine: a blank wall carved with the citadel between the peaks, a broken crown over it, and a single line of dwarf runes.",
+    "text": "The runes read: HOLLOWCROWN. WE BUILT IT. WE WILL TAKE IT BACK.",
+    "choices": [
+      {
+        "label": "Light a lamp for the ancestors (2 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 2
+          }
+        ],
+        "text": "Ancestor-Speaker Orla nods as the little flame catches.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 2
+          },
+          {
+            "type": "reputation",
+            "faction": "greyhelm_dwarves",
+            "amount": 20
+          }
+        ]
+      },
+      {
+        "label": "Leave"
+      }
+    ]
   }
 ]

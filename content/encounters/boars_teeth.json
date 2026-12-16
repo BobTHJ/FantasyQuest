@@ -1,0 +1,1356 @@
+[
+  {
+    "id": "pk_seek_shelter",
+    "type": "story",
+    "icon": "🌬️",
+    "text": "The squall hits like a falling wall: snow so thick {leader} can't see {party}'s own feet, and a wind that wants to throw everyone off the mountain. Out here, in this, a body can freeze in an hour.",
+    "choices": [
+      {
+        "label": "Run for the nearest shelter",
+        "effects": [
+          {
+            "type": "seekShelter",
+            "text": "{Party} turns and fights back down the trail, half-blind, to shelter.",
+            "noneText": "{Party} knows of no shelter near enough. There's nothing for it but to dig in behind a rock and wait."
+          }
+        ]
+      },
+      {
+        "label": "Dig in behind a rock and wait it out",
+        "text": "{Party} huddles in the lee of a boulder until the worst of it blows past. Cold, stiff, but alive."
+      },
+      {
+        "label": "Push on through it",
+        "text": "{Leader} pulls a scarf up over {his} face and leads {party} on into the white."
+      }
+    ]
+  },
+  {
+    "id": "pk_path_cairn_hut",
+    "type": "path",
+    "to": "pk_cairn_hut",
+    "text": "A thread of smoke in the lee of a boulder: a squat stone hut with a turf roof, built for exactly this kind of weather."
+  },
+  {
+    "id": "pk_path_ridges",
+    "type": "path",
+    "to": "pk_warring_ridges",
+    "text": "The road tops a saddle, and ahead the mountains break into a tangle of ridges, each with its own column of camp smoke."
+  },
+  {
+    "id": "pk_path_canyon",
+    "type": "path",
+    "to": "pk_shieldgate_canyon",
+    "text": "A side-track drops between two crags into a deep, shadowed canyon. At the bottom, a frozen river, and far along it, a wall of dressed stone."
+  },
+  {
+    "id": "pk_path_hold",
+    "type": "path",
+    "to": "pk_greyhelm_hold",
+    "text": "The Shieldgate opens a crack. A dwarf warden with a frost-rimed beard looks {party} up and down, then stands aside. \"In, then. Before the weather turns.\""
+  },
+  {
+    "id": "pk_path_bastion",
+    "type": "path",
+    "to": "pk_tusk_bastion",
+    "text": "On the best ridge in sight, a square fort of earth and stakes, laid out as neatly as a drill-yard, with a black boar standard over it."
+  },
+  {
+    "id": "pk_path_hush",
+    "type": "path",
+    "to": "pk_hush_pines",
+    "text": "Below the ridge, a dark hollow of old pines. No birds. Bone chimes tick in the wind. Big tracks in the snow."
+  },
+  {
+    "id": "pk_path_scree",
+    "type": "path",
+    "to": "pk_gnawbone_scree",
+    "text": "Thin smoke from under a cliff: a miserable huddle of goblin tents crammed onto a slope of loose stone."
+  },
+  {
+    "id": "pk_path_steps",
+    "type": "path",
+    "to": "pk_lantern_steps",
+    "text": "A line of pale lights climbing the mountainside, even in daylight: paper lanterns on poles, marking a stair cut into the rock."
+  },
+  {
+    "id": "pk_road_legion_patrol",
+    "type": "battle",
+    "icon": "🐗",
+    "provoked": true,
+    "text": "An Iron Tusk patrol marches down the road in step, two legionaries and a war-boar on a chain. \"Outlanders on Legion ground,\" says one. \"Toll is everything you carry.\"",
+    "monsters": [
+      {
+        "id": "iron_tusk_legionary",
+        "count": 2
+      },
+      {
+        "id": "war_boar",
+        "count": 1
+      }
+    ],
+    "onVictory": [],
+    "conditions": [
+      {
+        "type": "reputation",
+        "faction": "iron_tusk_legion",
+        "max": 999
+      }
+    ]
+  },
+  {
+    "id": "pk_road_eagles",
+    "type": "battle",
+    "icon": "🦅",
+    "provoked": true,
+    "text": "A shadow sweeps over the rocks, then another. Two crag eagles drop out of the sky, talons first.",
+    "monsters": [
+      {
+        "id": "crag_eagle",
+        "count": 2
+      }
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "pk_road_gnawbone_ambush",
+    "type": "battle",
+    "icon": "👺",
+    "provoked": true,
+    "text": "Stones rattle down the slope, and ragged goblins come over the rocks with bone knives and slings. \"Food! Give food!\"",
+    "monsters": [
+      {
+        "id": "gnawbone_scrapper",
+        "count": 2
+      },
+      {
+        "id": "gnawbone_slinger",
+        "count": 1
+      }
+    ],
+    "onVictory": [],
+    "conditions": [
+      {
+        "type": "reputation",
+        "faction": "gnawbone_tribe",
+        "max": 999
+      },
+      {
+        "type": "notFlag",
+        "flag": "pk_gnawbone_home"
+      }
+    ]
+  },
+  {
+    "id": "pk_road_gnawbone_children",
+    "type": "story",
+    "icon": "🧒",
+    "text": "Three goblin children, all ribs and ears, are picking through the frozen grass for anything to eat. They freeze when they see {party}, ready to run.",
+    "choices": [
+      {
+        "label": "Share some trail rations",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "trail_rations",
+            "count": 1
+          }
+        ],
+        "text": "The smallest one snatches the food and bolts. The other two stay long enough to stare, then follow. Later, a little cairn of pretty stones appears beside the road.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "trail_rations",
+            "count": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "gnawbone_tribe",
+            "amount": 120
+          }
+        ]
+      },
+      {
+        "label": "Leave them be",
+        "text": "They watch {party} out of sight."
+      }
+    ],
+    "conditions": [
+      {
+        "type": "notFlag",
+        "flag": "pk_gnawbone_home"
+      }
+    ]
+  },
+  {
+    "id": "pk_road_boundary_stone",
+    "type": "story",
+    "icon": "🗿",
+    "text": "An Iron Tusk boundary stone, man-high, topped with a boar's skull and carved with Legion marks: THIS GROUND IS THE LEGION'S.",
+    "choices": [
+      {
+        "label": "Topple it",
+        "text": "It takes all of {party} to rock it loose. It goes over with a crash that echoes off every peak. Somewhere, a Gnawbone lookout cheers.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "iron_tusk_legion",
+            "amount": -100
+          },
+          {
+            "type": "reputation",
+            "faction": "gnawbone_tribe",
+            "amount": 60
+          },
+          {
+            "type": "factionStat",
+            "faction": "iron_tusk_legion",
+            "stat": "dominion",
+            "amount": -2
+          }
+        ]
+      },
+      {
+        "label": "Leave it standing"
+      }
+    ]
+  },
+  {
+    "id": "pk_road_frozen_traveller",
+    "type": "story",
+    "icon": "🥶",
+    "text": "A figure sits against a rock beside the road, quite still, rimed white. A pedlar, from the pack; frozen where the squall caught him, a day's walk from anywhere.",
+    "choices": [
+      {
+        "label": "Search the pack",
+        "text": "Hot-water bottles, gone cold. Wool socks. A purse. A note in a careful hand: \"Weather turns fast up here. Next time, the fur cloak.\"",
+        "effects": [
+          {
+            "type": "rollLoot",
+            "table": "coin_purse"
+          },
+          {
+            "type": "giveItem",
+            "item": "trail_rations",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "label": "Build a cairn over him",
+        "text": "{Party} piles stones over the pedlar. It takes a while. A pair of Greyhelm wardens, passing later, see it and touch their helms.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "greyhelm_dwarves",
+            "amount": 60
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pk_road_warden_patrol",
+    "type": "story",
+    "icon": "⛏️",
+    "text": "Four dwarves in frost-rimed mail come down the road, hammers on their shoulders: Greyhelm wardens on patrol. Their leader looks {party} over, and lingers on {leader}'s clothes.",
+    "choices": [
+      {
+        "label": "Greet them",
+        "text": "\"Travellers! You'll want furs before the weather turns, or you'll want a grave after. Hakon at the Hearth Hall sells both. Well, the furs.\" They laugh, and march on.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "greyhelm_dwarves",
+            "amount": 30
+          }
+        ]
+      },
+      {
+        "label": "Ask the way to their hold",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "pk_warden_directions"
+          }
+        ],
+        "text": "The warden points with her hammer. \"Down that side-track, into the canyon, follow the river to the wall. Knock politely.\"",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "pk_warden_directions"
+          },
+          {
+            "type": "openPath",
+            "from": "pk_tusk_road",
+            "to": "pk_shieldgate_canyon"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pk_road_tithe_procession",
+    "type": "story",
+    "icon": "⛓️",
+    "text": "A grim column comes up the road: a hobgoblin drover with a whip, and behind him, roped together, a dozen goblins who are not quite walking right. Their eyes are open. They don't blink. Each one has a crown branded on its forehead. A Pale Lantern shaman walks at the back, swinging a lamp and muttering.",
+    "choices": [
+      {
+        "label": "Follow them at a distance",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "pk_tithe_seen"
+          }
+        ],
+        "text": "{Party} follows the procession to a stair of lanterns climbing the mountainside, where the shamans bow it upward and look away. The drover turns back at the first bend; the dead go on alone, up into the cloud, toward a bell that tolls once.",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "pk_tithe_seen"
+          },
+          {
+            "type": "openPath",
+            "from": "pk_warring_ridges",
+            "to": "pk_lantern_steps"
+          },
+          {
+            "type": "discover",
+            "kind": "locations",
+            "id": "pk_lantern_steps"
+          }
+        ]
+      },
+      {
+        "label": "Attack the drover",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "pk_tithe_convoy"
+          }
+        ]
+      },
+      {
+        "label": "Let them pass",
+        "text": "The dead shuffle by. None of them look at {party}. That's somehow worse."
+      }
+    ]
+  },
+  {
+    "id": "pk_tithe_convoy",
+    "type": "battle",
+    "icon": "⛓️",
+    "provoked": true,
+    "text": "The drover cracks his whip, and the dead turn round together.",
+    "monsters": [
+      {
+        "id": "tithe_drover",
+        "count": 1
+      },
+      {
+        "id": "tithed_thrall",
+        "count": 2
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The convoy breaks. Without the drover's whip, the last of the Tithed sit down in the snow and are still."
+      },
+      {
+        "type": "factionStat",
+        "faction": "hollow_crown",
+        "stat": "hunger",
+        "amount": -10
+      },
+      {
+        "type": "factionStat",
+        "faction": "iron_tusk_legion",
+        "stat": "dominion",
+        "amount": -5
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "pk_free_the_tithe",
+            "status": "active"
+          }
+        ],
+        "then": [
+          {
+            "type": "questProgress",
+            "quest": "pk_free_the_tithe"
+          }
+        ]
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "pk_hunger_started"
+          }
+        ],
+        "then": [
+          {
+            "type": "setFlag",
+            "flag": "pk_hunger_started"
+          },
+          {
+            "type": "factionStat",
+            "faction": "hollow_crown",
+            "stat": "hunger",
+            "set": 0
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pk_ridge_skirmish",
+    "type": "story",
+    "icon": "⚔️",
+    "text": "Over the next rise, a skirmish: an Iron Tusk squad has caught a Gnawbone foraging party in the open, and the goblins are losing.",
+    "choices": [
+      {
+        "label": "Help the Gnawbone",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "pk_skirmish_vs_legion"
+          }
+        ]
+      },
+      {
+        "label": "Help the Legion",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "pk_skirmish_vs_gnawbone"
+          }
+        ]
+      },
+      {
+        "label": "Stay out of it",
+        "text": "It's over quickly. The Legion marches on, and the Gnawbone carry their dead home."
+      }
+    ]
+  },
+  {
+    "id": "pk_skirmish_vs_legion",
+    "type": "battle",
+    "icon": "⚔️",
+    "provoked": true,
+    "text": "{Party} comes down the slope into the Legion's flank.",
+    "monsters": [
+      {
+        "id": "iron_tusk_legionary",
+        "count": 2
+      },
+      {
+        "id": "iron_tusk_warcaster",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The legionaries fall back in good order. The Gnawbone foragers stare at {party}, then grab their sacks and run for home."
+      },
+      {
+        "type": "reputation",
+        "faction": "gnawbone_tribe",
+        "amount": 150
+      },
+      {
+        "type": "factionStat",
+        "faction": "iron_tusk_legion",
+        "stat": "dominion",
+        "amount": -3
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "pk_pushed_out",
+            "status": "active"
+          }
+        ],
+        "then": [
+          {
+            "type": "questProgress",
+            "quest": "pk_pushed_out"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pk_skirmish_vs_gnawbone",
+    "type": "battle",
+    "icon": "⚔️",
+    "provoked": true,
+    "text": "{Party} falls in beside the legionaries.",
+    "monsters": [
+      {
+        "id": "gnawbone_scrapper",
+        "count": 2
+      },
+      {
+        "id": "gnawbone_slinger",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The Gnawbone scatter. The squad's leader gives {party} a short, approving nod."
+      },
+      {
+        "type": "reputation",
+        "faction": "iron_tusk_legion",
+        "amount": 150
+      },
+      {
+        "type": "factionStat",
+        "faction": "iron_tusk_legion",
+        "stat": "dominion",
+        "amount": 3
+      }
+    ]
+  },
+  {
+    "id": "pk_ridge_legion_column",
+    "type": "battle",
+    "icon": "🐗",
+    "provoked": true,
+    "text": "A Legion column on the march: a centurion on foot, shouting the step, with legionaries behind him. He sees {party} and raises a fist. The column halts, and turns.",
+    "monsters": [
+      {
+        "id": "iron_tusk_centurion",
+        "count": 1
+      },
+      {
+        "id": "iron_tusk_legionary",
+        "count": 2
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "factionStat",
+        "faction": "iron_tusk_legion",
+        "stat": "dominion",
+        "amount": -3
+      }
+    ],
+    "conditions": [
+      {
+        "type": "reputation",
+        "faction": "iron_tusk_legion",
+        "max": 999
+      }
+    ]
+  },
+  {
+    "id": "pk_ridge_hollow_eye_hunt",
+    "type": "battle",
+    "icon": "🐻",
+    "provoked": true,
+    "text": "The pines go quiet. Then a net comes out of nowhere, and a bugbear the size of a door comes after it.",
+    "monsters": [
+      {
+        "id": "hollow_eye_stalker",
+        "count": 1
+      },
+      {
+        "id": "hollow_eye_trapper",
+        "count": 1
+      }
+    ],
+    "onVictory": [],
+    "conditions": [
+      {
+        "type": "reputation",
+        "faction": "hollow_eye_clan",
+        "max": 999
+      }
+    ]
+  },
+  {
+    "id": "pk_ridge_war_boars",
+    "type": "battle",
+    "icon": "🐗",
+    "provoked": true,
+    "text": "Two escaped war-boars are rooting in a hollow, iron-capped tusks and all. They look up, and charge.",
+    "monsters": [
+      {
+        "id": "war_boar",
+        "count": 2
+      }
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "pk_ridge_battlefield",
+    "type": "story",
+    "icon": "🪖",
+    "text": "Yesterday's battlefield: broken spears, a dead war-boar, and the scavengers already at work. Nobody has come for the fallen, of either side.",
+    "choices": [
+      {
+        "label": "Search the field",
+        "text": "{Party} picks through what the crows have left.",
+        "effects": [
+          {
+            "type": "rollLoot",
+            "table": "pk_legion_spoils"
+          },
+          {
+            "type": "rollLoot",
+            "table": "pk_boar_parts"
+          }
+        ]
+      },
+      {
+        "label": "Leave it to the crows"
+      }
+    ]
+  },
+  {
+    "id": "pk_ridge_lantern_gatherers",
+    "type": "story",
+    "icon": "🏮",
+    "text": "Two Pale Lantern acolytes are working across the battlefield with a cart, lifting the goblin dead onto it, one by one, and muttering over each. They freeze when they see {party}. Their eyes go to the cart, and up the mountain, and back.",
+    "choices": [
+      {
+        "label": "Ask where they're taking the dead",
+        "text": "\"Up,\" whispers one. \"Everything goes up. The King counts them. If the count is short, he comes to count the living.\" They bow, very low, and go on with their work.",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "pk_lanterns_spoke"
+          },
+          {
+            "type": "reputation",
+            "faction": "pale_lanterns",
+            "amount": 40
+          }
+        ]
+      },
+      {
+        "label": "Stop them",
+        "text": "{Party} blocks the cart. The acolytes don't fight; they just sit down and wait, shaking. In the end, {party} buries the dead in a cairn, and the acolytes help. They seem relieved.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "pale_lanterns",
+            "amount": 80
+          },
+          {
+            "type": "factionStat",
+            "faction": "hollow_crown",
+            "stat": "hunger",
+            "amount": -3
+          },
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "notFlag",
+                "flag": "pk_hunger_started"
+              }
+            ],
+            "then": [
+              {
+                "type": "setFlag",
+                "flag": "pk_hunger_started"
+              },
+              {
+                "type": "factionStat",
+                "faction": "hollow_crown",
+                "stat": "hunger",
+                "set": 0
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave them to it"
+      }
+    ]
+  },
+  {
+    "id": "pk_legion_triumph",
+    "type": "story",
+    "icon": "🐗",
+    "text": "A war horn sounds from the Tusk Bastion, long and triumphant, and is answered from the Hush Pines, and from the Gnawbone Scree, where black boar standards now fly. The Iron Tusk Legion has won the ridges.",
+    "choices": [
+      {
+        "label": "Watch the standards go up",
+        "text": "The Boar's Teeth belong to the Legion now.",
+        "effects": [
+          {
+            "type": "setZoneState",
+            "zone": "boars_teeth",
+            "state": "iron_tusk_ascendant"
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "type": "zoneState",
+        "zone": "boars_teeth",
+        "states": [
+          "tithe_peace",
+          "whiteout"
+        ]
+      },
+      {
+        "type": "factionStat",
+        "faction": "iron_tusk_legion",
+        "stat": "dominion",
+        "min": 100
+      }
+    ]
+  },
+  {
+    "id": "pk_dead_march_begins",
+    "type": "story",
+    "icon": "💀",
+    "text": "At noon, every bell in the Hollowcrown rings at once. The sound rolls down off the peaks, over every ridge and snowfield, and the Pale Lanterns drop their lamps and run. Up the mountain, the citadel's gates are opening.",
+    "choices": [
+      {
+        "label": "Run for the canyon",
+        "text": "The Hollow King's hunger has broken loose. The dead are marching.",
+        "effects": [
+          {
+            "type": "setZoneState",
+            "zone": "boars_teeth",
+            "state": "dead_march"
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "type": "zoneState",
+        "zone": "boars_teeth",
+        "states": [
+          "tithe_peace",
+          "whiteout",
+          "iron_tusk_ascendant"
+        ]
+      },
+      {
+        "type": "factionStat",
+        "faction": "hollow_crown",
+        "stat": "hunger",
+        "min": 100
+      }
+    ]
+  },
+  {
+    "id": "pk_canyon_hollow_eye_raid",
+    "type": "battle",
+    "icon": "🐻",
+    "provoked": true,
+    "text": "Two bugbears drop from a ledge onto the canyon path, between {party} and the Shieldgate. Up on the wall, a horn sounds.",
+    "monsters": [
+      {
+        "id": "hollow_eye_stalker",
+        "count": 2
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "reputation",
+        "faction": "greyhelm_dwarves",
+        "amount": 40
+      }
+    ],
+    "conditions": [
+      {
+        "type": "reputation",
+        "faction": "hollow_eye_clan",
+        "max": 999
+      }
+    ]
+  },
+  {
+    "id": "pk_canyon_frozen_falls",
+    "type": "story",
+    "icon": "🧊",
+    "text": "A frozen waterfall hangs down the canyon wall, and behind the ice something glints: a seam of pale metal, cold-bright, in the bare rock.",
+    "choices": [
+      {
+        "label": "Climb up behind the ice and dig it out",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "pk_canyon_climb"
+          }
+        ]
+      },
+      {
+        "label": "Leave it"
+      }
+    ]
+  },
+  {
+    "id": "pk_canyon_climb",
+    "type": "storyChallenge",
+    "name": "Behind the Ice",
+    "icon": "🧊",
+    "text": "The ice is slick, the rock is worse, and a long way down is the river.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "pk_cc_1",
+        "name": "Find a way up",
+        "label": "Find a way up",
+        "attribute": "agility",
+        "difficulty": 14,
+        "who": "choose",
+        "text": "Hand- and foot-holds in the frozen falls.",
+        "onSuccess": {
+          "text": "Up, a hold at a time."
+        },
+        "onFailure": {
+          "text": "A foothold breaks away. A long slide, a hard stop."
+        }
+      },
+      {
+        "id": "pk_cc_2",
+        "name": "Chip out the seam",
+        "label": "Chip out the seam",
+        "attribute": "strength",
+        "difficulty": 14,
+        "who": "choose",
+        "text": "The ore is locked in hard, cold rock.",
+        "onSuccess": {
+          "text": "A fist of pale, freezing ore comes free."
+        },
+        "onFailure": {
+          "text": "The pick skids off. The seam barely chips."
+        }
+      },
+      {
+        "id": "pk_cc_3",
+        "name": "Get down again",
+        "label": "Get down again",
+        "attribute": "dexterity",
+        "difficulty": 13,
+        "who": "choose",
+        "text": "Down is always harder.",
+        "onSuccess": {
+          "text": "Back on the ground, ore and all."
+        },
+        "onFailure": {
+          "text": "The last few yards are a fall."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "{Party} comes down with a lump of frostsilver ore, and frozen fingers.",
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "frostsilver_ore",
+          "count": 1
+        },
+        {
+          "type": "rollLoot",
+          "table": "pk_canyon_rock"
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "Bruised, frozen, and empty-handed.",
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            4,
+            8
+          ],
+          "damageType": "bludgeoning"
+        }
+      ]
+    }
+  },
+  {
+    "id": "pk_canyon_wall_drill",
+    "type": "story",
+    "icon": "🛡️",
+    "text": "On top of the Shieldgate wall, the Greyhelm wardens are drilling with hammers and crossbows, the clatter echoing down the canyon. Warden Kira, at the end of the line, waves {party} up.",
+    "choices": [
+      {
+        "label": "Join the drill",
+        "text": "An hour of hammer-drill with dwarves who never seem to tire. {Party} comes down sore, and somewhat better at it.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "greyhelm_dwarves",
+            "amount": 50
+          },
+          {
+            "type": "giveXp",
+            "amount": 5
+          }
+        ]
+      },
+      {
+        "label": "Wave back"
+      }
+    ]
+  },
+  {
+    "id": "pk_hold_drinking_contest",
+    "type": "story",
+    "icon": "🍺",
+    "text": "A long table, two dwarves, forty mugs of stout, and a crowd. \"Outlander! Outlander! Sit, sit, we need a third.\"",
+    "choices": [
+      {
+        "label": "Sit down and drink (5 gold stake)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 5
+          }
+        ],
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 5
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 2,
+                "effects": [
+                  {
+                    "type": "text",
+                    "text": "Somehow, unbelievably, {leader} is the last one sitting up. The hall roars."
+                  },
+                  {
+                    "type": "giveItem",
+                    "item": "gold",
+                    "count": 20
+                  },
+                  {
+                    "type": "reputation",
+                    "faction": "greyhelm_dwarves",
+                    "amount": 60
+                  },
+                  {
+                    "type": "addBuff",
+                    "buff": "hearth_warmth",
+                    "party": true
+                  }
+                ]
+              },
+              {
+                "weight": 3,
+                "effects": [
+                  {
+                    "type": "text",
+                    "text": "{Leader} wakes up under the table with a dwarf's cloak for a blanket. Everyone is very friendly about it."
+                  },
+                  {
+                    "type": "reputation",
+                    "faction": "greyhelm_dwarves",
+                    "amount": 30
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Just watch",
+        "text": "It ends, as these things do, with everyone singing."
+      }
+    ]
+  },
+  {
+    "id": "pk_hold_forge_errand",
+    "type": "story",
+    "icon": "⚒️",
+    "text": "A forge-apprentice is struggling up a stair with a sack of coal bigger than he is. \"Forgemaster needs this an hour ago,\" he gasps.",
+    "choices": [
+      {
+        "label": "Carry it down to the Deep Forge",
+        "text": "Forgemaster Durgan grunts thanks without looking up, then looks up, and grunts again, slightly warmer.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "greyhelm_dwarves",
+            "amount": 40
+          },
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 6
+          }
+        ]
+      },
+      {
+        "label": "Wish him luck"
+      }
+    ]
+  },
+  {
+    "id": "pk_hold_ancestor_tale",
+    "type": "story",
+    "icon": "🕯️",
+    "text": "In a side-hall, Ancestor-Speaker Orla is telling the dwarf children the old story: how the Greyhelm built the Hollowcrown between the peaks, the greatest hall under the sky; and how, one winter, the dead came up out of its deepest vaults and took it.",
+    "choices": [
+      {
+        "label": "Listen to the end",
+        "text": "\"And the King who rose from the vaults was hollow inside, where his heart should be. And he put on the crown of the Greyhelm, and it went hollow too. And our grandmothers' grandmothers came here, to the Shieldgate, and swore an oath: one day, we take it back.\" The children look at {party}. So does Orla.",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "pk_heard_hollowcrown"
+          },
+          {
+            "type": "reputation",
+            "faction": "greyhelm_dwarves",
+            "amount": 40
+          }
+        ]
+      },
+      {
+        "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "pk_hold_peddler",
+    "type": "story",
+    "icon": "🎒",
+    "text": "A travelling dwarf pedlar has spread a blanket in a corner of the market stair: wool socks, flasks of cider, and, under a cloth, a lump of something pale.",
+    "choices": [
+      {
+        "label": "Buy a hot cider (6 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 6
+          }
+        ],
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 6
+          },
+          {
+            "type": "giveItem",
+            "item": "hot_cider",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "label": "Buy the frostsilver (60 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 60
+          },
+          {
+            "type": "notDoneToday",
+            "key": "pk_peddler_frost"
+          }
+        ],
+        "text": "\"Don't tell the Forgemaster where you got it.\"",
+        "effects": [
+          {
+            "type": "markToday",
+            "key": "pk_peddler_frost"
+          },
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 60
+          },
+          {
+            "type": "giveItem",
+            "item": "frostsilver_ore",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "label": "Browse and move on"
+      }
+    ]
+  },
+  {
+    "id": "pk_vorkh_fight",
+    "type": "battle",
+    "icon": "🐗",
+    "provoked": true,
+    "text": "Legate Vorkh raises his glaive in salute, a professional greeting another, and attacks.",
+    "monsters": [
+      {
+        "id": "legate_vorkh",
+        "count": 1
+      },
+      {
+        "id": "iron_tusk_legionary",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The Legate goes down on one knee, and the Legion's square breaks. By nightfall, the story is on every ridge."
+      },
+      {
+        "type": "factionStat",
+        "faction": "iron_tusk_legion",
+        "stat": "dominion",
+        "amount": -30
+      },
+      {
+        "type": "setFlag",
+        "flag": "pk_vorkh_beaten"
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "pk_break_the_legion",
+            "status": "active"
+          }
+        ],
+        "then": [
+          {
+            "type": "questProgress",
+            "quest": "pk_break_the_legion"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pk_hush_fight",
+    "type": "battle",
+    "icon": "🐻",
+    "provoked": true,
+    "text": "Grandmother Hush stands up out of the dark, and up, and up.",
+    "monsters": [
+      {
+        "id": "grandmother_hush",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "setFlag",
+        "flag": "pk_hush_beaten"
+      }
+    ]
+  },
+  {
+    "id": "pk_gnawbone_den_assault",
+    "type": "battle",
+    "icon": "🦴",
+    "provoked": true,
+    "text": "The Gnawbone's old den, on the best grazing ridge, is an Iron Tusk outpost now: a palisade, a war-boar pen, and the Gnawbone totem nailed over the gate as a trophy.",
+    "monsters": [
+      {
+        "id": "iron_tusk_centurion",
+        "count": 1
+      },
+      {
+        "id": "iron_tusk_legionary",
+        "count": 2
+      },
+      {
+        "id": "war_boar",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The outpost burns. {Leader} pulls the Gnawbone totem down off the gate."
+      },
+      {
+        "type": "giveItem",
+        "item": "gnawbone_totem",
+        "count": 1
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "pk_gnawbone_home",
+            "status": "active"
+          }
+        ],
+        "then": [
+          {
+            "type": "questProgress",
+            "quest": "pk_gnawbone_home"
+          }
+        ]
+      },
+      {
+        "type": "factionStat",
+        "faction": "iron_tusk_legion",
+        "stat": "dominion",
+        "amount": -10
+      }
+    ]
+  },
+  {
+    "id": "pk_scree_eviction",
+    "type": "battle",
+    "icon": "🦴",
+    "provoked": true,
+    "text": "Quartermaster Grell's orders were simple: the Gnawbone leave the Scree, or the Gnawbone are buried in it. Mother Nettlebite's warriors stand in front of the tents with bone knives.",
+    "monsters": [
+      {
+        "id": "gnawbone_scrapper",
+        "count": 3
+      },
+      {
+        "id": "gnawbone_slinger",
+        "count": 2
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The Gnawbone break, gather up their children, and go down the mountain, toward the Kedric Valley. They won't be coming back."
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "pk_break_gnawbone",
+            "status": "active"
+          }
+        ],
+        "then": [
+          {
+            "type": "questProgress",
+            "quest": "pk_break_gnawbone"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pk_ledger_theft",
+    "type": "storyChallenge",
+    "name": "The Quartermaster's Tent",
+    "icon": "📒",
+    "text": "The Bastion at night: sentries on the rampart, a lamp in the Quartermaster's tent, and Grell snoring in his chair with the ledger on his knees.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "pk_lt_1",
+        "name": "Get over the rampart",
+        "label": "Get over the rampart",
+        "attribute": "agility",
+        "difficulty": 15,
+        "who": "choose",
+        "text": "Between two sentries, in the dark.",
+        "onSuccess": {
+          "text": "Over and down into the shadows."
+        },
+        "onFailure": {
+          "text": "A sentry turns. {Party} freezes, and waits a long time."
+        }
+      },
+      {
+        "id": "pk_lt_2",
+        "name": "Lift the ledger",
+        "label": "Lift the ledger",
+        "attribute": "dexterity",
+        "difficulty": 16,
+        "who": "choose",
+        "text": "Off a sleeping hobgoblin's knees.",
+        "onSuccess": {
+          "text": "Grell snores on, lighter by one book."
+        },
+        "onFailure": {
+          "text": "Grell stirs and mutters. Too close."
+        }
+      },
+      {
+        "id": "pk_lt_3",
+        "name": "Get out",
+        "label": "Get out",
+        "attribute": "perception",
+        "difficulty": 14,
+        "who": "choose",
+        "text": "The sentries change at midnight.",
+        "onSuccess": {
+          "text": "Out the way {party} came, as the new watch climbs up."
+        },
+        "onFailure": {
+          "text": "A shout. Torches. A run for the ditch."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "{Party} is over the ditch and away with the Tithe Ledger before anyone knows it's gone.",
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "tithe_ledger",
+          "count": 1
+        },
+        {
+          "type": "setFlag",
+          "flag": "pk_ledger_taken"
+        },
+        {
+          "type": "questProgress",
+          "quest": "pk_the_ledger"
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "The alarm goes up. {Party} gets out of the Bastion with nothing but a few new bruises. Better luck another night.",
+      "effects": [
+        {
+          "type": "reputation",
+          "faction": "iron_tusk_legion",
+          "amount": -150
+        }
+      ]
+    }
+  }
+]
