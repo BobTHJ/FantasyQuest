@@ -313,9 +313,10 @@ async function saves(request, env, url, user) {
         const row = await env.DB.prepare('SELECT rev FROM saves WHERE user_id = ? AND slot_id = ?').bind(user.id, id).first();
         return json({ ok: true, rev: row?.rev ?? 1 });
       }
-      if (base == null) {
-        await env.DB.prepare('UPDATE saves SET data = ?, updated_at = ?, rev = rev + 1 WHERE user_id = ? AND slot_id = ?').bind(text, now, user.id, id).run();
-        return json({ ok: true, rev: (existing.rev ?? 0) + 1 });
+      if (base == null) { // a page still running the old code (no revisions): only until the new code has saved once
+        if ((existing.rev ?? 0) > 0) return json({ ok: false, conflict: true, rev: existing.rev, error: 'Reload the page: this character is newer on the server.' }, 409);
+        await env.DB.prepare('UPDATE saves SET data = ?, updated_at = ? WHERE user_id = ? AND slot_id = ? AND rev = 0').bind(text, now, user.id, id).run();
+        return json({ ok: true, rev: 0 });
       }
       const r = await env.DB.prepare('UPDATE saves SET data = ?, updated_at = ?, rev = rev + 1 WHERE user_id = ? AND slot_id = ? AND rev = ?').bind(text, now, user.id, id, Number(base)).run();
       if (!(r.meta?.changes > 0)) {
