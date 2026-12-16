@@ -1439,6 +1439,13 @@ Waxed Fishing Waders, Hunter's Bracers, Herbalist's Silk Gloves). There are twel
   Tusk-scarred Seam (Warring Ridges) · Archaeology: Ruined Waystation (King's Road), Half-buried Caravan (Scorchstone
   Badlands) · Ley Draining: Rime-ley Seep (Rimeholl), Sun-charged Glass (Glass Flats) · Herbalism: Alpine Meadow (High
   Snows), Gorge Herb Ledge (Kedra Gorge), Sea-cliff Herbs (Shoreline).
+- **Every gathered item has a use or says it doesn't** (23 more recipes): the sea catch (Fried Razor Clams, Prawn Skewers,
+  Beach-Grilled Surfperch, Charred Octopus), Mud Carp Stew and Bone-and-Gristle Broth; Sticky Slime Flask, Brine Tonic,
+  Ghostward Draught, Glamour Draught, Draught of the Alpha (new buffs Ghostward, Glamoured, Alpha Fury); Rune of the Deep;
+  Wisp Lantern; Wishbone Charm and Abyssal Pearl Pendant; Rocbone Longbow and Heartwood Totem; Crab-Claw Gauntlets and
+  Snapjaw Shield; Slime-Sealed Boots, Roachshell Buckler, Wyrmling-Scale Bracers and Verdigrax Scale Mail. Barnaby Hook
+  pays 60 gold for a Many-Eyed Fish. Items that exist only to be sold (the archaeology relics, the Krunk Bobblehead,
+  Caravan Trade Goods) say so in their description.
 - **Recipe tooltips:** a pattern's "makes …" names the product as a chip; hovering, focusing or tapping it shows the whole
   item (shop rows, item details). On inventory tiles the tile's own tooltip shows the product under "📐 Makes".
 
