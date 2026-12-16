@@ -1212,6 +1212,15 @@ export function createGame(db, initialState, { onChange } = {}) {
 
   function repairState() {
     if (!state.player) state.player = newPlayer(db); // saves from before combat existed
+    // "Homeward, Apprentice" was folded into "Ezroth's Missing Apprentice" (find her, then walk her home).
+    const homeward = state.quests?.ezroth_apprentice_homeward;
+    if (homeward) {
+      if (homeward.status !== 'done') {
+        const lost = state.quests.ezroth_lost_apprentice ?? {};
+        state.quests.ezroth_lost_apprentice = { ...lost, status: 'active', progress: [1, homeward.progress?.[0] ?? 0], ready: false, seen: null };
+      }
+      delete state.quests.ezroth_apprentice_homeward;
+    }
     replaceOldItems();
     state.player.xp ??= xpForLevel(state.player.stats.level ?? 0); // saves from before XP existed
     state.player.levelPoints ??= 0;

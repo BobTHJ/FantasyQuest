@@ -1536,7 +1536,7 @@ Twelve trinkets with effects you won't find on other gear:
 |---|---|---|---|
 | Hedda's Midwinter Remedy | Hedda (her trainer encounter) | Leave her Fever Tonic at Marta's door (delivery button in the village), then bring 3 Feverfew, 3 Yarrow and 1 Frostmint | Village rep, Soothing Salve pattern |
 | The Smith's Lost Hammer | Dagny | **Nettle's Locked Case** at the Thornfang camp: buy the hammer (80 gold), haggle (Story Challenge, 30 gold) or steal it (Story Challenge; Thornfang rep −250, or −150 if caught) | Village-Forged Longsword |
-| Ezroth's Missing Apprentice | Ezroth | Find her in the Greenwood, bewitched by ley magic, and calm her (a fight beside a dryad). She then joins you: **Homeward, Apprentice** escorts her to the tower | Ezroth teaches Ley Draining, 2 Ley Crystals |
+| Ezroth's Missing Apprentice | Ezroth | One quest, in order: find her in the Greenwood, bewitched by ley magic, and calm her (a fight against her and a dryad); she then joins the party (an escort goal with `"joinLater": true`) to be walked home to the tower. (It used to be two quests; old saves are folded into this one.) | Ezroth teaches Ley Draining, 2 Ley Crystals |
 | Bess's Harvest Supper | Bess | Bring a Roast Fowl Feast and 3 Wild Berry Tarts | Well-Seasoned Pot (trinket: +1 Cooking, luck), gold |
 | Barnaby's Last Big Catch | Barnaby Hook | Bring one Abyssal Angler | Lucky Fishhook Charm (trinket: +1 Fishing, luck) |
 | Letters for the Lost | Sister Morwenna | Deliver 3 mourning letters: the Barnacle, the Long Pier, Warehouse Row. The last is a Brine Choir drop point (an Omen); tell Inspector Dunmore (Tide −5, Guard rep) or keep quiet | Gold |

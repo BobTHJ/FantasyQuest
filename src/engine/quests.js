@@ -20,7 +20,8 @@
 // Goal types (all tracked at once, in any order):
 //   kill    { monster | mobType and/or race, count } — defeat X of a monster, or of any monster of a mob type and/or race
 //   gather  { item, count, keep? }                — have X of an item; handed over on turn-in unless keep
-//   escort  { npc, to }                           — the NPC joins the party (and fights) until you reach location "to"
+//   escort  { npc, to, joinLater? }               — the NPC joins the party (and fights) until you reach location "to"
+//           (joinLater, in an "inOrder" quest: joins only once the goals before it are done)
 //   deliver { item, location, count?, button?, deliverText?, effects? } — hand items over at a place: arriving
 //           there with the item shows a button ("🎒 Drop off the satchel") that takes it and completes the goal
 //   use     { item, location?, count }            — use an item X times (optionally at one location)
@@ -197,14 +198,7 @@ export function acceptQuest(ctx, id) {
   ctx.log(`New quest: ${label(quest, id)}`, 'quest', { kind: 'quests', id });
   if (quest.offerText) ctx.log(quest.offerText);
   if (quest.timeLimit) ctx.log(`Time limit: ${describeTimeLimit(quest.timeLimit)}.`, 'quest');
-  for (const g of quest.goals ?? []) {
-    if (g.type !== 'escort') continue;
-    const followers = (state.party.followers ??= []);
-    if (!followers.includes(g.npc)) followers.push(g.npc);
-    delete (state.party.followerHp ??= {})[g.npc]; // joins at full health
-    discover(ctx, 'npcs', g.npc, { quiet: true });
-    ctx.log(`${label(db.npcs?.[g.npc], g.npc)} joins the party. Keep them alive!`, 'reward', { kind: 'npcs', id: g.npc });
-  }
+  joinEscorts(ctx, id);
   applyEffects(ctx, quest.onAccept);
   checkEscorts(ctx); // already standing at an escort's destination
   noteProgress(ctx);
@@ -337,6 +331,27 @@ function eachActiveGoal(db, state, type, fn, { ignoreOrder = false } = {}) {
     const quest = db.quests?.[id];
     (quest?.goals ?? []).forEach((g, i) => { if (g.type === type && (ignoreOrder || goalOpen(db, state, quest, id, i))) fn(g, i, q, id); });
   }
+}
+
+/**
+ * Escorted NPCs join the party when the quest is accepted; an escort goal with "joinLater": true in an "inOrder" quest
+ * joins only once every goal before it is done (find the apprentice, then she joins and is walked home).
+ */
+function joinEscorts(ctx, id) {
+  const { db, state } = ctx;
+  const quest = db.quests?.[id];
+  const q = state.quests?.[id];
+  if (!quest || q?.status !== 'active') return;
+  const progress = goalProgress(db, state, id);
+  (quest.goals ?? []).forEach((g, i) => {
+    if (g.type !== 'escort' || (progress[i] ?? 0) >= 1 || (g.joinLater && !goalOpen(db, state, quest, id, i))) return;
+    const followers = (state.party.followers ??= []);
+    if (followers.includes(g.npc)) return;
+    followers.push(g.npc);
+    delete (state.party.followerHp ??= {})[g.npc]; // joins at full health
+    discover(ctx, 'npcs', g.npc, { quiet: true });
+    ctx.log(`${label(db.npcs?.[g.npc], g.npc)} joins the party. Keep them alive!`, 'reward', { kind: 'npcs', id: g.npc });
+  });
 }
 
 /** Can this goal make progress yet? Always, unless the quest is "inOrder" and an earlier goal isn't done. */
@@ -495,6 +510,7 @@ export function noteProgress(ctx) {
       }
     });
     q.seen = now;
+    joinEscorts(ctx, id); // an "inOrder" escort whose turn has come
     const ready = isReady(db, state, id);
     if (ready && !q.ready) {
       const who = turnInNpcs(db, id).map((n) => label(db.npcs?.[n], n));
