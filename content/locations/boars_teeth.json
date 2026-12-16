@@ -150,6 +150,10 @@
       {
         "id": "pk_undercroft",
         "distance": 2
+      },
+      {
+        "id": "pk_citadel_approach",
+        "distance": 4
       }
     ],
     "encounters": [
@@ -229,6 +233,16 @@
       {
         "id": "pk_path_snows",
         "weight": 2
+      },
+      {
+        "id": "pk_path_approach_ridges",
+        "weight": 1,
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "pk_tithe_known"
+          }
+        ]
       }
     ],
     "gathering": [
@@ -312,6 +326,10 @@
       {
         "id": "pk_warring_ridges",
         "distance": 2
+      },
+      {
+        "id": "pk_citadel_approach",
+        "distance": 3
       }
     ],
     "npcs": [
@@ -319,7 +337,8 @@
     ],
     "objects": [
       "lantern_steps_shrine"
-    ]
+    ],
+    "encounters": []
   },
   {
     "id": "pk_shieldgate_canyon",
@@ -838,6 +857,11 @@
       {
         "id": "pk_barrow_of_gorrath",
         "distance": 2
+      },
+      {
+        "id": "pk_hc_ossuary_barracks",
+        "distance": 3,
+        "oneWay": true
       }
     ],
     "maze": {
@@ -926,6 +950,16 @@
       {
         "id": "pk_dead_march_begins",
         "weight": 60
+      },
+      {
+        "id": "pk_uc_backdoor",
+        "weight": 1,
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "pk_hc_reached_2"
+          }
+        ]
       }
     ],
     "gathering": [
@@ -952,6 +986,349 @@
     ],
     "objects": [
       "barrow_door"
+    ]
+  },
+  {
+    "id": "pk_citadel_approach",
+    "name": "The Hollowcrown Road",
+    "icon": "🏰",
+    "zone": "boars_teeth",
+    "description": "The Tithe road's last miles, climbing between the two highest peaks to a saddle of black rock, and on it, the Hollowcrown: a citadel of grey Greyhelm stone, six tiers high, its towers crowned with iron spikes, its great bell silent in the top-most aerie. Crows circle it. Nothing else does.",
+    "emptyText": "Wind moans through the citadel's empty windows. Very faintly, from somewhere inside, a choir is singing.",
+    "connections": [
+      {
+        "id": "pk_lantern_steps",
+        "distance": 3
+      },
+      {
+        "id": "pk_warring_ridges",
+        "distance": 4
+      },
+      {
+        "id": "pk_hc_wayshrine",
+        "distance": 1
+      },
+      {
+        "id": "pk_hc_gatehouse",
+        "distance": 2,
+        "alwaysAvailable": true
+      }
+    ],
+    "encounters": [
+      {
+        "id": "pk_path_wayshrine",
+        "weight": 3
+      },
+      {
+        "id": "pk_approach_tithe_column",
+        "weight": 4
+      },
+      {
+        "id": "pk_approach_gargoyles",
+        "weight": 3
+      },
+      {
+        "id": "pk_approach_lantern_pilgrim",
+        "weight": 1
+      },
+      {
+        "id": "pk_dead_march_begins",
+        "weight": 60
+      }
+    ]
+  },
+  {
+    "id": "pk_hc_wayshrine",
+    "name": "The Greyhelm Wayshrine",
+    "icon": "🕯️",
+    "zone": "boars_teeth",
+    "explorable": false,
+    "indoors": true,
+    "shelter": true,
+    "description": "A tiny dwarf-built shrine cut into the rock below the citadel's walls, forgotten by the dead: a stone face, a lamp, and a narrow stair behind it that climbs inside the citadel's walls to doors on every floor the party has reached.",
+    "connections": [
+      {
+        "id": "pk_citadel_approach",
+        "distance": 1
+      }
+    ],
+    "objects": [
+      "hollowcrown_wayshrine"
+    ]
+  },
+  {
+    "id": "pk_hc_gatehouse",
+    "name": "The Hollowcrown: Gatehouse",
+    "icon": "🚪",
+    "zone": "boars_teeth",
+    "indoors": true,
+    "dungeon": false,
+    "onEnter": [
+      {
+        "type": "setFlag",
+        "flag": "pk_hc_reached_1"
+      }
+    ],
+    "description": "The first tier: a gate-hall under a vaulted roof of black stone, with murder-holes overhead and the Tithed standing in ranks along the walls, waiting for orders that never come. The Gatewarden's post is by the inner portcullis.",
+    "emptyText": "Somewhere, a portcullis chain clanks. The dead along the walls don't move. Probably.",
+    "connections": [
+      {
+        "id": "pk_citadel_approach",
+        "distance": 2,
+        "alwaysAvailable": true
+      },
+      {
+        "id": "pk_hc_ossuary_barracks",
+        "distance": 2
+      }
+    ],
+    "encounters": [
+      {
+        "id": "pk_hc_gate_ranks",
+        "weight": 4
+      },
+      {
+        "id": "pk_hc_murder_holes",
+        "weight": 3
+      },
+      {
+        "id": "pk_hc_gatewarden",
+        "weight": 6
+      },
+      {
+        "id": "pk_hc_stair_2",
+        "weight": 4,
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "pk_hc_cleared_1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pk_hc_ossuary_barracks",
+    "name": "The Hollowcrown: Ossuary Barracks",
+    "icon": "💀",
+    "zone": "boars_teeth",
+    "indoors": true,
+    "onEnter": [
+      {
+        "type": "setFlag",
+        "flag": "pk_hc_reached_2"
+      }
+    ],
+    "description": "The second tier: long barracks where the Tithed sleep standing up in bone racks, row on row, and a drill-yard where Sergeant Rattlejaw beats out the hours on his drum.",
+    "emptyText": "Boom. Boom. Boom. The drum never stops.",
+    "connections": [
+      {
+        "id": "pk_hc_gatehouse",
+        "distance": 2
+      },
+      {
+        "id": "pk_hc_hall_of_tithes",
+        "distance": 2
+      }
+    ],
+    "encounters": [
+      {
+        "id": "pk_hc_racks",
+        "weight": 4
+      },
+      {
+        "id": "pk_hc_murder_holes",
+        "weight": 2
+      },
+      {
+        "id": "pk_hc_rattlejaw",
+        "weight": 6
+      },
+      {
+        "id": "pk_hc_stair_3",
+        "weight": 4,
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "pk_hc_cleared_2"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pk_hc_hall_of_tithes",
+    "name": "The Hollowcrown: Hall of Tithes",
+    "icon": "📒",
+    "zone": "boars_teeth",
+    "indoors": true,
+    "onEnter": [
+      {
+        "type": "setFlag",
+        "flag": "pk_hc_reached_3"
+      }
+    ],
+    "description": "The third tier: a vast hall filled with shelves of ledgers, every one a record of the dead who climbed the stair, tribe by tribe, year by year. Lich acolytes move between the shelves with candles, counting.",
+    "emptyText": "Pages turn by themselves in a draught that isn't there.",
+    "connections": [
+      {
+        "id": "pk_hc_ossuary_barracks",
+        "distance": 2
+      },
+      {
+        "id": "pk_hc_ancestor_galleries",
+        "distance": 2
+      }
+    ],
+    "encounters": [
+      {
+        "id": "pk_hc_acolytes",
+        "weight": 4
+      },
+      {
+        "id": "pk_hc_ledger_shelves",
+        "weight": 3
+      },
+      {
+        "id": "pk_hc_vesh",
+        "weight": 6
+      },
+      {
+        "id": "pk_hc_stair_4",
+        "weight": 4,
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "pk_hc_cleared_3"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pk_hc_ancestor_galleries",
+    "name": "The Hollowcrown: Ancestor Galleries",
+    "icon": "👻",
+    "zone": "boars_teeth",
+    "indoors": true,
+    "onEnter": [
+      {
+        "type": "setFlag",
+        "flag": "pk_hc_reached_4"
+      }
+    ],
+    "description": "The fourth tier: the Greyhelm's own galleries of ancestors, the faces chiselled off every statue, and in the empty niches, chained, the ghosts of the dwarves the King killed here a hundred years ago. In the great hall at the end, the Weeping Choir sings.",
+    "emptyText": "The singing never stops. It's beautiful. That's the worst of it.",
+    "connections": [
+      {
+        "id": "pk_hc_hall_of_tithes",
+        "distance": 2
+      },
+      {
+        "id": "pk_hc_bell_aerie",
+        "distance": 2
+      }
+    ],
+    "encounters": [
+      {
+        "id": "pk_hc_bound_fight",
+        "weight": 3
+      },
+      {
+        "id": "pk_hc_bound_ancestor",
+        "weight": 4
+      },
+      {
+        "id": "pk_hc_pip",
+        "weight": 3
+      },
+      {
+        "id": "pk_hc_choir_free",
+        "weight": 6
+      },
+      {
+        "id": "pk_hc_stair_5",
+        "weight": 4,
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "pk_hc_cleared_4"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pk_hc_bell_aerie",
+    "name": "The Hollowcrown: Bell Aerie",
+    "icon": "🔔",
+    "zone": "boars_teeth",
+    "indoors": true,
+    "onEnter": [
+      {
+        "type": "setFlag",
+        "flag": "pk_hc_reached_5"
+      }
+    ],
+    "description": "The fifth tier: an open aerie under the citadel's highest tower, half roofless, snow drifting through, and hanging over it the great bell of the Hollowcrown, with a dead wyvern chained beneath it.",
+    "emptyText": "The wind hums in the great bell. The chain beneath it shifts.",
+    "connections": [
+      {
+        "id": "pk_hc_ancestor_galleries",
+        "distance": 2
+      },
+      {
+        "id": "pk_hc_crown",
+        "distance": 2
+      }
+    ],
+    "encounters": [
+      {
+        "id": "pk_hc_bell_wights",
+        "weight": 4
+      },
+      {
+        "id": "pk_approach_gargoyles",
+        "weight": 2
+      },
+      {
+        "id": "pk_hc_bonewing",
+        "weight": 6
+      },
+      {
+        "id": "pk_hc_stair_6",
+        "weight": 4,
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "pk_hc_cleared_5"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pk_hc_crown",
+    "name": "The Hollowcrown: The Crown",
+    "icon": "👑",
+    "zone": "boars_teeth",
+    "explorable": false,
+    "indoors": true,
+    "onEnter": [
+      {
+        "type": "setFlag",
+        "flag": "pk_hc_reached_6"
+      }
+    ],
+    "description": "The top of the citadel: a round throne room of Greyhelm marble under a dome of black glass, cold as the space between stars. On the throne sits the Hollow King, crowned, and waiting.",
+    "connections": [
+      {
+        "id": "pk_hc_bell_aerie",
+        "distance": 2
+      }
+    ],
+    "objects": [
+      "hollow_throne"
     ]
   }
 ]

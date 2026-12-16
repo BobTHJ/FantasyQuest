@@ -10333,6 +10333,45 @@
         ]
       },
       {
+        "label": "Summon the Legion to the Moot",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "pk_moot",
+            "status": "active"
+          },
+          {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "reputation",
+                "faction": "iron_tusk_legion",
+                "min": -999
+              },
+              {
+                "type": "flag",
+                "flag": "pk_vorkh_beaten"
+              }
+            ]
+          },
+          {
+            "type": "notDoneToday",
+            "key": "moot_tusk_bastion_gate"
+          }
+        ],
+        "text": "The Legate's answer comes back by runner: the Legion will attend. It doesn't sound happy about it.",
+        "effects": [
+          {
+            "type": "markToday",
+            "key": "moot_tusk_bastion_gate"
+          },
+          {
+            "type": "questProgress",
+            "quest": "pk_moot"
+          }
+        ]
+      },
+      {
         "label": "Leave"
       }
     ]
@@ -10489,6 +10528,36 @@
         ]
       },
       {
+        "label": "Invite the Hollow Eye to the Moot",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "pk_moot",
+            "status": "active"
+          },
+          {
+            "type": "reputation",
+            "faction": "hollow_eye_clan",
+            "min": -999
+          },
+          {
+            "type": "notDoneToday",
+            "key": "moot_hush_pines_den"
+          }
+        ],
+        "text": "Grandmother Hush listens without a word, then nods once. The Hollow Eye will come.",
+        "effects": [
+          {
+            "type": "markToday",
+            "key": "moot_hush_pines_den"
+          },
+          {
+            "type": "questProgress",
+            "quest": "pk_moot"
+          }
+        ]
+      },
+      {
         "label": "Leave, quietly"
       }
     ]
@@ -10565,6 +10634,57 @@
       {
         "label": "Look up the road",
         "text": "The steps climb into cloud. Somewhere far above, very faintly, a bell tolls once. Every shaman on the stair flinches."
+      },
+      {
+        "label": "Climb the Tithe road",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "pk_tithe_known"
+          }
+        ],
+        "text": "The shamans step aside, and don't look up. {Party} climbs past the last lantern, up into the cloud.",
+        "effects": [
+          {
+            "type": "openPath",
+            "from": "pk_lantern_steps",
+            "to": "pk_citadel_approach"
+          },
+          {
+            "type": "travel",
+            "location": "pk_citadel_approach"
+          }
+        ]
+      },
+      {
+        "label": "Invite the Pale Lanterns to the Moot",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "pk_moot",
+            "status": "active"
+          },
+          {
+            "type": "reputation",
+            "faction": "pale_lanterns",
+            "min": -999
+          },
+          {
+            "type": "notDoneToday",
+            "key": "moot_lantern_steps_shrine"
+          }
+        ],
+        "text": "Muro weeps, a little. \"We will come. We will bring lamps.\"",
+        "effects": [
+          {
+            "type": "markToday",
+            "key": "moot_lantern_steps_shrine"
+          },
+          {
+            "type": "questProgress",
+            "quest": "pk_moot"
+          }
+        ]
       },
       {
         "label": "Leave"
@@ -10978,6 +11098,301 @@
       },
       {
         "label": "Do not"
+      }
+    ]
+  },
+  {
+    "id": "hollowcrown_wayshrine",
+    "name": "The Wayshrine Stair",
+    "icon": "🕯️",
+    "description": "A narrow stair behind the shrine's stone face, climbing inside the citadel walls to doors on every floor the party has reached.",
+    "text": "The lamp flickers. The stair climbs into the dark.",
+    "choices": [
+      {
+        "label": "Climb to the Ossuary Barracks",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "pk_hc_reached_2"
+          }
+        ],
+        "effects": [
+          {
+            "type": "travel",
+            "location": "pk_hc_ossuary_barracks"
+          }
+        ]
+      },
+      {
+        "label": "Climb to the Hall of Tithes",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "pk_hc_reached_3"
+          }
+        ],
+        "effects": [
+          {
+            "type": "travel",
+            "location": "pk_hc_hall_of_tithes"
+          }
+        ]
+      },
+      {
+        "label": "Climb to the Ancestor Galleries",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "pk_hc_reached_4"
+          }
+        ],
+        "effects": [
+          {
+            "type": "travel",
+            "location": "pk_hc_ancestor_galleries"
+          }
+        ]
+      },
+      {
+        "label": "Climb to the Bell Aerie",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "pk_hc_reached_5"
+          }
+        ],
+        "effects": [
+          {
+            "type": "travel",
+            "location": "pk_hc_bell_aerie"
+          }
+        ]
+      },
+      {
+        "label": "Climb to the Crown",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "pk_hc_reached_6"
+          }
+        ],
+        "effects": [
+          {
+            "type": "travel",
+            "location": "pk_hc_crown"
+          }
+        ]
+      },
+      {
+        "label": "Light the lamp",
+        "text": "The stone face seems, for a moment, to smile.",
+        "effects": [
+          {
+            "type": "removeBuff",
+            "buff": "frostbitten",
+            "party": true
+          },
+          {
+            "type": "addBuff",
+            "buff": "hearth_warmth",
+            "party": true
+          }
+        ]
+      },
+      {
+        "label": "Leave"
+      }
+    ]
+  },
+  {
+    "id": "hollow_throne",
+    "name": "The Hollow Throne",
+    "icon": "👑",
+    "description": "The throne of the Greyhelm, black with frost, and the Hollow King on it.",
+    "text": "The King lifts his head. The lamps of his eyes find {leader}. \"Another climber. Come. Be counted.\"",
+    "choices": [
+      {
+        "label": "Face the Hollow King (his heart is whole: he will reform)",
+        "conditions": [
+          {
+            "type": "notDoneToday",
+            "key": "pk_hollow_king"
+          },
+          {
+            "type": "weeklyCount",
+            "key": "pk_shards",
+            "max": 0
+          },
+          {
+            "type": "notFlag",
+            "flag": "pk_choir_freed"
+          }
+        ],
+        "effects": [
+          {
+            "type": "markToday",
+            "key": "pk_hollow_king"
+          },
+          {
+            "type": "startEncounter",
+            "encounter": "pk_king_unbound"
+          }
+        ]
+      },
+      {
+        "label": "Face the Hollow King, with the Greyhelm (his heart is whole: he will reform)",
+        "conditions": [
+          {
+            "type": "notDoneToday",
+            "key": "pk_hollow_king"
+          },
+          {
+            "type": "weeklyCount",
+            "key": "pk_shards",
+            "max": 0
+          },
+          {
+            "type": "flag",
+            "flag": "pk_choir_freed"
+          }
+        ],
+        "effects": [
+          {
+            "type": "markToday",
+            "key": "pk_hollow_king"
+          },
+          {
+            "type": "startEncounter",
+            "encounter": "pk_king_unbound_host"
+          }
+        ]
+      },
+      {
+        "label": "Face the Hollow King",
+        "conditions": [
+          {
+            "type": "notDoneToday",
+            "key": "pk_hollow_king"
+          },
+          {
+            "type": "weeklyCount",
+            "key": "pk_shards",
+            "min": 1,
+            "max": 2
+          },
+          {
+            "type": "notFlag",
+            "flag": "pk_choir_freed"
+          }
+        ],
+        "effects": [
+          {
+            "type": "markToday",
+            "key": "pk_hollow_king"
+          },
+          {
+            "type": "startEncounter",
+            "encounter": "pk_king"
+          }
+        ]
+      },
+      {
+        "label": "Face the Hollow King, with the Greyhelm",
+        "conditions": [
+          {
+            "type": "notDoneToday",
+            "key": "pk_hollow_king"
+          },
+          {
+            "type": "weeklyCount",
+            "key": "pk_shards",
+            "min": 1,
+            "max": 2
+          },
+          {
+            "type": "flag",
+            "flag": "pk_choir_freed"
+          }
+        ],
+        "effects": [
+          {
+            "type": "markToday",
+            "key": "pk_hollow_king"
+          },
+          {
+            "type": "startEncounter",
+            "encounter": "pk_king_host"
+          }
+        ]
+      },
+      {
+        "label": "Face the weakened Hollow King",
+        "conditions": [
+          {
+            "type": "notDoneToday",
+            "key": "pk_hollow_king"
+          },
+          {
+            "type": "weeklyCount",
+            "key": "pk_shards",
+            "min": 3
+          },
+          {
+            "type": "notFlag",
+            "flag": "pk_choir_freed"
+          }
+        ],
+        "effects": [
+          {
+            "type": "markToday",
+            "key": "pk_hollow_king"
+          },
+          {
+            "type": "startEncounter",
+            "encounter": "pk_king_weakened"
+          }
+        ]
+      },
+      {
+        "label": "Face the weakened Hollow King, with the Greyhelm",
+        "conditions": [
+          {
+            "type": "notDoneToday",
+            "key": "pk_hollow_king"
+          },
+          {
+            "type": "weeklyCount",
+            "key": "pk_shards",
+            "min": 3
+          },
+          {
+            "type": "flag",
+            "flag": "pk_choir_freed"
+          }
+        ],
+        "effects": [
+          {
+            "type": "markToday",
+            "key": "pk_hollow_king"
+          },
+          {
+            "type": "startEncounter",
+            "encounter": "pk_king_weakened_host"
+          }
+        ]
+      },
+      {
+        "label": "The throne is empty",
+        "conditions": [
+          {
+            "type": "doneToday",
+            "key": "pk_hollow_king"
+          }
+        ],
+        "text": "Frost on an empty throne. The King is gathering himself somewhere in the dark. Tomorrow, he'll be back."
+      },
+      {
+        "label": "Leave"
       }
     ]
   }

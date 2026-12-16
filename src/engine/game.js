@@ -1138,6 +1138,7 @@ export function createGame(db, initialState, { onChange } = {}) {
   }
 
   function fastTravel(id) {
+    if (isLost(state)) return 'Lost: the way out has to be found first.';
     if (state.scene || state.battle) return 'Finish the current encounter first.';
     if (runHooks(ctx, currentLocation(), 'leave', { to: id })) { commit(); return 'The party stays here for now.'; }
     const r = payFastTravel(db, state, id);

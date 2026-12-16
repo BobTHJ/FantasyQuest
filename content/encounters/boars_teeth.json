@@ -706,7 +706,8 @@
         "zone": "boars_teeth",
         "states": [
           "tithe_peace",
-          "whiteout"
+          "whiteout",
+          "moot_of_peaks"
         ]
       },
       {
@@ -731,6 +732,31 @@
             "type": "setZoneState",
             "zone": "boars_teeth",
             "state": "dead_march"
+          },
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "zoneState",
+                "zone": "kedric_valley",
+                "states": [
+                  "kings_peace",
+                  "long_winter",
+                  "concord"
+                ]
+              }
+            ],
+            "then": [
+              {
+                "type": "setZoneState",
+                "zone": "kedric_valley",
+                "state": "barrows_wake"
+              },
+              {
+                "type": "text",
+                "text": "Down in the Kedric Valley, the barrows are opening too."
+              }
+            ]
           }
         ]
       }
@@ -742,7 +768,8 @@
         "states": [
           "tithe_peace",
           "whiteout",
-          "iron_tusk_ascendant"
+          "iron_tusk_ascendant",
+          "moot_of_peaks"
         ]
       },
       {
@@ -1147,6 +1174,35 @@
           {
             "type": "questProgress",
             "quest": "pk_break_the_legion"
+          }
+        ]
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "zoneState",
+            "zone": "boars_teeth",
+            "states": [
+              "iron_tusk_ascendant"
+            ]
+          }
+        ],
+        "then": [
+          {
+            "type": "text",
+            "text": "With the Legate down, the Legion's hold on the ridges breaks. The other tribes come out of hiding, and the black standards come down."
+          },
+          {
+            "type": "setZoneState",
+            "zone": "boars_teeth",
+            "state": "tithe_peace"
+          },
+          {
+            "type": "factionStat",
+            "faction": "iron_tusk_legion",
+            "stat": "dominion",
+            "set": 40
           }
         ]
       }
@@ -2412,6 +2468,1368 @@
           {
             "type": "questProgress",
             "quest": "pk_expedition_3"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pk_path_approach_ridges",
+    "type": "path",
+    "to": "pk_citadel_approach",
+    "text": "From the highest ridge, a goat-path climbs north toward the citadel between the peaks."
+  },
+  {
+    "id": "pk_path_wayshrine",
+    "type": "path",
+    "to": "pk_hc_wayshrine",
+    "text": "Below the citadel walls, almost hidden by a fall of rock: a little stone face with a lamp, and a dark doorway behind it."
+  },
+  {
+    "id": "pk_uc_backdoor",
+    "type": "path",
+    "to": "pk_hc_ossuary_barracks",
+    "text": "A narrow stair climbs and climbs from the deepest ossuary, and comes out behind a bone rack in the citadel's second tier. There's no going back down this way."
+  },
+  {
+    "id": "pk_approach_tithe_column",
+    "type": "battle",
+    "icon": "⛓️",
+    "provoked": true,
+    "text": "A Tithe column has reached the top of the road: the Tithed shamble toward the gate, guarded by bone archers on the walls.",
+    "monsters": [
+      {
+        "id": "tithed_thrall",
+        "count": 2
+      },
+      {
+        "id": "bone_archer",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "factionStat",
+        "faction": "hollow_crown",
+        "stat": "hunger",
+        "amount": -5
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "pk_hunger_started"
+          }
+        ],
+        "then": [
+          {
+            "type": "setFlag",
+            "flag": "pk_hunger_started"
+          },
+          {
+            "type": "factionStat",
+            "faction": "hollow_crown",
+            "stat": "hunger",
+            "set": 0
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pk_approach_gargoyles",
+    "type": "battle",
+    "icon": "🗿",
+    "provoked": true,
+    "text": "Two of the faceless stone guardians drop from the battlements.",
+    "monsters": [
+      {
+        "id": "citadel_gargoyle",
+        "count": 1
+      },
+      {
+        "id": "bone_archer",
+        "count": 1
+      }
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "pk_approach_lantern_pilgrim",
+    "type": "story",
+    "icon": "🏮",
+    "text": "A Pale Lantern acolyte sits by the road, lantern in lap, very still, looking up at the citadel. She doesn't look away when {party} comes near. \"My brother went up,\" she says. \"Last year. I came to see if he would come down.\" She doesn't sound like she expects him to.",
+    "choices": [
+      {
+        "label": "Promise to look for him",
+        "text": "She bows, very low. \"His name is Pip. He had a lantern like this one.\"",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "pale_lanterns",
+            "amount": 100
+          },
+          {
+            "type": "setFlag",
+            "flag": "pk_promised_pip"
+          }
+        ]
+      },
+      {
+        "label": "Tell her to go home",
+        "text": "She doesn't move."
+      }
+    ]
+  },
+  {
+    "id": "pk_hc_stair_2",
+    "type": "path",
+    "to": "pk_hc_ossuary_barracks",
+    "text": "Behind the inner portcullis, a broad stair climbs to the second tier, and the sound of a drum."
+  },
+  {
+    "id": "pk_hc_stair_3",
+    "type": "path",
+    "to": "pk_hc_hall_of_tithes",
+    "text": "At the end of the drill-yard, a stair of bones climbs to the third tier. It smells of old paper."
+  },
+  {
+    "id": "pk_hc_stair_4",
+    "type": "path",
+    "to": "pk_hc_ancestor_galleries",
+    "text": "A spiral stair climbs from the Hall of Tithes toward the sound of singing."
+  },
+  {
+    "id": "pk_hc_stair_5",
+    "type": "path",
+    "to": "pk_hc_bell_aerie",
+    "text": "A long ladder of black iron climbs out of the galleries into wind and snow: the Bell Aerie."
+  },
+  {
+    "id": "pk_hc_stair_6",
+    "type": "path",
+    "to": "pk_hc_crown",
+    "text": "Behind the great bell, a stair of marble climbs to a door with a crown carved on it."
+  },
+  {
+    "id": "pk_hc_gate_ranks",
+    "type": "battle",
+    "icon": "💀",
+    "provoked": true,
+    "text": "The Tithed along the walls step forward, all together, spears down.",
+    "monsters": [
+      {
+        "id": "tithed_legionary",
+        "count": 2
+      },
+      {
+        "id": "bone_archer",
+        "count": 1
+      }
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "pk_hc_murder_holes",
+    "type": "battle",
+    "icon": "🏹",
+    "provoked": true,
+    "text": "Arrows hiss down from the murder-holes, and the archers above shriek like crows.",
+    "monsters": [
+      {
+        "id": "bone_archer",
+        "count": 3
+      }
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "pk_hc_gatewarden",
+    "type": "battle",
+    "icon": "🚪",
+    "provoked": true,
+    "text": "The Gatewarden steps out from beside the portcullis and grounds his glaive with a crack. \"None pass but the counted.\"",
+    "monsters": [
+      {
+        "id": "gatewarden_ruk",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The Gatewarden goes down, and the portcullis grinds open behind him."
+      },
+      {
+        "type": "setFlag",
+        "flag": "pk_hc_cleared_1"
+      },
+      {
+        "type": "markToday",
+        "key": "pk_hc_boss_1"
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "pk_climb_1",
+            "status": "active"
+          }
+        ],
+        "then": [
+          {
+            "type": "questProgress",
+            "quest": "pk_climb_1"
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "type": "notDoneToday",
+        "key": "pk_hc_boss_1"
+      }
+    ]
+  },
+  {
+    "id": "pk_hc_racks",
+    "type": "battle",
+    "icon": "💀",
+    "provoked": true,
+    "text": "The bone racks rattle, and the Tithed step down out of them.",
+    "monsters": [
+      {
+        "id": "tithed_legionary",
+        "count": 2
+      },
+      {
+        "id": "tithed_bugbear",
+        "count": 1
+      }
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "pk_hc_rattlejaw",
+    "type": "battle",
+    "icon": "🥁",
+    "provoked": true,
+    "text": "Boom. Boom. Boom. Sergeant Rattlejaw stops drumming, looks at {party}, and starts again, faster.",
+    "monsters": [
+      {
+        "id": "sergeant_rattlejaw",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "Rattlejaw's drum splits, and the drumming stops. In the silence, every bone rack in the barracks falls still."
+      },
+      {
+        "type": "setFlag",
+        "flag": "pk_hc_cleared_2"
+      },
+      {
+        "type": "markToday",
+        "key": "pk_hc_boss_2"
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "pk_climb_2",
+            "status": "active"
+          }
+        ],
+        "then": [
+          {
+            "type": "questProgress",
+            "quest": "pk_climb_2"
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "type": "notDoneToday",
+        "key": "pk_hc_boss_2"
+      }
+    ]
+  },
+  {
+    "id": "pk_hc_acolytes",
+    "type": "battle",
+    "icon": "🕯️",
+    "provoked": true,
+    "text": "Two lich acolytes look up from a ledger, and the dead on the pages stand up.",
+    "monsters": [
+      {
+        "id": "lich_acolyte",
+        "count": 2
+      },
+      {
+        "id": "tithed_thrall",
+        "count": 1
+      }
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "pk_hc_ledger_shelves",
+    "type": "story",
+    "icon": "📚",
+    "text": "Shelf after shelf of ledgers, and in them, every soul that climbed the stair, tribe by tribe. The newest ledger lies open on a lectern.",
+    "choices": [
+      {
+        "label": "Look for a name",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "pk_promised_pip"
+          }
+        ],
+        "text": "There: \"Pip, Pale Lantern, aged 14. Tithed. Galleries.\" {Leader} tears out the page, to take down the mountain.",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "pk_found_pip"
+          },
+          {
+            "type": "reputation",
+            "faction": "pale_lanterns",
+            "amount": 150
+          }
+        ]
+      },
+      {
+        "label": "Burn the newest ledger",
+        "text": "The pages curl and blacken. Somewhere in the citadel, a bell misses a beat.",
+        "effects": [
+          {
+            "type": "factionStat",
+            "faction": "hollow_crown",
+            "stat": "hunger",
+            "amount": -5
+          },
+          {
+            "type": "reputation",
+            "faction": "pale_lanterns",
+            "amount": 60
+          }
+        ]
+      },
+      {
+        "label": "Leave them"
+      }
+    ]
+  },
+  {
+    "id": "pk_hc_vesh",
+    "type": "battle",
+    "icon": "📒",
+    "provoked": true,
+    "text": "Tithe-Keeper Vesh closes her ledger and looks at {party} over it. \"Ah. Not on my lists. We shall correct that.\"",
+    "monsters": [
+      {
+        "id": "tithe_keeper_vesh",
+        "count": 1
+      },
+      {
+        "id": "lich_acolyte",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "Vesh falls among her shelves, and her ledger falls open, and every page is blank."
+      },
+      {
+        "type": "setFlag",
+        "flag": "pk_hc_cleared_3"
+      },
+      {
+        "type": "markToday",
+        "key": "pk_hc_boss_3"
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "pk_climb_3",
+            "status": "active"
+          }
+        ],
+        "then": [
+          {
+            "type": "questProgress",
+            "quest": "pk_climb_3"
+          }
+        ]
+      },
+      {
+        "type": "reputation",
+        "faction": "pale_lanterns",
+        "amount": 300
+      }
+    ],
+    "conditions": [
+      {
+        "type": "notDoneToday",
+        "key": "pk_hc_boss_3"
+      }
+    ]
+  },
+  {
+    "id": "pk_hc_bound_fight",
+    "type": "battle",
+    "icon": "👻",
+    "provoked": true,
+    "text": "A chained dwarf ghost tears itself out of its niche, weeping ice, and raises its hammer. It doesn't want to.",
+    "monsters": [
+      {
+        "id": "bound_ancestor",
+        "count": 2
+      }
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "pk_hc_bound_ancestor",
+    "type": "story",
+    "icon": "👻",
+    "text": "In a niche where a statue used to stand, a dwarf ghost in ancient armour, a black chain through its chest, stares out at nothing, whispering a name over and over. Its own name, maybe, so as not to forget it.",
+    "choices": [
+      {
+        "label": "Speak the Greyhelm names over it",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "ancestor_names",
+            "count": 1
+          }
+        ],
+        "text": "{Leader} reads from Orla's scroll, name after name, until one of them makes the ghost look up. The chain cracks. The ghost bows, very low, and goes out like a lamp.",
+        "effects": [
+          {
+            "type": "questProgress",
+            "quest": "pk_ancestors_1"
+          },
+          {
+            "type": "reputation",
+            "faction": "greyhelm_dwarves",
+            "amount": 150
+          }
+        ]
+      },
+      {
+        "label": "Leave it"
+      }
+    ]
+  },
+  {
+    "id": "pk_hc_pip",
+    "type": "story",
+    "icon": "🏮",
+    "text": "Among the bound ghosts, a small one: a goblin child's ghost with a paper lantern, the light long gone out.",
+    "choices": [
+      {
+        "label": "Light the lantern",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "pk_found_pip"
+          }
+        ],
+        "text": "{Leader} lights the little lantern from {his} own lamp. The ghost looks at it, and smiles, and is gone. Down the mountain, an acolyte by the road stands up at last, and starts for home.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "pale_lanterns",
+            "amount": 400
+          },
+          {
+            "type": "clearFlag",
+            "flag": "pk_found_pip"
+          }
+        ]
+      },
+      {
+        "label": "Move on"
+      }
+    ],
+    "conditions": [
+      {
+        "type": "flag",
+        "flag": "pk_found_pip"
+      }
+    ]
+  },
+  {
+    "id": "pk_hc_choir",
+    "type": "battle",
+    "icon": "🎶",
+    "provoked": true,
+    "text": "The Weeping Choir stops singing, all at once, and turns. The silence is worse than the song.",
+    "monsters": [
+      {
+        "id": "choir_first_voice",
+        "count": 1
+      },
+      {
+        "id": "choir_voice",
+        "count": 2
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The Choir falls silent, and stays silent."
+      },
+      {
+        "type": "setFlag",
+        "flag": "pk_hc_cleared_4"
+      },
+      {
+        "type": "markToday",
+        "key": "pk_hc_boss_4"
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "pk_climb_4",
+            "status": "active"
+          }
+        ],
+        "then": [
+          {
+            "type": "questProgress",
+            "quest": "pk_climb_4"
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "type": "notDoneToday",
+        "key": "pk_hc_boss_4"
+      }
+    ]
+  },
+  {
+    "id": "pk_hc_choir_free",
+    "type": "story",
+    "icon": "🎶",
+    "text": "The Weeping Choir sings on, in the great hall at the end of the galleries, a dozen dwarf ghosts in chains, the ghost-queen at their head. She sees {party}. She sees what {leader} carries. For the first time in a hundred years, her voice falters.",
+    "choices": [
+      {
+        "label": "Read the old kingdom tablet aloud, and speak the names",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "old_kingdom_tablet",
+            "count": 1
+          },
+          {
+            "type": "hasItem",
+            "item": "ancestor_names",
+            "count": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "greyhelm_dwarves",
+            "min": 3000
+          }
+        ],
+        "text": "The words on the tablet are the oath the first Greyhelm swore when they built the citadel. {Leader} reads them, and then the names, all of them. One by one the Choir's chains crack and fall. The ghost-queen comes last, and touches {leader}'s brow with a hand like snow. \"Tell my people,\" she says. \"Tell them to come home.\" Down the mountain, in Greyhelm Hold, every ancestor-lamp flares at once.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "old_kingdom_tablet",
+            "count": 1
+          },
+          {
+            "type": "setFlag",
+            "flag": "pk_choir_freed"
+          },
+          {
+            "type": "setFlag",
+            "flag": "pk_hc_cleared_4"
+          },
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "quest",
+                "quest": "pk_climb_4",
+                "status": "active"
+              }
+            ],
+            "then": [
+              {
+                "type": "questProgress",
+                "quest": "pk_climb_4"
+              }
+            ]
+          },
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "quest",
+                "quest": "pk_ancestors_2",
+                "status": "active"
+              }
+            ],
+            "then": [
+              {
+                "type": "questProgress",
+                "quest": "pk_ancestors_2"
+              }
+            ]
+          },
+          {
+            "type": "reputation",
+            "faction": "greyhelm_dwarves",
+            "amount": 1500
+          }
+        ]
+      },
+      {
+        "label": "Fight the Choir",
+        "conditions": [
+          {
+            "type": "notDoneToday",
+            "key": "pk_hc_boss_4"
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "pk_hc_choir"
+          }
+        ]
+      },
+      {
+        "label": "Back away"
+      }
+    ],
+    "conditions": [
+      {
+        "type": "notFlag",
+        "flag": "pk_choir_freed"
+      }
+    ]
+  },
+  {
+    "id": "pk_hc_bell_wights",
+    "type": "battle",
+    "icon": "🔔",
+    "provoked": true,
+    "text": "Bell wights drift out of the snow, ringing.",
+    "monsters": [
+      {
+        "id": "bell_wight",
+        "count": 2
+      },
+      {
+        "id": "citadel_gargoyle",
+        "count": 1
+      }
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "pk_hc_bonewing",
+    "type": "battle",
+    "icon": "🦴",
+    "provoked": true,
+    "text": "The chain beneath the great bell goes taut, and Bonewing rises on its bare wings, and the bell begins to toll.",
+    "monsters": [
+      {
+        "id": "bonewing",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "Bonewing's bones come apart in a shower of frost, and the great bell swings once more, and is silent. Every dead thing in the mountains stops, for a moment, and listens to nothing."
+      },
+      {
+        "type": "setFlag",
+        "flag": "pk_hc_cleared_5"
+      },
+      {
+        "type": "markToday",
+        "key": "pk_hc_boss_5"
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "pk_climb_5",
+            "status": "active"
+          }
+        ],
+        "then": [
+          {
+            "type": "questProgress",
+            "quest": "pk_climb_5"
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "type": "notDoneToday",
+        "key": "pk_hc_boss_5"
+      }
+    ]
+  },
+  {
+    "id": "pk_king",
+    "type": "battle",
+    "icon": "👑",
+    "provoked": true,
+    "text": "The Hollow King rises from his throne, and the cold comes off him like a wind.",
+    "monsters": [
+      {
+        "id": "hollow_king",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The Hollow King falls from his throne, and his crown rings on the marble like a bell. Down the mountain, every Pale Lantern's lamp flares white at once."
+      },
+      {
+        "type": "setFlag",
+        "flag": "pk_king_beaten"
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "pk_climb_6",
+            "status": "active"
+          }
+        ],
+        "then": [
+          {
+            "type": "questProgress",
+            "quest": "pk_climb_6"
+          }
+        ]
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "pk_hollow_king_weekly",
+            "status": "active"
+          }
+        ],
+        "then": [
+          {
+            "type": "questProgress",
+            "quest": "pk_hollow_king_weekly"
+          }
+        ]
+      },
+      {
+        "type": "factionStat",
+        "faction": "hollow_crown",
+        "stat": "hunger",
+        "set": 0
+      },
+      {
+        "type": "record",
+        "record": "hollow_king_defeats",
+        "value": 1
+      },
+      {
+        "type": "reputation",
+        "faction": "greyhelm_dwarves",
+        "amount": 600
+      },
+      {
+        "type": "reputation",
+        "faction": "pale_lanterns",
+        "amount": 400
+      },
+      {
+        "type": "reputation",
+        "faction": "gnawbone_tribe",
+        "amount": 200
+      },
+      {
+        "type": "reputation",
+        "faction": "hollow_eye_clan",
+        "amount": 200
+      },
+      {
+        "type": "reputation",
+        "faction": "kings_guard",
+        "amount": 300
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "zoneState",
+            "zone": "boars_teeth",
+            "states": [
+              "dead_march"
+            ]
+          }
+        ],
+        "then": [
+          {
+            "type": "text",
+            "text": "Without their King, the Tithed fall where they stand, all over the mountains. The Dead March is over."
+          },
+          {
+            "type": "setZoneState",
+            "zone": "boars_teeth",
+            "state": "tithe_peace"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pk_king_host",
+    "type": "battle",
+    "icon": "👑",
+    "provoked": true,
+    "text": "The Hollow King rises from his throne, and the Greyhelm wardens behind {party} lift their hammers and begin, all together, to sing the old war-song of the citadel.",
+    "monsters": [
+      {
+        "id": "hollow_king",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The Hollow King falls from his throne, and his crown rings on the marble like a bell. Down the mountain, every Pale Lantern's lamp flares white at once."
+      },
+      {
+        "type": "setFlag",
+        "flag": "pk_king_beaten"
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "pk_climb_6",
+            "status": "active"
+          }
+        ],
+        "then": [
+          {
+            "type": "questProgress",
+            "quest": "pk_climb_6"
+          }
+        ]
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "pk_hollow_king_weekly",
+            "status": "active"
+          }
+        ],
+        "then": [
+          {
+            "type": "questProgress",
+            "quest": "pk_hollow_king_weekly"
+          }
+        ]
+      },
+      {
+        "type": "factionStat",
+        "faction": "hollow_crown",
+        "stat": "hunger",
+        "set": 0
+      },
+      {
+        "type": "record",
+        "record": "hollow_king_defeats",
+        "value": 1
+      },
+      {
+        "type": "reputation",
+        "faction": "greyhelm_dwarves",
+        "amount": 600
+      },
+      {
+        "type": "reputation",
+        "faction": "pale_lanterns",
+        "amount": 400
+      },
+      {
+        "type": "reputation",
+        "faction": "gnawbone_tribe",
+        "amount": 200
+      },
+      {
+        "type": "reputation",
+        "faction": "hollow_eye_clan",
+        "amount": 200
+      },
+      {
+        "type": "reputation",
+        "faction": "kings_guard",
+        "amount": 300
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "zoneState",
+            "zone": "boars_teeth",
+            "states": [
+              "dead_march"
+            ]
+          }
+        ],
+        "then": [
+          {
+            "type": "text",
+            "text": "Without their King, the Tithed fall where they stand, all over the mountains. The Dead March is over."
+          },
+          {
+            "type": "setZoneState",
+            "zone": "boars_teeth",
+            "state": "tithe_peace"
+          }
+        ]
+      }
+    ],
+    "allies": [
+      {
+        "id": "greyhelm_warden_ally",
+        "count": 2
+      }
+    ]
+  },
+  {
+    "id": "pk_king_weakened",
+    "type": "battle",
+    "icon": "👑",
+    "provoked": true,
+    "text": "The Hollow King rises from his throne, and the cold comes off him like a wind.",
+    "monsters": [
+      {
+        "id": "hollow_king_weakened",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The Hollow King falls from his throne, and his crown rings on the marble like a bell. Down the mountain, every Pale Lantern's lamp flares white at once."
+      },
+      {
+        "type": "setFlag",
+        "flag": "pk_king_beaten"
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "pk_climb_6",
+            "status": "active"
+          }
+        ],
+        "then": [
+          {
+            "type": "questProgress",
+            "quest": "pk_climb_6"
+          }
+        ]
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "pk_hollow_king_weekly",
+            "status": "active"
+          }
+        ],
+        "then": [
+          {
+            "type": "questProgress",
+            "quest": "pk_hollow_king_weekly"
+          }
+        ]
+      },
+      {
+        "type": "factionStat",
+        "faction": "hollow_crown",
+        "stat": "hunger",
+        "set": 0
+      },
+      {
+        "type": "record",
+        "record": "hollow_king_defeats",
+        "value": 1
+      },
+      {
+        "type": "reputation",
+        "faction": "greyhelm_dwarves",
+        "amount": 600
+      },
+      {
+        "type": "reputation",
+        "faction": "pale_lanterns",
+        "amount": 400
+      },
+      {
+        "type": "reputation",
+        "faction": "gnawbone_tribe",
+        "amount": 200
+      },
+      {
+        "type": "reputation",
+        "faction": "hollow_eye_clan",
+        "amount": 200
+      },
+      {
+        "type": "reputation",
+        "faction": "kings_guard",
+        "amount": 300
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "zoneState",
+            "zone": "boars_teeth",
+            "states": [
+              "dead_march"
+            ]
+          }
+        ],
+        "then": [
+          {
+            "type": "text",
+            "text": "Without their King, the Tithed fall where they stand, all over the mountains. The Dead March is over."
+          },
+          {
+            "type": "setZoneState",
+            "zone": "boars_teeth",
+            "state": "tithe_peace"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pk_king_weakened_host",
+    "type": "battle",
+    "icon": "👑",
+    "provoked": true,
+    "text": "The Hollow King rises from his throne, and the Greyhelm wardens behind {party} lift their hammers and begin, all together, to sing the old war-song of the citadel.",
+    "monsters": [
+      {
+        "id": "hollow_king_weakened",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The Hollow King falls from his throne, and his crown rings on the marble like a bell. Down the mountain, every Pale Lantern's lamp flares white at once."
+      },
+      {
+        "type": "setFlag",
+        "flag": "pk_king_beaten"
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "pk_climb_6",
+            "status": "active"
+          }
+        ],
+        "then": [
+          {
+            "type": "questProgress",
+            "quest": "pk_climb_6"
+          }
+        ]
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "pk_hollow_king_weekly",
+            "status": "active"
+          }
+        ],
+        "then": [
+          {
+            "type": "questProgress",
+            "quest": "pk_hollow_king_weekly"
+          }
+        ]
+      },
+      {
+        "type": "factionStat",
+        "faction": "hollow_crown",
+        "stat": "hunger",
+        "set": 0
+      },
+      {
+        "type": "record",
+        "record": "hollow_king_defeats",
+        "value": 1
+      },
+      {
+        "type": "reputation",
+        "faction": "greyhelm_dwarves",
+        "amount": 600
+      },
+      {
+        "type": "reputation",
+        "faction": "pale_lanterns",
+        "amount": 400
+      },
+      {
+        "type": "reputation",
+        "faction": "gnawbone_tribe",
+        "amount": 200
+      },
+      {
+        "type": "reputation",
+        "faction": "hollow_eye_clan",
+        "amount": 200
+      },
+      {
+        "type": "reputation",
+        "faction": "kings_guard",
+        "amount": 300
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "zoneState",
+            "zone": "boars_teeth",
+            "states": [
+              "dead_march"
+            ]
+          }
+        ],
+        "then": [
+          {
+            "type": "text",
+            "text": "Without their King, the Tithed fall where they stand, all over the mountains. The Dead March is over."
+          },
+          {
+            "type": "setZoneState",
+            "zone": "boars_teeth",
+            "state": "tithe_peace"
+          }
+        ]
+      }
+    ],
+    "allies": [
+      {
+        "id": "greyhelm_warden_ally",
+        "count": 2
+      }
+    ]
+  },
+  {
+    "id": "pk_king_unbound",
+    "type": "battle",
+    "icon": "👑",
+    "provoked": true,
+    "text": "The Hollow King rises from his throne, and the cold comes off him like a wind.",
+    "monsters": [
+      {
+        "id": "hollow_king",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The Hollow King falls, and crumbles to frost and bone, and for one breath the throne room is still. Then the bells ring, all of them, and the frost on the throne begins to gather itself back into the shape of a king. His heart is whole somewhere in the dark. He can't be finished like this."
+      },
+      {
+        "type": "factionStat",
+        "faction": "hollow_crown",
+        "stat": "hunger",
+        "set": 40
+      },
+      {
+        "type": "reputation",
+        "faction": "greyhelm_dwarves",
+        "amount": 200
+      }
+    ]
+  },
+  {
+    "id": "pk_king_unbound_host",
+    "type": "battle",
+    "icon": "👑",
+    "provoked": true,
+    "text": "The Hollow King rises from his throne, and the Greyhelm wardens behind {party} lift their hammers and begin, all together, to sing the old war-song of the citadel.",
+    "monsters": [
+      {
+        "id": "hollow_king",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The Hollow King falls, and crumbles to frost and bone, and for one breath the throne room is still. Then the bells ring, all of them, and the frost on the throne begins to gather itself back into the shape of a king. His heart is whole somewhere in the dark. He can't be finished like this."
+      },
+      {
+        "type": "factionStat",
+        "faction": "hollow_crown",
+        "stat": "hunger",
+        "set": 40
+      },
+      {
+        "type": "reputation",
+        "faction": "greyhelm_dwarves",
+        "amount": 200
+      }
+    ],
+    "allies": [
+      {
+        "id": "greyhelm_warden_ally",
+        "count": 2
+      }
+    ]
+  },
+  {
+    "id": "pk_dm_tithed_horde",
+    "type": "battle",
+    "icon": "💀",
+    "provoked": true,
+    "text": "The dead are everywhere: a column of the Tithed, marching down the mountain to collect.",
+    "monsters": [
+      {
+        "id": "tithed_legionary",
+        "count": 2
+      },
+      {
+        "id": "tithed_thrall",
+        "count": 2
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "factionStat",
+        "faction": "hollow_crown",
+        "stat": "hunger",
+        "amount": -2
+      }
+    ]
+  },
+  {
+    "id": "pk_ascendant_patrol",
+    "type": "battle",
+    "icon": "🐗",
+    "provoked": true,
+    "text": "A Legion patrol, swaggering now, with the ridges all theirs.",
+    "monsters": [
+      {
+        "id": "iron_tusk_legionary",
+        "count": 2
+      },
+      {
+        "id": "iron_tusk_centurion",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "factionStat",
+        "faction": "iron_tusk_legion",
+        "stat": "dominion",
+        "amount": -5
+      }
+    ]
+  },
+  {
+    "id": "pk_moot_market",
+    "type": "story",
+    "icon": "🔥",
+    "text": "Under a flag of truce, at the Moot Stone on the high ridge, goblins, bugbears and hobgoblins trade furs, iron and gossip, and glare at each other, and don't fight. Mostly.",
+    "choices": [
+      {
+        "label": "Trade for furs (20 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 20
+          }
+        ],
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 20
+          },
+          {
+            "type": "giveItem",
+            "item": "boar_hide",
+            "count": 2
+          },
+          {
+            "type": "giveItem",
+            "item": "snow_wolf_pelt",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "label": "Share a cup with the chieftains",
+        "text": "Mother Nettlebite, Whisper Kett and a centurion of the Legion drink with {party}, and tell lies about each other, and laugh.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "gnawbone_tribe",
+            "amount": 50
+          },
+          {
+            "type": "reputation",
+            "faction": "hollow_eye_clan",
+            "amount": 50
+          },
+          {
+            "type": "reputation",
+            "faction": "iron_tusk_legion",
+            "amount": 50
           }
         ]
       }

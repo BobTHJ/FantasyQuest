@@ -2645,5 +2645,257 @@
         "description": "Every kill gives Apex Focus (+6% crit, +4% hit chance per stack, up to 3) for 3 rounds."
       }
     ]
+  },
+  {
+    "id": "rimewarden",
+    "name": "Rimewarden",
+    "icon": "🧊",
+    "maxLevel": 5,
+    "description": "The Greyhelm wardens' art: a wall of frost and steel between the party and whatever comes out of the dark. Taught by Warden Kira Stonehand at the Deep Forge in Greyhelm Hold, to those who have walked the Undercroft for the Greyhelm.",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "pk_sealed_deepgate",
+        "status": "done"
+      }
+    ],
+    "attributePoints": [
+      {
+        "attribute": "constitution",
+        "points": 1
+      },
+      {
+        "from": [
+          "constitution",
+          "strength",
+          "wisdom"
+        ],
+        "points": 1
+      }
+    ],
+    "abilities": [
+      {
+        "name": "Rime Guard",
+        "level": 1,
+        "actions": [
+          {
+            "action": "rime_guard",
+            "count": 2
+          }
+        ],
+        "description": "Two Rime Guard cards: a shield of ice on an ally (2 less physical damage per hit, 30% frost resistance, +5% dodge) for 2 rounds."
+      },
+      {
+        "name": "Warden's Challenge",
+        "level": 1,
+        "actions": [
+          {
+            "action": "taunt",
+            "count": 1
+          }
+        ],
+        "bonuses": {
+          "hp": 4
+        },
+        "description": "A Taunt card, and +4 Max HP."
+      },
+      {
+        "name": "Frost Brand",
+        "level": 2,
+        "actions": [
+          {
+            "action": "frost_brand",
+            "count": 2
+          }
+        ],
+        "description": "Two Frost Brand cards: a frost-wrapped blow at the enemy the warden is fighting that leaves it Chilled."
+      },
+      {
+        "name": "Mountain-Born",
+        "level": 3,
+        "bonuses": {
+          "attributes": {
+            "constitution": 2
+          },
+          "damageTypes": {
+            "frost": {
+              "resistance": 0.25
+            },
+            "dark": {
+              "resistance": 0.1
+            }
+          }
+        },
+        "description": "+2 CON, 25% frost and 10% dark resistance."
+      },
+      {
+        "name": "Glacial Retort",
+        "level": 4,
+        "procs": [
+          {
+            "name": "Glacial Retort",
+            "on": "damaged",
+            "chance": 0.25,
+            "effects": [
+              {
+                "type": "addBuff",
+                "buff": "chilled",
+                "target": "other"
+              }
+            ]
+          }
+        ],
+        "bonuses": {
+          "critResist": 0.1
+        },
+        "description": "When hit, 25% of the time the attacker is Chilled; +10% crit resistance."
+      },
+      {
+        "name": "The Wall Holds",
+        "level": 5,
+        "procs": [
+          {
+            "name": "The Wall Holds",
+            "on": "bloodied",
+            "effects": [
+              {
+                "type": "addBuff",
+                "buff": "braced",
+                "stacks": 3,
+                "target": "self"
+              },
+              {
+                "type": "addBuff",
+                "buff": "rimeguard",
+                "target": "self"
+              }
+            ]
+          }
+        ],
+        "description": "At half HP, once a battle: three stacks of Braced and Rimeguard."
+      }
+    ]
+  },
+  {
+    "id": "spiritbinder",
+    "name": "Spiritbinder",
+    "icon": "🕯️",
+    "maxLevel": 5,
+    "description": "The ancestor-speaker's art: calling on the dead who are at rest, and chaining the ones who aren't. Taught by Ancestor-Speaker Orla at the Ancestor Shrine in Greyhelm Hold, to those who have freed the Greyhelm's bound dead.",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "pk_ancestors_1",
+        "status": "done"
+      }
+    ],
+    "attributePoints": [
+      {
+        "attribute": "wisdom",
+        "points": 1
+      },
+      {
+        "from": [
+          "wisdom",
+          "charisma",
+          "intelligence"
+        ],
+        "points": 1
+      }
+    ],
+    "abilities": [
+      {
+        "name": "Ancestor's Ward",
+        "level": 1,
+        "actions": [
+          {
+            "action": "ancestor_ward_card",
+            "count": 2
+          }
+        ],
+        "bonuses": {
+          "mp": 4
+        },
+        "description": "Two Ancestor's Ward cards (35% dark and 15% frost resistance and 10% crit resistance on an ally for 3 rounds), and +4 Max MP."
+      },
+      {
+        "name": "Bind Spirit",
+        "level": 1,
+        "actions": [
+          {
+            "action": "bind_spirit",
+            "count": 2
+          }
+        ],
+        "description": "Two Bind Spirit cards: 4–7 light damage at any enemy, which is Entangled."
+      },
+      {
+        "name": "Mending Voices",
+        "level": 2,
+        "actions": [
+          {
+            "action": "mending_prayer",
+            "count": 2
+          }
+        ],
+        "description": "Two Mending Prayer cards (heal an ally 4–7)."
+      },
+      {
+        "name": "Grave-Sight",
+        "level": 3,
+        "bonuses": {
+          "attributes": {
+            "wisdom": 2
+          },
+          "damageTypes": {
+            "light": {
+              "bonus": 2
+            },
+            "dark": {
+              "resistance": 0.2
+            }
+          }
+        },
+        "description": "+2 WIS, +2 light damage and 20% dark resistance."
+      },
+      {
+        "name": "Speaker for the Dead",
+        "level": 4,
+        "perks": {
+          "gather": {
+            "archaeology": {
+              "extraRoll": 0.2
+            }
+          }
+        },
+        "skills": [
+          {
+            "skill": "archaeology",
+            "levels": 1
+          }
+        ],
+        "description": "Archaeology +1, and a 20% chance of a second find when digging."
+      },
+      {
+        "name": "The Ancestors Answer",
+        "level": 5,
+        "procs": [
+          {
+            "name": "The Ancestors Answer",
+            "on": "battleStart",
+            "effects": [
+              {
+                "type": "summon",
+                "monster": "ancestor_spirit_ally",
+                "count": 1,
+                "max": 1,
+                "text": "answers the Spiritbinder's call, hammer in hand"
+              }
+            ]
+          }
+        ],
+        "description": "Every battle begins with a Greyhelm ancestor fighting beside the party."
+      }
+    ]
   }
 ]

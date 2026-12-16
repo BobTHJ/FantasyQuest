@@ -3070,6 +3070,48 @@ Smaller than a zone state. An event can span several zones, and it keeps running
 | 🎪 **The Harvest Faire** (world event) | Goldharvest, while the party is Friendly with Greenwood Village. Any upheaval cancels it | Archery, wrestling, log-rolling, pie-judging, a travelling merchant (Everbloom Seeds, mystery eggs), and harvest garlands (**Harvest Blessing**: +6 Max HP, +2 CON, +5% luck for 4 hours, once a day). Prices ×0.85 |
 | 🐺 **The Wolf Winter** | Mistwane and Frostfall, after a wet stretch (2 game days of rain and storms scoring 20+: rain 1, storm 3). About half of autumns | Hungry packs in the forest, sheepfold raids, a **wolf bounty** (3 pelts for 36 gold, at Marta's cottage). Killing **the Hungry Alpha** ends it early; otherwise it ends at Hearthmoon |
 
+## The Boar's Teeth (`content/*/boars_teeth.json`)
+
+The mountains north of the Kedric Valley (levels ~10–17), reached by a goat-track behind Lookout Rock once Sergeant Aldric
+gives **Into the Teeth** (after The Defence of Derrick's Mill).
+
+- **Places:** the Tusk Road (and the Cairn Hut), the Warring Ridges (the Tusk Bastion, the Hush Pines, Gnawbone Scree, the
+  Lantern Steps), Shieldgate Canyon and **Greyhelm Hold** (Hearth Hall, Deep Forge, Ancestor Shrine, the Deepgate), the High
+  Snows (Huntmaster's Lodge, Snow-Wolf Den), the Rimeholl (Whitemane's Throne), the Shattered Glacier, the **Undercroft**
+  (the Barrow of the First King), and the **Hollowcrown Citadel**: the Hollowcrown Road, the Greyhelm Wayshrine, and six
+  floors climbed in order (Gatehouse, Ossuary Barracks, Hall of Tithes, Ancestor Galleries, Bell Aerie, the Crown).
+- **Factions:** the Iron Tusk Legion (stat: Dominion of the Peaks), the Hollow Eye, the Gnawbone, the Pale Lanterns, the
+  Greyhelm, and the Hollow Crown (hidden; stat: Hunger).
+- **Storylines:** Into the Teeth; Greyhelm's Oath (Shelter, the Deep Forge, the Sealed Deepgate); Pushed Out / The Gnawbone
+  Come Home (or the Legion's rival: Orders from the Bastion); The Tithe and The Ledger; The White Hunt (five parts, ending
+  with the Glacier Drake); The Hollowcrown Expedition (four parts, with Antiquarian Ottoline and Pell Varrow); The Climb (six
+  parts, ending with the Hollow King); The Bound Ancestors (two parts); The Moot of the Peaks. Repeatables: Break the
+  Tithe, Wardens' Contract, Den Cull (daily); Break the Legion, The Drake Hunt, The Hollow Heart Grows Back, The King
+  Returns (weekly).
+- **Classes:** Hunter (Huntmaster Sigrun, after Tracks in the Snow), Rimewarden (Warden Kira, after the Sealed Deepgate),
+  Spiritbinder (Ancestor-Speaker Orla, after Voices from the North).
+- **The Hollow King:** three phases (at 75%, 50% and 25% HP). Burning **Phylactery Shards** (found in the Undercroft's
+  ossuaries) in the Ancestor Shrine counts toward this game week: with none burned he reforms after the fight (no victory);
+  with 1–2 he can be beaten; with 3 he's weakened. If the Weeping Choir has been freed, two Greyhelm wardens fight beside
+  the party, singing the old war-song (the Greyhelm Host buff).
+- **Zone states:** The Tithe Peace (default); The Iron Tusk Ascendant (Dominion 100; ends when the Legate is beaten); The
+  Dead March (Hunger 100; also wakes the Kedric Valley's barrows; ends when the Hollow King is beaten); The Whiteout
+  (seasonal, deep winter: the open passes close and only the Undercroft's tunnels connect the high places); The Moot of
+  the Peaks (after the Moot is held).
+- **Weather:** an alpine climate (squalls, Frostbitten, Seek shelter; warm gear protects). Shelters: the Cairn Hut, the
+  Huntmaster's Lodge, Greyhelm Hold, the Rimeholl, the Wayshrine and the citadel's floors.
+
+### Engine features added for it
+- **Alpine climate** (`"climate": "alpine"`): weather changes every game hour; snow most of the year; sudden **squalls**.
+- **Hazards:** `"wornTag": "warm"` (party members wearing gear with that tag are safe) and `"encounter": "…"` (a choice that
+  comes up instead of an ordinary encounter when the hazard strikes, e.g. "Seek shelter!").
+- **`seekShelter` effect:** the party goes to the nearest known place in the zone marked `"shelter": true` or `"indoors": true`.
+- **Zone state `"closedRoutes"`:** `[["from", "to"], …]` routes closed both ways while the state lasts.
+- **Mazes** (`src/engine/maze.js`): a location's `"maze": { lostChance, findChance, guides: [{ item, less }], skill, perLevel,
+  lostText, stillLostText, foundText }`. While Lost, the party can't leave; each Explore may find the way again.
+- **`weeklyCount`** effect and condition: a tally that starts again each game week (`{ "key", "amount" }` / `{ "key", "min", "max" }`).
+- **`hpBelow` procs:** fire once per battle when HP drops to `"hp"` (a share) or less, for boss phases.
+
 ## Tutorial tips
 
 A new character gets short tips that dim the screen around the part they explain (`src/ui/tutorial.js`):

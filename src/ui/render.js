@@ -1190,10 +1190,12 @@ function explorationButtons(game, open = {}) {
     // Home: change who is in the party. Mounts: ride anywhere you've been. (Companions for hire are in the sidebar.)
     atHome && el('button', { class: 'party-btn', onclick: open.party }, '👥 Party', el('span', { class: 'cost' }, 'Home')),
     mounts.capacity > 0 && el('button', {
-      class: 'fast-btn', onclick: open.fastTravel, disabled: !mounts.ok,
+      class: 'fast-btn', onclick: open.fastTravel, disabled: !mounts.ok || (state.lostIn && state.lostIn === state.location),
       title: mounts.ok ? `Ride to any discovered place: 1 TU each per ${FAST_TRAVEL_EXPLORES} Explores of travel` : `The mounts carry ${mounts.capacity}; the party needs room for ${mounts.riders}.`,
     }, '🐎 Fast travel', el('span', { class: 'cost' }, `${mounts.capacity}/${mounts.riders} seats`)),
     travel.length > 0 && travelPanel(game, travel),
+    // Lost in a maze (maze.js): no way out until an Explore finds it.
+    state.lostIn && state.lostIn === state.location && el('div', { class: 'lost-note' }, '🦴 Lost! Every way looks the same. Keep exploring to find the way out.'),
   ].filter(Boolean);
 }
 
