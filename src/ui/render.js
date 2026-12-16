@@ -2327,7 +2327,7 @@ function inventoryTile(g, id, count, type, edit) {
   const pic = icon(g.db, { kind: 'items', id });
   pic.classList.add('clickable');
   pic.addEventListener('click', () => openItemPopup(id));
-  const details = type === 'gear' ? item && gearDetails(g.db, item) : item?.pattern ? patternLine(g.db, item) : item?.gem ? gemLine(g.db, item) : item?.use && el('div', { class: 'use-line' }, describeUse(item, g.db));
+  const details = type === 'gear' ? item && gearDetails(g.db, item) : item?.pattern ? [patternLine(g.db, item, { chip: false }), resultSummary(g.db, item.pattern.result)] : item?.gem ? gemLine(g.db, item) : item?.use && el('div', { class: 'use-line' }, describeUse(item, g.db));
   const t = tile({
     pic,
     name: el('button', { class: 'link-btn', onclick: () => openItemPopup(id) }, label(item, id)),
@@ -2336,6 +2336,8 @@ function inventoryTile(g, id, count, type, edit) {
       el('div', { class: 'small-text tile-meta' }, el('span', { style: `color: ${rarity.color}` }, rarity.label),
         isSellable(item) && el('span', { class: 'muted' }, ` · worth ${formatPrice(g.db, itemValue(item), mainCurrency(g.db))}`), broken && brokenBadge()),
       charges && el('div', { class: 'muted small-text' }, charges),
+      item?.pattern && g.db.items?.[item.pattern.result] && el('div', { class: 'small-text' }, '📐 Makes ',
+        el('span', { style: `color: ${rarityOf(g.db.items[item.pattern.result]).color}` }, g.db.items[item.pattern.result].name)),
       ripe && el('div', { class: ripe.ready ? 'ripe-line ready' : 'ripe-line' },
         ripe.ready ? `⏳ Ready${ripe.total > 1 ? ` (${ripe.ready} of ${ripe.total})` : ''}` : `⏳ Ready in ${timeLeftText(ripe.nextAt - Date.now())}`),
     ],
@@ -2850,12 +2852,43 @@ function optionalEffect(db, o) {
 }
 
 /** "Pattern (Alchemy 1): makes Healing Draught from Herb ×3" for pattern items in lists. */
-function patternLine(db, item) {
+function patternLine(db, item, { chip = true } = {}) {
   const p = item.pattern;
   if (!p) return null;
   const comps = (p.components ?? []).map((c) => `${db.items?.[c.item]?.name ?? c.item} ×${c.count ?? 1}`).join(', ');
   const opt = (p.optional ?? []).length ? ` · optional: ${(p.optional ?? []).map((o) => db.items?.[o.item]?.name ?? o.item).join(', ')}` : '';
-  return el('div', { class: 'use-line' }, `📐 ${skillName(db, p.skill)} ${p.level ?? 1}: makes ${db.items?.[p.result]?.name ?? p.result} from ${comps}${opt}`);
+  return el('div', { class: 'use-line' }, `📐 ${skillName(db, p.skill)} ${p.level ?? 1}: makes `, chip ? resultChip(db, p.result) : (db.items?.[p.result]?.name ?? p.result), ` from ${comps}${opt}`);
+}
+
+/** What a recipe makes, for inside a tooltip: name, rarity, description and what it does. */
+function resultSummary(db, id) {
+  const item = db.items?.[id];
+  if (!item) return null;
+  const rarity = rarityOf(item);
+  const details = item.type === 'gear' ? gearDetails(db, item) : item.use ? el('div', { class: 'use-line' }, describeUse(item, db)) : null;
+  return el('div', { class: 'tip-result' },
+    el('div', { class: 'tip-text muted' }, '📐 Makes:'),
+    el('div', { class: 'tip-title', style: `color: ${rarity.color}` }, item.name ?? id, el('span', { class: 'tip-text muted' }, ` · ${rarity.label}${item.slot ? ` · ${item.slot.replace('_', ' ')}` : ''}`)),
+    item.description && el('div', { class: 'tip-text' }, item.description),
+    details);
+}
+
+/** A recipe's product: its name (rarity-coloured) with the whole item in a tooltip on hover, focus or tap. */
+function resultChip(db, id) {
+  const item = db.items?.[id];
+  if (!item) return id;
+  const rarity = rarityOf(item);
+  const pic = icon(db, { kind: 'items', id });
+  pic.classList.add('inline-icon');
+  pic.removeAttribute('title');
+  const details = item.type === 'gear' ? gearDetails(db, item) : item.use ? el('div', { class: 'use-line' }, describeUse(item, db)) : null;
+  return el('span', { class: 'item-chip', tabindex: '0', style: `color: ${rarity.color}`, 'aria-label': `${item.name ?? id}: show the item`, onclick: (ev) => ev.stopPropagation() },
+    pic, item.name ?? id,
+    el('span', { class: 'item-pop', role: 'tooltip' },
+      el('div', { class: 'tip-title', style: `color: ${rarity.color}` }, item.name ?? id),
+      el('div', { class: 'tip-text muted' }, `${rarity.label}${item.slot ? ` · ${item.slot.replace('_', ' ')}` : ''}`),
+      item.description && el('div', { class: 'tip-text' }, item.description),
+      details));
 }
 
 // ---- Damage types ----

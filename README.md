@@ -1419,6 +1419,25 @@ with a food buff), weapons, shields, armour, jewelry, and tools that raise a ski
 Waxed Fishing Waders, Hunter's Bracers, Herbalist's Silk Gloves). There are twelve new buffs for them in
 `content/buffs/core.json`.
 
+
+### Recipe expansion (113 recipes, 16 gathering spots)
+- **New recipes** (patterns in `content/items/skills.json`, results in `gear.json` / `consumables.json`), each also in
+  `patterns_<rarity>` and `patterns_<skill>` (new: `patterns_glassblowing`): Blacksmithing 13, Leatherworking 13,
+  Tailoring 13, Carpentry 13, Jewelcrafting 13, Cooking 12, Alchemy 12, Glassblowing 12, Scribing 12 (including the
+  missing Haste, Blink and Meteor scrolls). Totals now: Scribing 44, Blacksmithing 37, Leatherworking 36, Jewelcrafting 31,
+  Alchemy 29, Carpentry 29, Cooking 27, Tailoring 25, Glassblowing 21.
+- New alchemy buffs: Stoneblood, Eagle Eye, Frost Ward, Shadowed, Bearblood, Heroism. The Cleansing Tonic and the Rune of
+  Dispelling use the `dispel` effect; the Restorative Tea cures Exhausted.
+- New materials: **Frostbark Log** (lumberjacking, the Boar's Teeth) and **Ice Char** (fishing, the Boar's Teeth).
+- **New gathering spots** (encounters with `"gathering"`): Lumberjacking: Frost-split Firs (Tusk Road), Driftwood Tangle
+  (Shoreline), Drowned Ironwoods (Blackroot Mire) · Fishing: Meltwater Pool (Shattered Glacier), Mire Channel · Foraging:
+  Rooftop Gardens (Isaborne slums), Steam-warmed Hollow (Scalding Basin) · Mining: Roadside Quarry (King's Road),
+  Tusk-scarred Seam (Warring Ridges) · Archaeology: Ruined Waystation (King's Road), Half-buried Caravan (Scorchstone
+  Badlands) · Ley Draining: Rime-ley Seep (Rimeholl), Sun-charged Glass (Glass Flats) · Herbalism: Alpine Meadow (High
+  Snows), Gorge Herb Ledge (Kedra Gorge), Sea-cliff Herbs (Shoreline).
+- **Recipe tooltips:** a pattern's "makes …" names the product as a chip; hovering, focusing or tapping it shows the whole
+  item (shop rows, item details). On inventory tiles the tile's own tooltip shows the product under "📐 Makes".
+
 ## Elemental Attunement and trinkets
 
 **Attunement buffs:** each magical damage type has one: `attuned_fire`, `attuned_frost`, `attuned_shock`,
