@@ -3399,8 +3399,9 @@ already on the travel list.
 
 - **The Royal Physic Garden**: herbalism (chamomile, marigold, kingsbloom, rarely moonpetal).
 - **The Old Palace Foundations**: archaeology in a drain trench (coins, beads, signets, rarely a crown fragment).
-- **Magister Elowen Hart** (Azure Conclave) teaches **Mage** to friends of the Conclave (`trainsConditions` Friendly).
-  The Mage class now unlocks with Ezroth's quest *or* Friendly with the Conclave.
+- **Magister Elowen Hart** (Azure Conclave) teaches the new **Wizard** class to friends of the Conclave (`trainsConditions` Friendly):
+  - 10 levels, the Magisterium's school: force, lightning, wards and time. The Mage, Ezroth's class, stays fire and frost.
+  - Abilities: Kinetic Blast, +INT, Arcane Shield, Arcane Mastery, Arcing Zap, max MP, Slow, +8% force and shock damage, Blink, Chain Lightning, Haste.
 - **Brother-Captain Aldous Varne** (Radiant Order) teaches the new **Paladin** class (10 levels, Friendly with the Order):
   - Abilities: Smite, Holy Vigour/Steadfast Faith (STR/WIS), Lay on Hands (Radiant Mend), Aura of Faith (light damage, dark resistance), Blessed Arms, Divine Favour (battles start Blessed), a second Smite, Sunburst.
 - **Asking either one about training** gives an answer that depends on reputation: Friendly, they teach; Neutral, "earn our trust first"; Disliked or worse, an angry refusal; Hated, the NPC attacks.

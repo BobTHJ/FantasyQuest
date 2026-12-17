@@ -251,22 +251,12 @@
     "name": "Mage",
     "icon": "🔮",
     "maxLevel": 10,
-    "description": "A student of the arcane: commands fire and frost, at the cost of mana. Trained by the wizard Ezroth once the party has earned his trust, or by Magister Hart of the Magisterium for friends of the Azure Conclave.",
+    "description": "A student of the arcane: commands fire and frost, at the cost of mana. Trained by the wizard Ezroth once the party has earned his trust.",
     "conditions": [
       {
-        "type": "any",
-        "conditions": [
-          {
-            "type": "quest",
-            "quest": "ezroth_rare_ingredient",
-            "status": "done"
-          },
-          {
-            "type": "reputation",
-            "faction": "azure_conclave",
-            "min": "friendly"
-          }
-        ]
+        "type": "quest",
+        "quest": "ezroth_rare_ingredient",
+        "status": "done"
       }
     ],
     "attributePoints": [
@@ -3246,6 +3236,164 @@
           }
         ],
         "description": "A Sunburst card: a flash of searing light burns every enemy."
+      }
+    ]
+  },
+  {
+    "id": "wizard",
+    "name": "Wizard",
+    "icon": "🪄",
+    "maxLevel": 10,
+    "description": "The Magisterium's school of the arcane: raw force, lightning and wards, and in time a little power over time itself. Less fire than a mage, more control. Taught by Magister Hart to friends of the Azure Conclave.",
+    "conditions": [
+      {
+        "type": "reputation",
+        "faction": "azure_conclave",
+        "min": "friendly"
+      }
+    ],
+    "attributePoints": [
+      {
+        "attribute": "intelligence",
+        "points": 1
+      },
+      {
+        "from": [
+          "intelligence",
+          "wisdom",
+          "perception"
+        ],
+        "points": 1
+      }
+    ],
+    "abilities": [
+      {
+        "name": "First Principles",
+        "level": 1,
+        "bonuses": {
+          "mp": 4
+        },
+        "actions": [
+          {
+            "action": "kinetic_blast",
+            "count": 1
+          }
+        ],
+        "description": "A Kinetic Blast card (a wave of raw force at any enemy), and +4 max MP."
+      },
+      {
+        "name": "Scholarship",
+        "level": 1,
+        "every": 2,
+        "bonuses": {
+          "attributes": {
+            "intelligence": 1
+          }
+        },
+        "description": "+1 INT at levels 1, 3, 5…"
+      },
+      {
+        "name": "Arcane Ward",
+        "level": 2,
+        "actions": [
+          {
+            "action": "arcane_shield",
+            "count": 1
+          }
+        ],
+        "description": "An Arcane Shield card: a shimmering ward on an ally against physical blows."
+      },
+      {
+        "name": "Arcane Discipline",
+        "level": 2,
+        "every": 3,
+        "skills": [
+          {
+            "skill": "arcane_mastery",
+            "levels": 1
+          }
+        ],
+        "description": "+1 Arcane Mastery (arcana limit) at levels 2, 5, 8."
+      },
+      {
+        "name": "Spark and Arc",
+        "level": 3,
+        "actions": [
+          {
+            "action": "arcing_zap",
+            "count": 1
+          }
+        ],
+        "description": "An Arcing Zap card: lightning at any enemy."
+      },
+      {
+        "name": "Deep Reserves",
+        "level": 3,
+        "every": 3,
+        "bonuses": {
+          "mp": 3
+        },
+        "description": "+3 max MP at levels 3, 6, 9."
+      },
+      {
+        "name": "Hinder",
+        "level": 4,
+        "actions": [
+          {
+            "action": "slow",
+            "count": 1
+          }
+        ],
+        "description": "A Slow card: an enemy's limbs turn heavy."
+      },
+      {
+        "name": "Force Focus",
+        "level": 4,
+        "every": 4,
+        "bonuses": {
+          "damageTypes": {
+            "force": {
+              "multiplier": 0.08
+            },
+            "shock": {
+              "multiplier": 0.08
+            }
+          }
+        },
+        "description": "+8% force and shock damage at level 4, and again every 4 levels."
+      },
+      {
+        "name": "Blink",
+        "level": 5,
+        "actions": [
+          {
+            "action": "blink",
+            "count": 1
+          }
+        ],
+        "description": "A Blink card: vanish and reappear out of reach."
+      },
+      {
+        "name": "Chain Lightning",
+        "level": 7,
+        "actions": [
+          {
+            "action": "chain_lightning",
+            "count": 1
+          }
+        ],
+        "description": "A Chain Lightning card: lightning that leaps to every enemy."
+      },
+      {
+        "name": "Quicken",
+        "level": 9,
+        "actions": [
+          {
+            "action": "haste",
+            "count": 1
+          }
+        ],
+        "description": "A Haste card: an ally moves like the wind."
       }
     ]
   }
