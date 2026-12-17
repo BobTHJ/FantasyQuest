@@ -3364,7 +3364,7 @@ Twelve encounters shared across the city's four districts:
 | The Falling Scaffold | Palace, Trade | Story Challenge: Radiant Order rep, gold, maybe a Mason's Plumb-Bob Charm; failure hurts |
 | The Masquerade | Palace (evenings, peaceful court states) | Unmask a thief (street toughs fight), blackmail them, or slip in for a Masquerade Mask (once) |
 | The Bakers' Price War | Trade, Slums | Back a baker (bread or cakes) or broker a truce (Guild rep + a cooking recipe) |
-| The Runaway Automaton | Trade, Palace | Fight it (Azure Conclave table, led by an Arcane Construct) or switch it off (Conclave rep + Rune-Plate) |
+| The Runaway Automaton | Trade, Palace | Fight it (Constructs table, led by the Brass Mannequin) or switch it off (Conclave rep + Rune-Plate) |
 | Bad Silver | Trade, Docks | Perception check; report the forger (Guard rep) or raid Nestor's mint (fight, gold) |
 | The Fog Bell | Docks (rainy or stormy nights) | Story Challenge: guide a ship in (charm or spices), or fight the wreckers |
 | Something in the Hold | Docks | Shore creatures fight led by a Giant Crab, for cargo |
