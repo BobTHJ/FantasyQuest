@@ -15,6 +15,7 @@
 //
 // To add a new kind of encounter (shop, puzzle, trap...), add a handler here.
 
+import { mobTableIds, usesThreat } from './mobTables.js';
 import { stateDistance } from './zoneStates.js';
 import { connectionsOf } from './travel.js';
 import { discover, label } from './effects.js';
@@ -83,7 +84,7 @@ export const encounterTypes = {
   },
 
   // A fight. Two ways to say who's in it:
-  //   "table": [{ "id": "wolf_pup", "weight": 3 }, …]  — built from the party's threat level (see threat.js):
+  //   "mobTable": "rat_pack" (or a list) and/or "table": [{ "id": "wolf_pup", "weight": 3 }, …]  — built from the party's threat level (see threat.js):
   //            how many monsters, which ones and their levels scale with the party. Optional "threatBonus".
   //   "monsters": [{ "id": "wolf", "count": 2 }]       — a fixed fight (or the older single "monster": "wolf").
   //   "npcs": ["drill_instructor"]                    — NPC opponents (alone or alongside monsters).
@@ -91,13 +92,14 @@ export const encounterTypes = {
   // "challenge": true makes it a challenge battle: afterwards everyone is restored to how they were before (see battle.js).
   battle: {
     refs: (enc) => [
-      ...[...new Set([...monsterList(enc), ...(enc.table ?? []).map((r) => r.id), ...(enc.first ? [enc.first] : [])])].map((id) => ['monsters', id]),
+      ...[...new Set([...monsterList(enc), ...(Array.isArray(enc.table) ? enc.table : []).map((r) => r.id), ...(enc.first ? [enc.first] : [])])].map((id) => ['monsters', id]),
+      ...mobTableIds(enc).map((id) => ['mobTables', id]),
       ...(enc.npcs ?? []).map((id) => ['npcs', id]),
       ...allyList(enc).map((id) => ['monsters', id]),
     ],
     start(ctx, enc) {
       const { db } = ctx;
-      const gen = enc.table?.length ? generateMonsters(db, ctx.state, enc) : null;
+      const gen = usesThreat(db, enc) ? generateMonsters(db, ctx.state, enc) : null;
       const spawns = gen ? gen.monsters : monsterList(enc).map((id) => ({ id, level: null }));
       const ids = spawns.map((m) => m.id);
       const npcs = (enc.npcs ?? []).filter((id) => db.npcs?.[id]);

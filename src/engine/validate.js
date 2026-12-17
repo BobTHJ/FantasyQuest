@@ -1,6 +1,7 @@
 // Checks content for mistakes: broken references, unknown types, missing fields.
 // Runs in the browser at startup (shown in a banner) and via `npm run validate`.
 
+import { encounterTable } from './mobTables.js';
 import { BEHAVIORS, TARGET_RULES } from './combat/behaviors.js';
 import { ACTION_TAGS } from './combat/actionTags.js';
 import { ACTION_TARGETS, ACTION_TYPES } from './combat/deck.js';
@@ -1037,6 +1038,16 @@ export function validate(db, { onRef = null } = {}) {
   }
 
   // Encounters
+  for (const t of Object.values(db.mobTables ?? {})) {
+    const at = where(t);
+    if (!Array.isArray(t.entries) || !t.entries.length) { errors.push(`${at}: needs "entries": [{ "id": monster, "weight" }]`); continue; }
+    t.entries.forEach((r, i) => {
+      ref(`${at} › entry ${i + 1}`, 'monsters', r?.id);
+      if (r?.weight !== undefined && !(typeof r.weight === 'number' && r.weight >= 0)) errors.push(`${at} › entry ${i + 1}: weight should be a number, 0 or more`);
+    });
+    const kinds = new Set(t.entries.map((r) => r?.id)).size;
+    if (kinds < 5) warnings.push(`${at}: only ${kinds} different monster${kinds === 1 ? '' : 's'}; a threat table should have at least 5, spread across levels`);
+  }
   for (const enc of Object.values(db.encounters)) {
     const at = where(enc);
     const def = encounterTypes[enc.type];
@@ -1050,9 +1061,10 @@ export function validate(db, { onRef = null } = {}) {
       const table = enc.table;
       if (table !== undefined && !Array.isArray(table)) errors.push(`${at}: "table" should be a list of { id, weight }`);
       if (enc.npcs !== undefined && !Array.isArray(enc.npcs)) errors.push(`${at}: "npcs" should be a list of NPC ids`);
-      if (!monsterList(enc).length && !(Array.isArray(table) && table.length) && !(Array.isArray(enc.npcs) && enc.npcs.length)) errors.push(`${at}: battle has no opponents (add a "table", "monsters" or "npcs")`);
+      if (enc.mobTable !== undefined && typeof enc.mobTable !== 'string' && !(Array.isArray(enc.mobTable) && enc.mobTable.every((x) => typeof x === 'string'))) errors.push(`${at}: "mobTable" should be a mob table id or a list of them`);
+      if (!monsterList(enc).length && !encounterTable(db, enc).length && !(Array.isArray(enc.npcs) && enc.npcs.length)) errors.push(`${at}: battle has no opponents (add a "mobTable", "table", "monsters" or "npcs")`);
       if (enc.challenge !== undefined && typeof enc.challenge !== 'boolean') errors.push(`${at}: "challenge" should be true or false`);
-      if (Array.isArray(table) && table.length && monsterList(enc).length) warnings.push(`${at}: has both "table" and "monsters"; the table is used`);
+      if (encounterTable(db, enc).length && monsterList(enc).length) warnings.push(`${at}: has both a threat table and "monsters"; the table is used`);
       (Array.isArray(table) ? table : []).forEach((r, i) => {
         if (r?.weight !== undefined && !(typeof r.weight === 'number' && r.weight >= 0)) errors.push(`${at} › table ${i + 1}: weight should be a number, 0 or more`);
       });

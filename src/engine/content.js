@@ -8,7 +8,7 @@
 //   Organize files however you like: one per entry, or one per region/theme.
 // - content/game.json holds global settings (title, starting location).
 
-export const CORE_KINDS = ['locations', 'encounters', 'monsters', 'items', 'npcs', 'lootTables', 'mobTypes', 'zones', 'buffs', 'tags', 'classes', 'actions', 'quests', 'factions', 'skills', 'companions', 'pets', 'bodyTypes', 'races', 'gearModifiers', 'objects', 'achievements', 'talents', 'events'];
+export const CORE_KINDS = ['locations', 'encounters', 'monsters', 'items', 'npcs', 'lootTables', 'mobTypes', 'zones', 'buffs', 'tags', 'classes', 'actions', 'quests', 'factions', 'skills', 'companions', 'pets', 'bodyTypes', 'races', 'gearModifiers', 'objects', 'achievements', 'talents', 'events', 'mobTables'];
 
 /** files: [{ path: 'monsters/wolf.json', data: <parsed JSON> }] (paths relative to /content) */
 export function buildDatabase(files) {

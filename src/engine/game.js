@@ -1,6 +1,7 @@
 // The game's actions: explore, choose, travel, fight, new game.
 // The UI calls these; they change the state, save it, and ask the UI to redraw.
 
+import { encounterTable } from './mobTables.js';
 import { battleMentions } from './combat/logMentions.js';
 import { endRun } from './dungeon.js';
 import { leaderboardText } from './records.js';
@@ -285,7 +286,7 @@ export function createGame(db, initialState, { onChange } = {}) {
    */
   function peacefulConditions(enc) {
     if (enc.type !== 'battle' || enc.provoked) return [];
-    const ids = [...(enc.monsters ?? []).map((m) => m?.id), ...(enc.table ?? []).map((m) => m?.id), enc.first].filter(Boolean);
+    const ids = [...(enc.monsters ?? []).map((m) => m?.id), ...encounterTable(db, enc).map((m) => m?.id), enc.first].filter(Boolean);
     const factions = new Set(ids.map((id) => db.monsters?.[id]?.faction ?? null));
     if (factions.size !== 1) return [];
     const [faction] = factions;

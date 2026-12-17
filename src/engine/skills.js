@@ -34,6 +34,7 @@
 //   used from the character's Skills tab. Effects are battle-style effects on the user (heal, addBuff…) or story
 //   effects (giveItem…), plus "summonCompanion" (calls a monster from this location to fight for the party).
 
+import { encounterTable } from './mobTables.js';
 import { applyUseEffects } from './combat/useItem.js';
 import { classLevel, classPerks, timesReceived } from './classes.js';
 import { applyEffects, discover, giveDrops, label } from './effects.js';
@@ -481,7 +482,7 @@ export function companionCandidates(db, state, level) {
   for (const row of db.locations?.[state.location]?.encounters ?? []) {
     const enc = db.encounters?.[row.id];
     if (enc?.type !== 'battle') continue;
-    for (const id of [...monsterList(enc), ...(enc.table ?? []).map((r) => r.id)]) ids.add(id);
+    for (const id of [...monsterList(enc), ...encounterTable(db, enc).map((r) => r.id)]) ids.add(id);
   }
   return [...ids].filter((id) => {
     const m = db.monsters?.[id];

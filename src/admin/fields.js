@@ -430,8 +430,10 @@ export const KIND_FIELDS = {
       help: 'Shown in the sidebar while the scene lasts.' },
     ...STORY_CHALLENGE_FIELDS,
     { key: 'to', label: 'Leads to', type: 'ref', kind: 'locations', required: true, showIf: (e) => e.type === 'path' },
+    { key: 'mobTable', label: 'Mob tables (scale with the party)', type: 'refList', kind: 'mobTables', rerender: true, showIf: (e) => e.type === 'battle',
+      help: 'The preferred way to build a fight: shared, themed monster tables (5+ monsters across many levels, an elite about one in seven). Pick one, or two for a mix (fey + living plants). Rows below are added to them.' },
     {
-      key: 'table', label: 'Monster table (scales with the party)', type: 'list', itemLabel: 'Monster',
+      key: 'table', label: 'Extra monster rows (scale with the party)', type: 'list', itemLabel: 'Monster',
       showIf: (e) => e.type === 'battle',
       help: 'The fight is built from the party\'s threat level: party levels + a random −3…+5. Monsters are rolled from this table (each costs its level, ×2 elite, ×5 boss); spare threat adds more monsters or levels them up. Use variations on one theme. Leave empty to use the fixed list below.',
       newItem: () => ({ id: '', weight: 1 }),
@@ -440,17 +442,19 @@ export const KIND_FIELDS = {
         { key: 'weight', label: 'Weight', type: 'number', placeholder: '1' },
       ],
     },
-    { key: 'first', label: 'Always includes', type: 'ref', kind: 'monsters', showIf: (e) => e.type === 'battle' && e.table?.length,
+    { key: 'first', label: 'Always includes', type: 'ref', kind: 'monsters', showIf: (e) => e.type === 'battle' && (e.table?.length || e.mobTable?.length),
       help: 'This monster always starts the fight (e.g. the boss of a lair); it still uses up threat, and the rest is rolled from the table.' },
     { key: 'stranger', label: 'Random stranger', type: 'json', rows: 1, placeholder: 'true, or { "races": ["human", "elf"] }', showIf: (e) => e.type === 'story',
       help: 'Rolls a random playable race, gender (male or female, none for a genderless race) and name when the encounter starts. Text and choices can use {name}, {race}, {Race}, {they}, {them}, {their}, {They}, {Their}, {man}. A choice with the effect { "type": "recruitStranger", "level": 0 } makes them a new party member.' },
     { key: 'provoked', label: 'Provoked (fights even friends)', type: 'bool', showIf: (e) => e.type === 'battle',
       help: 'This battle happens because the party did something (caught stealing, an insult), so it comes up even if the monsters\' faction is set to not attack them at the party\'s standing.' },
-    { key: 'threatBonus', label: 'Threat bonus', type: 'number', placeholder: '0', showIf: (e) => e.type === 'battle' && e.table?.length,
+    { key: 'threatBonus', label: 'Threat bonus', type: 'number', placeholder: '0', showIf: (e) => e.type === 'battle' && (e.table?.length || e.mobTable?.length),
       help: 'Added to the threat: positive = harder (e.g. a boss lair), negative = easier.' },
+    { key: 'fixed', label: 'Special fixed line-up', type: 'bool', showIf: (e) => e.type === 'battle' && !e.table?.length && !e.mobTable?.length,
+      help: 'Tick for the occasional scripted fight that really needs exactly these monsters (scripts/audit-encounters.mjs then skips it). Every other fight should use mob tables.' },
     {
       key: 'monsters', label: 'Fixed monsters', type: 'list', itemLabel: 'Monster',
-      showIf: (e) => e.type === 'battle' && !e.table?.length,
+      showIf: (e) => e.type === 'battle' && !e.table?.length && !e.mobTable?.length,
       help: 'A scripted fight: always exactly these monsters, at their own level.',
       newItem: () => ({ id: '', count: 1 }),
       fields: [
@@ -604,6 +608,21 @@ export const KIND_FIELDS = {
       fields: [
         { key: 'days', label: 'Days', type: 'number', placeholder: '7' },
         { key: 'waitText', label: 'Message while waiting', type: 'text', placeholder: "The egg isn't ready to hatch yet." },
+      ],
+    },
+  ],
+
+  // Shared threat tables for battle encounters (see src/engine/mobTables.js).
+  mobTables: [
+    ID, NAME,
+    { key: 'description', label: 'Notes', type: 'textarea', rows: 2, help: 'For you only: the theme and the level range it covers.' },
+    {
+      key: 'entries', label: 'Monsters', type: 'list', itemLabel: 'Monster',
+      help: 'At least 5 different monsters, spread from low to high level so fights stay fair at any party level, with an elite about one in seven. When a new zone raises the intended level, add tougher variants here.',
+      newItem: () => ({ id: '', weight: 1 }),
+      fields: [
+        { key: 'id', label: 'Monster', type: 'ref', kind: 'monsters', required: true },
+        { key: 'weight', label: 'Weight', type: 'number', placeholder: '1' },
       ],
     },
   ],
@@ -1088,6 +1107,7 @@ const TEMPLATES = {
   encounters: () => ({ id: '', type: 'story', text: '' }),
   items: () => ({ id: '', name: '', icon: '', rarity: 'common', type: 'misc', description: '' }),
   lootTables: () => ({ id: '', name: '', entries: [{ item: '', weight: 1 }] }),
+  mobTables: () => ({ id: '', name: '', description: '', entries: [{ id: '', weight: 1 }] }),
   mobTypes: () => ({ id: '', name: '', description: '', loot: { table: '', chance: DEFAULT_TYPE_LOOT_CHANCE } }),
   zones: () => ({ id: '', name: '', description: '', loot: { table: '', chance: DEFAULT_ZONE_LOOT_CHANCE } }),
   buffs: () => ({ id: '', name: '', icon: '', kind: 'buff', description: '', stackLimit: 1, duration: { type: 'rounds', amount: 3 } }),
@@ -1109,7 +1129,7 @@ export function templateFor(kind) {
   return TEMPLATES[kind]?.() ?? { id: '', name: '', icon: '', description: '' };
 }
 
-const SINGULAR = { locations: 'Location', encounters: 'Encounter', monsters: 'Monster', items: 'Item', npcs: 'NPC', lootTables: 'Loot table', mobTypes: 'Mob type', zones: 'Zone', buffs: 'Buff', tags: 'Tag', classes: 'Class', actions: 'Special action', quests: 'Quest', factions: 'Faction', skills: 'Skill', stances: 'Stance', companions: 'Companion', pets: 'Pet', bodyTypes: 'Body type', races: 'Race', gearModifiers: 'Gear modifier', objects: 'Room object', achievements: 'Achievement', talents: 'Talent' };
+const SINGULAR = { locations: 'Location', encounters: 'Encounter', monsters: 'Monster', items: 'Item', npcs: 'NPC', lootTables: 'Loot table', mobTables: 'Mob table', mobTypes: 'Mob type', zones: 'Zone', buffs: 'Buff', tags: 'Tag', classes: 'Class', actions: 'Special action', quests: 'Quest', factions: 'Faction', skills: 'Skill', stances: 'Stance', companions: 'Companion', pets: 'Pet', bodyTypes: 'Body type', races: 'Race', gearModifiers: 'Gear modifier', objects: 'Room object', achievements: 'Achievement', talents: 'Talent' };
 
 export function kindLabel(kind) {
   return SINGULAR[kind] ?? kind.charAt(0).toUpperCase() + kind.slice(1).replace(/s$/, '');

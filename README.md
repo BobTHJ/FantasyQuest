@@ -33,11 +33,32 @@ or encounter that uses something can say so in its own description. Ids never sh
 
 ## Writing content: combat encounters
 
-Build combat encounters on the threat system: a `"table"` of **5 or more different monsters**, so the threat roll picks
-how many and which ones to scale with the party. A table is usually variants on one theme (the rat encounters) or a mix of
-two kinds (the Greenwood's fey and living plants). Use a fixed line-up (`"monsters"`) only for the occasional special
-encounter that really needs it, such as a named boss and its guards, a scripted duel, or a challenge battle. A boss fight
-can use `"first"` for the boss and a threat table for its escort.
+The threat system's job is fair, challenging fights at any zone and any level. Build combat encounters on it:
+- **Use shared mob tables.** A battle names one or more mob tables (`"mobTable": ["rat_pack"]`; two for a mix, like
+  `["fey_folk", "living_plants"]`). Its own `"table"` rows are added to them. Mob tables live in `content/mobTables/`
+  and are edited like loot tables (**Mob table** in the editor).
+- **What goes in a mob table:**
+  - **5 or more different monsters, preferably more**: variants on one theme (rats, the restless dead, the Thornfang),
+    or a paired mix of two.
+  - **Spread across levels**, from the bottom of the game to the top, so the party meets tougher variants as it levels up.
+  - **An elite about one in seven**, with at least one low-to-mid-level elite as well as a high one.
+  - **About one monster in three with a drop of its own**: an item unique to it (gear for its level, or a trophy that
+    says it is only for selling) in a `<monster>_drop` loot table.
+- **When a new zone raises the intended party level**, go back over the older themes and add tougher variants that
+  match it. Every fight that uses the table gets them at once.
+- **A fixed line-up (`"monsters"`) is only for the occasional special encounter** that really needs it, such as a
+  scripted quest fight. Mark it `"fixed": true` so the audit skips it.
+  - Bosses and challenge battles are exempt.
+  - A boss or a named leader can be `"first"`, with a mob table for the rest of the fight.
+  - Don't promise an exact number of foes in the text ("Wreckers are…", not "Two wreckers…").
+- **`node scripts/audit-encounters.mjs [--list]`** shows which battles still need converting, and each mob table's
+  level spread, elites and drops.
+
+**How the threat roll uses a level-spread table** (`threat.js`):
+- Monsters more than 2 levels above the party's highest-level member are left out. An encounter's `threatBonus` and
+  the Endless Dungeon's depth raise that ceiling.
+- Monsters more than 5 levels below it are rolled at 30% of their weight.
+- A surge therefore brings more monsters, or higher-levelled ones, rather than a kind far above the party.
 
 ## Admin mode (in-game editor)
 
@@ -2636,7 +2657,7 @@ The threat budget for a random battle (`threat.js`) is:
 - plus the encounter's `threatBonus`, the party's gear/buff `threat`, and the Endless Dungeon's depth;
 - at least 1.
 
-The Dead don't count. Every random battle opens with its calculation, e.g. "⚖️ Threat 21: PCs 7 + pets & allies 2 (half of 5) + 2 surges 10 + encounter 2". Most fights now match the party; hard ones come from surges.
+Monsters are chosen within a level band around the party (see 'Writing content: combat encounters'). The Dead don't count. Every random battle opens with its calculation, e.g. "⚖️ Threat 21: PCs 7 + pets & allies 2 (half of 5) + 2 surges 10 + encounter 2". Most fights now match the party; hard ones come from surges.
 
 **Melee targets, Withdraw and Flee:**
 - Advancing on someone sets only the attacker's melee target. The defender can still strike back (melee reach works both ways) but hasn't committed.

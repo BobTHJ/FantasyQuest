@@ -11,6 +11,11 @@
 //   3. While threat is left: with EXTRA_MONSTER_CHANCE (halved after every extra monster) roll another monster the
 //      same way; otherwise (or if nothing is cheap enough) a random monster already in the fight gains a level,
 //      costing 1 threat.
+//   Level band: a table can hold monsters from level 1 to the top of the game, so the party's level picks which ones
+//   come up. Monsters whose base level is more than LEVEL_REACH above the party's highest-level member (plus any
+//   encounter or depth bonus) are left out (a surge then means more or tougher-levelled monsters, not a far
+//   higher-level kind), and monsters more than FADE_BELOW levels under it are rolled at FADE_WEIGHT of their weight, so
+//   as the party levels up it meets the tougher variants.
 // Bosses (and monsters marked "unique") appear at most once per fight.
 // "first": a monster id that always starts the fight instead of the first roll (e.g. the boss of a lair). It still costs threat.
 // The monsters on one table should be variations on a theme (wolf pup, grey wolf, scarfaced wolf, pack alpha…).
@@ -20,12 +25,16 @@ import { playerSheet } from './gear.js';
 import { livingPcs, partyMembers, partyPets } from './party.js';
 import { random, weightedPick } from './rng.js';
 import { dungeonThreat } from './dungeon.js';
+import { encounterTable } from './mobTables.js';
 
 export const SURGE_CHANCE = 0.25;         // chance of a threat surge; rolled again after every success
 export const SURGE_AMOUNT = 5;            // threat added by each surge
 const MAX_SURGES = 8;
 export const EXTRA_MONSTER_CHANCE = 0.5;  // halved each time an extra monster joins
 const MAX_STEPS = 500;
+export const LEVEL_REACH = 2;   // monsters up to this many levels above the party's top level can come up
+export const FADE_BELOW = 5;    // monsters more than this many levels under it…
+export const FADE_WEIGHT = 0.3; // …are rolled at this share of their weight
 
 /**
  * The party's part of the threat: { pcs (levels of living PCs), others (levels of living pets and NPC allies),
@@ -38,7 +47,8 @@ export function partyThreat(db, state) {
   for (const id of state.party?.followers ?? []) { const npc = db.npcs?.[id]; if (npc) others += derive(creatureSheet(npc)).level; } // escorted NPCs
   for (const c of state.party?.companions ?? []) others += Number(c.level ?? 0); // called creatures
   const half = Math.floor(others / 2);
-  return { pcs, others, half, total: pcs + half };
+  const top = livingPcs(state).reduce((n, m) => Math.max(n, level(m)), 0);
+  return { pcs, others, half, total: pcs + half, top };
 }
 
 /** The party's threat level without surges or bonuses (living PCs + half of pets and NPC allies). */
@@ -68,6 +78,18 @@ export function threatCost(monster) {
 
 const isUnique = (m) => m?.rank === 'boss' || m?.unique === true;
 
+/**
+ * Keep a table's rows within reach of the party: drop monsters above `maxLevel` (keeping the lowest if that would
+ * leave nothing), and fade those far below it.
+ */
+export function levelBand(db, rows, maxLevel) {
+  const base = (r) => Math.max(1, Math.floor(Number(db.monsters[r.id]?.level ?? 0)));
+  let inReach = rows.filter((r) => base(r) <= maxLevel);
+  if (!inReach.length && rows.length) { const low = Math.min(...rows.map(base)); inReach = rows.filter((r) => base(r) === low); }
+  const top = maxLevel - LEVEL_REACH;
+  return inReach.map((r) => (base(r) < top - FADE_BELOW ? { ...r, weight: Number(r.weight ?? 1) * FADE_WEIGHT } : r));
+}
+
 /** Extra threat from the party's gear and buffs ("threat" bonuses on every living PC and pet; can be negative). */
 export function partyGearThreat(db, state) {
   const members = state.companions || state.pets ? partyMembers(state) : [state.player];
@@ -79,8 +101,9 @@ export function partyGearThreat(db, state) {
  * Returns { threat (starting value), partyLevel, monsters: [{ id, level }] }.
  */
 export function generateMonsters(db, state, enc, rng = random) {
-  const rows = (enc.table ?? []).filter((r) => db.monsters?.[r.id] && (r.weight ?? 1) > 0);
   const pt = partyThreat(db, state);
+  const rows = levelBand(db, encounterTable(db, enc).filter((r) => db.monsters?.[r.id] && (r.weight ?? 1) > 0),
+    pt.top + LEVEL_REACH + Math.max(0, Number(enc.threatBonus ?? 0) + dungeonThreat(db, state)));
   const surges = rollSurges(rng);
   const b = { ...pt, surges, bonus: Number(enc.threatBonus ?? 0), gear: partyGearThreat(db, state), depth: dungeonThreat(db, state) };
   const raw = pt.total + surges * SURGE_AMOUNT + b.bonus + b.gear + b.depth;

@@ -18,6 +18,7 @@ const KIND_STYLE = {
   npcs:       { color: '#f2c94c', glyph: '🧑' },
   items:      { color: null,      glyph: '📦' }, // color comes from rarity
   lootTables: { color: GREY,      glyph: '🎲' },
+  mobTables:  { color: GREY,      glyph: '⚔️' },
   mobTypes:   { color: GREY,      glyph: '🏷️' },
   zones:      { color: GREY,      glyph: '🗺️' },
   buffs:      { color: null,      glyph: '✨' }, // color comes from buff kind
