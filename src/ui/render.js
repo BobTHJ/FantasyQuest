@@ -101,14 +101,16 @@ const PANELS = [
     id: 'achievements',
     title: '🏆 Achievements',
     toolbar: true,
-    visible: (g) => Object.keys(g.db.achievements ?? {}).length > 0,
+    // Hidden until the first achievement is earned.
+    visible: (g) => Object.keys(g.state.achievements ?? {}).some((id) => g.db.achievements?.[id]),
     render: (g, edit, nav) => withSearch('achievements', 'Search achievements', achievementsPanel(g, edit, nav)),
   },
   {
     id: 'talents',
     title: '✨ Talents',
     toolbar: true,
-    visible: (g) => Object.keys(g.db.talents ?? {}).length > 0,
+    // Hidden until the first talent is unlocked.
+    visible: (g) => Object.keys(g.state.talents?.unlocked ?? {}).some((id) => g.db.talents?.[id]),
     render: (g, edit, nav) => withSearch('talents', 'Search talents', talentsPanel(g, edit, nav)),
   },
 ];

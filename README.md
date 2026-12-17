@@ -3423,6 +3423,12 @@ and **where it comes from**: class abilities ("Mage · Spellcraft"), gear, spell
 nature. This comes from `actionSources()` in `deck.js`, which `game.deckInfo().sources` returns. On a phone, the tooltip
 sits along the bottom of the screen.
 
+## Hidden toolbar buttons
+
+The 🏆 **Achievements** button appears once the party has earned its first achievement, and the ✨ **Talents** button
+once it has unlocked its first talent (`PANELS` in `render.js`). Until then a new player isn't shown empty or locked
+screens.
+
 ## Tutorial tips
 
 A new character gets short tips that dim the screen around the part they explain (`src/ui/tutorial.js`):
