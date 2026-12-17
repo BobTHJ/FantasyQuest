@@ -3339,6 +3339,27 @@ Built by `rarebosses.cjs`. Tested by `/tmp/rarebosses.mjs`, which checks that ea
 - A `skillLoot` entry of `false` rules that skill out.
 - Lookup order is the monster, then its race, then its mob type; the first one found wins, a table or `false`.
 
+## Isaborne district encounters (`content/encounters/isaborne_districts.json`)
+
+Twelve encounters shared across the city's four districts:
+
+| Encounter | Districts | What it is |
+|---|---|---|
+| Pistols at Dawn | Palace, Trade (mornings, peaceful court states) | Second a duel (Chamber rep), talk it down (Story Challenge), or bet 10 gold |
+| The Falling Scaffold | Palace, Trade | Story Challenge: Radiant Order rep, gold, maybe a Mason's Plumb-Bob Charm; failure hurts |
+| The Masquerade | Palace (evenings, peaceful court states) | Unmask a thief (street toughs fight), blackmail them, or slip in for a Masquerade Mask (once) |
+| The Bakers' Price War | Trade, Slums | Back a baker (bread or cakes) or broker a truce (Guild rep + a cooking recipe) |
+| The Runaway Automaton | Trade, Palace | Fight it (Azure Conclave table, led by an Arcane Construct) or switch it off (Conclave rep + Rune-Plate) |
+| Bad Silver | Trade, Docks | Perception check; report the forger (Guard rep) or raid Nestor's mint (fight, gold) |
+| The Fog Bell | Docks (rainy or stormy nights) | Story Challenge: guide a ship in (charm or spices), or fight the wreckers |
+| Something in the Hold | Docks | Shore creatures fight led by a Giant Crab, for cargo |
+| Arm-Wrestle the Bosun | Docks, Slums (daily) | 5 gold to try, 40 to win |
+| The Plague Doctor | Slums, Docks | Two look-alike encounters: a real doctor (cures Rat Fever) and a quack (expose for Rookery rep) |
+| Rooftop Chase | Slums, Trade, Docks | A pickpocket takes 10 gold; chase them across the roofs to get it back, with Rookery rep |
+| The Night Burial | Slums (nights) | Help a family bury their dead, report them, or fight off the Necromancer's grave robbers |
+
+Built by `isaborne_districts.cjs` and tested by `/tmp/districts.mjs`.
+
 ## Tutorial tips
 
 A new character gets short tips that dim the screen around the part they explain (`src/ui/tutorial.js`):

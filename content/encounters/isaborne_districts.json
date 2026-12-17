@@ -1,0 +1,1457 @@
+[
+  {
+    "id": "dist_pistols_at_dawn",
+    "type": "story",
+    "icon": "🤺",
+    "conditions": [
+      {
+        "type": "timeOfDay",
+        "times": [
+          "dawn",
+          "morning"
+        ]
+      },
+      {
+        "type": "zoneState",
+        "zone": "isaborne",
+        "states": [
+          "fragile_peace",
+          "restoration",
+          "crowned"
+        ]
+      }
+    ],
+    "text": "In the grey light, two young nobles in shirtsleeves face each other across a square, rapiers drawn, seconds fussing over the rules. One of the seconds has fainted. The other noble's friend waves {Leader} over: \"You! You look like you've held a sword. Stand second for Lord Aubrey, there's a good fellow.\"",
+    "choices": [
+      {
+        "label": "Stand second for Lord Aubrey",
+        "text": "The duel is short. Aubrey draws first blood, honour is satisfied, and he presses a purse into {Leader}'s hand.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "gilded_chamber",
+            "amount": 40
+          },
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 15
+          }
+        ]
+      },
+      {
+        "label": "Talk them out of it",
+        "next": "dist_pistols_talk"
+      },
+      {
+        "label": "Bet on the duel (10 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 10
+          }
+        ],
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 10
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 1,
+                "text": "Aubrey slips on the wet cobbles and yields. The bet is lost."
+              },
+              {
+                "weight": 1,
+                "text": "Aubrey wins with a lucky riposte. The bookmaker pays out, grumbling.",
+                "effects": [
+                  {
+                    "type": "giveItem",
+                    "item": "gold",
+                    "count": 25
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Walk on",
+        "text": "Behind {party}, steel rings on steel."
+      }
+    ]
+  },
+  {
+    "id": "dist_pistols_talk",
+    "type": "storyChallenge",
+    "name": "Pistols at Dawn",
+    "icon": "🤺",
+    "text": "{Leader} steps between the blades.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "insult",
+        "name": "Find the insult",
+        "label": "Find the insult",
+        "attribute": "wisdom",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "What started it? Something about a sister, a poem and a horse.",
+        "onSuccess": {
+          "text": "It was all a misunderstanding about the horse."
+        },
+        "onFailure": {
+          "text": "Both young lords start shouting about the poem again."
+        }
+      },
+      {
+        "id": "pride",
+        "name": "Save their pride",
+        "label": "Save their pride",
+        "attribute": "charisma",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Neither can back down without looking a coward.",
+        "onSuccess": {
+          "text": "A clever form of words lets each claim the other apologised."
+        },
+        "onFailure": {
+          "text": "One of them calls {Leader} a meddler."
+        }
+      },
+      {
+        "id": "breakfast",
+        "name": "Suggest breakfast",
+        "label": "Suggest breakfast",
+        "attribute": "charisma",
+        "difficulty": "easy",
+        "who": "choose",
+        "text": "Nobody has eaten.",
+        "onSuccess": {
+          "text": "Breakfast wins. It usually does."
+        },
+        "onFailure": {
+          "text": "Swords come up again."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The duel is off.",
+      "effects": [
+        {
+          "type": "reputation",
+          "faction": "gilded_chamber",
+          "amount": 80
+        },
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": 25
+        },
+        {
+          "type": "giveXp",
+          "amount": 20
+        },
+        {
+          "type": "text",
+          "text": "Both young lords shake hands, sheepishly, and each house sends a note of thanks."
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "They push {Leader} aside and fight anyway. Nobody dies, but nobody is grateful either."
+    }
+  },
+  {
+    "id": "dist_falling_scaffold",
+    "type": "storyChallenge",
+    "name": "The Falling Scaffold",
+    "icon": "🏗️",
+    "text": "With a crack like a whip, the scaffolding on a temple façade gives way. Planks and masons slide toward the street, ropes whipping loose, and the crowd below scatters.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "ropes",
+        "name": "Grab the ropes",
+        "label": "Grab the ropes",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "A guide-rope snakes past, the whole platform swinging on it.",
+        "onSuccess": {
+          "text": "{Leader} hauls on it and the platform jerks to a stop."
+        },
+        "onFailure": {
+          "text": "The rope burns through the hands."
+        }
+      },
+      {
+        "id": "catch",
+        "name": "Catch the falling mason",
+        "label": "Catch the falling mason",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "An apprentice tumbles off the edge.",
+        "onSuccess": {
+          "text": "Caught, and set down shaking."
+        },
+        "onFailure": {
+          "text": "A grab that comes up empty; the apprentice lands hard on a cart of hay. Alive, at least."
+        }
+      },
+      {
+        "id": "brace",
+        "name": "Brace the poles",
+        "label": "Brace the poles",
+        "attribute": "constitution",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "The uprights are leaning, about to follow.",
+        "onSuccess": {
+          "text": "Shoulders under the beam until the masons can lash it."
+        },
+        "onFailure": {
+          "text": "The beam comes down on someone's shoulder."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The scaffold holds. The master mason, white as his stone, shakes {Leader}'s hand and won't let go of it for a while. The temple sends its blessing too.",
+      "effects": [
+        {
+          "type": "reputation",
+          "faction": "radiant_order",
+          "amount": 60
+        },
+        {
+          "type": "giveXp",
+          "amount": 25
+        },
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": 20
+        },
+        {
+          "type": "random",
+          "outcomes": [
+            {
+              "weight": 2
+            },
+            {
+              "weight": 1,
+              "text": "He presses his own plumb-bob charm on {Leader}: \"It always hangs true. Like you.\"",
+              "effects": [
+                {
+                  "type": "giveItem",
+                  "item": "masons_plumb_charm",
+                  "count": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "Planks and stone come down around {party}. Nobody is killed, but there are bruises all round.",
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            3,
+            8
+          ],
+          "damageType": "bludgeoning"
+        }
+      ]
+    }
+  },
+  {
+    "id": "dist_masquerade",
+    "type": "story",
+    "icon": "🎭",
+    "conditions": [
+      {
+        "type": "timeOfDay",
+        "times": [
+          "evening",
+          "night"
+        ]
+      },
+      {
+        "type": "zoneState",
+        "zone": "isaborne",
+        "states": [
+          "fragile_peace",
+          "restoration",
+          "crowned"
+        ]
+      }
+    ],
+    "text": "Music spills from a lit mansion: a masked ball, carriages queued at the gate. On the steps a guest in a fox mask stumbles, the mask slips, and for a moment {party} sees a face from a dozen Watch posters: a cat-burglar, wanted in three districts. The mask goes back on. Nobody else noticed.",
+    "choices": [
+      {
+        "label": "Unmask the thief",
+        "text": "\"Thief!\" The fox-mask bolts, and the hired blades waiting in the garden come for {party}.",
+        "next": "dist_masquerade_fight"
+      },
+      {
+        "label": "Have a quiet word with the fox",
+        "text": "A whisper in the garden, and a heavy purse changes hands. The fox will not forget this, and neither will the house when the silver goes missing.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 40
+          },
+          {
+            "type": "reputation",
+            "faction": "gilded_chamber",
+            "amount": -30
+          }
+        ]
+      },
+      {
+        "label": "Slip inside with the crowd",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "masquerade_mask_taken"
+          }
+        ],
+        "text": "{Party} borrows the masks of guests too drunk to need them, dances twice, and leaves with a gilded half-mask and a great deal of gossip about who owes whom.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "masquerade_mask",
+            "count": 1
+          },
+          {
+            "type": "setFlag",
+            "flag": "masquerade_mask_taken"
+          },
+          {
+            "type": "reputation",
+            "faction": "gilded_chamber",
+            "amount": 20
+          }
+        ]
+      },
+      {
+        "label": "Leave them to it"
+      }
+    ]
+  },
+  {
+    "id": "dist_masquerade_fight",
+    "type": "battle",
+    "icon": "🎭",
+    "provoked": true,
+    "text": "Hired blades in velvet come out of the hedges.",
+    "mobTable": [
+      "street_toughs"
+    ],
+    "onVictory": [
+      {
+        "type": "reputation",
+        "faction": "gilded_chamber",
+        "amount": 60
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          20,
+          40
+        ]
+      },
+      {
+        "type": "text",
+        "text": "The house's guests applaud from the balcony. The fox-mask is gone, but the silver stays."
+      }
+    ]
+  },
+  {
+    "id": "dist_bakers_war",
+    "type": "story",
+    "icon": "🥖",
+    "text": "Two bakeries face each other across the street, chalkboards out front. Old Brom's says \"Loaf, 2 copper\". Liesl's says \"Loaf, 1 copper\". As {party} watches, Brom rubs his out and writes \"Loaf, free with any bun\". Both bakers are on the edge of ruin and too proud to say so.",
+    "choices": [
+      {
+        "label": "Buy from Brom",
+        "text": "Brom pushes a sack of loaves at {Leader}: \"Take them! Tell everyone!\"",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "fresh_bread",
+            "count": 4
+          }
+        ]
+      },
+      {
+        "label": "Buy from Liesl",
+        "text": "Liesl wraps two honey cakes in paper. \"On the house. Just walk past his window while you eat them.\"",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "honey_cake",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "label": "Broker a truce",
+        "next": "dist_bakers_truce"
+      }
+    ]
+  },
+  {
+    "id": "dist_bakers_truce",
+    "type": "storyChallenge",
+    "name": "The Bakers' Price War",
+    "icon": "🥖",
+    "text": "{Leader} gets the two bakers into the middle of the street.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "numbers",
+        "name": "Show them the numbers",
+        "label": "Show them the numbers",
+        "attribute": "intelligence",
+        "difficulty": "easy",
+        "who": "choose",
+        "text": "Neither is making a copper on a loaf.",
+        "onSuccess": {
+          "text": "Two faces fall as the sums sink in."
+        },
+        "onFailure": {
+          "text": "Brom says sums are for clerks."
+        }
+      },
+      {
+        "id": "split",
+        "name": "Split the trade",
+        "label": "Split the trade",
+        "attribute": "charisma",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Brom is best at bread, Liesl at cakes.",
+        "onSuccess": {
+          "text": "Brom will bake the bread, Liesl the cakes, and both will sell the other's."
+        },
+        "onFailure": {
+          "text": "Liesl says over her dead body."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "A handshake in the street, flour on both. The Merchants' Guild hears of it and is pleased, and Liesl gives {Leader} her grandmother's recipe \"for the trouble\".",
+      "effects": [
+        {
+          "type": "reputation",
+          "faction": "merchants_guild",
+          "amount": 60
+        },
+        {
+          "type": "rollLoot",
+          "table": "patterns_cooking"
+        },
+        {
+          "type": "giveXp",
+          "amount": 15
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "They go back to their shops slamming the doors. The chalkboards go back up."
+    }
+  },
+  {
+    "id": "dist_runaway_automaton",
+    "type": "story",
+    "icon": "🤖",
+    "text": "A brass mannequin built to model coats in a tailor's window is loose in the street, runes flickering, flinging stalls about. \"It's Conclave work!\" wails the tailor. \"It's never done this before!\" Everyone else is running.",
+    "choices": [
+      {
+        "label": "Fight it",
+        "text": "It turns at the sound of drawn steel. So do the Conclave's other constructs, called by its alarm.",
+        "next": "dist_automaton_fight"
+      },
+      {
+        "label": "Find the off-switch",
+        "next": "dist_automaton_switch"
+      },
+      {
+        "label": "Get out of the way"
+      }
+    ]
+  },
+  {
+    "id": "dist_automaton_fight",
+    "type": "battle",
+    "icon": "🤖",
+    "provoked": true,
+    "text": "Runes flare blue, and brass fists swing.",
+    "mobTable": [
+      "azure_conclave"
+    ],
+    "first": "arcane_construct",
+    "onVictory": [
+      {
+        "type": "reputation",
+        "faction": "merchants_guild",
+        "amount": 30
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          15,
+          30
+        ]
+      },
+      {
+        "type": "text",
+        "text": "The tailor pays for the damage, gratefully. The Conclave sends a stiff note."
+      }
+    ]
+  },
+  {
+    "id": "dist_automaton_switch",
+    "type": "storyChallenge",
+    "name": "The Runaway Automaton",
+    "icon": "🤖",
+    "text": "{Leader} circles the flailing mannequin, looking for the runes that drive it.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "read",
+        "name": "Read the runes",
+        "label": "Read the runes",
+        "attribute": "intelligence",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Its back-plate is covered in glowing script.",
+        "onSuccess": {
+          "text": "There: a binding rune, looped wrong."
+        },
+        "onFailure": {
+          "text": "The runes swim before the eyes."
+        }
+      },
+      {
+        "id": "dodge",
+        "name": "Get close",
+        "label": "Get close",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Its arms are swinging wildly.",
+        "onSuccess": {
+          "text": "Under the swing and onto its back."
+        },
+        "onFailure": {
+          "text": "A brass elbow catches {Leader} in the ribs."
+        }
+      },
+      {
+        "id": "break",
+        "name": "Break the loop",
+        "label": "Break the loop",
+        "attribute": "intelligence",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "One wrong touch and it will discharge.",
+        "onSuccess": {
+          "text": "A finger traced across the rune, and the light goes out."
+        },
+        "onFailure": {
+          "text": "A shock of stored power crackles up the arm."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The mannequin freezes mid-swing and topples into a pile of coats. A Conclave magister arrives, embarrassed, and pays handsomely for discretion, leaving the burnt-out rune-plate behind.",
+      "effects": [
+        {
+          "type": "reputation",
+          "faction": "azure_conclave",
+          "amount": 60
+        },
+        {
+          "type": "giveItem",
+          "item": "humming_rune_plate",
+          "count": 1
+        },
+        {
+          "type": "giveXp",
+          "amount": 20
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "It goes berserk.",
+      "next": "dist_automaton_fight"
+    }
+  },
+  {
+    "id": "dist_bad_silver",
+    "type": "storyChallenge",
+    "name": "Bad Silver",
+    "icon": "🪙",
+    "text": "A moneychanger at a folding table is doing a brisk trade, changing foreign coin for good Isaborne crowns. His crowns ring a little dull on the table.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "look",
+        "name": "Look closer",
+        "label": "Look closer",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "{Leader} watches the coins change hands.",
+        "onSuccess": {
+          "text": "The edges are wrong. Lead, washed in silver."
+        },
+        "onFailure": {
+          "text": "Nothing seems odd. {Leader} changes a few coins too."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The crowns are forged.",
+      "next": "dist_bad_silver_spotted"
+    },
+    "onFailure": {
+      "text": "Only later, at a shop, does a merchant bite one of the crowns and hand it back with a look. Lead.",
+      "effects": [
+        {
+          "type": "takeItem",
+          "item": "gold",
+          "count": 5
+        },
+        {
+          "type": "giveItem",
+          "item": "forged_silver_coin",
+          "count": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "dist_bad_silver_spotted",
+    "type": "story",
+    "icon": "🪙",
+    "text": "When the moneychanger packs up, a boy collects his takings, and the bag of forged crowns goes the other way, down an alley toward the water.",
+    "choices": [
+      {
+        "label": "Report it to the Guard",
+        "text": "The Watch arrests the moneychanger before sunset, and the Guild posts a warning about bad silver.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "city_guard",
+            "amount": 60
+          },
+          {
+            "type": "reputation",
+            "faction": "merchants_guild",
+            "amount": 20
+          }
+        ]
+      },
+      {
+        "label": "Follow the bag",
+        "text": "The trail ends at a cellar full of moulds, lead and silver-wash: one of Nestor's mints, and the coiners don't want visitors.",
+        "next": "dist_bad_silver_fight"
+      },
+      {
+        "label": "Say nothing"
+      }
+    ]
+  },
+  {
+    "id": "dist_bad_silver_fight",
+    "type": "battle",
+    "icon": "🪙",
+    "provoked": true,
+    "text": "Nestor's coiners drop their moulds and reach for knives.",
+    "mobTable": [
+      "nestors_crew"
+    ],
+    "threatBonus": 1,
+    "onVictory": [
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          40,
+          80
+        ]
+      },
+      {
+        "type": "reputation",
+        "faction": "city_guard",
+        "amount": 40
+      },
+      {
+        "type": "text",
+        "text": "The mint's takings, good coin and all, are up for grabs. The Watch can have the moulds."
+      }
+    ]
+  },
+  {
+    "id": "dist_fog_bell",
+    "type": "storyChallenge",
+    "name": "The Fog Bell",
+    "icon": "🔔",
+    "text": "Out in the rain and the dark, a ship's horn sounds, much too close to the breakwater rocks. The harbour bell-keeper is nowhere to be seen. The bell-rope hangs there.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "listen",
+        "name": "Listen for the ship",
+        "label": "Listen for the ship",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Where is the horn coming from?",
+        "onSuccess": {
+          "text": "There: off the north rocks, drifting in."
+        },
+        "onFailure": {
+          "text": "The rain swallows the sound."
+        }
+      },
+      {
+        "id": "ring",
+        "name": "Ring the channel signal",
+        "label": "Ring the channel signal",
+        "attribute": "dexterity",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Two short, one long: the safe channel.",
+        "onSuccess": {
+          "text": "The bell rings clear across the water, and the horn answers."
+        },
+        "onFailure": {
+          "text": "The rhythm comes out wrong."
+        }
+      },
+      {
+        "id": "keep",
+        "name": "Keep ringing",
+        "label": "Keep ringing",
+        "attribute": "constitution",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "The ship needs guiding all the way in.",
+        "onSuccess": {
+          "text": "Arms burning, {Leader} rings until the ship is safe."
+        },
+        "onFailure": {
+          "text": "The rope slips through numb hands."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The ship slides past the rocks into the harbour. At dawn her captain comes looking for whoever rang the bell, with thanks from her hold.",
+      "effects": [
+        {
+          "type": "giveXp",
+          "amount": 25
+        },
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": 30
+        },
+        {
+          "type": "random",
+          "outcomes": [
+            {
+              "weight": 1,
+              "effects": [
+                {
+                  "type": "giveItem",
+                  "item": "sailors_knot_charm",
+                  "count": 1
+                }
+              ],
+              "text": "And a lucky knot he tied himself."
+            },
+            {
+              "weight": 2,
+              "effects": [
+                {
+                  "type": "giveItem",
+                  "item": "qasrimar_spices",
+                  "count": 2
+                }
+              ],
+              "text": "And a jar of spices from across the sea."
+            }
+          ]
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "A crunch of timber in the dark, and screaming. By the time the lanterns come, the wreckers are already there.",
+      "next": "dist_fog_bell_wreckers"
+    }
+  },
+  {
+    "id": "dist_fog_bell_wreckers",
+    "type": "battle",
+    "icon": "🔔",
+    "provoked": true,
+    "text": "Wreckers with boathooks, picking over the broken ship, turn on {party}.",
+    "mobTable": [
+      "street_toughs"
+    ],
+    "first": "shore_wrecker",
+    "onVictory": [
+      {
+        "type": "reputation",
+        "faction": "city_guard",
+        "amount": 30
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          10,
+          25
+        ]
+      },
+      {
+        "type": "text",
+        "text": "The survivors are dragged out of the surf. They'll remember who helped."
+      }
+    ]
+  },
+  {
+    "id": "dist_something_in_the_hold",
+    "type": "story",
+    "icon": "📦",
+    "text": "Stevedores are swinging crates out of a merchantman's hold when one of them starts to thump from the inside. Then another. A slat splits, and a claw comes out of it.",
+    "choices": [
+      {
+        "label": "Get between them and the crates",
+        "text": "The crates burst open.",
+        "next": "dist_hold_fight"
+      },
+      {
+        "label": "Help the stevedores run",
+        "text": "Everyone runs. Behind them, something large goes into the harbour with a splash."
+      }
+    ]
+  },
+  {
+    "id": "dist_hold_fight",
+    "type": "battle",
+    "icon": "🦀",
+    "provoked": true,
+    "text": "Things from far-off seas spill out across the quay, angry and hungry.",
+    "mobTable": [
+      "shore_creatures"
+    ],
+    "first": "giant_crab",
+    "onVictory": [
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          15,
+          30
+        ]
+      },
+      {
+        "type": "random",
+        "outcomes": [
+          {
+            "weight": 2,
+            "effects": [
+              {
+                "type": "giveItem",
+                "item": "qasrimar_spices",
+                "count": 2
+              }
+            ]
+          },
+          {
+            "weight": 2,
+            "effects": [
+              {
+                "type": "giveItem",
+                "item": "amber_resin",
+                "count": 3
+              }
+            ]
+          },
+          {
+            "weight": 1,
+            "effects": [
+              {
+                "type": "giveItem",
+                "item": "silk_scarf",
+                "count": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "text",
+        "text": "The ship's purser, very relieved, pays in coin and cargo."
+      }
+    ]
+  },
+  {
+    "id": "dist_arm_wrestle",
+    "type": "story",
+    "icon": "💪",
+    "conditions": [
+      {
+        "type": "notDoneToday",
+        "key": "dist_arm_wrestle"
+      }
+    ],
+    "text": "Outside a tavern, a crowd has made a ring around a barrel. Behind it sits Big Marta, bosun of the Gannet, forearms like hams, undefeated in nine years. \"Five gold to try,\" says her mate. \"Beat her and the pot's yours.\"",
+    "choices": [
+      {
+        "label": "Try your arm (5 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 5
+          }
+        ],
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 5
+          },
+          {
+            "type": "markToday",
+            "key": "dist_arm_wrestle"
+          }
+        ],
+        "next": "dist_arm_wrestle_bout"
+      },
+      {
+        "label": "Just watch",
+        "text": "A docker goes down in three seconds. Then another."
+      }
+    ]
+  },
+  {
+    "id": "dist_arm_wrestle_bout",
+    "type": "storyChallenge",
+    "name": "Arm-Wrestle the Bosun",
+    "icon": "💪",
+    "text": "Elbows on the barrel. Marta grins.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "grip",
+        "name": "The grip",
+        "label": "The grip",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Hands lock.",
+        "onSuccess": {
+          "text": "An even start."
+        },
+        "onFailure": {
+          "text": "Marta's grip is like a vice."
+        }
+      },
+      {
+        "id": "push",
+        "name": "The push",
+        "label": "The push",
+        "attribute": "strength",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Marta leans in.",
+        "onSuccess": {
+          "text": "Her arm wavers!"
+        },
+        "onFailure": {
+          "text": "Down an inch, then another."
+        }
+      },
+      {
+        "id": "hold",
+        "name": "Hold on",
+        "label": "Hold on",
+        "attribute": "constitution",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Both arms shaking.",
+        "onSuccess": {
+          "text": "Marta tires first."
+        },
+        "onFailure": {
+          "text": "The barrel creaks, and so does {Leader}'s shoulder."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "Marta's knuckles hit the barrel. The crowd goes silent, then wild. She laughs, buys the next round and hands over the pot.",
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": 40
+        },
+        {
+          "type": "giveXp",
+          "amount": 20
+        },
+        {
+          "type": "record",
+          "record": "marta_beaten",
+          "value": 1
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "{Leader}'s hand slams into the wood. \"Ten years,\" says Marta happily. \"Come back tomorrow.\""
+    }
+  },
+  {
+    "id": "dist_plague_doctor",
+    "type": "story",
+    "icon": "🐦‍⬛",
+    "text": "A figure in a long black coat and a beaked mask stands on a crate, holding up a green bottle. \"Fever! Fever in the city! Dr. Corvin's Tincture: one dose, and the rat fever flies. Fifteen gold, friends, and cheap at the price!\"",
+    "choices": [
+      {
+        "label": "Buy the tincture (15 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 15
+          }
+        ],
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 15
+          },
+          {
+            "type": "removeBuff",
+            "buff": "rat_fever",
+            "party": true
+          }
+        ],
+        "text": "It tastes of bitter bark and vinegar, and the fever lifts within the hour. The real thing."
+      },
+      {
+        "label": "Look the doctor over",
+        "next": "dist_plague_doctor_read"
+      },
+      {
+        "label": "Walk on"
+      }
+    ]
+  },
+  {
+    "id": "dist_plague_doctor_read",
+    "type": "storyChallenge",
+    "name": "The Plague Doctor",
+    "icon": "🐦‍⬛",
+    "text": "{Leader} watches the doctor work.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "read",
+        "name": "Read the doctor",
+        "label": "Read the doctor",
+        "attribute": "wisdom",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Hands, eyes, the bottles.",
+        "onSuccess": {
+          "text": "The hands are scrubbed raw, and the bottles smell of willow-bark. A real physician, in a cheap mask."
+        },
+        "onFailure": {
+          "text": "Hard to tell, behind that beak."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "He is genuine, and glad of a friendly face: he sells {Leader} a dose at cost.",
+      "effects": [
+        {
+          "type": "takeItem",
+          "item": "gold",
+          "count": 5
+        },
+        {
+          "type": "removeBuff",
+          "buff": "rat_fever",
+          "party": true
+        },
+        {
+          "type": "reputation",
+          "faction": "rookery_urchins",
+          "amount": 20
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "No way to know."
+    }
+  },
+  {
+    "id": "dist_plague_quack",
+    "type": "story",
+    "icon": "🐦‍⬛",
+    "text": "A figure in a long black coat and a beaked mask stands on a crate, holding up a green bottle. \"Fever! Fever in the city! Dr. Corvin's Tincture: one dose, and the rat fever flies. Fifteen gold, friends, and cheap at the price!\"",
+    "choices": [
+      {
+        "label": "Buy the tincture (15 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 15
+          }
+        ],
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 15
+          }
+        ],
+        "text": "It tastes of river water and sugar. The fever, if there was one, stays exactly where it was."
+      },
+      {
+        "label": "Look the doctor over",
+        "next": "dist_plague_quack_read"
+      },
+      {
+        "label": "Walk on"
+      }
+    ]
+  },
+  {
+    "id": "dist_plague_quack_read",
+    "type": "storyChallenge",
+    "name": "The Plague Doctor",
+    "icon": "🐦‍⬛",
+    "text": "{Leader} watches the doctor work.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "read",
+        "name": "Read the doctor",
+        "label": "Read the doctor",
+        "attribute": "wisdom",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Hands, eyes, the bottles.",
+        "onSuccess": {
+          "text": "Sugar-water, with a drop of green dye. A quack."
+        },
+        "onFailure": {
+          "text": "Hard to tell, behind that beak."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "\"Quack!\" The crowd pulls the mask off and chases the man out of the district. His takings stay behind for the families he cheated; the street children make sure {party} gets a share.",
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": 15
+        },
+        {
+          "type": "reputation",
+          "faction": "rookery_urchins",
+          "amount": 50
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "No way to know."
+    }
+  },
+  {
+    "id": "dist_rooftop_chase",
+    "type": "story",
+    "icon": "🏃",
+    "conditions": [
+      {
+        "type": "hasItem",
+        "item": "gold",
+        "count": 10
+      }
+    ],
+    "text": "A tug at the belt, and a skinny urchin is off up a drainpipe with {Leader}'s purse, grinning down from the gutter.",
+    "effects": [
+      {
+        "type": "takeItem",
+        "item": "gold",
+        "count": 10
+      }
+    ],
+    "choices": [
+      {
+        "label": "After them!",
+        "next": "dist_rooftop_chase_run"
+      },
+      {
+        "label": "Let it go",
+        "text": "Ten gold lighter, and a lesson learned."
+      }
+    ]
+  },
+  {
+    "id": "dist_rooftop_chase_run",
+    "type": "storyChallenge",
+    "name": "Rooftop Chase",
+    "icon": "🏃",
+    "text": "Up the drainpipe and across the tiles.",
+    "goal": {
+      "successes": 3,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "climb",
+        "name": "Up the drainpipe",
+        "label": "Up the drainpipe",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "The pipe groans.",
+        "onSuccess": {
+          "text": "Up onto the roof."
+        },
+        "onFailure": {
+          "text": "The pipe comes away from the wall, and a slower way up costs time."
+        }
+      },
+      {
+        "id": "leap",
+        "name": "Leap the alley",
+        "label": "Leap the alley",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "The urchin jumps a gap without slowing.",
+        "onSuccess": {
+          "text": "Across, rolling on the far roof."
+        },
+        "onFailure": {
+          "text": "A heart-stopping moment on the edge."
+        }
+      },
+      {
+        "id": "chimneys",
+        "name": "Through the chimneys",
+        "label": "Through the chimneys",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "The urchin ducks out of sight among the chimney stacks.",
+        "onSuccess": {
+          "text": "A flash of a ragged coat, there!"
+        },
+        "onFailure": {
+          "text": "Chimney after chimney, all empty."
+        }
+      },
+      {
+        "id": "corner",
+        "name": "Corner them",
+        "label": "Corner them",
+        "attribute": "agility",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "The urchin is heading for the Rookery's rope-bridges.",
+        "onSuccess": {
+          "text": "A hand on a collar."
+        },
+        "onFailure": {
+          "text": "Gone across the ropes."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "Caught. The urchin hands the purse back with a cheeky bow and, since {Leader} didn't call the Watch, a tip: \"Magpie says you're all right. And a word for free: the Guard's sweeping the Pauper's Gate tonight.\"",
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": 15
+        },
+        {
+          "type": "reputation",
+          "faction": "rookery_urchins",
+          "amount": 60
+        },
+        {
+          "type": "giveXp",
+          "amount": 20
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "The urchin waves from the far side of the rooftops and is gone. So is the purse."
+    }
+  },
+  {
+    "id": "dist_night_burial",
+    "type": "story",
+    "icon": "⚰️",
+    "text": "In a yard behind a row of tenements, by lantern-light, a family is digging. An old woman lies wrapped in a sheet beside the hole. \"Not the Plague Pits,\" the eldest son whispers. \"Not the carts. Not for her. Please don't tell.\"",
+    "choices": [
+      {
+        "label": "Help them dig",
+        "text": "{Party} takes a turn with the spade. The grave is deep and decent by midnight, and the family's priest, sent for in secret, says the words. Word gets round the Slums.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "radiant_order",
+            "amount": 40
+          },
+          {
+            "type": "reputation",
+            "faction": "rookery_urchins",
+            "amount": 40
+          },
+          {
+            "type": "giveXp",
+            "amount": 15
+          }
+        ]
+      },
+      {
+        "label": "Report them to the Watch",
+        "text": "The Watch comes with the cart. The family is fined and the body taken to the Pits. Nobody in the Slums will look {party} in the eye for a while.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "city_guard",
+            "amount": 60
+          },
+          {
+            "type": "reputation",
+            "faction": "rookery_urchins",
+            "amount": -60
+          }
+        ]
+      },
+      {
+        "label": "Keep watch for them",
+        "text": "Footsteps in the alley: men with sacks and a crowned-skull mark on their wrists. The Necromancer's grave robbers have heard there's a fresh body.",
+        "next": "dist_night_burial_fight"
+      }
+    ]
+  },
+  {
+    "id": "dist_night_burial_fight",
+    "type": "battle",
+    "icon": "⚰️",
+    "provoked": true,
+    "text": "The grave robbers drop their sacks and come on.",
+    "mobTable": [
+      "grave_robbers"
+    ],
+    "onVictory": [
+      {
+        "type": "reputation",
+        "faction": "rookery_urchins",
+        "amount": 60
+      },
+      {
+        "type": "reputation",
+        "faction": "radiant_order",
+        "amount": 30
+      },
+      {
+        "type": "giveXp",
+        "amount": 20
+      },
+      {
+        "type": "text",
+        "text": "The old woman is buried in peace. The family will tell this story for years."
+      }
+    ]
+  }
+]
