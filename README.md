@@ -54,11 +54,9 @@ The threat system's job is fair, challenging fights at any zone and any level. B
 - **`node scripts/audit-encounters.mjs [--list]`** shows which battles still need converting, and each mob table's
   level spread, elites and drops.
 
-**How the threat roll uses a level-spread table** (`threat.js`):
-- Monsters more than 2 levels above the party's highest-level member are left out. An encounter's `threatBonus` and
-  the Endless Dungeon's depth raise that ceiling.
-- Monsters more than 5 levels below it are rolled at 30% of their weight.
-- A surge therefore brings more monsters, or higher-levelled ones, rather than a kind far above the party.
+**Threat does the rest**, as designed. Each monster costs its level from the budget, so a low-level party mostly meets
+the low-level variants and a high-level party can afford the tough ones. A party's surges can still bring a much
+higher-level kind now and then: that's intended.
 
 ## Admin mode (in-game editor)
 
@@ -2657,7 +2655,7 @@ The threat budget for a random battle (`threat.js`) is:
 - plus the encounter's `threatBonus`, the party's gear/buff `threat`, and the Endless Dungeon's depth;
 - at least 1.
 
-Monsters are chosen within a level band around the party (see 'Writing content: combat encounters'). The Dead don't count. Every random battle opens with its calculation, e.g. "⚖️ Threat 21: PCs 7 + pets & allies 2 (half of 5) + 2 surges 10 + encounter 2". Most fights now match the party; hard ones come from surges.
+The Dead don't count. Every random battle opens with its calculation, e.g. "⚖️ Threat 21: PCs 7 + pets & allies 2 (half of 5) + 2 surges 10 + encounter 2". Most fights now match the party; hard ones come from surges.
 
 **Melee targets, Withdraw and Flee:**
 - Advancing on someone sets only the attacker's melee target. The defender can still strike back (melee reach works both ways) but hasn't committed.
