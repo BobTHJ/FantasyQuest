@@ -264,6 +264,11 @@ export const rankOf = (entry) => MONSTER_RANKS[entry?.rank] ?? MONSTER_RANKS.nor
 export const XP_PER_KILL = 1;
 export const XP_PER_KILL_LEVEL = 1;
 export const XP_LEVEL_STEP = 10;
+// Non-combat XP is a multiple ("scale") of a baseline: the party's average level (at least 1) × STORY_XP_BASE for a
+// story challenge, encounter, room object or NPC, × QUEST_XP_BASE for a quest's rewards. Simple ones are ×0.5, very
+// hard challenges ×2–3, the hardest quests up to ×5.
+export const STORY_XP_BASE = 1;
+export const QUEST_XP_BASE = 4;
 export const LEVEL_POINTS_PER_LEVEL = 1;
 export const FLED_CREATURE_XP = 0.5;  // a creature that fled the battle is worth half its XP
 export const FLED_MEMBER_SHARE = 0.5; // a party member who fled gets half a share

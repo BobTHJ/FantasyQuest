@@ -3,7 +3,7 @@
 // Content (content/quests/*.json):
 //   { "id": "wolf_cull", "name": "Wolf Cull", "description": "…",
 //     "goals": [ { "type": "kill", "monster": "wolf", "count": 3 } ],
-//     "rewards": [ { "type": "giveXp", "amount": 5 }, { "type": "giveItem", "item": "herb", "count": 2 } ],
+//     "rewards": [ { "type": "giveXp", "scale": 1 }, { "type": "giveItem", "item": "herb", "count": 2 } ],
 //     "offerText": "…", "completeText": "…", "conditions": [...], "onAccept": [...], "repeatable": "daily",
 //     "timeLimit": { "amount": 30, "unit": "minutes" } }   (optional; unit: minutes | hours | explores)
 //
@@ -116,9 +116,10 @@ export function describeGoal(db, goal) {
 }
 
 /** Rewards as display rows: [{ text, icon? }]. Hidden effects (flags, text…) are left out. */
-export function describeRewards(db, effects = []) {
-  // The same summary as everywhere else (effects.js), minus the "Gain " in front of items: "Herb ×2".
-  return describeEffects(db, effects).map(({ text, icon }) => ({ text: text.replace(/^Gain /, ''), ...(icon ? { icon } : {}) }));
+export function describeRewards(db, effects = [], state = null) {
+  // The same summary as everywhere else (effects.js), minus the "Gain " in front of items: "Herb ×2". With the state,
+  // XP shows as what it would give the party now.
+  return describeEffects(db, effects, { state, quest: true }).map(({ text, icon }) => ({ text: text.replace(/^Gain /, ''), ...(icon ? { icon } : {}) }));
 }
 
 /** NPC ids that turn this quest in: listed under completesQuests, or else whoever offers it. */
@@ -230,7 +231,8 @@ export function completeQuest(ctx, id, npcId) {
   if (repeatMode(quest) === 'flag' && quest.repeatFlag) state.flags[quest.repeatFlag] = true; // cleared later = offered again
   ctx.log(`Quest complete: ${label(quest, id)}`, 'victory', { kind: 'quests', id });
   if (quest.completeText) ctx.log(quest.completeText);
-  applyEffects(ctx, quest.rewards);
+  const before = ctx.xpBase; ctx.xpBase = 'quest'; // giveXp in a quest's rewards uses the quest baseline (×4)
+  try { applyEffects(ctx, quest.rewards); } finally { ctx.xpBase = before; }
   return null;
 }
 

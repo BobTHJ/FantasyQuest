@@ -10,10 +10,10 @@ import { weekKey } from './calendar.js';
 import { trimCharges } from './itemUse.js';
 import { addBuff, removeBuff, resistChance } from './buffs.js';
 import { playerSheet } from './gear.js';
-import { derive } from './combat/rules.js';
+import { derive, formatXp } from './combat/rules.js';
 import { random } from './rng.js';
 import { MAX_SPELL_COPIES } from './combat/deck.js';
-import { gainXp, shareXp } from './combat/experience.js';
+import { gainXp, shareXp, storyXp } from './combat/experience.js';
 import { changeReputation, reputationOf } from './reputation.js';
 import { changeFactionStat, statDef } from './factionStats.js';
 import { noteLuck, partyLuck, rollLucky } from './luck.js';
@@ -185,11 +185,14 @@ export const effectTypes = {
     },
     refs: (e) => [['actions', e.action], ...(e.scroll ? [['items', e.scroll]] : [])],
   },
-  // XP: { "type": "giveXp", "amount": 10 }. When one character is acting (drinking a potion, using a skill, attempting a
-  // challenge step) it's theirs; otherwise (encounter choices, quest rewards, a challenge's outcome) the party shares it
-  // equally, like battle XP: every living PC and pet gets an even share (the Dead get none).
+  // XP: { "type": "giveXp", "scale": 1 } gives the party's average level (at least 1) × the baseline × scale: the
+  // baseline is 1 for an encounter, challenge, room object or NPC and 4 for a quest's rewards (rules.js). Scale is the
+  // difficulty: 0.5 simple, 1 normal, 2–3 very hard (quests up to 5). { "amount": 10 } is a fixed amount (old content).
+  // When one character is acting (drinking a potion, using a skill, attempting a challenge step) it's theirs; otherwise
+  // (encounter choices, quest rewards, a challenge's outcome) the party shares it equally, like battle XP: every living
+  // PC and pet gets an even share (the Dead get none).
   giveXp: {
-    apply: (ctx, e) => shareXp(ctx, Number(e.amount)),
+    apply: (ctx, e) => shareXp(ctx, storyXp(ctx, e)),
   },
   // Gain or lose standing with a faction: { "type": "reputation", "faction": "greenwood_village", "amount": 250 }
   reputation: {
@@ -565,7 +568,7 @@ export function discover(ctx, kind, id, { quiet = false } = {}) {
  * 'bad', and personal marks effects on one character (buffs, XP, skills) rather than the party (items, loot, reputation).
  * Behind-the-scenes effects (story text, flags, discovering things other than places) are left out.
  */
-export function describeEffects(db, effects = []) {
+export function describeEffects(db, effects = [], { state = null, quest = false } = {}) {
   const out = [];
   const n = (x, d = 1) => Number(x ?? d);
   const times = (x) => (n(x) > 1 ? ` ×${n(x)}` : '');
@@ -577,7 +580,12 @@ export function describeEffects(db, effects = []) {
       case 'giveItem': out.push({ text: `Gain ${label(db.items?.[e.item], e.item)}${times(e.count)}`, icon: { kind: 'items', id: e.item }, tone: 'good' }); break;
       case 'takeItem': out.push({ text: `Lose ${label(db.items?.[e.item], e.item)}${times(e.count)}`, icon: { kind: 'items', id: e.item }, tone: 'bad' }); break;
       case 'rollLoot': out.push({ text: `Loot: ${label(db.lootTables?.[e.table], 'a random find')}${times(e.rolls)}`, tone: 'good' }); break;
-      case 'giveXp': out.push({ text: `${n(e.amount) >= 0 ? '+' : ''}${e.amount} XP`, tone: n(e.amount) >= 0 ? 'good' : 'bad' }); break;
+      case 'giveXp': {
+        // With the game state at hand, the XP it would give now; without, just its scale ("XP ×1.5").
+        const amount = e.scale == null ? n(e.amount) : state ? storyXp({ state, xpBase: quest ? 'quest' : null }, e) : null;
+        out.push(amount == null ? { text: `XP ×${e.scale}`, tone: 'good' } : { text: `${amount >= 0 ? '+' : ''}${formatXp(amount)} XP`, tone: amount >= 0 ? 'good' : 'bad' });
+        break;
+      }
       case 'addBuff': {
         const b = db.buffs?.[e.buff];
         out.push({ text: `${b?.kind === 'debuff' ? 'Debuff' : b?.kind === 'neutral' ? 'Effect' : 'Buff'}: ${label(b, e.buff)}${times(e.stacks)}${e.party ? ' (whole party)' : ''}`, icon: { kind: 'buffs', id: e.buff },

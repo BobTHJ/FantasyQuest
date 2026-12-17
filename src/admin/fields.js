@@ -85,7 +85,7 @@ const STORY_CHALLENGE_FIELDS = [
       conditions('conditions', 'Conditions', 'The step is skipped unless these pass. '),
     ],
   },
-  { key: 'onSuccess', label: 'If the challenge succeeds', type: 'json', rows: 3, showIf: isSC, placeholder: '{ "text": "…", "effects": [{ "type": "giveXp", "amount": 5 }], "next": "encounter_id" }' },
+  { key: 'onSuccess', label: 'If the challenge succeeds', type: 'json', rows: 3, showIf: isSC, placeholder: '{ "text": "…", "effects": [{ "type": "giveXp", "scale": 1 }], "next": "encounter_id" }' },
   { key: 'onFailure', label: 'If the challenge fails', type: 'json', rows: 3, showIf: isSC, placeholder: '{ "text": "…", "effects": [] }' },
 ];
 
@@ -824,7 +824,7 @@ export const KIND_FIELDS = {
         { key: 'type', label: 'Reward type', type: 'select', required: true, rerender: true, options: Object.keys(effectTypes) },
         { key: 'item', label: 'Item', type: 'ref', kind: 'items', showIf: (r) => r.type === 'giveItem' },
         { key: 'count', label: 'Count', type: 'number', placeholder: '1', showIf: (r) => r.type === 'giveItem' },
-        { key: 'amount', label: 'XP', type: 'number', showIf: (r) => r.type === 'giveXp' },
+        { key: 'scale', label: 'XP (× baseline)', type: 'number', placeholder: '1', showIf: (r) => r.type === 'giveXp', help: 'A multiple of the quest XP baseline (average party level × 4): 0.5 easy, 1 normal, up to 5 for the hardest quests.' },
         { key: 'buff', label: 'Buff', type: 'ref', kind: 'buffs', showIf: (r) => r.type === 'addBuff' },
         { key: 'stacks', label: 'Stacks', type: 'number', placeholder: '1', showIf: (r) => r.type === 'addBuff' },
         { key: 'table', label: 'Loot table', type: 'ref', kind: 'lootTables', showIf: (r) => r.type === 'rollLoot' },
@@ -1116,7 +1116,7 @@ const TEMPLATES = {
   classes: () => ({ id: '', name: '', icon: '', description: '', maxLevel: 10, attributePoints: [{ random: true, points: 2 }], abilities: [] }),
   stances: () => ({ id: '', name: '', icon: '', description: '', bonuses: {}, rules: {} }),
   skills: () => ({ id: '', name: '', icon: '', type: 'gathering', description: '', tu: 1 }),
-  quests: () => ({ id: '', name: '', icon: '📜', description: '', offerText: '', completeText: '', goals: [{ type: 'kill', monster: '', count: 3 }], rewards: [{ type: 'giveXp', amount: 5 }] }),
+  quests: () => ({ id: '', name: '', icon: '📜', description: '', offerText: '', completeText: '', goals: [{ type: 'kill', monster: '', count: 3 }], rewards: [{ type: 'giveXp', scale: 1 }] }),
   factions: () => ({ id: '', name: '', icon: '🏛️', description: '', startingReputation: 0 }),
   companions: () => ({ id: '', name: '', icon: '🧑', description: '', level: 1, attributes: {}, classes: {}, equipment: [], hire: { price: 40, days: 3 } }),
   pets: () => ({ id: '', name: '', icon: '🐾', description: '', monster: '', bodyType: 'quadruped' }),

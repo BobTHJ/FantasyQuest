@@ -58,6 +58,21 @@ The threat system's job is fair, challenging fights at any zone and any level. B
 the low-level variants and a high-level party can afford the tough ones. A party's surges can still bring a much
 higher-level kind now and then: that's intended.
 
+## Non-combat XP
+
+XP from anything but kills is a multiple of a **baseline**, worked out when it's given:
+- **Baseline:** the party's average level (living PCs, at least 1):
+  - × 1 for a story challenge, encounter, room object or NPC;
+  - × 4 for a quest's rewards (`STORY_XP_BASE` and `QUEST_XP_BASE` in `rules.js`).
+- **Effect:** `{ "type": "giveXp", "scale": 1.5 }`, where scale is the difficulty:
+  - Story: 0.5 simple, 1 normal, 2–3 very difficult.
+  - Quests: 0.5 easy, 1 normal, up to 5 for the hardest.
+  - The validator warns outside those ranges.
+- **Who gets it:** as before, the party shares it (or the acting character takes it all), and XP bonuses like the Human +5% apply on top.
+- **Displays:** a quest card shows what a reward would give the party right now ("+32 XP"). Elsewhere it shows the scale ("XP ×1.5").
+- **Old content:** the existing fixed amounts were converted (`xp_scale.cjs`) by dividing each by the baseline at its zone's intended level (Greenwood 2, Isaborne 5, Kedric 6, Saltreach 10, Boar's Teeth 14), rounded to the nearest 0.5 and clamped to the ranges above.
+- **Fixed amounts:** `"amount"` still works for admin testing, but content should use `"scale"`.
+
 ## Admin mode (in-game editor)
 
 Open **☰ Menu → 🛠 Admin mode**. While it's on:

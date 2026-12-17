@@ -64,7 +64,7 @@ export function validate(db, { onRef = null } = {}) {
         continue;
       }
       for (const [kind, id] of def.refs?.(item) ?? []) ref(at, kind, id);
-      if (item.type === 'giveXp' && !(Number(item.amount) > 0)) errors.push(`${at}: giveXp needs a positive "amount"`);
+      if (item.type === 'giveXp' && !(Number(item.scale ?? item.amount) > 0)) errors.push(`${at}: giveXp needs a positive "scale" (or a fixed "amount")`);
       if (item.type === 'random' && noun === 'effect') {
         if (!Array.isArray(item.outcomes) || !item.outcomes.length) errors.push(`${at}: random needs a list of "outcomes"`);
         for (const [i, o] of (Array.isArray(item.outcomes) ? item.outcomes : []).entries()) {
@@ -1169,5 +1169,22 @@ export function validate(db, { onRef = null } = {}) {
     if (!usedEncounters.has(enc.id)) warnings.push(`${where(enc)}: not used by any location or choice`);
   }
 
+  // Non-combat XP is a multiple of the baseline (README "Non-combat XP"): { "type": "giveXp", "scale": 1 }.
+  const checkXp = (node, at, quest) => {
+    if (Array.isArray(node)) { node.forEach((x) => checkXp(x, at, quest)); return; }
+    if (!node || typeof node !== 'object') return;
+    if (node.type === 'giveXp') {
+      const max = quest ? 5 : 3;
+      if (node.scale == null) warnings.push(`${at}: giveXp has a fixed "amount"; use "scale" (a multiple of the party-level baseline: 0.5 simple … ${max} hardest)`);
+      else if (!(typeof node.scale === 'number' && node.scale >= 0.5 && node.scale <= max)) warnings.push(`${at}: giveXp "scale" ${node.scale} is outside 0.5–${max}`);
+    }
+    for (const [k, v] of Object.entries(node)) if (k !== 'type' && !k.startsWith('_')) checkXp(v, at, quest);
+  };
+  for (const kind of ['encounters', 'objects', 'npcs', 'items', 'achievements', 'events', 'quests']) {
+    for (const x of Object.values(db[kind] ?? {})) {
+      if (kind === 'quests') { checkXp(x.rewards, `${where(x)} › rewards`, true); for (const [k, v] of Object.entries(x)) if (k !== 'rewards') checkXp(v, where(x), false); }
+      else checkXp(x, where(x), false);
+    }
+  }
   return { errors, warnings };
 }

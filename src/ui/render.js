@@ -1472,7 +1472,7 @@ function describeUse(item, db) {
   if (!item?.use) return '';
   const fx = describeAction({ effects: item.use.effects }, db)
     || (item.use.effects ?? []).map((e) => (e.type === 'giveItem' ? `gives ${db.items?.[e.item]?.name ?? e.item}`
-      : e.type === 'giveXp' ? `+${e.amount} XP`
+      : e.type === 'giveXp' ? (e.scale != null ? `XP ×${e.scale}` : `+${e.amount} XP`)
       : e.type === 'learnSkill' ? `teaches ${db.skills?.[e.skill]?.name ?? e.skill} (or +1 level)` : null)).filter(Boolean).join(', ');
   const when = { anywhere: 'anywhere', battle: 'battle only', outside: 'outside battle' }[item.use.when ?? 'anywhere'];
   const target = item.use.target && item.use.target !== 'self' ? `, on ${item.use.target === 'enemy' ? 'any enemy' : 'an enemy in melee'}` : '';
@@ -2228,7 +2228,7 @@ function questCard(game, id, { edit, controls = null, done = false, failed = fal
   const active = state.quests?.[id]?.status === 'active';
   const progress = active ? goalProgress(db, state, id) : [];
   const ready = active && isReady(db, state, id);
-  const rewards = describeRewards(db, quest.rewards);
+  const rewards = describeRewards(db, quest.rewards, state);
   const turnIn = turnInNpcs(db, id).map((n) => label(db.npcs?.[n], n));
   const left = active ? timeLeft(state, id) : null;
   const timer = left

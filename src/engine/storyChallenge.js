@@ -306,7 +306,7 @@ function applyOutcome(ctx, run, step, out, result, who) {
   const { state } = ctx;
   const enc = ctx.db.encounters[run.id];
   result.text = out.text ?? null;
-  result.consequences = consequences(ctx.db, run, out); // shown under the step in the tracker
+  result.consequences = consequences(ctx.db, run, out, state); // shown under the step in the tracker
   ctx.log(out.text);
   // A step's effects belong to whoever attempted it (their XP, their bruises); the outcome's effects are the party's.
   applyEffects(who ? Object.create(ctx, { pc: { value: who } }) : ctx, out.effects);
@@ -347,8 +347,8 @@ export function progressOf(enc, run) {
  * What a step outcome did, for the tracker: its effects (summarised) and its effect on the challenge itself
  * (later difficulty, skipped steps, tracks, ending or branching). [{ text, icon?, tone? }]
  */
-export function consequences(db, run, out) {
-  const list = describeEffects(db, out.effects);
+export function consequences(db, run, out, state = null) {
+  const list = describeEffects(db, out.effects, { state });
   const enc = db.encounters[run.id];
   const signed = (x) => (x > 0 ? `+${x}` : `${x}`);
   if (Number(out.count ?? 1) > 1) list.push({ text: `Counts ×${out.count}`, tone: null });
@@ -395,7 +395,7 @@ function end(ctx, run, outcome, branchTo = null) {
   ctx.log(out.text);
   if (outcome === 'success') recordWin(ctx.db, ctx.state, run.id); // quest "win" goals
   run.endText = out.text ?? null;
-  run.endConsequences = describeEffects(ctx.db, out.effects);
+  run.endConsequences = describeEffects(ctx.db, out.effects, { state: ctx.state });
   applyEffects(ctx, out.effects);
   run.next = out.next ?? null;
 }

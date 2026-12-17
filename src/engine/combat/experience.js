@@ -2,7 +2,7 @@
 
 import { playerSheet } from '../gear.js';
 import { leaderOf, partyMembers } from '../party.js';
-import { derive, FLED_CREATURE_XP, FLED_MEMBER_SHARE, formatXp, LEVEL_POINTS_PER_LEVEL, MONSTER_RANKS, xpForKill as baseXp, xpForLevel } from './rules.js';
+import { derive, FLED_CREATURE_XP, FLED_MEMBER_SHARE, formatXp, LEVEL_POINTS_PER_LEVEL, MONSTER_RANKS, QUEST_XP_BASE, STORY_XP_BASE, xpForKill as baseXp, xpForLevel } from './rules.js';
 
 // Elites are worth 2× XP and bosses 5× (MONSTER_RANKS).
 const xpForKill = (c) => baseXp(c.level) * (MONSTER_RANKS[c.rank]?.multiplier ?? 1);
@@ -74,6 +74,23 @@ export function shareXp(ctx, amount) {
   const each = round4(amount / members.length);
   ctx.log(`Experience: ${formatXp(amount)} XP, shared by ${members.length}.`, 'xp');
   for (const m of members) gainXp(ctx, each, '', m.name, m);
+}
+
+/** The living PCs' average level, at least 1 (the baseline for non-combat XP). */
+export function averagePartyLevel(ctx) {
+  const pcs = partyMembers(ctx.state).filter((m) => !m.dead && !m.isPet);
+  const avg = pcs.length ? pcs.reduce((n, m) => n + Number(m.stats?.level ?? 0), 0) / pcs.length : 0;
+  return Math.max(1, avg);
+}
+
+/**
+ * How much XP a giveXp effect is worth here: { "scale": 1.5 } → average party level × baseline × 1.5 (the baseline is
+ * QUEST_XP_BASE inside a quest's rewards, else STORY_XP_BASE). A plain { "amount": n } (old content, admin) is n.
+ */
+export function storyXp(ctx, e) {
+  if (e?.scale == null) return Number(e?.amount ?? 0);
+  const base = ctx.xpBase === 'quest' ? QUEST_XP_BASE : STORY_XP_BASE;
+  return round4(averagePartyLevel(ctx) * base * Number(e.scale));
 }
 
 /** Add XP to a character (default: the main character) and apply any level-ups. Pets get no level points. */
