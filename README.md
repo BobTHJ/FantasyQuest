@@ -31,6 +31,14 @@ somewhere else later. Give them descriptive names, and describe what they *are* 
 turn up: "An ear-splitting squeal that drives the user into a frenzy", not "The Rat Matriarch's card". The monster, location
 or encounter that uses something can say so in its own description. Ids never show in the game, so they can stay as they are.
 
+## Writing content: combat encounters
+
+Build combat encounters on the threat system: a `"table"` of **5 or more different monsters**, so the threat roll picks
+how many and which ones to scale with the party. A table is usually variants on one theme (the rat encounters) or a mix of
+two kinds (the Greenwood's fey and living plants). Use a fixed line-up (`"monsters"`) only for the occasional special
+encounter that really needs it, such as a named boss and its guards, a scripted duel, or a challenge battle. A boss fight
+can use `"first"` for the boss and a threat table for its escort.
+
 ## Admin mode (in-game editor)
 
 Open **☰ Menu → 🛠 Admin mode**. While it's on:
