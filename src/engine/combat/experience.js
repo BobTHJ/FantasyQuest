@@ -102,8 +102,10 @@ export function gainXp(ctx, amount, note = '', who = null, p = ctx.pc ?? leaderO
   p.xp = round4((p.xp ?? 0) + amount);
   ctx.log(`${who ? `${who}: ` : ''}+${formatXp(amount)} XP${note}`, who ? 'xp-gain' : 'reward');
 
+  // XP counts within the level: each level-up spends what it costs and keeps the rest.
   let level = p.stats.level ?? 0;
   while (p.xp >= xpForLevel(level + 1)) {
+    p.xp = round4(p.xp - xpForLevel(level + 1));
     level += 1;
     if (p.isPet) { ctx.log(`Level up! ${p.name} is now level ${level}.`, 'levelup'); continue; }
     p.levelPoints = (p.levelPoints ?? 0) + LEVEL_POINTS_PER_LEVEL;
@@ -112,11 +114,10 @@ export function gainXp(ctx, amount, note = '', who = null, p = ctx.pc ?? leaderO
   p.stats.level = level;
 }
 
-/** XP progress for display: { level, xp, current, next, into, needed, fraction } */
+/** XP progress for display: { level, xp (within this level), next (what the next level costs), needed, fraction } */
 export function xpProgress(player) {
   const level = player.stats.level ?? 0;
   const xp = player.xp ?? 0;
-  const current = xpForLevel(level);
   const next = xpForLevel(level + 1);
-  return { level, xp, current, next, into: xp - current, needed: next - current, fraction: Math.min(1, Math.max(0, (xp - current) / (next - current))) };
+  return { level, xp, current: 0, next, into: xp, needed: next, fraction: Math.min(1, Math.max(0, xp / next)) };
 }

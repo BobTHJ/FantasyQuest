@@ -2307,7 +2307,7 @@ function tipWrap(node, tip) {
 /** XP bar toward the next level, e.g. "XP 14.5 / 30 (4.5 of 20 into level 1)". */
 function xpMeter(player) {
   const x = xpProgress(player);
-  return el('div', { class: 'xp-meter', title: `Total XP ${formatXp(x.xp)}` },
+  return el('div', { class: 'xp-meter', title: `${formatXp(x.xp)} of the ${formatXp(x.next)} XP for level ${x.level + 1}` },
     el('div', { class: 'xp-label' },
       el('span', {}, 'XP'),
       el('span', { class: 'muted' }, `${formatXp(x.xp)} / ${formatXp(x.next)} · level ${x.level + 1} in ${formatXp(x.next - x.xp)}`)),

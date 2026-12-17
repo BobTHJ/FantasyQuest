@@ -1244,7 +1244,14 @@ export function createGame(db, initialState, { onChange } = {}) {
       delete state.quests.ezroth_apprentice_homeward;
     }
     replaceOldItems();
-    state.player.xp ??= xpForLevel(state.player.stats.level ?? 0); // saves from before XP existed
+    state.player.xp ??= 0; // saves from before XP existed
+    // XP used to be a running total; it now counts within the current level. Convert older saves once.
+    if (!state.xpWithinLevel) {
+      for (const pc of [state.player, ...Object.values(state.companions ?? {}), ...Object.values(state.pets ?? {})]) {
+        if (pc?.stats) pc.xp = Math.max(0, Math.round(((pc.xp ?? 0) - xpForLevel(pc.stats.level ?? 0)) * 10000) / 10000);
+      }
+      state.xpWithinLevel = true;
+    }
     state.player.levelPoints ??= 0;
     state.party ??= newParty(db);
     // TU moved from the party to each character: carry an older save's party TU over to the player.

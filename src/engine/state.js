@@ -11,6 +11,7 @@ import { SAVE_VERSION } from './saves.js';
 export function newState(db, choices = {}) {
   return {
     version: SAVE_VERSION,
+    xpWithinLevel: true, // XP counts within the current level (game.js repairState converts older saves)
     location: db.config.startLocation,
     player: newPlayer(db, choices), // stats + current HP/MP (choices: name, gender, race)
     party: newParty(db),   // shared party data: members (companions in the party), followers, explores (TU live on each character)

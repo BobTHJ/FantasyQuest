@@ -48,7 +48,7 @@
 //            pc.dead / pet.dead. A PC has 1 pet slot, plus class abilities' "petSlots" (Houndmaster 8: +1).
 
 import { discover, label } from './effects.js';
-import { creatureSheet, derive, PLAYER_START, xpForLevel } from './combat/rules.js';
+import { creatureSheet, derive, PLAYER_START } from './combat/rules.js';
 import { equip, handsFreedBy, playerSheet, slotLayout, fits } from './gear.js';
 import { createPiece } from './gearInstances.js';
 import { trainClass } from './classes.js';
@@ -207,7 +207,7 @@ export function gainPet(ctx, templateId, name = null) {
     id, isPet: true, template: templateId,
     name: name ?? tpl.name ?? monster?.name ?? templateId,
     stats: { level },
-    xp: xpForLevel(level),
+    xp: 0, // XP within the current level
     equipment: {},
     buffs: [],
   };
@@ -272,7 +272,7 @@ export function createCompanion(db, state, tpl, { bound = false } = {}) {
     name: tpl.name ?? tpl.id,
     icon: tpl.icon ?? '🧑',
     stats,
-    xp: xpForLevel(level),
+    xp: 0, // XP within the current level
     levelPoints: 0,
     equipment: {},
     buffs: [],

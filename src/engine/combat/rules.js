@@ -277,7 +277,11 @@ export function xpForKill(level) {
   return XP_PER_KILL + XP_PER_KILL_LEVEL * Math.max(0, Number(level) || 0);
 }
 
-/** Total XP needed to reach a level (level 0 = 0). */
+/**
+ * XP needed to go up to a level from the one below it: 10 for level 1, 30 for level 2, 60 for level 3…
+ * (XP_LEVEL_STEP × level × (level + 1) / 2). A character's XP counts up within their current level and drops back to 0
+ * (keeping any extra) each time they level up.
+ */
 export function xpForLevel(level) {
   return (XP_LEVEL_STEP * level * (level + 1)) / 2;
 }

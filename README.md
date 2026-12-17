@@ -3428,6 +3428,13 @@ sits along the bottom of the screen.
 The **Job Postings Board** (the Guild Hall's daily errands) only appears once **Basic Training** is done (the room
 object's `conditions`). Guild Captain Garrett won't send anyone out on guild business before then.
 
+## XP within the level
+
+A character's `xp` counts within their current level. Going up to level *n* costs `xpForLevel(n)` = 10 × n(n+1)/2
+(10, 30, 60, 100…). At each level-up that amount is spent and any extra carries into the next level, so right after
+reaching level 1 the bar reads 0 / 30. New games are marked `xpWithinLevel`. `repairState` converts older saves, whose
+XP was a running total, once for every PC, companion and pet.
+
 ## Hidden toolbar buttons
 
 The 🏆 **Achievements** button appears once the party has earned its first achievement, and the ✨ **Talents** button

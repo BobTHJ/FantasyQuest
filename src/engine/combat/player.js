@@ -1,7 +1,7 @@
 // The player's character: a stat block (same shape as monsters/NPCs) plus current HP/MP.
 
 import { playerSheet } from '../gear.js';
-import { derive, PLAYER_START, xpForLevel } from './rules.js';
+import { derive, PLAYER_START } from './rules.js';
 import { newTu } from '../time.js';
 
 /** GENDERS a new character can choose (stored as player.gender). A race with "genderless": true has none. */
@@ -35,7 +35,7 @@ export function newPlayer(db, choices = {}) {
     stats,
     hp: d.maxHp,
     mp: d.maxMp,
-    xp: xpForLevel(stats.level),   // total experience
+    xp: 0,   // experience within the current level (drops back to 0 at each level-up)
     levelPoints: 0,                // unspent; for class training
     equipment: {},                 // slot id -> item id
     buffs: [],                     // active buffs: [{ id, stacks, remaining?, expiresAt? }]
