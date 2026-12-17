@@ -194,7 +194,7 @@ export const defaultsOf = (type) => Object.fromEntries((BEHAVIORS[type]?.params 
 /** The decision context for one turn: the actor's options (cards, items, basic actions) with their tags. */
 function contextFor(battle, actor, db, state) {
   // Curse cards (a hex's dead weight) are never chosen by a behavior: playing one only puts it back in the deck.
-  const options = playerOptions(battle, db, state, actor).filter((o) => !(o.card && db.actions?.[o.card]?.curse)).map((o) => ({
+  const options = playerOptions(battle, db, state, actor).filter((o) => o.action !== 'delay' && !(o.card && db.actions?.[o.card]?.curse)).map((o) => ({
     ...o,
     tags: o.card ? actionTags(db, db.actions?.[o.card]) : o.item ? itemTags(db, db.items?.[o.item])
       : o.action === 'attack' ? ['Attack', 'Basic', actor.attack?.ranged ? 'Ranged' : 'Melee'] : o.action === 'advance' ? ['Advance', 'Basic'] : [],

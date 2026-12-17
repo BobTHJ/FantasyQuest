@@ -91,7 +91,11 @@ export const ACTION_COSTS = {
   advance: 5,
   withdraw: 5,
   flee: 7,
+  delay: 3,
 };
+
+/** Delay: AP taken off the next action that isn't another Delay (to a minimum of 0). Delays add up. */
+export const DELAY_DISCOUNT = 3;
 
 /**
  * How much faster DEX makes physical actions. Cost = base ÷ speed, where

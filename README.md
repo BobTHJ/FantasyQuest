@@ -271,7 +271,7 @@ always there (Attack, Advance, Withdraw, Flee, Dismount, Shift stance, Use Item)
 An action that could go several ways (🎯 2 = two targets) opens a chooser of targets, with each target's HP; with
 only one possible target it happens at once. Shift stance and Use Item open their own lists the same way.
 A basic action that can't be used right now (Attack with nothing in reach, Advance or Flee in a stance that holds you in
-place, Shift with no other stance known…) stays in the row **greyed out**: hover or tap it to see why, e.g. "Out of
+place, Shift with no other stance known…) moves to the **end** of the row, **greyed out**: hover or tap it to see why, e.g. "Out of
 reach: the Dusk Owls are flying. Only ranged attacks reach a flyer, until it dives on you." The reasons come from
 `whyUnavailable` in `src/engine/combat/actions.js`.
 
@@ -348,6 +348,10 @@ and everyone gains their AP-per-round. Monsters act automatically; the game wait
 - **Flee (leave battle, 70%)** (7 AP): only with no melee target of one's own (Withdraw first). A roll to get away: 70%,
   minus 10% for each enemy whose melee target the character is, plus any `"fleeChance"` bonus (the Hare's-Foot Charm adds
   10%). On a failure the AP is spent and the character stays. Never in a challenge match.
+- **Delay** (3 AP, always available): the next action that isn't another Delay costs 3 AP less, to a minimum of 0. Delays
+  add up (two make the next action 6 AP cheaper) and the saving is used up by that next action, whatever it costs. It
+  moves AP from now to later, e.g. to let an ally act first. Cards and items in hand show their reduced cost. Behaviors
+  (auto-battle) and monsters never Delay. `ACTION_COSTS.delay` and `DELAY_DISCOUNT` in rules.js.
   - Monsters follow the same rules, so a monster that wants to flee may need a turn or two to get away.
 - The sidebar shows `⚔→ Wolf A` (your melee target) and `⚔← Wolf A, Wolf B` (who has you as theirs).
 - A defeated creature stops being anyone's target.
@@ -2092,7 +2096,7 @@ and `"damage"` (flat extra damage per hit).
 
 ## Special actions (cards)
 
-Every creature always has the basic actions (**Attack**, **Advance**, **Withdraw**, **Flee**) plus a **deck of special actions**.
+Every creature always has the basic actions (**Attack**, **Advance**, **Withdraw**, **Flee**, **Delay**) plus a **deck of special actions**.
 In battle each creature **draws 3** cards at the start and **1 more each new round**; cards in hand are usable (they appear as
 buttons with their icon). A used card goes to the **discard** pile, and an empty deck is refilled by shuffling the discard pile.
 **Blank cards:** a deck with fewer than 10 cards is topped up to 10 with blanks in battle. Drawing a blank gives nothing (it

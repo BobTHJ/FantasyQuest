@@ -972,13 +972,14 @@ function battleButtons(game) {
   if (open) return chooser(game, open, act, cancel);
 
   const hand = groups.filter((g) => g.first.card);
-  // Basic actions in a fixed order; ones that can't be used right now show greyed out, with why (hover or tap).
-  const ORDER = ['attack', 'advance', 'withdraw', 'flee', 'dismount', 'shift', 'items'];
+  // Basic actions in a fixed order, usable ones first; ones that can't be used right now go to the end, greyed out,
+  // with why (hover or tap).
+  const ORDER = ['attack', 'advance', 'withdraw', 'flee', 'dismount', 'shift', 'delay', 'items'];
   const at = (k) => (ORDER.includes(k) ? ORDER.indexOf(k) : ORDER.length - 1);
   const basic = [
     ...groups.filter((g) => !g.first.card),
     ...game.blockedActions().map((b) => ({ key: b.action, blocked: b, options: [], first: b })),
-  ].sort((x, y) => at(x.key) - at(y.key));
+  ].sort((x, y) => (x.blocked ? 1 : 0) - (y.blocked ? 1 : 0) || at(x.key) - at(y.key));
   // Cards in hand that can't be played right now (no target in reach) still show, dimmed.
   const actor = state.battle.combatants.find((c) => c.uid === state.battle.turn);
   const playable = new Set(hand.map((g) => g.first.card));

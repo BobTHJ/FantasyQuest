@@ -304,7 +304,22 @@ export function playerOptions(battle, db, state = null, who = null) {
       out.push({ action: action.id, target: null, label: `${action.icon} ${name}`, cost, name, icon: action.icon, targetName: null });
     }
   }
+  // A pending Delay takes AP off everything but another Delay.
+  if (actor.delayAp > 0) for (const o of out) if (o.action !== 'delay') o.cost = afterDelay(actor, o.cost);
   return out;
+}
+
+/** An action's AP cost after the creature's pending Delay (minimum 0). */
+function afterDelay(actor, cost) {
+  return Math.max(0, round2(Number(cost) - Number(actor.delayAp ?? 0)));
+}
+
+/** Pay an action's AP: a pending Delay comes off it (and is used up), except on another Delay. Returns what was paid. */
+function payAp(actor, cost, actionId) {
+  const paid = actionId === 'delay' ? cost : afterDelay(actor, cost);
+  if (actionId !== 'delay') actor.delayAp = 0;
+  actor.ap = round2(actor.ap - paid);
+  return paid;
 }
 
 /**
@@ -397,8 +412,7 @@ function perform(ctx, actor, actionId, targetUid) {
       const why = homecomingBlocker(battle);
       if (why) { ctx.log(why, 'system'); return; }
     }
-    const cost = item.use.cost ?? USE_COST;
-    actor.ap = round2(actor.ap - cost);
+    const cost = payAp(actor, item.use.cost ?? USE_COST, actionId);
     const spent = where === 'slot' ? spendEquippedCharge(ctx.db, ctx.state, key, pc) : spendInventoryCharge(ctx.db, ctx.state, itemId);
     if (!spent.ok) return;
     ctx.tagNextLog = { ap: cost, apLeft: actor.ap };
@@ -420,8 +434,7 @@ function perform(ctx, actor, actionId, targetUid) {
     if (!def) return;
     (ctx.state.discovered.actions ??= {})[def.id] = true; // seen in battle: listed in the Archive's Cards
     if (actor.side === 'player') (ctx.state.cardUses ??= {})[def.id] = (ctx.state.cardUses[def.id] ?? 0) + 1; // the party's uses, for the Archive
-    const cost = actionCost({ cost: def.cost ?? 5, physical: def.physical }, actor.derived);
-    actor.ap = round2(actor.ap - cost);
+    const cost = payAp(actor, actionCost({ cost: def.cost ?? 5, physical: def.physical }, actor.derived), actionId);
     if (Number(def.mp ?? 0) > 0) actor.mp = Math.max(0, Number(actor.mp ?? 0) - Number(def.mp)); // spells cost MP too
     playCard(actor, Number(actionId.slice(8)));
     ctx.tagNextLog = { ap: cost, apLeft: actor.ap };
@@ -435,8 +448,7 @@ function perform(ctx, actor, actionId, targetUid) {
     ctx.tagNextLog = null;
   } else {
     const action = ACTIONS[actionId];
-    const cost = actionCost(action, actor.derived);
-    actor.ap = round2(actor.ap - cost);
+    const cost = payAp(actor, actionCost(action, actor.derived), actionId);
     // The action's first log line shows the AP it cost (and, on hover, the AP left).
     ctx.tagNextLog = { ap: cost, apLeft: actor.ap };
     if (!stanceFumble(ctx, actor, NAMES)) action.perform(ctx, battle, actor, action.choices ? targetUid : target); // Shift's target is a stance id

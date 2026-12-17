@@ -6,7 +6,7 @@
 
 import { damageLabel, typedDamage, UNARMED_DAMAGE_TYPE } from './damageTypes.js';
 import { random } from '../rng.js';
-import { critOdds, hitChance, MAX_HIT, MIN_HIT, rollDamage } from './rules.js';
+import { critOdds, DELAY_DISCOUNT, hitChance, MAX_HIT, MIN_HIT, rollDamage } from './rules.js';
 import { attunedBranch, checkBloodied, PROC_EFFECTS, reactToDamage, triggerProcs } from './procs.js';
 import { actionType, defaultTarget } from './deck.js';
 import { DAMAGE_TYPES } from './damageTypes.js';
@@ -282,6 +282,20 @@ export const ACTIONS = {
         disengageAll(battle, rider);
         ctx.log(`${subject(rider)} ${verb(rider, 'are', 'is')} carried out of melee.`, 'combat');
       }
+    },
+  },
+
+  // Hold back for a moment: costs DELAY's AP now, and the next action that isn't a Delay costs DELAY_DISCOUNT less
+  // (minimum 0). Shifts AP from now to later, to let others act first. Always available; never picked by the AI.
+  delay: {
+    id: 'delay',
+    label: 'Delay',
+    icon: '⏳',
+    physical: false,
+    targets: null,
+    perform(ctx, battle, a) {
+      a.delayAp = (a.delayAp ?? 0) + DELAY_DISCOUNT;
+      ctx.log(`${subject(a)} ${verb(a, 'delay', 'delays')}, biding for the right moment (next action −${a.delayAp} AP).`, 'combat');
     },
   },
 
