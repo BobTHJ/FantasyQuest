@@ -27,7 +27,8 @@ import { acceptQuest, advanceQuest } from './quests.js';
 import { checkAll, itemMatches } from './conditions.js';
 import { dayKey } from './time.js';
 import { setZoneState as setZoneStateNow, routeClosed } from './zoneStates.js';
-import { endEvent, setEventHooks, startEvent } from './events.js';
+import { endEvent, eventNotices, neighborZones, setEventHooks, startEvent } from './events.js';
+import { zoneOfLocation } from './zoneStates.js';
 import { record } from './records.js';
 import { addTalentSlots, unlockTalent } from './talents.js';
 import { descend, endRun, foundStairs, setCheckpoint, startRun, DUNGEON_EXIT } from './dungeon.js';
@@ -476,6 +477,21 @@ export const effectTypes = {
   dungeonLeave: {
     apply: (ctx, e) => endRun(ctx, 'left', e.to ?? (ctx.db.locations?.[DUNGEON_EXIT] ? DUNGEON_EXIT : null)),
     refs: (e) => (e.to ? [['locations', e.to]] : []),
+  },
+  // A notice board's posting of world events: those running now and seasonal ones coming soon, in this zone (or "zone")
+  // and, with "neighbors": true, the zones next to it. { "type": "eventNotices", "neighbors": true, "horizonDays"?: 45,
+  // "noneText"?: "…" }
+  eventNotices: {
+    apply(ctx, e) {
+      const { db, state } = ctx;
+      const home = e.zone ?? zoneOfLocation(db, state.location);
+      if (!home) return;
+      const zones = [home, ...(e.neighbors ? neighborZones(db, home) : [])];
+      const lines = eventNotices(db, state, zones, { horizonDays: Number(e.horizonDays ?? 45) });
+      if (!lines.length) { if (e.noneText !== '') ctx.log(e.noneText ?? 'No fairs, festivals or troubles are posted for the city or the lands around it.', 'narration'); return; }
+      for (const line of lines) ctx.log(line, 'narration');
+    },
+    refs: (e) => (e.zone ? [['zones', e.zone]] : []),
   },
   random: {
     apply(ctx, e) {

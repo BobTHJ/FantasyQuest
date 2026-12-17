@@ -151,3 +151,54 @@ export function eventConnections(db, state, locId) {
   return out;
 }
 export { defaultZoneState };
+
+// ---- Notice boards ----
+/** Zones one step from this one: any location in it with a connection to a location in another zone. */
+export function neighborZones(db, zoneId) {
+  const out = new Set();
+  for (const loc of Object.values(db.locations ?? {})) {
+    if (loc.zone !== zoneId) continue;
+    for (const c of loc.connections ?? []) { const z = db.locations?.[c.id]?.zone; if (z && z !== zoneId && z !== 'endless_dungeon') out.add(z); }
+  }
+  for (const loc of Object.values(db.locations ?? {})) {
+    if (loc.zone === zoneId || !loc.zone || loc.zone === 'endless_dungeon') continue;
+    if ((loc.connections ?? []).some((c) => db.locations?.[c.id]?.zone === zoneId)) out.add(loc.zone);
+  }
+  return [...out];
+}
+
+const zoneName = (db, z) => db.zones?.[z]?.name ?? z;
+const whereText = (db, ev, zones) => { const hit = (ev.zones ?? []).filter((z) => zones.includes(z)); return hit.map((z) => zoneName(db, z)).join(', '); };
+const daysText = (n) => (n <= 1 ? 'within the day' : `in about ${Math.round(n)} days`);
+
+/**
+ * What a notice board says about world events in `zones`: those running now (and visible to the party) and those whose
+ * season is coming within `horizonDays` game days. Random events can't be foreseen, so only seasonal ones are announced.
+ * Returns lines of text: name, where and when, plus the event's optional "notice" (an in-world line for the board).
+ */
+export function eventNotices(db, state, zones, { now = Date.now(), horizonDays = 45 } = {}) {
+  const lines = [];
+  for (const ev of Object.values(db.events ?? {})) {
+    if (!(ev.zones ?? []).some((z) => zones.includes(z))) continue;
+    const where = whereText(db, ev, zones);
+    if (eventActive(db, state, ev.id, now)) {
+      const r = recOf(state, ev.id);
+      const left = r?.end != null ? (r.end - now) / GAME_DAY_MS : null;
+      lines.push(`📌 ${ev.icon ?? '🎉'} NOW: ${ev.name} (${where})${left != null ? `, ending ${daysText(left)}` : ''}.${ev.notice ? ` ${ev.notice}` : ''}`);
+      continue;
+    }
+    if (eventRunning(db, state, ev.id, now)) continue; // happening, but not for this party
+    if (ev.once && recOf(state, ev.id)?.times) continue;
+    if (ev.conditions?.length && !passes(db, state, ev.conditions)) continue;
+    for (const t of ev.triggers ?? []) {
+      if (t.type !== 'season') continue;
+      let at = null;
+      for (let d = 1; d <= horizonDays; d++) { const x = now + d * GAME_DAY_MS; if (inMonths(t, x) && !inMonths(t, x - GAME_DAY_MS)) { at = x; break; } }
+      if (at == null) continue;
+      const when = Math.max(1, Math.floor((at - now) / GAME_DAY_MS));
+      lines.push(`📌 ${ev.icon ?? '🎉'} COMING: ${ev.name} (${where}), expected ${daysText(when)}${t.weather ? ', when the weather turns' : ''}.${ev.notice ? ` ${ev.notice}` : ''}`);
+      break;
+    }
+  }
+  return lines;
+}

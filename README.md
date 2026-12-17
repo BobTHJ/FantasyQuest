@@ -3136,6 +3136,14 @@ A warm, dry frontier south of the Kedric Valley, at levels 7–12. The Guard's b
 ## World events (`content/events/*.json`, `src/engine/events.js`)
 Smaller than a zone state. An event can span several zones, and it keeps running through zone-state changes unless it says otherwise.
 
+**City Notice Boards** (`city_notice_board`, in the Palace, Trade, Docks and Slums districts of Isaborne) post one of the
+city's everyday notices. The ones about the Crown only appear while there is one. The board also uses the
+`eventNotices` effect (`{ "type": "eventNotices", "neighbors": true, "horizonDays"?: 45 }`), which posts every world
+event in the city's zone and the neighboring zones (those reached by a direct connection; `neighborZones()`) that is
+running now (NOW, with days left) or whose season begins within 45 game days (COMING). Random events can't be foreseen,
+so they're only posted while running. Each event's optional `"notice"` is the in-world line posted for it. (The
+herald's proclamation no longer reads out notices.)
+
 An event's start and end notices only reach a party inside one of its `zones` (no zones = everywhere). Elsewhere it runs silently; its badge shows on arriving in its zone.
 
 ```json
