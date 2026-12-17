@@ -55,8 +55,8 @@ The threat system's job is fair, challenging fights at any zone and any level. B
   level spread, elites and drops.
 
 **Threat does the rest**, as designed. Each monster costs its level from the budget, so a low-level party mostly meets
-the low-level variants and a high-level party can afford the tough ones. A party's surges can still bring a much
-higher-level kind now and then: that's intended.
+the low-level variants and a high-level party can afford the tough ones. A hard fight (up to 150% of the party's levels)
+can still bring a higher-level kind now and then: that's intended.
 
 ## Non-combat XP
 
@@ -2664,13 +2664,15 @@ The **inventory shows each gemstone's socketed bonuses** ("💎 Socketed: +2 STR
 ## Threat (revised)
 
 The threat budget for a random battle (`threat.js`) is:
-- the levels of every **living PC**;
-- plus **half** the levels of every living pet and NPC ally (escorts, called creatures), rounded down;
-- plus a **surge**: a 25% chance of +5, rolled again after every success. That's +5 in about one fight in four, +10 in one in sixteen, and so on;
-- plus the encounter's `threatBonus`, the party's gear/buff `threat`, and the Endless Dungeon's depth;
+- the **party's levels**: every **living PC**, plus **half** the levels of every living pet and NPC ally (escorts, called creatures), rounded down;
+- times a **difficulty roll** (`rollDifficulty`), with a random share inside its band:
+  - **easy**, 50% of fights: 50–95% of the party's levels;
+  - **medium**, 35%: 95–105%;
+  - **hard**, 15%: 105–150%;
+- rounded, **then** the modifiers are added: the encounter's `threatBonus`, the party's gear/buff `threat`, and the Endless Dungeon's depth;
 - at least 1.
 
-The Dead don't count. Every random battle opens with its calculation, e.g. "⚖️ Threat 21: PCs 7 + pets & allies 2 (half of 5) + 2 surges 10 + encounter 2". Most fights now match the party; hard ones come from surges.
+The Dead don't count. Every random battle opens with its calculation, e.g. "⚖️ Threat 9: an easy fight, 81% of the party's levels 8 (PCs 8) = 6 + encounter 2 + gear 1". The roll replaced the old surges.
 
 **Melee targets, Withdraw and Flee:**
 - Advancing on someone sets only the attacker's melee target. The defender can still strike back (melee reach works both ways) but hasn't committed.

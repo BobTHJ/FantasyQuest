@@ -1,10 +1,11 @@
 // Threat: how monster encounters scale with the party.
 //
 // A battle encounter with a "table" ([{ "id": "wolf_pup", "weight": 3 }, …]) builds its fight at the moment it starts:
-//   1. Threat = the levels of every living PC + half the levels of every living pet and NPC ally (escorts, called
-//      creatures), rounded down. Then a SURGE: a 25% chance to add 5, rolled again after every success (so +5 one
-//      fight in four, +10 one in sixteen…). Plus the encounter's "threatBonus", the party's gear/buff "threat" and
-//      the Endless Dungeon's depth. At least 1. The breakdown is shown in the log when the battle starts.
+//   1. Threat = the party's levels: every living PC + half the levels of every living pet and NPC ally (escorts,
+//      called creatures), rounded down. Then a DIFFICULTY roll scales it (DIFFICULTIES): an easy fight half the time
+//      (50–95% of the party's levels), a medium one 35% of the time (95–105%), a hard one 15% of the time (105–150%),
+//      rounded to the nearest whole number. Plus the encounter's "threatBonus", the party's gear/buff "threat" and the
+//      Endless Dungeon's depth. At least 1. The breakdown is shown in the log when the battle starts.
 //   2. Roll the table for a monster. A monster costs its base level (at least 1) × its rank's threat factor
 //      (normal 1, elite 2, boss 5). If it costs more than the threat left, discard it and roll again among cheaper
 //      monsters. (If even the cheapest costs too much, the first monster is that one anyway.) Subtract its cost.
@@ -22,9 +23,12 @@ import { random, weightedPick } from './rng.js';
 import { dungeonThreat } from './dungeon.js';
 import { encounterTable } from './mobTables.js';
 
-export const SURGE_CHANCE = 0.25;         // chance of a threat surge; rolled again after every success
-export const SURGE_AMOUNT = 5;            // threat added by each surge
-const MAX_SURGES = 8;
+// How hard a fight is: how often each comes up (weight) and the share of the party's levels it's worth (min–max).
+export const DIFFICULTIES = [
+  { id: 'easy', label: 'easy', weight: 50, min: 0.5, max: 0.95 },
+  { id: 'medium', label: 'medium', weight: 35, min: 0.95, max: 1.05 },
+  { id: 'hard', label: 'hard', weight: 15, min: 1.05, max: 1.5 },
+];
 export const EXTRA_MONSTER_CHANCE = 0.5;  // halved each time an extra monster joins
 const MAX_STEPS = 500;
 
@@ -42,21 +46,22 @@ export function partyThreat(db, state) {
   return { pcs, others, half, total: pcs + half };
 }
 
-/** The party's threat level without surges or bonuses (living PCs + half of pets and NPC allies). */
+/** The party's threat level before difficulty and bonuses (living PCs + half of pets and NPC allies). */
 export const partyLevel = (db, state) => partyThreat(db, state).total;
 
-/** How many threat surges this fight: 25% for the first, rolled again after each one. */
-export function rollSurges(rng = random) {
-  let n = 0;
-  while (n < MAX_SURGES && rng() < SURGE_CHANCE) n++;
-  return n;
+/** This fight's difficulty: { id, label, factor } (factor: the share of the party's levels, e.g. 0.82). */
+export function rollDifficulty(rng = random) {
+  let r = rng() * DIFFICULTIES.reduce((n, d) => n + d.weight, 0);
+  const d = DIFFICULTIES.find((x) => (r -= x.weight) < 0) ?? DIFFICULTIES[DIFFICULTIES.length - 1];
+  return { id: d.id, label: d.label, factor: d.min + rng() * (d.max - d.min) };
 }
 
-/** "Threat 14: PCs 8 + pets & allies 3 (half of 6) + surge 5 − gear 2" from a breakdown. */
+/** "Threat 14: a hard fight, 118% of the party's levels 11 (PCs 8 + pets & allies 3, half of 6) − gear 2". */
 export function describeThreat(b) {
-  const parts = [`PCs ${b.pcs}`];
-  if (b.others) parts.push(`+ pets & allies ${b.half} (half of ${b.others})`);
-  if (b.surges) parts.push(`+ ${b.surges > 1 ? `${b.surges} surges` : 'surge'} ${b.surges * SURGE_AMOUNT}`);
+  const party = b.others ? `PCs ${b.pcs} + pets & allies ${b.half}, half of ${b.others}` : `PCs ${b.pcs}`;
+  const parts = b.difficulty
+    ? [`${/^[aeiou]/.test(b.difficulty.label) ? 'an' : 'a'} ${b.difficulty.label} fight, ${Math.round(b.difficulty.factor * 100)}% of the party's levels ${b.total0 ?? b.pcs} (${party}) = ${b.scaled}`]
+    : [party];
   const signed = (label, v) => { if (v) parts.push(`${v > 0 ? '+' : '−'} ${label} ${Math.abs(v)}`); };
   signed('encounter', b.bonus); signed('gear', b.gear); signed('depth', b.depth);
   return `⚖️ Threat ${b.total}: ${parts.join(' ')}${b.floored ? ' (at least 1)' : ''}`;
@@ -82,9 +87,10 @@ export function partyGearThreat(db, state) {
 export function generateMonsters(db, state, enc, rng = random) {
   const rows = encounterTable(db, enc).filter((r) => db.monsters?.[r.id] && (r.weight ?? 1) > 0);
   const pt = partyThreat(db, state);
-  const surges = rollSurges(rng);
-  const b = { ...pt, surges, bonus: Number(enc.threatBonus ?? 0), gear: partyGearThreat(db, state), depth: dungeonThreat(db, state) };
-  const raw = pt.total + surges * SURGE_AMOUNT + b.bonus + b.gear + b.depth;
+  const difficulty = rollDifficulty(rng);
+  const scaled = Math.round(pt.total * difficulty.factor);
+  const b = { ...pt, total0: pt.total, difficulty, scaled, bonus: Number(enc.threatBonus ?? 0), gear: partyGearThreat(db, state), depth: dungeonThreat(db, state) };
+  const raw = scaled + b.bonus + b.gear + b.depth;
   const start = Math.max(1, raw);
   const breakdown = { ...b, total: start, floored: raw < 1 };
   const party = pt.total;
