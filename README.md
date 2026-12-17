@@ -3423,6 +3423,11 @@ and **where it comes from**: class abilities ("Mage · Spellcraft"), gear, spell
 nature. This comes from `actionSources()` in `deck.js`, which `game.deckInfo().sources` returns. On a phone, the tooltip
 sits along the bottom of the screen.
 
+## The Guild Hall's job board waits for Basic Training
+
+The **Job Postings Board** (the Guild Hall's daily errands) only appears once **Basic Training** is done (the room
+object's `conditions`). Guild Captain Garrett won't send anyone out on guild business before then.
+
 ## Hidden toolbar buttons
 
 The 🏆 **Achievements** button appears once the party has earned its first achievement, and the ✨ **Talents** button
