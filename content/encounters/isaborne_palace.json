@@ -279,5 +279,456 @@
         "label": "Move on"
       }
     ]
+  },
+  {
+    "id": "palace_poisoned_cup",
+    "type": "story",
+    "icon": "🍷",
+    "conditions": [
+      {
+        "type": "zoneState",
+        "zone": "isaborne",
+        "states": [
+          "fragile_peace",
+          "restoration",
+          "crowned"
+        ]
+      }
+    ],
+    "text": "A garden party spills out of a townhouse onto the avenue: silk, lanterns, a string quartet. A servant goes round with a silver jug, filling cups. As he reaches an old lord in a gold-trimmed coat, his hand shakes so badly the wine slops on the grass.",
+    "choices": [
+      {
+        "label": "Watch the servant",
+        "next": "palace_poisoned_cup_watch"
+      },
+      {
+        "label": "Not your party",
+        "text": "{Party} walks on. Behind, the quartet plays on."
+      }
+    ]
+  },
+  {
+    "id": "palace_poisoned_cup_watch",
+    "type": "storyChallenge",
+    "name": "The Poisoned Cup",
+    "icon": "🍷",
+    "text": "{Leader} drifts closer, watching the servant's hands.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "spot",
+        "name": "Watch his hands",
+        "label": "Watch his hands",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "He fills the lord's cup from the jug, then touches his sleeve.",
+        "onSuccess": {
+          "text": "A twist of paper, emptied into the cup. Poison."
+        },
+        "onFailure": {
+          "text": "Nothing. Nerves, perhaps."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The servant has poisoned the old lord's wine.",
+      "next": "palace_poisoned_cup_seen"
+    },
+    "onFailure": {
+      "text": "The servant moves on. A minute later the old lord coughs, drops his cup and is carried inside. Nobody saw a thing."
+    }
+  },
+  {
+    "id": "palace_poisoned_cup_seen",
+    "type": "story",
+    "icon": "🍷",
+    "text": "The lord raises the cup. The servant has gone grey. He catches {Leader}'s eye, and his hand goes to a fat purse at his belt.",
+    "choices": [
+      {
+        "label": "Knock the cup from the lord's hand",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "gilded_chamber",
+            "amount": 100
+          },
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 40
+          },
+          {
+            "type": "giveXp",
+            "scale": 1.5
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 1,
+                "text": "Under questioning he sobs that a man in Conclave blue paid him. The Magisterium will deny everything, but the houses won't forget.",
+                "effects": [
+                  {
+                    "type": "reputation",
+                    "faction": "azure_conclave",
+                    "amount": -40
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "In his coat is a letter sealed with the Radiant Order's sun. Someone in the Order wanted this lord silenced.",
+                "effects": [
+                  {
+                    "type": "reputation",
+                    "faction": "radiant_order",
+                    "amount": -40
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "He was paid by a rival house of the Chamber itself, it turns out. Nobles poisoning nobles: the oldest game in Isaborne."
+              }
+            ]
+          }
+        ],
+        "text": "The cup flies, the wine hisses on the flagstones, and the servant bolts into the arms of the lord's guards. The old lord, Earl Pembury, wrings {Leader}'s hand and presses a purse into it."
+      },
+      {
+        "label": "Take the servant's purse and look away",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 60
+          },
+          {
+            "type": "setFlag",
+            "flag": "pembury_poisoned"
+          }
+        ],
+        "text": "The purse changes hands behind a hedge. By evening the whole avenue knows that Earl Pembury has been taken ill. He'll live, the physicians say. Probably."
+      }
+    ]
+  },
+  {
+    "id": "palace_menagerie_escape",
+    "type": "story",
+    "icon": "🦁",
+    "text": "Screams down the avenue, and a stampede of nobles. Someone has left the royal menagerie's gate open: a lion is pacing the fountain, a bear is eating a flower-seller's stall, and a giant tortoise is walking very slowly toward the Chancellery. A frantic keeper with a whip and a bucket of meat waves at {party}. \"Help me! Don't hurt them! The King will have my head!\"",
+    "choices": [
+      {
+        "label": "Help herd them back",
+        "next": "palace_menagerie_herd"
+      },
+      {
+        "label": "Fight the lion",
+        "text": "The lion turns at the sound of steel, and so does everything else that got out.",
+        "next": "palace_menagerie_fight"
+      },
+      {
+        "label": "Get off the street",
+        "text": "{Party} ducks into a doorway until the guards arrive with nets."
+      }
+    ]
+  },
+  {
+    "id": "palace_menagerie_herd",
+    "type": "storyChallenge",
+    "name": "The Royal Menagerie Escape",
+    "icon": "🦁",
+    "text": "With the keeper's bucket of meat and a lot of nerve, {party} starts rounding up the royal beasts.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "lion",
+        "name": "Coax the lion",
+        "label": "Coax the lion",
+        "attribute": "charisma",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "The lion watches {Leader} come closer, tail twitching.",
+        "onSuccess": {
+          "text": "A slow, low voice and a hunk of meat, and the lion pads back toward its cage."
+        },
+        "onFailure": {
+          "text": "The lion roars, and {Leader} retreats very quickly."
+        }
+      },
+      {
+        "id": "bear",
+        "name": "Lead the bear",
+        "label": "Lead the bear",
+        "attribute": "wisdom",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "The bear is busy with the flowers.",
+        "onSuccess": {
+          "text": "A trail of honey cakes, and the bear follows it home."
+        },
+        "onFailure": {
+          "text": "The bear does not want to leave the flowers."
+        }
+      },
+      {
+        "id": "tortoise",
+        "name": "Turn the tortoise",
+        "label": "Turn the tortoise",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "The tortoise is the size of a cart, and determined.",
+        "onSuccess": {
+          "text": "Shoulders against the shell, and it turns, eventually."
+        },
+        "onFailure": {
+          "text": "It keeps walking. Tortoises are like that."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The last gate clangs shut. The keeper weeps with relief and empties his purse into {Leader}'s hands.",
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": 30
+        },
+        {
+          "type": "giveXp",
+          "scale": 2
+        },
+        {
+          "type": "reputation",
+          "faction": "gilded_chamber",
+          "amount": 40
+        },
+        {
+          "type": "random",
+          "outcomes": [
+            {
+              "weight": 4
+            },
+            {
+              "weight": 1,
+              "conditions": [
+                {
+                  "type": "notFlag",
+                  "flag": "lion_cub_adopted"
+                }
+              ],
+              "text": "And a lion cub that got out with its mother has decided {Leader} is its family. The keeper, after one look at its face, lets it stay.",
+              "effects": [
+                {
+                  "type": "gainPet",
+                  "pet": "lion_cub"
+                },
+                {
+                  "type": "setFlag",
+                  "flag": "lion_cub_adopted"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "The beasts scatter. The guards come with nets, and the keeper will be lucky to keep his job."
+    }
+  },
+  {
+    "id": "palace_menagerie_fight",
+    "type": "battle",
+    "icon": "🦁",
+    "provoked": true,
+    "text": "The menagerie's beasts are loose on the avenue, and they are hungry.",
+    "mobTable": [
+      "forest_beasts"
+    ],
+    "first": "menagerie_lion",
+    "onVictory": [
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          10,
+          20
+        ]
+      },
+      {
+        "type": "text",
+        "text": "The beasts are down. The keeper, sobbing, says the King will hear of this, and not kindly."
+      },
+      {
+        "type": "reputation",
+        "faction": "gilded_chamber",
+        "amount": -20
+      }
+    ]
+  },
+  {
+    "id": "palace_gallery_heist",
+    "type": "story",
+    "icon": "🖼️",
+    "text": "Late at night, a rope hangs from an upper window of a noble house's portrait gallery. Masked figures are lowering a painting the size of a door down to a cart, very carefully. The night watchman is asleep on the steps, a little too soundly.",
+    "choices": [
+      {
+        "label": "Stop the thieves",
+        "text": "\"Oi!\" The masked figures drop the rope and draw knives.",
+        "next": "palace_gallery_heist_fight"
+      },
+      {
+        "label": "Ask for a cut",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 40
+          }
+        ],
+        "text": "The leader of the masks considers {party}, then tosses over a purse. \"For your poor memory.\" The cart rolls away into the dark."
+      },
+      {
+        "label": "Slip in and take something small",
+        "next": "palace_gallery_heist_sneak"
+      },
+      {
+        "label": "Walk on"
+      }
+    ]
+  },
+  {
+    "id": "palace_gallery_heist_fight",
+    "type": "battle",
+    "icon": "🖼️",
+    "provoked": true,
+    "text": "Gallery thieves in velvet masks come at {party}.",
+    "mobTable": [
+      "street_toughs"
+    ],
+    "onVictory": [
+      {
+        "type": "reputation",
+        "faction": "gilded_chamber",
+        "amount": 80
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          30,
+          50
+        ]
+      },
+      {
+        "type": "giveXp",
+        "scale": 1
+      },
+      {
+        "type": "text",
+        "text": "The paintings are saved. In the morning the house's steward sends a reward, and the watchman, once he wakes up, a very sheepish thank-you."
+      }
+    ]
+  },
+  {
+    "id": "palace_gallery_heist_sneak",
+    "type": "storyChallenge",
+    "name": "The Portrait Gallery Heist",
+    "icon": "🖼️",
+    "text": "While the thieves are busy at the window, {Leader} slips through a side door into the dark gallery.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "in",
+        "name": "Through the side door",
+        "label": "Through the side door",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "The door creaks.",
+        "onSuccess": {
+          "text": "In, without a sound."
+        },
+        "onFailure": {
+          "text": "The hinge squeals, and someone upstairs stops talking."
+        }
+      },
+      {
+        "id": "choose",
+        "name": "Pick a painting",
+        "label": "Pick a painting",
+        "attribute": "perception",
+        "difficulty": "easy",
+        "who": "choose",
+        "text": "Dozens of portraits in the dark.",
+        "onSuccess": {
+          "text": "A little miniature in a gilt frame: small, old and very valuable."
+        },
+        "onFailure": {
+          "text": "Too dark to tell good from bad. {Leader} grabs one at random."
+        }
+      },
+      {
+        "id": "out",
+        "name": "Out before the watch wakes",
+        "label": "Out before the watch wakes",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "The watchman is stirring.",
+        "onSuccess": {
+          "text": "Out and away, the miniature under a coat."
+        },
+        "onFailure": {
+          "text": "A shout: \"Thief!\""
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "Nobody saw a thing. The thieves will get the blame.",
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "stolen_miniature",
+          "count": 1
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "The watchman's lantern finds {Leader}'s face. By morning the City Guard has a description, and the house has a grudge.",
+      "effects": [
+        {
+          "type": "reputation",
+          "faction": "city_guard",
+          "amount": -60
+        },
+        {
+          "type": "reputation",
+          "faction": "gilded_chamber",
+          "amount": -60
+        }
+      ]
+    }
   }
 ]

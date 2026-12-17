@@ -3408,7 +3408,11 @@ already on the travel list.
   - Watching the lecture or the drill is a daily ×0.5 XP.
 - **Odile Vantreux**, jeweler to the Gilded Chamber: a rotating stock of six rings, necklaces, trinkets and cut gems a day (`jeweler_wares`), priced by Chamber reputation. Closed during Anarchy and the Necromancer's rule.
 
-Built by `palace_more.cjs` and tested by `/tmp/palace_more.mjs`.
+- **The Poisoned Cup** (afternoons and evenings, court at peace): a Perception check spots a servant poisoning an old earl's wine. Knock the cup away (+100 Chamber, a purse; the poisoner was paid by the Conclave, the Order or a rival house) or take his bribe and look away.
+- **The Royal Menagerie Escape** (court at peace): the royal beasts are loose. Herd them back (Story Challenge: Chamber rep, gold, and a 1-in-5 chance of the **Lion Cub** pet, once) or fight them (wild beasts, led by a Menagerie Lion; the keeper is not pleased).
+- **The Portrait Gallery Heist** (nights): stop the gallery thieves (street toughs; +80 Chamber), take a cut, or slip in for a **Stolen Miniature** (a sell-only valuable). Getting caught costs City Guard and Chamber reputation.
+
+Built by `palace_more.cjs` and `palace_three.cjs` and tested by `/tmp/palace_more.mjs` and `/tmp/palace_three.mjs`.
 
 ## Tutorial tips
 
