@@ -3380,6 +3380,7 @@ Built by `isaborne_districts.cjs` and tested by `/tmp/districts.mjs`.
 The character page's **Equipment** tab is one compact row per slot, so it fits a phone:
 - **Each row:** the slot, the item (rarity-coloured), and Use / Swap / Unequip.
 - **Item details** (description, level, stats, cards, sockets) are in the item's tooltip: hover, focus or tap.
+- **Gems:** tapping or clicking a card opens the item's details window, where gems are inserted, swapped or removed. A card shows its sockets ("💎 1/2 gems"), and gear with sockets also has a **💎 Gems** button.
 - **Phone layout:** an empty slot is a single line.
 - **Swap** (or **Equip** for an empty slot) opens the **Swap screen** for that slot:
   - It shows what's equipped now, then every piece in the pack that fits.

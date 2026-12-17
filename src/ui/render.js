@@ -1922,6 +1922,7 @@ function equipmentSection(game) {
             item?.use && !inBattle && usableIn(item, false) && game.equippedCharges(slot.id) > 0
               && el('button', { class: 'small primary', onclick: () => { const err = game.useEquipped(slot.id); if (err) alertLine(err); else showStory(); } }, 'Use'),
             !inBattle && options.length > 0 && el('button', { class: 'small', title: `Compare ${options.length} option${options.length === 1 ? '' : 's'}`, onclick: () => { swapping = { pc: pcKey, slot: slot.id }; rerender(); } }, itemId ? 'Swap' : 'Equip'),
+            itemId && (state.gear?.[itemId]?.sockets ?? []).length > 0 && el('button', { class: 'small', title: 'Insert, swap or remove gems', onclick: () => openItemPopup(itemId) }, '💎 Gems'),
             itemId && !inBattle && el('button', { class: 'small', onclick: () => { const err = game.unequipSlot(slot.id); if (err) alertLine(err); } }, 'Unequip')));
       })),
   ];
@@ -3042,12 +3043,18 @@ function gearCard(db, state, id, notes = null) {
   const summary = [item.twoHanded && 'Two-handed', bonusSummary(item, SHORT, db)].filter(Boolean).join(' · ');
   const pic = icon(db, { kind: 'items', id });
   pic.removeAttribute('title');
-  return el('div', { class: `gear-card${broken ? ' broken' : ''}`, tabindex: '0', 'aria-label': `${name}: show the item`, onclick: (ev) => ev.stopPropagation() },
+  // Sockets at a glance; a tap or click opens the item's details, where its gems are inserted, swapped and removed.
+  const sockets = piece?.sockets ?? [];
+  const filled = sockets.filter((x) => x.gem).length;
+  const socketLine = sockets.length ? `💎 ${filled}/${sockets.length} gem${sockets.length === 1 ? '' : 's'}` : null;
+  return el('div', { class: `gear-card${broken ? ' broken' : ''}`, tabindex: '0', role: 'button', title: 'Details and gems', 'aria-label': `${name}: details and gems`,
+    onclick: (ev) => { ev.stopPropagation(); openItemPopup(id); },
+    onkeydown: (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); openItemPopup(id); } } },
     pic,
     el('div', { class: 'gear-card-body' },
       el('div', { class: 'gear-card-name', style: broken ? '' : `color: ${rarity.color}` }, name),
       broken ? brokenBadge() : el('div', { class: 'gear-card-stats' }, summary || 'No bonuses'),
-      notes && el('div', { class: 'gear-card-notes' }, notes)),
+      (notes || socketLine) && el('div', { class: 'gear-card-notes' }, [socketLine, notes].filter(Boolean).join(' · '))),
     itemPop(db, id, { piece }));
 }
 
