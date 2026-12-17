@@ -27,6 +27,7 @@ export function weatherHere(state, db, zoneId = null) {
 import { boundValue, describeRepCondition, reputationOf } from './reputation.js';
 import { statValue } from './factionStats.js';
 import { recordOf } from './records.js';
+import { connectionOpen, connectionsOf } from './travel.js';
 
 /** Today's pick (0 … of-1) for a key: seeded by the day, the key and the character, so the same all day. */
 export function dailyPickOf(state, key, of, now = Date.now()) {
@@ -73,6 +74,9 @@ export const conditionTypes = {
 
   seen:    { check: (s, c) => (s.seen[c.encounter] ?? 0) >= (c.count ?? 1), refs: (c) => [['encounters', c.encounter]] },
   notSeen: { check: (s, c) => (s.seen[c.encounter] ?? 0) === 0, refs: (c) => [['encounters', c.encounter]] },
+  // { "type": "wayUnknown", "to": "isaborne_west_gate" }: the way from here to there isn't open yet (path discoveries:
+  // no need to find a way the party already knows, e.g. into a district it came in by through the gate).
+  wayUnknown: { check: (s, c, env) => { const db = env?.db; if (!db) return true; const conn = connectionsOf(db.locations?.[s.location]).find((x) => x.id === c.to); return !conn || !connectionOpen(db, s, s.location, conn); }, refs: (c) => [['locations', c.to]] },
   hasFollower: { check: (s, c) => (s.party?.followers ?? []).includes(c.npc), refs: (c) => [['npcs', c.npc]] }, // an NPC travelling with the party (escorts)
 
   chance: { check: (s, c) => Math.random() < c.chance },

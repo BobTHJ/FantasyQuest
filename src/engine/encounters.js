@@ -44,7 +44,7 @@ export const encounterTypes = {
   // Finding the way to a nearby location: it opens the connection from here (see travel.js), and stops appearing
   // once it has happened.
   path: {
-    implicitConditions: (enc) => [{ type: 'notSeen', encounter: enc.id }],
+    implicitConditions: (enc) => [{ type: 'notSeen', encounter: enc.id }, { type: 'wayUnknown', to: enc.to }],
     refs: (enc) => [['locations', enc.to]],
     start(ctx, enc) {
       const dest = ctx.db.locations[enc.to];

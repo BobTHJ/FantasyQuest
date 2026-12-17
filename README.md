@@ -3388,6 +3388,13 @@ The character page's **Equipment** tab is one compact row per slot, so it fits a
   - Equipping a two-handed weapon says what goes back to the pack.
 - **Using an item** (from the inventory, or an equipped item's Use) closes the panel and goes back to the story, so the log shows what happened.
 
+## Path discoveries skip ways already known
+
+A path (discovery) encounter only comes up while the way from here to its destination isn't open yet. It gets the
+implicit condition `{ "type": "wayUnknown", "to": … }` alongside "not seen yet". So entering the Palace District
+through the West Gate (whose road back is always open) means its West Gate discovery no longer turns up. The way is
+already on the travel list.
+
 ## Tutorial tips
 
 A new character gets short tips that dim the screen around the part they explain (`src/ui/tutorial.js`):
