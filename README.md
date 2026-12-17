@@ -2439,6 +2439,12 @@ overrides it). That averages about 30 Explores per discovery: rare at first (abo
 within 90. Any discovery at a location resets its count (`state.sinceDiscovery`). Discoveries with conditions (a
 reputation, a quest, a flag) keep their normal weights, so they turn up as soon as they are unlocked.
 
+**Which basic discovery:** when the chance hits, one of the location's open basic discoveries is picked by kind, not by
+its row's weight: a path that **leads onward** (to another explorable location, or to a non-explorable place such as a
+city gate that also connects to another explorable one) weighs 2, a **sub-location** weighs 1. So each onward path is
+about twice as likely as each sub-location (`ONWARD_DISCOVERY_WEIGHT` in game.js; `"onwardDiscoveryWeight"` in game.json
+overrides it).
+
 **Allies in a battle:** a battle encounter can add `"allies": [{ "id": "thornfang_zealot_lieutenant", "count": 1 }]`:
 monsters that fight beside the party for that one battle, using their own behaviors (Mutiny in the Ranks in Thornfang's
 Cave uses it, with whichever lieutenant you back).

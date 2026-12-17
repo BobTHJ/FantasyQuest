@@ -58,6 +58,17 @@ import {
 /** Basic discoveries: chance per Explore = Explores here since the last discovery ÷ this (586 ≈ 30 Explores on average). */
 const DISCOVERY_RAMP = 586;
 
+/** A basic discovery that leads onward to another explorable place is this many times as likely as a sub-location. */
+const ONWARD_DISCOVERY_WEIGHT = 2;
+
+/** Does a path to `to` (found at `from`) lead onward: to an explorable place, or through a non-explorable one to another? */
+export function leadsOnward(db, to, from) {
+  const dest = db.locations?.[to];
+  if (!dest) return false;
+  if (dest.explorable !== false) return true;
+  return connectionsOf(dest).some((c) => c.id !== from && db.locations?.[c.id] && db.locations[c.id].explorable !== false);
+}
+
 const LOG_LIMIT = 200;
 
 export function createGame(db, initialState, { onChange } = {}) {
@@ -312,13 +323,21 @@ export function createGame(db, initialState, { onChange } = {}) {
     const enc = db.encounters[row.id];
     return enc?.type === 'path' && !(enc.conditions?.length) && !(row.conditions?.length);
   }
+  /**
+   * Which basic discovery it is: one that leads onward (to another explorable location, or to a non-explorable place such
+   * as a city gate that connects to another explorable one) weighs ONWARD_DISCOVERY_WEIGHT, a sub-location weighs 1.
+   * The encounter row's own weight doesn't count here.
+   */
+  function discoveryWeight(row) {
+    return leadsOnward(db, db.encounters[row.id]?.to, state.location) ? Number(db.game?.onwardDiscoveryWeight ?? ONWARD_DISCOVERY_WEIGHT) : 1;
+  }
   function pickExploreEncounter() {
     const rows = availableEncounters();
     const since = (state.sinceDiscovery ??= {});
     const n = (since[state.location] = (since[state.location] ?? 0) + 1);
     const basic = rows.filter(isBasicDiscovery);
     const ramp = Number(db.game?.discoveryRamp ?? DISCOVERY_RAMP);
-    const row = basic.length && random() < n / ramp ? weightedPick(basic) : weightedPick(rows.filter((r) => !isBasicDiscovery(r)));
+    const row = basic.length && random() < n / ramp ? weightedPick(basic, discoveryWeight) : weightedPick(rows.filter((r) => !isBasicDiscovery(r)));
     if (row && db.encounters[row.id]?.type === 'path') since[state.location] = 0;
     return row;
   }
