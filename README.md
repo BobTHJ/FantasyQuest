@@ -45,7 +45,7 @@ Open **☰ Menu → 🛠 Admin mode**. While it's on:
   You can still choose **Save anyway** and fix it later.
 - **⚙️ Settings** (in the menu) holds game-wide options, saved in `content/game.json`:
   - **Starting location**: where a new game begins (`"startLocation"`). Games in progress stay where they are. The example starts new characters at the
-    **Training Ground** (next to the village, 1 Explore away), where rats make the first fights (race Rat, mob type **Vermin**: +25% poison resistance, drops tails and scraps, skinnable).
+    **Training Ground** (next to the village, 1 Explore away), where rats make the first fights (race Rat, mob type **Vermin**: rats and small rodents, +25% poison resistance, drops tails and scraps, skinnable).
     Seven kinds, costing more threat the tougher they are (threat = level × rank): Rat and Skittering Rat (1), Giant Rat and
     Plague Rat (2; its bite can give **Rat Fever**, −2 CON / −1 STR per stack for 2 battles), Two-headed Rat (3; bites twice per
     Attack), the rare Swollen Rat (3; never flees, and always drops something it swallowed: the `swallowed_goods` table of
@@ -3289,15 +3289,28 @@ then a boss battle (`first` = the boss, `table` = its scaled escort). Each one d
 
 Built by `rarebosses.cjs`. Tested by `/tmp/rarebosses.mjs`, which checks that each boss's conditions come true, that summons need their item and use it up, and that each fight can be won.
 
-## Opting out of a mob type's drops
+## Vermin, Ooze and Insect mob types
 
-A race (or monster) can belong to a mob type and still skip things that don't fit it. Slimes, insects and scorpions
-are **Vermin**: they keep its +25% poison resistance and count for vermin contracts, but they have no tails, fur or
-bones.
-- `"typeLoot": false` skips the mob type's `loot` and `extraLoot` (no rat tails or ratskins).
-- A `skillLoot` entry of `false` rules that skill out, even when the mob type has one. For example,
-  `"skillLoot": { "skinning": false, "butchering": false }` means skinning and butchering aren't offered on their remains.
-  The lookup order is the monster, then its race, then its mob type; the first entry found wins, whether it's a table or `false`.
+- **Vermin** is now just rats and other small rodents. They have +25% poison resistance, drop rat tails and ratskins, give rat skins when skinned and bones when butchered, and count for the "kill vermin" contracts.
+- **Ooze** (slimes): +50% poison resistance and +15% bludgeoning resistance. Ooze has no drops of its own and can't be skinned or butchered. Slimes keep their own slime-remains drop and essence collecting.
+- **Insect** (bees, roaches, beetles, leeches, the Brood Mother; scorpions too): +10% slashing resistance, −15% bludgeoning resistance.
+  - Drops (`insect_scraps`, 50%): an **Insect Wing** or a **Chitin Shard**.
+  - Butchering (`insect_parts`): shards and wings.
+  - Some monsters have their own butchering table:
+    - Bees: `bee_parts`, which adds honeycomb, beeswax and rarely royal jelly.
+    - Sewer roaches: `roach_parts`, with a 1-in-30 chance of a Roach Carapace.
+    - Scorpions (race): `scorpion_butchering`, which adds the stinger. Scorpions don't drop wings; their own `scorpion_scraps` gives a shard instead.
+  - Leeches and the Moonmoth pet opt out.
+- **New recipes using them:**
+  - Chitin Charm (Jewelcrafting 1)
+  - Wingbeat Tonic (Alchemy 2): Hasted in battle
+  - Chitin Bracers (Leatherworking 2)
+  - Chitin Jerkin (Leatherworking 3)
+
+**Opting out of a mob type's drops:**
+- `"typeLoot": false` on a race or monster skips the mob type's `loot` and `extraLoot`.
+- A `skillLoot` entry of `false` rules that skill out.
+- Lookup order is the monster, then its race, then its mob type; the first one found wins, a table or `false`.
 
 ## Tutorial tips
 
