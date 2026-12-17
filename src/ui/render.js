@@ -1533,17 +1533,41 @@ function deckEditor(game, edit) {
         + (info.total > 0 && info.total < DECK_SIZE ? ` · topped up with ${DECK_SIZE - info.total} blank${DECK_SIZE - info.total === 1 ? '' : 's'} in battle (drawing a blank gives nothing)` : '')),
       !inBattle && el('button', { class: 'small', onclick: () => { game.resetDeck(); } }, 'Use all my cards')),
     inBattle && el('p', { class: 'field-help' }, "Decks can't be changed during a battle."),
-    el('div', { class: 'deck-list' }, ids.map((id) => {
+    el('div', { class: 'deck-grid' }, ids.map((id) => {
       const have = info.available[id];
       const n = info.deck[id] ?? 0;
-      return actionCard(db, id, el('div', { class: 'deck-count' },
-        el('button', { class: 'small', disabled: inBattle || n <= 0 || info.total - 1 < info.min, 'aria-label': `One fewer ${db.actions[id].name}`, onclick: () => change(id, n - 1) }, '−'),
-        el('span', { class: 'deck-n' }, `${n} / ${have}`),
-        el('button', { class: 'small', disabled: inBattle || n >= have, 'aria-label': `One more ${db.actions[id].name}`, onclick: () => change(id, n + 1) }, '+'),
-        edit && editButton(() => edit('actions', id))));
+      return el('div', { class: `deck-tile${n ? '' : ' unused'}` },
+        deckCardFace(db, id, info.sources?.[id] ?? []),
+        el('div', { class: 'deck-count' },
+          el('button', { class: 'small', disabled: inBattle || n <= 0 || info.total - 1 < info.min, 'aria-label': `One fewer ${db.actions[id].name}`, onclick: () => change(id, n - 1) }, '−'),
+          el('span', { class: 'deck-n', title: `${n} in the deck, of ${have} available` }, `${n}/${have}`),
+          el('button', { class: 'small', disabled: inBattle || n >= have, 'aria-label': `One more ${db.actions[id].name}`, onclick: () => change(id, n + 1) }, '+')),
+        edit && editButton(() => edit('actions', id)));
     })),
-    el('p', { class: 'field-help' }, 'Special actions come from classes and gear. Unequipping gear or losing cards removes them from the deck.'),
+    el('p', { class: 'field-help' }, 'Cards come from classes, gear, spell scrolls and race. Hover or tap a card for what it does and where it comes from. Unequipping gear or losing cards removes them from the deck.'),
   ];
+}
+
+const SOURCE_ICONS = { class: '🎓', gear: '🛡️', spell: '📜', race: '🧬', pet: '🐾' };
+
+/**
+ * A card in the Deck tab, drawn like the combat hand (cost, art, name, type), with a tooltip on hover, focus or tap:
+ * the whole card and where its copies come from (class abilities, gear, scrolls, race).
+ */
+function deckCardFace(db, id, sources) {
+  const card = db.actions?.[id];
+  const type = actionType(card);
+  return el('div', { class: `tcg-card deck-card card-${type} has-tip`, tabindex: '0', 'aria-label': `${card?.name ?? id}: show the card` },
+    el('span', { class: 'tcg-cost' }, `${formatAp(card?.cost ?? 5)}`),
+    card?.mp > 0 && el('span', { class: 'tcg-mp', title: `Also costs ${card.mp} MP` }, `${card.mp}`),
+    el('span', { class: 'tcg-art' }, icon(db, { kind: 'actions', id })),
+    el('span', { class: 'tcg-name' }, card?.name ?? id),
+    el('span', { class: 'tcg-type' }, ACTION_TYPES[type].label),
+    el('span', { class: 'stat-pop card-pop deck-pop', role: 'tooltip' },
+      actionCard(db, id),
+      sources.length > 0 && el('div', { class: 'card-sources' },
+        el('div', { class: 'tip-title' }, 'Comes from'),
+        sources.map((x) => el('div', { class: 'small-text' }, `${SOURCE_ICONS[x.kind] ?? '•'} ${x.name}${x.count > 1 ? ` ×${x.count}` : ''}`)))));
 }
 
 // ---- Classes: trainer screen and Character summary ----

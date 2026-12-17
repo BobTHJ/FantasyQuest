@@ -1261,3 +1261,23 @@ input.small-input { width: 6.5em; min-width: 0; flex: 0 0 auto; padding: 3px 6px
 }
 .gear-card.empty .muted { font: 13px system-ui, sans-serif; }
 .gear-card { cursor: pointer; }
+
+/* Deck tab: cards drawn like the combat hand, with the details and their sources in a tooltip */
+.deck-grid { display: flex; flex-wrap: wrap; gap: 12px 10px; margin-top: 10px; }
+.deck-tile { display: grid; justify-items: center; gap: 4px; }
+.deck-tile.unused .deck-card { opacity: 0.45; }
+.deck-card { cursor: help; }
+.deck-card.has-tip:hover, .deck-card.has-tip:focus { background: none; outline: 2px solid var(--accent); outline-offset: 1px; }
+.deck-card .deck-pop { min-width: 280px; max-width: 340px; padding: 6px; font-weight: normal; line-height: 1.35; }
+.deck-card .deck-pop .action-card { margin: 0; border: none; background: none; padding: 0; }
+.card-sources { border-top: 1px solid var(--border); margin-top: 4px; padding-top: 4px; display: grid; gap: 2px; }
+.deck-tile .deck-count { gap: 4px; }
+.deck-tile .deck-n { min-width: 34px; font-size: 13px; }
+@media (max-width: 600px) {
+  .deck-grid { gap: 10px 8px; }
+  .deck-card .deck-pop { position: fixed; left: 8px; right: 8px; top: auto; bottom: 8px; max-width: none; min-width: 0; }
+}
+/* No lift on deck cards: a transform would trap the fixed-position tooltip inside the card on phones */
+.deck-card.tcg-card:hover, .deck-card.tcg-card:focus, .deck-card.tcg-card:focus-visible { transform: none; box-shadow: none; }
+.deck-card .deck-pop { text-align: left; }
+.deck-card .deck-pop .action-card .entry-name, .deck-card .deck-pop * { white-space: normal; }

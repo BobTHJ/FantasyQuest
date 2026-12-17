@@ -3415,6 +3415,14 @@ already on the travel list.
 
 Built by `palace_more.cjs` and `palace_three.cjs` and tested by `/tmp/palace_more.mjs` and `/tmp/palace_three.mjs`.
 
+## Deck tab
+
+The character page's **Deck** tab draws each card the way the combat hand does: cost, MP, art, name and type, with
+−/+ and "in deck / available" under it. Cards left out of the deck are dimmed. Hovering or tapping a card shows the whole card
+and **where it comes from**: class abilities ("Mage · Spellcraft"), gear, spells learned from scrolls, race, or a pet's
+nature. This comes from `actionSources()` in `deck.js`, which `game.deckInfo().sources` returns. On a phone, the tooltip
+sits along the bottom of the screen.
+
 ## Tutorial tips
 
 A new character gets short tips that dim the screen around the part they explain (`src/ui/tutorial.js`):

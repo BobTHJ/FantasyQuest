@@ -9,7 +9,7 @@ import { equippedCharges, inventoryCharges, spendEquippedCharge, spendInventoryC
 import { applyUseEffects } from './combat/useItem.js';
 import { abandonQuest, acceptQuest, checkEscorts, deliver, deliveriesHere, checkQuestZones, checkTimers, completeQuest, isReady, noteProgress, npcQuests, partyDefeated, recordEncounter, recordUse } from './quests.js';
 import { useNote } from './combat/battle.js';
-import { availableActions, deckCounts, minDeckSize } from './combat/deck.js';
+import { availableActions, deckCounts, minDeckSize, actionSources } from './combat/deck.js';
 import { abilitiesGainedAt, trainBlocker, trainClass } from './classes.js';
 import { ATTRIBUTES } from './combat/rules.js';
 import { activeBuffs, equip, gearSheet, playerSheet, unequip, previewEquip } from './gear.js';
@@ -1090,7 +1090,7 @@ export function createGame(db, initialState, { onChange } = {}) {
     const pc = who(pcIn);
     const available = availableActions(db, pc);
     const deck = deckCounts(db, pc);
-    return { available, deck, total: Object.values(deck).reduce((s, n) => s + n, 0), min: minDeckSize(available) };
+    return { available, deck, sources: actionSources(db, pc), total: Object.values(deck).reduce((s, n) => s + n, 0), min: minDeckSize(available) };
   }
 
   /** Set how many copies of a card are in the deck. Returns an error message or null. */

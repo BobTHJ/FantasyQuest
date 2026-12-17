@@ -81,6 +81,36 @@ export function availableActions(db, player) {
   return out;
 }
 
+/**
+ * Where each of a character's cards comes from, for the Deck tab: { actionId: [{ kind, name, count }] } with kind
+ * 'class' (name "Mage · Spellcraft"), 'gear' (the item), 'spell' (learned from a scroll), 'race' or 'pet' (its nature).
+ * Mirrors availableActions.
+ */
+export function actionSources(db, player) {
+  const out = {};
+  const add = (id, kind, name, count) => { if (count > 0 && db.actions?.[id]) (out[id] ??= []).push({ kind, name, count }); };
+  for (const [classId, entry] of Object.entries(player?.classes ?? {})) {
+    const cls = db.classes?.[classId];
+    for (const ability of cls?.abilities ?? []) {
+      const times = timesReceived(ability, entry.level ?? 0);
+      if (!times || !ability.actions) continue;
+      for (const [id, n] of Object.entries(countList(ability.actions))) add(id, 'class', `${cls.name ?? classId} · ${ability.name ?? 'ability'}`, n * times);
+    }
+  }
+  for (const itemId of Object.values(player?.equipment ?? {})) {
+    for (const [id, n] of Object.entries(countList(db.items?.[itemId]?.actions))) add(id, 'gear', db.items[itemId].name ?? itemId, n);
+  }
+  if (player?.isPet) {
+    const pet = db.pets?.[player.template];
+    for (const [id, n] of Object.entries(creatureDeck(db.monsters?.[pet?.monster]))) add(id, 'pet', `${pet?.name ?? 'Its'} nature`, n);
+  } else {
+    for (const [id, n] of Object.entries(player?.spells ?? {})) add(id, 'spell', 'Learned from a scroll', n);
+    const race = db.races?.[player?.race];
+    for (const [id, n] of Object.entries(countList(race?.deck))) add(id, 'race', `${race?.name ?? player.race} (race)`, n);
+  }
+  return out;
+}
+
 export const minDeckSize = (available) => Math.min(MIN_DECK, Object.values(available).reduce((s, n) => s + n, 0));
 
 /**
