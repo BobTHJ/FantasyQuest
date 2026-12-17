@@ -1209,3 +1209,31 @@ input.small-input { width: 6.5em; min-width: 0; flex: 0 0 auto; padding: 3px 6px
 .sync-box { padding: 14px 20px; border-radius: 10px; background: #16171b; border: 1px solid var(--accent); font-weight: 600; }
 .sync-toast { position: fixed; z-index: 1001; left: 50%; bottom: 20px; transform: translateX(-50%); max-width: min(520px, calc(100vw - 24px));
   padding: 10px 14px; border-radius: 10px; background: #16171b; border: 1px solid var(--accent); box-shadow: 0 6px 20px #000a; }
+
+/* Equipment tab: compact rows (details in the item's tooltip) and the Swap screen */
+.equip-list { display: grid; gap: 0; }
+.equip-row { display: grid; grid-template-columns: 7.5em minmax(0, 1fr) auto; gap: 4px 10px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--border); }
+.equip-row.empty .equip-slot { color: var(--muted); }
+.equip-slot { font: 600 13px system-ui, sans-serif; color: var(--accent); }
+.equip-what { min-width: 0; }
+.equip-row .equip-actions { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; }
+.equip-row .equip-actions > * + * { margin-left: 0; }
+.item-chip.wrap { white-space: normal; }
+@media (max-width: 600px) {
+  .equip-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .equip-row .equip-slot { grid-column: 1; grid-row: 1; }
+  .equip-row .equip-actions { grid-column: 2; grid-row: 1; }
+  .equip-row .equip-what { grid-column: 1 / -1; grid-row: 2; }
+  .equip-row .equip-what:has(> .nothing) { display: none; } /* an empty slot is one line */
+}
+.swap-screen { display: grid; gap: 10px; }
+.swap-head { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; }
+.swap-list { display: grid; gap: 8px; }
+.swap-option { padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--panel); display: grid; gap: 4px; min-width: 0; }
+.swap-option-head { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.swap-option-head > button { margin-left: auto; }
+.stat-changes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 2px 14px; font: 13px system-ui, sans-serif; }
+.stat-changes li.better b { color: var(--good, #6fd08c); }
+.stat-changes li.worse b { color: #ff8a8a; }
+.stat-changes .sc-label { color: var(--muted); }
+.stat-changes .sc-from { color: var(--muted); text-decoration: line-through; }

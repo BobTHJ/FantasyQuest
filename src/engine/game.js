@@ -12,7 +12,7 @@ import { useNote } from './combat/battle.js';
 import { availableActions, deckCounts, minDeckSize } from './combat/deck.js';
 import { abilitiesGainedAt, trainBlocker, trainClass } from './classes.js';
 import { ATTRIBUTES } from './combat/rules.js';
-import { activeBuffs, equip, gearSheet, playerSheet, unequip } from './gear.js';
+import { activeBuffs, equip, gearSheet, playerSheet, unequip, previewEquip } from './gear.js';
 import { triggerProcs } from './combat/procs.js';
 import { grantedBuffs, isGranted, tickBuffs } from './buffs.js';
 import { connectionOpen, connectionsOf } from './travel.js';
@@ -1131,6 +1131,14 @@ export function createGame(db, initialState, { onChange } = {}) {
     return error;
   }
 
+  /** The Swap screen: what equipping this piece in this slot would change (see previewEquip). */
+  function equipPreview(itemId, slotId, pcIn = null) {
+    const pc = who(pcIn);
+    if (!pc) return { error: 'Unknown character.' };
+    normalizeGear(db, state);
+    return previewEquip(db, state, pc, itemId, slotId);
+  }
+
   function unequipSlot(slotId, pcIn = null) {
     if (state.battle) return "Gear can't be changed during a battle.";
     const error = unequip(db, state, slotId, who(pcIn));
@@ -1212,6 +1220,7 @@ export function createGame(db, initialState, { onChange } = {}) {
       setDeckCount: (id, n) => setDeckCount(id, n, pc),
       resetDeck: () => resetDeck(pc),
       equipItem: (id, slot = null) => equipItem(id, slot, pc),
+      equipPreview: (id, slot) => equipPreview(id, slot, pc),
       unequipSlot: (slot) => unequipSlot(slot, pc),
       equippedCharges: (slot) => equippedCharges(db, pc, slot),
       useEquipped: (slot) => useEquipped(slot, pc),
@@ -1445,6 +1454,7 @@ export function createGame(db, initialState, { onChange } = {}) {
     trainingBlocker,
     train,
     equipItem,
+    equipPreview,
     unequipSlot,
     playerSheet: (pc = null) => playerSheet(db, who(pc)),
     addBuff: (id, stacks = 1) => { applyEffects(ctx, [{ type: 'addBuff', buff: id, stacks }]); clampToMax(); commit(); }, // admin / console testing

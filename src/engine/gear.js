@@ -138,6 +138,27 @@ export function equip(db, state, itemId, slotId = null, p = state.player) {
   return null;
 }
 
+/**
+ * What equipping an item into a slot would do, without doing it: { error, slot, freed (slots it empties: a two-handed
+ * weapon frees the off hand), before, after (the stat blocks: playerSheet with the current and the new gear) }. The
+ * Swap screen compares these. Same checks as equip() (bound gear, encumbrance and arcana limits).
+ */
+export function previewEquip(db, state, p, itemId, slotId) {
+  const item = db.items[itemId];
+  const slot = slotLayout(db, p).find((s) => s.id === slotId && fits(item, s));
+  if (!slot) return { error: `${item?.name ?? itemId} doesn't fit there.` };
+  const equipment = p.equipment ?? {};
+  const before = playerSheet(db, p);
+  const owner = boundOwner(state, equipment[slot.id]);
+  const freed = handsFreedBy(db, p, item, slot);
+  const next = { ...equipment, [slot.id]: itemId };
+  for (const id of freed) delete next[id];
+  const error = owner ? `The ${db.items[equipment[slot.id]]?.name ?? 'item'} there belongs to ${owner}.`
+    : freed.map((id) => boundOwner(state, equipment[id]) && `The ${db.items[equipment[id]]?.name ?? 'item'} belongs to ${boundOwner(state, equipment[id])}, and the ${item?.name ?? 'weapon'} needs that hand.`).find(Boolean)
+    ?? loadoutError(db, p, next) ?? null;
+  return { error, slot, freed, before, after: playerSheet(db, { ...p, equipment: next }) };
+}
+
 export function unequip(db, state, slotId, p = state.player) {
   const equipment = p.equipment ?? {};
   const itemId = equipment[slotId];

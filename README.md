@@ -3375,6 +3375,19 @@ Twelve encounters shared across the city's four districts:
 
 Built by `isaborne_districts.cjs` and tested by `/tmp/districts.mjs`.
 
+## Equipment tab and Swap screen
+
+The character page's **Equipment** tab is one compact row per slot, so it fits a phone:
+- **Each row:** the slot, the item (rarity-coloured), and Use / Swap / Unequip.
+- **Item details** (description, level, stats, cards, sockets) are in the item's tooltip: hover, focus or tap.
+- **Phone layout:** an empty slot is a single line.
+- **Swap** (or **Equip** for an empty slot) opens the **Swap screen** for that slot:
+  - It shows what's equipped now, then every piece in the pack that fits.
+  - For each piece, it lists the stats that would change if it were equipped, better in green and worse in red: attributes, HP/MP, the basic attack, combat numbers, damage-type stats, deck cards and the slot's encumbrance and arcana.
+  - It works these out with `previewEquip()` in `gear.js` (`game.equipPreview(item, slot)`), which applies the same checks as equipping, so a piece that can't be equipped says why.
+  - Equipping a two-handed weapon says what goes back to the pack.
+- **Using an item** (from the inventory, or an equipped item's Use) closes the panel and goes back to the story, so the log shows what happened.
+
 ## Tutorial tips
 
 A new character gets short tips that dim the screen around the part they explain (`src/ui/tutorial.js`):

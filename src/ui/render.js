@@ -340,6 +340,7 @@ export function mountUI(root, game, { problems = { errors: [], warnings: [] }, a
   let inspectingBuff = null; // { key, index } of a buff whose detail popup is open
   let inspectingItem = null; // item id whose detail popup is open
   openItemPopup = (id) => { inspectingItem = id; render(); };
+  rerender = () => render();
   showStory = () => { inspectingItem = null; show({ type: 'story' }); };
   let confirmingNewGame = false;
   const creation = { name: '', gender: null, race: null }; // character creation choices in progress
@@ -380,6 +381,7 @@ export function mountUI(root, game, { problems = { errors: [], warnings: [] }, a
   }
 
   function show(next) {
+    swapping = null; // leaving (or re-opening) a page closes the Swap screen
     view = next;
     menuOpen = false;
     render();
@@ -803,6 +805,8 @@ function actionButtons(game, open) {
   return explorationButtons(game, open);
 }
 
+let swapping = null; // { pc, slot }: the Equipment tab's Swap screen, while open
+let rerender = () => {};
 let openItemPopup = () => {}; // set by the UI: opens an item's details popup
 let showStory = () => {}; // set by the UI: closes the character sheet and any item popup, back to the log
 
@@ -1878,7 +1882,10 @@ function gearDetails(db, item, piece = null) {
       : sockets.length > 0 && el('div', { class: 'gear-summary small-text' }, `Sockets: ${sockets.map((c) => GEM_COLORS[c]?.icon ?? c).join(' ')}`));
 }
 
-/** Equipment slots: what's equipped, Unequip, and an Equip… picker of fitting items (not during battle). */
+/**
+ * Equipment slots: one compact row each (slot, the item with its details in a tooltip, and Use / Swap / Unequip), so it
+ * fits a phone. Swap opens the compare screen for that slot (swapScreen).
+ */
 function equipmentSection(game) {
   const { db, state } = game;
   const p = game.pc;
@@ -1886,52 +1893,124 @@ function equipmentSection(game) {
   const inBattle = Boolean(state.battle);
   const owned = Object.keys(state.inventory).filter((id) => itemType(db.items[id]) === 'gear');
   if (!slotLayout(db, p).length) return [el('h3', {}, 'Equipment'), el('p', { class: 'muted' }, `${p.name} can't wear any gear.`)];
+  const pcKey = game.pcKey ?? 'p';
+  if (swapping && swapping.pc === pcKey && slotLayout(db, p).some((s) => s.id === swapping.slot) && !inBattle) return [el('h3', {}, 'Equipment'), swapScreen(game, swapping.slot)];
   return [
     el('h3', {}, 'Equipment'),
     inBattle && el('p', { class: 'field-help' }, "Gear can't be changed during a battle."),
     p.isPet && el('p', { class: 'field-help' }, `Slots come from its body type (${db.bodyTypes?.[db.pets?.[p.template]?.bodyType]?.name ?? 'none'}).`),
-    el('table', { class: 'stat-table equip-table' },
+    el('div', { class: 'equip-list' },
       slotLayout(db, p).map((slot) => {
         const itemId = equipment[slot.id];
         const item = db.items[itemId];
         const options = owned.filter((id) => fits(db.items[id], slot));
-        let control = null;
-        if (!inBattle && options.length) {
-          const select = el('select', { class: 'equip-select', 'aria-label': `Equip ${slot.name}` },
-            el('option', { value: '' }, itemId ? 'Swap…' : 'Equip…'),
-            options.map((id) => {
-              const summary = bonusSummary(db.items[id], SHORT, db);
-              return el('option', { value: id }, `${db.items[id].name ?? id}${summary ? ` (${summary})` : ''}`);
-            }));
-          select.addEventListener('change', () => { if (select.value) { const err = game.equipItem(select.value, slot.id); if (err) alertLine(err); } });
-          control = select;
-        }
-        const rarity = rarityOf(item);
         const broken = Boolean(state.gear?.[itemId]?.broken);
-        return el('tr', { class: [itemId ? 'equipped' : 'empty', broken && 'broken-gear'].filter(Boolean).join(' ') },
-          el('th', {}, slot.name),
-          el('td', { class: 'equip-item' },
+        const notes = item && [
+          item.use && item.charges !== 'unlimited' && `${game.equippedCharges(slot.id)}/${item.charges ?? 1} charges`,
+          (() => { const k = item.use?.effects?.find((e) => e?.type === 'recall' && e.to === 'bound')?.key; const at = k && db.locations?.[state.boundPlaces?.[k]]; return at && `bound to ${at.name}`; })(),
+          state.gear?.[itemId]?.boundTo && `${p.name}'s own`,
+        ].filter(Boolean).join(' · ');
+        return el('div', { class: ['equip-row', itemId ? 'equipped' : 'empty', broken && 'broken-gear'].filter(Boolean).join(' ') },
+          el('div', { class: 'equip-slot' }, slot.name),
+          el('div', { class: 'equip-what' },
             itemId
-              ? el('div', { class: 'equip-detail' }, clickableIcon(db, itemId),
-                  el('div', { class: 'grow' },
-                    el('div', { class: 'entry-name' }, broken && brokenBadge(), el('button', { class: 'link-btn', style: `color: ${rarity.color}`, onclick: () => openItemPopup(itemId) }, item?.name ?? itemId),
-                      el('span', { class: 'rarity', style: `color: ${rarity.color}` }, rarity.label),
-                      item?.use && item.charges !== 'unlimited' && el('span', { class: 'muted small-text' }, ` · ${game.equippedCharges(slot.id)}/${item.charges ?? 1} charges`),
-                      (() => { const k = item?.use?.effects?.find((e) => e?.type === 'recall' && e.to === 'bound')?.key; const at = k && db.locations?.[state.boundPlaces?.[k]];
-                        return at && el('span', { class: 'muted small-text' }, ` · bound to ${at.name}`); })(),
-                      state.gear?.[itemId]?.boundTo && el('span', { class: 'muted small-text' }, ` · ${p.name}'s own`)),
-                    item?.description && el('div', { class: 'entry-desc' }, item.description),
-                    item && gearDetails(db, item, state.gear?.[itemId])))
+              ? [broken && brokenBadge(), itemChip(db, itemId, { piece: state.gear?.[itemId], wrap: true }), notes && el('span', { class: 'muted small-text' }, ` · ${notes}`)]
               : heldTwoHanded(db, p, slot)
-                ? el('span', { class: 'muted' }, `✋ Both hands are on the ${db.items[heldTwoHanded(db, p, slot)]?.name ?? 'two-handed weapon'}`)
-                : el('span', { class: 'muted' }, '—')),
-          el('td', { class: 'equip-actions' },
+                ? el('span', { class: 'muted small-text' }, `✋ ${db.items[heldTwoHanded(db, p, slot)]?.name ?? 'Two-handed weapon'}`)
+                : el('span', { class: 'muted nothing' }, '—')),
+          el('div', { class: 'equip-actions' },
             item?.use && !inBattle && usableIn(item, false) && game.equippedCharges(slot.id) > 0
-              && el('button', { class: 'small primary', onclick: () => { const err = game.useEquipped(slot.id); if (err) alertLine(err); } }, 'Use'),
-            control,
+              && el('button', { class: 'small primary', onclick: () => { const err = game.useEquipped(slot.id); if (err) alertLine(err); else showStory(); } }, 'Use'),
+            !inBattle && options.length > 0 && el('button', { class: 'small', title: `Compare ${options.length} option${options.length === 1 ? '' : 's'}`, onclick: () => { swapping = { pc: pcKey, slot: slot.id }; rerender(); } }, itemId ? 'Swap' : 'Equip'),
             itemId && !inBattle && el('button', { class: 'small', onclick: () => { const err = game.unequipSlot(slot.id); if (err) alertLine(err); } }, 'Unequip')));
       })),
   ];
+}
+
+/**
+ * The Swap screen for one slot: what's in it now, then each piece in the pack that fits, with the stats that would
+ * change if it were equipped (better in green, worse in red) and an Equip button.
+ */
+function swapScreen(game, slotId) {
+  const { db, state } = game;
+  const p = game.pc;
+  const slot = slotLayout(db, p).find((s) => s.id === slotId);
+  const current = p.equipment?.[slotId];
+  const options = Object.keys(state.inventory).filter((id) => itemType(db.items[id]) === 'gear' && fits(db.items[id], slot));
+  const back = () => { swapping = null; rerender(); };
+  const piece = (id) => itemChip(db, id, { piece: state.gear?.[id], wrap: true });
+  return el('div', { class: 'swap-screen' },
+    el('div', { class: 'swap-head' },
+      el('button', { class: 'small', onclick: back }, '← Back'),
+      el('b', {}, `${slot?.name ?? slotId}`),
+      el('span', { class: 'muted small-text' }, current ? ' · equipped: ' : ' · empty'), current && piece(current)),
+    !options.length && el('p', { class: 'muted' }, 'Nothing in the pack fits this slot.'),
+    el('div', { class: 'swap-list' }, options.map((id) => {
+      const pv = game.equipPreview(id, slotId);
+      const changes = pv.before ? statChanges(db, pv.before, pv.after, id, [current, ...(pv.freed ?? []).map((s) => p.equipment?.[s])].filter(Boolean)) : [];
+      const freed = (pv.freed ?? []).map((s) => db.items[p.equipment?.[s]]?.name).filter(Boolean);
+      return el('div', { class: 'swap-option' },
+        el('div', { class: 'swap-option-head' }, piece(id), state.inventory[id] > 1 && el('span', { class: 'muted small-text' }, ` ×${state.inventory[id]}`),
+          el('button', { class: 'small primary', disabled: Boolean(pv.error), title: pv.error ?? '',
+            onclick: () => { const err = game.equipItem(id, slotId); if (err) alertLine(err); else { swapping = null; rerender(); } } }, 'Equip')),
+        pv.error && el('div', { class: 'warn-line small-text' }, pv.error),
+        freed.length > 0 && el('div', { class: 'muted small-text' }, `Two hands: the ${freed.join(' and ')} goes back to the pack.`),
+        changes.length
+          ? el('ul', { class: 'stat-changes' }, changes.map((c) => el('li', { class: c.tone ?? '' }, el('span', { class: 'sc-label' }, c.label), ' ', el('span', { class: 'sc-from' }, c.from), ' → ', el('b', {}, c.to))))
+          : !pv.error && el('div', { class: 'muted small-text' }, 'No change to stats.'));
+    })));
+}
+
+/**
+ * The stats that differ between two stat blocks (playerSheet before and after a gear change): attributes, HP, MP, the
+ * basic attack, combat numbers, damage-type stats, deck cards and gear load. [{ label, from, to, tone }]
+ */
+function statChanges(db, before, after, addedId = null, removed = []) {
+  const a = derive(before), b = derive(after);
+  const out = [];
+  const pct = (x) => `${Math.round(Number(x ?? 0) * 1000) / 10}%`;
+  const num = (x) => String(Math.round(Number(x ?? 0) * 100) / 100);
+  const add = (label, x, y, fmt = num, higherIsBetter = true) => {
+    if (Math.abs(Number(x ?? 0) - Number(y ?? 0)) < 1e-9) return;
+    out.push({ label, from: fmt(x), to: fmt(y), tone: (Number(y ?? 0) > Number(x ?? 0)) === higherIsBetter ? 'better' : 'worse' });
+  };
+  for (const [k, v] of Object.entries(ATTRIBUTES)) add(v.short, a.attributes?.[k], b.attributes?.[k]);
+  add('Max HP', a.maxHp, b.maxHp); add('Max MP', a.maxMp, b.maxMp);
+  const atk = (sh) => sh.attack ? `${sh.attack.name ?? 'Attack'} ${sh.attack.damage?.[0] ?? 1}–${sh.attack.damage?.[1] ?? 1} ${sh.attack.damageType ?? ''}`.trim() : 'Unarmed';
+  const avg = (sh) => sh.attack?.damage ? (Number(sh.attack.damage[0]) + Number(sh.attack.damage[1])) / 2 : 0;
+  if (atk(before) !== atk(after)) out.push({ label: 'Attack', from: atk(before), to: atk(after), tone: avg(after) > avg(before) ? 'better' : avg(after) < avg(before) ? 'worse' : '' });
+  add('Damage', a.damageBonus, b.damageBonus);
+  add('Accuracy', a.accuracy, b.accuracy, pct); add('Evasion', a.evasion, b.evasion, pct);
+  add('Crit chance', a.critChance, b.critChance, pct); add('Crit damage', a.critDamage, b.critDamage, (x) => `×${num(x)}`);
+  add('Crit resistance', a.critResist, b.critResist, pct);
+  add('AP per round', a.apPerRound, b.apPerRound); add('Initiative', a.initiative, b.initiative);
+  add('Damage dealt', a.damageMultiplier, b.damageMultiplier, (x) => `×${num(x)}`); add('Spell power', a.spellMultiplier, b.spellMultiplier, (x) => `×${num(x)}`);
+  add('Magic resistance', a.magicResist, b.magicResist, pct);
+  add('HP regen', a.hpRegen, b.hpRegen); add('MP regen', a.mpRegen, b.mpRegen);
+  add('Luck', a.luck, b.luck); add('Hand size', a.handSize, b.handSize); add('XP gain', a.xpGain, b.xpGain, pct);
+  add('Threat', a.threat, b.threat, num, false); add('Explore', a.exploreBonus, b.exploreBonus, pct);
+  const types = new Set([...Object.keys(a.damageTypes ?? {}), ...Object.keys(b.damageTypes ?? {})]);
+  for (const t of types) {
+    const x = a.damageTypes?.[t] ?? {}, y = b.damageTypes?.[t] ?? {};
+    const name = t.charAt(0).toUpperCase() + t.slice(1);
+    add(`${name} resistance`, x.resistance, y.resistance, pct);
+    add(`${name} damage`, x.bonus, y.bonus);
+    add(`${name} damage taken`, -(x.reduction ?? 0), -(y.reduction ?? 0), (v) => `−${num(-v)}`);
+    add(`${name} multiplier`, x.multiplier, y.multiplier, pct);
+  }
+  // Cards the gear adds to the deck: what the new piece brings against what leaves (the old piece, a freed off-hand).
+  const ca = {}, cb = {};
+  for (const id of removed) for (const [c, n] of Object.entries(countList(db.items[id]?.actions))) ca[c] = (ca[c] ?? 0) + n;
+  for (const [c, n] of Object.entries(countList(db.items[addedId]?.actions))) cb[c] = (cb[c] ?? 0) + n;
+  for (const id of new Set([...Object.keys(ca), ...Object.keys(cb)])) {
+    if ((ca[id] ?? 0) === (cb[id] ?? 0)) continue;
+    out.push({ label: `🃏 ${db.actions?.[id]?.name ?? id} card`, from: `×${ca[id] ?? 0}`, to: `×${cb[id] ?? 0}`, tone: (cb[id] ?? 0) > (ca[id] ?? 0) ? 'better' : 'worse' });
+  }
+  // Gear load (gearLevel.js): heavier is worse.
+  const load = (ids, k) => ids.reduce((n, id) => n + Number(gearStats(db, db.items[id])?.[k] ?? 0), 0);
+  add('⚖️ Encumbrance (this slot)', load(removed, 'encumbrance'), load([addedId], 'encumbrance'), num, false);
+  add('🔮 Arcana (this slot)', load(removed, 'arcana'), load([addedId], 'arcana'), num, false);
+  return out;
 }
 
 /** Encumbrance and arcana: what the character's gear weighs against their limits (gearLevel.js). */
@@ -2046,7 +2125,8 @@ function leadershipLine(game, who) {
 /** Inventory: Use (on yourself), or a picker of who to use it on when there's a choice. */
 function useControl(g, id) {
   const targets = g.useTargets(id);
-  const use = (key) => { const err = g.useItem(id, key); if (err) alertLine(err); };
+  // On success, back to the story so the log shows what the item did.
+  const use = (key) => { const err = g.useItem(id, key); if (err) alertLine(err); else showStory(); };
   if (targets.length <= 1) return el('button', { class: 'small primary', disabled: !targets.length, title: targets.length ? '' : 'Nobody to use it on', onclick: () => use(targets[0]?.key ?? null) }, 'Use');
   const select = el('select', { class: 'use-select', 'aria-label': 'Use on' },
     el('option', { value: '' }, 'Use on…'), targets.map((t) => el('option', { value: t.key }, t.name)));
@@ -2916,21 +2996,27 @@ function resultSummary(db, id, enchant = null) {
 }
 
 /** A recipe's product: its name (rarity-coloured) with the whole item in a tooltip on hover, focus or tap. */
-function resultChip(db, id) {
+function resultChip(db, id) { return itemChip(db, id); }
+
+/**
+ * An item's name (rarity-coloured) with the whole item in a tooltip on hover, focus or tap. Options: piece (a gear
+ * piece's own state: sockets and gems), wrap (the name may wrap, for narrow rows), extra (more tooltip lines).
+ */
+function itemChip(db, id, { piece = null, wrap = false, extra = null } = {}) {
   const item = db.items?.[id];
   if (!item) return id;
   const rarity = rarityOf(item);
   const pic = icon(db, { kind: 'items', id });
   pic.classList.add('inline-icon');
   pic.removeAttribute('title');
-  const details = item.type === 'gear' ? gearDetails(db, item) : item.use ? el('div', { class: 'use-line' }, describeUse(item, db)) : null;
-  return el('span', { class: 'item-chip', tabindex: '0', style: `color: ${rarity.color}`, 'aria-label': `${item.name ?? id}: show the item`, onclick: (ev) => ev.stopPropagation() },
+  const details = item.type === 'gear' ? gearDetails(db, item, piece) : item.use ? el('div', { class: 'use-line' }, describeUse(item, db)) : null;
+  return el('span', { class: `item-chip${wrap ? ' wrap' : ''}`, tabindex: '0', style: `color: ${rarity.color}`, 'aria-label': `${item.name ?? id}: show the item`, onclick: (ev) => ev.stopPropagation() },
     pic, item.name ?? id,
     el('span', { class: 'item-pop', role: 'tooltip' },
       el('div', { class: 'tip-title', style: `color: ${rarity.color}` }, item.name ?? id),
       el('div', { class: 'tip-text muted' }, `${rarity.label}${item.slot ? ` · ${item.slot.replace('_', ' ')}` : ''}`),
       item.description && el('div', { class: 'tip-text' }, item.description),
-      details));
+      details, extra));
 }
 
 // ---- Damage types ----
