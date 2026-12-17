@@ -1910,14 +1910,14 @@ function equipmentSection(game) {
           (() => { const k = item.use?.effects?.find((e) => e?.type === 'recall' && e.to === 'bound')?.key; const at = k && db.locations?.[state.boundPlaces?.[k]]; return at && `bound to ${at.name}`; })(),
           state.gear?.[itemId]?.boundTo && `${p.name}'s own`,
         ].filter(Boolean).join(' · ');
-        return el('div', { class: ['equip-row', itemId ? 'equipped' : 'empty', broken && 'broken-gear'].filter(Boolean).join(' ') },
+        return el('div', { class: ['equip-row', itemId ? 'equipped' : 'empty'].filter(Boolean).join(' ') },
           el('div', { class: 'equip-slot' }, slot.name),
           el('div', { class: 'equip-what' },
             itemId
-              ? [broken && brokenBadge(), itemChip(db, itemId, { piece: state.gear?.[itemId], wrap: true }), notes && el('span', { class: 'muted small-text' }, ` · ${notes}`)]
+              ? gearCard(db, state, itemId, notes)
               : heldTwoHanded(db, p, slot)
                 ? el('span', { class: 'muted small-text' }, `✋ ${db.items[heldTwoHanded(db, p, slot)]?.name ?? 'Two-handed weapon'}`)
-                : el('span', { class: 'muted nothing' }, '—')),
+                : el('div', { class: 'gear-card empty nothing' }, el('span', { class: 'muted' }, 'Empty'))),
           el('div', { class: 'equip-actions' },
             item?.use && !inBattle && usableIn(item, false) && game.equippedCharges(slot.id) > 0
               && el('button', { class: 'small primary', onclick: () => { const err = game.useEquipped(slot.id); if (err) alertLine(err); else showStory(); } }, 'Use'),
@@ -1943,7 +1943,8 @@ function swapScreen(game, slotId) {
     el('div', { class: 'swap-head' },
       el('button', { class: 'small', onclick: back }, '← Back'),
       el('b', {}, `${slot?.name ?? slotId}`),
-      el('span', { class: 'muted small-text' }, current ? ' · equipped: ' : ' · empty'), current && piece(current)),
+      el('span', { class: 'muted small-text' }, current ? ' · equipped now:' : ' · empty')),
+    current && gearCard(db, state, current),
     !options.length && el('p', { class: 'muted' }, 'Nothing in the pack fits this slot.'),
     el('div', { class: 'swap-list' }, options.map((id) => {
       const pv = game.equipPreview(id, slotId);
@@ -3009,14 +3010,45 @@ function itemChip(db, id, { piece = null, wrap = false, extra = null } = {}) {
   const pic = icon(db, { kind: 'items', id });
   pic.classList.add('inline-icon');
   pic.removeAttribute('title');
-  const details = item.type === 'gear' ? gearDetails(db, item, piece) : item.use ? el('div', { class: 'use-line' }, describeUse(item, db)) : null;
   return el('span', { class: `item-chip${wrap ? ' wrap' : ''}`, tabindex: '0', style: `color: ${rarity.color}`, 'aria-label': `${item.name ?? id}: show the item`, onclick: (ev) => ev.stopPropagation() },
-    pic, item.name ?? id,
-    el('span', { class: 'item-pop', role: 'tooltip' },
-      el('div', { class: 'tip-title', style: `color: ${rarity.color}` }, item.name ?? id),
-      el('div', { class: 'tip-text muted' }, `${rarity.label}${item.slot ? ` · ${item.slot.replace('_', ' ')}` : ''}`),
-      item.description && el('div', { class: 'tip-text' }, item.description),
-      details, extra));
+    pic, item.name ?? id, itemPop(db, id, { piece, extra }));
+}
+
+/** The tooltip body for an item (inside an .item-chip or a .gear-card): name, rarity, description and what it does. */
+function itemPop(db, id, { piece = null, extra = null } = {}) {
+  const item = db.items?.[id];
+  const rarity = rarityOf(item);
+  const details = item.type === 'gear' ? gearDetails(db, item, piece) : item.use ? el('div', { class: 'use-line' }, describeUse(item, db)) : null;
+  const title = piece?.broken ? (db.items[piece.base]?.name ?? String(item.name ?? id).replace(/ \(broken\)$/, '')) : (item.name ?? id); // one "Broken" is enough
+  return el('span', { class: 'item-pop', role: 'tooltip' },
+    el('div', { class: 'tip-title', style: `color: ${rarity.color}` }, title),
+    el('div', { class: 'tip-text muted' }, `${rarity.label}${item.slot ? ` · ${item.slot.replace('_', ' ')}` : ''}`),
+    piece?.broken && el('div', { class: 'broken-line' }, '💔 Broken: it gives nothing (bonuses, cards, attacks) until repaired.'),
+    item.description && el('div', { class: 'tip-text' }, item.description),
+    details, extra);
+}
+
+/**
+ * An equipped piece as a fixed-width card: icon, name and a one-line stat summary, with the full details in a
+ * tooltip (hover, focus or tap). A broken piece is greyed out with a single "Broken" badge.
+ */
+function gearCard(db, state, id, notes = null) {
+  const item = db.items?.[id];
+  if (!item) return null;
+  const piece = state.gear?.[id] ?? null;
+  const broken = Boolean(piece?.broken);
+  const rarity = rarityOf(item);
+  const name = broken ? (db.items[piece.base]?.name ?? String(item.name ?? id).replace(/ \(broken\)$/, '')) : (item.name ?? id);
+  const summary = [item.twoHanded && 'Two-handed', bonusSummary(item, SHORT, db)].filter(Boolean).join(' · ');
+  const pic = icon(db, { kind: 'items', id });
+  pic.removeAttribute('title');
+  return el('div', { class: `gear-card${broken ? ' broken' : ''}`, tabindex: '0', 'aria-label': `${name}: show the item`, onclick: (ev) => ev.stopPropagation() },
+    pic,
+    el('div', { class: 'gear-card-body' },
+      el('div', { class: 'gear-card-name', style: broken ? '' : `color: ${rarity.color}` }, name),
+      broken ? brokenBadge() : el('div', { class: 'gear-card-stats' }, summary || 'No bonuses'),
+      notes && el('div', { class: 'gear-card-notes' }, notes)),
+    itemPop(db, id, { piece }));
 }
 
 // ---- Damage types ----

@@ -1237,3 +1237,26 @@ input.small-input { width: 6.5em; min-width: 0; flex: 0 0 auto; padding: 3px 6px
 .stat-changes li.worse b { color: #ff8a8a; }
 .stat-changes .sc-label { color: var(--muted); }
 .stat-changes .sc-from { color: var(--muted); text-decoration: line-through; }
+
+/* An equipped piece as a fixed-size card (details in its tooltip) */
+.gear-card { position: relative; display: flex; gap: 8px; align-items: center; width: 250px; max-width: 100%; min-height: 54px; box-sizing: border-box;
+  padding: 6px 8px; border: 1px solid var(--border); border-radius: 8px; background: #ffffff08; cursor: help; text-align: left; }
+.gear-card:hover, .gear-card:focus { border-color: var(--accent); outline: none; }
+.gear-card:hover > .item-pop, .gear-card:focus > .item-pop, .gear-card:focus-within > .item-pop { display: grid; gap: 3px; }
+.gear-card .icon { --icon: 36px; flex: none; }
+.gear-card-body { min-width: 0; display: grid; gap: 1px; }
+.gear-card-name { font: 600 14px system-ui, sans-serif; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gear-card-stats, .gear-card-notes { font: 12px system-ui, sans-serif; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gear-card.broken { background: #ffffff03; border-color: #3a3a3a; }
+.gear-card.broken .icon { filter: grayscale(1); }
+.gear-card.broken .gear-card-name { color: var(--muted); }
+.gear-card.broken .icon { opacity: 0.45; }
+.gear-card .broken-badge { margin: 0; filter: none; }
+.gear-card.empty { border-style: dashed; justify-content: center; cursor: default; background: none; min-height: 54px; }
+.equip-row { grid-template-columns: 7.5em 250px auto; justify-content: start; }
+.equip-row .equip-actions { justify-content: flex-start; }
+@media (max-width: 600px) {
+  .equip-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .equip-row .equip-actions { justify-content: flex-end; }
+}
+.gear-card.empty .muted { font: 13px system-ui, sans-serif; }
