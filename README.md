@@ -3289,6 +3289,16 @@ then a boss battle (`first` = the boss, `table` = its scaled escort). Each one d
 
 Built by `rarebosses.cjs`. Tested by `/tmp/rarebosses.mjs`, which checks that each boss's conditions come true, that summons need their item and use it up, and that each fight can be won.
 
+## Opting out of a mob type's drops
+
+A race (or monster) can belong to a mob type and still skip things that don't fit it. Slimes, insects and scorpions
+are **Vermin**: they keep its +25% poison resistance and count for vermin contracts, but they have no tails, fur or
+bones.
+- `"typeLoot": false` skips the mob type's `loot` and `extraLoot` (no rat tails or ratskins).
+- A `skillLoot` entry of `false` rules that skill out, even when the mob type has one. For example,
+  `"skillLoot": { "skinning": false, "butchering": false }` means skinning and butchering aren't offered on their remains.
+  The lookup order is the monster, then its race, then its mob type; the first entry found wins, whether it's a table or `false`.
+
 ## Tutorial tips
 
 A new character gets short tips that dim the screen around the part they explain (`src/ui/tutorial.js`):

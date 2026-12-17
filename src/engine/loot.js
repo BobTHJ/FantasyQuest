@@ -85,9 +85,11 @@ export function monsterLootCalls(db, monster, location, state = null) {
   if (monster.loot && (monster.loot.entries?.length || monster.loot.table)) calls.push(monster.loot);
   for (const call of monster.extraLoot ?? []) if (call?.table || call?.entries?.length) calls.push(call);
   const type = db.mobTypes?.[monster.type ?? monster._raceType];
-  if (type?.loot) calls.push({ ...type.loot, chance: monster.typeLootChance ?? type.loot.chance ?? DEFAULT_TYPE_LOOT_CHANCE });
-  for (const call of type?.extraLoot ?? []) if (call?.table || call?.entries?.length) calls.push(call); // e.g. humanoids' patterns
   const race = db.races?.[monster.race];
+  // "typeLoot": false (on the monster or its race) skips the mob type's drops, e.g. no rat tails from Vermin slimes and beetles
+  const noTypeLoot = monster.typeLoot === false || (monster.typeLoot === undefined && race?.typeLoot === false);
+  if (type?.loot && !noTypeLoot) calls.push({ ...type.loot, chance: monster.typeLootChance ?? type.loot.chance ?? DEFAULT_TYPE_LOOT_CHANCE });
+  for (const call of noTypeLoot ? [] : type?.extraLoot ?? []) if (call?.table || call?.entries?.length) calls.push(call); // e.g. humanoids' patterns
   if (race?.loot) calls.push({ ...race.loot, chance: monster.raceLootChance ?? race.loot.chance ?? DEFAULT_RACE_LOOT_CHANCE });
   const zone = db.zones?.[location?.zone];
   if (zone?.loot) calls.push({ ...zone.loot, chance: monster.zoneLootChance ?? zone.loot.chance ?? DEFAULT_ZONE_LOOT_CHANCE });

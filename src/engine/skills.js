@@ -200,11 +200,17 @@ const verbing = (skill) => skill.verb ?? (skill.name ?? skill.id).toLowerCase();
 
 // ---- Combat gathering ----
 
-/** What a skill finds on one killed monster: its own skillLoot, else its race's, else its mob type's. */
+/**
+ * What a skill finds on one killed monster: its own skillLoot, else its race's, else its mob type's. A layer can say
+ * `false` for a skill to rule it out, e.g. slimes are Vermin but have no skin or bones: "skillLoot": { "skinning": false }.
+ */
 export function skillLootFor(db, monster, skillId) {
-  return monster?.skillLoot?.[skillId]
-    ?? db.races?.[monster?.race]?.skillLoot?.[skillId]
-    ?? db.mobTypes?.[monster?.type ?? monster?._raceType]?.skillLoot?.[skillId] ?? null;
+  for (const layer of [monster, db.races?.[monster?.race], db.mobTypes?.[monster?.type ?? monster?._raceType]]) {
+    const v = layer?.skillLoot?.[skillId];
+    if (v === false) return null;
+    if (v) return v;
+  }
+  return null;
 }
 
 /** After a won battle: remember what was killed, for combat gathering. */

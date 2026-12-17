@@ -519,6 +519,7 @@ export function validate(db, { onRef = null } = {}) {
     for (const x of Object.values(db[kind] ?? {})) {
       for (const [skill, call] of Object.entries(x.skillLoot ?? {})) {
         skillOfType(`${where(x)} › skillLoot`, skill, 'combatGathering');
+        if (call === false) continue; // ruled out for this race or monster
         lootCallOk(`${where(x)} › skillLoot › ${skill}`, call);
       }
     }
