@@ -3395,6 +3395,20 @@ implicit condition `{ "type": "wayUnknown", "to": … }` alongside "not seen yet
 through the West Gate (whose road back is always open) means its West Gate discovery no longer turns up. The way is
 already on the travel list.
 
+## More Palace District encounters
+
+- **The Royal Physic Garden**: herbalism (chamomile, marigold, kingsbloom, rarely moonpetal).
+- **The Old Palace Foundations**: archaeology in a drain trench (coins, beads, signets, rarely a crown fragment).
+- **Magister Elowen Hart** (Azure Conclave) teaches **Mage** to friends of the Conclave (`trainsConditions` Friendly).
+  The Mage class now unlocks with Ezroth's quest *or* Friendly with the Conclave.
+- **Brother-Captain Aldous Varne** (Radiant Order) teaches the new **Paladin** class (10 levels, Friendly with the Order):
+  - Abilities: Smite, Holy Vigour/Steadfast Faith (STR/WIS), Lay on Hands (Radiant Mend), Aura of Faith (light damage, dark resistance), Blessed Arms, Divine Favour (battles start Blessed), a second Smite, Sunburst.
+- **Asking either one about training** gives an answer that depends on reputation: Friendly, they teach; Neutral, "earn our trust first"; Disliked or worse, an angry refusal; Hated, the NPC attacks.
+  - Watching the lecture or the drill is a daily ×0.5 XP.
+- **Odile Vantreux**, jeweler to the Gilded Chamber: a rotating stock of six rings, necklaces, trinkets and cut gems a day (`jeweler_wares`), priced by Chamber reputation. Closed during Anarchy and the Necromancer's rule.
+
+Built by `palace_more.cjs` and tested by `/tmp/palace_more.mjs`.
+
 ## Tutorial tips
 
 A new character gets short tips that dim the screen around the part they explain (`src/ui/tutorial.js`):
