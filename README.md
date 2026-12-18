@@ -2137,6 +2137,8 @@ Quests are content (`content/quests/`, **Content → Quests**). The **whole part
   with the quests they offer (marked "new"). The button also opens quests to turn in ("✔ ready") and their quests still in progress.
 - `"completesQuests": ["escort_ottilie"]`: the party turns that quest in to this NPC. If **no** NPC lists a quest here, whoever
   offered it completes it. The giver and the NPC who completes it don't have to be the same person.
+- A quest's **rewards** line names each item; hovering, focusing or tapping an item reward shows the whole item (description,
+  stats, what it does), both at the quest giver and on the **📜 Quests** screen.
 
 ```json
 { "id": "wolf_cull", "name": "Wolf Cull", "icon": "🐺", "description": "…",

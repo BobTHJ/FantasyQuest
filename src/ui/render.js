@@ -2024,7 +2024,8 @@ function statChanges(db, before, after, addedId = null, removed = []) {
     const name = t.charAt(0).toUpperCase() + t.slice(1);
     add(`${name} resistance`, x.resistance, y.resistance, pct);
     add(`${name} damage`, x.bonus, y.bonus);
-    add(`${name} damage taken`, -(x.reduction ?? 0), -(y.reduction ?? 0), (v) => `−${num(-v)}`);
+    // Flat reduction per hit, shown as the change to damage taken ("0 → −2"): lower is better.
+    add(`${name} damage taken`, -(x.reduction ?? 0), -(y.reduction ?? 0), (v) => (Number(v) === 0 ? '0' : `${v < 0 ? '−' : '+'}${num(Math.abs(v))}`), false);
     add(`${name} multiplier`, x.multiplier, y.multiplier, pct);
   }
   // Cards the gear adds to the deck: what the new piece brings against what leaves (the old piece, a freed off-hand).
@@ -2370,7 +2371,12 @@ function questCard(game, id, { edit, controls = null, done = false, failed = fal
     })),
     !done && !failed && el('div', { class: 'quest-meta small-text' },
       rewards.length > 0 && el('div', { class: 'reward-line' }, el('b', {}, 'Rewards: '),
-        rewards.map((r, i) => el('span', { class: 'reward-chip' }, r.icon && halfIcon(db, r.icon), r.text, i < rewards.length - 1 ? ',' : ''))),
+        // An item reward shows the whole item in a tooltip (hover, focus or tap), like item names elsewhere.
+        rewards.map((r, i) => (r.icon?.kind === 'items' && db.items?.[r.icon.id]
+          ? el('span', { class: 'reward-chip' },
+            el('span', { class: 'item-chip', tabindex: '0', style: `color: ${rarityOf(db.items[r.icon.id]).color}`, 'aria-label': `${r.text}: show the item`, onclick: (ev) => ev.stopPropagation() },
+              halfIcon(db, r.icon), r.text, itemPop(db, r.icon.id)), i < rewards.length - 1 ? ',' : '')
+          : el('span', { class: 'reward-chip' }, r.icon && halfIcon(db, r.icon), r.text, i < rewards.length - 1 ? ',' : '')))),
       turnIn.length > 0 && el('div', { class: 'muted' }, `Turn in to: ${turnIn.join(' or ')}`)),
   );
 }
