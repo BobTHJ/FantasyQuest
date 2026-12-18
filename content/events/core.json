@@ -944,5 +944,920 @@
       }
     },
     "notice": "Locusts have stripped the oasis gardens. Food prices will be high until the swarm moves on."
+  },
+  {
+    "id": "black_tide",
+    "name": "The Black Tide",
+    "icon": "🌊",
+    "zones": [
+      "isaborne"
+    ],
+    "days": 5,
+    "triggers": [
+      {
+        "type": "season",
+        "months": [
+          "mistwane"
+        ],
+        "weather": {
+          "rainy": 1,
+          "thunderstorms": 3
+        },
+        "window": 12,
+        "min": 15
+      }
+    ],
+    "onStart": [
+      {
+        "type": "resetStoryline",
+        "flagPrefixes": [
+          "black_tide_"
+        ]
+      }
+    ],
+    "endConditions": [
+      {
+        "type": "flag",
+        "flag": "black_tide_caller_slain"
+      }
+    ],
+    "onEnd": [
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "black_tide_caller_slain"
+          }
+        ],
+        "then": [
+          {
+            "type": "text",
+            "text": "🌊 The black tide ebbs away on its own, but the Tide-Caller is still singing somewhere under the cliffs. It will be back next Mistwane."
+          }
+        ]
+      }
+    ],
+    "startText": "After weeks of storms, a black tide rolls into the harbour. The fishermen won't put out, and things are coming up out of the water.",
+    "endText": "The black tide slides back out to sea. The harbour is grey again.",
+    "description": "A storm-season black tide in the harbour: Brine Choir raids on the Docks, the drowned walking on the Shoreline, things in the sewer outfalls, and the Drowned Grotto open under the cliffs, where the Tide-Caller sings. Kill her to end it early. It lasts five game days.",
+    "connections": [
+      {
+        "from": "isaborne_shoreline",
+        "to": "drowned_grotto",
+        "distance": 2
+      }
+    ],
+    "places": {
+      "isaborne_docks": {
+        "encounters": [
+          {
+            "id": "tide_pier_raid",
+            "weight": 6
+          },
+          {
+            "id": "tide_black_slick",
+            "weight": 3
+          }
+        ],
+        "description": "A black slick covers the harbour, and nobody is fishing."
+      },
+      "isaborne_shoreline": {
+        "encounters": [
+          {
+            "id": "tide_drowned_shore",
+            "weight": 5
+          },
+          {
+            "id": "tide_pulled_under",
+            "weight": 3
+          }
+        ]
+      },
+      "isaborne_sewers": {
+        "encounters": [
+          {
+            "id": "tide_sewer_outfall",
+            "weight": 4
+          }
+        ]
+      }
+    },
+    "notice": "BLACK TIDE IN THE HARBOUR. Fishing suspended. Keep away from the water after dark. Volunteers wanted on the Shoreline."
+  },
+  {
+    "id": "crown_jubilee",
+    "name": "The Crown Jubilee",
+    "icon": "👑",
+    "zones": [
+      "isaborne"
+    ],
+    "days": 3,
+    "priceFactor": 0.9,
+    "triggers": [
+      {
+        "type": "season",
+        "months": [
+          "blossomrun"
+        ]
+      }
+    ],
+    "onlyInStates": {
+      "isaborne": [
+        "fragile_peace",
+        "crowned"
+      ]
+    },
+    "onStart": [
+      {
+        "type": "resetStoryline",
+        "flagPrefixes": [
+          "jubilee_plot"
+        ]
+      }
+    ],
+    "startText": "Bunting from every balcony: Isaborne is celebrating the Crown Jubilee, with a parade through the Palace District and feasting in the streets.",
+    "endText": "The Jubilee bunting comes down. The city goes back to work.",
+    "description": "The royal anniversary, three days every Blossomrun while the city has a crown: a parade through the Palace District, feasting and lower prices in the Trade District, pickpockets in the crowds, and an assassin on the parade route. Spot the plot to earn the King's Guard's thanks and a Jubilee Medal.",
+    "places": {
+      "isaborne_palace_district": {
+        "encounters": [
+          {
+            "id": "jubilee_parade",
+            "weight": 6
+          }
+        ],
+        "description": "Blue and gold bunting hangs from every balcony for the Crown Jubilee."
+      },
+      "isaborne_trade_district": {
+        "encounters": [
+          {
+            "id": "jubilee_pickpockets",
+            "weight": 3
+          },
+          {
+            "id": "jubilee_street_feast",
+            "weight": 4
+          }
+        ]
+      }
+    },
+    "notice": "THE CROWN JUBILEE. A parade through the Palace District, and feasting in the Trade District. Long live the Crown!"
+  },
+  {
+    "id": "great_fire",
+    "name": "The Great Fire",
+    "icon": "🔥",
+    "zones": [
+      "isaborne"
+    ],
+    "days": 4,
+    "cooldownDays": 60,
+    "triggers": [
+      {
+        "type": "random",
+        "chance": 0.04,
+        "conditions": [
+          {
+            "type": "month",
+            "months": [
+              "emberfield"
+            ]
+          },
+          {
+            "type": "weather",
+            "weather": [
+              "sunny"
+            ],
+            "zone": "isaborne"
+          },
+          {
+            "type": "discovered",
+            "kind": "locations",
+            "id": "isaborne_slums"
+          }
+        ]
+      }
+    ],
+    "notInStates": {
+      "isaborne": [
+        "enslaved"
+      ]
+    },
+    "onStart": [
+      {
+        "type": "resetStoryline",
+        "flagPrefixes": [
+          "great_fire_"
+        ]
+      }
+    ],
+    "dailyEffects": [
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "great_fire_stage2"
+          }
+        ],
+        "then": [
+          {
+            "type": "setFlag",
+            "flag": "great_fire_stage3"
+          }
+        ]
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "great_fire_stage1"
+          }
+        ],
+        "then": [
+          {
+            "type": "setFlag",
+            "flag": "great_fire_stage2"
+          }
+        ]
+      },
+      {
+        "type": "setFlag",
+        "flag": "great_fire_stage1"
+      }
+    ],
+    "endConditions": [
+      {
+        "type": "flag",
+        "flag": "great_fire_brigade_3"
+      }
+    ],
+    "onEnd": [
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "great_fire_brigade_3"
+          }
+        ],
+        "then": [
+          {
+            "type": "text",
+            "text": "🔥 The Great Fire burns itself out at last. Whole streets of the Slums are ash, and the Encampment is sleeping in the open again."
+          }
+        ]
+      }
+    ],
+    "startText": "Smoke over the Slums: a fire has started in the tinder-dry lanes, and in this heat it is spreading.",
+    "endText": "The Great Fire is out. The city counts its roofs.",
+    "description": "A hot, dry Emberfield, and the Slums catch fire. It spreads a district a day (the Slums, the Trade District, then the Encampment), with bucket brigades to join, people trapped in burning houses and looters in the smoke. Three successful brigades put it out; otherwise it burns out after four game days.",
+    "places": {
+      "isaborne_slums": {
+        "encounters": [
+          {
+            "id": "fire_brigade_slums",
+            "weight": 6
+          },
+          {
+            "id": "fire_rescue",
+            "weight": 4
+          },
+          {
+            "id": "fire_looters",
+            "weight": 2
+          }
+        ],
+        "description": "Smoke hangs over the Slums, and somewhere a bell is ringing."
+      },
+      "isaborne_trade_district": {
+        "encounters": [
+          {
+            "id": "fire_brigade_trade",
+            "weight": 6,
+            "conditions": [
+              {
+                "type": "flag",
+                "flag": "great_fire_stage2"
+              }
+            ]
+          },
+          {
+            "id": "fire_rescue",
+            "weight": 3,
+            "conditions": [
+              {
+                "type": "flag",
+                "flag": "great_fire_stage2"
+              }
+            ]
+          },
+          {
+            "id": "fire_looters",
+            "weight": 3
+          }
+        ]
+      },
+      "slums_encampment": {
+        "encounters": [
+          {
+            "id": "fire_brigade_camp",
+            "weight": 6,
+            "conditions": [
+              {
+                "type": "flag",
+                "flag": "great_fire_stage3"
+              }
+            ]
+          },
+          {
+            "id": "fire_rescue",
+            "weight": 3,
+            "conditions": [
+              {
+                "type": "flag",
+                "flag": "great_fire_stage3"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "notice": "FIRE IN THE SLUMS. All able hands to the bucket lines. Report looters to the Watch."
+  },
+  {
+    "id": "azure_convocation",
+    "name": "The Azure Convocation",
+    "icon": "🔮",
+    "zones": [
+      "isaborne"
+    ],
+    "days": 5,
+    "triggers": [
+      {
+        "type": "season",
+        "months": [
+          "seedtide"
+        ]
+      }
+    ],
+    "notInStates": {
+      "isaborne": [
+        "radiant_theocracy",
+        "enslaved"
+      ]
+    },
+    "onStart": [
+      {
+        "type": "resetStoryline",
+        "flagPrefixes": [
+          "convocation_won_"
+        ]
+      }
+    ],
+    "startText": "Mages are arriving from every academy in the world: the Azure Convocation has opened at the Magisterium.",
+    "endText": "The Convocation closes. The visiting mages go home, and the ley-lines settle.",
+    "description": "Every Seedtide the Magisterium hosts mages from far and wide: a duelling bracket in the tower (three rounds, then the Archmage Ascendant), lectures and scrolls for sale, and wild magic loose in the Palace District. Not under the Radiant Theocracy.",
+    "places": {
+      "isaborne_magisterium_tower": {
+        "objects": [
+          "convocation_bracket",
+          "convocation_lectures"
+        ],
+        "description": "The Magisterium is full of visiting mages in strange robes, arguing in a dozen languages."
+      },
+      "isaborne_palace_district": {
+        "encounters": [
+          {
+            "id": "convocation_wild_magic",
+            "weight": 5
+          }
+        ]
+      }
+    },
+    "notice": "THE AZURE CONVOCATION is open at the Magisterium. Lectures daily. Duellists may enter the bracket in the great hall."
+  },
+  {
+    "id": "pilgrimage_radiance",
+    "name": "The Pilgrimage of Radiance",
+    "icon": "☀️",
+    "zones": [
+      "isaborne",
+      "kedric_valley",
+      "greenwood"
+    ],
+    "days": 6,
+    "triggers": [
+      {
+        "type": "season",
+        "months": [
+          "highsun"
+        ]
+      }
+    ],
+    "notInStates": {
+      "isaborne": [
+        "enslaved"
+      ]
+    },
+    "startText": "Pilgrims in white and gold are on every road to Isaborne: the Pilgrimage of Radiance has begun.",
+    "endText": "The last pilgrims start for home, sunburnt and singing.",
+    "description": "Every Highsun, pilgrims walk from the Greenwood and the Kedric Valley to the Temple Grounds: pilgrim columns on the roads (and deathcultists after their relics), a relic procession through the Palace District, and the saint's reliquary in the Temple Grounds. Blessings and Radiant Order reputation for those who walk with them.",
+    "places": {
+      "kedric_kings_road": {
+        "encounters": [
+          {
+            "id": "pilgrim_column",
+            "weight": 5
+          }
+        ]
+      },
+      "derricks_mill": {
+        "encounters": [
+          {
+            "id": "pilgrim_column",
+            "weight": 3
+          }
+        ]
+      },
+      "village": {
+        "encounters": [
+          {
+            "id": "pilgrim_column",
+            "weight": 3
+          }
+        ]
+      },
+      "isaborne_palace_district": {
+        "encounters": [
+          {
+            "id": "pilgrim_relic_procession",
+            "weight": 5
+          }
+        ]
+      },
+      "isaborne_temple_grounds": {
+        "objects": [
+          "pilgrim_reliquary"
+        ],
+        "description": "Pilgrims fill the Temple Grounds, praying in a line that winds right round the walls."
+      }
+    },
+    "notice": "THE PILGRIMAGE OF RADIANCE. Pilgrims on the King's Road. The saint's reliquary may be visited at the Temple Grounds."
+  },
+  {
+    "id": "bread_riots",
+    "name": "The Bread Riots",
+    "icon": "🍞",
+    "zones": [
+      "isaborne"
+    ],
+    "days": 4,
+    "cooldownDays": 60,
+    "priceFactor": 1.15,
+    "triggers": [
+      {
+        "type": "random",
+        "chance": 0.012,
+        "conditions": [
+          {
+            "type": "discovered",
+            "kind": "locations",
+            "id": "isaborne_slums"
+          }
+        ],
+        "modifiers": [
+          {
+            "conditions": [
+              {
+                "type": "zoneState",
+                "zone": "isaborne",
+                "states": [
+                  "gilded_throne"
+                ]
+              }
+            ],
+            "factor": 3
+          }
+        ]
+      }
+    ],
+    "notInStates": {
+      "isaborne": [
+        "enslaved"
+      ]
+    },
+    "onStart": [
+      {
+        "type": "resetStoryline",
+        "flagPrefixes": [
+          "riot_"
+        ]
+      }
+    ],
+    "endConditions": [
+      {
+        "type": "flag",
+        "flag": "riot_resolved"
+      }
+    ],
+    "onEnd": [
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "riot_resolved"
+          }
+        ],
+        "then": [
+          {
+            "type": "text",
+            "text": "🍞 The bread riots burn themselves out with nothing settled. The Slums are hungry and angry, and they will remember."
+          }
+        ]
+      }
+    ],
+    "startText": "The price of bread has doubled, and the Slums have had enough: there is a mob at the Merchants' Guildhall.",
+    "endText": "The bread riots are over. The city is quiet, for now.",
+    "description": "Bread prices double, and the hungry march on the Merchants' Guildhall. Side with the Guild and the Watch (a crackdown), with the hungry (raid the grain warehouse), broker a deal on the Guildhall steps, or find the hoarders' warehouse on the Docks and expose them. More likely under the Gilded Throne. Prices are up while it lasts.",
+    "places": {
+      "isaborne_trade_district": {
+        "encounters": [
+          {
+            "id": "riot_mob",
+            "weight": 6
+          }
+        ],
+        "description": "Shutters are down all over the Trade District, and the Watch is everywhere."
+      },
+      "isaborne_slums": {
+        "encounters": [
+          {
+            "id": "riot_mob",
+            "weight": 4
+          }
+        ]
+      },
+      "isaborne_docks": {
+        "encounters": [
+          {
+            "id": "riot_hoarder",
+            "weight": 4
+          }
+        ]
+      }
+    },
+    "notice": "BREAD AT TWICE THE PRICE. A crowd at the Merchants' Guildhall. The Watch asks citizens to stay indoors."
+  },
+  {
+    "id": "auction_of_the_age",
+    "name": "The Auction of the Age",
+    "icon": "🔨",
+    "zones": [
+      "isaborne"
+    ],
+    "days": 4,
+    "cooldownDays": 60,
+    "triggers": [
+      {
+        "type": "random",
+        "chance": 0.015,
+        "conditions": [
+          {
+            "type": "discovered",
+            "kind": "locations",
+            "id": "trade_auction_house"
+          }
+        ]
+      }
+    ],
+    "onStart": [
+      {
+        "type": "resetStoryline",
+        "flagPrefixes": [
+          "auction_age_"
+        ]
+      }
+    ],
+    "startText": "A famous collector has died, and his whole estate is under the hammer at the Auction House: the Auction of the Age!",
+    "endText": "The Auction of the Age is over, and the collectors go home poorer.",
+    "description": "A famous collector's estate is sold at the Auction House over four days: bid for the Grand Lot (600 gold and a test of nerve; the first time, a legendary piece), smaller lots, collectors in the Trade District, and a heist on the Auction House roof to stop.",
+    "places": {
+      "trade_auction_house": {
+        "objects": [
+          "auction_age_podium"
+        ],
+        "description": "The Auction House is packed to the rafters for the Auction of the Age."
+      },
+      "isaborne_trade_district": {
+        "encounters": [
+          {
+            "id": "auction_age_crowds",
+            "weight": 4
+          },
+          {
+            "id": "auction_age_heist",
+            "weight": 3
+          }
+        ]
+      }
+    },
+    "notice": "THE AUCTION OF THE AGE. The estate of a great collector, sold over four days at the Auction House. The Grand Lot: bids from 600 gold."
+  },
+  {
+    "id": "undercity_flood",
+    "name": "The Undercity Flood",
+    "icon": "💧",
+    "zones": [
+      "isaborne"
+    ],
+    "days": 5,
+    "triggers": [
+      {
+        "type": "season",
+        "months": [
+          "thawmonth"
+        ],
+        "conditions": [
+          {
+            "type": "discovered",
+            "kind": "locations",
+            "id": "isaborne_sewers"
+          }
+        ]
+      }
+    ],
+    "onStart": [
+      {
+        "type": "resetStoryline",
+        "flagPrefixes": [
+          "flood_"
+        ]
+      }
+    ],
+    "endConditions": [
+      {
+        "type": "flag",
+        "flag": "flood_sewer_king_slain"
+      }
+    ],
+    "startText": "The snowmelt has come down all at once, and the sewers are flooding: slimes in the drains and rats in the streets.",
+    "endText": "The floodwater drains away, and the sewers go back to merely smelling.",
+    "description": "The Thawmonth snowmelt floods the sewers and drives their slimes and rats up into the Slums and the Docks. Sewer-workers are trapped below, and the Sewer King holds court in the Flooded Cistern: kill him to end it early. It lasts five game days.",
+    "connections": [
+      {
+        "from": "isaborne_sewers",
+        "to": "flooded_cistern",
+        "distance": 2
+      }
+    ],
+    "places": {
+      "isaborne_sewers": {
+        "encounters": [
+          {
+            "id": "flood_rat_exodus",
+            "weight": 5
+          },
+          {
+            "id": "flood_trapped_workers",
+            "weight": 4
+          }
+        ],
+        "description": "Brown water rushes knee-deep through the tunnels."
+      },
+      "isaborne_slums": {
+        "encounters": [
+          {
+            "id": "flood_ooze_surge",
+            "weight": 4
+          },
+          {
+            "id": "flood_rat_exodus",
+            "weight": 4
+          }
+        ]
+      },
+      "isaborne_docks": {
+        "encounters": [
+          {
+            "id": "flood_ooze_surge",
+            "weight": 3
+          },
+          {
+            "id": "flood_rat_exodus",
+            "weight": 3
+          }
+        ]
+      }
+    },
+    "notice": "THE SEWERS ARE FLOODED. Keep children and dogs indoors. The Watch will pay for every sewer-worker brought out alive."
+  },
+  {
+    "id": "qasrimari_state_visit",
+    "name": "The Qasrimari State Visit",
+    "icon": "🐪",
+    "zones": [
+      "saltreach",
+      "kedric_valley",
+      "isaborne"
+    ],
+    "days": 6,
+    "cooldownDays": 90,
+    "triggers": [
+      {
+        "type": "random",
+        "chance": 0.012,
+        "conditions": [
+          {
+            "type": "discovered",
+            "kind": "locations",
+            "id": "halwards_well"
+          },
+          {
+            "type": "discovered",
+            "kind": "locations",
+            "id": "isaborne_palace_district"
+          }
+        ]
+      }
+    ],
+    "notInStates": {
+      "isaborne": [
+        "enslaved"
+      ]
+    },
+    "onStart": [
+      {
+        "type": "resetStoryline",
+        "flagPrefixes": [
+          "state_visit_"
+        ]
+      }
+    ],
+    "onEnd": [
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "state_visit_plot_done"
+          },
+          {
+            "type": "notFlag",
+            "flag": "state_visit_failed"
+          }
+        ],
+        "then": [
+          {
+            "type": "setFlag",
+            "flag": "qasrimari_goods"
+          },
+          {
+            "type": "text",
+            "text": "🐪 The Qasrimari State Visit ends in a trade treaty: desert goods are coming into the Market Square."
+          }
+        ],
+        "else": [
+          {
+            "type": "clearFlag",
+            "flag": "qasrimari_goods"
+          },
+          {
+            "type": "text",
+            "text": "🐪 The Qasrimari envoy leaves without a treaty."
+          }
+        ]
+      }
+    ],
+    "startText": "An envoy from Qasrimar is crossing the Saltreach to Isaborne, with a caravan of gifts and a trade treaty to sign.",
+    "endText": "The Qasrimari envoy's caravan turns for home.",
+    "description": "An envoy's caravan crosses from Halward's Well along the Sunward Road and the King's Road to the Palace District: escort duty and desert assassins on the road, a gift to find in the Trade District, and a plot against the envoy in the Palace District that the Gilded Chamber would rather succeed. Foil it, and Qasrimari goods come to the Market Square until the next visit.",
+    "places": {
+      "halwards_well": {
+        "encounters": [
+          {
+            "id": "visit_envoy_caravan",
+            "weight": 4
+          }
+        ]
+      },
+      "sunward_road": {
+        "encounters": [
+          {
+            "id": "visit_envoy_caravan",
+            "weight": 4
+          }
+        ]
+      },
+      "kedric_kings_road": {
+        "encounters": [
+          {
+            "id": "visit_envoy_caravan",
+            "weight": 4
+          }
+        ]
+      },
+      "isaborne_trade_district": {
+        "encounters": [
+          {
+            "id": "visit_gift_hunt",
+            "weight": 4
+          }
+        ]
+      },
+      "isaborne_palace_district": {
+        "encounters": [
+          {
+            "id": "visit_assassins",
+            "weight": 5
+          }
+        ],
+        "description": "Green Qasrimari banners hang beside the royal blue on the Palace District's balconies."
+      }
+    },
+    "notice": "A QASRIMARI ENVOY is coming to the city. Escorts wanted on the King's Road. Citizens are asked to be courteous to our guests."
+  },
+  {
+    "id": "far_fires_festival",
+    "name": "The Festival of Far Fires",
+    "icon": "🪔",
+    "zones": [
+      "isaborne"
+    ],
+    "days": 5,
+    "triggers": [
+      {
+        "type": "season",
+        "months": [
+          "leaffall"
+        ],
+        "conditions": [
+          {
+            "type": "discovered",
+            "kind": "npcs",
+            "id": "hizard"
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "type": "not",
+        "conditions": [
+          {
+            "type": "event",
+            "event": "black_tide"
+          }
+        ]
+      },
+      {
+        "type": "not",
+        "conditions": [
+          {
+            "type": "event",
+            "event": "great_fire"
+          }
+        ]
+      }
+    ],
+    "startText": "Fires are lit all over the Encampment: the refugees are celebrating the Festival of Far Fires, for the homelands they left behind.",
+    "endText": "The Far Fires burn down to embers, and the Encampment goes back to waiting.",
+    "description": "Every Leaffall, once the party knows Hizard, the Encampment celebrates its many homelands: food stalls by the Central Fire, Hizard's stone game, stories and dancing among the tents, and a reed gecko looking for a family (for friends of the Encampment). Cancelled while the Black Tide or the Great Fire is raging.",
+    "places": {
+      "encampment_central_fire": {
+        "objects": [
+          "far_fires_stalls"
+        ],
+        "description": "Every family has a cooking fire going, and the smells of a dozen lands fill the air."
+      },
+      "slums_encampment": {
+        "encounters": [
+          {
+            "id": "far_fires_storytelling",
+            "weight": 5
+          },
+          {
+            "id": "far_fires_dance",
+            "weight": 4
+          },
+          {
+            "id": "far_fires_gecko",
+            "weight": 2
+          }
+        ]
+      },
+      "isaborne_slums": {
+        "encounters": [
+          {
+            "id": "far_fires_dance",
+            "weight": 3
+          }
+        ]
+      }
+    },
+    "notice": "THE FESTIVAL OF FAR FIRES in the Encampment. Food from a dozen lands. All are welcome."
   }
 ]

@@ -11779,5 +11779,523 @@
         "text": "\"Friends of the hold only,\" says Ulla, not unkindly. \"Prove yourselves to the Greyhelm first.\""
       }
     ]
+  },
+  {
+    "id": "tide_callers_altar",
+    "name": "The Tide-Caller's Altar",
+    "icon": "🐙",
+    "description": "A slab of coral and drowned timbers at the back of the grotto, slick with black water.",
+    "text": "The singing is coming from here.",
+    "choices": [
+      {
+        "label": "Break the song",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "black_tide_caller_slain"
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "tide_caller_battle"
+          }
+        ]
+      },
+      {
+        "label": "The altar is silent now",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "black_tide_caller_slain"
+          }
+        ],
+        "text": "Only dripping water. The tide is going out for good.",
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 0.2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "convocation_bracket",
+    "name": "The Convocation Bracket",
+    "icon": "🔮",
+    "description": "A board of blue slate in the Magisterium hall, with the Convocation's duelling bracket written on it in letters of light.",
+    "text": "A magister with an enormous hat is taking names for the duelling bracket. The duels are not to the death: the Magisterium's wards see to that.",
+    "choices": [
+      {
+        "label": "Round 1",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "convocation_won_duel_1"
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "convocation_duel_1"
+          }
+        ]
+      },
+      {
+        "label": "Round 2",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "convocation_won_duel_1"
+          },
+          {
+            "type": "notFlag",
+            "flag": "convocation_won_duel_2"
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "convocation_duel_2"
+          }
+        ]
+      },
+      {
+        "label": "Round 3",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "convocation_won_duel_2"
+          },
+          {
+            "type": "notFlag",
+            "flag": "convocation_won_duel_3"
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "convocation_duel_3"
+          }
+        ]
+      },
+      {
+        "label": "The final: the Archmage Ascendant",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "convocation_won_duel_3"
+          },
+          {
+            "type": "notFlag",
+            "flag": "convocation_won_final"
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "convocation_final"
+          }
+        ]
+      },
+      {
+        "label": "Champion of this Convocation",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "convocation_won_final"
+          }
+        ],
+        "text": "{Party}'s name is at the top of the bracket in gold letters.",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "owls_insight",
+            "party": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "convocation_lectures",
+    "name": "The Convocation Lectures",
+    "icon": "📚",
+    "description": "Benches in the Magisterium's great hall, where visiting mages lecture on their arts all through the Convocation.",
+    "text": "A lecture on the ley-lines of the far south is just starting.",
+    "choices": [
+      {
+        "label": "Attend a lecture (once a day)",
+        "conditions": [
+          {
+            "type": "notDoneToday",
+            "key": "convocation_lecture"
+          }
+        ],
+        "effects": [
+          {
+            "type": "markToday",
+            "key": "convocation_lecture"
+          },
+          {
+            "type": "addBuff",
+            "buff": "owls_insight",
+            "party": true
+          },
+          {
+            "type": "giveXp",
+            "scale": 1
+          }
+        ],
+        "text": "Hard going, but {Leader} comes out understanding something new."
+      },
+      {
+        "label": "Buy a lecturer's scroll (90 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 90
+          },
+          {
+            "type": "notDoneToday",
+            "key": "convocation_scroll"
+          }
+        ],
+        "effects": [
+          {
+            "type": "markToday",
+            "key": "convocation_scroll"
+          },
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 90
+          },
+          {
+            "type": "rollLoot",
+            "table": "convocation_scrolls"
+          }
+        ],
+        "text": "The lecturer signs it, too."
+      }
+    ]
+  },
+  {
+    "id": "pilgrim_reliquary",
+    "name": "The Pilgrims' Reliquary",
+    "icon": "✨",
+    "description": "For the Pilgrimage of Radiance, the saint's relic rests in the Temple Grounds, in crystal, under guard, with pilgrims praying in a long line.",
+    "text": "The line moves slowly. The relic glows faintly in its crystal.",
+    "choices": [
+      {
+        "label": "Pray at the reliquary (once a day)",
+        "conditions": [
+          {
+            "type": "notDoneToday",
+            "key": "pilgrim_reliquary"
+          }
+        ],
+        "effects": [
+          {
+            "type": "markToday",
+            "key": "pilgrim_reliquary"
+          },
+          {
+            "type": "addBuff",
+            "buff": "pilgrims_blessing",
+            "party": true
+          },
+          {
+            "type": "heal",
+            "fraction": 1
+          }
+        ],
+        "text": "A moment of perfect stillness."
+      },
+      {
+        "label": "Donate to the pilgrims (25 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 25
+          }
+        ],
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 25
+          },
+          {
+            "type": "reputation",
+            "faction": "radiant_order",
+            "amount": 150
+          }
+        ],
+        "text": "A priest writes {Leader}'s name in the pilgrims' book."
+      }
+    ]
+  },
+  {
+    "id": "auction_age_podium",
+    "name": "The Grand Lot",
+    "icon": "🔨",
+    "description": "For the Auction of the Age, a podium under a velvet canopy in the Auction House, with the Grand Lot behind glass and two of the Watch beside it.",
+    "text": "Auctioneer Mirelle is running the sale of her life, and loving every minute.",
+    "choices": [
+      {
+        "label": "Bid for the Grand Lot (600 gold, once a day)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 600
+          },
+          {
+            "type": "notFlag",
+            "flag": "auction_age_won"
+          },
+          {
+            "type": "notDoneToday",
+            "key": "auction_age_bid"
+          }
+        ],
+        "effects": [
+          {
+            "type": "markToday",
+            "key": "auction_age_bid"
+          }
+        ],
+        "next": "auction_age_bidding"
+      },
+      {
+        "label": "Bid on a smaller lot (60 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 60
+          },
+          {
+            "type": "notDoneToday",
+            "key": "auction_age_small"
+          }
+        ],
+        "effects": [
+          {
+            "type": "markToday",
+            "key": "auction_age_small"
+          },
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 60
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 2,
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "curious_trinkets"
+                  }
+                ],
+                "text": "A curio from the estate."
+              },
+              {
+                "weight": 1,
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "gem_finds"
+                  }
+                ],
+                "text": "A little box of loose gems."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "The Grand Lot is sold",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "auction_age_won"
+          }
+        ],
+        "text": "To {party}. Mirelle still talks about it.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "merchants_guild",
+            "amount": 25
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sewer_kings_throne",
+    "name": "The Sewer King's Throne",
+    "icon": "🪑",
+    "description": "A heap of junk on the cistern's only dry ledge: broken chairs, a cartwheel, a bathtub, and on top, something wearing a crown.",
+    "text": "A thousand red eyes in the dark, all turned toward the throne.",
+    "choices": [
+      {
+        "label": "Challenge the Sewer King",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "flood_sewer_king_slain"
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "sewer_king_battle"
+          }
+        ]
+      },
+      {
+        "label": "The throne is empty",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "flood_sewer_king_slain"
+          }
+        ],
+        "text": "The rats have scattered, and the water is going down.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "far_fires_stalls",
+    "name": "The Far Fires Food Stalls",
+    "icon": "🍲",
+    "description": "For the Festival of Far Fires, every family in the Encampment cooks the food of home, and sells it for coppers by the Central Fire.",
+    "text": "Smells from a dozen lands at once.",
+    "choices": [
+      {
+        "label": "Marsh-reed dumplings (4 gold, once a day)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 4
+          },
+          {
+            "type": "notDoneToday",
+            "key": "far_fires_food"
+          }
+        ],
+        "effects": [
+          {
+            "type": "markToday",
+            "key": "far_fires_food"
+          },
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 4
+          },
+          {
+            "type": "addBuff",
+            "buff": "well_fed",
+            "party": true
+          }
+        ],
+        "text": "Wrapped in reed-leaf and steamed."
+      },
+      {
+        "label": "Saffron flatbread (6 gold, once a day)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 6
+          },
+          {
+            "type": "notDoneToday",
+            "key": "far_fires_food"
+          }
+        ],
+        "effects": [
+          {
+            "type": "markToday",
+            "key": "far_fires_food"
+          },
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 6
+          },
+          {
+            "type": "addBuff",
+            "buff": "saffron_warmth",
+            "party": true
+          }
+        ],
+        "text": "Hot from a clay oven."
+      },
+      {
+        "label": "Fire-river stew (8 gold, once a day)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 8
+          },
+          {
+            "type": "notDoneToday",
+            "key": "far_fires_food"
+          }
+        ],
+        "effects": [
+          {
+            "type": "markToday",
+            "key": "far_fires_food"
+          },
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 8
+          },
+          {
+            "type": "addBuff",
+            "buff": "hearty_meal",
+            "party": true
+          }
+        ],
+        "text": "So spicy that {Leader}'s ears ring."
+      },
+      {
+        "label": "Play Hizard's stone game (once a day)",
+        "conditions": [
+          {
+            "type": "notDoneToday",
+            "key": "far_fires_stones"
+          }
+        ],
+        "effects": [
+          {
+            "type": "markToday",
+            "key": "far_fires_stones"
+          }
+        ],
+        "next": "far_fires_stone_game"
+      }
+    ]
   }
 ]

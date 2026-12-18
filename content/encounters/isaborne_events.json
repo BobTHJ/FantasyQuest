@@ -1,0 +1,2680 @@
+[
+  {
+    "id": "tide_caller_battle",
+    "type": "battle",
+    "icon": "🐙",
+    "provoked": true,
+    "text": "The Tide-Caller turns from the altar, still singing, and the black water rises around her acolytes.",
+    "mobTable": [
+      "brine_cult"
+    ],
+    "onVictory": [
+      {
+        "type": "setFlag",
+        "flag": "black_tide_caller_slain"
+      },
+      {
+        "type": "record",
+        "record": "tide_caller_defeats",
+        "value": 1
+      },
+      {
+        "type": "reputation",
+        "faction": "city_guard",
+        "amount": 200
+      },
+      {
+        "type": "reputation",
+        "faction": "merchants_guild",
+        "amount": 150
+      },
+      {
+        "type": "giveXp",
+        "scale": 2
+      },
+      {
+        "type": "text",
+        "text": "The song breaks off. Outside, the black tide begins to slide back into the sea."
+      }
+    ],
+    "first": "tide_caller"
+  },
+  {
+    "id": "tide_pier_raid",
+    "type": "battle",
+    "icon": "🌊",
+    "provoked": true,
+    "text": "Black water slops over the end of the pier, and things come up out of it: deepspawn and Brine cultists, dragging fishermen toward the edge.",
+    "mobTable": [
+      "brine_cult"
+    ],
+    "onVictory": [
+      {
+        "type": "reputation",
+        "faction": "city_guard",
+        "amount": 100
+      },
+      {
+        "type": "text",
+        "text": "The last of them slides back into the black water. The fishermen are safe, for now."
+      }
+    ]
+  },
+  {
+    "id": "tide_drowned_shore",
+    "type": "battle",
+    "icon": "💀",
+    "provoked": true,
+    "text": "The black tide has washed the drowned up on the Shoreline, and they are walking.",
+    "mobTable": [
+      "drowned_dead"
+    ],
+    "onVictory": [
+      {
+        "type": "reputation",
+        "faction": "city_guard",
+        "amount": 75
+      },
+      {
+        "type": "text",
+        "text": "The drowned lie still on the sand."
+      }
+    ]
+  },
+  {
+    "id": "tide_sewer_outfall",
+    "type": "battle",
+    "icon": "🌊",
+    "provoked": true,
+    "text": "The black tide is pushing up the sewer outfalls, and something swims up with it.",
+    "mobTable": [
+      "brine_cult"
+    ],
+    "onVictory": [
+      {
+        "type": "reputation",
+        "faction": "city_guard",
+        "amount": 75
+      },
+      {
+        "type": "text",
+        "text": "The outfall is clear."
+      }
+    ]
+  },
+  {
+    "id": "tide_pulled_under",
+    "type": "storyChallenge",
+    "name": "Pulled Under",
+    "icon": "🎣",
+    "text": "A fisherman is waist-deep in black water, screaming: something has his legs and is pulling him out to sea.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "grab",
+        "name": "Grab him",
+        "label": "Grab him",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Get a hand on him.",
+        "onSuccess": {
+          "text": "A good grip on his collar."
+        },
+        "onFailure": {
+          "text": "He slips away."
+        }
+      },
+      {
+        "id": "wade",
+        "name": "Wade in after him",
+        "label": "Wade in after him",
+        "attribute": "constitution",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "The water is ice-cold and black.",
+        "onSuccess": {
+          "text": "Chest-deep, still standing."
+        },
+        "onFailure": {
+          "text": "The cold drives the breath out."
+        }
+      },
+      {
+        "id": "cut",
+        "name": "Cut whatever has him",
+        "label": "Cut whatever has him",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "A blade into the water.",
+        "onSuccess": {
+          "text": "Something lets go with a hiss."
+        },
+        "onFailure": {
+          "text": "Missed."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "{Party} hauls the fisherman up the shingle. He's half-drowned and won't stop thanking everyone.",
+      "effects": [
+        {
+          "type": "reputation",
+          "faction": "city_guard",
+          "amount": 100
+        },
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": [
+            10,
+            25
+          ]
+        },
+        {
+          "type": "giveXp",
+          "scale": 1
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "The fisherman is gone under the black water. {Party} barely gets out.",
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            3,
+            6
+          ],
+          "damageType": "frost"
+        }
+      ]
+    }
+  },
+  {
+    "id": "tide_black_slick",
+    "type": "story",
+    "icon": "🌑",
+    "text": "A black slick lies across the harbour, thick as oil. Where it touches the hulls, barnacles die and the wood weeps. Old sailors say the Brine Choir is singing somewhere under the cliffs.",
+    "choices": [
+      {
+        "label": "Ask where the singing comes from",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ],
+        "text": "A gull-catcher points along the Shoreline: \"Under the cliffs, where the old cave was. It only opens at the lowest tide. Like now.\""
+      },
+      {
+        "label": "Keep away from the water",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "sea_legs",
+            "party": true
+          }
+        ],
+        "text": "Steady feet on the cobbles."
+      }
+    ]
+  },
+  {
+    "id": "jubilee_parade",
+    "type": "story",
+    "icon": "👑",
+    "text": "The Crown Jubilee parade winds through the Palace District: banners, trumpets, the King's Guard in their best blue, and the royal carriage, waving. The crowd is ten deep.",
+    "choices": [
+      {
+        "label": "Cheer the carriage",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "rallied",
+            "party": true
+          },
+          {
+            "type": "reputation",
+            "faction": "kings_guard",
+            "amount": 50
+          }
+        ],
+        "text": "Hats in the air, and {party} cheers with the rest."
+      },
+      {
+        "label": "Watch the crowd instead",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "jubilee_plot_done"
+          }
+        ],
+        "next": "jubilee_spot_assassin"
+      }
+    ]
+  },
+  {
+    "id": "jubilee_spot_assassin",
+    "type": "storyChallenge",
+    "name": "Something Wrong in the Crowd",
+    "icon": "🗡️",
+    "text": "A man on a balcony over the parade route, not watching the carriage. Watching the crowd, the way {party} is.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "spot",
+        "name": "Spot the weapon",
+        "label": "Spot the weapon",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "What is under his cloak?",
+        "onSuccess": {
+          "text": "A crossbow, cocked."
+        },
+        "onFailure": {
+          "text": "Lost him behind a banner."
+        }
+      },
+      {
+        "id": "push",
+        "name": "Push through the crowd",
+        "label": "Push through the crowd",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Ten deep, and moving.",
+        "onSuccess": {
+          "text": "Under the balcony."
+        },
+        "onFailure": {
+          "text": "Stuck in the crush."
+        }
+      },
+      {
+        "id": "warn",
+        "name": "Warn the Guard",
+        "label": "Warn the Guard",
+        "attribute": "charisma",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "A guardsman, quickly.",
+        "onSuccess": {
+          "text": "The guardsman looks up, and goes white."
+        },
+        "onFailure": {
+          "text": "\"Move along.\""
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The man on the balcony sees {party} coming, drops the crossbow and runs, whistling. Others in the crowd turn: he wasn't alone.",
+      "effects": [
+        {
+          "type": "startEncounter",
+          "encounter": "jubilee_assassin_fight"
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "A crossbow bolt thuds into the royal carriage, a hand-span from the King. Screams, Guards everywhere, and the assassin is gone. The Jubilee goes on, behind a wall of shields.",
+      "effects": [
+        {
+          "type": "setFlag",
+          "flag": "jubilee_plot_done"
+        },
+        {
+          "type": "reputation",
+          "faction": "kings_guard",
+          "amount": -100
+        }
+      ]
+    }
+  },
+  {
+    "id": "jubilee_assassin_fight",
+    "type": "battle",
+    "icon": "🗡️",
+    "provoked": true,
+    "text": "Knives come out all around {party} in the crowd: hired blades, paid to finish the job.",
+    "mobTable": [
+      "street_toughs"
+    ],
+    "onVictory": [
+      {
+        "type": "setFlag",
+        "flag": "jubilee_plot_done"
+      },
+      {
+        "type": "reputation",
+        "faction": "kings_guard",
+        "amount": 300
+      },
+      {
+        "type": "reputation",
+        "faction": "city_guard",
+        "amount": 150
+      },
+      {
+        "type": "record",
+        "record": "jubilee_plots_foiled",
+        "value": 1
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "jubilee_medal_awarded"
+          }
+        ],
+        "then": [
+          {
+            "type": "setFlag",
+            "flag": "jubilee_medal_awarded"
+          },
+          {
+            "type": "giveItem",
+            "item": "jubilee_medal",
+            "count": 1
+          },
+          {
+            "type": "text",
+            "text": "A captain of the King's Guard pins a medal on {Leader}, in front of the whole crowd."
+          }
+        ],
+        "else": [
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 60
+          },
+          {
+            "type": "text",
+            "text": "The King's Guard knows {party} by now. A captain presses a purse into {Leader}'s hand."
+          }
+        ]
+      }
+    ],
+    "first": "guild_assassin"
+  },
+  {
+    "id": "jubilee_pickpockets",
+    "type": "story",
+    "icon": "🫳",
+    "text": "Where there are crowds there are pickpockets. A small hand is already in {Leader}'s purse.",
+    "choices": [
+      {
+        "label": "Grab the wrist",
+        "next": "jubilee_pickpocket_catch"
+      },
+      {
+        "label": "Let the kid have a coin",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 2
+          }
+        ],
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 2
+          },
+          {
+            "type": "reputation",
+            "faction": "rookery_urchins",
+            "amount": 75
+          }
+        ],
+        "text": "The urchin bites the coin, grins, and vanishes."
+      }
+    ]
+  },
+  {
+    "id": "jubilee_pickpocket_catch",
+    "type": "storyChallenge",
+    "name": "Pickpocket!",
+    "icon": "🫳",
+    "text": "Quick!",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "grab",
+        "name": "Grab",
+        "label": "Grab",
+        "attribute": "dexterity",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Now.",
+        "onSuccess": {
+          "text": "Got the little thief."
+        },
+        "onFailure": {
+          "text": "Gone into the crowd."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "A Rookery urchin, more scared than sorry. {Leader} lets the kid go with a warning, and the purse is still full.",
+      "effects": [
+        {
+          "type": "reputation",
+          "faction": "rookery_urchins",
+          "amount": 50
+        },
+        {
+          "type": "giveXp",
+          "scale": 0.5
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "Gone, and the purse is lighter.",
+      "effects": [
+        {
+          "type": "if",
+          "conditions": [
+            {
+              "type": "hasItem",
+              "item": "gold",
+              "count": 10
+            }
+          ],
+          "then": [
+            {
+              "type": "takeItem",
+              "item": "gold",
+              "count": 10
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "jubilee_street_feast",
+    "type": "story",
+    "icon": "🥧",
+    "text": "Long tables down the middle of the Trade District for the Jubilee: pies, ale, and a fiddler on every corner.",
+    "choices": [
+      {
+        "label": "Eat (3 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 3
+          }
+        ],
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 3
+          },
+          {
+            "type": "addBuff",
+            "buff": "well_fed",
+            "party": true
+          }
+        ],
+        "text": "A pork pie the size of a hat."
+      },
+      {
+        "label": "Dance",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "lucky",
+            "party": true
+          }
+        ],
+        "text": "A reel, a jig, and a stranger's hat by the end of it."
+      }
+    ]
+  },
+  {
+    "id": "fire_brigade_slums",
+    "type": "storyChallenge",
+    "name": "The Bucket Brigade",
+    "icon": "🪣",
+    "text": "The fire is spreading through the Slums, and a line of people with buckets is trying to stop it.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "haul",
+        "name": "Haul water",
+        "label": "Haul water",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Bucket after bucket.",
+        "onSuccess": {
+          "text": "The line keeps moving."
+        },
+        "onFailure": {
+          "text": "Arms like lead."
+        }
+      },
+      {
+        "id": "smoke",
+        "name": "Hold the line in the smoke",
+        "label": "Hold the line in the smoke",
+        "attribute": "constitution",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Eyes streaming.",
+        "onSuccess": {
+          "text": "Still standing."
+        },
+        "onFailure": {
+          "text": "Coughing, out of the line."
+        }
+      },
+      {
+        "id": "organise",
+        "name": "Organise the brigade",
+        "label": "Organise the brigade",
+        "attribute": "charisma",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Two lines, not one!",
+        "onSuccess": {
+          "text": "They listen."
+        },
+        "onFailure": {
+          "text": "Nobody hears over the roar."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The flames hiss and die back. That street is saved.",
+      "effects": [
+        {
+          "type": "setFlag",
+          "flag": "great_fire_out_slums"
+        },
+        {
+          "type": "reputation",
+          "faction": "encampment",
+          "amount": 150
+        },
+        {
+          "type": "giveXp",
+          "scale": 1
+        },
+        {
+          "type": "if",
+          "conditions": [
+            {
+              "type": "notFlag",
+              "flag": "great_fire_brigade_1"
+            }
+          ],
+          "then": [
+            {
+              "type": "setFlag",
+              "flag": "great_fire_brigade_1"
+            }
+          ],
+          "else": [
+            {
+              "type": "if",
+              "conditions": [
+                {
+                  "type": "notFlag",
+                  "flag": "great_fire_brigade_2"
+                }
+              ],
+              "then": [
+                {
+                  "type": "setFlag",
+                  "flag": "great_fire_brigade_2"
+                }
+              ],
+              "else": [
+                {
+                  "type": "setFlag",
+                  "flag": "great_fire_brigade_3"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "The brigade breaks, and the fire takes another roof.",
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            2,
+            5
+          ],
+          "damageType": "fire"
+        }
+      ]
+    }
+  },
+  {
+    "id": "fire_brigade_trade",
+    "type": "storyChallenge",
+    "name": "The Bucket Brigade",
+    "icon": "🪣",
+    "text": "The fire is spreading through the Trade District, and a line of people with buckets is trying to stop it.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "haul",
+        "name": "Haul water",
+        "label": "Haul water",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Bucket after bucket.",
+        "onSuccess": {
+          "text": "The line keeps moving."
+        },
+        "onFailure": {
+          "text": "Arms like lead."
+        }
+      },
+      {
+        "id": "smoke",
+        "name": "Hold the line in the smoke",
+        "label": "Hold the line in the smoke",
+        "attribute": "constitution",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Eyes streaming.",
+        "onSuccess": {
+          "text": "Still standing."
+        },
+        "onFailure": {
+          "text": "Coughing, out of the line."
+        }
+      },
+      {
+        "id": "organise",
+        "name": "Organise the brigade",
+        "label": "Organise the brigade",
+        "attribute": "charisma",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Two lines, not one!",
+        "onSuccess": {
+          "text": "They listen."
+        },
+        "onFailure": {
+          "text": "Nobody hears over the roar."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The flames hiss and die back. That street is saved.",
+      "effects": [
+        {
+          "type": "setFlag",
+          "flag": "great_fire_out_trade"
+        },
+        {
+          "type": "reputation",
+          "faction": "merchants_guild",
+          "amount": 150
+        },
+        {
+          "type": "giveXp",
+          "scale": 1
+        },
+        {
+          "type": "if",
+          "conditions": [
+            {
+              "type": "notFlag",
+              "flag": "great_fire_brigade_1"
+            }
+          ],
+          "then": [
+            {
+              "type": "setFlag",
+              "flag": "great_fire_brigade_1"
+            }
+          ],
+          "else": [
+            {
+              "type": "if",
+              "conditions": [
+                {
+                  "type": "notFlag",
+                  "flag": "great_fire_brigade_2"
+                }
+              ],
+              "then": [
+                {
+                  "type": "setFlag",
+                  "flag": "great_fire_brigade_2"
+                }
+              ],
+              "else": [
+                {
+                  "type": "setFlag",
+                  "flag": "great_fire_brigade_3"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "The brigade breaks, and the fire takes another roof.",
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            2,
+            5
+          ],
+          "damageType": "fire"
+        }
+      ]
+    }
+  },
+  {
+    "id": "fire_brigade_camp",
+    "type": "storyChallenge",
+    "name": "The Bucket Brigade",
+    "icon": "🪣",
+    "text": "The fire is spreading through the Encampment, and a line of people with buckets is trying to stop it.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "haul",
+        "name": "Haul water",
+        "label": "Haul water",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Bucket after bucket.",
+        "onSuccess": {
+          "text": "The line keeps moving."
+        },
+        "onFailure": {
+          "text": "Arms like lead."
+        }
+      },
+      {
+        "id": "smoke",
+        "name": "Hold the line in the smoke",
+        "label": "Hold the line in the smoke",
+        "attribute": "constitution",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Eyes streaming.",
+        "onSuccess": {
+          "text": "Still standing."
+        },
+        "onFailure": {
+          "text": "Coughing, out of the line."
+        }
+      },
+      {
+        "id": "organise",
+        "name": "Organise the brigade",
+        "label": "Organise the brigade",
+        "attribute": "charisma",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Two lines, not one!",
+        "onSuccess": {
+          "text": "They listen."
+        },
+        "onFailure": {
+          "text": "Nobody hears over the roar."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The flames hiss and die back. That street is saved.",
+      "effects": [
+        {
+          "type": "setFlag",
+          "flag": "great_fire_out_camp"
+        },
+        {
+          "type": "reputation",
+          "faction": "encampment",
+          "amount": 150
+        },
+        {
+          "type": "giveXp",
+          "scale": 1
+        },
+        {
+          "type": "if",
+          "conditions": [
+            {
+              "type": "notFlag",
+              "flag": "great_fire_brigade_1"
+            }
+          ],
+          "then": [
+            {
+              "type": "setFlag",
+              "flag": "great_fire_brigade_1"
+            }
+          ],
+          "else": [
+            {
+              "type": "if",
+              "conditions": [
+                {
+                  "type": "notFlag",
+                  "flag": "great_fire_brigade_2"
+                }
+              ],
+              "then": [
+                {
+                  "type": "setFlag",
+                  "flag": "great_fire_brigade_2"
+                }
+              ],
+              "else": [
+                {
+                  "type": "setFlag",
+                  "flag": "great_fire_brigade_3"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "The brigade breaks, and the fire takes another roof.",
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            2,
+            5
+          ],
+          "damageType": "fire"
+        }
+      ]
+    }
+  },
+  {
+    "id": "fire_rescue",
+    "type": "storyChallenge",
+    "name": "Trapped in the Fire",
+    "icon": "🔥",
+    "text": "Someone is shouting from an upper window, and the stairs are already burning.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "climb",
+        "name": "Climb up",
+        "label": "Climb up",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "A drainpipe, a ledge.",
+        "onSuccess": {
+          "text": "At the window."
+        },
+        "onFailure": {
+          "text": "The pipe gives way."
+        }
+      },
+      {
+        "id": "carry",
+        "name": "Carry them out",
+        "label": "Carry them out",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Over the shoulder.",
+        "onSuccess": {
+          "text": "Out and down."
+        },
+        "onFailure": {
+          "text": "Too heavy, too much smoke."
+        }
+      },
+      {
+        "id": "endure",
+        "name": "Through the heat",
+        "label": "Through the heat",
+        "attribute": "constitution",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "The air is on fire.",
+        "onSuccess": {
+          "text": "Out, singed."
+        },
+        "onFailure": {
+          "text": "Burned."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "A family stands in the street in their nightclothes, alive, and the grandmother won't let go of {Leader}'s hand.",
+      "effects": [
+        {
+          "type": "reputation",
+          "faction": "encampment",
+          "amount": 150
+        },
+        {
+          "type": "reputation",
+          "faction": "city_guard",
+          "amount": 100
+        },
+        {
+          "type": "giveXp",
+          "scale": 1.5
+        },
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": [
+            5,
+            20
+          ]
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "Driven back by the flames. The roof falls in.",
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            4,
+            8
+          ],
+          "damageType": "fire"
+        }
+      ]
+    }
+  },
+  {
+    "id": "fire_looters",
+    "type": "battle",
+    "icon": "💰",
+    "provoked": true,
+    "text": "While the fire burns, looters are smashing shop windows two streets over.",
+    "mobTable": [
+      "street_toughs"
+    ],
+    "onVictory": [
+      {
+        "type": "reputation",
+        "faction": "city_guard",
+        "amount": 100
+      },
+      {
+        "type": "reputation",
+        "faction": "merchants_guild",
+        "amount": 100
+      },
+      {
+        "type": "text",
+        "text": "The looters run, leaving their sacks behind."
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          10,
+          30
+        ]
+      }
+    ]
+  },
+  {
+    "id": "convocation_duel_1",
+    "type": "battle",
+    "icon": "🔮",
+    "provoked": true,
+    "fixed": true,
+    "challenge": true,
+    "text": "Round 1 of the Convocation bracket: a Warden of the Conclave, wand already drawn. The Magisterium's wards hum around the duelling circle.",
+    "monsters": [
+      {
+        "id": "azure_warden",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "setFlag",
+        "flag": "convocation_won_duel_1"
+      },
+      {
+        "type": "reputation",
+        "faction": "azure_conclave",
+        "amount": 100
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 25
+      },
+      {
+        "type": "text",
+        "text": "{Party} wins round 1. The audience of mages applauds, politely."
+      }
+    ]
+  },
+  {
+    "id": "convocation_duel_2",
+    "type": "battle",
+    "icon": "🔮",
+    "provoked": true,
+    "fixed": true,
+    "challenge": true,
+    "text": "Round 2 of the Convocation bracket: a Conclave spellblade, sword in one hand and lightning in the other. The Magisterium's wards hum around the duelling circle.",
+    "monsters": [
+      {
+        "id": "conclave_spellblade",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "setFlag",
+        "flag": "convocation_won_duel_2"
+      },
+      {
+        "type": "reputation",
+        "faction": "azure_conclave",
+        "amount": 100
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 50
+      },
+      {
+        "type": "text",
+        "text": "{Party} wins round 2. The audience of mages applauds, politely."
+      }
+    ]
+  },
+  {
+    "id": "convocation_duel_3",
+    "type": "battle",
+    "icon": "🔮",
+    "provoked": true,
+    "fixed": true,
+    "challenge": true,
+    "text": "Round 3 of the Convocation bracket: an Archmage of the Conclave, who bows very slightly. The Magisterium's wards hum around the duelling circle.",
+    "monsters": [
+      {
+        "id": "conclave_archmage",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "setFlag",
+        "flag": "convocation_won_duel_3"
+      },
+      {
+        "type": "reputation",
+        "faction": "azure_conclave",
+        "amount": 100
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 75
+      },
+      {
+        "type": "text",
+        "text": "{Party} wins round 3. The audience of mages applauds, politely."
+      }
+    ]
+  },
+  {
+    "id": "convocation_final",
+    "type": "battle",
+    "icon": "🌀",
+    "provoked": true,
+    "text": "The final of the Convocation: the Archmage Ascendant steps into the circle with apprentices at her back, and the air goes thin and cold.",
+    "mobTable": [
+      "azure_conclave"
+    ],
+    "onVictory": [
+      {
+        "type": "setFlag",
+        "flag": "convocation_won_final"
+      },
+      {
+        "type": "record",
+        "record": "convocation_champion",
+        "value": 1
+      },
+      {
+        "type": "reputation",
+        "faction": "azure_conclave",
+        "amount": 400
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 150
+      },
+      {
+        "type": "giveXp",
+        "scale": 2
+      },
+      {
+        "type": "text",
+        "text": "The Archmage Ascendant lowers the staff and bows, deeply this time. \"The Convocation has a champion.\""
+      }
+    ],
+    "first": "archmage_ascendant",
+    "challenge": true
+  },
+  {
+    "id": "convocation_wild_magic",
+    "type": "story",
+    "icon": "✨",
+    "text": "So many mages in one place have set the ley-lines humming. Sparks crawl along the railings of the Palace District, and the fountains are running uphill.",
+    "choices": [
+      {
+        "label": "Step into the sparks",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 2,
+                "text": "The magic settles on {party} like a cloak.",
+                "effects": [
+                  {
+                    "type": "addBuff",
+                    "buff": "arcane_shield",
+                    "party": true
+                  },
+                  {
+                    "type": "addBuff",
+                    "buff": "starlit_mind",
+                    "party": true
+                  }
+                ]
+              },
+              {
+                "weight": 2,
+                "text": "Everything goes very fast for a moment.",
+                "effects": [
+                  {
+                    "type": "addBuff",
+                    "buff": "hasted",
+                    "party": true
+                  },
+                  {
+                    "type": "addBuff",
+                    "buff": "owls_insight",
+                    "party": true
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "The sparks gather into a shape: one of the Magisterium's constructs, shaken loose and very confused.",
+                "effects": [
+                  {
+                    "type": "startEncounter",
+                    "encounter": "convocation_construct_loose"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Go round",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ],
+        "text": "Very sensible."
+      }
+    ]
+  },
+  {
+    "id": "convocation_construct_loose",
+    "type": "battle",
+    "icon": "⚙️",
+    "provoked": true,
+    "text": "A Magisterium construct, shaken loose by the wild magic, swings round on {party}, and others clatter up behind it.",
+    "mobTable": [
+      "constructs"
+    ],
+    "onVictory": [
+      {
+        "type": "reputation",
+        "faction": "azure_conclave",
+        "amount": 100
+      },
+      {
+        "type": "text",
+        "text": "The constructs grind to a halt. A harassed apprentice arrives with a clipboard."
+      }
+    ]
+  },
+  {
+    "id": "pilgrim_column",
+    "type": "story",
+    "icon": "☀️",
+    "text": "A column of pilgrims in white and gold is walking the road to Isaborne, singing, with a Radiant Order banner at the front. Some of them look very tired.",
+    "choices": [
+      {
+        "label": "Walk with them a while",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 2,
+                "text": "Miles go by in song. At the parting, an old priest blesses {party}.",
+                "effects": [
+                  {
+                    "type": "addBuff",
+                    "buff": "pilgrims_blessing",
+                    "party": true
+                  },
+                  {
+                    "type": "reputation",
+                    "faction": "radiant_order",
+                    "amount": 100
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "Halfway along, figures in grave-dirt robes come out of the ditch: deathcultists, after the pilgrims' relics.",
+                "effects": [
+                  {
+                    "type": "startEncounter",
+                    "encounter": "pilgrim_ambush"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Give alms (5 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 5
+          }
+        ],
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 5
+          },
+          {
+            "type": "reputation",
+            "faction": "radiant_order",
+            "amount": 50
+          },
+          {
+            "type": "addBuff",
+            "buff": "pilgrims_blessing",
+            "party": true
+          }
+        ],
+        "text": "\"The Light keeps you.\""
+      },
+      {
+        "label": "Let them pass",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ],
+        "text": "The singing fades down the road."
+      }
+    ]
+  },
+  {
+    "id": "pilgrim_ambush",
+    "type": "battle",
+    "icon": "💀",
+    "provoked": true,
+    "text": "Deathcultists and grave-robbers fall on the pilgrim column, after the relics in its carts.",
+    "mobTable": [
+      "grave_robbers"
+    ],
+    "onVictory": [
+      {
+        "type": "reputation",
+        "faction": "radiant_order",
+        "amount": 200
+      },
+      {
+        "type": "addBuff",
+        "buff": "pilgrims_blessing",
+        "party": true
+      },
+      {
+        "type": "text",
+        "text": "The pilgrims kneel in the road to give thanks, and insist {party} kneel with them."
+      }
+    ]
+  },
+  {
+    "id": "pilgrim_relic_procession",
+    "type": "story",
+    "icon": "✨",
+    "text": "The pilgrims' relic is carried through the Palace District to the Temple Grounds under a golden canopy: a saint's finger-bone in crystal. People kneel as it passes.",
+    "choices": [
+      {
+        "label": "Kneel",
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "radiant_order",
+            "amount": 50
+          }
+        ],
+        "text": "A warmth like sunlight, and every ache is gone."
+      },
+      {
+        "label": "Watch from the back",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ],
+        "text": "Gold, singing and incense."
+      }
+    ]
+  },
+  {
+    "id": "riot_mob",
+    "type": "story",
+    "icon": "🍞",
+    "text": "A crowd of hungry people is packed in front of the Merchants' Guildhall, shouting for bread. The price has doubled in a week, and somebody has a warehouse full of grain. The Watch is forming up in a line.",
+    "choices": [
+      {
+        "label": "Side with the Guild and the Watch",
+        "next": "riot_crackdown"
+      },
+      {
+        "label": "Side with the hungry",
+        "next": "riot_hoard_raid"
+      },
+      {
+        "label": "Try to broker a deal",
+        "conditions": [
+          {
+            "type": "notDoneToday",
+            "key": "riot_talks"
+          }
+        ],
+        "effects": [
+          {
+            "type": "markToday",
+            "key": "riot_talks"
+          }
+        ],
+        "next": "riot_negotiation"
+      },
+      {
+        "label": "Expose the hoarders (the grain warehouse)",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "riot_hoard_found"
+          }
+        ],
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "riot_resolved"
+          },
+          {
+            "type": "reputation",
+            "faction": "encampment",
+            "amount": 200
+          },
+          {
+            "type": "reputation",
+            "faction": "merchants_guild",
+            "amount": 100
+          },
+          {
+            "type": "reputation",
+            "faction": "city_guard",
+            "amount": 100
+          },
+          {
+            "type": "giveXp",
+            "scale": 2
+          }
+        ],
+        "text": "{Leader} names the warehouse and the merchant behind it, loudly. The Guild, embarrassed, opens the doors itself, and by evening there is bread in the Slums."
+      }
+    ],
+    "conditions": [
+      {
+        "type": "notFlag",
+        "flag": "riot_resolved"
+      }
+    ]
+  },
+  {
+    "id": "riot_crackdown",
+    "type": "battle",
+    "icon": "🛡️",
+    "provoked": true,
+    "text": "The agitators at the front of the mob have knives, and they go for the Watch line first. {Party} goes with the Watch.",
+    "mobTable": [
+      "street_toughs"
+    ],
+    "onVictory": [
+      {
+        "type": "setFlag",
+        "flag": "riot_resolved"
+      },
+      {
+        "type": "reputation",
+        "faction": "merchants_guild",
+        "amount": 300
+      },
+      {
+        "type": "reputation",
+        "faction": "city_guard",
+        "amount": 200
+      },
+      {
+        "type": "reputation",
+        "faction": "encampment",
+        "amount": -200
+      },
+      {
+        "type": "reputation",
+        "faction": "rookery_urchins",
+        "amount": -100
+      },
+      {
+        "type": "text",
+        "text": "The mob breaks and scatters. The Guild keeps its grain, and the price of bread stays where it is."
+      }
+    ]
+  },
+  {
+    "id": "riot_hoard_raid",
+    "type": "battle",
+    "icon": "🍞",
+    "provoked": true,
+    "text": "The crowd surges for the grain warehouse, and the Watch closes ranks in front of it. {Party} is at the front of the crowd.",
+    "mobTable": [
+      "city_watch"
+    ],
+    "onVictory": [
+      {
+        "type": "setFlag",
+        "flag": "riot_resolved"
+      },
+      {
+        "type": "reputation",
+        "faction": "encampment",
+        "amount": 300
+      },
+      {
+        "type": "reputation",
+        "faction": "rookery_urchins",
+        "amount": 200
+      },
+      {
+        "type": "reputation",
+        "faction": "merchants_guild",
+        "amount": -300
+      },
+      {
+        "type": "reputation",
+        "faction": "city_guard",
+        "amount": -200
+      },
+      {
+        "type": "text",
+        "text": "The warehouse doors give way. Sacks of grain are passed hand over hand into the Slums."
+      }
+    ]
+  },
+  {
+    "id": "riot_negotiation",
+    "type": "storyChallenge",
+    "name": "Talks on the Guildhall Steps",
+    "icon": "🤝",
+    "text": "The Guildmaster, a Watch captain and a woman from the Encampment, all furious, on the Guildhall steps.",
+    "goal": {
+      "successes": 3,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "calm",
+        "name": "Calm the crowd",
+        "label": "Calm the crowd",
+        "attribute": "charisma",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Let them talk.",
+        "onSuccess": {
+          "text": "The shouting dies down."
+        },
+        "onFailure": {
+          "text": "A thrown cabbage."
+        }
+      },
+      {
+        "id": "figures",
+        "name": "Work out a fair price",
+        "label": "Work out a fair price",
+        "attribute": "intelligence",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "The Guild's own ledgers.",
+        "onSuccess": {
+          "text": "A price everybody hates equally."
+        },
+        "onFailure": {
+          "text": "The numbers don't add up."
+        }
+      },
+      {
+        "id": "read",
+        "name": "Read the Guildmaster",
+        "label": "Read the Guildmaster",
+        "attribute": "wisdom",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "What does he really want?",
+        "onSuccess": {
+          "text": "He wants to be seen as generous."
+        },
+        "onFailure": {
+          "text": "Stone-faced."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "A deal: the Guild sells its grain at last month's price, and the Watch stands down. Nobody is happy, and nobody is hurt.",
+      "effects": [
+        {
+          "type": "setFlag",
+          "flag": "riot_resolved"
+        },
+        {
+          "type": "reputation",
+          "faction": "merchants_guild",
+          "amount": 150
+        },
+        {
+          "type": "reputation",
+          "faction": "encampment",
+          "amount": 150
+        },
+        {
+          "type": "reputation",
+          "faction": "city_guard",
+          "amount": 100
+        },
+        {
+          "type": "giveXp",
+          "scale": 2
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "The talks collapse in shouting. Maybe tomorrow.",
+      "effects": [
+        {
+          "type": "reputation",
+          "faction": "merchants_guild",
+          "amount": -50
+        }
+      ]
+    }
+  },
+  {
+    "id": "riot_hoarder",
+    "type": "story",
+    "icon": "🏚️",
+    "text": "A warehouse on the Docks with its windows boarded up, and a guard on the door at noon. Through a gap in the boards: sacks of grain to the rafters.",
+    "choices": [
+      {
+        "label": "Remember it",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "riot_hoard_found"
+          }
+        ],
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "riot_hoard_found"
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ],
+        "text": "Somebody is getting rich while the Slums go hungry. The crowd at the Guildhall would like to know whose warehouse this is."
+      },
+      {
+        "label": "Take the guard's bribe to forget it",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 30
+          },
+          {
+            "type": "reputation",
+            "faction": "nestors_bandits",
+            "amount": 50
+          },
+          {
+            "type": "reputation",
+            "faction": "encampment",
+            "amount": -100
+          }
+        ],
+        "text": "Thirty gold to see nothing."
+      }
+    ],
+    "conditions": [
+      {
+        "type": "notFlag",
+        "flag": "riot_resolved"
+      }
+    ]
+  },
+  {
+    "id": "auction_age_bidding",
+    "type": "storyChallenge",
+    "name": "Bidding for the Grand Lot",
+    "icon": "🔨",
+    "text": "The hall falls silent as the Grand Lot is carried out. Three rivals are bidding: a Gilded Chamber lord, a Conclave archmage, and a veiled agent of nobody-knows-who.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "nerve",
+        "name": "Hold firm",
+        "label": "Hold firm",
+        "attribute": "wisdom",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Don't blink first.",
+        "onSuccess": {
+          "text": "The archmage drops out."
+        },
+        "onFailure": {
+          "text": "{Leader} hesitates, and the price jumps."
+        }
+      },
+      {
+        "id": "read",
+        "name": "Read the rivals",
+        "label": "Read the rivals",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Who is bluffing?",
+        "onSuccess": {
+          "text": "The Chamber lord is at the end of his purse."
+        },
+        "onFailure": {
+          "text": "No idea."
+        }
+      },
+      {
+        "id": "charm",
+        "name": "Charm the auctioneer",
+        "label": "Charm the auctioneer",
+        "attribute": "charisma",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "A smile at the right moment.",
+        "onSuccess": {
+          "text": "The hammer comes down a fraction early."
+        },
+        "onFailure": {
+          "text": "The auctioneer is unmoved."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "\"Sold!\" The hammer comes down, and the Grand Lot is {party}'s, for 600 gold.",
+      "effects": [
+        {
+          "type": "takeItem",
+          "item": "gold",
+          "count": 600
+        },
+        {
+          "type": "setFlag",
+          "flag": "auction_age_won"
+        },
+        {
+          "type": "if",
+          "conditions": [
+            {
+              "type": "notFlag",
+              "flag": "sunken_greaves_won"
+            }
+          ],
+          "then": [
+            {
+              "type": "setFlag",
+              "flag": "sunken_greaves_won"
+            },
+            {
+              "type": "giveItem",
+              "item": "sunken_emperors_greaves",
+              "count": 1
+            }
+          ],
+          "else": [
+            {
+              "type": "rollLoot",
+              "table": "rare_treasures"
+            },
+            {
+              "type": "rollLoot",
+              "table": "rare_treasures"
+            },
+            {
+              "type": "rollLoot",
+              "table": "gem_finds"
+            }
+          ]
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "The veiled agent outbids {party} at the last moment. The Grand Lot goes back to the vault for another day of bidding.",
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 0.5
+        }
+      ]
+    }
+  },
+  {
+    "id": "auction_age_heist",
+    "type": "story",
+    "icon": "🦹",
+    "text": "Shadows on the roof of the Auction House at noon, where nobody should be: a rope, a grappling hook, and a lookout trying hard to look like a pigeon-fancier.",
+    "choices": [
+      {
+        "label": "Stop them",
+        "next": "auction_age_heist_fight"
+      },
+      {
+        "label": "Tell the Watch",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "city_guard",
+            "amount": 100
+          }
+        ],
+        "text": "The Watch takes its time, but it comes. The thieves are gone by then, and so is one small lot."
+      }
+    ],
+    "conditions": [
+      {
+        "type": "notFlag",
+        "flag": "auction_age_heist_done"
+      }
+    ]
+  },
+  {
+    "id": "auction_age_heist_fight",
+    "type": "battle",
+    "icon": "🦹",
+    "provoked": true,
+    "text": "Nestor's best are going through the Auction House skylight, and they don't want witnesses.",
+    "mobTable": [
+      "nestors_crew"
+    ],
+    "onVictory": [
+      {
+        "type": "setFlag",
+        "flag": "auction_age_heist_done"
+      },
+      {
+        "type": "reputation",
+        "faction": "merchants_guild",
+        "amount": 200
+      },
+      {
+        "type": "reputation",
+        "faction": "nestors_bandits",
+        "amount": -100
+      },
+      {
+        "type": "rollLoot",
+        "table": "rare_treasures"
+      },
+      {
+        "type": "text",
+        "text": "The thieves are routed. The auctioneer, weeping with relief, presses a lot from the sale into {Leader}'s arms: \"Take it. Take it! You saved the Auction of the Age!\""
+      }
+    ]
+  },
+  {
+    "id": "auction_age_crowds",
+    "type": "story",
+    "icon": "🔨",
+    "text": "Collectors from every city in the world are in the Trade District for the Auction of the Age, buying anything that looks old, and paying silly prices for it.",
+    "choices": [
+      {
+        "label": "Sell them a story about an old sword",
+        "next": "auction_age_tall_tale"
+      },
+      {
+        "label": "Watch the collectors",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ],
+        "text": "A duke pays forty gold for a chamber-pot \"from the reign of King Aldric\"."
+      }
+    ]
+  },
+  {
+    "id": "auction_age_tall_tale",
+    "type": "storyChallenge",
+    "name": "A Tall Tale",
+    "icon": "🗡️",
+    "text": "A collector with more money than sense.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "spin",
+        "name": "Spin the tale",
+        "label": "Spin the tale",
+        "attribute": "charisma",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "This sword slew the dragon of...",
+        "onSuccess": {
+          "text": "\"Remarkable! I must have it!\""
+        },
+        "onFailure": {
+          "text": "\"Nonsense, sir.\""
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The collector pays handsomely for a story and a rusty knife.",
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": [
+            15,
+            35
+          ]
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "The collector sniffs and walks away.",
+      "effects": [
+        {
+          "type": "reputation",
+          "faction": "merchants_guild",
+          "amount": -25
+        }
+      ]
+    }
+  },
+  {
+    "id": "sewer_king_battle",
+    "type": "battle",
+    "icon": "🐀",
+    "provoked": true,
+    "text": "The Sewer King rises from the throne, squealing, and the rats pour off the walls.",
+    "mobTable": [
+      "rat_pack"
+    ],
+    "onVictory": [
+      {
+        "type": "setFlag",
+        "flag": "flood_sewer_king_slain"
+      },
+      {
+        "type": "record",
+        "record": "sewer_king_defeats",
+        "value": 1
+      },
+      {
+        "type": "reputation",
+        "faction": "city_guard",
+        "amount": 200
+      },
+      {
+        "type": "reputation",
+        "faction": "encampment",
+        "amount": 100
+      },
+      {
+        "type": "giveXp",
+        "scale": 2
+      },
+      {
+        "type": "text",
+        "text": "The Sewer King falls off his throne with a splash. Without him, the rats scatter into the dark."
+      }
+    ],
+    "first": "sewer_king"
+  },
+  {
+    "id": "flood_ooze_surge",
+    "type": "battle",
+    "icon": "🫧",
+    "provoked": true,
+    "text": "The flood has pushed the sewer slimes up through the drains, and they are oozing across the street.",
+    "mobTable": [
+      "oozes"
+    ],
+    "onVictory": [
+      {
+        "type": "reputation",
+        "faction": "city_guard",
+        "amount": 50
+      },
+      {
+        "type": "text",
+        "text": "The street is clear, and very sticky."
+      }
+    ]
+  },
+  {
+    "id": "flood_rat_exodus",
+    "type": "battle",
+    "icon": "🐀",
+    "provoked": true,
+    "text": "A river of rats is pouring up out of the flooded sewers, and they are hungry.",
+    "mobTable": [
+      "rat_pack"
+    ],
+    "onVictory": [
+      {
+        "type": "reputation",
+        "faction": "city_guard",
+        "amount": 50
+      },
+      {
+        "type": "text",
+        "text": "The rats scatter."
+      }
+    ]
+  },
+  {
+    "id": "flood_trapped_workers",
+    "type": "storyChallenge",
+    "name": "Trapped Sewer-Workers",
+    "icon": "🧰",
+    "text": "Banging on a grate: three sewer-workers are trapped in a side tunnel, and the water is still rising.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "pry",
+        "name": "Pry the grate",
+        "label": "Pry the grate",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Rusted shut.",
+        "onSuccess": {
+          "text": "It gives!"
+        },
+        "onFailure": {
+          "text": "It won't budge."
+        }
+      },
+      {
+        "id": "swim",
+        "name": "Swim the flooded tunnel",
+        "label": "Swim the flooded tunnel",
+        "attribute": "constitution",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "One breath.",
+        "onSuccess": {
+          "text": "Through."
+        },
+        "onFailure": {
+          "text": "Back, gasping."
+        }
+      },
+      {
+        "id": "guide",
+        "name": "Guide them out",
+        "label": "Guide them out",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Which way is up?",
+        "onSuccess": {
+          "text": "Daylight."
+        },
+        "onFailure": {
+          "text": "Lost in the dark."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The sewer-workers climb out into the daylight, filthy and laughing. The foreman insists on paying.",
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": [
+            15,
+            30
+          ]
+        },
+        {
+          "type": "reputation",
+          "faction": "city_guard",
+          "amount": 150
+        },
+        {
+          "type": "giveXp",
+          "scale": 1
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "The water drives {party} back. Someone else will have to try.",
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            3,
+            6
+          ],
+          "damageType": "bludgeoning"
+        }
+      ]
+    }
+  },
+  {
+    "id": "visit_envoy_caravan",
+    "type": "story",
+    "icon": "🐪",
+    "text": "The Qasrimari envoy's caravan is on the road to Isaborne: white camels, green banners, and a curtained palanquin. Its guards keep looking at the skyline.",
+    "choices": [
+      {
+        "label": "Ride escort",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 2,
+                "text": "Riders come over the ridge at a gallop: desert assassins, after the envoy.",
+                "effects": [
+                  {
+                    "type": "startEncounter",
+                    "encounter": "visit_ambush"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "An uneventful day, and a cup of mint tea at the end of it. The envoy's steward thanks {party} warmly.",
+                "effects": [
+                  {
+                    "type": "reputation",
+                    "faction": "qasrimari_consulate",
+                    "amount": 100
+                  },
+                  {
+                    "type": "addBuff",
+                    "buff": "clan_welcome",
+                    "party": true
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Watch it pass",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ],
+        "text": "Green banners, dust, and bells."
+      }
+    ]
+  },
+  {
+    "id": "visit_ambush",
+    "type": "battle",
+    "icon": "🗡️",
+    "provoked": true,
+    "text": "Desert riders with veiled faces, curved swords, and the envoy's palanquin as their target.",
+    "mobTable": [
+      "desert_outlaws"
+    ],
+    "onVictory": [
+      {
+        "type": "setFlag",
+        "flag": "state_visit_escorted"
+      },
+      {
+        "type": "reputation",
+        "faction": "qasrimari_consulate",
+        "amount": 200
+      },
+      {
+        "type": "text",
+        "text": "The riders break and scatter into the hills. The envoy's curtain twitches: a nod of thanks."
+      }
+    ]
+  },
+  {
+    "id": "visit_gift_hunt",
+    "type": "story",
+    "icon": "🎁",
+    "text": "The envoy's harassed steward is hunting the Trade District for a gift for the Queen's court: something truly Isaborni, and he has no idea what.",
+    "choices": [
+      {
+        "label": "Help him choose (40 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 40
+          },
+          {
+            "type": "notFlag",
+            "flag": "state_visit_gift"
+          }
+        ],
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 40
+          },
+          {
+            "type": "setFlag",
+            "flag": "state_visit_gift"
+          },
+          {
+            "type": "reputation",
+            "faction": "qasrimari_consulate",
+            "amount": 150
+          },
+          {
+            "type": "reputation",
+            "faction": "merchants_guild",
+            "amount": 50
+          }
+        ],
+        "text": "A silver salt-cellar shaped like the harbour lighthouse. The steward is delighted."
+      },
+      {
+        "label": "Tell him about the city",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          },
+          {
+            "type": "reputation",
+            "faction": "qasrimari_consulate",
+            "amount": 25
+          }
+        ],
+        "text": "He takes notes."
+      }
+    ]
+  },
+  {
+    "id": "visit_assassins",
+    "type": "story",
+    "icon": "🕵️",
+    "text": "A veiled figure is climbing the wall of the envoy's residence in the Palace District, toward an open balcony. In the street below, a Gilded Chamber footman is very carefully not looking up.",
+    "choices": [
+      {
+        "label": "Stop them",
+        "next": "visit_assassins_fight"
+      },
+      {
+        "label": "Look away (the Chamber would prefer it)",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "state_visit_plot_done"
+          },
+          {
+            "type": "setFlag",
+            "flag": "state_visit_failed"
+          },
+          {
+            "type": "reputation",
+            "faction": "gilded_chamber",
+            "amount": 200
+          },
+          {
+            "type": "reputation",
+            "faction": "qasrimari_consulate",
+            "amount": -300
+          }
+        ],
+        "text": "Shouting from the balcony, later. The envoy lives, but the talks are over, and the caravan will leave in anger."
+      }
+    ],
+    "conditions": [
+      {
+        "type": "notFlag",
+        "flag": "state_visit_plot_done"
+      }
+    ]
+  },
+  {
+    "id": "visit_assassins_fight",
+    "type": "battle",
+    "icon": "🗡️",
+    "provoked": true,
+    "text": "The assassin drops from the wall, and others come out of the shadows: desert killers, paid in Isaborni gold.",
+    "mobTable": [
+      "desert_outlaws"
+    ],
+    "onVictory": [
+      {
+        "type": "setFlag",
+        "flag": "state_visit_plot_done"
+      },
+      {
+        "type": "reputation",
+        "faction": "qasrimari_consulate",
+        "amount": 300
+      },
+      {
+        "type": "reputation",
+        "faction": "gilded_chamber",
+        "amount": -150
+      },
+      {
+        "type": "reputation",
+        "faction": "kings_guard",
+        "amount": 100
+      },
+      {
+        "type": "giveXp",
+        "scale": 1
+      },
+      {
+        "type": "text",
+        "text": "The envoy herself comes down to thank {party}, and says nothing at all about the Gilded Chamber, very pointedly."
+      }
+    ],
+    "first": "sand_assassin"
+  },
+  {
+    "id": "far_fires_storytelling",
+    "type": "storyChallenge",
+    "name": "Stories by the Fire",
+    "icon": "📖",
+    "text": "Around the biggest fire, refugees from a dozen lands are telling stories in turn, and the crowd votes with its cheers. A seat is free.",
+    "goal": {
+      "successes": 2,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "tell",
+        "name": "Tell a story",
+        "label": "Tell a story",
+        "attribute": "charisma",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "An adventure of {party}'s own.",
+        "onSuccess": {
+          "text": "The crowd hangs on every word."
+        },
+        "onFailure": {
+          "text": "Polite coughing."
+        }
+      },
+      {
+        "id": "listen",
+        "name": "Listen well",
+        "label": "Listen well",
+        "attribute": "wisdom",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "And learn something.",
+        "onSuccess": {
+          "text": "A tale of the marsh-dead that will be useful one day."
+        },
+        "onFailure": {
+          "text": "Lost the thread."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The crowd cheers, and Hizard himself presents a garland of reeds.",
+      "effects": [
+        {
+          "type": "reputation",
+          "faction": "encampment",
+          "amount": 150
+        },
+        {
+          "type": "addBuff",
+          "buff": "rallied",
+          "party": true
+        },
+        {
+          "type": "giveXp",
+          "scale": 1
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "A kind silence, and the next storyteller.",
+      "effects": [
+        {
+          "type": "reputation",
+          "faction": "encampment",
+          "amount": 25
+        }
+      ]
+    }
+  },
+  {
+    "id": "far_fires_dance",
+    "type": "story",
+    "icon": "💃",
+    "text": "Drums and reed-pipes, and a dance that goes round the fires in a great ring, every land's steps at once.",
+    "choices": [
+      {
+        "label": "Join the dance",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "lucky",
+            "party": true
+          },
+          {
+            "type": "reputation",
+            "faction": "encampment",
+            "amount": 50
+          }
+        ],
+        "text": "Nobody knows the steps. Nobody cares."
+      },
+      {
+        "label": "Clap along",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "rallied",
+            "party": true
+          }
+        ],
+        "text": "The drums get faster."
+      }
+    ]
+  },
+  {
+    "id": "far_fires_gecko",
+    "type": "story",
+    "icon": "🦎",
+    "text": "A little green gecko has climbed into {Leader}'s pack in search of the last of the festival sweets, and refuses to come out. Its owner, a reed-weaver girl, laughs: \"It has chosen. In my land, that means it is yours now.\"",
+    "choices": [
+      {
+        "label": "Keep the gecko",
+        "effects": [
+          {
+            "type": "gainPet",
+            "pet": "reed_gecko"
+          },
+          {
+            "type": "setFlag",
+            "flag": "reed_gecko_adopted"
+          },
+          {
+            "type": "reputation",
+            "faction": "encampment",
+            "amount": 50
+          }
+        ],
+        "text": "The gecko settles in, sticky-footed and pleased with itself."
+      },
+      {
+        "label": "Give it back",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "encampment",
+            "amount": 100
+          }
+        ],
+        "text": "The girl hugs the gecko, and {Leader}."
+      }
+    ],
+    "conditions": [
+      {
+        "type": "notFlag",
+        "flag": "reed_gecko_adopted"
+      },
+      {
+        "type": "reputation",
+        "faction": "encampment",
+        "min": 500
+      }
+    ]
+  },
+  {
+    "id": "far_fires_stone_game",
+    "type": "storyChallenge",
+    "name": "Hizard's Stone Game",
+    "icon": "🪨",
+    "text": "Hizard lays out three river-stones and grins with every tooth. \"One is from the river of my birth. Find it, and we trade.\"",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "look",
+        "name": "Look closely",
+        "label": "Look closely",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Grain, colour, weight.",
+        "onSuccess": {
+          "text": "That one has a marsh-reed fossil in it."
+        },
+        "onFailure": {
+          "text": "They all look like stones."
+        }
+      },
+      {
+        "id": "read",
+        "name": "Read Hizard",
+        "label": "Read Hizard",
+        "attribute": "wisdom",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Where are his eyes?",
+        "onSuccess": {
+          "text": "His tongue flicks when the right stone is touched."
+        },
+        "onFailure": {
+          "text": "Lizard faces are hard to read."
+        }
+      },
+      {
+        "id": "haggle",
+        "name": "Haggle",
+        "label": "Haggle",
+        "attribute": "charisma",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "A fair trade.",
+        "onSuccess": {
+          "text": "\"Ha! Done.\""
+        },
+        "onFailure": {
+          "text": "\"No, no.\""
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "Hizard laughs and hands over something from his own collection.",
+      "effects": [
+        {
+          "type": "rollLoot",
+          "table": "gem_finds"
+        },
+        {
+          "type": "reputation",
+          "faction": "encampment",
+          "amount": 100
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "\"Next time,\" says Hizard, and pockets {Leader}'s coin.",
+      "effects": [
+        {
+          "type": "if",
+          "conditions": [
+            {
+              "type": "hasItem",
+              "item": "gold",
+              "count": 5
+            }
+          ],
+          "then": [
+            {
+              "type": "takeItem",
+              "item": "gold",
+              "count": 5
+            }
+          ]
+        }
+      ]
+    }
+  }
+]
