@@ -53,6 +53,12 @@ The threat system's job is fair, challenging fights at any zone and any level. B
   - Don't promise an exact number of foes in the text ("Wreckers are…", not "Two wreckers…").
 - **`node scripts/audit-encounters.mjs [--list]`** shows which battles still need converting, and each mob table's
   level spread, elites and drops.
+- **Every choice needs a trade-off.** When an encounter offers two or more options, none may be better than another on
+  every count (the player would learn it and always pick it). Give each option its own upside and downside: a TU cost
+  for labour (`"tu": 1` on the choice), a gamble (`"random"` outcomes: a trap, an ambush, a disease, a fine), or a price
+  with another faction (reporting a crime angers Nestor; kneeling to the Theocracy displeases the Conclave). "Walk on"
+  should be a real choice: the safe one. **`node scripts/audit-choices.mjs [json]`** lists choices another option beats
+  on every count.
 
 **Threat does the rest**, as designed. Each monster costs its level from the budget, so a low-level party mostly meets
 the low-level variants and a high-level party can afford the tough ones. A hard fight (up to 150% of the party's levels)

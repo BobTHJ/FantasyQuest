@@ -606,19 +606,45 @@
     "text": "A battered ship limps into harbour, packed with refugees: reed-weavers from the southern marshes, Hizard's homeland. \"The dead came out of the marshes again,\" one says. \"Worse this time.\"",
     "choices": [
       {
-        "label": "Help them ashore",
-        "text": "{Party} carries children and bundles down the gangplank, and points them towards the Encampment. Hizard will want to know.",
+        "label": "Help them ashore (1 TU)",
         "effects": [
           {
-            "type": "reputation",
-            "faction": "encampment",
-            "amount": 100
-          },
-          {
-            "type": "giveXp",
-            "scale": 0.5
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "text": "{Party} carries children and bundles down the gangplank, and points them towards the Encampment. Hizard will want to know.",
+                "effects": [
+                  {
+                    "type": "reputation",
+                    "faction": "encampment",
+                    "amount": 100
+                  },
+                  {
+                    "type": "giveXp",
+                    "scale": 0.5
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "The refugees are safe ashore, but one of the children was burning with fever, and now so is {leader}.",
+                "effects": [
+                  {
+                    "type": "reputation",
+                    "faction": "encampment",
+                    "amount": 100
+                  },
+                  {
+                    "type": "addBuff",
+                    "buff": "rat_fever"
+                  }
+                ]
+              }
+            ]
           }
-        ]
+        ],
+        "tu": 1
       },
       {
         "label": "Watch"
@@ -650,17 +676,48 @@
       },
       {
         "label": "Ask for a cut",
-        "text": "Nestor's man sighs and flips {leader} a coin. \"Saw nothing, right?\"",
         "effects": [
           {
-            "type": "giveItem",
-            "item": "gold",
-            "count": 10
-          },
-          {
-            "type": "reputation",
-            "faction": "nestors_bandits",
-            "amount": 25
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 2,
+                "text": "Nestor's man sighs and flips {leader} a coin. \"Saw nothing, right?\"",
+                "effects": [
+                  {
+                    "type": "giveItem",
+                    "item": "gold",
+                    "count": 10
+                  },
+                  {
+                    "type": "reputation",
+                    "faction": "nestors_bandits",
+                    "amount": 25
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "Nestor's man flips {leader} a coin, just as Inspector Dunmore comes round the barrels. Everyone saw.",
+                "effects": [
+                  {
+                    "type": "giveItem",
+                    "item": "gold",
+                    "count": 10
+                  },
+                  {
+                    "type": "reputation",
+                    "faction": "nestors_bandits",
+                    "amount": 25
+                  },
+                  {
+                    "type": "reputation",
+                    "faction": "city_guard",
+                    "amount": -75
+                  }
+                ]
+              }
+            ]
           }
         ]
       },
@@ -685,12 +742,50 @@
     "choices": [
       {
         "label": "Open the bags",
-        "text": "They rummage, find nothing interesting, and wave {party} on.",
         "effects": [
           {
-            "type": "reputation",
-            "faction": "city_guard",
-            "amount": 10
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 2,
+                "text": "They rummage, find nothing interesting, and wave {party} on.",
+                "effects": [
+                  {
+                    "type": "reputation",
+                    "faction": "city_guard",
+                    "amount": 10
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "They find something worth taxing: a duty of 10 gold, paid on the spot.",
+                "effects": [
+                  {
+                    "type": "reputation",
+                    "faction": "city_guard",
+                    "amount": 10
+                  },
+                  {
+                    "type": "if",
+                    "conditions": [
+                      {
+                        "type": "hasItem",
+                        "item": "gold",
+                        "count": 10
+                      }
+                    ],
+                    "then": [
+                      {
+                        "type": "takeItem",
+                        "item": "gold",
+                        "count": 10
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
           }
         ]
       },
@@ -703,7 +798,6 @@
             "count": 5
           }
         ],
-        "text": "The officer pockets it and looks the other way. Dunmore, across the quay, does not.",
         "effects": [
           {
             "type": "takeItem",
@@ -712,8 +806,28 @@
           },
           {
             "type": "reputation",
-            "faction": "city_guard",
-            "amount": -25
+            "faction": "nestors_bandits",
+            "amount": 25
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 1,
+                "text": "The officer pockets it and looks the other way. Word gets round the Docks that {party} knows how things work."
+              },
+              {
+                "weight": 1,
+                "text": "The officer pockets it and looks the other way. Dunmore, across the quay, does not.",
+                "effects": [
+                  {
+                    "type": "reputation",
+                    "faction": "city_guard",
+                    "amount": -25
+                  }
+                ]
+              }
+            ]
           }
         ]
       }

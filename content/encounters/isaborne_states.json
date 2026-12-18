@@ -233,12 +233,61 @@
             "type": "takeItem",
             "item": "gold",
             "count": 15
+          },
+          {
+            "type": "reputation",
+            "faction": "gilded_chamber",
+            "amount": 50
           }
         ],
         "text": "They tip their hats."
       },
       {
-        "label": "Walk on"
+        "label": "Walk on",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 1,
+                "text": "They're busy with a fishwife. {Party} gets past."
+              },
+              {
+                "weight": 1,
+                "text": "\"Not so fast.\" Two of them block the way and help themselves to {leader}'s purse.",
+                "effects": [
+                  {
+                    "type": "if",
+                    "conditions": [
+                      {
+                        "type": "hasItem",
+                        "item": "gold",
+                        "count": 20
+                      }
+                    ],
+                    "then": [
+                      {
+                        "type": "takeItem",
+                        "item": "gold",
+                        "count": 20
+                      }
+                    ],
+                    "else": [
+                      {
+                        "type": "hurt",
+                        "amount": [
+                          2,
+                          5
+                        ],
+                        "damageType": "bludgeoning"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
       }
     ]
   },
@@ -440,6 +489,25 @@
             "type": "addBuff",
             "buff": "blessed",
             "party": true
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 2
+              },
+              {
+                "weight": 1,
+                "text": "A warden doubles back and sees {leader} standing guard. Names are taken.",
+                "effects": [
+                  {
+                    "type": "reputation",
+                    "faction": "azure_conclave",
+                    "amount": -200
+                  }
+                ]
+              }
+            ]
           }
         ]
       },
@@ -572,7 +640,7 @@
     "choices": [
       {
         "label": "Kneel",
-        "text": "Warm light. Every wound closes.",
+        "text": "Warm light. Every wound closes. A Conclave scholar watching from across the square writes something down.",
         "effects": [
           {
             "type": "heal",
@@ -587,6 +655,11 @@
             "type": "reputation",
             "faction": "radiant_order",
             "amount": 50
+          },
+          {
+            "type": "reputation",
+            "faction": "azure_conclave",
+            "amount": -50
           }
         ]
       },

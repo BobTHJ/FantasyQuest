@@ -224,12 +224,50 @@
     "choices": [
       {
         "label": "Share the fire",
-        "text": "Roast rabbit and stories until the fire burns low. Nobody here is going to bother the party.",
         "effects": [
           {
-            "type": "addBuff",
-            "buff": "well_fed",
-            "party": true
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "text": "Roast rabbit and stories until the fire burns low. Nobody here is going to bother the party.",
+                "effects": [
+                  {
+                    "type": "addBuff",
+                    "buff": "well_fed",
+                    "party": true
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "Roast rabbit and stories, and in the morning {leader}'s purse is lighter. Friends of the gang are still marks.",
+                "effects": [
+                  {
+                    "type": "addBuff",
+                    "buff": "well_fed",
+                    "party": true
+                  },
+                  {
+                    "type": "if",
+                    "conditions": [
+                      {
+                        "type": "hasItem",
+                        "item": "gold",
+                        "count": 5
+                      }
+                    ],
+                    "then": [
+                      {
+                        "type": "takeItem",
+                        "item": "gold",
+                        "count": 5
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
           }
         ]
       },

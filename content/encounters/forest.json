@@ -40,12 +40,36 @@
       },
       {
         "label": "Gather some",
-        "text": "{Leader} picks a handful and tucks them away.",
         "effects": [
           {
-            "type": "giveItem",
-            "item": "herb",
-            "count": 2
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "text": "{Leader} picks a handful and tucks them away.",
+                "effects": [
+                  {
+                    "type": "giveItem",
+                    "item": "herb",
+                    "count": 2
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "Half of them are stinging nettles that only look like herbs. {Leader}'s hands burn for an hour.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      1,
+                      3
+                    ],
+                    "damageType": "poison"
+                  }
+                ]
+              }
+            ]
           }
         ]
       },
@@ -71,13 +95,41 @@
     "choices": [
       {
         "label": "Search it",
-        "text": "{Leader} digs through the pack.",
         "effects": [
           {
-            "type": "rollLoot",
-            "table": "common_gear",
-            "rolls": 1,
-            "extraRollChance": 0.5
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "text": "{Leader} digs through the pack.",
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "common_gear",
+                    "rolls": 1,
+                    "extraRollChance": 0.5
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "A needle hidden in the strap: the pack was a thief's trap, and the needle was poisoned.",
+                "effects": [
+                  {
+                    "type": "addBuff",
+                    "buff": "poisoned"
+                  },
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      1,
+                      3
+                    ],
+                    "damageType": "poison"
+                  }
+                ]
+              }
+            ]
           }
         ]
       },

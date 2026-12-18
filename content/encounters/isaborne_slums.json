@@ -251,12 +251,17 @@
       },
       {
         "label": "Report it to the Guard",
-        "text": "The watchman sighs and writes it down. \"Third this week. We'll send the collectors.\"",
+        "text": "The watchman sighs and writes it down. \"Third this week. We'll send the collectors.\" Somebody in a doorway watches {party} talk to the Guard.",
         "effects": [
           {
             "type": "reputation",
             "faction": "city_guard",
             "amount": 25
+          },
+          {
+            "type": "reputation",
+            "faction": "nestors_bandits",
+            "amount": -25
           }
         ]
       },
@@ -798,6 +803,11 @@
             "type": "reputation",
             "faction": "nestors_bandits",
             "amount": 10
+          },
+          {
+            "type": "reputation",
+            "faction": "city_guard",
+            "amount": -10
           }
         ]
       },
@@ -887,12 +897,17 @@
       },
       {
         "label": "Tell the Guard",
-        "text": "The watch sergeant sighs. \"Masked man, fine cloak? We know. We can't touch them.\"",
+        "text": "The watch sergeant sighs. \"Masked man, fine cloak? We know. We can't touch them.\" Someone in a fine cloak will hear who talked.",
         "effects": [
           {
             "type": "reputation",
             "faction": "city_guard",
             "amount": 25
+          },
+          {
+            "type": "reputation",
+            "faction": "gilded_chamber",
+            "amount": -50
           }
         ]
       }
@@ -1474,17 +1489,60 @@
     "choices": [
       {
         "label": "Join in",
-        "text": "{Leader} is 'it' for most of the game. Everyone agrees this is the funniest thing that has ever happened.",
         "effects": [
           {
-            "type": "reputation",
-            "faction": "encampment",
-            "amount": 25
-          },
-          {
-            "type": "reputation",
-            "faction": "rookery_urchins",
-            "amount": 25
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "text": "{Leader} is 'it' for most of the game. Everyone agrees this is the funniest thing that has ever happened.",
+                "effects": [
+                  {
+                    "type": "reputation",
+                    "faction": "encampment",
+                    "amount": 25
+                  },
+                  {
+                    "type": "reputation",
+                    "faction": "rookery_urchins",
+                    "amount": 25
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "Somebody's very small, very quick fingers find {leader}'s purse during the game. Everyone agrees this is also very funny.",
+                "effects": [
+                  {
+                    "type": "reputation",
+                    "faction": "encampment",
+                    "amount": 25
+                  },
+                  {
+                    "type": "reputation",
+                    "faction": "rookery_urchins",
+                    "amount": 25
+                  },
+                  {
+                    "type": "if",
+                    "conditions": [
+                      {
+                        "type": "hasItem",
+                        "item": "gold",
+                        "count": 5
+                      }
+                    ],
+                    "then": [
+                      {
+                        "type": "takeItem",
+                        "item": "gold",
+                        "count": 5
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
           }
         ]
       },
@@ -2364,15 +2422,43 @@
     "choices": [
       {
         "label": "Smash the altar",
-        "text": "The skulls crash down and the candle gutters out. The cold lifts, and the air feels lighter.",
         "effects": [
           {
-            "type": "addBuff",
-            "buff": "blessed"
-          },
-          {
-            "type": "giveXp",
-            "scale": 0.5
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 2,
+                "text": "The skulls crash down and the candle gutters out. The cold lifts, and the air feels lighter.",
+                "effects": [
+                  {
+                    "type": "addBuff",
+                    "buff": "blessed"
+                  },
+                  {
+                    "type": "giveXp",
+                    "scale": 0.5
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "The skulls come down, and something cold comes out of them and through {leader}.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      3,
+                      6
+                    ],
+                    "damageType": "dark"
+                  },
+                  {
+                    "type": "addBuff",
+                    "buff": "chilled"
+                  }
+                ]
+              }
+            ]
           }
         ]
       },

@@ -411,6 +411,11 @@
             "type": "reputation",
             "faction": "merchants_guild",
             "amount": 100
+          },
+          {
+            "type": "reputation",
+            "faction": "nestors_bandits",
+            "amount": -50
           }
         ]
       },
@@ -480,12 +485,17 @@
     "choices": [
       {
         "label": "Expose him",
-        "text": "{Leader} points out the hollow weight. The inspector confiscates his scales, writes him up, and gives warm thanks.",
+        "text": "{Leader} points out the hollow weight. The inspector confiscates his scales and gives warm thanks. His cousin in the Watch gives {leader} a long, cold look.",
         "effects": [
           {
             "type": "reputation",
             "faction": "merchants_guild",
             "amount": 100
+          },
+          {
+            "type": "reputation",
+            "faction": "city_guard",
+            "amount": -25
           }
         ]
       },
@@ -753,15 +763,45 @@
     "text": "A battered merchant caravan limps through the gate: wagons scorched, guards bandaged, half the goods missing. A shaken trader is telling anyone who'll listen that the Thornfang ambushed them on the forest road, \"and they knew exactly when we'd come, to the hour!\"",
     "choices": [
       {
-        "label": "Help unload the wagons",
-        "text": "{Party} spends an hour hauling crates. The trader gives thanks and promises to put in a good word at the Guild.",
+        "label": "Help unload the wagons (1 TU)",
         "effects": [
           {
-            "type": "reputation",
-            "faction": "merchants_guild",
-            "amount": 75
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "text": "{Party} spends an hour hauling crates. The trader gives thanks and promises to put in a good word at the Guild.",
+                "effects": [
+                  {
+                    "type": "reputation",
+                    "faction": "merchants_guild",
+                    "amount": 75
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "A crate slips off the tailboard onto {leader}'s foot.",
+                "effects": [
+                  {
+                    "type": "reputation",
+                    "faction": "merchants_guild",
+                    "amount": 75
+                  },
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      2,
+                      4
+                    ],
+                    "damageType": "bludgeoning"
+                  }
+                ]
+              }
+            ]
           }
-        ]
+        ],
+        "tu": 1
       },
       {
         "label": "Ask about the ambush",
@@ -1126,7 +1166,7 @@
       },
       {
         "label": "Shoo the urchins off",
-        "text": "The urchins scatter, swearing. The vendor thanks {party} with an apple; the Rookery will remember.",
+        "text": "The urchins scatter, swearing. The vendor, who'd have lost the whole load, tells everyone at the Guild about {party}; the Rookery will remember too.",
         "effects": [
           {
             "type": "giveItem",
@@ -1136,7 +1176,7 @@
           {
             "type": "reputation",
             "faction": "merchants_guild",
-            "amount": 15
+            "amount": 50
           },
           {
             "type": "reputation",

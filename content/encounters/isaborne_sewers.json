@@ -830,21 +830,42 @@
             "key": "ley_runoff_report"
           }
         ],
-        "text": "A magister in blue cuffs listens, goes pale, and presses a few coins into {leader}'s hand. \"We'd be grateful if this stayed between us.\"",
         "effects": [
-          {
-            "type": "reputation",
-            "faction": "azure_conclave",
-            "amount": 75
-          },
-          {
-            "type": "giveItem",
-            "item": "gold",
-            "count": 15
-          },
           {
             "type": "markToday",
             "key": "ley_runoff_report"
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 2,
+                "text": "A magister in blue cuffs listens, goes pale, and presses a few coins into {leader}'s hand. \"We'd be grateful if this stayed between us.\"",
+                "effects": [
+                  {
+                    "type": "reputation",
+                    "faction": "azure_conclave",
+                    "amount": 75
+                  },
+                  {
+                    "type": "giveItem",
+                    "item": "gold",
+                    "count": 15
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "The magister listens, then asks a great many questions about what {party} was doing in the sewers under the Magisterium. No reward, and a note in a ledger somewhere.",
+                "effects": [
+                  {
+                    "type": "reputation",
+                    "faction": "azure_conclave",
+                    "amount": -25
+                  }
+                ]
+              }
+            ]
           }
         ]
       },
@@ -1056,11 +1077,36 @@
     "choices": [
       {
         "label": "Fish it out",
-        "text": "{Leader} fishes it out and rubs it clean. Its owner would surely pay to have it back. Old Sallow would surely pay more.",
         "effects": [
           {
-            "type": "giveItem",
-            "item": "lost_noble_signet"
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 2,
+                "text": "{Leader} fishes it out and rubs it clean. Its owner would surely pay to have it back. Old Sallow would surely pay more.",
+                "effects": [
+                  {
+                    "type": "giveItem",
+                    "item": "lost_noble_signet"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "Something in the silt bites. {Leader} comes up with the ring, and a fever.",
+                "effects": [
+                  {
+                    "type": "giveItem",
+                    "item": "lost_noble_signet",
+                    "count": 1
+                  },
+                  {
+                    "type": "addBuff",
+                    "buff": "rat_fever"
+                  }
+                ]
+              }
+            ]
           }
         ]
       },

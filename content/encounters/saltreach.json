@@ -410,16 +410,40 @@
             "key": "wind_shrine"
           }
         ],
-        "text": "The stone is warm. The road feels a little shorter.",
         "effects": [
           {
             "type": "markToday",
             "key": "wind_shrine"
           },
           {
-            "type": "addBuff",
-            "buff": "lucky",
-            "party": true
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "text": "The stone is warm. The road feels a little shorter.",
+                "effects": [
+                  {
+                    "type": "addBuff",
+                    "buff": "lucky",
+                    "party": true
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "The stone is scorching in the midday sun. {Leader} snatches {its} hand back, burned.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      1,
+                      3
+                    ],
+                    "damageType": "fire"
+                  }
+                ]
+              }
+            ]
           }
         ]
       },
@@ -1355,22 +1379,51 @@
     "choices": [
       {
         "label": "Bury him and take the ore",
-        "text": "{Party} buries him under a cairn and finishes his work.",
         "effects": [
           {
-            "type": "giveItem",
-            "item": "copper_ore",
-            "count": 3
-          },
-          {
-            "type": "giveItem",
-            "item": "silver_ore",
-            "count": 1
-          },
-          {
-            "type": "reputation",
-            "faction": "well_council",
-            "amount": 50
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "text": "{Party} buries him under a cairn and finishes his work.",
+                "effects": [
+                  {
+                    "type": "giveItem",
+                    "item": "copper_ore",
+                    "count": 3
+                  },
+                  {
+                    "type": "giveItem",
+                    "item": "silver_ore",
+                    "count": 1
+                  },
+                  {
+                    "type": "reputation",
+                    "faction": "well_council",
+                    "amount": 50
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "Halfway through the cairn, gnoll arrows come whistling out of the rocks: the gnolls are back for the rest of the ore.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      4,
+                      8
+                    ],
+                    "damageType": "piercing"
+                  },
+                  {
+                    "type": "reputation",
+                    "faction": "well_council",
+                    "amount": 50
+                  }
+                ]
+              }
+            ]
           }
         ]
       },
@@ -2292,7 +2345,7 @@
     "text": "The Shrine has become an infirmary. Lamplighters move between the wounded with water and lamps, and there are not enough of either.",
     "choices": [
       {
-        "label": "Help tend the wounded",
+        "label": "Help tend the wounded (1 TU)",
         "conditions": [
           {
             "type": "notDoneToday",
@@ -2319,7 +2372,8 @@
             "type": "giveXp",
             "scale": 0.5
           }
-        ]
+        ],
+        "tu": 1
       },
       {
         "label": "Give healing draughts (2)",
@@ -3897,22 +3951,54 @@
             "key": "solace_treasury"
           }
         ],
-        "text": "A thousand-year-old treasury, mostly emptied by thieves, but not entirely.",
         "effects": [
           {
             "type": "markToday",
             "key": "solace_treasury"
           },
           {
-            "type": "rollLoot",
-            "table": "solace_finds"
-          },
-          {
-            "type": "giveItem",
-            "item": "gold",
-            "count": [
-              20,
-              40
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "text": "A thousand-year-old treasury, mostly emptied by thieves, but not entirely.",
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "solace_finds"
+                  },
+                  {
+                    "type": "giveItem",
+                    "item": "gold",
+                    "count": [
+                      20,
+                      40
+                    ]
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "A pressure plate: old bronze blades scythe out of the wall. {Party} gets away with a few coins and a few cuts.",
+                "effects": [
+                  {
+                    "type": "giveItem",
+                    "item": "gold",
+                    "count": [
+                      5,
+                      15
+                    ]
+                  },
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      4,
+                      8
+                    ],
+                    "damageType": "slashing"
+                  }
+                ]
+              }
             ]
           }
         ]
@@ -4385,13 +4471,37 @@
             "key": "uncovered_street"
           },
           {
-            "type": "rollLoot",
-            "table": "solace_finds"
-          },
-          {
-            "type": "giveItem",
-            "item": "desert_glass",
-            "count": 2
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "solace_finds"
+                  },
+                  {
+                    "type": "giveItem",
+                    "item": "desert_glass",
+                    "count": 2
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "The glass-fused sand gives way under a shopfront, and {leader} goes down with it.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      4,
+                      8
+                    ],
+                    "damageType": "bludgeoning"
+                  }
+                ]
+              }
+            ]
           }
         ]
       },

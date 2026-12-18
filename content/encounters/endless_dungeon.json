@@ -424,11 +424,31 @@
     "choices": [
       {
         "label": "Drink and rest a moment",
-        "text": "The water is icy and wonderful. Wounds ache a little less.",
         "effects": [
           {
-            "type": "heal",
-            "fraction": 0.5
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "text": "The water is icy and wonderful. Wounds ache a little less.",
+                "effects": [
+                  {
+                    "type": "heal",
+                    "fraction": 0.5
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "The water tastes of iron, then of something worse. Not everything down here is clean.",
+                "effects": [
+                  {
+                    "type": "addBuff",
+                    "buff": "poisoned"
+                  }
+                ]
+              }
+            ]
           }
         ]
       },
@@ -519,17 +539,71 @@
     "choices": [
       {
         "label": "Ask her for advice",
-        "text": "\"Don't dawdle, dearie. Find the stairs, take the stairs. Every fifth floor something big sits on them: hit it till it stops.\" She pats {leader}'s arm and toddles off into the dark.",
         "effects": [
           {
-            "type": "addBuff",
-            "buff": "lucky"
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 1,
+                "text": "\"Don't dawdle, dearie. Find the stairs, take the stairs. Every fifth floor something big sits on them: hit it till it stops.\" She pats {leader}'s arm and toddles off into the dark.",
+                "effects": [
+                  {
+                    "type": "addBuff",
+                    "buff": "lucky"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "\"Advice? Here's advice, dearie: don't ask. It costs.\" She takes a coin for it, too.",
+                "effects": [
+                  {
+                    "type": "if",
+                    "conditions": [
+                      {
+                        "type": "hasItem",
+                        "item": "gold",
+                        "count": 5
+                      }
+                    ],
+                    "then": [
+                      {
+                        "type": "takeItem",
+                        "item": "gold",
+                        "count": 5
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
           }
         ]
       },
       {
         "label": "Wish her luck",
-        "text": "\"Luck's for the shallow floors, dearie.\" She cackles and is gone."
+        "text": "\"Luck's for the shallow floors, dearie.\" She cackles and is gone.",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3
+              },
+              {
+                "weight": 1,
+                "text": "She stops, digs in her apron, and presses something into {leader}'s hand. \"For manners.\"",
+                "effects": [
+                  {
+                    "type": "giveItem",
+                    "item": "healing_draught",
+                    "count": 1
+                  }
+                ]
+              }
+            ]
+          }
+        ]
       }
     ]
   }

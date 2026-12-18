@@ -16,18 +16,47 @@
     "choices": [
       {
         "label": "Open the crate",
-        "text": "{Leader} pries the broken boards apart and rummages through the straw.",
         "effects": [
           {
-            "type": "rollLoot",
-            "table": "supply_crate",
-            "rolls": 1,
-            "extraRollChance": 0.25
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "text": "{Leader} pries the broken boards apart and rummages through the straw.",
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "supply_crate",
+                    "rolls": 1,
+                    "extraRollChance": 0.25
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "The quartermaster catches {leader} elbow-deep in the straw. \"That's Guild property!\" A fine, and a lecture.",
+                "effects": [
+                  {
+                    "type": "takeItem",
+                    "item": "gold",
+                    "count": 5
+                  }
+                ]
+              }
+            ]
           }
         ]
       },
       {
-        "label": "Leave it for the quartermaster"
+        "label": "Leave it for the quartermaster",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "adventurers_guild",
+            "amount": 15
+          }
+        ],
+        "text": "The quartermaster finds it untouched and notes who was honest."
       }
     ]
   },

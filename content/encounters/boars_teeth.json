@@ -551,15 +551,39 @@
     "choices": [
       {
         "label": "Search the field",
-        "text": "{Party} picks through what the crows have left.",
         "effects": [
           {
-            "type": "rollLoot",
-            "table": "pk_legion_spoils"
-          },
-          {
-            "type": "rollLoot",
-            "table": "pk_boar_parts"
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "text": "{Party} picks through what the crows have left.",
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "pk_legion_spoils"
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "pk_boar_parts"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "A war-boar that wasn't quite dead heaves up out of the mud and gores {leader} before it dies.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      4,
+                      8
+                    ],
+                    "damageType": "piercing"
+                  }
+                ]
+              }
+            ]
           }
         ]
       },
@@ -869,19 +893,53 @@
     "text": "On top of the Shieldgate wall, the Greyhelm wardens are drilling with hammers and crossbows, the clatter echoing down the canyon. Warden Kira, at the end of the line, waves {party} up.",
     "choices": [
       {
-        "label": "Join the drill",
-        "text": "An hour of hammer-drill with dwarves who never seem to tire. {Party} comes down sore, and somewhat better at it.",
+        "label": "Join the drill (1 TU)",
         "effects": [
           {
-            "type": "reputation",
-            "faction": "greyhelm_dwarves",
-            "amount": 50
-          },
-          {
-            "type": "giveXp",
-            "scale": 0.5
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 2,
+                "text": "An hour of hammer-drill with dwarves who never seem to tire. {Party} comes down sore, and somewhat better at it.",
+                "effects": [
+                  {
+                    "type": "reputation",
+                    "faction": "greyhelm_dwarves",
+                    "amount": 50
+                  },
+                  {
+                    "type": "giveXp",
+                    "scale": 0.5
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "Dwarven drill is not for the soft. {Party} comes down sore, and a little bruised.",
+                "effects": [
+                  {
+                    "type": "reputation",
+                    "faction": "greyhelm_dwarves",
+                    "amount": 50
+                  },
+                  {
+                    "type": "giveXp",
+                    "scale": 0.5
+                  },
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      2,
+                      4
+                    ],
+                    "damageType": "bludgeoning"
+                  }
+                ]
+              }
+            ]
           }
-        ]
+        ],
+        "tu": 1
       },
       {
         "label": "Wave back"
@@ -967,7 +1025,7 @@
     "text": "A forge-apprentice is struggling up a stair with a sack of coal bigger than he is. \"Forgemaster needs this an hour ago,\" he gasps.",
     "choices": [
       {
-        "label": "Carry it down to the Deep Forge",
+        "label": "Carry it down to the Deep Forge (1 TU)",
         "text": "Forgemaster Durgan grunts thanks without looking up, then looks up, and grunts again, slightly warmer.",
         "effects": [
           {
@@ -980,7 +1038,8 @@
             "item": "gold",
             "count": 6
           }
-        ]
+        ],
+        "tu": 1
       },
       {
         "label": "Wish him luck"
@@ -1662,8 +1721,32 @@
         "label": "Search the travellers' things",
         "effects": [
           {
-            "type": "rollLoot",
-            "table": "pk_yeti_larder"
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "pk_yeti_larder"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "A roar from the cave mouth: the yeti is home. {Party} grabs nothing and runs, clawed on the way out.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      5,
+                      9
+                    ],
+                    "damageType": "slashing"
+                  }
+                ]
+              }
+            ]
           }
         ]
       },
@@ -1835,17 +1918,46 @@
     "choices": [
       {
         "label": "Gather ember lichen",
-        "text": "The lichen comes away warm in {leader}'s hand.",
         "effects": [
           {
-            "type": "giveItem",
-            "item": "ember_lichen",
-            "count": 1
-          },
-          {
-            "type": "removeBuff",
-            "buff": "frostbitten",
-            "party": true
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "text": "The lichen comes away warm in {leader}'s hand.",
+                "effects": [
+                  {
+                    "type": "giveItem",
+                    "item": "ember_lichen",
+                    "count": 1
+                  },
+                  {
+                    "type": "removeBuff",
+                    "buff": "frostbitten",
+                    "party": true
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "A vent gusts without warning and scalds {leader}'s hands. No lichen, but at least they're warm.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      3,
+                      6
+                    ],
+                    "damageType": "fire"
+                  },
+                  {
+                    "type": "removeBuff",
+                    "buff": "frostbitten",
+                    "party": true
+                  }
+                ]
+              }
+            ]
           }
         ]
       },
@@ -1856,8 +1968,13 @@
             "type": "removeBuff",
             "buff": "frostbitten",
             "party": true
+          },
+          {
+            "type": "heal",
+            "fraction": 0.2
           }
-        ]
+        ],
+        "text": "Hands held over the steam until the feeling comes back. A good rest, too."
       }
     ]
   },
@@ -2164,12 +2281,36 @@
     "choices": [
       {
         "label": "Follow the marks",
-        "text": "The marks lead to a dry niche with a satchel left in it: spare chalk, a stub of candle, a half-eaten biscuit, and a note: \"PELL WAS HERE (AGAIN).\"",
         "effects": [
           {
-            "type": "giveItem",
-            "item": "greyhelm_chalk",
-            "count": 2
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "text": "The marks lead to a dry niche with a satchel left in it: spare chalk, a stub of candle, a half-eaten biscuit, and a note: \"PELL WAS HERE (AGAIN).\"",
+                "effects": [
+                  {
+                    "type": "giveItem",
+                    "item": "greyhelm_chalk",
+                    "count": 2
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "The marks lead to a passage that has collapsed since they were drawn. Rocks come down on {leader}.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      3,
+                      6
+                    ],
+                    "damageType": "bludgeoning"
+                  }
+                ]
+              }
+            ]
           }
         ]
       },
@@ -4062,11 +4203,35 @@
       },
       {
         "label": "Search the floor",
-        "text": "{Leader} turns over a few loose stones.",
         "effects": [
           {
-            "type": "rollLoot",
-            "table": "pk_scar_dig"
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "text": "{Leader} turns over a few loose stones.",
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "pk_scar_dig"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "A loose slab tips under {leader}'s foot, into a hollow full of sharp old stone.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      3,
+                      6
+                    ],
+                    "damageType": "bludgeoning"
+                  }
+                ]
+              }
+            ]
           }
         ]
       },

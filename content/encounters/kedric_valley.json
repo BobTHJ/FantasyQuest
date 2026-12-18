@@ -333,24 +333,49 @@
     "text": "A band of pilgrims in grey travelling cloaks is walking the King's Road toward the Wayside Shrine at Derrick's Mill, singing as they go.",
     "choices": [
       {
-        "label": "Walk with them a while",
-        "text": "{Party} walks with the pilgrims for a few miles. At the parting, the eldest lays a hand on {leader}'s head and blesses the journey.",
+        "label": "Walk with them a while (1 TU)",
         "effects": [
           {
-            "type": "addBuff",
-            "buff": "pilgrims_blessing",
-            "party": true
-          },
-          {
-            "type": "reputation",
-            "faction": "radiant_order",
-            "amount": 25
-          },
-          {
-            "type": "giveXp",
-            "scale": 0.5
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "text": "{Party} walks with the pilgrims for a few miles. At the parting, the eldest lays a hand on {leader}'s head and blesses the journey.",
+                "effects": [
+                  {
+                    "type": "addBuff",
+                    "buff": "pilgrims_blessing",
+                    "party": true
+                  },
+                  {
+                    "type": "reputation",
+                    "faction": "radiant_order",
+                    "amount": 25
+                  },
+                  {
+                    "type": "giveXp",
+                    "scale": 0.5
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "Hours of hymns at a pilgrim's pace, and nothing but blisters to show for it.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      1,
+                      2
+                    ],
+                    "damageType": "bludgeoning"
+                  }
+                ]
+              }
+            ]
           }
-        ]
+        ],
+        "tu": 1
       },
       {
         "label": "Share some food",
@@ -1684,7 +1709,7 @@
     "text": "Sergeant Aldric has the village lads drilling on the green with spears and pitchforks. \"You there! Show these farmers how it's done.\"",
     "choices": [
       {
-        "label": "Join the drill",
+        "label": "Join the drill (1 TU)",
         "text": "An hour of drill, and the farmers are standing a little straighter. So is {leader}.",
         "effects": [
           {
@@ -1701,7 +1726,8 @@
             "buff": "steady_aim",
             "party": true
           }
-        ]
+        ],
+        "tu": 1
       },
       {
         "label": "Another time"
@@ -1759,16 +1785,45 @@
     "choices": [
       {
         "label": "Walk him back to the shrine",
-        "text": "Sister Anwen sighs, thanks {party}, and blesses everyone, the trough included.",
         "effects": [
           {
-            "type": "heal",
-            "fraction": 0.25
-          },
-          {
-            "type": "reputation",
-            "faction": "radiant_order",
-            "amount": 25
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 2,
+                "text": "Sister Anwen sighs, thanks {party}, and blesses everyone, the trough included.",
+                "effects": [
+                  {
+                    "type": "heal",
+                    "fraction": 0.25
+                  },
+                  {
+                    "type": "reputation",
+                    "faction": "radiant_order",
+                    "amount": 25
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "Halfway there he mistakes {leader} for a demon and lands a surprisingly good punch. Sister Anwen apologises for him.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      1,
+                      3
+                    ],
+                    "damageType": "bludgeoning"
+                  },
+                  {
+                    "type": "reputation",
+                    "faction": "radiant_order",
+                    "amount": 25
+                  }
+                ]
+              }
+            ]
           }
         ]
       },
@@ -2357,12 +2412,33 @@
       },
       {
         "label": "Laugh at her",
-        "text": "\"Laugh, will you?\" She flicks a bone at {leader}. A chill runs down {its} spine.",
         "effects": [
           {
-            "type": "addBuff",
-            "buff": "unlucky",
-            "party": true
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 2,
+                "text": "\"Laugh, will you?\" She flicks a bone at {leader}. A chill runs down {its} spine.",
+                "effects": [
+                  {
+                    "type": "addBuff",
+                    "buff": "unlucky",
+                    "party": true
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "She stares, then cackles louder than {leader} did. \"Nerve! Haven't seen nerve in years.\" She spits on {leader}'s blade for free.",
+                "effects": [
+                  {
+                    "type": "addBuff",
+                    "buff": "fortune_favored",
+                    "party": true
+                  }
+                ]
+              }
+            ]
           }
         ]
       },
