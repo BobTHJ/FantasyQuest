@@ -927,6 +927,10 @@ export function validate(db, { onRef = null } = {}) {
     const at = where(b);
     if (!BUFF_KINDS[b.kind]) errors.push(`${at}: "kind" should be one of ${Object.keys(BUFF_KINDS).join(', ')}`);
     if (b.stackLimit !== undefined && !(Number.isInteger(b.stackLimit) && b.stackLimit >= 0)) errors.push(`${at}: "stackLimit" should be a whole number (0 = unlimited)`);
+    for (const [k, n] of Object.entries(b.skillBonuses ?? {})) {
+      if (!db.skills?.[k]) errors.push(`${at}: skill bonus for unknown skill "${k}"`);
+      else if (typeof n !== 'number') errors.push(`${at}: skillBonuses: "${k}" should be a number`);
+    }
     const d = b.duration;
     if (!d || !DURATION_TYPES[d.type]) errors.push(`${at}: "duration" needs a "type": ${Object.keys(DURATION_TYPES).join(', ')}`);
     else if (d.type !== 'ongoing' && !(typeof d.amount === 'number' && d.amount > 0)) errors.push(`${at}: duration "amount" should be more than 0`);

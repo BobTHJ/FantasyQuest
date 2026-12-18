@@ -2931,7 +2931,7 @@ function skillCard(game, id, edit, view) {
   const { db } = game;
   const skill = db.skills[id];
   const lv = game.skillLevel(id);
-  const from = [lv.learned && `${lv.learned} learned`, lv.classes && `${lv.classes} from classes`, lv.gear && `+${lv.gear} from gear`].filter(Boolean).join(', ');
+  const from = [lv.learned && `${lv.learned} learned`, lv.classes && `${lv.classes} from classes`, lv.gear && `+${lv.gear} from gear`, lv.buff && `+${lv.buff} from a potion (24 hours)`].filter(Boolean).join(', ');
   const type = skillType(skill);
   const act = (fn) => { const err = fn(); if (err) alertLine(err); };
   const prog = game.skillTraining()[id];

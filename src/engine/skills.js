@@ -9,7 +9,8 @@
 // Skill level = levels learned (skill potions: effect { "type": "learnSkill", "skill": "alchemy" }; learning a
 // skill again raises its level) + levels from class abilities ("skills": [{ "skill": "foraging", "levels": 1 }],
 // × times received) + gear bonuses ("skillBonuses": { "foraging": 1 }; only for skills the character knows, unless the
-// skill has "gearGrants": true).
+// skill has "gearGrants": true) + buffs ("skillBonuses" on a buff definition, e.g. a skill potion's 24-hour +1: these
+// count even for a skill the character doesn't know, so they can use it while the buff lasts).
 //
 // GATHERING: locations and story encounters can be gathering points:
 //   "gathering": [{ "skill": "foraging", "table": "forest_forage", "rolls": 1, "extraRollChance": 0.1, "tu": 1, "minLevel": 1,
@@ -87,13 +88,21 @@ export function skillLevel(db, pc, skillId) {
   }
   const max = Math.floor(Number(db.skills?.[skillId]?.maxLevel ?? 0));
   const base = max > 0 ? Math.min(max, learned + classes) : learned + classes;
+  // Buffs with "skillBonuses" (skill potions): always count, known skill or not, until they run out.
+  let buff = 0;
+  const now = Date.now();
+  for (const b of pc?.buffs ?? []) {
+    if (b?.expiresAt != null && b.expiresAt <= now) continue;
+    buff += Number(db.buffs?.[b?.id]?.skillBonuses?.[skillId] ?? 0) * Math.max(1, Number(b?.stacks ?? 1));
+  }
   let gear = 0;
-  // Gear bonuses count only for skills the character knows, unless the skill says gear can grant it ("gearGrants": true).
-  if (base > 0 || db.skills?.[skillId]?.gearGrants) {
+  // Gear bonuses count only for skills the character knows (a buff counts), unless the skill says gear can grant it
+  // ("gearGrants": true).
+  if (base > 0 || buff > 0 || db.skills?.[skillId]?.gearGrants) {
     for (const id of Object.values(pc?.equipment ?? {})) gear += Number(db.items?.[id]?.skillBonuses?.[skillId] ?? 0);
     for (const t of pc?.talents ?? []) gear += Number(db.talents?.[t]?.skillBonuses?.[skillId] ?? 0); // party talents
   }
-  return { learned, classes, gear, total: Math.max(0, base + gear) };
+  return { learned, classes, gear, buff, total: Math.max(0, base + gear + buff) };
 }
 
 /** Skill ids the character knows (level 1+), in content order. */

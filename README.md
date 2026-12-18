@@ -1359,9 +1359,13 @@ Skills are content (`content/skills/`, **Content → Skills**). They're used **o
 (`"tu"`, default 1).
 
 **Skill level** is the sum of:
-- levels **learned**: a skill potion uses the effect `{ "type": "learnSkill", "skill": "alchemy" }`, and learning a skill again raises it a level;
+- levels **learned**: from skill trainers, or the effect `{ "type": "learnSkill", "skill": "alchemy" }` (story and quest rewards); learning a skill again raises it a level;
 - levels from **class abilities**: `"skills": [{ "skill": "foraging", "levels": 1 }]` on an ability, × times received;
 - **gear bonuses**: `"skillBonuses": { "foraging": 1 }` on an item. Gear only boosts skills the character already knows.
+- **buff bonuses**: `"skillBonuses": { "mining": 1 }` on a buff definition. These count even for a skill the character
+  doesn't know, so they can use it while the buff lasts. **Skill potions** work this way: each adds its
+  `skill_draught_<skill>` buff (`content/buffs/skill_potions.json`), **+1 to the skill for 24 hours** (real time). Another
+  potion of the same kind restarts the timer instead of stacking. Trainers ignore it: they teach the next real level.
 
 `"maxLevel"` caps a skill (0 = unlimited). The character page has a **📘 Skills** tab, grouped by type.
 
