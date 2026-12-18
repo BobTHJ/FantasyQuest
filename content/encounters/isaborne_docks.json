@@ -858,6 +858,55 @@
         ]
       },
       {
+        "label": "Ask what Nestor's people have seen at the Mission",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "nestor_vs_choir"
+          },
+          {
+            "type": "flag",
+            "flag": "brine_started"
+          },
+          {
+            "type": "notFlag",
+            "flag": "brine_choir_defeated"
+          },
+          {
+            "type": "notFlag",
+            "flag": "omen_nestor_watch"
+          }
+        ],
+        "text": "The needles stop. \"Krake's had us watching the Mission since that crate,\" the eldest says quietly. \"The widows go in at dusk. They don't come out the front. Something under that kitchen floor, dearie.\"",
+        "effects": [
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "notFlag",
+                "flag": "omen_nestor_watch"
+              }
+            ],
+            "then": [
+              {
+                "type": "text",
+                "text": "🌊 Nestor's lookouts have seen the Mission's widows vanish below the kitchen floor every night."
+              },
+              {
+                "type": "setFlag",
+                "flag": "omen_nestor_watch"
+              },
+              {
+                "type": "factionStat",
+                "faction": "brine_choir",
+                "stat": "omens",
+                "amount": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
         "label": "Tip a hat and move on"
       }
     ]
@@ -1065,12 +1114,6 @@
                     "text": "Somewhere under the harbour, something has begun to stir. (The Brine Choir's ritual clock, The Tide Rises, now climbs a little every day. Disrupt their rituals to push it back.)"
                   }
                 ]
-              }
-            ],
-            "else": [
-              {
-                "type": "text",
-                "text": "Another green idol, fresh-carved and barnacle-crusted like the last. The Brine Choir is still dropping them into the harbour. The fishermen throw it back, spitting."
               }
             ]
           }
@@ -1531,7 +1574,7 @@
       },
       {
         "type": "flag",
-        "flag": "brine_choir_defeated"
+        "flag": "brine_choir_ever_defeated"
       },
       {
         "type": "notSeen",
@@ -2980,13 +3023,39 @@
         "text": "The avatar sinks back into the pool with a sound like the whole sea sighing. Morwenna's hymn dies with her. The green light goes out. In the silence, {leader} finds her hymnal floating on the black water."
       },
       {
-        "type": "giveItem",
-        "item": "choir_hymnal",
-        "count": 1
+        "type": "if",
+        "conditions": [
+          {
+            "type": "not",
+            "conditions": [
+              {
+                "type": "hasItem",
+                "item": "choir_hymnal",
+                "count": 1
+              }
+            ]
+          }
+        ],
+        "then": [
+          {
+            "type": "giveItem",
+            "item": "choir_hymnal",
+            "count": 1
+          }
+        ]
       },
       {
         "type": "setFlag",
         "flag": "brine_choir_defeated"
+      },
+      {
+        "type": "setFlag",
+        "flag": "brine_choir_ever_defeated"
+      },
+      {
+        "type": "record",
+        "record": "brine_choir_defeats",
+        "value": 1
       },
       {
         "type": "clearFlag",
@@ -3631,7 +3700,7 @@
     "choices": [
       {
         "label": "Tell Inspector Dunmore",
-        "text": "Dunmore listens grimly and raids the warehouse that night. They find salt, candles and a half-burned hymnal, but the singers are gone. Still, the Choir has lost a hiding place.",
+        "text": "Dunmore listens grimly and raids the warehouse that night. They find salt, candles and a half-burned hymnal, but the singers are gone. Still, the Choir has lost a hiding place, and Dunmore means to keep his officers on the waterfront. (If Drowned Night comes, the Guard will be there to help drive the sea back.)",
         "effects": [
           {
             "type": "reputation",
@@ -3651,7 +3720,35 @@
         ]
       },
       {
-        "label": "Keep it quiet for now"
+        "label": "Keep it quiet and watch the warehouse",
+        "text": "{Party} keeps out of sight across the row. By nightfall three more sea-green scarves have come and gone, and one of them left by the back way, toward the Seamen's Mission.",
+        "effects": [
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "notFlag",
+                "flag": "omen_drop_point"
+              }
+            ],
+            "then": [
+              {
+                "type": "text",
+                "text": "🌊 The warehouse is how the Choir passes word around the Docks, and every message runs back to the Mission."
+              },
+              {
+                "type": "setFlag",
+                "flag": "omen_drop_point"
+              },
+              {
+                "type": "factionStat",
+                "faction": "brine_choir",
+                "stat": "omens",
+                "amount": 1
+              }
+            ]
+          }
+        ]
       }
     ]
   },

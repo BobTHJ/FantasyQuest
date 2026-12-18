@@ -1000,7 +1000,7 @@
     ],
     "startText": "After weeks of storms, a black tide rolls into the harbour. The fishermen won't put out, and things are coming up out of the water.",
     "endText": "The black tide slides back out to sea. The harbour is grey again.",
-    "description": "A storm-season black tide in the harbour: Brine Choir raids on the Docks, the drowned walking on the Shoreline, things in the sewer outfalls, and the Drowned Grotto open under the cliffs, where the Tide-Caller sings. Kill her to end it early. It lasts five game days.",
+    "description": "A storm-season black tide in the harbour: Brine Choir raids on the Docks, the drowned walking on the Shoreline, things in the sewer outfalls, and the Tide-Caller's Cave open under the cliffs, where the Tide-Caller sings. Kill her to end it early. It lasts five game days.",
     "connections": [
       {
         "from": "isaborne_shoreline",
@@ -1859,5 +1859,118 @@
       }
     },
     "notice": "THE FESTIVAL OF FAR FIRES in the Encampment. Food from a dozen lands. All are welcome."
+  },
+  {
+    "id": "brine_choir_cycle",
+    "name": "The Brine Choir",
+    "icon": "🐙",
+    "secret": true,
+    "description": "The Brine Choir storyline's own clock, kept for each party (never announced). It runs while the storyline is open and ends when The Song Beneath the Waves is turned in. 40 game days later it starts again and resets the storyline (omens, the Tide, its flags and quests, the Mission cellar's tunnel and the way to the Drowned Grotto), so the Choir can be found and defeated again. The record brine_choir_defeats counts how many times the party has beaten them.",
+    "triggers": [
+      {
+        "type": "conditions",
+        "conditions": []
+      }
+    ],
+    "cooldownDays": 40,
+    "endConditions": [
+      {
+        "type": "quest",
+        "quest": "brine_main"
+      }
+    ],
+    "onStart": [
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "brine_choir_defeated"
+          },
+          {
+            "type": "notFlag",
+            "flag": "brine_choir_ever_defeated"
+          }
+        ],
+        "then": [
+          {
+            "type": "setFlag",
+            "flag": "brine_choir_ever_defeated"
+          },
+          {
+            "type": "record",
+            "record": "brine_choir_defeats",
+            "value": 1
+          }
+        ]
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "brine_cycle_complete"
+          }
+        ],
+        "then": [
+          {
+            "type": "resetStoryline",
+            "flags": [
+              "brine_started",
+              "brine_tide_started",
+              "brine_choir_defeated",
+              "brine_song_learned",
+              "brine_drop_point_raided",
+              "singing_stone_destroyed",
+              "found_mission_tunnel",
+              "brine_cycle_complete"
+            ],
+            "flagPrefixes": [
+              "omen_"
+            ],
+            "factionStats": [
+              "brine_choir"
+            ],
+            "quests": [
+              "brine_main",
+              "morwenna_letters"
+            ],
+            "items": [
+              "mourning_letter"
+            ],
+            "paths": [
+              {
+                "from": "docks_seamens_mission",
+                "to": "docks_sea_caves"
+              },
+              {
+                "from": "isaborne_docks",
+                "to": "docks_sea_caves"
+              },
+              {
+                "from": "docks_sea_caves",
+                "to": "docks_seamens_mission"
+              }
+            ],
+            "seen": [
+              "caves_path_weed_curtain"
+            ],
+            "visits": [
+              "sea_caves_weed_curtain"
+            ]
+          },
+          {
+            "type": "text",
+            "text": "🌊 Word on the Docks: the Seamen's Mission has opened its doors again, under a new Sister who has taken the old one's name. She hums all the time, the same tune, over and over."
+          }
+        ]
+      }
+    ],
+    "onEnd": [
+      {
+        "type": "setFlag",
+        "flag": "brine_cycle_complete"
+      }
+    ]
   }
 ]

@@ -62,7 +62,9 @@ export const effectTypes = {
   endEvent: { apply: (ctx, e) => endEvent(ctx, e.event), refs: (e) => [['events', e.event]] },
   // Start a storyline over (a city restored to peace…): forget its flags, faction stats, quests, records and items.
   // { "flags": [...], "flagPrefixes": ["secret_"], "factionStats": ["gilded_chamber", "necromancer.dread"],
-  //   "quests": [...], "questPrefixes": ["throne_"], "records": [...], "items": [...] }
+  //   "quests": [...], "questPrefixes": ["throne_"], "records": [...], "items": [...],
+  //   "paths": [{ "from", "to" }] (close routes opened by "openPath"), "seen": [encounter ids] (forget discovery
+  //   encounters, so their routes close again), "visits": [location ids] (forget sub-locations the party has been in) }
   resetStoryline: {
     apply(ctx, e) {
       const s = ctx.state;
@@ -73,6 +75,9 @@ export const effectTypes = {
       for (const p of e.questPrefixes ?? []) for (const q of Object.keys(s.quests ?? {})) if (q.startsWith(p)) delete s.quests[q];
       for (const r of e.records ?? []) delete s.records?.[r];
       for (const i of e.items ?? []) delete s.inventory?.[i];
+      for (const p of e.paths ?? []) { const list = s.openedPaths?.[p?.from]; if (list) s.openedPaths[p.from] = list.filter((x) => x !== p.to); }
+      for (const id of e.seen ?? []) if (s.seen) delete s.seen[id];
+      for (const id of e.visits ?? []) if (s.visits) delete s.visits[id];
     },
   },
   discover: {

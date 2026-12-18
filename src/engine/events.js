@@ -13,6 +13,8 @@
 //   "endConditions"?: [...],          ends early when these pass
 //   "cooldownDays"?: 20,              game days after it ends before it can start again
 //   "once"?: true,                    only ever happens once
+//   "secret"?: true,                  never announced: no start/end notices (give it no "zones" so it shows no badge or
+//                                     notice-board line either). For a party's own storyline clock, e.g. the Brine Choir.
 //   "conditions"?: [...],             the party only sees it while these pass (e.g. friends of the village)
 //   "onlyInStates"?: { "zone": [states] }, "notInStates"?: { "zone": [states] },   (not while a zone is otherwise)
 //   "priceFactor"?: 0.85,             shops in its zones
@@ -63,7 +65,7 @@ export function startEvent(ctx, id, { start = Date.now(), end = undefined, seaso
   const prev = recOf(ctx.state, id) ?? {};
   const until = end !== undefined ? end : ev.days ? start + ev.days * GAME_DAY_MS : null;
   (ctx.state.events ??= {})[id] = { ...prev, start, end: until, endedAt: null, seasonStart: seasonStart ?? prev.seasonStart ?? null, times: (prev.times ?? 0) + 1, lastDaily: null };
-  if (eventActive(ctx.db, ctx.state, id) && nearby(ctx.db, ctx.state, ev)) {
+  if (!ev.secret && eventActive(ctx.db, ctx.state, id) && nearby(ctx.db, ctx.state, ev)) {
     ctx.log(`${ev.icon ?? '🎉'} ${ev.name}${ev.startText ? `: ${ev.startText}` : ''}`, 'system');
   }
   runEffects?.(ctx, ev.onStart);
@@ -74,7 +76,7 @@ export function endEvent(ctx, id, { at = Date.now(), quiet = false } = {}) {
   if (!ev || !r || r.endedAt != null) return;
   const seen = eventActive(ctx.db, ctx.state, id, Math.max(r.start, at - 1)) && nearby(ctx.db, ctx.state, ev);
   r.endedAt = at;
-  if (!quiet && ev.endText && seen) ctx.log(`${ev.icon ?? '🎉'} ${ev.endText}`, 'narration');
+  if (!quiet && !ev.secret && ev.endText && seen) ctx.log(`${ev.icon ?? '🎉'} ${ev.endText}`, 'narration');
   runEffects?.(ctx, ev.onEnd);
 }
 
@@ -179,7 +181,7 @@ const daysText = (n) => (n <= 1 ? 'within the day' : `in about ${Math.round(n)} 
 export function eventNotices(db, state, zones, { now = Date.now(), horizonDays = 45 } = {}) {
   const lines = [];
   for (const ev of Object.values(db.events ?? {})) {
-    if (!(ev.zones ?? []).some((z) => zones.includes(z))) continue;
+    if (ev.secret || !(ev.zones ?? []).some((z) => zones.includes(z))) continue;
     const where = whereText(db, ev, zones);
     if (eventActive(db, state, ev.id, now)) {
       const r = recOf(state, ev.id);
