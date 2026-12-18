@@ -605,7 +605,7 @@ export function describeEffects(db, effects = [], { state = null, quest = false 
       case 'gainPet': out.push({ text: `New pet: ${e.name ?? label(db.pets?.[e.pet], e.pet)}`, icon: { kind: 'pets', id: e.pet }, tone: 'good' }); break;
       case 'gainCompanion': out.push({ text: `${label(db.companions?.[e.companion], e.companion)} joins the party`, icon: { kind: 'companions', id: e.companion }, tone: 'good' }); break;
       case 'summonCompanion': out.push({ text: 'A creature joins the fight', tone: 'good' }); break;
-      case 'revive': out.push({ text: 'Revives a Dead party member', tone: 'good' }); break;
+      case 'revive': out.push({ text: e.pets ? 'Revives a Dead pet' : 'Revives a Dead party member', tone: 'good' }); break;
       case 'addRandomBuff': out.push({ text: 'A random blessing', tone: 'good', personal: true }); break;
       case 'takeItemOfType': out.push({ text: `Hand over ${e.count > 1 ? `${e.count} items` : 'an item'} (${[e.itemType, e.tag].filter(Boolean).join(', ')})`, tone: 'bad' }); break;
       case 'hurt': out.push({ text: `Hurt: ${Array.isArray(e.amount) ? e.amount.join('–') : e.amount ?? 1} damage`, tone: 'bad', personal: true }); break;

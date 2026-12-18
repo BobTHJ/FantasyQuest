@@ -1015,11 +1015,13 @@ export function createGame(db, initialState, { onChange } = {}) {
   }
 
   const revives = (item) => (item?.use?.effects ?? []).some((e) => e?.type === 'revive');
+  // A revive with "pets": true (the Pet Refresh potion) only works on Dead pets.
+  const revivable = (item) => deadMembers(state).filter((m) => !(item?.use?.effects ?? []).some((e) => e?.type === 'revive' && e.pets) || m.isPet);
 
   /** Who an inventory item can be used on: [{ key, name }] (party members; the Dead for revive items). */
   function useTargets(itemId) {
     const item = db.items?.[itemId];
-    if (revives(item)) return deadMembers(state).map((m) => ({ key: keyOf(state, m), name: m.name }));
+    if (revives(item)) return revivable(item).map((m) => ({ key: keyOf(state, m), name: m.name }));
     return partyMembers(state).filter((m) => !m.dead && (!m.isPet || true)).map((m) => ({ key: keyOf(state, m), name: m === leaderOf(state) ? `${m.name} (leader)` : m.name }));
   }
 
@@ -1035,8 +1037,9 @@ export function createGame(db, initialState, { onChange } = {}) {
     const blocked = itemUseBlocker(itemId);
     if (blocked) return blocked;
     const reviving = revives(item);
-    const target = targetKey == null ? (reviving ? deadMembers(state)[0] : leaderOf(state)) : who(targetKey);
-    if (reviving && !target?.dead) return 'No one in the party is Dead.';
+    const target = targetKey == null ? (reviving ? revivable(item)[0] : leaderOf(state)) : who(targetKey);
+    if (reviving && !target?.dead) return revivable(item).length || !(item.use.effects ?? []).some((e) => e?.type === 'revive' && e.pets) ? 'No one in the party is Dead.' : 'No pet in the party is Dead.';
+    if (reviving && !revivable(item).includes(target)) return `The ${item.name ?? itemId} only works on pets.`;
     if (!target || (!reviving && target.dead)) return 'They are Dead: revive them first.';
     const spent = spendInventoryCharge(db, state, itemId);
     if (!spent.ok) return spent.reason;

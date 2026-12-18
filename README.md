@@ -1815,6 +1815,9 @@ choose an action for each of them on their turn ("Bram's turn"). The code is in 
   stay in the party, greyed out and marked Dead in the sidebar, but can't fight or act until revived (the
   `{ "type": "revive", "hp": 0.25 }` effect: the example **Revival Draught** and **Resurrection** skill) or until
   the whole party falls (everyone wakes up at Home). Resting doesn't revive.
+- **Pets only:** `{ "type": "revive", "hp": 0.5, "pets": true }` revives only a Dead pet (a Dead PC is never picked).
+  The **Pet Refresh** potion (uncommon) uses it: sold by Mara (Greenwood Village), Tolly Brask (Derrick's Mill), Aurelie
+  Vance (the Crooked Alembic, Isaborne) and Tamsin Reed (Halward's Well), and a 2% extra drop from every humanoid.
 - **Home** (Settings → Home, `respawnLocation`): there, 👥 **Party** lets companions leave the party (they wait at
   Home) and rejoin. Menu → 👥 Party lists everyone anywhere.
 

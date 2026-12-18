@@ -528,10 +528,15 @@ export function reviveMember(ctx, who, fraction = REVIVE_HP) {
   return true;
 }
 
-/** Effect { "type": "revive", "hp": 0.25 }: revives the chosen member (ctx.reviveTarget) or the first Dead one. */
+/**
+ * Effect { "type": "revive", "hp": 0.25 }: revives the chosen member (ctx.reviveTarget) or the first Dead one.
+ * "pets": true only revives pets (the Pet Refresh potion).
+ */
 export function reviveEffect(ctx, e) {
   const { state } = ctx;
-  const target = (ctx.reviveTarget && memberByKey(state, ctx.reviveTarget)?.who) || deadMembers(state)[0];
+  const ok = (m) => m && (!e.pets || m.isPet);
+  const chosen = ctx.reviveTarget && memberByKey(state, ctx.reviveTarget)?.who;
+  const target = (ok(chosen) && chosen) || deadMembers(state).find(ok);
   if (!target?.dead) { ctx.log('There is no one to revive.', 'system'); return; }
   reviveMember(ctx, target, e.hp ?? REVIVE_HP);
 }
