@@ -2595,7 +2595,7 @@ function moneyChip(game) {
 
 /** A shopkeeper's screen: Buy (their wares) and Sell (the party's items), with the party's money at the top. */
 /** A shop's one-off modified gear: its full name ("Keen Short Sword") and what the modifiers add. */
-function specialOfferRow(game, o, money, onBuy) {
+function specialOfferRow(game, o, money, onBuy, onCompare = null) {
   const { db } = game;
   const base = db.items[o.item];
   const preview = applyModifiers(db, { ...base, name: o.name }, o.special); // what the piece will be (before sockets)
@@ -2609,7 +2609,54 @@ function specialOfferRow(game, o, money, onBuy) {
       base.description && el('div', { class: 'entry-desc' }, base.description),
       gearDetails(db, preview)),
     el('span', { class: 'row-tools' }, money(o.price),
+      onCompare && el('button', { class: 'small', title: 'Compare with what the party has equipped', onclick: onCompare }, 'Compare'),
       el('button', { class: 'small primary', disabled: Boolean(o.reason), title: o.reason ?? 'Buy it', onclick: onBuy }, o.left === 0 ? 'Sold out' : 'Buy')));
+}
+
+/**
+ * A shop's Compare screen for one gear offer: pick a character, then for each of their slots the piece fits, what's
+ * there now and the stats that would change if they wore it (as on the Equipment tab's Swap screen), and Buy.
+ */
+function shopCompare(game, view, o, money, onBuy) {
+  const { db, state } = game;
+  const SHOP_PREVIEW = '__shop_offer__';
+  const base = db.items[o.item];
+  const def = o.special ? { ...applyModifiers(db, { ...base, name: o.name }, o.special), id: SHOP_PREVIEW } : null;
+  const shown = def ?? base;
+  const pdb = def ? { ...db, items: { ...db.items, [SHOP_PREVIEW]: def } } : db;
+  const itemId = def ? SHOP_PREVIEW : o.item;
+  const pcs = game.partyPcs().filter((pc) => !pc.isPet);
+  const key = (pc) => game.pcKeyOf(pc);
+  const pc = pcs.find((p) => key(p) === view.compare.pc) ?? pcs[0];
+  const slots = pc ? slotLayout(db, pc).filter((sl) => fits(shown, sl)) : [];
+  const rarity = rarityOf(base);
+  const back = () => { view.compare = null; game.refresh(); };
+  return el('div', { class: 'swap-screen' },
+    el('div', { class: 'swap-head' },
+      el('button', { class: 'small', onclick: back }, '← Back'),
+      el('b', { style: `color: ${rarity.color}` }, o.name ?? base.name ?? o.item),
+      el('span', { class: 'row-tools' }, money(o.price),
+        el('button', { class: 'small primary', disabled: Boolean(o.reason), title: o.reason ?? 'Buy it', onclick: onBuy }, o.left === 0 ? 'Sold out' : 'Buy'))),
+    el('div', { class: 'entry-desc' }, gearDetails(db, shown)),
+    pcs.length > 1 && el('div', { class: 'pc-tabs' }, pcs.map((p) =>
+      el('button', { class: p === pc ? 'tab active' : 'tab', onclick: () => { view.compare.pc = key(p); game.refresh(); } }, p.name))),
+    !slots.length && el('p', { class: 'muted' }, `${pc?.name ?? 'Nobody'} has no slot this fits.`),
+    el('div', { class: 'swap-list' }, slots.map((slot) => {
+      const current = pc.equipment?.[slot.id];
+      const pv = game.equipPreview(itemId, slot.id, pc, def);
+      const removed = [current, ...(pv.freed ?? []).map((sid) => pc.equipment?.[sid])].filter(Boolean);
+      const changes = pv.before ? statChanges(pdb, pv.before, pv.after, itemId, removed) : [];
+      const freed = (pv.freed ?? []).map((sid) => db.items[pc.equipment?.[sid]]?.name).filter(Boolean);
+      return el('div', { class: 'swap-option' },
+        el('div', { class: 'swap-option-head' }, el('b', {}, slot.name ?? slot.id),
+          el('span', { class: 'muted small-text' }, current ? ' · equipped now:' : ' · empty')),
+        current && gearCard(db, state, current),
+        pv.error && el('div', { class: 'warn-line small-text' }, pv.error),
+        freed.length > 0 && el('div', { class: 'muted small-text' }, `Two hands: the ${freed.join(' and ')} would go back to the pack.`),
+        changes.length
+          ? el('ul', { class: 'stat-changes' }, changes.map((c) => el('li', { class: c.tone ?? '' }, el('span', { class: 'sc-label' }, c.label), ' ', el('span', { class: 'sc-from' }, c.from), ' → ', el('b', {}, c.to))))
+          : !pv.error && el('div', { class: 'muted small-text' }, 'No change to stats.'));
+    })));
 }
 
 function shopView(game, view, edit, close) {
@@ -2623,11 +2670,25 @@ function shopView(game, view, edit, close) {
   const tab = view.tab === 'sell' && info.buys ? 'sell' : 'buy';
   const setTab = (t) => { view.tab = t; game.refresh(); };
   const pct = Math.round((info.factor - 1) * 100);
+  const compare = (o) => { view.compare = { item: o.item, special: Boolean(o.special) }; game.refresh(); };
+  // The Compare screen: one offer against what each character has equipped.
+  const offer = view.compare && info.offers.find((o) => o.item === view.compare.item && Boolean(o.special) === view.compare.special);
+  if (view.compare && !offer) view.compare = null;
+  if (offer) {
+    return el('section', { class: 'panel-view' },
+      el('div', { class: 'bar' },
+        icon(db, { kind: 'npcs', id: npc.id }),
+        el('h2', {}, `${npc.name ?? npc.id}'s shop`),
+        el('span', { class: 'shop-money' }, 'The party has ', money(info.have)),
+        el('button', { class: 'small', onclick: close }, '✕ Close')),
+      el('div', { class: 'scroll-area' }, shopCompare(game, view, offer, money,
+        () => act((id) => game.buy(id, offer.special ? { special: true } : undefined), offer.item))));
+  }
   const rows = tab === 'buy'
     ? (info.offers.length ? info.offers.flatMap((o, i) => o.special ? [
       // Special offers (one-off modified gear) come last, under their own heading.
       !info.offers[i - 1]?.special && el('h3', { class: 'shop-today shop-special' }, '✨ Special offers', el('span', { class: 'muted small-text' }, ' · one of each, today only')),
-      specialOfferRow(game, o, money, () => act((id) => game.buy(id, { special: true }), o.item)),
+      specialOfferRow(game, o, money, () => act((id) => game.buy(id, { special: true }), o.item), () => compare(o)),
     ].filter(Boolean) : [
       // The rotating stock starts with a heading.
       o.today && !info.offers[i - 1]?.today && el('h3', { class: 'shop-today' }, "Today's wares", el('span', { class: 'muted small-text' }, ' · new stock tomorrow')),
@@ -2636,6 +2697,7 @@ function shopView(game, view, edit, close) {
         o.left != null && el('span', { class: 'muted small-text' }, ` · ${o.left} in stock`)],
       db.items[o.item]?.type === 'gear' ? gearDetails(db, db.items[o.item]) : db.items[o.item]?.pattern ? patternLine(db, db.items[o.item]) : db.items[o.item]?.use && el('div', { class: 'use-line' }, describeUse(db.items[o.item], db)),
       el('span', { class: 'row-tools' }, money(o.price),
+        db.items[o.item]?.type === 'gear' && el('button', { class: 'small', title: 'Compare with what the party has equipped', onclick: () => compare(o) }, 'Compare'),
         el('button', { class: 'small primary', disabled: Boolean(o.reason), title: o.reason ?? `Buy for ${formatPrice(db, o.price, currency)}`, onclick: () => act(game.buy, o.item) }, o.left === 0 ? 'Sold out' : 'Buy')))].filter(Boolean))
       : [el('p', { class: 'muted' }, 'Nothing for sale right now.')])
     : (info.sales.length ? info.sales.map((s) => entryRow(game, 'items', s.item, edit,

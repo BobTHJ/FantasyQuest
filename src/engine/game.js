@@ -1150,12 +1150,15 @@ export function createGame(db, initialState, { onChange } = {}) {
     return error;
   }
 
-  /** The Swap screen: what equipping this piece in this slot would change (see previewEquip). */
-  function equipPreview(itemId, slotId, pcIn = null) {
+  /**
+   * The Swap screen: what equipping this piece in this slot would change (see previewEquip). `def`: a piece that isn't
+   * in the item list yet (a shop's special offer, with its modifiers), compared under the item id given.
+   */
+  function equipPreview(itemId, slotId, pcIn = null, def = null) {
     const pc = who(pcIn);
     if (!pc) return { error: 'Unknown character.' };
     normalizeGear(db, state);
-    return previewEquip(db, state, pc, itemId, slotId);
+    return previewEquip(def ? { ...db, items: { ...db.items, [itemId]: def } } : db, state, pc, itemId, slotId);
   }
 
   function unequipSlot(slotId, pcIn = null) {
