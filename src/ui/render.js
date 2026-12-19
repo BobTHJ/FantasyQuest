@@ -343,6 +343,7 @@ export function mountUI(root, game, { problems = { errors: [], warnings: [] }, a
   let inspectingBuff = null; // { key, index } of a buff whose detail popup is open
   let inspectingItem = null; // item id whose detail popup is open
   openItemPopup = (id) => { inspectingItem = id; render(); };
+  liveState = () => game.state;
   rerender = () => render();
   showStory = () => { inspectingItem = null; show({ type: 'story' }); };
   let confirmingNewGame = false;
@@ -828,6 +829,7 @@ function actionButtons(game, open) {
 let swapping = null; // { pc, slot }: the Equipment tab's Swap screen, while open
 let rerender = () => {};
 let openItemPopup = () => {}; // set by the UI: opens an item's details popup
+let liveState = () => null; // set by the UI: the game state, for tooltips built from db alone (who knows a recipe)
 let showStory = () => {}; // set by the UI: closes the character sheet and any item popup, back to the log
 
 // ---- Story Challenges: the progress tracker ----
@@ -3325,9 +3327,23 @@ function patternLine(db, item, { chip = true } = {}) {
   const opt = (p.optional ?? []).length ? ` · optional: ${(p.optional ?? []).map((o) => db.items?.[o.item]?.name ?? o.item).join(', ')}` : '';
   if (p.enchant) {
     const m = db.gearModifiers?.[p.enchant];
-    return el('div', { class: 'use-line' }, `🔮 ${skillName(db, p.skill)} ${p.level ?? 1}: adds ${m?.icon ?? ''} ${m?.name ?? p.enchant} to ${m?.slots?.length ? m.slots.map((x) => x.replace('_', ' ')).join(', ') + ' gear' : 'any gear'}, from ${comps}`);
+    return [el('div', { class: 'use-line' }, `🔮 ${skillName(db, p.skill)} ${p.level ?? 1}: adds ${m?.icon ?? ''} ${m?.name ?? p.enchant} to ${m?.slots?.length ? m.slots.map((x) => x.replace('_', ' ')).join(', ') + ' gear' : 'any gear'}, from ${comps}`), recipeKnownBy(item)];
   }
-  return el('div', { class: 'use-line' }, `📐 ${skillName(db, p.skill)} ${p.level ?? 1}: makes `, chip ? resultChip(db, p.result) : (db.items?.[p.result]?.name ?? p.result), ` from ${comps}${opt}`);
+  return [el('div', { class: 'use-line' }, `📐 ${skillName(db, p.skill)} ${p.level ?? 1}: makes `, chip ? resultChip(db, p.result) : (db.items?.[p.result]?.name ?? p.result), ` from ${comps}${opt}`), recipeKnownBy(item)];
+}
+
+/** The party's own characters (in the party or waiting) who have already learned this recipe. */
+export function recipeKnowers(state, itemId) {
+  if (!state) return [];
+  return [state.player, ...Object.values(state.companions ?? {})].filter((pc) => pc && !pc.npc && !pc.isPet && (pc.recipes ?? []).includes(itemId));
+}
+
+/** "Known by: …" for a recipe's tooltip and details. */
+function recipeKnownBy(item) {
+  const state = liveState();
+  if (!state || !item?.id) return null;
+  const who = recipeKnowers(state, item.id);
+  return el('div', { class: 'tip-text known-by' }, who.length ? `📖 Known by: ${who.map((pc) => pc.name).join(', ')}` : '📖 Nobody knows it yet.');
 }
 
 /** What a recipe makes, for inside a tooltip: name, rarity, description and what it does. */
@@ -3369,7 +3385,7 @@ function itemChip(db, id, { piece = null, wrap = false, extra = null } = {}) {
 function itemPop(db, id, { piece = null, extra = null } = {}) {
   const item = db.items?.[id];
   const rarity = rarityOf(item);
-  const details = item.type === 'gear' ? gearDetails(db, item, piece) : item.use ? el('div', { class: 'use-line' }, describeUse(item, db)) : null;
+  const details = item.type === 'gear' ? gearDetails(db, item, piece) : item.pattern ? patternLine(db, item, { chip: false }) : item.use ? el('div', { class: 'use-line' }, describeUse(item, db)) : null;
   const title = piece?.broken ? (db.items[piece.base]?.name ?? String(item.name ?? id).replace(/ \(broken\)$/, '')) : (item.name ?? id); // one "Broken" is enough
   return el('span', { class: 'item-pop', role: 'tooltip' },
     el('div', { class: 'tip-title', style: `color: ${rarity.color}` }, title),

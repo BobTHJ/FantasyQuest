@@ -1412,6 +1412,8 @@ These rolls use the same level scaling as gathering.
   one PC and **uses it up**. Only a PC (not a companion or pet) with the pattern's skill at its level or higher, who
   doesn't know it yet, can learn it. Each PC keeps their own recipes (`pc.recipes`), and can only craft what they know.
   Gem cutting needs no recipe. Patterns in an older save's pack are still there: learn them.
+  A pattern's tooltip and details say who already knows it ("📖 Known by: …", every PC of the party's, in it or
+  waiting), or "Nobody knows it yet."
 - **Skills tab:** a crafting skill shows how many recipes that PC knows and how many could be made with what's in the
   pack. Clicking it (or **🔨 Craft**) opens its **crafting page**: every known recipe with its components, optional extras,
   odds and a Craft button (hover, focus or tap the result to see its full stats), then broken gear the skill repairs.
