@@ -3464,6 +3464,13 @@ The character page's **Equipment** tab is one compact row per slot, so it fits a
 - **Gems:** tapping or clicking a card opens the item's details window, where gems are inserted, swapped or removed. A card shows its sockets ("💎 1/2 gems"), and gear with sockets also has a **💎 Gems** button.
   This works for every party member's gear, pets included; broken pet gear also shows in the crafting Repairs list.
 - **Phone layout:** an empty slot is a single line.
+- **Phone sidebar:** the creatures sidebar is split into **👥 Party** and **🏠 Room** (⚔️ in battle), each folded into a
+  one-line status bar with a count; tap a bar to open its cards (remembered on that device).
+  - Party: whose turn it is (▶), the lowest-HP members (🩸 name %, up to two), 💀 fallen, 🏃 fled, else ❤️ all healthy
+    or the party's HP %.
+  - Room: in battle, the enemies left (of how many), with 👑 bosses and ⭐ elites by name; otherwise 🧑 people and
+    🪧 objects here, then what's on offer: ? quest to finish, ! quest offered, 🎓 class training, 📚 skills taught,
+    🛒 wares, 📜 companions for hire, ⏳ a companion waiting to rejoin, 🖐️ something to interact with.
 - **Swap** (or **Equip** for an empty slot) opens the **Swap screen** for that slot:
   - It shows what's equipped now, then every piece in the pack that fits.
   - For each piece, it lists the stats that would change if it were equipped, better in green and worse in red: attributes, HP/MP, the basic attack, combat numbers, damage-type stats, deck cards and the slot's encumbrance and arcana.

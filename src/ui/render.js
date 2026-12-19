@@ -1319,8 +1319,82 @@ function problemsBanner({ errors, warnings }) {
 // ---- Creature sidebar: HP / MP of everyone in the room ----
 
 function creatureSidebar(game, edit, inspect) {
+  const rows = game.roster();
+  const isParty = (c) => c.side === 'player' || c.side === 'ally';
+  const party = rows.filter(isParty);
+  const room = rows.filter((c) => !isParty(c));
   return el('aside', { class: 'creatures', 'aria-label': 'Creatures here' },
-    game.roster().map((c) => creatureCard(game, c, edit, inspect)));
+    sideGroup('party', '👥 Party', party.length, partyStatus(game, party), party.map((c) => creatureCard(game, c, edit, inspect))),
+    sideGroup('room', game.state.battle ? '⚔️ Room' : '🏠 Room', game.state.battle ? room.filter((c) => c.side === 'enemy' && !c.status).length : room.length,
+      roomStatus(game, room), room.map((c) => creatureCard(game, c, edit, inspect))));
+}
+
+// Phones: each sidebar group folds into a one-line status bar (tap to open); the choice is remembered.
+const SIDE_KEY = 'fq.sidebarOpen';
+const sideOpen = (() => { try { return JSON.parse(localStorage.getItem(SIDE_KEY) ?? '{}') ?? {}; } catch { return {}; } })();
+
+function sideGroup(id, title, count, status, cards) {
+  let group = null;
+  const head = el('button', { class: 'side-group-head', 'aria-expanded': String(Boolean(sideOpen[id])),
+    onclick: () => {
+      sideOpen[id] = !sideOpen[id];
+      group.classList.toggle('open', sideOpen[id]);
+      head.setAttribute('aria-expanded', String(sideOpen[id]));
+      try { localStorage.setItem(SIDE_KEY, JSON.stringify(sideOpen)); } catch { /* storage unavailable: just this visit */ }
+    } },
+    el('span', { class: 'side-caret', 'aria-hidden': 'true' }, '▸'),
+    el('b', {}, title), el('span', { class: 'side-count' }, String(count)),
+    status && el('span', { class: 'side-status' }, status));
+  group = el('section', { class: `side-group side-${id}${sideOpen[id] ? ' open' : ''}`, 'aria-label': title },
+    head, el('div', { class: 'side-group-body' }, cards));
+  return group;
+}
+
+/** Party bar: whose turn it is, who's hurt or down, else that everyone is fine. */
+function partyStatus(game, rows) {
+  const pct = (c) => (c.maxHp > 0 ? Math.round((100 * Math.max(0, c.hp)) / c.maxHp) : 100);
+  const parts = [];
+  const turn = rows.find((c) => c.turn);
+  if (turn) parts.push(`▶ ${turn.name}`);
+  const down = rows.filter((c) => c.dead || c.status === 'defeated');
+  const fled = rows.filter((c) => c.status === 'fled');
+  const hurt = rows.filter((c) => !c.dead && !c.status && pct(c) <= 35).sort((a, b) => pct(a) - pct(b));
+  if (hurt.length) parts.push(`🩸 ${hurt.slice(0, 2).map((c) => `${c.name} ${pct(c)}%`).join(', ')}${hurt.length > 2 ? ` +${hurt.length - 2}` : ''}`);
+  if (down.length) parts.push(`💀 ${down.length}`);
+  if (fled.length) parts.push(`🏃 ${fled.length}`);
+  if (!hurt.length && !down.length) {
+    const alive = rows.filter((c) => !c.dead && !c.status);
+    const hp = alive.reduce((n, c) => n + Math.max(0, c.hp), 0); const max = alive.reduce((n, c) => n + c.maxHp, 0);
+    parts.push(max && hp >= max ? '❤️ all healthy' : `❤️ ${max ? Math.round((100 * hp) / max) : 100}%`);
+  }
+  return parts.join(' · ');
+}
+
+/** Room bar: in battle, the enemies left (bosses and elites called out); otherwise who and what is here, and what they offer. */
+function roomStatus(game, rows) {
+  if (game.state.battle) {
+    const foes = rows.filter((c) => c.side === 'enemy');
+    const left = foes.filter((c) => !c.status);
+    const boss = left.filter((c) => c.rank === 'boss');
+    const elite = left.filter((c) => c.rank === 'elite');
+    return [
+      `${left.length} enem${left.length === 1 ? 'y' : 'ies'}${left.length < foes.length ? ` (of ${foes.length})` : ''}`,
+      boss.length && `👑 ${boss.length === 1 ? boss[0].name : `${boss.length} bosses`}`,
+      elite.length && `⭐ ${elite.length === 1 ? elite[0].name : `${elite.length} elites`}`,
+    ].filter(Boolean).join(' · ');
+  }
+  if (!rows.length) return 'nobody here';
+  const objects = rows.filter((c) => c.object);
+  const people = rows.filter((c) => !c.object);
+  const m = { offers: 0, finish: 0, trains: 0, teaches: 0, sells: 0 };
+  for (const c of rows) if (c.marks) { m.offers += c.marks.offers ?? 0; m.finish += c.marks.finish ?? 0; m.trains += c.marks.trains?.length ? 1 : 0; m.teaches += c.marks.teaches ? 1 : 0; m.sells += c.marks.sells ? 1 : 0; }
+  const icons = [m.finish && '?', m.offers && '!', m.trains && '🎓', m.teaches && '📚', m.sells && '🛒',
+    rows.some((c) => c.kind === 'companions') && '📜', rows.some((c) => c.rejoin) && '⏳', rows.some((c) => c.interact) && '🖐️'].filter(Boolean);
+  return [
+    people.length && `🧑 ${people.length}`,
+    objects.length && `🪧 ${objects.length}`,
+    icons.length && icons.join(' '),
+  ].filter(Boolean).join(' · ');
 }
 
 function creatureCard(game, c, edit, inspect) {
