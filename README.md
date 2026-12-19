@@ -3535,6 +3535,51 @@ faction's standing). Druid wardens attack Company friends on the Tors, and senti
 
 The `spendTu` effect (`{ "type": "spendTu", "amount": 1 }`) costs the leader TU without blocking, up to what they have.
 
+**Phase 3: the conflict.**
+- **Storylines** (each faction's last quest, the traitor reveal, comes with the Sleeper in phase 4):
+  - *The Heartwood Rush* (Jacari, at the camp): Survey the Heartwood, Grease the Wheels (pay Pell's debt or blackmail
+    him), Accidents Happen (topple a ward-stone: Ward −15), Divide and Conquer (plant the Court's "thorns": War of the
+    Wood, the Truce Broken failed, the Court's storyline closed for good) and The Great Felling (cut the First Heartwood:
+    8 Heartwood, Claim +25, the Enclave at −3000 and its storyline closed).
+  - The Enclave: *Espin's Return* (if `espin_trusted`): argue her case before the circle; **Espin joins as a companion**.
+  - The Court: *A Star from the Mirror Pool*; the fairy ring then opens by day too (`ew_court_day_pass`).
+  - Alithar: *The Loremaster's Library*: three Mantle Scroll-Cases for Caelith (the Hollow Oak, the Old Hunting Lodge,
+    a Deepwood ruin). He is very interested in the binding.
+- **The Truce Broken:** once the party has done 3 storyline quests (record `ew_story_steps`), Elder Corwen is found dead at
+  the Fairy Ring with fae thorns in the wound. Three clues (the parley ground, Company hobnails on the tors, a payment to
+  "M." in the Company books), then tell the circle: the frame-up is exposed. Taking Jacari's money to spread the story,
+  planting his evidence, or running out of time (120 explores) starts the **War of the Wood**.
+- **The Verdant Pact** (Oruwen, after the mystery or once the war began): the Regent's oath, the Speaker's oath, then swear
+  at the Speaking Stone. The Pact takes hold once Claim is below 20.
+- **Zone states** (moved by trigger encounters across the zone, weight 40):
+  - **Company Country** (Claim 60+; ends below 40, back to the War if it was never ended): stumps and logging roads,
+    prices −10%, a Heartwood broker at the camp, displaced beasts, angry treants, druid ambushes for Company friends.
+  - **War of the Wood:** druid–fae skirmishes (pick a side or detour), war-bands, a Company profiteer, prices +15%,
+    and Alithar's border shut (friends of Alithar are flown over from the Watchposts' Owl-Roost).
+  - **The Verdant Pact** (sworn, and Claim below 20; ends at Claim 40): joint patrols, the Company camp besieged, Ward
+    +20, Lithiel's shop open to any non-hostile visitor.
+- **Suspicion** (every side, `doubleDeal` effect): a job for one side while the party is Liked (500+) by a rival raises
+  that rival's Suspicion by 5, then 10, 20, 40… (records `doubleDeal:<faction>`); it fades 2 a real day. Company jobs
+  worry the natives; native jobs worry the Company, and in the War of the Wood the other natives too (2, 4, 8…). At 50
+  the faction's storyline quests are locked until the party answers it (the Speaking Stone, the Regent's Toll, the
+  Speaker's Circle, the Company Books): cut ties with the rivals (their reputation drops to Neutral) or pass a hard trial
+  (2 TU).
+- **Claim** now drifts back 1 a real day.
+- **Events:**
+  - The Heartwood Bloom (Seedtide, 5 days: Heartwood Blossoms).
+  - The Moot of Leaves (Blossomrun, 3 days, only in the Truce or the Pact: speak for one faction, or for unity).
+  - The Wild Hunt (Leaffall, random, 3 days: ride with it for a briar fox or shelter its quarry).
+  - The Storm-Elk Run (Thawmonth, 4 days: hunt, or guard the herd for the Storm-Elk Calf).
+  - The Timber Rush (random, ×3 with Claim 50+, 6 days: Claim +2 a day; ends early if the wagons burn).
+  - Fire in the Canopy (sunny Emberfield days with Claim 40+, 4 days: three bucket lines put it out, or Alithar's
+    Vigil rises).
+- **Heartwood crafting:** cut Elderwild Heartwood with Lumberjacking 5 in the Groves and the Deepwood (2 TU, Claim +2,
+  Enclave −25). Six Carpentry 5 patterns: an epic longbow, staff, shield, legguards and sabatons (the Company
+  quartermaster and Snickwit sell them), and the legendary Pauldrons of the Heartwood Crown (with Heartwood Blossoms).
+
+New effects: `failQuest` (`{ "type": "failQuest", "quest", "reason"? }`) and `doubleDeal`
+(`{ "type": "doubleDeal", "rivals": [{ "faction", "base" }], "minRep": 500, "stat": "suspicion" }`).
+
 ## The Guild Hall's job board waits for Basic Training
 
 The **Job Postings Board** (the Guild Hall's daily errands) only appears once **Basic Training** is done (the room

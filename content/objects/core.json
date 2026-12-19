@@ -12623,6 +12623,27 @@
     "text": "Up close, the hum is in the teeth and the bones. The bark is warm, and under the warmth, very slowly, something beats.",
     "choices": [
       {
+        "label": "Begin the Great Felling (3 TU)",
+        "tu": 3,
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "ew_glc_great_felling",
+            "status": "active"
+          },
+          {
+            "type": "notFlag",
+            "flag": "ew_first_heartwood_felled"
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "ew_great_felling"
+          }
+        ]
+      },
+      {
         "label": "Lay a hand on the bark",
         "effects": [
           {
@@ -12634,7 +12655,13 @@
             "fraction": 0.3
           }
         ],
-        "text": "Warmth floods up {leader}'s arm, and for a moment {they} feel enormously old, and enormously tired, and very far down."
+        "text": "Warmth floods up {leader}'s arm, and for a moment {they} feel enormously old, and enormously tired, and very far down.",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "ew_first_heartwood_felled"
+          }
+        ]
       },
       {
         "label": "Step back",
@@ -12645,7 +12672,29 @@
             "party": true
           }
         ],
-        "text": "{Leader} steps away, and the hum fades, and the world feels light again."
+        "text": "{Leader} steps away, and the hum fades, and the world feels light again.",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "ew_first_heartwood_felled"
+          }
+        ]
+      },
+      {
+        "label": "Stand by the stump",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "ew_first_heartwood_felled"
+          }
+        ],
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ],
+        "text": "A stump as wide as a house, still warm. The sap that seeps from it is dark, and it smells like blood."
       }
     ]
   },
@@ -12656,6 +12705,27 @@
     "description": "Black-capped toadstools in a ring, and violet light inside it at dusk.",
     "text": "The ring is waiting.",
     "choices": [
+      {
+        "label": "Search the parley ground where the elder died",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "ew_truce_broken",
+            "status": "active"
+          },
+          {
+            "type": "questGoal",
+            "quest": "ew_truce_broken",
+            "goal": 1
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "ew_clue_thorns"
+          }
+        ]
+      },
       {
         "label": "Step into the ring (the Twilight Glades)",
         "conditions": [
@@ -12673,6 +12743,10 @@
                 "type": "reputation",
                 "faction": "the_briar_court",
                 "min": 1000
+              },
+              {
+                "type": "flag",
+                "flag": "ew_court_day_pass"
               }
             ]
           }
@@ -12705,6 +12779,10 @@
                     "type": "reputation",
                     "faction": "the_briar_court",
                     "min": 1000
+                  },
+                  {
+                    "type": "flag",
+                    "flag": "ew_court_day_pass"
                   }
                 ]
               }
@@ -12722,6 +12800,138 @@
     "description": "The tallest stone in the circle, worn smooth by hands. Druids say it asks a question of everyone who touches it.",
     "text": "The stone is cold, and then not.",
     "choices": [
+      {
+        "label": "Answer the suspicion",
+        "conditions": [
+          {
+            "type": "factionStat",
+            "faction": "druidic_enclave",
+            "stat": "suspicion",
+            "min": 50
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "ew_loyalty_druidic_enclave"
+          }
+        ]
+      },
+      {
+        "label": "Argue Espin's case before the circle",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "ew_enclave_espin",
+            "status": "active"
+          },
+          {
+            "type": "questGoal",
+            "quest": "ew_enclave_espin",
+            "goal": 1,
+            "done": true
+          },
+          {
+            "type": "questGoal",
+            "quest": "ew_enclave_espin",
+            "goal": 2
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "ew_espin_case"
+          }
+        ]
+      },
+      {
+        "label": "Leave the \"Court's thorns\" where the druids will find them",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "ew_glc_divide",
+            "status": "active"
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "ew_evidence_planted"
+          }
+        ]
+      },
+      {
+        "label": "Tell the circle what the clues show",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "ew_truce_broken",
+            "status": "active"
+          },
+          {
+            "type": "questGoal",
+            "quest": "ew_truce_broken",
+            "goal": 1,
+            "done": true
+          },
+          {
+            "type": "questGoal",
+            "quest": "ew_truce_broken",
+            "goal": 2,
+            "done": true
+          },
+          {
+            "type": "questGoal",
+            "quest": "ew_truce_broken",
+            "goal": 3,
+            "done": true
+          },
+          {
+            "type": "questGoal",
+            "quest": "ew_truce_broken",
+            "goal": 4
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "ew_truce_accuse"
+          }
+        ]
+      },
+      {
+        "label": "Swear the Enclave to the Verdant Pact",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "ew_verdant_pact",
+            "status": "active"
+          },
+          {
+            "type": "questGoal",
+            "quest": "ew_verdant_pact",
+            "goal": 1,
+            "done": true
+          },
+          {
+            "type": "questGoal",
+            "quest": "ew_verdant_pact",
+            "goal": 2,
+            "done": true
+          },
+          {
+            "type": "questGoal",
+            "quest": "ew_verdant_pact",
+            "goal": 3
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "ew_pact_sworn"
+          }
+        ]
+      },
       {
         "label": "Lay a hand on the stone",
         "conditions": [
@@ -12787,6 +12997,23 @@
     "description": "Ancient standing stones along the ridge, some glowing, some dark.",
     "text": "The dark stones are cold to the touch, and their knotwork is cracked.",
     "choices": [
+      {
+        "label": "Topple the stone Jacari marked (1 TU)",
+        "tu": 1,
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "ew_glc_accidents",
+            "status": "active"
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "ew_stone_toppled"
+          }
+        ]
+      },
       {
         "label": "Wake a dark stone (1 Ward-Moss)",
         "conditions": [
@@ -12861,6 +13088,44 @@
     "text": "Sir Vesk watches the hourglass, and {party}.",
     "choices": [
       {
+        "label": "Answer the suspicion",
+        "conditions": [
+          {
+            "type": "factionStat",
+            "faction": "the_briar_court",
+            "stat": "suspicion",
+            "min": 50
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "ew_loyalty_the_briar_court"
+          }
+        ]
+      },
+      {
+        "label": "Ask the Regent to swear to the Verdant Pact",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "ew_verdant_pact",
+            "status": "active"
+          },
+          {
+            "type": "questGoal",
+            "quest": "ew_verdant_pact",
+            "goal": 1
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "ew_pact_court"
+          }
+        ]
+      },
+      {
         "label": "Pay the toll: hours of {party}'s time (3 TU)",
         "tu": 3,
         "conditions": [
@@ -12886,6 +13151,26 @@
     "description": "A perfectly round pool reflecting a sky that isn't this one.",
     "text": "In the water, a sky of strange stars.",
     "choices": [
+      {
+        "label": "Reach into the reflected sky for a star",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "ew_court_star",
+            "status": "active"
+          },
+          {
+            "type": "lacksItem",
+            "item": "drowned_star"
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "ew_star_reach"
+          }
+        ]
+      },
       {
         "label": "Look into the pool (once a day)",
         "conditions": [
@@ -12999,6 +13284,32 @@
     "text": "Someone has left the fire laid.",
     "choices": [
       {
+        "label": "Lift the old hearthstone (Caelith's map)",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "ew_alithar_library",
+            "status": "active"
+          },
+          {
+            "type": "notFlag",
+            "flag": "ew_scroll_oak"
+          }
+        ],
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "ew_scroll_oak"
+          },
+          {
+            "type": "giveItem",
+            "item": "mantle_scroll_case",
+            "count": 1
+          }
+        ],
+        "text": "Under the hearthstone, wrapped in oilcloth: a bark scroll-case, dry after three hundred years."
+      },
+      {
         "label": "Rest by the fire (once a day)",
         "conditions": [
           {
@@ -13061,6 +13372,26 @@
     "text": "Verdigrax hunted here, long ago, and left what she did not eat.",
     "choices": [
       {
+        "label": "Search the bones for the lost scroll-case (Caelith's map)",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "ew_alithar_library",
+            "status": "active"
+          },
+          {
+            "type": "notFlag",
+            "flag": "ew_scroll_lodge"
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "ew_scroll_lodge_search"
+          }
+        ]
+      },
+      {
         "label": "Dig through the bones",
         "effects": [
           {
@@ -13118,6 +13449,30 @@
     "description": "A platform high above the watchposts, full of great grey owls and their owlets.",
     "text": "A dozen golden eyes turn to look at {party}.",
     "choices": [
+      {
+        "label": "Ask Aerith to let {party} through to Alithar",
+        "conditions": [
+          {
+            "type": "zoneState",
+            "zone": "elderwild",
+            "states": [
+              "war_of_the_wood"
+            ]
+          },
+          {
+            "type": "reputation",
+            "faction": "alithar",
+            "min": 1000
+          }
+        ],
+        "effects": [
+          {
+            "type": "travel",
+            "location": "ew_alithar"
+          }
+        ],
+        "text": "Aerith whistles, and an owl-rider takes {party} over the barricades."
+      },
       {
         "label": "Report to Sentinel Aerith",
         "conditions": [
@@ -13301,6 +13656,291 @@
           }
         ],
         "text": "The keeper of the bower closes the book, gently."
+      }
+    ]
+  },
+  {
+    "id": "glc_company_books",
+    "name": "The Company Books",
+    "icon": "📒",
+    "description": "The camp's ledgers, in a locked chest in the foreman's tent, and Bram's clerk guarding them.",
+    "text": "The clerk looks up from his columns. \"Company business only.\"",
+    "choices": [
+      {
+        "label": "Answer the suspicion",
+        "conditions": [
+          {
+            "type": "factionStat",
+            "faction": "greenwood_logging_co",
+            "stat": "suspicion",
+            "min": 50
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "ew_loyalty_greenwood_logging_co"
+          }
+        ]
+      },
+      {
+        "label": "Read the books while the clerk is at supper",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "ew_truce_broken",
+            "status": "active"
+          },
+          {
+            "type": "questGoal",
+            "quest": "ew_truce_broken",
+            "goal": 3
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "ew_clue_ledger"
+          }
+        ]
+      },
+      {
+        "label": "Take Jacari's money to spread the story that the Court did it",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "ew_truce_broken",
+            "status": "active"
+          },
+          {
+            "type": "notFlag",
+            "flag": "ew_truce_solved"
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "ew_truce_exploited"
+          }
+        ]
+      },
+      {
+        "label": "Ask the clerk for the day's wage-rates",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ],
+        "text": "\"Timber: three silver a load. Heartwood: talk to Mister Jacari.\" He goes back to his columns."
+      }
+    ]
+  },
+  {
+    "id": "hermitage_fire",
+    "name": "Espin's Fire",
+    "icon": "🔥",
+    "description": "A small fire in Espin's cave, with herbs drying above it.",
+    "text": "Espin pours tea that smells of thyme and smoke.",
+    "choices": [
+      {
+        "label": "Ask Espin to come before the circle",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "ew_enclave_espin",
+            "status": "active"
+          },
+          {
+            "type": "questGoal",
+            "quest": "ew_enclave_espin",
+            "goal": 1
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "ew_espin_agrees"
+          }
+        ]
+      },
+      {
+        "label": "Sit by the fire a while (once a day)",
+        "conditions": [
+          {
+            "type": "notDoneToday",
+            "key": "ew_espin_tea"
+          }
+        ],
+        "effects": [
+          {
+            "type": "markToday",
+            "key": "ew_espin_tea"
+          },
+          {
+            "type": "heal",
+            "fraction": 0.4
+          }
+        ],
+        "text": "Espin talks about the forest as it was, before the Company, before the counterspell."
+      }
+    ]
+  },
+  {
+    "id": "speakers_circle",
+    "name": "The Speaker's Circle",
+    "icon": "🍃",
+    "description": "A ring of living wood in the floor of the hall, where those who address the Speaker stand.",
+    "text": "The hall goes quiet when someone steps into the circle.",
+    "choices": [
+      {
+        "label": "Answer the suspicion",
+        "conditions": [
+          {
+            "type": "factionStat",
+            "faction": "alithar",
+            "stat": "suspicion",
+            "min": 50
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "ew_loyalty_alithar"
+          }
+        ]
+      },
+      {
+        "label": "Ask Alithar to swear to the Verdant Pact",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "ew_verdant_pact",
+            "status": "active"
+          },
+          {
+            "type": "questGoal",
+            "quest": "ew_verdant_pact",
+            "goal": 2
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "ew_pact_alithar"
+          }
+        ]
+      },
+      {
+        "label": "Listen to the day's petitions",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          },
+          {
+            "type": "factionStat",
+            "faction": "alithar",
+            "stat": "vigil",
+            "amount": -1
+          }
+        ],
+        "text": "Disputes over roots, water and bridges. The Speaker settles each one in a sentence."
+      }
+    ]
+  },
+  {
+    "id": "moot_circle",
+    "name": "The Moot of Leaves",
+    "icon": "🍃",
+    "description": "The truce council on the turf benches round Stonecircle.",
+    "text": "Speakers from all three native factions, and a long list of grievances.",
+    "choices": [
+      {
+        "label": "Speak for the Enclave",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "ew_moot_spoke"
+          }
+        ],
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "ew_moot_spoke"
+          },
+          {
+            "type": "startEncounter",
+            "encounter": "ew_moot_druidic_enclave"
+          }
+        ]
+      },
+      {
+        "label": "Speak for the Court",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "ew_moot_spoke"
+          }
+        ],
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "ew_moot_spoke"
+          },
+          {
+            "type": "startEncounter",
+            "encounter": "ew_moot_the_briar_court"
+          }
+        ]
+      },
+      {
+        "label": "Speak for Alithar",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "ew_moot_spoke"
+          }
+        ],
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "ew_moot_spoke"
+          },
+          {
+            "type": "startEncounter",
+            "encounter": "ew_moot_alithar"
+          }
+        ]
+      },
+      {
+        "label": "Speak for unity (hard)",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "ew_moot_spoke"
+          }
+        ],
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "ew_moot_spoke"
+          },
+          {
+            "type": "startEncounter",
+            "encounter": "ew_moot_unity"
+          }
+        ]
+      },
+      {
+        "label": "Listen from the back",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ],
+        "text": "Three hours of speeches, and a great deal learned about who hates whom."
       }
     ]
   }

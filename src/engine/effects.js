@@ -23,7 +23,7 @@ import { gainCompanion, gainPet, homeLocation, leaderOf, partyMembers, partyPcs,
 import { recordMeal } from './foods.js';
 import { noteDroppedGear } from './gearModifiers.js';
 import { noteGot } from './ripening.js';
-import { acceptQuest, advanceQuest } from './quests.js';
+import { acceptQuest, advanceQuest, failQuest } from './quests.js';
 import { checkAll, itemMatches } from './conditions.js';
 import { accrueTime, dayKey, spendTu } from './time.js';
 import { setZoneState as setZoneStateNow, routeClosed } from './zoneStates.js';
@@ -391,6 +391,23 @@ export const effectTypes = {
     apply: (ctx, e) => changeFactionStat(ctx, e.faction, e.stat, { amount: e.amount, set: e.set }, (effs) => applyEffects(ctx, effs)),
     refs: (e) => [['factions', e.faction]],
   },
+  // Working both sides (the Elderwild's Suspicion):
+  //   { "type": "doubleDeal", "rivals": [{ "faction": "druidic_enclave", "base": 5 }], "minRep": 500, "stat": "suspicion" }
+  // Each rival the party stands well with (reputation ≥ minRep, default 500) grows more suspicious: base × 2^(earlier
+  // double-deals against it), counted in the record "doubleDeal:<faction>" (set that record to 0 when the party proves its
+  // loyalty). Rivals who barely know the party don't care.
+  doubleDeal: {
+    apply(ctx, e) {
+      const min = Number(e.minRep ?? 500); const st = e.stat ?? 'suspicion';
+      for (const r of e.rivals ?? []) {
+        if (reputationOf(ctx.db, ctx.state, r.faction) < min || !statDef(ctx.db, r.faction, st)) continue;
+        const key = `doubleDeal:${r.faction}`; const n = Number(ctx.state.records?.[key] ?? 0);
+        record(ctx.state, key, 1, 'add');
+        changeFactionStat(ctx, r.faction, st, { amount: Number(r.base ?? 5) * 2 ** Math.min(n, 5) }, (effs) => applyEffects(ctx, effs));
+      }
+    },
+    refs: (e) => (e.rivals ?? []).map((r) => ['factions', r.faction]),
+  },
   // Set reputation outright: { "type": "setReputation", "faction", "value": -1000, "onlyIfHigher"?: true }
   // (onlyIfHigher: only ever lowers it, e.g. losing your standing when a faction exposes you).
   setReputation: {
@@ -545,6 +562,11 @@ export const effectTypes = {
     refs: (e) => [['quests', e.quest]],
   },
   // Take on a quest straight away (no NPC needed): { "type": "startQuest", "quest": "lost_woodcutter" }
+  // Fail an active quest (a mystery solved the other way, a bargain broken): { "type": "failQuest", "quest", "reason"? }
+  failQuest: {
+    apply: (ctx, e) => { if (ctx.state.quests?.[e.quest]?.status === 'active') failQuest(ctx, e.quest, e.reason ?? 'events overtook it'); },
+    refs: (e) => [['quests', e.quest]],
+  },
   startQuest: {
     apply(ctx, e) {
       const err = acceptQuest(ctx, e.quest);
@@ -628,6 +650,7 @@ export function describeEffects(db, effects = [], { state = null, quest = false 
       case 'openPath': out.push({ text: `Path to ${label(db.locations?.[e.to], e.to)}`, icon: { kind: 'locations', id: e.to }, tone: 'good' }); break;
       case 'random': out.push({ text: 'One of several outcomes' }); break;
       case 'dismissNpc': break;
+      case 'doubleDeal': out.push({ text: `Suspicion with ${(e.rivals ?? []).map((r) => label(db.factions?.[r.faction], r.faction)).join(', ')} (if friendly)`, tone: 'bad' }); break;
       case 'factionStat': { const d = statDef(db, e.faction, e.stat); out.push({ text: e.set != null ? `${d?.name ?? e.stat} with ${label(db.factions?.[e.faction], e.faction)} set to ${e.set}` : `${Number(e.amount) >= 0 ? '+' : ''}${e.amount} ${d?.name ?? e.stat} with ${label(db.factions?.[e.faction], e.faction)}`, tone: Number(e.amount) > 0 ? 'bad' : 'good', icon: { kind: 'factions', id: e.faction } }); break; }
       case 'setReputation': out.push({ text: `${label(db.factions?.[e.faction], e.faction)} reputation ${e.onlyIfHigher ? 'drops to' : 'set to'} ${e.value}`, tone: 'bad', icon: { kind: 'factions', id: e.faction } }); break;
       case 'convertItems': out.push({ text: `${label(db.items?.[e.from], e.from)} → ${label(db.items?.[e.to], e.to)}${e.max ? ` (up to ${e.max})` : ''}`, icon: { kind: 'items', id: e.to } }); break;

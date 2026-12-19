@@ -189,7 +189,21 @@
         8
       ],
       "damageType": "piercing"
-    }
+    },
+    "offersQuests": [
+      "ew_glc_survey",
+      "ew_glc_grease",
+      "ew_glc_accidents",
+      "ew_glc_divide",
+      "ew_glc_great_felling"
+    ],
+    "completesQuests": [
+      "ew_glc_survey",
+      "ew_glc_grease",
+      "ew_glc_accidents",
+      "ew_glc_divide",
+      "ew_glc_great_felling"
+    ]
   },
   {
     "id": "quartermaster_dabney",
@@ -231,6 +245,22 @@
         {
           "item": "hot_cider",
           "price": 8
+        },
+        {
+          "item": "pattern_elder_heartwood_longbow",
+          "price": 320
+        },
+        {
+          "item": "pattern_elder_heartwood_shield",
+          "price": 320
+        },
+        {
+          "item": "pattern_heartwood_legguards",
+          "price": 300
+        },
+        {
+          "item": "pattern_heartwood_sabatons",
+          "price": 280
         }
       ]
     }
@@ -259,14 +289,19 @@
     },
     "offersQuests": [
       "ew_enclave_prove",
-      "ew_enclave_wardstones"
+      "ew_enclave_wardstones",
+      "ew_enclave_espin",
+      "ew_verdant_pact"
     ],
     "completesQuests": [
       "ew_enclave_prove",
       "ew_enclave_wardstones",
       "ew_alithar_trust",
       "ew_enclave_saplings",
-      "ew_enclave_push_back"
+      "ew_enclave_push_back",
+      "ew_enclave_espin",
+      "ew_truce_broken",
+      "ew_verdant_pact"
     ],
     "dailyQuests": {
       "quests": [
@@ -351,13 +386,15 @@
     "greeting": "\"A mortal, in my Realm. How very bold. How very rude. What will you give, to be allowed to stay?\"",
     "offersQuests": [
       "ew_court_toll",
-      "ew_court_duel"
+      "ew_court_duel",
+      "ew_court_star"
     ],
     "completesQuests": [
       "ew_court_toll",
       "ew_court_duel",
       "ew_court_riddle",
-      "ew_court_moonfern"
+      "ew_court_moonfern",
+      "ew_court_star"
     ],
     "dailyQuests": {
       "quests": [
@@ -410,6 +447,14 @@
         {
           "item": "faerie_glass_charm",
           "price": 260
+        },
+        {
+          "item": "pattern_elder_heartwood_staff",
+          "price": 340
+        },
+        {
+          "item": "pattern_heartwood_crown_pauldrons",
+          "price": 900
         }
       ]
     }
@@ -464,7 +509,13 @@
     "level": 12,
     "faction": "alithar",
     "description": "The keeper of Alithar's Library: thin, eager, ink to the elbows, who knows more about the Elderwild's past than anyone alive, and will tell most of it.",
-    "greeting": "\"Visitors! Real ones! Ask me anything. Well, nearly anything.\""
+    "greeting": "\"Visitors! Real ones! Ask me anything. Well, nearly anything.\"",
+    "offersQuests": [
+      "ew_alithar_library"
+    ],
+    "completesQuests": [
+      "ew_alithar_library"
+    ]
   },
   {
     "id": "merchant_lithiel",
@@ -476,12 +527,34 @@
     "faction": "alithar",
     "conditions": [
       {
-        "type": "reputation",
-        "faction": "alithar",
-        "min": 1000
+        "type": "any",
+        "conditions": [
+          {
+            "type": "reputation",
+            "faction": "alithar",
+            "min": 1000
+          },
+          {
+            "type": "all",
+            "conditions": [
+              {
+                "type": "zoneState",
+                "zone": "elderwild",
+                "states": [
+                  "verdant_pact"
+                ]
+              },
+              {
+                "type": "reputation",
+                "faction": "alithar",
+                "min": 0
+              }
+            ]
+          }
+        ]
       }
     ],
-    "description": "A merchant of the Canopy Market, selling elven work to the few outsiders the city trusts.",
+    "description": "A merchant of the Canopy Market, selling elven work to the few outsiders the city trusts (and, while the Verdant Pact holds, to any friend of the natives).",
     "greeting": "\"Friends of Alithar may buy. Others may look, and then leave.\"",
     "shop": {
       "buyFactor": 0.5,
@@ -505,6 +578,34 @@
         {
           "item": "scroll_haste",
           "price": 85
+        }
+      ]
+    }
+  },
+  {
+    "id": "heartwood_broker",
+    "name": "Mister Quill, the Heartwood Broker",
+    "icon": "🎩",
+    "race": "human",
+    "gender": "male",
+    "level": 6,
+    "faction": "greenwood_logging_co",
+    "description": "A Company broker in a silk hat and muddy boots, who turned up when the Company took the Elderwild and buys and sells Heartwood by the cartload.",
+    "greeting": "\"Heartwood! Cheaper than it will ever be again. Buy now, before the druids make it a crime.\"",
+    "shop": {
+      "buyFactor": 0.6,
+      "items": [
+        {
+          "item": "elderwild_heartwood",
+          "price": 70
+        },
+        {
+          "item": "elder_timber",
+          "price": 7
+        },
+        {
+          "item": "iron_bar",
+          "price": 14
         }
       ]
     }

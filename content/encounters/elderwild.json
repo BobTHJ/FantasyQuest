@@ -2750,5 +2750,3735 @@
         "text": "Of course."
       }
     ]
+  },
+  {
+    "id": "ew_loyalty_greenwood_logging_co",
+    "type": "story",
+    "icon": "👁️",
+    "text": "The Company has heard where {party} has been working, and for whom. Before there is any more talk of trust, there must be an answer.",
+    "choices": [
+      {
+        "label": "Cut ties with the Enclave, the Court, Alithar",
+        "text": "Word goes out that {party} has chosen a side. The other side will not forget it.",
+        "effects": [
+          {
+            "type": "setReputation",
+            "faction": "druidic_enclave",
+            "value": 0,
+            "onlyIfHigher": true
+          },
+          {
+            "type": "setReputation",
+            "faction": "the_briar_court",
+            "value": 0,
+            "onlyIfHigher": true
+          },
+          {
+            "type": "setReputation",
+            "faction": "alithar",
+            "value": 0,
+            "onlyIfHigher": true
+          },
+          {
+            "type": "factionStat",
+            "faction": "greenwood_logging_co",
+            "stat": "suspicion",
+            "set": 0
+          },
+          {
+            "type": "record",
+            "record": "doubleDeal:greenwood_logging_co",
+            "value": 0,
+            "mode": "set"
+          },
+          {
+            "type": "reputation",
+            "faction": "greenwood_logging_co",
+            "amount": 100
+          }
+        ]
+      },
+      {
+        "label": "Prove {party}'s loyalty instead (2 TU, a hard trial)",
+        "tu": 2,
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "ew_loyalty_trial_greenwood_logging_co"
+          }
+        ]
+      },
+      {
+        "label": "Not yet",
+        "text": "Suspicion fades with time, if nothing feeds it."
+      }
+    ]
+  },
+  {
+    "id": "ew_loyalty_trial_greenwood_logging_co",
+    "type": "storyChallenge",
+    "name": "The Trial of Loyalty",
+    "icon": "⚖️",
+    "text": "A trial set by the Company: questions with no good answers, watched by people who expect lies.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s1",
+        "name": "Answer without flinching",
+        "label": "Answer without flinching",
+        "attribute": "charisma",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Every eye on {leader}.",
+        "onSuccess": {
+          "text": "Steady."
+        },
+        "onFailure": {
+          "text": "A hesitation, and everyone sees it."
+        }
+      },
+      {
+        "id": "s2",
+        "name": "Tell the truth and only the truth",
+        "label": "Tell the truth and only the truth",
+        "attribute": "wisdom",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Careful words.",
+        "onSuccess": {
+          "text": "True, and believed."
+        },
+        "onFailure": {
+          "text": "A half-truth, caught."
+        }
+      },
+      {
+        "id": "s3",
+        "name": "Endure their silence",
+        "label": "Endure their silence",
+        "attribute": "constitution",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "A long, long wait.",
+        "onSuccess": {
+          "text": "Unshaken."
+        },
+        "onFailure": {
+          "text": "{Leader} breaks the silence first."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The Company is satisfied, for now.",
+      "effects": [
+        {
+          "type": "factionStat",
+          "faction": "greenwood_logging_co",
+          "stat": "suspicion",
+          "set": 0
+        },
+        {
+          "type": "record",
+          "record": "doubleDeal:greenwood_logging_co",
+          "value": 0,
+          "mode": "set"
+        },
+        {
+          "type": "giveXp",
+          "scale": 1
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "The trial goes badly. The suspicion stays, and so does the chill.",
+      "effects": [
+        {
+          "type": "reputation",
+          "faction": "greenwood_logging_co",
+          "amount": -100
+        },
+        {
+          "type": "hurt",
+          "amount": [
+            2,
+            5
+          ],
+          "damageType": "dark"
+        }
+      ]
+    }
+  },
+  {
+    "id": "ew_loyalty_druidic_enclave",
+    "type": "story",
+    "icon": "👁️",
+    "text": "The Enclave has heard where {party} has been working, and for whom. Before there is any more talk of trust, there must be an answer.",
+    "choices": [
+      {
+        "label": "Cut ties with the Company",
+        "text": "Word goes out that {party} has chosen a side. The other side will not forget it.",
+        "effects": [
+          {
+            "type": "setReputation",
+            "faction": "greenwood_logging_co",
+            "value": 0,
+            "onlyIfHigher": true
+          },
+          {
+            "type": "factionStat",
+            "faction": "druidic_enclave",
+            "stat": "suspicion",
+            "set": 0
+          },
+          {
+            "type": "record",
+            "record": "doubleDeal:druidic_enclave",
+            "value": 0,
+            "mode": "set"
+          },
+          {
+            "type": "reputation",
+            "faction": "druidic_enclave",
+            "amount": 100
+          }
+        ]
+      },
+      {
+        "label": "Prove {party}'s loyalty instead (2 TU, a hard trial)",
+        "tu": 2,
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "ew_loyalty_trial_druidic_enclave"
+          }
+        ]
+      },
+      {
+        "label": "Not yet",
+        "text": "Suspicion fades with time, if nothing feeds it."
+      }
+    ]
+  },
+  {
+    "id": "ew_loyalty_trial_druidic_enclave",
+    "type": "storyChallenge",
+    "name": "The Trial of Loyalty",
+    "icon": "⚖️",
+    "text": "A trial set by the Enclave: questions with no good answers, watched by people who expect lies.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s1",
+        "name": "Answer without flinching",
+        "label": "Answer without flinching",
+        "attribute": "charisma",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Every eye on {leader}.",
+        "onSuccess": {
+          "text": "Steady."
+        },
+        "onFailure": {
+          "text": "A hesitation, and everyone sees it."
+        }
+      },
+      {
+        "id": "s2",
+        "name": "Tell the truth and only the truth",
+        "label": "Tell the truth and only the truth",
+        "attribute": "wisdom",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Careful words.",
+        "onSuccess": {
+          "text": "True, and believed."
+        },
+        "onFailure": {
+          "text": "A half-truth, caught."
+        }
+      },
+      {
+        "id": "s3",
+        "name": "Endure their silence",
+        "label": "Endure their silence",
+        "attribute": "constitution",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "A long, long wait.",
+        "onSuccess": {
+          "text": "Unshaken."
+        },
+        "onFailure": {
+          "text": "{Leader} breaks the silence first."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The Enclave is satisfied, for now.",
+      "effects": [
+        {
+          "type": "factionStat",
+          "faction": "druidic_enclave",
+          "stat": "suspicion",
+          "set": 0
+        },
+        {
+          "type": "record",
+          "record": "doubleDeal:druidic_enclave",
+          "value": 0,
+          "mode": "set"
+        },
+        {
+          "type": "giveXp",
+          "scale": 1
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "The trial goes badly. The suspicion stays, and so does the chill.",
+      "effects": [
+        {
+          "type": "reputation",
+          "faction": "druidic_enclave",
+          "amount": -100
+        },
+        {
+          "type": "hurt",
+          "amount": [
+            2,
+            5
+          ],
+          "damageType": "dark"
+        }
+      ]
+    }
+  },
+  {
+    "id": "ew_loyalty_the_briar_court",
+    "type": "story",
+    "icon": "👁️",
+    "text": "The Court has heard where {party} has been working, and for whom. Before there is any more talk of trust, there must be an answer.",
+    "choices": [
+      {
+        "label": "Cut ties with the Company",
+        "text": "Word goes out that {party} has chosen a side. The other side will not forget it.",
+        "effects": [
+          {
+            "type": "setReputation",
+            "faction": "greenwood_logging_co",
+            "value": 0,
+            "onlyIfHigher": true
+          },
+          {
+            "type": "factionStat",
+            "faction": "the_briar_court",
+            "stat": "suspicion",
+            "set": 0
+          },
+          {
+            "type": "record",
+            "record": "doubleDeal:the_briar_court",
+            "value": 0,
+            "mode": "set"
+          },
+          {
+            "type": "reputation",
+            "faction": "the_briar_court",
+            "amount": 100
+          }
+        ]
+      },
+      {
+        "label": "Prove {party}'s loyalty instead (2 TU, a hard trial)",
+        "tu": 2,
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "ew_loyalty_trial_the_briar_court"
+          }
+        ]
+      },
+      {
+        "label": "Not yet",
+        "text": "Suspicion fades with time, if nothing feeds it."
+      }
+    ]
+  },
+  {
+    "id": "ew_loyalty_trial_the_briar_court",
+    "type": "storyChallenge",
+    "name": "The Trial of Loyalty",
+    "icon": "⚖️",
+    "text": "A trial set by the Court: questions with no good answers, watched by people who expect lies.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s1",
+        "name": "Answer without flinching",
+        "label": "Answer without flinching",
+        "attribute": "charisma",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Every eye on {leader}.",
+        "onSuccess": {
+          "text": "Steady."
+        },
+        "onFailure": {
+          "text": "A hesitation, and everyone sees it."
+        }
+      },
+      {
+        "id": "s2",
+        "name": "Tell the truth and only the truth",
+        "label": "Tell the truth and only the truth",
+        "attribute": "wisdom",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Careful words.",
+        "onSuccess": {
+          "text": "True, and believed."
+        },
+        "onFailure": {
+          "text": "A half-truth, caught."
+        }
+      },
+      {
+        "id": "s3",
+        "name": "Endure their silence",
+        "label": "Endure their silence",
+        "attribute": "constitution",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "A long, long wait.",
+        "onSuccess": {
+          "text": "Unshaken."
+        },
+        "onFailure": {
+          "text": "{Leader} breaks the silence first."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The Court is satisfied, for now.",
+      "effects": [
+        {
+          "type": "factionStat",
+          "faction": "the_briar_court",
+          "stat": "suspicion",
+          "set": 0
+        },
+        {
+          "type": "record",
+          "record": "doubleDeal:the_briar_court",
+          "value": 0,
+          "mode": "set"
+        },
+        {
+          "type": "giveXp",
+          "scale": 1
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "The trial goes badly. The suspicion stays, and so does the chill.",
+      "effects": [
+        {
+          "type": "reputation",
+          "faction": "the_briar_court",
+          "amount": -100
+        },
+        {
+          "type": "hurt",
+          "amount": [
+            2,
+            5
+          ],
+          "damageType": "dark"
+        }
+      ]
+    }
+  },
+  {
+    "id": "ew_loyalty_alithar",
+    "type": "story",
+    "icon": "👁️",
+    "text": "Alithar has heard where {party} has been working, and for whom. Before there is any more talk of trust, there must be an answer.",
+    "choices": [
+      {
+        "label": "Cut ties with the Company",
+        "text": "Word goes out that {party} has chosen a side. The other side will not forget it.",
+        "effects": [
+          {
+            "type": "setReputation",
+            "faction": "greenwood_logging_co",
+            "value": 0,
+            "onlyIfHigher": true
+          },
+          {
+            "type": "factionStat",
+            "faction": "alithar",
+            "stat": "suspicion",
+            "set": 0
+          },
+          {
+            "type": "record",
+            "record": "doubleDeal:alithar",
+            "value": 0,
+            "mode": "set"
+          },
+          {
+            "type": "reputation",
+            "faction": "alithar",
+            "amount": 100
+          }
+        ]
+      },
+      {
+        "label": "Prove {party}'s loyalty instead (2 TU, a hard trial)",
+        "tu": 2,
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "ew_loyalty_trial_alithar"
+          }
+        ]
+      },
+      {
+        "label": "Not yet",
+        "text": "Suspicion fades with time, if nothing feeds it."
+      }
+    ]
+  },
+  {
+    "id": "ew_loyalty_trial_alithar",
+    "type": "storyChallenge",
+    "name": "The Trial of Loyalty",
+    "icon": "⚖️",
+    "text": "A trial set by Alithar: questions with no good answers, watched by people who expect lies.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s1",
+        "name": "Answer without flinching",
+        "label": "Answer without flinching",
+        "attribute": "charisma",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Every eye on {leader}.",
+        "onSuccess": {
+          "text": "Steady."
+        },
+        "onFailure": {
+          "text": "A hesitation, and everyone sees it."
+        }
+      },
+      {
+        "id": "s2",
+        "name": "Tell the truth and only the truth",
+        "label": "Tell the truth and only the truth",
+        "attribute": "wisdom",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Careful words.",
+        "onSuccess": {
+          "text": "True, and believed."
+        },
+        "onFailure": {
+          "text": "A half-truth, caught."
+        }
+      },
+      {
+        "id": "s3",
+        "name": "Endure their silence",
+        "label": "Endure their silence",
+        "attribute": "constitution",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "A long, long wait.",
+        "onSuccess": {
+          "text": "Unshaken."
+        },
+        "onFailure": {
+          "text": "{Leader} breaks the silence first."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "Alithar is satisfied, for now.",
+      "effects": [
+        {
+          "type": "factionStat",
+          "faction": "alithar",
+          "stat": "suspicion",
+          "set": 0
+        },
+        {
+          "type": "record",
+          "record": "doubleDeal:alithar",
+          "value": 0,
+          "mode": "set"
+        },
+        {
+          "type": "giveXp",
+          "scale": 1
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "The trial goes badly. The suspicion stays, and so does the chill.",
+      "effects": [
+        {
+          "type": "reputation",
+          "faction": "alithar",
+          "amount": -100
+        },
+        {
+          "type": "hurt",
+          "amount": [
+            2,
+            5
+          ],
+          "damageType": "dark"
+        }
+      ]
+    }
+  },
+  {
+    "id": "ew_survey_stand",
+    "type": "story",
+    "icon": "📏",
+    "text": "A stand of Heartwood giants, gold-grained bark glowing in the gloom. Jacari's survey book wants a count, a girth for each, and the best road in.",
+    "choices": [
+      {
+        "label": "Survey it honestly",
+        "effects": [
+          {
+            "type": "factionStat",
+            "faction": "greenwood_logging_co",
+            "stat": "claim",
+            "amount": 2
+          }
+        ],
+        "text": "Seven giants, a good road, and a cross in red chalk on each."
+      },
+      {
+        "label": "Under-count it, to spare a few",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "druidic_enclave",
+            "amount": 25
+          },
+          {
+            "type": "reputation",
+            "faction": "greenwood_logging_co",
+            "amount": -15
+          }
+        ],
+        "text": "Four giants, on paper. The other three will live a while longer."
+      }
+    ]
+  },
+  {
+    "id": "ew_grease_contact",
+    "type": "story",
+    "icon": "🪙",
+    "text": "A young ward-keeper, Pell, sits alone on a stump at the edge of the Verge, staring at a letter from an Isaborne moneylender. He owes more than a druid will ever see. Jacari said he might be useful.",
+    "choices": [
+      {
+        "label": "Pay off his debt (60 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 60
+          }
+        ],
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 60
+          },
+          {
+            "type": "startEncounter",
+            "encounter": "ew_grease_done"
+          }
+        ],
+        "text": "Pell takes the gold, and cannot look {leader} in the eye."
+      },
+      {
+        "label": "Threaten to tell the Enclave about the debt",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "ew_grease_blackmail"
+          }
+        ]
+      },
+      {
+        "label": "Leave him to it",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "druidic_enclave",
+            "amount": 25
+          }
+        ],
+        "text": "{Leader} walks away. Maybe another day."
+      }
+    ]
+  },
+  {
+    "id": "ew_grease_blackmail",
+    "type": "storyChallenge",
+    "name": "Leverage",
+    "icon": "😈",
+    "text": "Pell goes white. \"You wouldn't.\"",
+    "goal": {
+      "successes": 2,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "press",
+        "name": "Press him",
+        "label": "Press him",
+        "attribute": "charisma",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Quietly, reasonably.",
+        "onSuccess": {
+          "text": "He wilts."
+        },
+        "onFailure": {
+          "text": "He gets angry instead."
+        }
+      },
+      {
+        "id": "read",
+        "name": "Read what he fears most",
+        "label": "Read what he fears most",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Watch his hands.",
+        "onSuccess": {
+          "text": "The Archdruid. Of course."
+        },
+        "onFailure": {
+          "text": "Nothing."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "\"All right. All right. What does the Company want?\"",
+      "effects": [
+        {
+          "type": "startEncounter",
+          "encounter": "ew_grease_done"
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "Pell runs straight to Stonecircle. The Enclave will hear the Company tried to blackmail a ward-keeper, and who carried the threat.",
+      "effects": [
+        {
+          "type": "reputation",
+          "faction": "druidic_enclave",
+          "amount": -300
+        }
+      ]
+    }
+  },
+  {
+    "id": "ew_grease_done",
+    "type": "story",
+    "icon": "🤝",
+    "text": "Pell will tell the Company which groves the druids are watching, and which they aren't. \"Just... don't hurt anyone.\"",
+    "choices": [
+      {
+        "label": "Shake on it",
+        "effects": [
+          {
+            "type": "factionStat",
+            "faction": "greenwood_logging_co",
+            "stat": "claim",
+            "amount": 3
+          }
+        ],
+        "text": "His hand is cold."
+      }
+    ]
+  },
+  {
+    "id": "ew_stone_toppled",
+    "type": "story",
+    "icon": "🗿",
+    "text": "Jacari's red chalk mark is on the stone: \"survey marker, blocks haul road\". It takes an hour with crowbars. The stone tips, falls, and splits on the rock. All along the ridge the humming falters, and for a moment the ground under {leader}'s feet feels soft, as if something far below turned over in its sleep.",
+    "choices": [
+      {
+        "label": "Walk away quickly",
+        "effects": [
+          {
+            "type": "factionStat",
+            "faction": "druidic_enclave",
+            "stat": "ward",
+            "amount": -15
+          },
+          {
+            "type": "reputation",
+            "faction": "druidic_enclave",
+            "amount": -300
+          },
+          {
+            "type": "record",
+            "record": "ew_stones_wrecked",
+            "value": 1
+          },
+          {
+            "type": "setFlag",
+            "flag": "ew_toppled_stone"
+          }
+        ],
+        "text": "Behind {party}, a raven screams."
+      }
+    ]
+  },
+  {
+    "id": "ew_evidence_planted",
+    "type": "story",
+    "icon": "🥀",
+    "text": "A bundle of cut fae thorns, a scrap of twilight silk, a Court sigil-ring: Jacari's \"evidence\", tucked behind the Speaking Stone where the druids will find it by morning.",
+    "choices": [
+      {
+        "label": "Let the druids find it",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "ew_framed_court"
+          },
+          {
+            "type": "setFlag",
+            "flag": "ew_truce_exploited"
+          },
+          {
+            "type": "setFlag",
+            "flag": "ew_war_begun"
+          },
+          {
+            "type": "failQuest",
+            "quest": "ew_truce_broken",
+            "reason": "the Court was framed"
+          },
+          {
+            "type": "setReputation",
+            "faction": "the_briar_court",
+            "value": -1500,
+            "onlyIfHigher": true
+          },
+          {
+            "type": "reputation",
+            "faction": "druidic_enclave",
+            "amount": -100
+          },
+          {
+            "type": "setZoneState",
+            "zone": "elderwild",
+            "state": "war_of_the_wood"
+          },
+          {
+            "type": "text",
+            "text": "⚔️ By noon the Enclave has the thorns, and by dusk druids and fae are fighting in the Glades. The truce is over."
+          }
+        ],
+        "text": "Nobody sees {party} leave."
+      }
+    ]
+  },
+  {
+    "id": "ew_great_felling",
+    "type": "storyChallenge",
+    "name": "The Great Felling",
+    "icon": "🪓",
+    "text": "The First Heartwood, oldest tree in the Elderwild, and fifty Company axemen waiting for {party} to make the first cut. The tree hums so loudly that the axes ring with it.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s1",
+        "name": "Make the first cut",
+        "label": "Make the first cut",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "The axe bites, and the tree screams.",
+        "onSuccess": {
+          "text": "Deep."
+        },
+        "onFailure": {
+          "text": "The axe bounces off."
+        }
+      },
+      {
+        "id": "s2",
+        "name": "Hold the line of cutters steady",
+        "label": "Hold the line of cutters steady",
+        "attribute": "charisma",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "The men are frightened.",
+        "onSuccess": {
+          "text": "They swing."
+        },
+        "onFailure": {
+          "text": "Half of them run."
+        }
+      },
+      {
+        "id": "s3",
+        "name": "Read the fall",
+        "label": "Read the fall",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Which way will it go?",
+        "onSuccess": {
+          "text": "Away from the camp."
+        },
+        "onFailure": {
+          "text": "Toward the camp!"
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "With a sound like the world tearing, the First Heartwood falls.",
+      "effects": [
+        {
+          "type": "startEncounter",
+          "encounter": "ew_great_felling_done"
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "The axes jam, the men panic, and the tree still stands. Another day.",
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            4,
+            9
+          ],
+          "damageType": "bludgeoning"
+        }
+      ]
+    }
+  },
+  {
+    "id": "ew_great_felling_done",
+    "type": "story",
+    "icon": "🌳",
+    "text": "The First Heartwood lies across the clearing like a fallen tower. Gold heartwood spills from it, and dark sap that smells like blood. The Company cheers. Far away, at Stonecircle, every druid wakes at once.",
+    "choices": [
+      {
+        "label": "Take {party}'s share of the heartwood",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "ew_first_heartwood_felled"
+          },
+          {
+            "type": "factionStat",
+            "faction": "greenwood_logging_co",
+            "stat": "claim",
+            "amount": 25
+          },
+          {
+            "type": "giveItem",
+            "item": "elderwild_heartwood",
+            "count": 8
+          },
+          {
+            "type": "setReputation",
+            "faction": "druidic_enclave",
+            "value": -3000,
+            "onlyIfHigher": true
+          },
+          {
+            "type": "factionStat",
+            "faction": "druidic_enclave",
+            "stat": "ward",
+            "amount": -20
+          },
+          {
+            "type": "record",
+            "record": "ew_heartwood_cut",
+            "value": 8
+          }
+        ],
+        "text": "Eight logs of it, worth a fortune. The Enclave will never speak to {party} again."
+      }
+    ]
+  },
+  {
+    "id": "ew_espin_agrees",
+    "type": "story",
+    "icon": "🧝‍♀️",
+    "text": "Espin is quiet for a long time. \"They threw me out for talking to strangers. Now a stranger wants to argue me back in.\" She laughs, not happily. \"All right. I'll come. Don't make it worse.\"",
+    "choices": [
+      {
+        "label": "Promise to try",
+        "effects": [],
+        "text": "She banks the fire and picks up her staff."
+      }
+    ]
+  },
+  {
+    "id": "ew_espin_case",
+    "type": "storyChallenge",
+    "name": "Espin's Return",
+    "icon": "⚖️",
+    "text": "The whole circle, Oruwen at its head, and Espin standing very straight in the middle. Elder Maudrel speaks first, kindly, against her: rules are rules.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s1",
+        "name": "Argue that she warned them truly",
+        "label": "Argue that she warned them truly",
+        "attribute": "charisma",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "She saw the Company coming before anyone.",
+        "onSuccess": {
+          "text": "Heads nod."
+        },
+        "onFailure": {
+          "text": "Maudrel smiles sadly."
+        }
+      },
+      {
+        "id": "s2",
+        "name": "Cite the old law of the circle",
+        "label": "Cite the old law of the circle",
+        "attribute": "intelligence",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "There is an old law for this.",
+        "onSuccess": {
+          "text": "Oruwen remembers it too."
+        },
+        "onFailure": {
+          "text": "The wrong law."
+        }
+      },
+      {
+        "id": "s3",
+        "name": "Let Espin speak for herself",
+        "label": "Let Espin speak for herself",
+        "attribute": "wisdom",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Know when to stop talking.",
+        "onSuccess": {
+          "text": "She speaks, and they listen."
+        },
+        "onFailure": {
+          "text": "Too soon; she falters."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The circle votes. Maudrel's hand is the last one up, but it goes up.",
+      "effects": [
+        {
+          "type": "startEncounter",
+          "encounter": "ew_espin_reinstated"
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "The circle will not decide today. Espin walks out without a word.",
+      "effects": [
+        {
+          "type": "reputation",
+          "faction": "druidic_enclave",
+          "amount": -50
+        }
+      ]
+    }
+  },
+  {
+    "id": "ew_espin_reinstated",
+    "type": "story",
+    "icon": "🌿",
+    "text": "Espin is a druid of the Elderwild again. Oruwen ties the green cord round her wrist himself. Afterwards she finds {party} by the sacred fire. \"I owe you. I don't like owing. So I'm coming with you until it's paid.\"",
+    "choices": [
+      {
+        "label": "Welcome her aboard",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "ew_espin_reinstated"
+          },
+          {
+            "type": "gainCompanion",
+            "companion": "espin"
+          },
+          {
+            "type": "reputation",
+            "faction": "druidic_enclave",
+            "amount": 200
+          }
+        ],
+        "text": "She grins for the first time since the Greenwood."
+      }
+    ]
+  },
+  {
+    "id": "ew_star_reach",
+    "type": "storyChallenge",
+    "name": "The Drowned Star",
+    "icon": "⭐",
+    "text": "In the Mirror Pool, a star hangs in the reflected sky, close enough to touch, if {leader} can reach into a sky without falling into it.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s1",
+        "name": "Reach without falling in",
+        "label": "Reach without falling in",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "The water is sky; the sky is deep.",
+        "onSuccess": {
+          "text": "Fingertips on cold light."
+        },
+        "onFailure": {
+          "text": "A lurch."
+        }
+      },
+      {
+        "id": "s2",
+        "name": "Hold the reflection still",
+        "label": "Hold the reflection still",
+        "attribute": "wisdom",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Don't think of it as water.",
+        "onSuccess": {
+          "text": "It stays still."
+        },
+        "onFailure": {
+          "text": "It ripples."
+        }
+      },
+      {
+        "id": "s3",
+        "name": "Endure the cold",
+        "label": "Endure the cold",
+        "attribute": "constitution",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "It burns with cold.",
+        "onSuccess": {
+          "text": "Holding on."
+        },
+        "onFailure": {
+          "text": "Let go!"
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The star comes up out of the pool, cold and singing, the size of a plum.",
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "drowned_star",
+          "count": 1
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "The reflection breaks, and {leader} comes up soaked and frozen, empty-handed.",
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            3,
+            7
+          ],
+          "damageType": "frost"
+        },
+        {
+          "type": "addBuff",
+          "buff": "soaked",
+          "party": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "ew_scroll_lodge_search",
+    "type": "story",
+    "icon": "🦴",
+    "text": "Under the bones, Caelith's map says, a hunter's cache. Something is nesting on it.",
+    "choices": [
+      {
+        "label": "Dig it out",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "ew_scroll_lodge_fight"
+          }
+        ]
+      },
+      {
+        "label": "Come back later",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ew_scroll_lodge_fight",
+    "type": "battle",
+    "icon": "🐍",
+    "provoked": true,
+    "fixed": true,
+    "text": "A nest of canopy vipers, very much awake.",
+    "monsters": [
+      {
+        "id": "canopy_viper",
+        "count": 2
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "setFlag",
+        "flag": "ew_scroll_lodge"
+      },
+      {
+        "type": "giveItem",
+        "item": "mantle_scroll_case",
+        "count": 1
+      },
+      {
+        "type": "text",
+        "text": "Under the nest: a bark scroll-case, sealed with elven wax."
+      }
+    ]
+  },
+  {
+    "id": "ew_scroll_ruin",
+    "type": "story",
+    "icon": "🏚️",
+    "text": "A waystation ruin, swallowed by the Deepwood: a bark door, moss-grown, with the leaf-sigil of Alithar. Caelith's map marks a scroll-case inside. The roots around it are moving.",
+    "choices": [
+      {
+        "label": "Go in anyway",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "ew_scroll_ruin_fight"
+          }
+        ]
+      },
+      {
+        "label": "Leave it for now",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "ew_alithar_library",
+        "status": "active"
+      },
+      {
+        "type": "notFlag",
+        "flag": "ew_scroll_ruin"
+      }
+    ]
+  },
+  {
+    "id": "ew_scroll_ruin_fight",
+    "type": "battle",
+    "icon": "🌳",
+    "provoked": true,
+    "text": "The ruin's guardians unfold from the walls.",
+    "mobTable": [
+      "treant_wardens"
+    ],
+    "onVictory": [
+      {
+        "type": "setFlag",
+        "flag": "ew_scroll_ruin"
+      },
+      {
+        "type": "giveItem",
+        "item": "mantle_scroll_case",
+        "count": 1
+      },
+      {
+        "type": "text",
+        "text": "In the ruin's last dry corner: a bark scroll-case."
+      }
+    ]
+  },
+  {
+    "id": "ew_truce_begins",
+    "type": "story",
+    "icon": "🥀",
+    "text": "News runs through the Elderwild like fire: Elder Corwen of the Enclave has been found dead at the Fairy Ring, where the druids and the Court were meeting to talk about the Company. There are fae thorns in the wound. The druids are calling for war; the Court swears it is innocent; Alithar has shut its gates.",
+    "choices": [
+      {
+        "label": "Find out what really happened",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "ew_truce_started"
+          },
+          {
+            "type": "startQuest",
+            "quest": "ew_truce_broken"
+          },
+          {
+            "type": "factionStat",
+            "faction": "druidic_enclave",
+            "stat": "ward",
+            "amount": -5
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "type": "zoneState",
+        "zone": "elderwild",
+        "states": [
+          "uneasy_truce",
+          "company_country"
+        ]
+      },
+      {
+        "type": "record",
+        "record": "ew_story_steps",
+        "min": 3
+      },
+      {
+        "type": "notFlag",
+        "flag": "ew_truce_started"
+      }
+    ]
+  },
+  {
+    "id": "ew_clue_thorns",
+    "type": "storyChallenge",
+    "name": "The Parley Ground",
+    "icon": "🥀",
+    "text": "Corwen died in the ring of toadstools. The druids took his body; nobody has touched the ground since.",
+    "goal": {
+      "successes": 1,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "look",
+        "name": "Search the grass",
+        "label": "Search the grass",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Every blade.",
+        "onSuccess": {
+          "text": "Thorns: fae thorns, but dry and brown. Fae thorns live for a year once cut. These were cut months ago, and brought here."
+        },
+        "onFailure": {
+          "text": "Nothing."
+        }
+      },
+      {
+        "id": "know",
+        "name": "Remember fae lore",
+        "label": "Remember fae lore",
+        "attribute": "intelligence",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "What does a fae kill look like?",
+        "onSuccess": {
+          "text": "Not like this: the Court kills with glamour, never with blades."
+        },
+        "onFailure": {
+          "text": "Nothing comes to mind."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The thorns were planted. Someone wanted this to look like the Court.",
+      "effects": []
+    },
+    "onFailure": {
+      "text": "The ground has nothing to say today.",
+      "effects": []
+    }
+  },
+  {
+    "id": "ew_clue_hobnails",
+    "type": "story",
+    "icon": "👢",
+    "text": "On the tor above the Fairy Ring, where someone could watch the parley: boot prints in the mud. Hobnailed boots, the kind the Company issues. And a dropped Company token, the brass kind the crews spend at the cookfire.",
+    "choices": [
+      {
+        "label": "Take the token",
+        "effects": [],
+        "text": "Company men were watching the parley."
+      }
+    ],
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "ew_truce_broken",
+        "status": "active"
+      },
+      {
+        "type": "questGoal",
+        "quest": "ew_truce_broken",
+        "goal": 2
+      }
+    ]
+  },
+  {
+    "id": "ew_clue_ledger",
+    "type": "storyChallenge",
+    "name": "The Company Books",
+    "icon": "📒",
+    "text": "The clerk is at supper. The ledgers are in a locked chest. There isn't much time.",
+    "goal": {
+      "successes": 2,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "lock",
+        "name": "Open the chest",
+        "label": "Open the chest",
+        "attribute": "dexterity",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "A cheap lock.",
+        "onSuccess": {
+          "text": "Click."
+        },
+        "onFailure": {
+          "text": "Stuck."
+        }
+      },
+      {
+        "id": "find",
+        "name": "Find the right page",
+        "label": "Find the right page",
+        "attribute": "intelligence",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Columns and columns.",
+        "onSuccess": {
+          "text": "There: \"To M., for services at the parley, 200 gold.\" Paid the day before Corwen died."
+        },
+        "onFailure": {
+          "text": "Lost in the columns."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "Someone in the Company paid someone called \"M.\" for the parley. {Leader} copies the line and puts the ledger back.",
+      "effects": []
+    },
+    "onFailure": {
+      "text": "Footsteps! {Party} gets out, but the clerk saw who was in the tent.",
+      "effects": [
+        {
+          "type": "reputation",
+          "faction": "greenwood_logging_co",
+          "amount": -200
+        }
+      ]
+    }
+  },
+  {
+    "id": "ew_truce_accuse",
+    "type": "story",
+    "icon": "⚖️",
+    "text": "The circle at Stonecircle, and envoys from the Court and from Alithar in a tense half-ring: {party} lays out what was found. Planted thorns. Company boots on the tor. A payment to \"M.\" the day before.",
+    "choices": [
+      {
+        "label": "Say it plainly: the Court was framed, and the Company paid for it",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "ew_truce_solved"
+          },
+          {
+            "type": "reputation",
+            "faction": "druidic_enclave",
+            "amount": 300
+          },
+          {
+            "type": "reputation",
+            "faction": "the_briar_court",
+            "amount": 300
+          },
+          {
+            "type": "reputation",
+            "faction": "alithar",
+            "amount": 200
+          },
+          {
+            "type": "reputation",
+            "faction": "greenwood_logging_co",
+            "amount": -500
+          },
+          {
+            "type": "factionStat",
+            "faction": "greenwood_logging_co",
+            "stat": "claim",
+            "amount": -10
+          }
+        ],
+        "text": "Uproar. Then, slowly, the envoys of the Court and the circle look at each other differently. Oruwen wants to talk to {party} privately. Elder Maudrel, very pale, slips out before the end."
+      }
+    ]
+  },
+  {
+    "id": "ew_truce_exploited",
+    "type": "story",
+    "icon": "💰",
+    "text": "Jacari counts out three hundred gold without looking up. \"The Court did it. Everybody knows the Court did it. Make sure they keep knowing.\"",
+    "choices": [
+      {
+        "label": "Spread the story",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 300
+          },
+          {
+            "type": "reputation",
+            "faction": "greenwood_logging_co",
+            "amount": 500
+          },
+          {
+            "type": "reputation",
+            "faction": "the_briar_court",
+            "amount": -500
+          },
+          {
+            "type": "setFlag",
+            "flag": "ew_truce_exploited"
+          },
+          {
+            "type": "setFlag",
+            "flag": "ew_war_begun"
+          },
+          {
+            "type": "failQuest",
+            "quest": "ew_truce_broken",
+            "reason": "the party sold the story"
+          },
+          {
+            "type": "setZoneState",
+            "zone": "elderwild",
+            "state": "war_of_the_wood"
+          },
+          {
+            "type": "text",
+            "text": "⚔️ By the next morning, druids and fae are fighting in the Glades. The truce is over."
+          }
+        ],
+        "text": "It takes surprisingly little."
+      },
+      {
+        "label": "Change {party}'s mind",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "greenwood_logging_co",
+            "amount": -50
+          }
+        ],
+        "text": "Jacari shrugs and puts the gold away. \"Your loss.\""
+      }
+    ]
+  },
+  {
+    "id": "ew_pact_court",
+    "type": "storyChallenge",
+    "name": "The Regent's Oath",
+    "icon": "🌒",
+    "text": "Vesperine listens with her chin on her hand. \"An alliance. With druids, and with elves, against mortals with axes. And what will the Court get, apart from the honour?\"",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s1",
+        "name": "Offer the Court a seat at the head of the council",
+        "label": "Offer the Court a seat at the head of the council",
+        "attribute": "charisma",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Flattery, carefully.",
+        "onSuccess": {
+          "text": "She smiles."
+        },
+        "onFailure": {
+          "text": "She yawns."
+        }
+      },
+      {
+        "id": "s2",
+        "name": "Remind her what the axes did to the Greenwood",
+        "label": "Remind her what the axes did to the Greenwood",
+        "attribute": "intelligence",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Her sister's forest.",
+        "onSuccess": {
+          "text": "Her eyes go cold."
+        },
+        "onFailure": {
+          "text": "Wrong thing to say."
+        }
+      },
+      {
+        "id": "s3",
+        "name": "Hold her gaze",
+        "label": "Hold her gaze",
+        "attribute": "wisdom",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "The Regent's eyes are very old.",
+        "onSuccess": {
+          "text": "{Leader} doesn't look away."
+        },
+        "onFailure": {
+          "text": "{Leader} looks away."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "\"Very well. The Court will swear. Do not make me regret it.\"",
+      "effects": [
+        {
+          "type": "startEncounter",
+          "encounter": "ew_pact_court_oath"
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "\"No. Come back when you have something better than speeches.\"",
+      "effects": [
+        {
+          "type": "reputation",
+          "faction": "the_briar_court",
+          "amount": -100
+        }
+      ]
+    },
+    "conditions": []
+  },
+  {
+    "id": "ew_pact_alithar",
+    "type": "storyChallenge",
+    "name": "The Speaker's Oath",
+    "icon": "🧝‍♂️",
+    "text": "Speaker Ilvaran stands in the hall with his hands folded. \"Alithar has stayed out of every war for three hundred years. Why should it join this one?\"",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s1",
+        "name": "Speak of the Company's roads into the Deepwood",
+        "label": "Speak of the Company's roads into the Deepwood",
+        "attribute": "charisma",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "They are already at the border.",
+        "onSuccess": {
+          "text": "The hall murmurs."
+        },
+        "onFailure": {
+          "text": "Unmoved."
+        }
+      },
+      {
+        "id": "s2",
+        "name": "Show the elves are not alone",
+        "label": "Show the elves are not alone",
+        "attribute": "wisdom",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "The druids, the Court, and Alithar.",
+        "onSuccess": {
+          "text": "Ilvaran nods slowly."
+        },
+        "onFailure": {
+          "text": "He frowns."
+        }
+      },
+      {
+        "id": "s3",
+        "name": "Answer the old warden's challenge",
+        "label": "Answer the old warden's challenge",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "An old sentinel watches for a lie.",
+        "onSuccess": {
+          "text": "None found."
+        },
+        "onFailure": {
+          "text": "She shakes her head."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "\"Alithar will swear.\" Ilvaran bows. \"May the forest remember this.\"",
+      "effects": [
+        {
+          "type": "startEncounter",
+          "encounter": "ew_pact_alithar_oath"
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "\"Not yet.\"",
+      "effects": [
+        {
+          "type": "reputation",
+          "faction": "alithar",
+          "amount": -100
+        }
+      ]
+    }
+  },
+  {
+    "id": "ew_pact_sworn",
+    "type": "story",
+    "icon": "🤝",
+    "text": "At the sacred fire of Stonecircle, an Archdruid, a fae knight sent by the Regent and an elven Speaker clasp hands over the flames. The Verdant Pact is sworn. It will hold when the Company's grip is broken.",
+    "choices": [
+      {
+        "label": "Witness the oath",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "ew_pact_sworn"
+          },
+          {
+            "type": "factionStat",
+            "faction": "druidic_enclave",
+            "stat": "ward",
+            "amount": 10
+          }
+        ],
+        "text": "The fire leaps green."
+      }
+    ]
+  },
+  {
+    "id": "ew_war_begins",
+    "type": "story",
+    "icon": "⚔️",
+    "text": "The deadline passes with nothing proven. The Enclave blames the Court for Corwen's death, and druids and fae are fighting in the Glades. The truce is over.",
+    "choices": [
+      {
+        "label": "Go on",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "ew_war_begun"
+          },
+          {
+            "type": "setZoneState",
+            "zone": "elderwild",
+            "state": "war_of_the_wood"
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "type": "zoneState",
+        "zone": "elderwild",
+        "states": [
+          "uneasy_truce"
+        ]
+      },
+      {
+        "type": "quest",
+        "quest": "ew_truce_broken",
+        "status": "failed"
+      },
+      {
+        "type": "notFlag",
+        "flag": "ew_war_begun"
+      }
+    ]
+  },
+  {
+    "id": "ew_company_country_begins",
+    "type": "story",
+    "icon": "🪓",
+    "text": "Company notices are nailed to the Verge's oldest trees: THE ELDERWILD IS OPEN FOR BUSINESS. Logging roads push into the Groves overnight.",
+    "choices": [
+      {
+        "label": "Go on",
+        "effects": [
+          {
+            "type": "setZoneState",
+            "zone": "elderwild",
+            "state": "company_country"
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "type": "zoneState",
+        "zone": "elderwild",
+        "states": [
+          "uneasy_truce",
+          "war_of_the_wood",
+          "verdant_pact"
+        ]
+      },
+      {
+        "type": "factionStat",
+        "faction": "greenwood_logging_co",
+        "stat": "claim",
+        "min": 60
+      }
+    ]
+  },
+  {
+    "id": "ew_company_country_ends",
+    "type": "story",
+    "icon": "🌱",
+    "text": "The Company has overreached: half its crews have gone home, the roads are mud, and the forest is taking the stumps back.",
+    "choices": [
+      {
+        "label": "Go on",
+        "effects": [
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "flag",
+                "flag": "ew_war_begun"
+              },
+              {
+                "type": "notFlag",
+                "flag": "ew_pact_sworn"
+              }
+            ],
+            "then": [
+              {
+                "type": "setZoneState",
+                "zone": "elderwild",
+                "state": "war_of_the_wood"
+              }
+            ],
+            "else": [
+              {
+                "type": "setZoneState",
+                "zone": "elderwild",
+                "state": "uneasy_truce"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "type": "zoneState",
+        "zone": "elderwild",
+        "states": [
+          "company_country"
+        ]
+      },
+      {
+        "type": "factionStat",
+        "faction": "greenwood_logging_co",
+        "stat": "claim",
+        "max": 39
+      }
+    ]
+  },
+  {
+    "id": "ew_pact_begins",
+    "type": "story",
+    "icon": "🤝",
+    "text": "With the Company's hold broken, the Verdant Pact takes hold: druid patrols, fae riders and elven archers on the same roads, and a ring of them round the Company camp.",
+    "choices": [
+      {
+        "label": "Go on",
+        "effects": [
+          {
+            "type": "setZoneState",
+            "zone": "elderwild",
+            "state": "verdant_pact"
+          },
+          {
+            "type": "clearFlag",
+            "flag": "ew_war_begun"
+          },
+          {
+            "type": "factionStat",
+            "faction": "druidic_enclave",
+            "stat": "ward",
+            "amount": 20
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "type": "zoneState",
+        "zone": "elderwild",
+        "states": [
+          "uneasy_truce",
+          "war_of_the_wood"
+        ]
+      },
+      {
+        "type": "flag",
+        "flag": "ew_pact_sworn"
+      },
+      {
+        "type": "factionStat",
+        "faction": "greenwood_logging_co",
+        "stat": "claim",
+        "max": 19
+      }
+    ]
+  },
+  {
+    "id": "ew_pact_ends",
+    "type": "story",
+    "icon": "💔",
+    "text": "The Company is cutting again, and the Pact frays: each faction blames the others for letting it happen.",
+    "choices": [
+      {
+        "label": "Go on",
+        "effects": [
+          {
+            "type": "clearFlag",
+            "flag": "ew_pact_sworn"
+          },
+          {
+            "type": "setZoneState",
+            "zone": "elderwild",
+            "state": "uneasy_truce"
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "type": "zoneState",
+        "zone": "elderwild",
+        "states": [
+          "verdant_pact"
+        ]
+      },
+      {
+        "type": "factionStat",
+        "faction": "greenwood_logging_co",
+        "stat": "claim",
+        "min": 40
+      }
+    ]
+  },
+  {
+    "id": "ew_cc_stumps",
+    "type": "story",
+    "icon": "🪵",
+    "text": "A road of corduroy logs through a field of stumps, where giants stood last month. A Company crew boss waves {party} over. \"Hands! Day's pay for a day's work.\"",
+    "choices": [
+      {
+        "label": "Work a day for the crews (2 TU)",
+        "tu": 2,
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": [
+              25,
+              40
+            ]
+          },
+          {
+            "type": "reputation",
+            "faction": "greenwood_logging_co",
+            "amount": 50
+          },
+          {
+            "type": "factionStat",
+            "faction": "greenwood_logging_co",
+            "stat": "claim",
+            "amount": 2
+          },
+          {
+            "type": "doubleDeal",
+            "rivals": [
+              {
+                "faction": "druidic_enclave",
+                "base": 5
+              },
+              {
+                "faction": "the_briar_court",
+                "base": 5
+              },
+              {
+                "faction": "alithar",
+                "base": 5
+              }
+            ],
+            "minRep": 500
+          }
+        ],
+        "text": "Hard, honest, and sad work."
+      },
+      {
+        "label": "Plant acorns in the stumps when nobody's looking",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "druidic_enclave",
+            "amount": 50
+          },
+          {
+            "type": "factionStat",
+            "faction": "greenwood_logging_co",
+            "stat": "claim",
+            "amount": -1
+          }
+        ],
+        "text": "Maybe one in a hundred will make it."
+      }
+    ]
+  },
+  {
+    "id": "ew_cc_displaced",
+    "type": "battle",
+    "icon": "🐻",
+    "provoked": true,
+    "text": "The beasts of the Groves have nowhere left to go, and they are angry.",
+    "mobTable": [
+      "elder_beasts"
+    ],
+    "onVictory": [],
+    "threatBonus": 1
+  },
+  {
+    "id": "ew_cc_angry_treants",
+    "type": "battle",
+    "icon": "🌳",
+    "provoked": true,
+    "text": "The trees are fighting back.",
+    "mobTable": [
+      "treant_wardens"
+    ],
+    "onVictory": [
+      {
+        "type": "factionStat",
+        "faction": "greenwood_logging_co",
+        "stat": "claim",
+        "amount": -1
+      }
+    ]
+  },
+  {
+    "id": "ew_cc_druid_ambush",
+    "type": "battle",
+    "icon": "🌿",
+    "provoked": true,
+    "text": "Druid wardens burst from the stumps: they know who has been helping the axes.",
+    "mobTable": [
+      "enclave_druids"
+    ],
+    "onVictory": [],
+    "conditions": [
+      {
+        "type": "reputation",
+        "faction": "greenwood_logging_co",
+        "min": 500
+      }
+    ]
+  },
+  {
+    "id": "ew_war_skirmish",
+    "type": "story",
+    "icon": "⚔️",
+    "text": "Druids and fae fighting in a clearing: storm-light against glamour, wolves against redcaps. Both sides see {party} at once.",
+    "choices": [
+      {
+        "label": "Fight for the druids",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "druidic_enclave",
+            "amount": 150
+          },
+          {
+            "type": "reputation",
+            "faction": "the_briar_court",
+            "amount": -150
+          },
+          {
+            "type": "startEncounter",
+            "encounter": "ew_war_vs_fae"
+          }
+        ]
+      },
+      {
+        "label": "Fight for the fae",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "the_briar_court",
+            "amount": 150
+          },
+          {
+            "type": "reputation",
+            "faction": "druidic_enclave",
+            "amount": -150
+          },
+          {
+            "type": "startEncounter",
+            "encounter": "ew_war_vs_druids"
+          }
+        ]
+      },
+      {
+        "label": "Slip away round the long way (1 TU)",
+        "tu": 1,
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ],
+        "text": "Behind {party}, the fighting goes on."
+      }
+    ]
+  },
+  {
+    "id": "ew_war_vs_fae",
+    "type": "battle",
+    "icon": "🧚",
+    "provoked": true,
+    "text": "The Court's riders turn on {party}.",
+    "mobTable": [
+      "briar_fae"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "ew_war_vs_druids",
+    "type": "battle",
+    "icon": "🌿",
+    "provoked": true,
+    "text": "The druids turn on {party}.",
+    "mobTable": [
+      "enclave_druids"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "ew_war_profiteer",
+    "type": "story",
+    "icon": "💰",
+    "text": "A Company agent with a wagon of spears and arrows, selling to both sides. \"War's good business. You want in?\"",
+    "choices": [
+      {
+        "label": "Help him deliver (1 TU)",
+        "tu": 1,
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": [
+              30,
+              50
+            ]
+          },
+          {
+            "type": "reputation",
+            "faction": "greenwood_logging_co",
+            "amount": 75
+          },
+          {
+            "type": "factionStat",
+            "faction": "greenwood_logging_co",
+            "stat": "claim",
+            "amount": 2
+          },
+          {
+            "type": "reputation",
+            "faction": "druidic_enclave",
+            "amount": -50
+          },
+          {
+            "type": "reputation",
+            "faction": "the_briar_court",
+            "amount": -50
+          }
+        ],
+        "text": "Spears to the druids, arrows to the fae, gold to the Company."
+      },
+      {
+        "label": "Tip his wagon into the river",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "greenwood_logging_co",
+            "amount": -100
+          },
+          {
+            "type": "reputation",
+            "faction": "druidic_enclave",
+            "amount": 50
+          },
+          {
+            "type": "reputation",
+            "faction": "the_briar_court",
+            "amount": 50
+          },
+          {
+            "type": "factionStat",
+            "faction": "greenwood_logging_co",
+            "stat": "claim",
+            "amount": -2
+          }
+        ],
+        "text": "Spears float surprisingly well."
+      }
+    ]
+  },
+  {
+    "id": "ew_war_raiders",
+    "type": "battle",
+    "icon": "⚔️",
+    "provoked": true,
+    "text": "War-bands from both sides prowl the paths, and they attack strangers first and ask later.",
+    "mobTable": [
+      "enclave_druids",
+      "briar_fae"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "ew_pact_patrol",
+    "type": "story",
+    "icon": "🤝",
+    "text": "A joint patrol: a druid, a fae knight and an elven archer, arguing amiably about who is in charge. They stop {party}. \"Friend of the forest, or friend of the axes?\"",
+    "choices": [
+      {
+        "label": "\"Friend of the forest\"",
+        "conditions": [
+          {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "reputation",
+                "faction": "druidic_enclave",
+                "min": 500
+              },
+              {
+                "type": "reputation",
+                "faction": "alithar",
+                "min": 500
+              },
+              {
+                "type": "reputation",
+                "faction": "the_briar_court",
+                "min": 500
+              }
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "lucky",
+            "party": true
+          },
+          {
+            "type": "heal",
+            "fraction": 0.3
+          }
+        ],
+        "text": "They share their bread and their news."
+      },
+      {
+        "label": "Show the Company pass",
+        "conditions": [
+          {
+            "type": "reputation",
+            "faction": "greenwood_logging_co",
+            "min": 500
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "ew_pact_patrol_fight"
+          }
+        ],
+        "text": "Wrong answer."
+      },
+      {
+        "label": "Say nothing, and walk past",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ],
+        "text": "They watch {party} all the way to the trees."
+      }
+    ]
+  },
+  {
+    "id": "ew_pact_patrol_fight",
+    "type": "battle",
+    "icon": "🏹",
+    "provoked": true,
+    "text": "The joint patrol attacks.",
+    "mobTable": [
+      "alithar_wardens",
+      "enclave_druids"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "ew_pact_siege",
+    "type": "story",
+    "icon": "🔥",
+    "text": "The natives' ring round the Company camp: druid fires, fae lanterns and elven archers in the trees, and no supply wagon has got through in a week. A Company runner begs {party} to carry a message through.",
+    "choices": [
+      {
+        "label": "Break through with the runner's message (fight)",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "greenwood_logging_co",
+            "amount": 200
+          },
+          {
+            "type": "reputation",
+            "faction": "druidic_enclave",
+            "amount": -100
+          },
+          {
+            "type": "reputation",
+            "faction": "alithar",
+            "amount": -100
+          },
+          {
+            "type": "factionStat",
+            "faction": "greenwood_logging_co",
+            "stat": "claim",
+            "amount": 2
+          },
+          {
+            "type": "startEncounter",
+            "encounter": "ew_pact_siege_fight"
+          }
+        ]
+      },
+      {
+        "label": "Carry the natives' terms to Bram instead",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "druidic_enclave",
+            "amount": 100
+          },
+          {
+            "type": "reputation",
+            "faction": "alithar",
+            "amount": 100
+          },
+          {
+            "type": "reputation",
+            "faction": "the_briar_court",
+            "amount": 100
+          },
+          {
+            "type": "reputation",
+            "faction": "greenwood_logging_co",
+            "amount": -100
+          },
+          {
+            "type": "factionStat",
+            "faction": "greenwood_logging_co",
+            "stat": "claim",
+            "amount": -3
+          }
+        ],
+        "text": "Bram reads the terms and swears for a full minute. Then he sends ten crews home."
+      },
+      {
+        "label": "Stay out of it",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ew_pact_siege_fight",
+    "type": "battle",
+    "icon": "⚔️",
+    "provoked": true,
+    "text": "The besiegers close in.",
+    "mobTable": [
+      "enclave_druids",
+      "alithar_wardens"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "ew_bloom_gather",
+    "type": "story",
+    "icon": "🌼",
+    "text": "A Heartwood giant in full bloom: golden flowers on every branch, and the whole grove smells of honey.",
+    "choices": [
+      {
+        "label": "Pick the blossoms",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "heartwood_blossom",
+            "count": 1
+          },
+          {
+            "type": "record",
+            "record": "ew_blooms_taken",
+            "value": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "druidic_enclave",
+            "amount": -50
+          }
+        ],
+        "text": "They come away easily. Somewhere a druid feels it."
+      },
+      {
+        "label": "Leave them for the druids' rites",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "druidic_enclave",
+            "amount": 50
+          },
+          {
+            "type": "factionStat",
+            "faction": "druidic_enclave",
+            "stat": "ward",
+            "amount": 1
+          }
+        ],
+        "text": "A ward-keeper nods from the shadows."
+      }
+    ]
+  },
+  {
+    "id": "ew_bloom_race",
+    "type": "story",
+    "icon": "🏃",
+    "text": "A Company crew with ladders and sacks, and druid guardians running to stop them, racing for the same blooming tree.",
+    "choices": [
+      {
+        "label": "Help the crew (fight the guardians)",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "greenwood_logging_co",
+            "amount": 150
+          },
+          {
+            "type": "reputation",
+            "faction": "druidic_enclave",
+            "amount": -150
+          },
+          {
+            "type": "startEncounter",
+            "encounter": "ew_bloom_vs_druids"
+          }
+        ]
+      },
+      {
+        "label": "Help the guardians (fight the crew)",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "druidic_enclave",
+            "amount": 150
+          },
+          {
+            "type": "reputation",
+            "faction": "greenwood_logging_co",
+            "amount": -150
+          },
+          {
+            "type": "factionStat",
+            "faction": "greenwood_logging_co",
+            "stat": "claim",
+            "amount": -2
+          },
+          {
+            "type": "startEncounter",
+            "encounter": "ew_bloom_vs_crew"
+          }
+        ]
+      },
+      {
+        "label": "Grab a blossom in the confusion",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 1,
+                "text": "A blossom, and nobody saw.",
+                "effects": [
+                  {
+                    "type": "giveItem",
+                    "item": "heartwood_blossom",
+                    "count": 1
+                  },
+                  {
+                    "type": "record",
+                    "record": "ew_blooms_taken",
+                    "value": 1
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "Both sides saw.",
+                "effects": [
+                  {
+                    "type": "reputation",
+                    "faction": "druidic_enclave",
+                    "amount": -100
+                  },
+                  {
+                    "type": "reputation",
+                    "faction": "greenwood_logging_co",
+                    "amount": -100
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ew_bloom_vs_druids",
+    "type": "battle",
+    "icon": "🌿",
+    "provoked": true,
+    "text": "The guardians stand in the way.",
+    "mobTable": [
+      "enclave_druids"
+    ],
+    "onVictory": [
+      {
+        "type": "giveItem",
+        "item": "heartwood_blossom",
+        "count": 1
+      },
+      {
+        "type": "record",
+        "record": "ew_blooms_taken",
+        "value": 1
+      }
+    ]
+  },
+  {
+    "id": "ew_bloom_vs_crew",
+    "type": "battle",
+    "icon": "🪓",
+    "provoked": true,
+    "text": "The crew comes on with axes.",
+    "mobTable": [
+      "glc_crews"
+    ],
+    "onVictory": [
+      {
+        "type": "factionStat",
+        "faction": "druidic_enclave",
+        "stat": "ward",
+        "amount": 1
+      }
+    ]
+  },
+  {
+    "id": "ew_elk_run",
+    "type": "story",
+    "icon": "🦌",
+    "text": "The storm elk are crossing the ridge: hundreds of them, sparking antlers, thunder in their hooves. A Company hunting party is waiting at the pass; so are the wolves.",
+    "choices": [
+      {
+        "label": "Hunt with the Company (fight a stag)",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "greenwood_logging_co",
+            "amount": 100
+          },
+          {
+            "type": "reputation",
+            "faction": "druidic_enclave",
+            "amount": -100
+          },
+          {
+            "type": "startEncounter",
+            "encounter": "ew_elk_hunt_fight"
+          }
+        ]
+      },
+      {
+        "label": "Guard the herd (fight the wolves)",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "ew_elk_guard_fight"
+          }
+        ]
+      },
+      {
+        "label": "Watch them pass",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "owls_insight",
+            "party": true
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ],
+        "text": "It takes an hour. {Leader} will remember it forever."
+      }
+    ]
+  },
+  {
+    "id": "ew_elk_hunt_fight",
+    "type": "battle",
+    "icon": "🦌",
+    "provoked": true,
+    "fixed": true,
+    "text": "A storm-elk stag turns at bay.",
+    "monsters": [
+      {
+        "id": "storm_elk_stag",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 40
+      },
+      {
+        "type": "text",
+        "text": "The Company pays 40 gold for the antlers and the hide."
+      }
+    ]
+  },
+  {
+    "id": "ew_elk_guard_fight",
+    "type": "battle",
+    "icon": "🐺",
+    "provoked": true,
+    "fixed": true,
+    "text": "Wolves come for the calves at the back of the herd.",
+    "monsters": [
+      {
+        "id": "elderwild_timber_wolf",
+        "count": 3
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "reputation",
+        "faction": "druidic_enclave",
+        "amount": 150
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "ew_elk_calf"
+          }
+        ],
+        "then": [
+          {
+            "type": "setFlag",
+            "flag": "ew_elk_calf"
+          },
+          {
+            "type": "gainPet",
+            "pet": "storm_elk_calf"
+          },
+          {
+            "type": "text",
+            "text": "🦌 A storm-elk calf the wolves were after will not leave {leader}'s side. The herd moves on without it."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ew_hunt_call",
+    "type": "story",
+    "icon": "🌒",
+    "text": "Horns in the dusk: the Wild Hunt is riding. A fae huntsman reins in beside {party}, antlered, smiling. \"Ride with us tonight, mortal. Or run.\"",
+    "choices": [
+      {
+        "label": "Ride with the Hunt",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "ew_hunt_joined"
+          },
+          {
+            "type": "reputation",
+            "faction": "the_briar_court",
+            "amount": 300
+          },
+          {
+            "type": "reputation",
+            "faction": "druidic_enclave",
+            "amount": -100
+          },
+          {
+            "type": "reputation",
+            "faction": "alithar",
+            "amount": -100
+          },
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "notFlag",
+                "flag": "ew_hunt_fox"
+              }
+            ],
+            "then": [
+              {
+                "type": "setFlag",
+                "flag": "ew_hunt_fox"
+              },
+              {
+                "type": "gainPet",
+                "pet": "briar_fox"
+              },
+              {
+                "type": "text",
+                "text": "🦊 At dawn a briar fox from the Hunt's pack trots after {party}, and stays."
+              }
+            ],
+            "else": [
+              {
+                "type": "rollLoot",
+                "table": "ew_fae_gifts"
+              }
+            ]
+          }
+        ],
+        "text": "A night of wild riding through the whole Elderwild, and none of it quite real."
+      },
+      {
+        "label": "Shelter the Hunt's quarry (a white hart)",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "druidic_enclave",
+            "amount": 150
+          },
+          {
+            "type": "reputation",
+            "faction": "alithar",
+            "amount": 150
+          },
+          {
+            "type": "reputation",
+            "faction": "the_briar_court",
+            "amount": -200
+          },
+          {
+            "type": "startEncounter",
+            "encounter": "ew_hunt_huntsman"
+          }
+        ],
+        "text": "The huntsman stops smiling."
+      },
+      {
+        "label": "Hide until it passes",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "chilled",
+            "party": true
+          }
+        ],
+        "text": "All night, horns, hooves and laughter."
+      }
+    ],
+    "conditions": [
+      {
+        "type": "notFlag",
+        "flag": "ew_hunt_joined"
+      }
+    ]
+  },
+  {
+    "id": "ew_hunt_huntsman",
+    "type": "battle",
+    "icon": "🏹",
+    "provoked": true,
+    "fixed": true,
+    "text": "The Briar Huntsman wants his quarry back.",
+    "monsters": [
+      {
+        "id": "briar_huntsman",
+        "count": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "giveXp",
+        "scale": 1
+      }
+    ]
+  },
+  {
+    "id": "ew_hunt_riders",
+    "type": "battle",
+    "icon": "🌒",
+    "provoked": true,
+    "text": "Riders of the Wild Hunt sweep through, and {party} is in the way.",
+    "mobTable": [
+      "briar_fae"
+    ],
+    "onVictory": [],
+    "conditions": [
+      {
+        "type": "notFlag",
+        "flag": "ew_hunt_joined"
+      }
+    ],
+    "threatBonus": 1
+  },
+  {
+    "id": "ew_rush_wagons",
+    "type": "story",
+    "icon": "🛻",
+    "text": "Fresh Company wagons, fresh crews, and a wagon-master shouting for extra hands.",
+    "choices": [
+      {
+        "label": "Haul for the wagon-master (1 TU)",
+        "tu": 1,
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": [
+              20,
+              35
+            ]
+          },
+          {
+            "type": "reputation",
+            "faction": "greenwood_logging_co",
+            "amount": 50
+          },
+          {
+            "type": "factionStat",
+            "faction": "greenwood_logging_co",
+            "stat": "claim",
+            "amount": 2
+          },
+          {
+            "type": "doubleDeal",
+            "rivals": [
+              {
+                "faction": "druidic_enclave",
+                "base": 5
+              },
+              {
+                "faction": "the_briar_court",
+                "base": 5
+              },
+              {
+                "faction": "alithar",
+                "base": 5
+              }
+            ],
+            "minRep": 500
+          }
+        ],
+        "text": "Good pay, sore backs."
+      },
+      {
+        "label": "Count the wagons for the Enclave",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "druidic_enclave",
+            "amount": 75
+          },
+          {
+            "type": "reputation",
+            "faction": "greenwood_logging_co",
+            "amount": -50
+          }
+        ],
+        "text": "Oruwen will want to know how many."
+      }
+    ]
+  },
+  {
+    "id": "ew_rush_saboteurs",
+    "type": "story",
+    "icon": "🔥",
+    "text": "At night, figures with torches creeping toward the Company wagons. Druid wardens, by the cloaks.",
+    "choices": [
+      {
+        "label": "Raise the alarm and fight them",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "greenwood_logging_co",
+            "amount": 200
+          },
+          {
+            "type": "reputation",
+            "faction": "druidic_enclave",
+            "amount": -150
+          },
+          {
+            "type": "startEncounter",
+            "encounter": "ew_rush_saboteur_fight"
+          }
+        ]
+      },
+      {
+        "label": "Look the other way",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "ew_rush_wagons_burned"
+          },
+          {
+            "type": "factionStat",
+            "faction": "greenwood_logging_co",
+            "stat": "claim",
+            "amount": -8
+          },
+          {
+            "type": "reputation",
+            "faction": "druidic_enclave",
+            "amount": 150
+          },
+          {
+            "type": "reputation",
+            "faction": "greenwood_logging_co",
+            "amount": -100
+          }
+        ],
+        "text": "The wagons burn all night. The Timber Rush is over."
+      }
+    ]
+  },
+  {
+    "id": "ew_rush_saboteur_fight",
+    "type": "battle",
+    "icon": "🌿",
+    "provoked": true,
+    "text": "The saboteurs fight back.",
+    "mobTable": [
+      "enclave_druids"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "ew_fire_brigade",
+    "type": "storyChallenge",
+    "name": "The Bucket Line",
+    "icon": "🔥",
+    "text": "A crown fire racing through the Deepwood toward Alithar, and a line of elves, druids and Company men passing buckets up rope ladders into the smoke.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s1",
+        "name": "Haul buckets up the ladders",
+        "label": "Haul buckets up the ladders",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Up and down, up and down.",
+        "onSuccess": {
+          "text": "Faster."
+        },
+        "onFailure": {
+          "text": "A bucket slips."
+        }
+      },
+      {
+        "id": "s2",
+        "name": "Breathe in the smoke",
+        "label": "Breathe in the smoke",
+        "attribute": "constitution",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Eyes streaming.",
+        "onSuccess": {
+          "text": "Still going."
+        },
+        "onFailure": {
+          "text": "Choking."
+        }
+      },
+      {
+        "id": "s3",
+        "name": "Spot where it will jump next",
+        "label": "Spot where it will jump next",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Watch the sparks.",
+        "onSuccess": {
+          "text": "There! Wet that tree!"
+        },
+        "onFailure": {
+          "text": "Too late."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The line holds, and that stretch of the fire dies.",
+      "effects": [
+        {
+          "type": "if",
+          "conditions": [
+            {
+              "type": "flag",
+              "flag": "ew_fire_brigade_2"
+            }
+          ],
+          "then": [
+            {
+              "type": "setFlag",
+              "flag": "ew_fire_brigade_3"
+            }
+          ],
+          "else": [
+            {
+              "type": "if",
+              "conditions": [
+                {
+                  "type": "flag",
+                  "flag": "ew_fire_brigade_1"
+                }
+              ],
+              "then": [
+                {
+                  "type": "setFlag",
+                  "flag": "ew_fire_brigade_2"
+                }
+              ],
+              "else": [
+                {
+                  "type": "setFlag",
+                  "flag": "ew_fire_brigade_1"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "reputation",
+          "faction": "alithar",
+          "amount": 100
+        },
+        {
+          "type": "giveXp",
+          "scale": 1
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "The fire jumps the line. Everyone falls back.",
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            3,
+            7
+          ],
+          "damageType": "fire"
+        }
+      ]
+    }
+  },
+  {
+    "id": "ew_fire_rescue",
+    "type": "story",
+    "icon": "🚒",
+    "text": "An elven family trapped on a walkway, the bridge behind them burning.",
+    "choices": [
+      {
+        "label": "Go across for them (risky)",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "text": "Everyone across, just as the bridge falls.",
+                "effects": [
+                  {
+                    "type": "reputation",
+                    "faction": "alithar",
+                    "amount": 200
+                  },
+                  {
+                    "type": "factionStat",
+                    "faction": "alithar",
+                    "stat": "vigil",
+                    "amount": -3
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "Everyone across, but the flames catch {leader}.",
+                "effects": [
+                  {
+                    "type": "reputation",
+                    "faction": "alithar",
+                    "amount": 200
+                  },
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      5,
+                      10
+                    ],
+                    "damageType": "fire"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Throw them a rope from safety (needs a good arm)",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 1,
+                "text": "They swing across.",
+                "effects": [
+                  {
+                    "type": "reputation",
+                    "faction": "alithar",
+                    "amount": 100
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "The rope falls short. Sentinels get them out in the end.",
+                "effects": [
+                  {
+                    "type": "reputation",
+                    "faction": "alithar",
+                    "amount": 25
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ew_fire_cause",
+    "type": "story",
+    "icon": "🕵️",
+    "text": "At the fire's start, a burned-out Company slash pile and a broken lantern.",
+    "choices": [
+      {
+        "label": "Tell Alithar's sentinels",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "alithar",
+            "amount": 200
+          },
+          {
+            "type": "reputation",
+            "faction": "greenwood_logging_co",
+            "amount": -200
+          },
+          {
+            "type": "factionStat",
+            "faction": "alithar",
+            "stat": "vigil",
+            "amount": 5
+          },
+          {
+            "type": "setFlag",
+            "flag": "ew_fire_cause_found"
+          }
+        ],
+        "text": "Aerith reads the report and goes very quiet."
+      },
+      {
+        "label": "Keep it quiet, for the Company",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "greenwood_logging_co",
+            "amount": 150
+          },
+          {
+            "type": "reputation",
+            "faction": "alithar",
+            "amount": -100
+          },
+          {
+            "type": "setFlag",
+            "flag": "ew_fire_cause_found"
+          }
+        ],
+        "text": "Bram slips {leader} a purse and a wink."
+      }
+    ],
+    "conditions": [
+      {
+        "type": "notFlag",
+        "flag": "ew_fire_cause_found"
+      }
+    ]
+  },
+  {
+    "id": "ew_moot_druidic_enclave",
+    "type": "storyChallenge",
+    "name": "Speaking for the Enclave",
+    "icon": "🍃",
+    "text": "The Moot of Leaves: druids, fae and elves on the turf benches round Stonecircle, and {leader} on their feet speaking for the Enclave.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s1",
+        "name": "Make the case",
+        "label": "Make the case",
+        "attribute": "charisma",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Loud enough for the back.",
+        "onSuccess": {
+          "text": "They listen."
+        },
+        "onFailure": {
+          "text": "They mutter."
+        }
+      },
+      {
+        "id": "s2",
+        "name": "Answer the hecklers",
+        "label": "Answer the hecklers",
+        "attribute": "intelligence",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "A fae lord interrupts.",
+        "onSuccess": {
+          "text": "A sharp answer; laughter."
+        },
+        "onFailure": {
+          "text": "Floundering."
+        }
+      },
+      {
+        "id": "s3",
+        "name": "Read the room",
+        "label": "Read the room",
+        "attribute": "wisdom",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Who is with {party}?",
+        "onSuccess": {
+          "text": "Enough of them."
+        },
+        "onFailure": {
+          "text": "Fewer than hoped."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "the Enclave gains standing at the Moot.",
+      "effects": [
+        {
+          "type": "reputation",
+          "faction": "druidic_enclave",
+          "amount": 300
+        },
+        {
+          "type": "reputation",
+          "faction": "the_briar_court",
+          "amount": 100
+        },
+        {
+          "type": "reputation",
+          "faction": "alithar",
+          "amount": 100
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "The Moot moves on to other business.",
+      "effects": [
+        {
+          "type": "reputation",
+          "faction": "druidic_enclave",
+          "amount": -100
+        }
+      ]
+    }
+  },
+  {
+    "id": "ew_moot_the_briar_court",
+    "type": "storyChallenge",
+    "name": "Speaking for the Court",
+    "icon": "🍃",
+    "text": "The Moot of Leaves: druids, fae and elves on the turf benches round Stonecircle, and {leader} on their feet speaking for the Court.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s1",
+        "name": "Make the case",
+        "label": "Make the case",
+        "attribute": "charisma",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Loud enough for the back.",
+        "onSuccess": {
+          "text": "They listen."
+        },
+        "onFailure": {
+          "text": "They mutter."
+        }
+      },
+      {
+        "id": "s2",
+        "name": "Answer the hecklers",
+        "label": "Answer the hecklers",
+        "attribute": "intelligence",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "A fae lord interrupts.",
+        "onSuccess": {
+          "text": "A sharp answer; laughter."
+        },
+        "onFailure": {
+          "text": "Floundering."
+        }
+      },
+      {
+        "id": "s3",
+        "name": "Read the room",
+        "label": "Read the room",
+        "attribute": "wisdom",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Who is with {party}?",
+        "onSuccess": {
+          "text": "Enough of them."
+        },
+        "onFailure": {
+          "text": "Fewer than hoped."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "the Court gains standing at the Moot.",
+      "effects": [
+        {
+          "type": "reputation",
+          "faction": "the_briar_court",
+          "amount": 300
+        },
+        {
+          "type": "reputation",
+          "faction": "druidic_enclave",
+          "amount": 100
+        },
+        {
+          "type": "reputation",
+          "faction": "alithar",
+          "amount": 100
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "The Moot moves on to other business.",
+      "effects": [
+        {
+          "type": "reputation",
+          "faction": "the_briar_court",
+          "amount": -100
+        }
+      ]
+    }
+  },
+  {
+    "id": "ew_moot_alithar",
+    "type": "storyChallenge",
+    "name": "Speaking for Alithar",
+    "icon": "🍃",
+    "text": "The Moot of Leaves: druids, fae and elves on the turf benches round Stonecircle, and {leader} on their feet speaking for Alithar.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s1",
+        "name": "Make the case",
+        "label": "Make the case",
+        "attribute": "charisma",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Loud enough for the back.",
+        "onSuccess": {
+          "text": "They listen."
+        },
+        "onFailure": {
+          "text": "They mutter."
+        }
+      },
+      {
+        "id": "s2",
+        "name": "Answer the hecklers",
+        "label": "Answer the hecklers",
+        "attribute": "intelligence",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "A fae lord interrupts.",
+        "onSuccess": {
+          "text": "A sharp answer; laughter."
+        },
+        "onFailure": {
+          "text": "Floundering."
+        }
+      },
+      {
+        "id": "s3",
+        "name": "Read the room",
+        "label": "Read the room",
+        "attribute": "wisdom",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Who is with {party}?",
+        "onSuccess": {
+          "text": "Enough of them."
+        },
+        "onFailure": {
+          "text": "Fewer than hoped."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "Alithar gains standing at the Moot.",
+      "effects": [
+        {
+          "type": "reputation",
+          "faction": "alithar",
+          "amount": 300
+        },
+        {
+          "type": "reputation",
+          "faction": "druidic_enclave",
+          "amount": 100
+        },
+        {
+          "type": "reputation",
+          "faction": "the_briar_court",
+          "amount": 100
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "The Moot moves on to other business.",
+      "effects": [
+        {
+          "type": "reputation",
+          "faction": "alithar",
+          "amount": -100
+        }
+      ]
+    }
+  },
+  {
+    "id": "ew_moot_unity",
+    "type": "storyChallenge",
+    "name": "Speaking for Unity",
+    "icon": "🤝",
+    "text": "Not for one faction, but for all three: one forest, one council, and no more axes.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s1",
+        "name": "Make the case",
+        "label": "Make the case",
+        "attribute": "charisma",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Everyone at once.",
+        "onSuccess": {
+          "text": "They listen."
+        },
+        "onFailure": {
+          "text": "They mutter."
+        }
+      },
+      {
+        "id": "s2",
+        "name": "Answer all three sides' grievances",
+        "label": "Answer all three sides' grievances",
+        "attribute": "intelligence",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Old grudges.",
+        "onSuccess": {
+          "text": "An answer for each."
+        },
+        "onFailure": {
+          "text": "One side walks out."
+        }
+      },
+      {
+        "id": "s3",
+        "name": "Hold the Moot together",
+        "label": "Hold the Moot together",
+        "attribute": "wisdom",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "The long silence at the end.",
+        "onSuccess": {
+          "text": "Nobody leaves."
+        },
+        "onFailure": {
+          "text": "Somebody leaves."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The Moot ends with all three factions standing. The Company's men watching from the trees go home thoughtful.",
+      "effects": [
+        {
+          "type": "reputation",
+          "faction": "druidic_enclave",
+          "amount": 200
+        },
+        {
+          "type": "reputation",
+          "faction": "the_briar_court",
+          "amount": 200
+        },
+        {
+          "type": "reputation",
+          "faction": "alithar",
+          "amount": 200
+        },
+        {
+          "type": "factionStat",
+          "faction": "greenwood_logging_co",
+          "stat": "claim",
+          "amount": -10
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "Unity is a beautiful idea, says a fae lord, yawning.",
+      "effects": [
+        {
+          "type": "reputation",
+          "faction": "the_briar_court",
+          "amount": -50
+        }
+      ]
+    }
+  },
+  {
+    "id": "ew_pact_court_oath",
+    "type": "story",
+    "icon": "🤝",
+    "text": "\"Very well. The Court will swear. Do not make me regret it.\"",
+    "choices": [
+      {
+        "label": "Bow",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "the_briar_court",
+            "amount": 200
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ew_pact_alithar_oath",
+    "type": "story",
+    "icon": "🤝",
+    "text": "\"Alithar will swear.\" Ilvaran bows. \"May the forest remember this.\"",
+    "choices": [
+      {
+        "label": "Bow",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "alithar",
+            "amount": 200
+          },
+          {
+            "type": "factionStat",
+            "faction": "alithar",
+            "stat": "vigil",
+            "amount": -5
+          }
+        ]
+      }
+    ]
   }
 ]
