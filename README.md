@@ -3648,10 +3648,14 @@ New effects: `failQuest` (`{ "type": "failQuest", "quest", "reason"? }`) and `do
   - Back to the start: the Uneasy Truce; every storyline, daily, mystery and Sleeper quest, with their flags (found by
     scanning the Elderwild's content) and records; Claim, Ward, Vigil, Suspicion and Stirring; quest items; the opened
     ways to Alithar and the Root Deep. The traitors and Jacari return.
-  - Reputations reset: the Enclave and the Court to Neutral, Alithar to −500, the Company to 500.
+  - Reputations are **kept**: old friends and enemies remember.
   - Kept: the unlock chain (and Espin trusted or betrayed), Frontier Camp, pets, recruits, companions, gear, classes and
     boss tallies. Record `elderwild_cycles` counts the cycles.
   - The Sleeper's clock restarts.
+- **Turning Espin's fate** (once per cycle, only after the first reset): if she was trusted, Jacari's *The Price of a
+  Secret* sells her hidden ways (`espin_betrayed`; she leaves the party if she was a companion, via the new
+  `loseCompanion` effect). If she was betrayed, Espin's own *A Second Chance* at her Greenwood camp (3 Moonfern) wins her
+  trust back (`espin_trusted`). Flag `ew_espin_flipped` resets with the cycle.
 - **The Greenwood's tables** (wolves, fey, plants, forest beasts, the Thornfang, the restless dead) already run to levels
   12–17, so returning parties still meet a challenge there.
 

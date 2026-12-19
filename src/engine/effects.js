@@ -19,7 +19,7 @@ import { changeFactionStat, statDef } from './factionStats.js';
 import { noteLuck, partyLuck, rollLucky } from './luck.js';
 import { learnSkill, masterworkOf, summonCompanion } from './skills.js';
 import { isDiscovered, markDiscovered } from './state.js';
-import { gainCompanion, gainPet, homeLocation, leaderOf, partyMembers, partyPcs, recruitStranger, reviveEffect } from './party.js';
+import { gainCompanion, companionLeaves, gainPet, homeLocation, leaderOf, partyMembers, partyPcs, recruitStranger, reviveEffect } from './party.js';
 import { recordMeal } from './foods.js';
 import { noteDroppedGear } from './gearModifiers.js';
 import { noteGot } from './ripening.js';
@@ -237,6 +237,11 @@ export const effectTypes = {
   // A companion joins the party for good: { "type": "gainCompanion", "companion": "bram" }
   gainCompanion: {
     apply: (ctx, e) => gainCompanion(ctx, e.companion),
+    refs: (e) => [['companions', e.companion]],
+  },
+  // A companion leaves the party for good (taking their own bound gear): { "type": "loseCompanion", "companion": "espin", "text"? }
+  loseCompanion: {
+    apply: (ctx, e) => companionLeaves(ctx, e.companion, e.text ?? null),
     refs: (e) => [['companions', e.companion]],
   },
   // Bring a Dead party member back: { "type": "revive", "hp": 0.25 } (share of max HP; outside battle)

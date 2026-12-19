@@ -9252,5 +9252,127 @@
         "text": "The tale grows a little in the telling."
       }
     ]
+  },
+  {
+    "id": "ew_espin_sold",
+    "type": "story",
+    "icon": "🗺️",
+    "text": "Jacari spreads a blank map on the table. \"Your druid friend knows every hidden way in the Elderwild: the old druid roads, the paths the Enclave never shows anyone. New crews, new roads. Draw them for me, and three hundred gold is yours. She never needs to know who drew them.\"",
+    "choices": [
+      {
+        "label": "Draw Espin's hidden ways for the Company",
+        "effects": [
+          {
+            "type": "clearFlag",
+            "flag": "espin_trusted"
+          },
+          {
+            "type": "setFlag",
+            "flag": "espin_betrayed"
+          },
+          {
+            "type": "setFlag",
+            "flag": "ew_espin_flipped"
+          },
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 300
+          },
+          {
+            "type": "reputation",
+            "faction": "greenwood_logging_co",
+            "amount": 300
+          },
+          {
+            "type": "reputation",
+            "faction": "druidic_enclave",
+            "amount": -200
+          },
+          {
+            "type": "loseCompanion",
+            "companion": "espin",
+            "text": "🧝‍♀️ Espin finds out, as Espin always does. She leaves the party without a word, and the next anyone hears, she is sleeping alone in the Deepwood, too near the roots."
+          },
+          {
+            "type": "text",
+            "text": "Espin is betrayed now: the Enclave will not hear her case, and the Sleeper may find her lonely enough to listen."
+          }
+        ],
+        "text": "Jacari rolls the map up, very pleased."
+      },
+      {
+        "label": "Roll up the map and refuse",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "greenwood_logging_co",
+            "amount": -100
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ],
+        "text": "\"Your loss,\" says Jacari. He means it as a threat."
+      }
+    ]
+  },
+  {
+    "id": "ew_espin_forgiven",
+    "type": "story",
+    "icon": "🔥",
+    "text": "Espin's old camp at the Greenwood's edge, and Espin by the fire with grey scars on her hands where the Sleeper held her. She doesn't look up. \"Come to sell me again?\"",
+    "choices": [
+      {
+        "label": "Give her the moonfern for her scars, and say sorry properly",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "moonfern",
+            "count": 3
+          }
+        ],
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "moonfern",
+            "count": 3
+          },
+          {
+            "type": "clearFlag",
+            "flag": "espin_betrayed"
+          },
+          {
+            "type": "setFlag",
+            "flag": "espin_trusted"
+          },
+          {
+            "type": "setFlag",
+            "flag": "ew_espin_flipped"
+          },
+          {
+            "type": "reputation",
+            "faction": "druidic_enclave",
+            "amount": 200
+          },
+          {
+            "type": "text",
+            "text": "Espin trusts the party again: the Enclave may yet hear her case, and the Sleeper has one fewer lonely voice to whisper to."
+          }
+        ],
+        "text": "A long silence. Then she takes the moonfern. \"One more chance. Only one.\""
+      },
+      {
+        "label": "Leave her be",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ],
+        "text": "She watches {party} go."
+      }
+    ]
   }
 ]
