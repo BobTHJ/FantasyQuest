@@ -33,6 +33,11 @@ const EFFECT_KEYS = new Set(['effects', 'onEnter', 'rewards', 'onVictory', 'onDe
 
 export function validate(db, { onRef = null } = {}) {
   const errors = [];
+  // The whole content as text, made once (searched for effects like openPath and startQuest; stringifying it per check took seconds).
+  let dbTextCache = null;
+  const dbText = () => (dbTextCache ??= JSON.stringify(db));
+  let openPathsCache = null; // every "openPath" effect's from>to, for the connection checks
+  const openPaths = () => (openPathsCache ??= new Set([...dbText().matchAll(/"type":"openPath","from":"([^"]+)","to":"([^"]+)"/g)].map((m) => `${m[1]}>${m[2]}`)));
   const warnings = [];
   const where = (e) => `${e._file} (${e.id})`;
 
@@ -845,7 +850,7 @@ export function validate(db, { onRef = null } = {}) {
         if (t && t !== 'battle' && t !== 'storyChallenge') errors.push(`${gat}: "${g.encounter}" is a ${t} encounter; win goals need a battle or a story challenge`);
       }
       if (g.type === 'encounter' && !g.encounter) { errors.push(`${gat}: an encounter goal needs an "encounter"`); return; }
-      if (g.type === 'progress' && !JSON.stringify(db).includes(`"type":"questProgress","quest":"${quest.id}"`)) warnings.push(`${gat}: a progress goal only moves with a { "type": "questProgress", "quest": "${quest.id}" } effect, and nothing has one`);
+      if (g.type === 'progress' && !dbText().includes(`"type":"questProgress","quest":"${quest.id}"`)) warnings.push(`${gat}: a progress goal only moves with a { "type": "questProgress", "quest": "${quest.id}" } effect, and nothing has one`);
       if (g.type === 'progress' && !g.text) warnings.push(`${gat}: give a progress goal a "text" (what the player is doing)`);
       if (g.count !== undefined && !(Number.isInteger(g.count) && g.count >= 1)) errors.push(`${gat}: "count" should be a whole number, 1 or more`);
       for (const [kind, id] of def.refs(g)) ref(gat, kind, id);
@@ -854,7 +859,7 @@ export function validate(db, { onRef = null } = {}) {
     const givers = [...Object.values(db.npcs ?? {}).filter((n) => (n.offersQuests ?? []).includes(quest.id) || (n.dailyQuests?.quests ?? []).includes(quest.id)),
       ...Object.values(db.objects ?? {}).filter((o) => objectQuestPool(o).includes(quest.id))];
     // A quest can also start from a "startQuest" effect anywhere in the content.
-    const startedByEffect = JSON.stringify(db).includes(`"type":"startQuest","quest":"${quest.id}"`);
+    const startedByEffect = dbText().includes(`"type":"startQuest","quest":"${quest.id}"`);
     if (!givers.length && !startedByEffect) warnings.push(`${at}: no NPC or room object offers this quest (add it to an NPC's "offersQuests", a room object's quests, or start it with a "startQuest" effect)`);
     else if (!turnInNpcs(db, quest.id).length) warnings.push(`${at}: no NPC can complete this quest`);
     if (!(quest.rewards ?? []).length) warnings.push(`${at}: has no rewards`);
@@ -1014,7 +1019,7 @@ export function validate(db, { onRef = null } = {}) {
     for (const c of connectionsOf(loc)) {
       if (!c.id) continue;
       ref(at, 'locations', c.id);
-      const opensFrom = (a, b) => JSON.stringify(db).includes(`"type":"openPath","from":"${a}","to":"${b}"`) || discoveryEncounters(db, a, b).length > 0;
+      const opensFrom = (a, b) => openPaths().has(`${a}>${b}`) || discoveryEncounters(db, a, b).length > 0;
       // (Unlocking the way back also opens this way, unless it's one-way.)
       const viaBack = !c.oneWay && connectionsOf(db.locations[c.id]).some((x) => x.id === loc.id) && opensFrom(c.id, loc.id);
       if (!c.alwaysAvailable && db.locations[c.id] && !opensFrom(loc.id, c.id) && !viaBack) {
@@ -1155,7 +1160,7 @@ export function validate(db, { onRef = null } = {}) {
       if (g.type === 'kill' && g.rank && !['normal', 'elite', 'boss'].includes(g.rank)) warnings.push(`${gat}: "rank" is usually elite or boss`);
       if (g.type === 'flag' && !g.flag && !(g.flags ?? []).length) errors.push(`${gat}: needs "flag" or "flags"`);
       if (g.type === 'flag' && !g.text) {
-        for (const f of [g.flag, ...(g.flags ?? [])].filter(Boolean)) if (!JSON.stringify(db).includes(`"flag":"${f}"`)) warnings.push(`${gat}: nothing ever sets the flag "${f}"`);
+        for (const f of [g.flag, ...(g.flags ?? [])].filter(Boolean)) if (!dbText().includes(`"flag":"${f}"`)) warnings.push(`${gat}: nothing ever sets the flag "${f}"`);
       }
     });
     if (!(a.rewards ?? []).length) warnings.push(`${at}: has no rewards`);
@@ -1164,7 +1169,7 @@ export function validate(db, { onRef = null } = {}) {
     const at = where(t);
     if (!t.bonuses && !t.skillBonuses && !(t.procs ?? []).length) warnings.push(`${at}: gives nothing (add "bonuses", "skillBonuses" or "procs")`);
     for (const sk of Object.keys(t.skillBonuses ?? {})) ref(`${at} › skillBonuses`, 'skills', sk);
-    if (!JSON.stringify(db).includes(`"type":"unlockTalent","talent":"${t.id}"`)) warnings.push(`${at}: nothing unlocks this talent (an "unlockTalent" effect, e.g. in an achievement's rewards)`);
+    if (!dbText().includes(`"type":"unlockTalent","talent":"${t.id}"`)) warnings.push(`${at}: nothing unlocks this talent (an "unlockTalent" effect, e.g. in an achievement's rewards)`);
   }
   // Also reachable: Story Challenge outcomes ("next"), NPCs' hostile encounters.
   for (const enc of Object.values(db.encounters)) {
@@ -1180,7 +1185,7 @@ export function validate(db, { onRef = null } = {}) {
   for (const o of Object.values(db.objects ?? {})) for (const c of o.choices ?? []) if (c.next) usedEncounters.add(c.next);
   for (const n of Object.values(db.npcs ?? {})) for (const c of n.choices ?? []) if (c.next) usedEncounters.add(c.next);
   // Started by a "startEncounter" effect anywhere (an item's use, a choice…)
-  for (const m of JSON.stringify(db).matchAll(/"type":"startEncounter","encounter":"([^"]+)"/g)) usedEncounters.add(m[1]);
+  for (const m of dbText().matchAll(/"type":"startEncounter","encounter":"([^"]+)"/g)) usedEncounters.add(m[1]);
   for (const enc of Object.values(db.encounters)) {
     if (!usedEncounters.has(enc.id)) warnings.push(`${where(enc)}: not used by any location or choice`);
   }
