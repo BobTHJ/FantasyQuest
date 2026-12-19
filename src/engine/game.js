@@ -493,7 +493,8 @@ export function createGame(db, initialState, { onChange } = {}) {
     const run = state.scene?.challenge;
     if (!run?.outcome) return;
     state.scene = null;
-    if (run.next) startEncounter(run.next);
+    // An outcome's "next", else an encounter its effects queued ({ "type": "startEncounter" } in onSuccess/onFailure).
+    if (run.next) { delete state.queuedEncounter; startEncounter(run.next); } else startQueued();
     commit();
   }
 

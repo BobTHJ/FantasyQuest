@@ -1,0 +1,271 @@
+[
+  {
+    "id": "trade_glc_office",
+    "name": "The GLC Office",
+    "icon": "🪓",
+    "zone": "isaborne",
+    "explorable": false,
+    "indoors": true,
+    "description": "A narrow office off the Trade District, smelling of fresh sawdust and ink: a counter, a wall of maps of the Greenwood with half the trees crossed out, and a brass plate on the door, GREENWOOD LOGGING CO.",
+    "connections": [
+      {
+        "id": "isaborne_trade_district",
+        "distance": 0,
+        "alwaysAvailable": true
+      }
+    ],
+    "npcs": [
+      "jacari",
+      "glc_clerk_pemberton"
+    ]
+  },
+  {
+    "id": "espins_camp",
+    "name": "Espin's Camp",
+    "icon": "🏕️",
+    "zone": "greenwood",
+    "explorable": false,
+    "description": "A lean-to of woven branches at the very edge of the Greenwood, where the trees grow strange and the paths stop making sense: a fire, a bedroll, and a dozen little charms of bone and twig hung from the branches.",
+    "connections": [
+      {
+        "id": "forest",
+        "distance": 2
+      }
+    ],
+    "npcs": [
+      "espin"
+    ],
+    "objects": [
+      "espins_campfire"
+    ]
+  },
+  {
+    "id": "mushroom_circle",
+    "name": "The Mushroom Circle",
+    "icon": "🍄",
+    "zone": "greenwood",
+    "explorable": false,
+    "description": "A ring of pale toadstools as tall as a child, deep in the Greenwood's far edge, with a thin mist that never quite lifts. Every path that leads here somehow leads away again.",
+    "connections": [
+      {
+        "id": "forest",
+        "distance": 3,
+        "alwaysAvailable": true
+      },
+      {
+        "id": "ew_verge",
+        "distance": 3
+      }
+    ],
+    "objects": [
+      "briar_mushroom_ring"
+    ]
+  },
+  {
+    "id": "ew_verge",
+    "name": "The Verge",
+    "icon": "🌳",
+    "zone": "elderwild",
+    "description": "The edge of the Elderwild: trees ten men could not join hands around, a floor of moss and fern, and green light falling from a hundred feet up. Shreds of the old spell's fog still cling to the hollows, and somewhere there is always an axe.",
+    "emptyText": "Birdsong high in the canopy, and the creak of trees too big to sway.",
+    "connections": [
+      {
+        "id": "mushroom_circle",
+        "distance": 3
+      },
+      {
+        "id": "ew_frontier_camp",
+        "distance": 1
+      },
+      {
+        "id": "ew_elder_groves",
+        "distance": 3
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "foraging",
+        "table": "ew_verge_forage",
+        "text": "{Leader} searches the ferns and the foot of the great trees"
+      },
+      {
+        "skill": "lumberjacking",
+        "table": "ew_elder_timber",
+        "minLevel": 4,
+        "text": "{Leader} fells timber at the forest's edge",
+        "effects": [
+          {
+            "type": "factionStat",
+            "faction": "greenwood_logging_co",
+            "stat": "claim",
+            "amount": 1
+          }
+        ]
+      }
+    ],
+    "encounters": [
+      {
+        "id": "ew_path_frontier_camp",
+        "weight": 5
+      },
+      {
+        "id": "ew_path_elder_groves",
+        "weight": 3
+      },
+      {
+        "id": "ew_verge_beasts",
+        "weight": 5
+      },
+      {
+        "id": "ew_verge_treants",
+        "weight": 3
+      },
+      {
+        "id": "ew_verge_fog",
+        "weight": 3
+      },
+      {
+        "id": "ew_verge_survey_crew",
+        "weight": 4
+      },
+      {
+        "id": "ew_verge_crew_brawl",
+        "weight": 2
+      },
+      {
+        "id": "ew_recruit_greenhorn",
+        "weight": 2
+      }
+    ]
+  },
+  {
+    "id": "ew_frontier_camp",
+    "name": "GLC Frontier Camp",
+    "icon": "⛺",
+    "zone": "elderwild",
+    "explorable": false,
+    "sanctuary": true,
+    "description": "The Greenwood Logging Company's frontier camp: a stockade of raw logs, canvas tents in rows, a cookfire, a sawpit's whine from the trees beyond, and a painted sign: GLC FRONTIER CAMP. ALL TIMBER IS COMPANY PROPERTY.",
+    "connections": [
+      {
+        "id": "ew_verge",
+        "distance": 1,
+        "alwaysAvailable": true
+      }
+    ],
+    "npcs": [
+      "bram_hollis",
+      "jacari_frontier",
+      "quartermaster_dabney"
+    ],
+    "objects": [
+      "glc_bunkhouse_register",
+      "glc_cookfire"
+    ]
+  },
+  {
+    "id": "ew_elder_groves",
+    "name": "The Elder Groves",
+    "icon": "🌲",
+    "zone": "elderwild",
+    "description": "The heart of the old trees: trunks like towers, roots like walls, and between them shafts of gold light full of drifting seeds. Here and there a tree glows faintly red under its bark. The Company's surveyors have painted green rings on every one.",
+    "emptyText": "A seed-pod as big as a fist drops past {party} and thumps into the moss.",
+    "connections": [
+      {
+        "id": "ew_verge",
+        "distance": 2
+      },
+      {
+        "id": "ew_sawpit_clearing",
+        "distance": 1
+      },
+      {
+        "id": "ew_first_heartwood",
+        "distance": 1
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "lumberjacking",
+        "table": "ew_elder_timber",
+        "minLevel": 4,
+        "text": "{Leader} fells timber among the giant trees",
+        "effects": [
+          {
+            "type": "factionStat",
+            "faction": "greenwood_logging_co",
+            "stat": "claim",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "skill": "foraging",
+        "table": "ew_verge_forage",
+        "text": "{Leader} searches between the roots"
+      }
+    ],
+    "encounters": [
+      {
+        "id": "ew_path_sawpit",
+        "weight": 4
+      },
+      {
+        "id": "ew_path_first_heartwood",
+        "weight": 2
+      },
+      {
+        "id": "ew_groves_treants",
+        "weight": 5
+      },
+      {
+        "id": "ew_groves_beasts",
+        "weight": 4
+      },
+      {
+        "id": "ew_groves_climb",
+        "weight": 3
+      },
+      {
+        "id": "ew_groves_warning_carvings",
+        "weight": 3
+      }
+    ]
+  },
+  {
+    "id": "ew_sawpit_clearing",
+    "name": "The Sawpit Clearing",
+    "icon": "🪚",
+    "zone": "elderwild",
+    "explorable": false,
+    "description": "A raw clearing of stumps and sawdust where the Company has dug its sawpits: logs rolled onto trestles, two-man saws whining all day, and stacks of planks waiting for the carts.",
+    "connections": [
+      {
+        "id": "ew_elder_groves",
+        "distance": 1,
+        "alwaysAvailable": true
+      }
+    ],
+    "objects": [
+      "sawpit_saw"
+    ]
+  },
+  {
+    "id": "ew_first_heartwood",
+    "name": "The First Heartwood",
+    "icon": "🌳",
+    "zone": "elderwild",
+    "explorable": false,
+    "description": "The oldest tree in the Elderwild, maybe in the world: a trunk wider than a house, bark like dark red stone, and a warmth coming off it that can be felt from ten paces. The air around it hums, very low.",
+    "connections": [
+      {
+        "id": "ew_elder_groves",
+        "distance": 1,
+        "alwaysAvailable": true
+      }
+    ],
+    "objects": [
+      "first_heartwood_tree"
+    ]
+  }
+]

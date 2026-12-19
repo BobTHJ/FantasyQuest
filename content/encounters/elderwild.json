@@ -1,0 +1,958 @@
+[
+  {
+    "id": "trade_meet_jacari",
+    "type": "story",
+    "icon": "🧔",
+    "text": "A man in a green coat with brass buttons steps out of a narrow doorway and falls into step beside {party}. \"You're the ones the Guild speaks well of. Jacari, of the Greenwood Logging Company. I hear rumours of a wood called Heartwood, at the far edge of the Greenwood: amber-red, warm to the touch, worth its weight in silver. Bring me proof it exists, and I'll pay for it.\"",
+    "choices": [
+      {
+        "label": "Hear him out",
+        "text": "\"Three splinters. Bring me three, and we'll talk about real money.\" He presses a card into {leader}'s hand: GLC, Trade District. \"My office is just there.\"",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "ew_met_jacari"
+          },
+          {
+            "type": "openPath",
+            "from": "isaborne_trade_district",
+            "to": "trade_glc_office"
+          },
+          {
+            "type": "startQuest",
+            "quest": "ew_heartwood_rumours"
+          }
+        ]
+      },
+      {
+        "label": "Not interested",
+        "text": "Jacari shrugs, smiling. \"The offer stands.\" He is gone before {party} can blink.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "merchants_guild",
+            "amount": -10
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "type": "reputation",
+        "faction": "merchants_guild",
+        "min": 1000
+      },
+      {
+        "type": "partyLevel",
+        "min": 8
+      },
+      {
+        "type": "notFlag",
+        "flag": "ew_met_jacari"
+      }
+    ]
+  },
+  {
+    "id": "ew_split_oak",
+    "type": "story",
+    "icon": "⚡",
+    "text": "An oak split from crown to root by lightning, long ago. In the crack, the wood is not grey but amber-red, and faintly warm, as if the tree still had a fever.",
+    "choices": [
+      {
+        "label": "Pry out a splinter",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "text": "It comes away warm in {leader}'s hand, pulsing faintly.",
+                "effects": [
+                  {
+                    "type": "giveItem",
+                    "item": "heartwood_splinter",
+                    "count": 1
+                  },
+                  {
+                    "type": "setFlag",
+                    "flag": "ew_spl_oak"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "The crack snaps shut like a jaw on {leader}'s fingers before {they} work the splinter free.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      2,
+                      4
+                    ],
+                    "damageType": "piercing"
+                  },
+                  {
+                    "type": "giveItem",
+                    "item": "heartwood_splinter",
+                    "count": 1
+                  },
+                  {
+                    "type": "setFlag",
+                    "flag": "ew_spl_oak"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave the tree be",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ],
+        "text": "Some things should stay where they grew. Jacari will have to wait."
+      }
+    ],
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "ew_heartwood_rumours",
+        "status": "active"
+      },
+      {
+        "type": "notFlag",
+        "flag": "ew_spl_oak"
+      }
+    ]
+  },
+  {
+    "id": "ew_woodcutters_tale",
+    "type": "story",
+    "icon": "🪓",
+    "text": "Old Hob, a woodcutter forty years in the Greenwood, is resting on a stump. \"Heartwood? Aye, I've a piece. Found it where the paths go wrong, out west. Cursed, my wife says. Wants it out of the house.\"",
+    "choices": [
+      {
+        "label": "Buy it (5 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 5
+          }
+        ],
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 5
+          },
+          {
+            "type": "giveItem",
+            "item": "heartwood_splinter",
+            "count": 1
+          },
+          {
+            "type": "setFlag",
+            "flag": "ew_spl_hob"
+          }
+        ],
+        "text": "Hob hands it over wrapped in a rag, looking relieved."
+      },
+      {
+        "label": "Charm it out of him",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 1,
+                "text": "Hob laughs and tosses it over. \"Take it, and welcome.\"",
+                "effects": [
+                  {
+                    "type": "giveItem",
+                    "item": "heartwood_splinter",
+                    "count": 1
+                  },
+                  {
+                    "type": "setFlag",
+                    "flag": "ew_spl_hob"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "\"Charm's free, lad. Splinter's five gold.\" He won't budge today.",
+                "effects": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "ew_heartwood_rumours",
+        "status": "active"
+      },
+      {
+        "type": "notFlag",
+        "flag": "ew_spl_hob"
+      }
+    ]
+  },
+  {
+    "id": "ew_twisted_clearing",
+    "type": "storyChallenge",
+    "name": "The Clearing That Goes Round",
+    "icon": "🌀",
+    "text": "Every path out of this clearing leads back into it. In the middle stands a dead tree with a split of amber-red heart showing, and the light here is the wrong colour.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "look",
+        "name": "Find the path that isn't a lie",
+        "label": "Find the path that isn't a lie",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Which way do the shadows fall?",
+        "onSuccess": {
+          "text": "One path's shadows fall the right way."
+        },
+        "onFailure": {
+          "text": "Every path looks the same."
+        }
+      },
+      {
+        "id": "will",
+        "name": "Hold on to which way is north",
+        "label": "Hold on to which way is north",
+        "attribute": "wisdom",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Don't listen to the trees.",
+        "onSuccess": {
+          "text": "North stays north."
+        },
+        "onFailure": {
+          "text": "North wanders off."
+        }
+      },
+      {
+        "id": "cut",
+        "name": "Cut a splinter from the dead tree",
+        "label": "Cut a splinter from the dead tree",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Quickly.",
+        "onSuccess": {
+          "text": "A splinter, warm in the hand."
+        },
+        "onFailure": {
+          "text": "The blade skids off."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "{Party} walks out of the clearing with a splinter of Heartwood, and the light goes back to normal.",
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "heartwood_splinter",
+          "count": 1
+        },
+        {
+          "type": "setFlag",
+          "flag": "ew_spl_glade"
+        },
+        {
+          "type": "giveXp",
+          "scale": 1
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "{Party} walks out of the clearing an hour later, dizzy, with nothing to show for it.",
+      "effects": [
+        {
+          "type": "addBuff",
+          "buff": "chilled",
+          "party": true
+        }
+      ]
+    },
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "ew_heartwood_rumours",
+        "status": "active"
+      },
+      {
+        "type": "notFlag",
+        "flag": "ew_spl_glade"
+      }
+    ]
+  },
+  {
+    "id": "ew_path_espins_camp",
+    "type": "path",
+    "to": "espins_camp",
+    "text": "The splinters are warmest near the west edge of the forest. Following the warmth, {party} finds bone-and-twig charms hanging from the branches, and a thin thread of smoke: someone is camping out here."
+  },
+  {
+    "id": "ew_meet_espin",
+    "type": "story",
+    "icon": "🧝‍♀️",
+    "text": "Espin pokes the fire. \"The Heartwood grows where the old wood starts: the Elderwild, beyond the edge of this one. Nobody finds it because nobody is meant to. The fae of the Briar Court and the druids of my old Enclave keep it hidden together, with confusion magic. Every path bends. I asked the Enclave why it mattered so much. They threw me out.\" She looks up. \"Your loggers would cut it all. Will you tell him?\"",
+    "choices": [
+      {
+        "label": "Swear to keep her secret",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "espin_trusted"
+          }
+        ],
+        "text": "Espin studies {leader} for a long moment, then nods. \"Then I'll trust you. Not him. You.\""
+      },
+      {
+        "label": "Make no promises (Jacari pays for names)",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "espin_betrayed"
+          },
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 50
+          }
+        ],
+        "text": "Espin's face closes like a door. \"I see.\" Jacari will pay well for a druid's name and a hiding place. He does, later: fifty gold."
+      }
+    ]
+  },
+  {
+    "id": "ew_circle_examined",
+    "type": "story",
+    "icon": "🍄",
+    "text": "Up close the toadstools hum. The mist inside the ring is threaded with something like spider-silk, except that it is made of light, and every thread bends away from the west. This is the anchor: break it, and the confusion breaks with it. It would take a powerful counterspell.",
+    "choices": [
+      {
+        "label": "Note it all down for Jacari",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 1
+          }
+        ],
+        "text": "Jacari will know someone at the Magisterium."
+      }
+    ]
+  },
+  {
+    "id": "ew_counterspell",
+    "type": "storyChallenge",
+    "name": "The Counterspell",
+    "icon": "✨",
+    "text": "Archmage Quist plants her staff in the centre of the ring and begins to unpick three hundred years of magic, thread by thread. The forest notices: thorns creep in from the edges, and the mist starts to whisper.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "thorns",
+        "name": "Hack back the thorns",
+        "label": "Hack back the thorns",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "They grow as fast as they're cut.",
+        "onSuccess": {
+          "text": "A clear ring round the Archmage."
+        },
+        "onFailure": {
+          "text": "Thorns snag her robes."
+        }
+      },
+      {
+        "id": "whispers",
+        "name": "Shut out the whispers",
+        "label": "Shut out the whispers",
+        "attribute": "wisdom",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "\"Go home. Go home. Go home.\"",
+        "onSuccess": {
+          "text": "{Leader} hums loudly until they stop."
+        },
+        "onFailure": {
+          "text": "{Leader} takes a step towards home without meaning to."
+        }
+      },
+      {
+        "id": "anchor",
+        "name": "Hold the anchor-stone steady",
+        "label": "Hold the anchor-stone steady",
+        "attribute": "constitution",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "It bucks like a living thing.",
+        "onSuccess": {
+          "text": "Steady."
+        },
+        "onFailure": {
+          "text": "It slips."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "\"Nearly there. Do keep them off me.\" The mist tears open, and out of it come the circle's guardians.",
+      "effects": [
+        {
+          "type": "startEncounter",
+          "encounter": "ew_circle_defenders"
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "The magic snaps back. Quist staggers. \"Again, then. In a moment. Ow.\"",
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            3,
+            6
+          ],
+          "damageType": "force"
+        }
+      ]
+    }
+  },
+  {
+    "id": "ew_circle_defenders",
+    "type": "battle",
+    "icon": "🧚",
+    "provoked": true,
+    "text": "Fae with thorn-crowns and wardens of moss and bark come out of the tearing mist to defend the circle.",
+    "mobTable": [
+      "fey_folk",
+      "treant_wardens"
+    ],
+    "onVictory": [
+      {
+        "type": "startEncounter",
+        "encounter": "ew_counterspell_won"
+      }
+    ],
+    "threatBonus": 2
+  },
+  {
+    "id": "ew_counterspell_won",
+    "type": "story",
+    "icon": "🌳",
+    "text": "Archmage Quist speaks one last word, and the mist inside the ring simply falls, like a curtain cut from its rail. Beyond the toadstools, where there was ordinary Greenwood a moment ago, the trees are enormous, older than anything, and green light falls from a hundred feet up. The Elderwild is open. Somewhere far off, something very large lets out a breath.",
+    "choices": [
+      {
+        "label": "Look at it",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "ew_elderwild_open"
+          },
+          {
+            "type": "setFlag",
+            "flag": "ew_jacari_left"
+          },
+          {
+            "type": "openPath",
+            "from": "mushroom_circle",
+            "to": "ew_verge"
+          },
+          {
+            "type": "discover",
+            "kind": "zones",
+            "id": "elderwild"
+          },
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "zoneState",
+                "zone": "greenwood",
+                "states": [
+                  "briar_court"
+                ]
+              }
+            ],
+            "then": [
+              {
+                "type": "reputation",
+                "faction": "the_briar_court",
+                "amount": -1500
+              },
+              {
+                "type": "text",
+                "text": "🥀 The Briar Court felt that. It will not forget who helped."
+              }
+            ]
+          },
+          {
+            "type": "giveXp",
+            "scale": 2
+          }
+        ],
+        "text": "Quist leans on her staff, grey with effort. \"Well. That was the most interesting afternoon I've had in years. Walk me back to the city, would you? Your employer owes me a very large dinner.\""
+      }
+    ]
+  },
+  {
+    "id": "ew_glamour_ambush",
+    "type": "battle",
+    "icon": "🧚",
+    "provoked": true,
+    "text": "The trees close in, and the fae come out of them: the Briar Court has noticed who is walking an Archmage towards its circle.",
+    "mobTable": [
+      "fey_folk"
+    ],
+    "onVictory": [
+      {
+        "type": "setFlag",
+        "flag": "ew_glamour_done"
+      },
+      {
+        "type": "text",
+        "text": "The fae melt back into the trees, laughing."
+      }
+    ],
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "ew_archmage_escort",
+        "status": "active"
+      },
+      {
+        "type": "notFlag",
+        "flag": "ew_glamour_done"
+      },
+      {
+        "type": "notFlag",
+        "flag": "ew_elderwild_open"
+      }
+    ]
+  },
+  {
+    "id": "ew_court_wrath",
+    "type": "battle",
+    "icon": "🥀",
+    "provoked": true,
+    "text": "The Briar Court rules this forest, and it does not mean to be unpicked. Its knights come in force.",
+    "mobTable": [
+      "fey_folk"
+    ],
+    "onVictory": [
+      {
+        "type": "setFlag",
+        "flag": "ew_court_wrath_done"
+      }
+    ],
+    "threatBonus": 4,
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "ew_archmage_escort",
+        "status": "active"
+      },
+      {
+        "type": "zoneState",
+        "zone": "greenwood",
+        "states": [
+          "briar_court"
+        ]
+      },
+      {
+        "type": "notFlag",
+        "flag": "ew_court_wrath_done"
+      },
+      {
+        "type": "notFlag",
+        "flag": "ew_elderwild_open"
+      }
+    ]
+  },
+  {
+    "id": "ew_path_frontier_camp",
+    "type": "path",
+    "to": "ew_frontier_camp",
+    "text": "Axes, voices, and the smell of woodsmoke: a stockade of raw logs in a clearing of fresh stumps, with a painted sign, GLC FRONTIER CAMP."
+  },
+  {
+    "id": "ew_path_elder_groves",
+    "type": "path",
+    "to": "ew_elder_groves",
+    "text": "Past the Verge the trees grow bigger still, and redder under the bark: a path of Company paint-marks leads deeper, into the Elder Groves."
+  },
+  {
+    "id": "ew_verge_beasts",
+    "type": "battle",
+    "icon": "🐾",
+    "provoked": true,
+    "text": "Something has been following {party} through the ferns, and now it stops pretending.",
+    "mobTable": [
+      "elder_beasts"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "ew_verge_treants",
+    "type": "battle",
+    "icon": "🌲",
+    "provoked": true,
+    "text": "A grove of the old trees wakes as {party} passes, and does not like what it smells: axes, and the Company.",
+    "mobTable": [
+      "treant_wardens"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "ew_verge_fog",
+    "type": "story",
+    "icon": "🌫️",
+    "text": "A hollow full of the old spell's fog, lying thick and white and slow, where the confusion magic clung longest. Paths go into it. Not all of them come out.",
+    "choices": [
+      {
+        "label": "Walk through it",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 2,
+                "text": "Shapes in the fog: half-remembered faces, a voice calling {leader}'s name. On the far side, {they} feel oddly lucky.",
+                "effects": [
+                  {
+                    "type": "addBuff",
+                    "buff": "lucky",
+                    "party": true
+                  },
+                  {
+                    "type": "giveXp",
+                    "scale": 0.5
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "Hours later, {party} comes out of the fog where {they} went in, cold to the bone.",
+                "effects": [
+                  {
+                    "type": "addBuff",
+                    "buff": "chilled",
+                    "party": true
+                  },
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      2,
+                      4
+                    ],
+                    "damageType": "frost"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Go round",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ],
+        "text": "The long way. The fog watches {party} go."
+      }
+    ]
+  },
+  {
+    "id": "ew_verge_survey_crew",
+    "type": "story",
+    "icon": "📐",
+    "text": "A Company survey crew is stretching a measuring chain between two giant trees and painting green rings on every trunk. \"Hold the end, would you? Company pays for help.\"",
+    "choices": [
+      {
+        "label": "Hold the chain for an hour (1 TU)",
+        "tu": 1,
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "greenwood_logging_co",
+            "amount": 50
+          },
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 5
+          },
+          {
+            "type": "factionStat",
+            "faction": "greenwood_logging_co",
+            "stat": "claim",
+            "amount": 1
+          }
+        ],
+        "text": "Another dozen trees ringed in green. The surveyor writes {leader}'s name in his book."
+      },
+      {
+        "label": "Scuff out the paint when they move on",
+        "effects": [
+          {
+            "type": "factionStat",
+            "faction": "greenwood_logging_co",
+            "stat": "claim",
+            "amount": -1
+          },
+          {
+            "type": "reputation",
+            "faction": "greenwood_logging_co",
+            "amount": -25
+          }
+        ],
+        "text": "A few trees lose their green rings. Somebody will notice."
+      },
+      {
+        "label": "Walk on"
+      }
+    ]
+  },
+  {
+    "id": "ew_verge_crew_brawl",
+    "type": "battle",
+    "icon": "🍺",
+    "provoked": true,
+    "text": "A Company crew on its day off, drunk on camp whiskey, decides {party} looks like natives. Or like fun.",
+    "mobTable": [
+      "glc_crews"
+    ],
+    "onVictory": [
+      {
+        "type": "reputation",
+        "faction": "greenwood_logging_co",
+        "amount": -25
+      },
+      {
+        "type": "text",
+        "text": "The crew limps back to camp. The foreman will hear about it."
+      }
+    ]
+  },
+  {
+    "id": "ew_recruit_greenhorn",
+    "type": "story",
+    "icon": "🧑‍🌾",
+    "stranger": {
+      "races": [
+        "human",
+        "halfling",
+        "orc",
+        "dwarf",
+        "elf"
+      ]
+    },
+    "text": "A young Company greenhorn, {name}, sits on a stump nursing blistered hands. \"Signed on to cut trees. Turns out I hate cutting trees. I'd rather see what's out there. Could you use another pair of hands?\"",
+    "choices": [
+      {
+        "label": "Welcome {them} aboard",
+        "effects": [
+          {
+            "type": "recruitStranger",
+            "level": 0
+          },
+          {
+            "type": "setFlag",
+            "flag": "ew_recruited_greenhorn"
+          }
+        ],
+        "text": "{name} tears up the Company contract and grins."
+      },
+      {
+        "label": "Not now"
+      }
+    ],
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "ew_frontier_camp",
+        "status": "done"
+      },
+      {
+        "type": "notFlag",
+        "flag": "ew_recruited_greenhorn"
+      }
+    ]
+  },
+  {
+    "id": "ew_path_sawpit",
+    "type": "path",
+    "to": "ew_sawpit_clearing",
+    "text": "The whine of saws and a wide raw clearing of stumps: the Company's sawpits."
+  },
+  {
+    "id": "ew_path_first_heartwood",
+    "type": "path",
+    "to": "ew_first_heartwood",
+    "text": "The air grows warm, and the moss is red here, not green. Between the giant trees, one stands bigger than all the rest: a trunk like dark red stone, humming so low it is felt rather than heard."
+  },
+  {
+    "id": "ew_groves_treants",
+    "type": "battle",
+    "icon": "🌳",
+    "provoked": true,
+    "text": "The trees of the Elder Groves have had enough of green paint and axes.",
+    "mobTable": [
+      "treant_wardens"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "ew_groves_beasts",
+    "type": "battle",
+    "icon": "🐾",
+    "provoked": true,
+    "text": "Between the roots of the giant trees, something big is hunting.",
+    "mobTable": [
+      "elder_beasts"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "ew_groves_climb",
+    "type": "storyChallenge",
+    "name": "Climbing a Giant",
+    "icon": "🧗",
+    "text": "A giant tree, its lowest branch sixty feet up, and in a hollow near the top, the glint of something an owl has hoarded.",
+    "goal": {
+      "successes": 2,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "climb",
+        "name": "Climb",
+        "label": "Climb",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Bark like a cliff face.",
+        "onSuccess": {
+          "text": "Up into the canopy."
+        },
+        "onFailure": {
+          "text": "A long slide down."
+        }
+      },
+      {
+        "id": "reach",
+        "name": "Reach into the hollow",
+        "label": "Reach into the hollow",
+        "attribute": "dexterity",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Something in there is sharp.",
+        "onSuccess": {
+          "text": "Got it."
+        },
+        "onFailure": {
+          "text": "The owl comes home."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "From the top, the whole Elderwild lies spread out below: the Highlands to the north, a dusk-coloured haze to the south, and far to the east the glint of something built in the treetops.",
+      "effects": [
+        {
+          "type": "rollLoot",
+          "table": "ew_giant_tree_finds"
+        },
+        {
+          "type": "giveXp",
+          "scale": 1
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "A long fall into soft moss, and an owl's screech of triumph.",
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            4,
+            8
+          ],
+          "damageType": "bludgeoning"
+        }
+      ]
+    }
+  },
+  {
+    "id": "ew_groves_warning_carvings",
+    "type": "story",
+    "icon": "🪧",
+    "text": "Old carvings on a giant trunk, in three scripts: druid runes, the spiky fae hand, and the flowing letters of the elves. A Company surveyor has painted a green ring right through them. Someone who reads elvish would say they all mean the same thing: TURN BACK.",
+    "choices": [
+      {
+        "label": "Heed the warning",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          },
+          {
+            "type": "addBuff",
+            "buff": "lucky",
+            "party": true
+          }
+        ],
+        "text": "{Party} goes no further this way today, and feels better for it."
+      },
+      {
+        "label": "Report the carvings to the Company (they'll want them sanded off)",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "greenwood_logging_co",
+            "amount": 30
+          },
+          {
+            "type": "factionStat",
+            "faction": "greenwood_logging_co",
+            "stat": "claim",
+            "amount": 1
+          }
+        ],
+        "text": "The surveyor makes a note. By tomorrow the carvings will be gone."
+      }
+    ]
+  }
+]

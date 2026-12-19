@@ -10,6 +10,7 @@
 // whose proc it is and other is the creature on the other side; elsewhere self is the player.
 
 import { skillLevel } from './skills.js';
+import { averagePartyLevel } from './combat/experience.js';
 import { isDiscovered } from './state.js';
 import { goalProgress, goalTarget, isAvailable, isReady } from './quests.js';
 import { dayKey } from './time.js';
@@ -231,6 +232,8 @@ export const conditionTypes = {
   // { "type": "meleeAttackers", "max": 1 } = not flanked (a duel); "min": 2 = surrounded.
   meleeAttackers: { check: (s, c, env) => { const me = env?.self; const b = s.battle; if (!me || !b) return false; const n = b.combatants.filter((x) => x.meleeTarget === me.uid && x.side !== me.side && x.hp > 0 && !x.fled).length; return (c.min == null || n >= c.min) && (c.max == null || n <= c.max); } },
   // The party owns at least "min" pets (default 1): { "type": "hasPet" }
+  // { "type": "partyLevel", "min": 8, "max"? }  the living PCs' average level (at least 1)
+  partyLevel: { check: (s, c) => { const v = averagePartyLevel({ state: s }); return (c.min == null || v >= Number(c.min)) && (c.max == null || v <= Number(c.max)); } },
   hasPet: { check: (s, c) => Object.keys(s.pets ?? {}).length >= Number(c.min ?? 1) },
   achievement: { check: (s, c) => Boolean(s.achievements?.[c.achievement]), refs: (c) => [['achievements', c.achievement]] },
   talent: { check: (s, c) => (c.active ? (s.talents?.active ?? []).includes(c.talent) : Boolean(s.talents?.unlocked?.[c.talent])), refs: (c) => [['talents', c.talent]] },

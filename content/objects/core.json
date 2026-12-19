@@ -12317,5 +12317,336 @@
         "next": "far_fires_stone_game"
       }
     ]
+  },
+  {
+    "id": "espins_campfire",
+    "name": "Espin's Fire",
+    "icon": "🔥",
+    "description": "A small, smokeless fire ringed with river stones.",
+    "text": "Espin feeds the fire a twig at a time.",
+    "choices": [
+      {
+        "label": "Hear Espin out",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "ew_disaffected_druid",
+            "status": "active"
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "ew_meet_espin"
+          }
+        ]
+      },
+      {
+        "label": "Ask her to show the hidden edge",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "ew_missing_edge",
+            "status": "active"
+          },
+          {
+            "type": "notFlag",
+            "flag": "ew_circle_shown"
+          }
+        ],
+        "text": "Espin sighs, stamps out the fire, and leads {party} along a path that wasn't there a moment ago, to a ring of pale toadstools in the mist. \"There. The fae anchor the confusion here. Every path into the old wood bends round this circle.\"",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "ew_circle_shown"
+          },
+          {
+            "type": "openPath",
+            "from": "forest",
+            "to": "mushroom_circle"
+          }
+        ]
+      },
+      {
+        "label": "Share the fire a while",
+        "text": "Espin talks about the old wood, the way people talk about a home they can't go back to.",
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 0.25
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "briar_mushroom_ring",
+    "name": "The Mushroom Ring",
+    "icon": "🍄",
+    "description": "Pale toadstools in a perfect ring, and a mist inside it that doesn't move with the wind.",
+    "text": "The mist inside the ring turns slowly, like something stirred.",
+    "choices": [
+      {
+        "label": "Study the circle",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "ew_missing_edge",
+            "status": "active"
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "ew_circle_examined"
+          }
+        ]
+      },
+      {
+        "label": "Hold the circle while Archmage Quist casts",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "ew_archmage_escort",
+            "status": "active"
+          },
+          {
+            "type": "notFlag",
+            "flag": "ew_elderwild_open"
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "ew_counterspell"
+          }
+        ]
+      },
+      {
+        "label": "Step through the ring (to the Verge)",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "ew_elderwild_open"
+          }
+        ],
+        "text": "The mist parts. Beyond the toadstools, the trees are suddenly enormous.",
+        "effects": [
+          {
+            "type": "travel",
+            "location": "ew_verge"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "glc_bunkhouse_register",
+    "name": "The Bunkhouse Roll",
+    "icon": "📖",
+    "description": "The Company bunkhouse's roll of who sleeps where, nailed to the door.",
+    "text": "A roll of names, most of them misspelled.",
+    "choices": [
+      {
+        "label": "Sign on for a bunk (make this the party's Home)",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "ew_frontier_camp",
+            "status": "done"
+          },
+          {
+            "type": "not",
+            "conditions": [
+              {
+                "type": "atHome"
+              }
+            ]
+          }
+        ],
+        "text": "{Leader} signs. There'll be a bunk, a blanket, and breakfast at dawn, and this is where {they} will be carried after a fall.",
+        "effects": [
+          {
+            "type": "setHome"
+          }
+        ]
+      },
+      {
+        "label": "The bunkhouse isn't built yet",
+        "conditions": [
+          {
+            "type": "not",
+            "conditions": [
+              {
+                "type": "quest",
+                "quest": "ew_frontier_camp",
+                "status": "done"
+              }
+            ]
+          }
+        ],
+        "text": "Bram Hollis needs it built first."
+      }
+    ]
+  },
+  {
+    "id": "glc_cookfire",
+    "name": "The Cookfire",
+    "icon": "🍲",
+    "description": "A huge black pot of stew over the camp fire, and a cook who never sits down.",
+    "text": "\"Stew, or coffee. Both cost.\"",
+    "choices": [
+      {
+        "label": "A bowl of stew (4 gold, once a day)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 4
+          },
+          {
+            "type": "notDoneToday",
+            "key": "glc_stew"
+          }
+        ],
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 4
+          },
+          {
+            "type": "markToday",
+            "key": "glc_stew"
+          },
+          {
+            "type": "addBuff",
+            "buff": "well_fed",
+            "party": true
+          }
+        ],
+        "text": "Venison, beans and a lot of pepper."
+      },
+      {
+        "label": "Company coffee (2 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 2
+          }
+        ],
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 2
+          },
+          {
+            "type": "addBuff",
+            "buff": "lucky",
+            "party": true
+          }
+        ],
+        "text": "Black, bitter, and strong enough to stand a spoon in. Everything seems possible for an hour."
+      }
+    ]
+  },
+  {
+    "id": "sawpit_saw",
+    "name": "The Sawpits",
+    "icon": "🪚",
+    "description": "Two-man saws whining through logs as thick as a man is tall.",
+    "text": "A sawyer looks up, sweating. \"Grab the other end, or get out of the way.\"",
+    "choices": [
+      {
+        "label": "Work a shift at the saw (1 TU)",
+        "tu": 1,
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": [
+              6,
+              10
+            ]
+          },
+          {
+            "type": "giveItem",
+            "item": "elder_timber",
+            "count": 2
+          },
+          {
+            "type": "reputation",
+            "faction": "greenwood_logging_co",
+            "amount": 40
+          },
+          {
+            "type": "factionStat",
+            "faction": "greenwood_logging_co",
+            "stat": "claim",
+            "amount": 1
+          }
+        ],
+        "text": "An hour of sawdust and ache. The sawyer tosses over two planks and a few coins."
+      },
+      {
+        "label": "Buy timber (2 for 12 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 12
+          }
+        ],
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 12
+          },
+          {
+            "type": "giveItem",
+            "item": "elder_timber",
+            "count": 2
+          }
+        ],
+        "text": "The sawyer pockets the coin without stopping."
+      }
+    ]
+  },
+  {
+    "id": "first_heartwood_tree",
+    "name": "The First Heartwood",
+    "icon": "🌳",
+    "description": "The oldest tree in the Elderwild, warm as a living thing.",
+    "text": "Up close, the hum is in the teeth and the bones. The bark is warm, and under the warmth, very slowly, something beats.",
+    "choices": [
+      {
+        "label": "Lay a hand on the bark",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          },
+          {
+            "type": "heal",
+            "fraction": 0.3
+          }
+        ],
+        "text": "Warmth floods up {leader}'s arm, and for a moment {they} feel enormously old, and enormously tired, and very far down."
+      },
+      {
+        "label": "Step back",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "lucky",
+            "party": true
+          }
+        ],
+        "text": "{Leader} steps away, and the hum fades, and the world feels light again."
+      }
+    ]
   }
 ]

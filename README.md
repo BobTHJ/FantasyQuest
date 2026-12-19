@@ -2480,7 +2480,7 @@ caches, trainers and rumours are non-blocking, while traps, ambushes and "pay or
 An encounter with `"oncePerDay": true` can only come up once per real-world day (local time), e.g. a shrine or a camp you can raid daily.
 
 ### Conditions (all must be true)
-`flag`, `notFlag`, `discovered`, `notDiscovered`, `hasItem`, `lacksItem`, `seen`, `notSeen`, `hasFollower` (`npc`: an NPC travelling with the party, e.g. an escort),
+`flag`, `notFlag`, `discovered`, `notDiscovered`, `hasItem`, `lacksItem`, `seen`, `notSeen`, `hasFollower` (`npc`: an NPC travelling with the party, e.g. an escort), `partyLevel` (`min`/`max`: the living PCs' average level, at least 1),
 `chance` (`0.25` = 25%), `quest` (`quest`, `status`: done | active | ready | failed | none | available — available means it could be started now), `hasItemOfType` (`itemType` and/or `tag`, `count`), `notSeenToday` (`encounter`), `reputation` (`faction`, `min`/`max`), `any` (at least one of a list), `not`
 
 ## Extending the engine
@@ -2489,6 +2489,8 @@ Each system is a small table of named handlers, so new features slot in without 
 
 - **New effect** (e.g. `heal`): add it to `effectTypes` in `effects.js`, plus a line in `schemas/common.schema.json`.
 - **New condition**: same, in `conditions.js`.
+- **Encounters from a Story Challenge:** an outcome's `"next"`, or a `startEncounter` effect in its `onSuccess`/`onFailure`
+  effects; either starts when the challenge closes.
 - **New encounter type** (shop, trap, puzzle): add a handler to `encounterTypes` in `encounters.js`.
 - **New field on a kind**: add it to that kind's list in `src/admin/fields.js` so the editor form shows it
   (until then it's still editable in the editor's JSON view).
@@ -3466,6 +3468,37 @@ The character page's **Deck** tab draws each card the way the combat hand does: 
 and **where it comes from**: class abilities ("Mage · Spellcraft"), gear, spells learned from scrolls, race, or a pet's
 nature. This comes from `actionSources()` in `deck.js`, which `game.deckInfo().sources` returns. On a phone, the tooltip
 sits along the bottom of the screen.
+
+## The Elderwild (`content/*/elderwild.json`)
+
+The old-growth forest beyond the Greenwood (levels ~8–14, a step above the Kedric Valley), hidden for centuries by fae and
+druid confusion magic. The design (factions, states, storylines, the Sleeper Under the Roots) is in the Elderwild zone
+proposal doc; it is being built in phases.
+
+**The way in (phase 1).** At **Friendly with the Merchants' Guild** and an **average party level of 8** (`partyLevel`),
+Jacari of the Greenwood Logging Company stops the party in the Trade District (`trade_meet_jacari`) and opens his office
+(the GLC Office). His chain:
+1. **Rumours of Heartwood:** three Heartwood Splinters from rare Greenwood encounters (a lightning-split oak, Old Hob the
+   woodcutter, a clearing that goes round).
+2. **The Disaffected Druid:** follow the splinters to **Espin's Camp** at the forest's west edge. Espin explains the
+   fae–druid confusion magic. Swearing to keep her secret sets `espin_trusted`; selling her out sets `espin_betrayed`
+   (+50 gold). Later storylines use both.
+3. **The Missing Edge:** Espin shows the **Mushroom Circle** (the spell's anchor); study it.
+4. **The Archmage's Escort:** Archmage Velloran Quist joins; hold the circle while she casts (a story challenge, then
+   the circle's fae and treant defenders), which opens the path from the Mushroom Circle to **the Verge** and sends
+   Jacari away; then escort her back to the GLC Office, where Clerk Pemberton pays and starts Frontier Camp. If the
+   Greenwood is in the Briar Court state, the Court ambushes the escort harder and costs 1500 reputation.
+
+**Places:** the Verge (entry), the **GLC Frontier Camp** (Sanctuary; Home on the Bunkhouse Roll once Frontier Camp is
+done; Foreman Bram Hollis, Jacari, Quartermaster Dabney's store, the cookfire), the Elder Groves, the Sawpit Clearing
+(work a shift: 1 TU) and the First Heartwood.
+
+**The GLC:** the Greenwood Logging Co. faction has **home zones** (its standing rises past Neutral only in the
+Elderwild) and two stats: Felling (the Greenwood) and **Claim** (how much of the Elderwild it holds: Elderwild timber,
+Sawpit shifts and Company jobs raise it).
+
+**Threat tables:** Elder beasts, Treant wardens and GLC crews (killing Company people costs GLC standing).
+**Recruits:** a Company greenhorn on the Verge (after Frontier Camp), a level-0 stranger.
 
 ## The Guild Hall's job board waits for Basic Training
 
