@@ -2403,5 +2403,329 @@
         ]
       }
     ]
+  },
+  {
+    "icon": "🍄",
+    "id": "ew_rootbound_trail",
+    "name": "The Grey Rot",
+    "description": "Grey rot is spreading from the Elderwild's roots, and people in grey robes are chanting into it. Cleanse the rot, drive off the cult, and tell any faction's leader what is going on (Oruwen, the Regent, the Speaker or even Foreman Bram).",
+    "offerText": "Somebody has to find out what the grey rot is, and who is feeding it.",
+    "completeText": "They listen, and go grey themselves. \"The Rootbound. We thought they were a story to frighten druid children.\" The leaders of the Elderwild start, for the first time, to talk to each other about the same thing.",
+    "goals": [
+      {
+        "type": "encounter",
+        "encounter": "ew_rot_cleansed",
+        "count": 3,
+        "text": "Cleanse 3 rot sites"
+      },
+      {
+        "type": "kill",
+        "faction": "the_rootbound",
+        "count": 6,
+        "text": "Drive off 6 Rootbound"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 150
+      },
+      {
+        "type": "giveXp",
+        "scale": 3
+      },
+      {
+        "type": "factionStat",
+        "faction": "the_rootbound",
+        "stat": "stirring",
+        "amount": -10
+      },
+      {
+        "type": "setFlag",
+        "flag": "ew_cult_known"
+      },
+      {
+        "type": "reputation",
+        "faction": "druidic_enclave",
+        "amount": 200
+      },
+      {
+        "type": "reputation",
+        "faction": "alithar",
+        "amount": 200
+      },
+      {
+        "type": "reputation",
+        "faction": "the_briar_court",
+        "amount": 200
+      },
+      {
+        "type": "reputation",
+        "faction": "greenwood_logging_co",
+        "amount": 200
+      }
+    ]
+  },
+  {
+    "icon": "🧓",
+    "id": "ew_enclave_maudrel",
+    "name": "The Grey Elder",
+    "conditions": [
+      {
+        "type": "any",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "ew_enclave_espin",
+            "status": "done"
+          },
+          {
+            "type": "all",
+            "conditions": [
+              {
+                "type": "quest",
+                "quest": "ew_enclave_wardstones",
+                "status": "done"
+              },
+              {
+                "type": "not",
+                "conditions": [
+                  {
+                    "type": "flag",
+                    "flag": "espin_trusted"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "any",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "ew_cult_known"
+          },
+          {
+            "type": "factionStat",
+            "faction": "the_rootbound",
+            "stat": "stirring",
+            "min": 50
+          }
+        ]
+      },
+      {
+        "type": "notFlag",
+        "flag": "ew_first_heartwood_felled"
+      },
+      {
+        "type": "notFlag",
+        "flag": "ew_maudrel_exposed"
+      },
+      {
+        "type": "factionStat",
+        "faction": "druidic_enclave",
+        "stat": "suspicion",
+        "max": 49
+      }
+    ],
+    "description": "Someone in the Enclave is feeding the grey rot to the ward-stones, and took the Company's money for Corwen's death. Oruwen suspects Elder Maudrel, and cannot bear to. Search her hut, then confront her.",
+    "offerText": "\"'M.'\" Oruwen says it very quietly. \"Maudrel dries her herbs like that. She held me when I was a child. Search her hut. If I am wrong, I will beg her pardon myself.\"",
+    "completeText": "Oruwen sits by the sacred fire a long time. \"Sixty years. She sat at this fire for sixty years.\" Then he stands. \"The wards are stronger already. Thank you.\"",
+    "goals": [
+      {
+        "type": "encounter",
+        "encounter": "ew_maudrel_found",
+        "count": 1,
+        "text": "Search Maudrel's hut (Stonecircle)"
+      },
+      {
+        "type": "encounter",
+        "encounter": "ew_maudrel_defeated",
+        "count": 1,
+        "text": "Confront her (the Ward-Stones)"
+      }
+    ],
+    "inOrder": true,
+    "rewards": [
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 250
+      },
+      {
+        "type": "giveXp",
+        "scale": 5
+      },
+      {
+        "type": "reputation",
+        "faction": "druidic_enclave",
+        "amount": 1000
+      },
+      {
+        "type": "factionStat",
+        "faction": "druidic_enclave",
+        "stat": "ward",
+        "amount": 15
+      }
+    ]
+  },
+  {
+    "icon": "🥀",
+    "id": "ew_court_vesk",
+    "name": "The Grey Thorn",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "ew_court_star",
+        "status": "done"
+      },
+      {
+        "type": "any",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "ew_cult_known"
+          },
+          {
+            "type": "factionStat",
+            "faction": "the_rootbound",
+            "stat": "stirring",
+            "min": 50
+          }
+        ]
+      },
+      {
+        "type": "notFlag",
+        "flag": "ew_framed_court"
+      },
+      {
+        "type": "notFlag",
+        "flag": "ew_vesk_exposed"
+      },
+      {
+        "type": "factionStat",
+        "faction": "the_briar_court",
+        "stat": "suspicion",
+        "max": 49
+      }
+    ],
+    "description": "Vesperine believes someone at her court is selling its secrets to the Company, and worse. Watch Sir Vesk duel, then accuse him in her hall.",
+    "offerText": "\"Someone at my court is whispering to the axes. I have an idea who. Watch my champion duel. Watch closely. Then tell me, in front of everyone, what you saw.\"",
+    "completeText": "Vesperine wipes her hands on a silk cloth. \"I have had a traitor at my right hand for a year, and a mortal saw it in one night. How embarrassing. How useful you are.\"",
+    "goals": [
+      {
+        "type": "encounter",
+        "encounter": "ew_vesk_seen",
+        "count": 1,
+        "text": "Watch Sir Vesk's bout (the Court of Thorns)"
+      },
+      {
+        "type": "encounter",
+        "encounter": "ew_vesk_defeated",
+        "count": 1,
+        "text": "Accuse him before the Regent (the Thorn Palace)"
+      }
+    ],
+    "inOrder": true,
+    "rewards": [
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 250
+      },
+      {
+        "type": "giveXp",
+        "scale": 5
+      },
+      {
+        "type": "reputation",
+        "faction": "the_briar_court",
+        "amount": 1000
+      },
+      {
+        "type": "rollLoot",
+        "table": "ew_fae_gifts"
+      }
+    ]
+  },
+  {
+    "icon": "📜",
+    "id": "ew_alithar_caelith",
+    "name": "What Caelith Was Hiding",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "ew_alithar_library",
+        "status": "done"
+      },
+      {
+        "type": "any",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "ew_cult_known"
+          },
+          {
+            "type": "factionStat",
+            "faction": "the_rootbound",
+            "stat": "stirring",
+            "min": 50
+          }
+        ]
+      },
+      {
+        "type": "notFlag",
+        "flag": "ew_caelith_defeated"
+      },
+      {
+        "type": "factionStat",
+        "faction": "alithar",
+        "stat": "suspicion",
+        "max": 49
+      }
+    ],
+    "description": "Speaker Ilvaran has heard the Loremaster has been reading the seal-texts at night, alone. Look at the locked shelf in the Library, and follow where it leads.",
+    "offerText": "\"Caelith has not left the Library in ten days, and the sentinels say he talks to himself in the old tongue. Go and see what he is reading. Discreetly.\"",
+    "completeText": "Ilvaran reads the seal-texts in silence. When he looks up he looks every one of his years. \"Heartwood is its flesh. The Company is cutting the Sleeper free, log by log. Someone must tell the Company.\" He almost laughs.",
+    "goals": [
+      {
+        "type": "encounter",
+        "encounter": "ew_caelith_shelf",
+        "count": 1,
+        "text": "Look at the locked shelf (the Loremaster's Library)"
+      },
+      {
+        "type": "encounter",
+        "encounter": "ew_caelith_defeated",
+        "count": 1,
+        "text": "Follow the footprints (Verdigrax's Old Hunting Lodge)"
+      }
+    ],
+    "inOrder": true,
+    "rewards": [
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 250
+      },
+      {
+        "type": "giveXp",
+        "scale": 5
+      },
+      {
+        "type": "reputation",
+        "faction": "alithar",
+        "amount": 1000
+      },
+      {
+        "type": "factionStat",
+        "faction": "alithar",
+        "stat": "vigil",
+        "amount": -10
+      }
+    ]
   }
 ]

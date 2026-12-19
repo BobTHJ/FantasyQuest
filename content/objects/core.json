@@ -12801,6 +12801,72 @@
     "text": "The stone is cold, and then not.",
     "choices": [
       {
+        "label": "Report an omen of the Sleeper",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "sleeper_omen",
+            "count": 1
+          }
+        ],
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "sleeper_omen",
+            "count": 1
+          },
+          {
+            "type": "factionStat",
+            "faction": "the_rootbound",
+            "stat": "stirring",
+            "amount": -4
+          },
+          {
+            "type": "reputation",
+            "faction": "druidic_enclave",
+            "amount": 75
+          },
+          {
+            "type": "record",
+            "record": "ew_omens_reported",
+            "value": 1
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          },
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "record",
+                "record": "ew_omens_reported",
+                "min": 5
+              },
+              {
+                "type": "notFlag",
+                "flag": "ew_omens_all"
+              }
+            ],
+            "then": [
+              {
+                "type": "setFlag",
+                "flag": "ew_omens_all"
+              },
+              {
+                "type": "giveXp",
+                "scale": 2
+              },
+              {
+                "type": "text",
+                "text": "🌑 Five omens reported. The elders compare notes, and the same word keeps coming up in all of them: the Sleeper."
+              }
+            ]
+          }
+        ],
+        "text": "The elder listens carefully, and writes it down."
+      },
+      {
         "label": "Answer the suspicion",
         "conditions": [
           {
@@ -12998,6 +13064,33 @@
     "text": "The dark stones are cold to the touch, and their knotwork is cracked.",
     "choices": [
       {
+        "label": "Confront Elder Maudrel",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "ew_enclave_maudrel",
+            "status": "active"
+          },
+          {
+            "type": "questGoal",
+            "quest": "ew_enclave_maudrel",
+            "goal": 1,
+            "done": true
+          },
+          {
+            "type": "questGoal",
+            "quest": "ew_enclave_maudrel",
+            "goal": 2
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "ew_maudrel_battle"
+          }
+        ]
+      },
+      {
         "label": "Topple the stone Jacari marked (1 TU)",
         "tu": 1,
         "conditions": [
@@ -13087,6 +13180,99 @@
     "description": "An hourglass on a stand of black thorn, by the Regent's throne. The sand in it is silver, and it runs upwards.",
     "text": "Sir Vesk watches the hourglass, and {party}.",
     "choices": [
+      {
+        "label": "Report an omen of the Sleeper",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "sleeper_omen",
+            "count": 1
+          }
+        ],
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "sleeper_omen",
+            "count": 1
+          },
+          {
+            "type": "factionStat",
+            "faction": "the_rootbound",
+            "stat": "stirring",
+            "amount": -4
+          },
+          {
+            "type": "reputation",
+            "faction": "the_briar_court",
+            "amount": 75
+          },
+          {
+            "type": "record",
+            "record": "ew_omens_reported",
+            "value": 1
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          },
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "record",
+                "record": "ew_omens_reported",
+                "min": 5
+              },
+              {
+                "type": "notFlag",
+                "flag": "ew_omens_all"
+              }
+            ],
+            "then": [
+              {
+                "type": "setFlag",
+                "flag": "ew_omens_all"
+              },
+              {
+                "type": "giveXp",
+                "scale": 2
+              },
+              {
+                "type": "text",
+                "text": "🌑 Five omens reported. The elders compare notes, and the same word keeps coming up in all of them: the Sleeper."
+              }
+            ]
+          }
+        ],
+        "text": "The elder listens carefully, and writes it down."
+      },
+      {
+        "label": "Accuse Sir Vesk before the Regent",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "ew_court_vesk",
+            "status": "active"
+          },
+          {
+            "type": "questGoal",
+            "quest": "ew_court_vesk",
+            "goal": 1,
+            "done": true
+          },
+          {
+            "type": "questGoal",
+            "quest": "ew_court_vesk",
+            "goal": 2
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "ew_vesk_battle"
+          }
+        ]
+      },
       {
         "label": "Answer the suspicion",
         "conditions": [
@@ -13259,6 +13445,27 @@
     "text": "A fae knight bows from the far side of the ring. \"A bout, mortal? First to yield.\"",
     "choices": [
       {
+        "label": "Watch Sir Vesk's bout closely",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "ew_court_vesk",
+            "status": "active"
+          },
+          {
+            "type": "questGoal",
+            "quest": "ew_court_vesk",
+            "goal": 1
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "ew_vesk_watch"
+          }
+        ]
+      },
+      {
         "label": "Accept the bout (once a day)",
         "conditions": [
           {
@@ -13371,6 +13578,33 @@
     "description": "A mound of old bones, and among them, glints.",
     "text": "Verdigrax hunted here, long ago, and left what she did not eat.",
     "choices": [
+      {
+        "label": "Follow the grey footprints to Caelith",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "ew_alithar_caelith",
+            "status": "active"
+          },
+          {
+            "type": "questGoal",
+            "quest": "ew_alithar_caelith",
+            "goal": 1,
+            "done": true
+          },
+          {
+            "type": "questGoal",
+            "quest": "ew_alithar_caelith",
+            "goal": 2
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "ew_caelith_battle"
+          }
+        ]
+      },
       {
         "label": "Search the bones for the lost scroll-case (Caelith's map)",
         "conditions": [
@@ -13589,6 +13823,27 @@
     "text": "Caelith hovers nearby, delighted to have readers.",
     "choices": [
       {
+        "label": "Look at the locked shelf",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "ew_alithar_caelith",
+            "status": "active"
+          },
+          {
+            "type": "questGoal",
+            "quest": "ew_alithar_caelith",
+            "goal": 1
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "ew_caelith_shelf"
+          }
+        ]
+      },
+      {
         "label": "Read the oldest histories (once a day)",
         "conditions": [
           {
@@ -13794,6 +14049,72 @@
     "text": "The hall goes quiet when someone steps into the circle.",
     "choices": [
       {
+        "label": "Report an omen of the Sleeper",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "sleeper_omen",
+            "count": 1
+          }
+        ],
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "sleeper_omen",
+            "count": 1
+          },
+          {
+            "type": "factionStat",
+            "faction": "the_rootbound",
+            "stat": "stirring",
+            "amount": -4
+          },
+          {
+            "type": "reputation",
+            "faction": "alithar",
+            "amount": 75
+          },
+          {
+            "type": "record",
+            "record": "ew_omens_reported",
+            "value": 1
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          },
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "record",
+                "record": "ew_omens_reported",
+                "min": 5
+              },
+              {
+                "type": "notFlag",
+                "flag": "ew_omens_all"
+              }
+            ],
+            "then": [
+              {
+                "type": "setFlag",
+                "flag": "ew_omens_all"
+              },
+              {
+                "type": "giveXp",
+                "scale": 2
+              },
+              {
+                "type": "text",
+                "text": "🌑 Five omens reported. The elders compare notes, and the same word keeps coming up in all of them: the Sleeper."
+              }
+            ]
+          }
+        ],
+        "text": "The elder listens carefully, and writes it down."
+      },
+      {
         "label": "Answer the suspicion",
         "conditions": [
           {
@@ -13941,6 +14262,150 @@
           }
         ],
         "text": "Three hours of speeches, and a great deal learned about who hates whom."
+      }
+    ]
+  },
+  {
+    "id": "dusk_offering",
+    "name": "The Regent's Offering Bowl",
+    "icon": "🌒",
+    "description": "A bowl of black glass at the foot of the throne, for gifts to the Regent while she is displeased.",
+    "text": "Vesperine does not look at the bowl. She is waiting.",
+    "choices": [
+      {
+        "label": "Offer 150 gold",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 150
+          },
+          {
+            "type": "notFlag",
+            "flag": "ew_dusk_appeased"
+          }
+        ],
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 150
+          },
+          {
+            "type": "setFlag",
+            "flag": "ew_dusk_appeased"
+          },
+          {
+            "type": "reputation",
+            "faction": "the_briar_court",
+            "amount": 100
+          }
+        ],
+        "text": "\"Gold. How mortal.\" The dusk lifts, a little."
+      },
+      {
+        "label": "Offer a Heartwood Blossom",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "heartwood_blossom",
+            "count": 1
+          },
+          {
+            "type": "notFlag",
+            "flag": "ew_dusk_appeased"
+          }
+        ],
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "heartwood_blossom",
+            "count": 1
+          },
+          {
+            "type": "setFlag",
+            "flag": "ew_dusk_appeased"
+          },
+          {
+            "type": "reputation",
+            "faction": "the_briar_court",
+            "amount": 300
+          }
+        ],
+        "text": "Vesperine takes the blossom and smiles for the first time in days. The dusk lifts."
+      }
+    ]
+  },
+  {
+    "id": "maudrels_hut",
+    "name": "Elder Maudrel's Hut",
+    "icon": "🛖",
+    "description": "A turf-roofed hut in the lee of the stones, with herbs drying under the eaves.",
+    "text": "It smells of thyme, and earth.",
+    "choices": [
+      {
+        "label": "Search the hut while she's at the fire",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "ew_enclave_maudrel",
+            "status": "active"
+          },
+          {
+            "type": "questGoal",
+            "quest": "ew_enclave_maudrel",
+            "goal": 1
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "ew_maudrel_search"
+          }
+        ]
+      },
+      {
+        "label": "Buy a bundle of her herbs (5 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 5
+          },
+          {
+            "type": "notFlag",
+            "flag": "ew_maudrel_exposed"
+          }
+        ],
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 5
+          },
+          {
+            "type": "giveItem",
+            "item": "herb",
+            "count": 2
+          }
+        ],
+        "text": "\"For your aches, dear.\""
+      },
+      {
+        "label": "The hut is empty now",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "ew_maudrel_exposed"
+          }
+        ],
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ],
+        "text": "The druids have burned the herbs. The idol they buried at a crossroads."
       }
     ]
   }

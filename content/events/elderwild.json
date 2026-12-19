@@ -449,5 +449,373 @@
         ]
       }
     }
+  },
+  {
+    "id": "ew_sleeper_clock",
+    "name": "The Sleeper Stirs",
+    "icon": "🌑",
+    "secret": true,
+    "description": "The Sleeper's own clock for each party (never announced): once the Elderwild is open it nudges Stirring each game day (faster in Company Country and while the wards are weak, slower under the Verdant Pact), on top of its steady rise. On starting it catches up on what the party did before (a felled First Heartwood, a toppled ward-stone).",
+    "triggers": [
+      {
+        "type": "conditions",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "ew_elderwild_open"
+          }
+        ]
+      }
+    ],
+    "onStart": [
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "ew_first_heartwood_felled"
+          }
+        ],
+        "then": [
+          {
+            "type": "factionStat",
+            "faction": "the_rootbound",
+            "stat": "stirring",
+            "amount": 25
+          }
+        ]
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "ew_toppled_stone"
+          }
+        ],
+        "then": [
+          {
+            "type": "factionStat",
+            "faction": "the_rootbound",
+            "stat": "stirring",
+            "amount": 5
+          }
+        ]
+      }
+    ],
+    "dailyEffects": [
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "zoneState",
+            "zone": "elderwild",
+            "states": [
+              "company_country"
+            ]
+          }
+        ],
+        "then": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 0.33,
+                "effects": [
+                  {
+                    "type": "factionStat",
+                    "faction": "the_rootbound",
+                    "stat": "stirring",
+                    "amount": 1
+                  }
+                ]
+              },
+              {
+                "weight": 0.6699999999999999
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "factionStat",
+            "faction": "druidic_enclave",
+            "stat": "ward",
+            "max": 30
+          }
+        ],
+        "then": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 0.33,
+                "effects": [
+                  {
+                    "type": "factionStat",
+                    "faction": "the_rootbound",
+                    "stat": "stirring",
+                    "amount": 1
+                  }
+                ]
+              },
+              {
+                "weight": 0.6699999999999999
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "zoneState",
+            "zone": "elderwild",
+            "states": [
+              "verdant_pact"
+            ]
+          }
+        ],
+        "then": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 0.33,
+                "effects": [
+                  {
+                    "type": "factionStat",
+                    "faction": "the_rootbound",
+                    "stat": "stirring",
+                    "amount": -1
+                  }
+                ]
+              },
+              {
+                "weight": 0.6699999999999999
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dreaming_sickness",
+    "name": "The Dreaming Sickness",
+    "icon": "💤",
+    "zones": [
+      "elderwild"
+    ],
+    "days": 5,
+    "cooldownDays": 20,
+    "triggers": [
+      {
+        "type": "random",
+        "chance": 0.06,
+        "conditions": [
+          {
+            "type": "factionStat",
+            "faction": "the_rootbound",
+            "stat": "stirring",
+            "min": 40
+          },
+          {
+            "type": "flag",
+            "flag": "ew_elderwild_open"
+          }
+        ]
+      }
+    ],
+    "startText": "All across the Elderwild, people are dreaming the same dream.",
+    "endText": "The shared dreams fade. Mostly.",
+    "description": "With Stirring 40 or more, everyone in the Elderwild starts sharing the Sleeper's dreams for five days: sleepwalkers, the Root-sick, and visions that are omens. Tending the sick lowers Stirring.",
+    "places": {
+      "ew_verge": {
+        "encounters": [
+          {
+            "id": "ew_dream_sleepwalker",
+            "weight": 3
+          },
+          {
+            "id": "ew_dream_sick",
+            "weight": 3
+          },
+          {
+            "id": "ew_dream_vision",
+            "weight": 2
+          }
+        ]
+      },
+      "ew_elder_groves": {
+        "encounters": [
+          {
+            "id": "ew_dream_sleepwalker",
+            "weight": 3
+          },
+          {
+            "id": "ew_dream_sick",
+            "weight": 3
+          },
+          {
+            "id": "ew_dream_vision",
+            "weight": 2
+          }
+        ]
+      },
+      "ew_deepwood": {
+        "encounters": [
+          {
+            "id": "ew_dream_sleepwalker",
+            "weight": 3
+          },
+          {
+            "id": "ew_dream_sick",
+            "weight": 3
+          },
+          {
+            "id": "ew_dream_vision",
+            "weight": 2
+          }
+        ]
+      },
+      "ew_alithar": {
+        "encounters": [
+          {
+            "id": "ew_dream_sleepwalker",
+            "weight": 3
+          },
+          {
+            "id": "ew_dream_sick",
+            "weight": 3
+          },
+          {
+            "id": "ew_dream_vision",
+            "weight": 2
+          }
+        ]
+      },
+      "ew_highland_tors": {
+        "encounters": [
+          {
+            "id": "ew_dream_sleepwalker",
+            "weight": 3
+          },
+          {
+            "id": "ew_dream_sick",
+            "weight": 3
+          },
+          {
+            "id": "ew_dream_vision",
+            "weight": 2
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "long_dusk",
+    "name": "The Long Dusk",
+    "icon": "🌆",
+    "zones": [
+      "elderwild"
+    ],
+    "days": 6,
+    "cooldownDays": 30,
+    "triggers": [
+      {
+        "type": "random",
+        "chance": 0.05,
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "ew_elderwild_open"
+          },
+          {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "factionStat",
+                "faction": "the_rootbound",
+                "stat": "stirring",
+                "min": 60
+              },
+              {
+                "type": "reputation",
+                "faction": "the_briar_court",
+                "max": -1000
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "onStart": [
+      {
+        "type": "resetStoryline",
+        "flagPrefixes": [
+          "ew_dusk_"
+        ]
+      }
+    ],
+    "endConditions": [
+      {
+        "type": "flag",
+        "flag": "ew_dusk_appeased"
+      }
+    ],
+    "startText": "The Briar Realm is spilling out: it is dusk at noon across the Verge and the Deepwood.",
+    "endText": "The sun comes back over the Elderwild.",
+    "description": "With Stirring 60 or more, or the Briar Court angered, the Briar Realm spills out for six days: dusk all day in the Verge, the Groves and the Deepwood, wandering paths and fae everywhere. A gift in the offering bowl at the Thorn Palace ends it.",
+    "places": {
+      "ew_verge": {
+        "encounters": [
+          {
+            "id": "ew_dusk_glamour",
+            "weight": 4
+          },
+          {
+            "id": "ew_dusk_lost",
+            "weight": 3
+          }
+        ],
+        "description": "Dusk at noon: violet sky, slow stars, and laughter in the trees."
+      },
+      "ew_elder_groves": {
+        "encounters": [
+          {
+            "id": "ew_dusk_glamour",
+            "weight": 4
+          },
+          {
+            "id": "ew_dusk_lost",
+            "weight": 3
+          }
+        ],
+        "description": "Dusk at noon: violet sky, slow stars, and laughter in the trees."
+      },
+      "ew_deepwood": {
+        "encounters": [
+          {
+            "id": "ew_dusk_glamour",
+            "weight": 4
+          },
+          {
+            "id": "ew_dusk_lost",
+            "weight": 3
+          }
+        ],
+        "description": "Dusk at noon: violet sky, slow stars, and laughter in the trees."
+      },
+      "ew_thorn_palace": {
+        "objects": [
+          "dusk_offering"
+        ]
+      }
+    }
   }
 ]

@@ -3580,6 +3580,46 @@ The `spendTu` effect (`{ "type": "spendTu", "amount": 1 }`) costs the leader TU 
 New effects: `failQuest` (`{ "type": "failQuest", "quest", "reason"? }`) and `doubleDeal`
 (`{ "type": "doubleDeal", "rivals": [{ "faction", "base" }], "minRep": 500, "stat": "suspicion" }`).
 
+**Phase 4: the Sleeper.**
+- **Stirring** (the hidden faction **The Rootbound**, `content/monsters/elderwild_sleeper.json`): 0–100. It rises 2 a real
+  day once the Elderwild is open. A secret event, `ew_sleeper_clock`, nudges it each game day: +1 a third of the time in
+  Company Country and again while Ward is 30 or less, −1 a third of the time under the Verdant Pact. On starting, the
+  clock catches up on a felled First Heartwood (+25) and a toppled ward-stone (+5).
+  - Raised by: cutting Heartwood (+1), taking blossoms (+1), toppling a ward-stone (+5), the Great Felling (+25).
+  - Lowered by: reporting omens (−4), cleansing rot (−3), restoring ward-stones (−3), the Pact's oath (−5), and
+    unmasking traitors (−10 each).
+- **Act 1, Whispers (5+):** five one-off omens (a shared dream, rot in a hand's shape, deer walking circles, warm
+  Heartwood, roots on the bridges). Report each Sleeper's Omen at the Speaking Stone, the Regent's Toll or the
+  Speaker's Circle; all five reported gives a bonus.
+- **Act 2, the Rot (25+):** rot sites (cleanse for 1 TU, burn, or take a Rot Sample), Rootbound cells and rot-touched
+  beasts. The first cleansing starts **The Grey Rot** (3 cleansings and 6 Rootbound, then tell any leader, Bram
+  included), which sets `ew_cult_known`.
+- **Act 3, the Unmasking:** the traitors act openly at 50+ (a poisoned stone, a sabotaged parley, the stolen seal-texts).
+  Each faction's finale opens once the cult is known (or at 50+):
+  - *The Grey Elder* (Oruwen): search Maudrel's hut, then confront her at the Ward-Stones (boss **Maudrel the Grey**,
+    Ward +15). It opens after Espin's Return, or after the Ward-Stones if Espin was never trusted.
+  - *The Grey Thorn* (Vesperine): watch Sir Vesk duel, then accuse him in her hall (boss **Sir Vesk, the Grey Thorn**).
+  - *What Caelith Was Hiding* (Ilvaran): the locked shelf (`ew_heartwood_truth`: Heartwood is the Sleeper's flesh),
+    then the Old Hunting Lodge (boss **Caelith the Unbound**). Gives **the Seal-Texts** (quest item, kept for phase 5).
+- **Espin the Rootbound:** if Espin was betrayed, she returns on the Highland Tors at 50+ as a boss.
+- **Bosses (all repeatable):** the four traitors return as husks (`ew_*_husk`). Rare bosses: **the Grey Stag** (the
+  Deepwood at dawn, 25+) and **Old Gnarl, the Elder Treant** (the Groves, in Company Country once the First Heartwood
+  is felled).
+- **Tables:** The Rootbound (root-thrall, grey husk, rot-priest, sporemind, zealot, mender; Root Hulk elite) and
+  Rot-touched beasts (rot-wolf, spore-moths, grey stag, rot boar, husk-bear, rotfeather owl; Hollow Elk elite).
+- **New mob type: Aberration** (race `sleeper_spawn`): poison 50% and dark 25% resistance, fire and light −25%. It drops
+  Rot Samples and Sleeper's Ichor; butchering also yields Grey Heartwood.
+- **Root-Sick** debuff: −2 CON and −2 WIS per stack, from rot and dreams.
+- **Grey Ward Charm:** a Scribing 4 pattern (Warden Thessaly sells it).
+- **Events:** **the Dreaming Sickness** (Stirring 40+, random, 5 days: sleepwalkers, the sick, visions) and **the Long
+  Dusk** (Stirring 60+ or the Court hostile, 6 days: dusk everywhere and fae; a gift in the Regent's offering bowl ends
+  it).
+- **Classes** (max level 5, each at Friendly with its faction plus its first quest):
+  - **Thornwarden** (Warden Thessaly): roots, stoneskin, regrowth, bear shape, a thorned hide.
+  - **Glamourweaver** (Vesperine): glamours, feints, moon dust, vanishing.
+  - **Canopy Ranger** (Sentinel Aerith): aimed shots, marks, snares, owls, killing shot.
+  - **Timberjack** (Bram Hollis): felling blows, powder charges, sunder, felling strikes.
+
 ## The Guild Hall's job board waits for Basic Training
 
 The **Job Postings Board** (the Guild Hall's daily errands) only appears once **Basic Training** is done (the room
