@@ -10,6 +10,10 @@
 // Testing it: the "reputation" condition { "type": "reputation", "faction": "…", "min": "friendly" } (min/max: a number or a rank).
 //
 // Save data: state.reputation = { faction id: value } (factions never changed use their startingReputation).
+//
+// Home zones: a faction with "homeZones": ["elderwild"] and "awayCap": 999 only lets reputation GAINS take the party
+// as high as the cap while the party is outside those zones (losses always count). The Greenwood Logging Company
+// works this way: little standing to be had with it outside the Elderwild.
 
 import { discover, label } from './effects.js';
 
@@ -77,13 +81,18 @@ export function changeReputation(ctx, factionId, amount) {
   const n = Math.round(Number(amount) || 0);
   if (!n || !db.factions?.[factionId]) return;
   const before = reputationOf(db, state, factionId);
-  const after = clampRep(before + n);
+  let after = clampRep(before + n);
+  const f = db.factions[factionId];
+  const zone = db.locations?.[state.location]?.zone;
+  const away = n > 0 && Array.isArray(f.homeZones) && f.homeZones.length && f.awayCap != null && !f.homeZones.includes(zone);
+  if (away) after = Math.max(before, Math.min(after, Number(f.awayCap)));
   (state.reputation ??= {})[factionId] = after;
   discover(ctx, 'factions', factionId, { quiet: true });
   const name = label(db.factions[factionId], factionId);
   const icon = { kind: 'factions', id: factionId };
   if (after === before) {
-    ctx.log(`{Party}'s reputation with ${name} can't go any ${n > 0 ? 'higher' : 'lower'}.`, 'reputation', icon);
+    const where = away ? ` here: ${name} only rewards its friends in ${f.homeZones.map((z) => db.zones?.[z]?.name ?? z).join(' or ')}` : '';
+    ctx.log(where ? `{Party}'s reputation with ${name} can't rise any further${where}.` : `{Party}'s reputation with ${name} can't go any ${n > 0 ? 'higher' : 'lower'}.`, 'reputation', icon);
     return;
   }
   ctx.log(`${after > before ? '+' : '−'}${Math.abs(after - before)} reputation with ${name}.`, 'reputation', icon);

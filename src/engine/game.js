@@ -1269,6 +1269,12 @@ export function createGame(db, initialState, { onChange } = {}) {
       delete state.quests.ezroth_apprentice_homeward;
     }
     replaceOldItems();
+    // Felling moved from Greenwood Village to the Greenwood Logging Company.
+    const oldFelling = state.factionStats?.greenwood_village?.felling;
+    if (oldFelling) {
+      ((state.factionStats.greenwood_logging_co ??= {}).felling ??= oldFelling);
+      delete state.factionStats.greenwood_village.felling;
+    }
     state.player.xp ??= 0; // saves from before XP existed
     // XP used to be a running total; it now counts within the current level. Convert older saves once.
     if (!state.xpWithinLevel) {

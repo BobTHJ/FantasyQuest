@@ -2579,5 +2579,139 @@
         "label": "Leave it be"
       }
     ]
+  },
+  {
+    "id": "forest_glc_crew",
+    "type": "story",
+    "icon": "🪓",
+    "conditions": [
+      {
+        "type": "zoneState",
+        "zone": "greenwood",
+        "states": [
+          "quiet_wood",
+          "clear_cut"
+        ]
+      }
+    ],
+    "text": "A Greenwood Logging Company crew in green jerkins is felling a stand of tall pines, shouting and swearing. Their foreman waves: \"Strong backs? The Company pays for every shift.\"",
+    "choices": [
+      {
+        "label": "Haul logs for a shift (1 TU)",
+        "tu": 1,
+        "text": "A hard hour of chains, logs and mud. The foreman counts out coins.",
+        "effects": [
+          {
+            "type": "factionStat",
+            "faction": "greenwood_logging_co",
+            "stat": "felling",
+            "amount": 3
+          },
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": [
+              6,
+              10
+            ]
+          },
+          {
+            "type": "reputation",
+            "faction": "greenwood_logging_co",
+            "amount": 15
+          },
+          {
+            "type": "reputation",
+            "faction": "greenwood_village",
+            "amount": -15
+          }
+        ]
+      },
+      {
+        "label": "Talk them away from the old trees",
+        "next": "forest_glc_crew_talk"
+      },
+      {
+        "label": "Walk on",
+        "text": "The axes ring behind {party}."
+      }
+    ]
+  },
+  {
+    "id": "forest_glc_crew_talk",
+    "type": "storyChallenge",
+    "name": "Spare the Old Trees",
+    "icon": "🌲",
+    "text": "The foreman folds her arms. \"Talk fast. Trees don't fell themselves.\"",
+    "goal": {
+      "successes": 1,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "reason",
+        "name": "Point out the rot in the old trunks",
+        "label": "Point out the rot in the old trunks",
+        "attribute": "intelligence",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Old wood is hollow wood.",
+        "onSuccess": {
+          "text": "\"Hollow? Not worth the haul, then.\""
+        },
+        "onFailure": {
+          "text": "\"Looks sound to me.\""
+        }
+      },
+      {
+        "id": "charm",
+        "name": "Appeal to her",
+        "label": "Appeal to her",
+        "attribute": "charisma",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Her grandmother planted some of these.",
+        "onSuccess": {
+          "text": "She looks up at the canopy for a long moment."
+        },
+        "onFailure": {
+          "text": "\"Sentiment doesn't pay wages.\""
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The crew moves on to a stand of young pines that will grow back. The old trees stay.",
+      "effects": [
+        {
+          "type": "factionStat",
+          "faction": "greenwood_logging_co",
+          "stat": "felling",
+          "amount": -2
+        },
+        {
+          "type": "reputation",
+          "faction": "greenwood_village",
+          "amount": 25
+        },
+        {
+          "type": "reputation",
+          "faction": "greenwood_logging_co",
+          "amount": -25
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "\"Enough. Clear off.\" The crew carries on, and the foreman remembers {leader}'s face.",
+      "effects": [
+        {
+          "type": "reputation",
+          "faction": "greenwood_logging_co",
+          "amount": -25
+        }
+      ]
+    }
   }
 ]
