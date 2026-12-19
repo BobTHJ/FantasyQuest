@@ -22,6 +22,7 @@ import { discover, label } from './effects.js';
 import { newChallenge } from './storyChallenge.js';
 import { describeThreat, generateMonsters } from './threat.js';
 import { rankOf } from './combat/rules.js';
+import { checkAll } from './conditions.js';
 
 const hasArt = (entry) => Boolean(entry?.image || entry?.icon);
 
@@ -114,7 +115,7 @@ export const encounterTypes = {
       names.unshift(...npcs.map((id) => label(db.npcs[id], id)));
       const many = spawns.length + npcs.length > 1;
       const intro = enc.challenge ? `${names.join(', ')} ${many ? 'square' : 'squares'} off against {party}.` : `${names.join(', ')} ${many ? 'attack' : 'attacks'}!`;
-      const helpers = [...new Set(allyList(enc))].filter((id) => db.monsters?.[id]).map((id) => label(db.monsters[id], id));
+      const helpers = [...new Set(allyList(enc, ctx.state, db))].filter((id) => db.monsters?.[id]).map((id) => label(db.monsters[id], id));
       const side = helpers.length ? ` ${helpers.join(', ')} ${helpers.length > 1 ? 'fight' : 'fights'} beside {party}.` : '';
       return {
         text: (enc.text ? `${enc.text}\n${intro}` : intro) + side,
@@ -125,16 +126,21 @@ export const encounterTypes = {
           foes: npcs.map((id) => ({ kind: 'npcs', id })),
           threat: gen ? { level: gen.threat, party: gen.partyLevel, text: describeThreat(gen.breakdown) } : null,
           challenge: Boolean(enc.challenge),
-          allies: allyList(enc),
+          allies: allyList(enc, ctx.state, db),
         },
       };
     },
   },
 };
 
-/** Monsters fighting beside the party: "allies": [{ "id": "thornfang_bandit", "count": 2 }] (or plain ids). */
-export function allyList(enc) {
-  return (enc.allies ?? []).flatMap((a) => (typeof a === 'string' ? [a] : Array.from({ length: Math.max(1, a?.count ?? 1) }, () => a?.id))).filter(Boolean);
+/**
+ * Monsters fighting beside the party: "allies": [{ "id": "thornfang_bandit", "count": 2 }] (or plain ids). An entry
+ * with "conditions" only joins when they pass (e.g. a faction's champion, for its friends). Without a state (content
+ * references) every entry counts.
+ */
+export function allyList(enc, state = null, db = null) {
+  return (enc.allies ?? []).filter((a) => !state || typeof a === 'string' || !a?.conditions?.length || checkAll(state, a.conditions, { db }))
+    .flatMap((a) => (typeof a === 'string' ? [a] : Array.from({ length: Math.max(1, a?.count ?? 1) }, () => a?.id))).filter(Boolean);
 }
 
 /** All monster ids in a battle encounter, repeated by count: ["wolf", "wolf", "bear"] */

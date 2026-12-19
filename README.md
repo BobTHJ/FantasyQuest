@@ -3473,7 +3473,7 @@ sits along the bottom of the screen.
 
 The old-growth forest beyond the Greenwood (levels ~8–14, a step above the Kedric Valley), hidden for centuries by fae and
 druid confusion magic. The design (factions, states, storylines, the Sleeper Under the Roots) is in the Elderwild zone
-proposal doc; it is being built in phases.
+proposal doc; it was built in five phases.
 
 **The way in (phase 1).** At **Friendly with the Merchants' Guild** and an **average party level of 8** (`partyLevel`),
 Jacari of the Greenwood Logging Company stops the party in the Trade District (`trade_meet_jacari`) and opens his office
@@ -3619,6 +3619,41 @@ New effects: `failQuest` (`{ "type": "failQuest", "quest", "reason"? }`) and `do
   - **Glamourweaver** (Vesperine): glamours, feints, moon dust, vanishing.
   - **Canopy Ranger** (Sentinel Aerith): aimed shots, marks, snares, owls, killing shot.
   - **Timberjack** (Bram Hollis): felling blows, powder charges, sunder, felling strikes.
+
+**Phase 5: the Waking Dark, and the cycle.**
+- **The Waking Dark** (Stirring 75+, from any political state): grey rot and the Sleeper's spawn everywhere,
+  refugees, prices +20%, and **the Root Deep** opens under the Deepwood. Its venues are the three **Root-Hearts**
+  (Stone, Thorn and Canopy, boss fights) and **the Sleeper's Hollow**.
+- **The Seal Re-bound** (from Oruwen, Vesperine, Ilvaran or Bram):
+  1. Win at least two pledges: Friendly with the Enclave, the Court or Alithar, or the Company if Jacari is redeemed.
+  2. Break the three Root-Hearts.
+  3. Face **the Avatar of Ommoroth** and then **Ommoroth Unbound** (level 16, two battles). The pledged factions'
+     champions fight beside the party: Chosen of Oruwen, a Briar Huntsman, a Sentinel Captain, a Company Enforcer.
+  - Rewards: the legendary Seal of the Mantle, and +1000 with each faction that pledged.
+- **Battle allies can have conditions** (`"allies": [{ "id", "count"?, "conditions"? }]`).
+- **Jacari** (*The Sleeper's Hold*, from Bram in the Waking Dark or Rootfall): freeing him needs the Seal-Texts,
+  Espin home in the Enclave (`ew_espin_reinstated`) and Claim below 50, then an extremely difficult challenge. If he
+  can't be reached, or the party fails, or Rootfall comes first, he becomes **the Hollow Foreman**, a repeatable boss.
+- **Rootfall** (Stirring 100 in the Waking Dark): the Avatar roams every area as a world boss; beating it drops
+  Stirring to 50 and returns the zone to the Waking Dark. Alithar is besieged, the Company store and the market are
+  closed, and Rootbound raid everywhere (prices +40%).
+- **The Restored Seal** (Stirring set to 0) comes in three variants:
+  - `restored_seal_native`: no Company pledge. The crews go home.
+  - `restored_seal_shared`: a Company pledge with Claim below 40. Careful logging under druid eyes.
+  - `restored_seal_company`: a Company pledge with Claim 40 or more. The Company leads, and the Heartwood broker
+    returns.
+  - All three have replanting, careful-logging and feast encounters, and no rot.
+- **The cycle** (secret event `ew_seal_cycle`): **40 game days** (about a week) after the seal is restored, the whole
+  zone starts over from the Company's arrival, so the party can play it again and back another side.
+  - Back to the start: the Uneasy Truce; every storyline, daily, mystery and Sleeper quest, with their flags (found by
+    scanning the Elderwild's content) and records; Claim, Ward, Vigil, Suspicion and Stirring; quest items; the opened
+    ways to Alithar and the Root Deep. The traitors and Jacari return.
+  - Reputations reset: the Enclave and the Court to Neutral, Alithar to −500, the Company to 500.
+  - Kept: the unlock chain (and Espin trusted or betrayed), Frontier Camp, pets, recruits, companions, gear, classes and
+    boss tallies. Record `elderwild_cycles` counts the cycles.
+  - The Sleeper's clock restarts.
+- **The Greenwood's tables** (wolves, fey, plants, forest beasts, the Thornfang, the restless dead) already run to levels
+  12–17, so returning parties still meet a challenge there.
 
 ## The Guild Hall's job board waits for Basic Training
 

@@ -8029,5 +8029,1228 @@
         "text": "Slow, but sure."
       }
     ]
+  },
+  {
+    "id": "ew_path_heart_stone",
+    "type": "path",
+    "to": "ew_heart_stone",
+    "text": "A tunnel climbing toward the Highlands, roots wrapped round bedrock, and a slow heavy beat ahead."
+  },
+  {
+    "id": "ew_path_heart_thorn",
+    "type": "path",
+    "to": "ew_heart_thorn",
+    "text": "Black thorn among the roots, violet light, and a beat: under the Briar Realm."
+  },
+  {
+    "id": "ew_path_heart_canopy",
+    "type": "path",
+    "to": "ew_heart_canopy",
+    "text": "The roots of the greatest giants, thick as towers, meeting somewhere ahead around a beat."
+  },
+  {
+    "id": "ew_path_sleepers_hollow",
+    "type": "path",
+    "to": "ew_sleepers_hollow",
+    "text": "Down, and down, and the counting gets louder: the Sleeper's Hollow."
+  },
+  {
+    "id": "ew_deep_rootbound",
+    "type": "battle",
+    "icon": "🍄",
+    "provoked": true,
+    "text": "Rootbound and their spawn, guarding the way down.",
+    "mobTable": [
+      "rootbound"
+    ],
+    "onVictory": [
+      {
+        "type": "factionStat",
+        "faction": "the_rootbound",
+        "stat": "stirring",
+        "amount": -1
+      }
+    ],
+    "threatBonus": 1
+  },
+  {
+    "id": "ew_deep_beasts",
+    "type": "battle",
+    "icon": "🐺",
+    "provoked": true,
+    "text": "Things that used to be beasts, wandering in the dark.",
+    "mobTable": [
+      "rot_touched"
+    ],
+    "onVictory": [],
+    "threatBonus": 1
+  },
+  {
+    "id": "ew_deep_whispers",
+    "type": "story",
+    "icon": "🌑",
+    "text": "The counting is in {leader}'s head now. It is very close to the number it wants.",
+    "choices": [
+      {
+        "label": "Push through it",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "root_sick",
+            "party": false
+          },
+          {
+            "type": "giveXp",
+            "scale": 1
+          }
+        ],
+        "text": "{Leader} grits {their} teeth and walks on."
+      },
+      {
+        "label": "Stop and let it pass (1 TU)",
+        "tu": 1,
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 0.2
+          }
+        ],
+        "text": "It passes, eventually."
+      }
+    ]
+  },
+  {
+    "id": "ew_heart_stone_battle",
+    "type": "battle",
+    "icon": "💓",
+    "provoked": true,
+    "text": "The Stone Root-Heart beats, and the Rootbound and the roots rise to defend it.",
+    "mobTable": [
+      "rootbound"
+    ],
+    "onVictory": [
+      {
+        "type": "setFlag",
+        "flag": "ew_heart_stone_broken"
+      },
+      {
+        "type": "factionStat",
+        "faction": "the_rootbound",
+        "stat": "stirring",
+        "amount": -5
+      },
+      {
+        "type": "record",
+        "record": "root_heart_defeats",
+        "value": 1
+      },
+      {
+        "type": "startEncounter",
+        "encounter": "ew_heart_broken"
+      }
+    ],
+    "first": "root_heart_stone"
+  },
+  {
+    "id": "ew_heart_thorn_battle",
+    "type": "battle",
+    "icon": "💓",
+    "provoked": true,
+    "text": "The Thorn Root-Heart beats, and the Rootbound and the roots rise to defend it.",
+    "mobTable": [
+      "rootbound"
+    ],
+    "onVictory": [
+      {
+        "type": "setFlag",
+        "flag": "ew_heart_thorn_broken"
+      },
+      {
+        "type": "factionStat",
+        "faction": "the_rootbound",
+        "stat": "stirring",
+        "amount": -5
+      },
+      {
+        "type": "record",
+        "record": "root_heart_defeats",
+        "value": 1
+      },
+      {
+        "type": "startEncounter",
+        "encounter": "ew_heart_broken"
+      }
+    ],
+    "first": "root_heart_thorn"
+  },
+  {
+    "id": "ew_heart_canopy_battle",
+    "type": "battle",
+    "icon": "💓",
+    "provoked": true,
+    "text": "The Canopy Root-Heart beats, and the Rootbound and the roots rise to defend it.",
+    "mobTable": [
+      "rootbound"
+    ],
+    "onVictory": [
+      {
+        "type": "setFlag",
+        "flag": "ew_heart_canopy_broken"
+      },
+      {
+        "type": "factionStat",
+        "faction": "the_rootbound",
+        "stat": "stirring",
+        "amount": -5
+      },
+      {
+        "type": "record",
+        "record": "root_heart_defeats",
+        "value": 1
+      },
+      {
+        "type": "startEncounter",
+        "encounter": "ew_heart_broken"
+      }
+    ],
+    "first": "root_heart_canopy"
+  },
+  {
+    "id": "ew_heart_broken",
+    "type": "story",
+    "icon": "💔",
+    "text": "The Root-Heart splits, bleeds grey, and stops. Somewhere below, the counting falters.",
+    "choices": [
+      {
+        "label": "On",
+        "effects": []
+      }
+    ]
+  },
+  {
+    "id": "ew_avatar_battle",
+    "type": "battle",
+    "icon": "🌑",
+    "provoked": true,
+    "text": "The seal cracks, and the Sleeper reaches up through it: the Avatar of Ommoroth, a hundred feet of grey root and darkness. Behind {party}, the champions of the factions that stood at the seal take their places.",
+    "mobTable": [
+      "rootbound"
+    ],
+    "onVictory": [
+      {
+        "type": "startEncounter",
+        "encounter": "ew_avatar_unbound_battle"
+      }
+    ],
+    "first": "avatar_of_ommoroth",
+    "allies": [
+      {
+        "id": "chosen_of_oruwen",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "ew_pledge_enclave"
+          }
+        ]
+      },
+      {
+        "id": "briar_huntsman",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "ew_pledge_court"
+          }
+        ]
+      },
+      {
+        "id": "sentinel_captain",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "ew_pledge_alithar"
+          }
+        ]
+      },
+      {
+        "id": "glc_company_enforcer",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "ew_pledge_glc"
+          }
+        ]
+      }
+    ],
+    "threatBonus": 2
+  },
+  {
+    "id": "ew_avatar_unbound_battle",
+    "type": "battle",
+    "icon": "👁️",
+    "provoked": true,
+    "fixed": true,
+    "text": "The Avatar's body breaks, and the Sleeper's will comes up out of it: an eye of grey light in a storm of roots. Now it must be bound.",
+    "monsters": [
+      {
+        "id": "ommoroth_unbound",
+        "count": 1
+      }
+    ],
+    "allies": [
+      {
+        "id": "chosen_of_oruwen",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "ew_pledge_enclave"
+          }
+        ]
+      },
+      {
+        "id": "briar_huntsman",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "ew_pledge_court"
+          }
+        ]
+      },
+      {
+        "id": "sentinel_captain",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "ew_pledge_alithar"
+          }
+        ]
+      },
+      {
+        "id": "glc_company_enforcer",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "ew_pledge_glc"
+          }
+        ]
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "startEncounter",
+        "encounter": "ew_seal_rebound"
+      }
+    ]
+  },
+  {
+    "id": "ew_seal_rebound",
+    "type": "story",
+    "icon": "🌿",
+    "text": "The druids' words, the fae's glamour, the elves' old songs and, if the Company stood there, Jacari's own hand on the seal: and the Sleeper goes down, and down, and is still. Far above, all through the Elderwild, the grey rot is turning green.",
+    "choices": [
+      {
+        "label": "Climb back into the light",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "ew_seal_rebound"
+          },
+          {
+            "type": "factionStat",
+            "faction": "the_rootbound",
+            "stat": "stirring",
+            "set": 0
+          },
+          {
+            "type": "record",
+            "record": "ommoroth_defeats",
+            "value": 1
+          },
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "flag",
+                "flag": "ew_pledge_glc"
+              },
+              {
+                "type": "factionStat",
+                "faction": "greenwood_logging_co",
+                "stat": "claim",
+                "min": 40
+              }
+            ],
+            "then": [
+              {
+                "type": "setZoneState",
+                "zone": "elderwild",
+                "state": "restored_seal_company"
+              }
+            ],
+            "else": [
+              {
+                "type": "if",
+                "conditions": [
+                  {
+                    "type": "flag",
+                    "flag": "ew_pledge_glc"
+                  }
+                ],
+                "then": [
+                  {
+                    "type": "setZoneState",
+                    "zone": "elderwild",
+                    "state": "restored_seal_shared"
+                  }
+                ],
+                "else": [
+                  {
+                    "type": "setZoneState",
+                    "zone": "elderwild",
+                    "state": "restored_seal_native"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "🌿 The seal holds. The Elderwild will have peace, for a while (about 40 game days); then new crews, new councils and new trouble."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ew_pledge_enclave",
+    "type": "story",
+    "icon": "🤝",
+    "text": "Oruwen sets his staff against the stone. \"The Enclave will stand at the seal. We should have stood there a thousand years ago.\"",
+    "choices": [
+      {
+        "label": "Thank them",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "ew_pledge_enclave"
+          },
+          {
+            "type": "record",
+            "record": "ew_pledges",
+            "value": 1
+          },
+          {
+            "type": "startEncounter",
+            "encounter": "ew_pledge_given"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ew_pledge_court",
+    "type": "story",
+    "icon": "🤝",
+    "text": "\"The Court will come,\" Vesperine says, \"and when it is over, you will owe me a very great favour.\"",
+    "choices": [
+      {
+        "label": "Thank them",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "ew_pledge_court"
+          },
+          {
+            "type": "record",
+            "record": "ew_pledges",
+            "value": 1
+          },
+          {
+            "type": "startEncounter",
+            "encounter": "ew_pledge_given"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ew_pledge_alithar",
+    "type": "story",
+    "icon": "🤝",
+    "text": "Ilvaran bows. \"Alithar's archers will be at the seal. All of them.\"",
+    "choices": [
+      {
+        "label": "Thank them",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "ew_pledge_alithar"
+          },
+          {
+            "type": "record",
+            "record": "ew_pledges",
+            "value": 1
+          },
+          {
+            "type": "startEncounter",
+            "encounter": "ew_pledge_given"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ew_pledge_glc",
+    "type": "story",
+    "icon": "🤝",
+    "text": "Jacari, grey-faced and steady, looks at his own hands. \"The Company cut it loose. The Company will help bind it. I'll be there myself.\"",
+    "choices": [
+      {
+        "label": "Thank them",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "ew_pledge_glc"
+          },
+          {
+            "type": "record",
+            "record": "ew_pledges",
+            "value": 1
+          },
+          {
+            "type": "startEncounter",
+            "encounter": "ew_pledge_given"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ew_pledge_given",
+    "type": "story",
+    "icon": "🤝",
+    "text": "One more faction will stand at the seal.",
+    "choices": [
+      {
+        "label": "On",
+        "effects": []
+      }
+    ]
+  },
+  {
+    "id": "ew_jacari_confront",
+    "type": "story",
+    "icon": "🧔",
+    "text": "Jacari sits in his tent with the lamp out, talking to someone who isn't there. His eyes are grey at the edges. \"It's grateful,\" he says. \"Did you know? It's grateful to the Company. We're setting it free.\"",
+    "choices": [
+      {
+        "label": "Show him the seal-texts, and let Espin speak",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "seal_texts",
+            "count": 1
+          },
+          {
+            "type": "flag",
+            "flag": "ew_espin_reinstated"
+          },
+          {
+            "type": "factionStat",
+            "faction": "greenwood_logging_co",
+            "stat": "claim",
+            "max": 49
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "ew_jacari_struggle"
+          }
+        ]
+      },
+      {
+        "label": "Try to reach him anyway, without proof",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "ew_jacari_lost"
+          }
+        ],
+        "text": "Without proof, he hears only the voice."
+      },
+      {
+        "label": "Leave him for now",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ],
+        "text": "Bram watches {party} come out of the tent, and doesn't ask."
+      }
+    ]
+  },
+  {
+    "id": "ew_jacari_struggle",
+    "type": "storyChallenge",
+    "name": "The Sleeper's Hold",
+    "icon": "🧔",
+    "text": "The seal-texts in his hands, Espin's voice telling him what Heartwood is, and the Sleeper in his head telling him otherwise. It is a fight for a man, and the Sleeper is very strong.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s1",
+        "name": "Make him read the truth",
+        "label": "Make him read the truth",
+        "attribute": "charisma",
+        "difficulty": "extreme",
+        "who": "choose",
+        "text": "Line by line, while the voice screams.",
+        "onSuccess": {
+          "text": "He reads."
+        },
+        "onFailure": {
+          "text": "He throws the scroll away."
+        }
+      },
+      {
+        "id": "s2",
+        "name": "Hold him while the voice tears at him",
+        "label": "Hold him while the voice tears at him",
+        "attribute": "constitution",
+        "difficulty": "extreme",
+        "who": "choose",
+        "text": "He fights like a madman.",
+        "onSuccess": {
+          "text": "{Leader} holds on."
+        },
+        "onFailure": {
+          "text": "He breaks free."
+        }
+      },
+      {
+        "id": "s3",
+        "name": "Name what he loves that isn't the Company",
+        "label": "Name what he loves that isn't the Company",
+        "attribute": "wisdom",
+        "difficulty": "extreme",
+        "who": "choose",
+        "text": "The forest, once. His mother's garden.",
+        "onSuccess": {
+          "text": "He weeps."
+        },
+        "onFailure": {
+          "text": "He laughs, and it isn't his laugh."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The grey runs out of Jacari's eyes. He sits very still for a long time. \"I've been cutting it free,\" he says. \"All of it. All this time.\"",
+      "effects": [
+        {
+          "type": "startEncounter",
+          "encounter": "ew_jacari_freed"
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "The voice wins.",
+      "effects": [
+        {
+          "type": "startEncounter",
+          "encounter": "ew_jacari_lost"
+        }
+      ]
+    }
+  },
+  {
+    "id": "ew_jacari_freed",
+    "type": "story",
+    "icon": "🧔",
+    "text": "\"What do I do?\" Jacari asks. \"Tell me what to do, and I'll do it. Stop the crews. Burn the contracts. Anything.\"",
+    "choices": [
+      {
+        "label": "\"Stand at the seal\"",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "ew_jacari_redeemed"
+          },
+          {
+            "type": "reputation",
+            "faction": "greenwood_logging_co",
+            "amount": 500
+          },
+          {
+            "type": "factionStat",
+            "faction": "greenwood_logging_co",
+            "stat": "claim",
+            "amount": -10
+          },
+          {
+            "type": "reputation",
+            "faction": "druidic_enclave",
+            "amount": 100
+          },
+          {
+            "type": "reputation",
+            "faction": "the_briar_court",
+            "amount": 100
+          },
+          {
+            "type": "reputation",
+            "faction": "alithar",
+            "amount": 100
+          }
+        ],
+        "text": "He nods, and for the first time since Isaborne he looks his age."
+      }
+    ]
+  },
+  {
+    "id": "ew_jacari_lost",
+    "type": "story",
+    "icon": "🪓",
+    "text": "Jacari stands. The grey has his whole face now, and his smile. \"You don't understand. It's grateful.\" He takes down his felling axe. The roots come up through the floor of the tent.",
+    "choices": [
+      {
+        "label": "Fight",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "ew_jacari_fallen"
+          },
+          {
+            "type": "startEncounter",
+            "encounter": "ew_hollow_foreman_battle"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ew_hollow_foreman_battle",
+    "type": "battle",
+    "icon": "🪓",
+    "provoked": true,
+    "text": "The Hollow Foreman, and the crews who followed him into the grey.",
+    "mobTable": [
+      "glc_crews",
+      "rootbound"
+    ],
+    "onVictory": [
+      {
+        "type": "setFlag",
+        "flag": "ew_foreman_defeated"
+      },
+      {
+        "type": "record",
+        "record": "hollow_foreman_defeats",
+        "value": 1
+      },
+      {
+        "type": "factionStat",
+        "faction": "the_rootbound",
+        "stat": "stirring",
+        "amount": -5
+      }
+    ],
+    "first": "hollow_foreman"
+  },
+  {
+    "id": "ew_jacari_consumed",
+    "type": "story",
+    "icon": "🪓",
+    "text": "Rootfall, and the Sleeper takes its due: Jacari walks out of the Company camp with his felling axe and a grey smile, and the crews that followed him are grey too.",
+    "choices": [
+      {
+        "label": "Stand against the Hollow Foreman",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "ew_jacari_fallen"
+          },
+          {
+            "type": "startEncounter",
+            "encounter": "ew_hollow_foreman_battle"
+          }
+        ]
+      },
+      {
+        "label": "Get out of his way",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "ew_jacari_fallen"
+          },
+          {
+            "type": "hurt",
+            "amount": [
+              3,
+              6
+            ],
+            "damageType": "slashing"
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "type": "zoneState",
+        "zone": "elderwild",
+        "states": [
+          "rootfall"
+        ]
+      },
+      {
+        "type": "notFlag",
+        "flag": "ew_jacari_redeemed"
+      },
+      {
+        "type": "notFlag",
+        "flag": "ew_jacari_fallen"
+      }
+    ]
+  },
+  {
+    "id": "ew_foreman_husk",
+    "type": "battle",
+    "icon": "🪓",
+    "provoked": true,
+    "text": "A grey crew comes through the stumps, and at its head, the Hollow Foreman again.",
+    "mobTable": [
+      "glc_crews",
+      "rootbound"
+    ],
+    "onVictory": [
+      {
+        "type": "factionStat",
+        "faction": "the_rootbound",
+        "stat": "stirring",
+        "amount": -2
+      },
+      {
+        "type": "giveXp",
+        "scale": 1
+      }
+    ],
+    "first": "hollow_foreman",
+    "conditions": [
+      {
+        "type": "flag",
+        "flag": "ew_foreman_defeated"
+      }
+    ]
+  },
+  {
+    "id": "ew_waking_dark_begins",
+    "type": "story",
+    "icon": "🌑",
+    "text": "The ground of the Deepwood splits open. Grey rot pours up out of the crack like smoke, and down in the dark something vast turns over. The Root Deep is open, and the Sleeper is waking.",
+    "choices": [
+      {
+        "label": "Go on",
+        "effects": [
+          {
+            "type": "setZoneState",
+            "zone": "elderwild",
+            "state": "waking_dark"
+          },
+          {
+            "type": "openPath",
+            "from": "ew_deepwood",
+            "to": "ew_root_deep"
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "type": "zoneState",
+        "zone": "elderwild",
+        "states": [
+          "uneasy_truce",
+          "company_country",
+          "war_of_the_wood",
+          "verdant_pact"
+        ]
+      },
+      {
+        "type": "factionStat",
+        "faction": "the_rootbound",
+        "stat": "stirring",
+        "min": 75
+      }
+    ]
+  },
+  {
+    "id": "ew_rootfall_begins",
+    "type": "story",
+    "icon": "💀",
+    "text": "The seal breaks. Roots as big as rivers tear up through the forest, and the Avatar of Ommoroth walks in the Elderwild.",
+    "choices": [
+      {
+        "label": "Go on",
+        "effects": [
+          {
+            "type": "setZoneState",
+            "zone": "elderwild",
+            "state": "rootfall"
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "type": "zoneState",
+        "zone": "elderwild",
+        "states": [
+          "waking_dark"
+        ]
+      },
+      {
+        "type": "factionStat",
+        "faction": "the_rootbound",
+        "stat": "stirring",
+        "min": 100
+      }
+    ]
+  },
+  {
+    "id": "ew_wd_plea",
+    "type": "story",
+    "icon": "🆘",
+    "text": "Refugees on the road: druids, Company men and elves together, grey-lipped, carrying their wounded. Each group begs {party} to help them first.",
+    "choices": [
+      {
+        "label": "Help the druids",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "druidic_enclave",
+            "amount": 150
+          },
+          {
+            "type": "reputation",
+            "faction": "greenwood_logging_co",
+            "amount": -50
+          }
+        ],
+        "text": "Oruwen will hear of it."
+      },
+      {
+        "label": "Help the Company crews",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "greenwood_logging_co",
+            "amount": 150
+          },
+          {
+            "type": "reputation",
+            "faction": "druidic_enclave",
+            "amount": -50
+          }
+        ],
+        "text": "Bram will hear of it."
+      },
+      {
+        "label": "Help the elves",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "alithar",
+            "amount": 150
+          },
+          {
+            "type": "reputation",
+            "faction": "the_briar_court",
+            "amount": -50
+          }
+        ],
+        "text": "Alithar will remember."
+      }
+    ]
+  },
+  {
+    "id": "ew_wd_horde",
+    "type": "battle",
+    "icon": "🍄",
+    "provoked": true,
+    "text": "Grey things pour out of the earth: the Sleeper's spawn, more of them every day.",
+    "mobTable": [
+      "rootbound",
+      "rot_touched"
+    ],
+    "onVictory": [
+      {
+        "type": "factionStat",
+        "faction": "the_rootbound",
+        "stat": "stirring",
+        "amount": -1
+      }
+    ]
+  },
+  {
+    "id": "ew_avatar_roaming",
+    "type": "battle",
+    "icon": "🌑",
+    "provoked": true,
+    "text": "The ground heaves, trees fall like grass, and the Avatar of Ommoroth comes through the forest.",
+    "mobTable": [
+      "rootbound"
+    ],
+    "onVictory": [
+      {
+        "type": "factionStat",
+        "faction": "the_rootbound",
+        "stat": "stirring",
+        "set": 50
+      },
+      {
+        "type": "record",
+        "record": "ommoroth_defeats",
+        "value": 1
+      },
+      {
+        "type": "setZoneState",
+        "zone": "elderwild",
+        "state": "waking_dark"
+      },
+      {
+        "type": "text",
+        "text": "💀 The Avatar falls, and sinks back into the earth. The Sleeper is driven back into the Root Deep, for now. Stirring 50: the Waking Dark again."
+      }
+    ],
+    "first": "avatar_of_ommoroth",
+    "threatBonus": 1,
+    "allies": [
+      {
+        "id": "chosen_of_oruwen",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "ew_pledge_enclave"
+          }
+        ]
+      },
+      {
+        "id": "briar_huntsman",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "ew_pledge_court"
+          }
+        ]
+      },
+      {
+        "id": "sentinel_captain",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "ew_pledge_alithar"
+          }
+        ]
+      },
+      {
+        "id": "glc_company_enforcer",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "ew_pledge_glc"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ew_rootfall_raid",
+    "type": "battle",
+    "icon": "💀",
+    "provoked": true,
+    "text": "A Rootbound raid, grey roots and grey people, tearing through.",
+    "mobTable": [
+      "rootbound",
+      "rot_touched"
+    ],
+    "onVictory": [],
+    "threatBonus": 1
+  },
+  {
+    "id": "ew_rootfall_siege",
+    "type": "story",
+    "icon": "🏹",
+    "text": "Alithar is under siege: roots climbing the great trees, and archers on every branch shooting down into the grey.",
+    "choices": [
+      {
+        "label": "Hold a bridge with the sentinels (fight)",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "alithar",
+            "amount": 200
+          },
+          {
+            "type": "startEncounter",
+            "encounter": "ew_rootfall_raid"
+          }
+        ]
+      },
+      {
+        "label": "Help carry the children to the high bowers (1 TU)",
+        "tu": 1,
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "alithar",
+            "amount": 150
+          },
+          {
+            "type": "heal",
+            "fraction": 0.2
+          }
+        ],
+        "text": "Up and up, with a child on each arm."
+      }
+    ]
+  },
+  {
+    "id": "ew_rs_replanting",
+    "type": "story",
+    "icon": "🌱",
+    "text": "Druids, elves and Company men planting saplings together in a clearing where the grey rot was. Somebody hands {leader} a spade.",
+    "choices": [
+      {
+        "label": "Plant a row (1 TU)",
+        "tu": 1,
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "druidic_enclave",
+            "amount": 100
+          },
+          {
+            "type": "reputation",
+            "faction": "alithar",
+            "amount": 50
+          },
+          {
+            "type": "giveXp",
+            "scale": 1
+          }
+        ],
+        "text": "It might be the first time those three have ever worked side by side."
+      },
+      {
+        "label": "Wish them well, and walk on",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "lucky",
+            "party": true
+          }
+        ],
+        "text": "A Company man and a druid are arguing, cheerfully, about where the oak goes."
+      }
+    ]
+  },
+  {
+    "id": "ew_rs_careful_logging",
+    "type": "story",
+    "icon": "🪓",
+    "text": "A Company crew felling one marked tree under the eye of a druid warden, who chose it. \"One in a hundred, and only the old ones,\" the warden says. \"That's the deal.\"",
+    "choices": [
+      {
+        "label": "Help with the felling (1 TU)",
+        "tu": 1,
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": [
+              15,
+              30
+            ]
+          },
+          {
+            "type": "reputation",
+            "faction": "greenwood_logging_co",
+            "amount": 75
+          },
+          {
+            "type": "giveItem",
+            "item": "elder_timber",
+            "count": 2
+          }
+        ],
+        "text": "Slow, careful work."
+      },
+      {
+        "label": "Help the warden choose the next tree",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "druidic_enclave",
+            "amount": 75
+          }
+        ],
+        "text": "The warden picks a tree that is already half dead."
+      }
+    ]
+  },
+  {
+    "id": "ew_rs_feast",
+    "type": "story",
+    "icon": "🎉",
+    "text": "A feast at the edge of the Verge for the binding of the Sleeper: fae music, elven wine, Company beer and druid bread.",
+    "choices": [
+      {
+        "label": "Join the feast (1 TU)",
+        "tu": 1,
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "well_fed",
+            "party": true
+          },
+          {
+            "type": "heal",
+            "fraction": 0.6
+          }
+        ],
+        "text": "Late into the night."
+      },
+      {
+        "label": "Tell the tale of the Root Deep (a song for the bards)",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "druidic_enclave",
+            "amount": 25
+          },
+          {
+            "type": "reputation",
+            "faction": "the_briar_court",
+            "amount": 25
+          },
+          {
+            "type": "reputation",
+            "faction": "alithar",
+            "amount": 25
+          }
+        ],
+        "text": "The tale grows a little in the telling."
+      }
+    ]
   }
 ]

@@ -602,7 +602,8 @@
           }
         ]
       }
-    ]
+    ],
+    "cooldownDays": 0
   },
   {
     "id": "dreaming_sickness",
@@ -817,5 +818,196 @@
         ]
       }
     }
+  },
+  {
+    "id": "ew_seal_cycle",
+    "name": "The Long Peace",
+    "icon": "🌿",
+    "secret": true,
+    "days": 40,
+    "cooldownDays": 1,
+    "description": "The Elderwild's own clock after the Restored Seal (never announced): 40 game days after the seal is re-bound, the zone and its storylines start over from the Company's arrival (the Uneasy Truce), so the party can play it again and back another side. Reputations with the four sides go back to where they stood when the Company arrived (the Enclave and the Court Neutral, Alithar −500, the Company 500). Pets, recruits, companions, gear, classes and boss tallies are kept; the way in stays open.",
+    "triggers": [
+      {
+        "type": "conditions",
+        "conditions": [
+          {
+            "type": "zoneState",
+            "zone": "elderwild",
+            "states": [
+              "restored_seal_native",
+              "restored_seal_shared",
+              "restored_seal_company"
+            ]
+          }
+        ]
+      }
+    ],
+    "onEnd": [
+      {
+        "type": "resetStoryline",
+        "flags": [
+          "ew_caelith_defeated",
+          "ew_caelith_fled",
+          "ew_court_day_pass",
+          "ew_cult_known",
+          "ew_dusk_appeased",
+          "ew_espin_rb_defeated",
+          "ew_espin_reinstated",
+          "ew_fire_brigade_1",
+          "ew_fire_brigade_2",
+          "ew_fire_brigade_3",
+          "ew_fire_cause_found",
+          "ew_first_heartwood_felled",
+          "ew_foreman_defeated",
+          "ew_framed_court",
+          "ew_heart_canopy_broken",
+          "ew_heart_stone_broken",
+          "ew_heart_thorn_broken",
+          "ew_heartwood_truth",
+          "ew_hint_caelith",
+          "ew_hint_maudrel",
+          "ew_hint_vesk",
+          "ew_hunt_joined",
+          "ew_jacari_fallen",
+          "ew_jacari_redeemed",
+          "ew_maudrel_exposed",
+          "ew_moot_spoke",
+          "ew_omen_circles",
+          "ew_omen_dream",
+          "ew_omen_roots",
+          "ew_omen_rot",
+          "ew_omen_warm_wood",
+          "ew_omens_all",
+          "ew_pact_sworn",
+          "ew_pledge_alithar",
+          "ew_pledge_court",
+          "ew_pledge_enclave",
+          "ew_pledge_glc",
+          "ew_rot_trail_started",
+          "ew_rush_wagons_burned",
+          "ew_scroll_lodge",
+          "ew_scroll_oak",
+          "ew_scroll_ruin",
+          "ew_seal_rebound",
+          "ew_toppled_stone",
+          "ew_truce_exploited",
+          "ew_truce_solved",
+          "ew_truce_started",
+          "ew_vesk_exposed",
+          "ew_war_begun"
+        ],
+        "quests": [
+          "ew_enclave_prove",
+          "ew_enclave_wardstones",
+          "ew_court_toll",
+          "ew_court_duel",
+          "ew_passage_watchposts",
+          "ew_alithar_trust",
+          "ew_enclave_saplings",
+          "ew_enclave_push_back",
+          "ew_court_riddle",
+          "ew_court_moonfern",
+          "ew_alithar_watch",
+          "ew_alithar_turn_back_crews",
+          "ew_glc_contract_timber",
+          "ew_glc_contract_beasts",
+          "ew_glc_contract_natives",
+          "ew_glc_survey",
+          "ew_glc_grease",
+          "ew_glc_accidents",
+          "ew_glc_divide",
+          "ew_glc_great_felling",
+          "ew_enclave_espin",
+          "ew_court_star",
+          "ew_alithar_library",
+          "ew_truce_broken",
+          "ew_verdant_pact",
+          "ew_rootbound_trail",
+          "ew_enclave_maudrel",
+          "ew_court_vesk",
+          "ew_alithar_caelith",
+          "ew_rebind_seal",
+          "ew_jacari_hold"
+        ],
+        "factionStats": [
+          "greenwood_logging_co.claim",
+          "greenwood_logging_co.suspicion",
+          "druidic_enclave",
+          "alithar",
+          "the_rootbound",
+          "the_briar_court.suspicion"
+        ],
+        "records": [
+          "ew_story_steps",
+          "ew_pledges",
+          "ew_omens_reported",
+          "ew_omens_seen",
+          "ew_rot_cleansed",
+          "ew_heartwood_cut",
+          "ew_blooms_taken",
+          "ew_stones_wrecked",
+          "doubleDeal:greenwood_logging_co",
+          "doubleDeal:druidic_enclave",
+          "doubleDeal:the_briar_court",
+          "doubleDeal:alithar"
+        ],
+        "items": [
+          "seal_texts",
+          "drowned_star",
+          "mantle_scroll_case",
+          "sleeper_omen",
+          "speakers_letter"
+        ],
+        "paths": [
+          {
+            "from": "ew_canopy_road",
+            "to": "ew_alithar"
+          },
+          {
+            "from": "ew_deepwood",
+            "to": "ew_root_deep"
+          }
+        ]
+      },
+      {
+        "type": "setReputation",
+        "faction": "druidic_enclave",
+        "value": 0
+      },
+      {
+        "type": "setReputation",
+        "faction": "the_briar_court",
+        "value": 0
+      },
+      {
+        "type": "setReputation",
+        "faction": "alithar",
+        "value": -500
+      },
+      {
+        "type": "setReputation",
+        "faction": "greenwood_logging_co",
+        "value": 500
+      },
+      {
+        "type": "endEvent",
+        "event": "ew_sleeper_clock"
+      },
+      {
+        "type": "setZoneState",
+        "zone": "elderwild",
+        "state": "uneasy_truce"
+      },
+      {
+        "type": "record",
+        "record": "elderwild_cycles",
+        "value": 1
+      },
+      {
+        "type": "text",
+        "text": "🌳 Years pass in the Elderwild, or seem to. New Company crews arrive at the Frontier Camp with new contracts and old ambitions; the druids, the Court and the elves meet again under a new, uneasy truce; and far below, something that was sleeping very soundly begins, very slowly, to dream."
+      }
+    ]
   }
 ]

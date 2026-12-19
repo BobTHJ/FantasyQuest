@@ -2727,5 +2727,173 @@
         "amount": -10
       }
     ]
+  },
+  {
+    "icon": "🌑",
+    "id": "ew_rebind_seal",
+    "name": "The Seal Re-bound",
+    "conditions": [
+      {
+        "type": "zoneState",
+        "zone": "elderwild",
+        "states": [
+          "waking_dark",
+          "rootfall"
+        ]
+      }
+    ],
+    "description": "The Sleeper Under the Roots is waking. Win the pledges of at least two of the Elderwild's powers to stand at the seal (Friendly with the Enclave, the Court or Alithar; the Company only if Jacari is redeemed), break the three Root-Hearts in the Root Deep, then face the Avatar of Ommoroth in the Sleeper's Hollow. The pledged factions' champions fight beside the party.",
+    "offerText": "\"The seal is breaking. It took druids and fae together to make it. It will take more than that to mend it. Bring everyone you can.\"",
+    "completeText": "The leaders of the Elderwild stand together in the light, for once, and none of them knows quite what to say. It is the first time in a thousand years the forest has had peace that wasn't a hiding place.",
+    "goals": [
+      {
+        "type": "encounter",
+        "encounter": "ew_pledge_given",
+        "count": 2,
+        "text": "Win 2 factions' pledges to stand at the seal"
+      },
+      {
+        "type": "encounter",
+        "encounter": "ew_heart_broken",
+        "count": 3,
+        "text": "Break the three Root-Hearts (the Root Deep)"
+      },
+      {
+        "type": "encounter",
+        "encounter": "ew_seal_rebound",
+        "count": 1,
+        "text": "Face the Avatar and re-bind the seal (the Sleeper's Hollow)"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 500
+      },
+      {
+        "type": "giveXp",
+        "scale": 5
+      },
+      {
+        "type": "giveItem",
+        "item": "seal_of_the_mantle",
+        "count": 1
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "ew_pledge_enclave"
+          }
+        ],
+        "then": [
+          {
+            "type": "reputation",
+            "faction": "druidic_enclave",
+            "amount": 1000
+          }
+        ]
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "ew_pledge_court"
+          }
+        ],
+        "then": [
+          {
+            "type": "reputation",
+            "faction": "the_briar_court",
+            "amount": 1000
+          }
+        ]
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "ew_pledge_alithar"
+          }
+        ],
+        "then": [
+          {
+            "type": "reputation",
+            "faction": "alithar",
+            "amount": 1000
+          }
+        ]
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "ew_pledge_glc"
+          }
+        ],
+        "then": [
+          {
+            "type": "reputation",
+            "faction": "greenwood_logging_co",
+            "amount": 1000
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "icon": "🧔",
+    "id": "ew_jacari_hold",
+    "name": "The Sleeper's Hold",
+    "conditions": [
+      {
+        "type": "zoneState",
+        "zone": "elderwild",
+        "states": [
+          "waking_dark",
+          "rootfall"
+        ]
+      },
+      {
+        "type": "notFlag",
+        "flag": "ew_jacari_redeemed"
+      },
+      {
+        "type": "notFlag",
+        "flag": "ew_jacari_fallen"
+      }
+    ],
+    "description": "Bram says Jacari hasn't been himself: he talks to the dark, and his eyes are going grey. Freeing him from the Sleeper will be very hard: it needs the seal-texts as proof, Espin to tell him what Heartwood is (she must have been brought home to the Enclave), and the Company's Claim below 50. Without all three, he is lost, and the Sleeper will make him its Hollow Foreman.",
+    "offerText": "\"Mister Jacari's not right. He talks to someone in the dark. Says it's grateful. You know about these things. Please.\"",
+    "completeText": "Bram grips {leader}'s hand in both of his and can't say anything at all.",
+    "goals": [
+      {
+        "type": "encounter",
+        "encounter": "ew_jacari_freed",
+        "count": 1,
+        "text": "Free Jacari from the Sleeper (his tent at the Frontier Camp)"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 200
+      },
+      {
+        "type": "giveXp",
+        "scale": 5
+      },
+      {
+        "type": "reputation",
+        "faction": "greenwood_logging_co",
+        "amount": 1000
+      }
+    ]
   }
 ]
