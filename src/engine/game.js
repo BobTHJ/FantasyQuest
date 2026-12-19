@@ -53,7 +53,7 @@ import {
   addToParty, assignPet, checkContracts, companionsAtHome, contractLine, deadMembers, disorganization, fastTravelOptions,
   hireCompanion, hireInfo, homeLocation, isHome, keyOf, livingPcs, memberByKey, mountCapacity, partyMembers,
   partyPcs as pcsOf, partyPets, payFastTravel, pcKey, petKey, removeFromParty, reviveAll, syncParty, tavernHere,
-  companionLeaves, MAIN_ID, leaderOf, setLeader, petIdsOf, petSlotsOf,
+  companionLeaves, companionFalls, MAIN_ID, leaderOf, setLeader, petIdsOf, petSlotsOf,
   companionsAway, companionsWaitingHere, partyCompanions, partySize, isCompanionNpc,
 } from './party.js';
 import { companionGearScore, companionLock, companionsVisitTrainers, primaryAttributes } from './companions.js';
@@ -816,7 +816,7 @@ export function createGame(db, initialState, { onChange } = {}) {
       withStandIn(m, (me, battle) => triggerProcs(ctx, battle, me, 'round', null), { minHp: 0 });
       if (m.hp > 0) continue;
       // Collapsed outside battle (e.g. poison): like falling in battle.
-      if (!m.isPet && m.hire) companionLeaves(ctx, m.id, `💀 ${m.name} has fallen. They are carried back to their tavern.`);
+      if (!m.isPet && m.npc) companionFalls(ctx, m); // a companion recovers at its own home (party.js)
       else { m.dead = true; m.hp = 0; ctx.log(`💀 ${m.name} is Dead until revived.`, 'hurt'); }
     }
     if (livingPcs(state).length || partyPets(state).some((p) => !p.dead)) return true;

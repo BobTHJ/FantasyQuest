@@ -600,13 +600,19 @@ export function reviveEffect(ctx, e) {
 
 /** A whole-party defeat: everyone (Dead or not) wakes up. */
 export function reviveAll(ctx, fraction) {
-  const { db } = ctx;
-  for (const m of partyMembers(ctx.state)) {
+  const { db, state } = ctx;
+  const wake = (m) => {
     delete m.dead;
     const d = derive(playerSheet(db, m));
     m.hp = Math.max(1, Math.ceil(d.maxHp * fraction));
     m.mp = Math.min(m.mp ?? 0, d.maxMp);
-  }
+  };
+  const inParty = new Set(partyMembers(state));
+  for (const m of inParty) wake(m);
+  // Waking up at Home also brings back anyone dead who wasn't with the party: pets not in use, PCs left at Home.
+  const benched = [...Object.values(state.pets ?? {}), ...companionsAtHome(state)].filter((m) => m && !inParty.has(m) && m.dead);
+  for (const m of benched) wake(m);
+  if (benched.length) ctx.log(`${benched.map((m) => m.name).join(', ')} ${benched.length === 1 ? 'is' : 'are'} back on their feet at Home too.`, 'system');
 }
 
 // ---- Leadership ----

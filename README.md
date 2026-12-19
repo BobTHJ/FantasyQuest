@@ -1856,7 +1856,7 @@ in `src/engine/party.js` and `src/engine/companions.js`.
   companions waiting elsewhere. A **PC** who falls is **Dead**: they
   stay in the party, greyed out and marked Dead in the sidebar, but can't fight or act until revived (the
   `{ "type": "revive", "hp": 0.25 }` effect: the example **Revival Draught** and **Resurrection** skill) or until
-  the whole party falls (everyone wakes up at Home). Resting doesn't revive.
+  the whole party falls (everyone wakes up at Home, along with any dead pets not in use and dead PCs left at Home). Resting doesn't revive.
 - **Pets only:** `{ "type": "revive", "hp": 0.5, "pets": true }` revives only a Dead pet (a Dead PC is never picked).
   The **Pet Refresh** potion (uncommon) uses it: sold by Mara (Greenwood Village), Tolly Brask (Derrick's Mill), Aurelie
   Vance (the Crooked Alembic, Isaborne) and Tamsin Reed (Halward's Well), and a 2% extra drop from every humanoid.
