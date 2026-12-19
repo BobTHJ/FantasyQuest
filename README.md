@@ -2338,6 +2338,12 @@ items and currencies can't be sold.
   - `currency` defaults to Gold.
   - `"buys": false` (the editor's "Only sells" box) makes a shop that won't buy.
   - `sellRate` is the share of value paid to the party (default 0.5, rounded down, minimum 1).
+- **Sell all useless items:** the Sell tab starts with a button that sells, in one go, every item that's only good for
+  its price, at that shop's rate (the button shows the count, the total and the list). An item counts if it's marked
+  `"sellOnly": true` (editor: **Only good for selling**) or its description uses the house wording "Of no use but its
+  value" (54 items today); gear, consumables, recipes, gems, quest items, currency and usable items never do, and
+  `"sellOnly": false` opts an item out. Validation warns if such an item is needed anywhere (a recipe component, a quest
+  goal, a `takeItem` or `hasItem`, a shop currency).
 - **Rotating stock (today's wares):** `"rotating": { "table": "mara_wares", "rolls": 4 }` (editor: **Today's wares**). The
   `items` list is the everyday stock; on top of that, each day (the player's local calendar day) the shop rolls the loot
   table that many times and sells whatever comes up, that many of each (an entry's `count`), at the item's value. The

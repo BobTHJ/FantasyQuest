@@ -31,7 +31,7 @@ import { isLost, mazeStep } from './maze.js';
 import { hereStateDef, settleZoneStates, stateDescription, stateDistance, stateEncounterRows, stateNpcs, zoneOfLocation, routeClosed } from './zoneStates.js';
 import { activeEvents, eventConnections, eventDescriptions, eventEncounterRows, eventNpcs, tickEvents } from './events.js';
 import { isHostile, RANK_VALUES } from './reputation.js';
-import { buyItem, sellItem, shopInfo } from './shop.js';
+import { buyItem, junkSales, sellAllJunk, sellItem, shopInfo } from './shop.js';
 import { gemsForSocket, insertGem, normalizeGear, pieceOf, registerAllPieces, removeGem, repairInfo, repairPiece } from './gearInstances.js';
 import { craft as craftItem, craftInfo, learnBlocker, learnRecipe, gather, gatheringOptions, gatherRemains, knownSkills, patternsFor, registerCrafted, remainsOptions, skillLevel, skillUseInfo, useSkill as runSkill } from './skills.js';
 import { encounterTypes } from './encounters.js';
@@ -946,6 +946,7 @@ export function createGame(db, initialState, { onChange } = {}) {
   }
   const buy = (itemId, opts = {}) => shopAction((npcId) => buyItem(ctx, npcId, itemId, opts)); // opts.special: a modified copy
   const sell = (itemId) => shopAction((npcId) => sellItem(ctx, npcId, itemId));
+  const sellJunk = () => shopAction((npcId) => sellAllJunk(ctx, npcId));
 
   // ---- Skills ----
   // Every skill call takes the character using it (default: the player).
@@ -1595,6 +1596,9 @@ export function createGame(db, initialState, { onChange } = {}) {
     withSave: (fn) => { const r = fn(ctx); commit(); return r; },
     buy,
     sell,
+    /** "Sell all useless items": sell-only items (shop.js isSellOnly) to the shop being visited. */
+    sellJunk,
+    junkSales: () => (state.scene?.npc ? junkSales(db, state, state.scene.npc) : { lines: [], count: 0, total: 0 }),
     questsHere,
     acceptQuest: accept,
     completeQuest: complete,

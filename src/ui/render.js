@@ -2913,10 +2913,10 @@ function shopView(game, view, edit, close) {
         db.items[o.item]?.type === 'gear' && el('button', { class: 'small', title: 'Compare with what the party has equipped', onclick: () => compare(o) }, 'Compare'),
         el('button', { class: 'small primary', disabled: Boolean(o.reason), title: o.reason ?? `Buy for ${formatPrice(db, o.price, currency)}`, onclick: () => act(game.buy, o.item) }, o.left === 0 ? 'Sold out' : 'Buy')))].filter(Boolean))
       : [el('p', { class: 'muted' }, 'Nothing for sale right now.')])
-    : (info.sales.length ? info.sales.map((s) => entryRow(game, 'items', s.item, edit,
+    : (info.sales.length ? [junkButton(game, money, act), ...info.sales.map((s) => entryRow(game, 'items', s.item, edit,
       s.count > 1 && el('span', { class: 'muted' }, ` ×${s.count}`), null,
       el('span', { class: 'row-tools' }, money(s.price),
-        el('button', { class: 'small', onclick: () => act(game.sell, s.item) }, 'Sell'))))
+        el('button', { class: 'small', onclick: () => act(game.sell, s.item) }, 'Sell'))))]
       : [el('p', { class: 'muted' }, 'The party has nothing this shop will buy.')]);
   return el('section', { class: 'panel-view' },
     el('div', { class: 'bar' },
@@ -3046,6 +3046,17 @@ function auctionView(game, auction, view, close) {
         el('button', { class: tab === 'mine' ? 'tab active' : 'tab', onclick: () => setTab('mine') }, `My Auctions (${mine.length})`),
         el('button', { class: tab === 'mail' ? 'tab active' : 'tab', onclick: () => setTab('mail') }, `Mailbox${v.mail.length ? ` (${v.mail.length})` : ''}`)),
       entryList(rows)));
+}
+
+/** Shop Sell tab: one button that sells every item whose only use is its price (sell-only loot), listed in its tooltip. */
+function junkButton(game, money, act) {
+  const j = game.junkSales();
+  const list = j.lines.map((l) => `${game.db.items[l.item]?.name ?? l.item}${l.count > 1 ? ` ×${l.count}` : ''}`).join(', ');
+  return el('div', { class: 'junk-row' },
+    el('button', { class: 'primary', disabled: !j.count, title: j.count ? `Sells: ${list}` : 'Nothing in the pack is only good for selling.',
+      onclick: () => act(game.sellJunk) },
+      '🪙 Sell all useless items', el('span', { class: 'cost' }, j.count ? `${j.count} item${j.count === 1 ? '' : 's'}` : 'none')),
+    j.count > 0 && el('span', { class: 'muted small-text' }, ' for ', money(j.total), ` · ${list}`));
 }
 
 /** "★ Elite" / "☠ Boss" label (null for normal monsters). With `about`, adds what the rank means. */

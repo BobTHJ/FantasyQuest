@@ -586,6 +586,8 @@ export const KIND_FIELDS = {
     },
     { key: 'value', label: 'Value', type: 'number', placeholder: '0', showIf: (i) => i.type !== 'currency',
       help: 'Price in the main currency (Gold). Shops sell it for this by default and buy it for a share of it. 0/blank = can\'t be sold.' },
+    { key: 'sellOnly', label: 'Only good for selling', type: 'bool', showIf: (i) => ['misc', 'crafting'].includes(i.type),
+      help: 'Shops\' "Sell all useless items" sells it. Items whose description says "Of no use but its value" count too (the house wording); validation warns if anything needs the item.' },
     DESC,
     { key: 'charges', label: 'Charges', type: 'number', placeholder: '1', help: 'Uses before it runs out (each use spends one).' },
     { key: 'consumable', label: 'Consumable (destroyed at 0 charges)', type: 'bool', help: 'Items of type "consumable" are consumable by default; tick for others (e.g. a crumbling wand). Untick = kept when empty.' },

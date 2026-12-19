@@ -177,6 +177,43 @@ export function buyItem(ctx, npcId, itemId, { special = false } = {}) {
   return null;
 }
 
+/**
+ * Is this item only good for selling? Content marks such items with "sellOnly": true, or with the house wording in the
+ * description ("Of no use but its value: sell it to a merchant for gold."). Gear, food and potions, recipes, gems, quest
+ * items, currency and anything usable never count (validate.js warns if a marked item is needed for something).
+ */
+export const SELL_ONLY_TEXT = /Of no use but its value/i;
+export function isSellOnly(item) {
+  if (!item || item.use || item.pattern || item.gem) return false;
+  if (['gear', 'consumable', 'pattern', 'gem', 'quest', 'currency'].includes(item.type)) return false;
+  return item.sellOnly === true || (item.sellOnly !== false && SELL_ONLY_TEXT.test(item.description ?? ''));
+}
+
+/** What "Sell all useless items" would sell here: { lines: [{ item, count, price }], count, total }. */
+export function junkSales(db, state, npcId) {
+  const info = shopInfo(db, state, npcId);
+  const lines = info?.buys ? info.sales.filter((s) => isSellOnly(db.items?.[s.item]) && !isPiece(state, s.item)).map((s) => ({ item: s.item, count: s.count ?? (state.inventory[s.item] ?? 0), price: s.price })) : [];
+  return { lines, count: lines.reduce((n, l) => n + l.count, 0), total: lines.reduce((n, l) => n + l.count * l.price, 0), currency: info?.currency };
+}
+
+/** Sell every useless item the party carries to this shop, in one go. Returns an error message or null. */
+export function sellAllJunk(ctx, npcId) {
+  const { db, state } = ctx;
+  const info = shopInfo(db, state, npcId);
+  if (!info?.buys) return "This shop doesn't buy anything.";
+  const junk = junkSales(db, state, npcId);
+  if (!junk.count) return 'The party has nothing useless to sell.';
+  for (const l of junk.lines) {
+    delete state.inventory[l.item];
+    trimCharges(state, l.item);
+  }
+  state.inventory[info.currency] = (state.inventory[info.currency] ?? 0) + junk.total;
+  discover(ctx, 'items', info.currency, { quiet: true });
+  const what = junk.lines.map((l) => `${label(db.items[l.item], l.item)}${l.count > 1 ? ` ×${l.count}` : ''}`).join(', ');
+  ctx.log(`{Leader} sells ${junk.count} useless item${junk.count === 1 ? '' : 's'} (${what}) for ${formatPrice(db, junk.total, info.currency)}.`, 'reward', { kind: 'items', id: info.currency });
+  return null;
+}
+
 /** Sell one of an item to an NPC's shop. Returns an error message or null. */
 export function sellItem(ctx, npcId, itemId) {
   const { db, state } = ctx;

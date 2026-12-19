@@ -1,6 +1,7 @@
 // Checks content for mistakes: broken references, unknown types, missing fields.
 // Runs in the browser at startup (shown in a banner) and via `npm run validate`.
 
+import { isSellOnly } from './shop.js';
 import { encounterTable } from './mobTables.js';
 import { BEHAVIORS, TARGET_RULES } from './combat/behaviors.js';
 import { ACTION_TAGS } from './combat/actionTags.js';
@@ -1105,6 +1106,26 @@ export function validate(db, { onRef = null } = {}) {
         usedEncounters.add(choice.next);
         ref(at, 'encounters', choice.next);
       }
+    }
+  }
+  // Sell-only items ("Of no use but its value", or "sellOnly": true) must not be needed for anything, or "Sell all
+  // useless items" in shops would sell something the player still needs.
+  {
+    const needed = new Map(); // item id -> what needs it
+    const need = (id, why) => { if (id && !needed.has(id)) needed.set(id, why); };
+    const walkNeeds = (x, why) => {
+      if (Array.isArray(x)) { x.forEach((y) => walkNeeds(y, why)); return; }
+      if (!x || typeof x !== 'object') return;
+      if ((x.type === 'takeItem' || x.type === 'hasItem') && x.item) need(x.item, `${why} (${x.type})`);
+      Object.values(x).forEach((y) => walkNeeds(y, why));
+    };
+    for (const kind of ['quests', 'encounters', 'objects', 'npcs', 'events', 'items', 'locations', 'achievements']) for (const e of Object.values(db[kind] ?? {})) walkNeeds(e, where(e));
+    for (const it of Object.values(db.items ?? {})) for (const c of it.pattern?.components ?? []) need(c.item, `${where(it)} (a component)`);
+    for (const q of Object.values(db.quests ?? {})) for (const g of q.goals ?? []) if (g?.item && g.type !== 'kill') need(g.item, `${where(q)} (a ${g.type} goal)`);
+    for (const n of Object.values(db.npcs ?? {})) if (n.shop?.currency) need(n.shop.currency, `${where(n)} (shop currency)`);
+    for (const it of Object.values(db.items ?? {})) {
+      if (!isSellOnly(it) || !needed.has(it.id)) continue;
+      warnings.push(`${where(it)}: marked as only good for selling, but ${needed.get(it.id)} needs it, so "Sell all useless items" would sell it; drop the "Of no use but its value" wording or set "sellOnly": false`);
     }
   }
   // The "shield" tag means a shield carried in the off hand: cards like Shield Wall and Shield Bash need it equipped.
