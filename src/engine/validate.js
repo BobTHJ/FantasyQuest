@@ -811,6 +811,10 @@ export function validate(db, { onRef = null } = {}) {
   }
 
   // ---- Quests ----
+  for (const q of Object.values(db.quests ?? {})) {
+    if (q.category !== undefined && (typeof q.category !== 'string' || !q.category.trim())) errors.push(`${where(q)}: "category" should be a name (its quest log section)`);
+    else if (q.category === undefined) warnings.push(`${where(q)}: no "category": it shows under "Other" in the quest log`);
+  }
   for (const npc of Object.values(db.npcs ?? {})) {
     for (const key of ['offersQuests', 'completesQuests']) {
       if (npc[key] !== undefined && !Array.isArray(npc[key])) errors.push(`${where(npc)}: "${key}" should be a list of quest ids`);

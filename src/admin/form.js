@@ -126,6 +126,12 @@ function renderField(field, obj, ctx, opts) {
       control = el('input', { id, type: 'text', placeholder: field.placeholder ?? '', disabled: locked, autocomplete: 'off', spellcheck: field.key === 'id' ? 'false' : null });
       control.value = value ?? '';
       control.addEventListener('input', () => set(obj, field.key, control.value));
+      // "suggest": (db) => [values]: offer the values already in use (a datalist; any other text is fine too)
+      if (field.suggest) {
+        const list = el('datalist', { id: `${id}-list` }, (field.suggest(ctx.db) ?? []).map((v) => el('option', { value: v })));
+        control.setAttribute('list', list.id);
+        control = el('span', { class: 'suggest-wrap' }, control, list);
+      }
     }
   }
 

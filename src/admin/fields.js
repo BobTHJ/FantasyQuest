@@ -786,7 +786,11 @@ export const KIND_FIELDS = {
     },
   ],
   quests: [
-    ID, NAME, ICON, IMAGE, DESC,
+    ID, NAME,
+    { key: 'category', label: 'Category', type: 'text', placeholder: 'The White Hunt',
+      suggest: (db) => [...new Set(Object.values(db.quests ?? {}).map((q) => q.category).filter(Boolean))].sort(),
+      help: 'Its section in the quest log: the storyline it belongs to; else its zone (one-off quests); else the faction it works for (daily and repeatable quests).' },
+    ICON, IMAGE, DESC,
     { key: 'offerText', label: 'Offer text', type: 'textarea', rows: 2, help: 'What the NPC says when the party accepts.' },
     { key: 'completeText', label: 'Completion text', type: 'textarea', rows: 2, help: 'What the NPC says when the party turns it in.' },
     {

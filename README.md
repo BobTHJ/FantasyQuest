@@ -2236,6 +2236,13 @@ her home (an `escort` goal to the village). Coming home early doesn't finish the
 
 **📜 Quests** (top bar) appears once the party has accepted a quest. It lists active quests with each goal's progress,
 the rewards, and who to turn it in to. **Abandon** discards progress, and escorts leave. Completed quests are listed below.
+Quests are grouped into **collapsible sections by `"category"`** (the editor's Category field, with the names already in
+use suggested): a **📖 storyline** (The White Hunt, The Dropped Letter…), else the **🗺️ zone** a one-off quest is found in
+(Greenwood, Isaborne, Kedric Valley…), else for daily and repeatable quests the **🔁 faction** they work for (the one with
+the biggest reputation reward: City Guard, Adventurers' Guild…). Sections with active quests come first and start open,
+with a counts line ("1 active · 2 done"); the others start closed. Taps are remembered on that device, and a search opens
+the sections it finds things in. A quest without a category shows under "Other" (validation warns). The All / Active /
+Completed / Failed filters apply inside the sections.
 The story log reports progress ("Wolf Cull: Defeat Wolf 2/3") and "… is ready to turn in to Old Man".
 
 Some of the sample quests:

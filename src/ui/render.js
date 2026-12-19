@@ -1235,6 +1235,7 @@ function filterScope(scope) {
     if (ok) shown++;
   }
   for (const group of scope.querySelectorAll('[data-sgroup]')) group.hidden = Boolean(q) && !group.querySelector('[data-sitem]:not([hidden])');
+  scope.classList.toggle('searching', Boolean(q)); // collapsed sections open while searching
   const none = scope.querySelector('.search-none');
   if (none) none.hidden = !q || shown > 0;
   const count = scope.querySelector('.search-count');
@@ -2631,13 +2632,56 @@ function questsPanel(game, edit, nav) {
   const want = filterOf('quests');
   const show = (k) => want === 'all' || want === k;
   const card = (id, opts) => sitem(questCard(game, id, opts));
+  // Sections by category (the quest's storyline, zone or faction), each collapsible; those with active quests first.
+  const visible = [...(show('active') ? active : []), ...(show('done') ? done : []), ...(show('failed') ? failed : [])];
+  const catOf = (id) => db.quests[id].category || 'Other';
+  const cats = [...new Set(visible.map(catOf))];
+  const activeIn = (c) => active.filter((id) => catOf(id) === c).length;
+  cats.sort((a, b) => (activeIn(b) > 0) - (activeIn(a) > 0) || (a === 'Other') - (b === 'Other') || a.localeCompare(b));
+  const kindIcon = (ids) => {
+    const all = Object.values(db.quests).filter((q) => (q.category || 'Other') === ids);
+    if (all.length && all.every((q) => q.repeatable)) return '🔁';
+    if (Object.values(db.zones ?? {}).some((z) => z.name === ids)) return '🗺️';
+    return '📖';
+  };
+  const sections = cats.map((c) => {
+    const a = active.filter((id) => catOf(id) === c), d = done.filter((id) => catOf(id) === c), f = failed.filter((id) => catOf(id) === c);
+    if (!(show('active') ? a.length : 0) && !(show('done') ? d.length : 0) && !(show('failed') ? f.length : 0)) return null;
+    const counts = [a.length && show('active') && `${a.length} active`, d.length && show('done') && `${d.length} done`, f.length && show('failed') && `${f.length} failed`].filter(Boolean).join(' · ');
+    const body = [
+      show('active') ? a.map((id) => card(id, { edit, controls: !state.battle && abandonButton(id) })) : [],
+      show('done') ? d.map((id) => card(id, { edit, done: true })) : [],
+      show('failed') ? f.map((id) => card(id, { edit, failed: true })) : [],
+    ];
+    return questSection(c, kindIcon(c), counts, a.length > 0, body);
+  }).filter(Boolean);
   return withSearch('quests', 'Search quests', [
-    show('active') && el('div', { 'data-sgroup': '' }, el('h3', {}, `Active (${active.length})`),
-      active.length ? active.map((id) => card(id, { edit, controls: !state.battle && abandonButton(id) }))
-        : el('p', { class: 'muted small-text' }, 'No active quests. People the party meets may have work.')),
-    show('done') && done.length > 0 && el('div', { 'data-sgroup': '' }, el('h3', {}, `Completed (${done.length})`), done.map((id) => card(id, { edit, done: true }))),
-    show('failed') && failed.length > 0 && el('div', { 'data-sgroup': '' }, el('h3', {}, `Failed (${failed.length})`), failed.map((id) => card(id, { edit, failed: true }))),
+    show('active') && !active.length && el('p', { class: 'muted small-text' }, 'No active quests. People the party meets may have work.'),
+    sections,
   ], filterButtons('quests', [['all', 'All'], ['active', `Active (${active.length})`], ['done', `Completed (${done.length})`], ...(failed.length ? [['failed', `Failed (${failed.length})`]] : [])], nav));
+}
+
+// Quest log sections: open or closed per category, remembered on this device (default: open if it has active quests).
+const QUEST_CATS_KEY = 'fq.questSections';
+const questCatsOpen = (() => { try { return JSON.parse(localStorage.getItem(QUEST_CATS_KEY) ?? '{}') ?? {}; } catch { return {}; } })();
+
+function questSection(name, iconText, counts, hasActive, body) {
+  const open = questCatsOpen[name] ?? hasActive;
+  let sec = null;
+  const head = el('button', { class: 'quest-cat-head', 'aria-expanded': String(open),
+    onclick: () => {
+      const now = !sec.classList.contains('open');
+      sec.classList.toggle('open', now);
+      head.setAttribute('aria-expanded', String(now));
+      questCatsOpen[name] = now;
+      try { localStorage.setItem(QUEST_CATS_KEY, JSON.stringify(questCatsOpen)); } catch { /* this visit only */ }
+    } },
+    el('span', { class: 'side-caret', 'aria-hidden': 'true' }, '▸'),
+    el('span', { class: 'quest-cat-icon' }, iconText), el('b', { class: 'quest-cat-name' }, name),
+    el('span', { class: 'muted small-text' }, counts));
+  sec = el('section', { class: `quest-cat${open ? ' open' : ''}${hasActive ? ' has-active' : ''}`, 'data-sgroup': '' },
+    head, el('div', { class: 'quest-cat-body' }, body));
+  return sec;
 }
 
 // ---- Reputation ----
