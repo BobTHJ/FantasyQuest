@@ -3498,7 +3498,42 @@ Elderwild) and two stats: Felling (the Greenwood) and **Claim** (how much of the
 Sawpit shifts and Company jobs raise it).
 
 **Threat tables:** Elder beasts, Treant wardens and GLC crews (killing Company people costs GLC standing).
-**Recruits:** a Company greenhorn on the Verge (after Frontier Camp), a level-0 stranger.
+**Recruits** (all level-0 strangers with random names): a Company greenhorn on the Verge (after Frontier Camp), a druid
+initiate on the Highland Tors (Enclave 500+), and a wood elf in Alithar (Friendly with Alithar).
+
+**Phase 2: the three native realms.**
+- **The Highlands** (from the Verge): the Highland Tors and Windscour Ridge. Venues: **Stonecircle** (Archdruid Oruwen,
+  Elder Maudrel, Warden Thessaly's store, the Speaking Stone, the Sapling Nursery), **Espin's Hermitage** (only if
+  `espin_trusted`), the **Ward-Stones** and the **Storm-Elk Eyrie**. Faction **The Druidic Enclave** (stat **Ward**,
+  0–100, starts 70).
+  Quests: *Prove Yourself at the Tors* (3 Storm-Thistle + the Speaking Stone's challenge), then *The Ward-Stones* (wake 3
+  dark stones with Ward-Moss).
+- **The Briar Realm:** the **Fairy Ring** on the Verge opens at evening and night, or any time at Friendly with the Briar
+  Court (the `travel` effect). The Twilight Glades and Moonfern Hollows (time slips cost TU). Venues: the **Thorn Palace**
+  (**Vesperine, the Dusk Regent**, the Briar Queen's elder sister; Sir Vesk), the **Goblin Market** (Snickwit), the
+  **Mirror Pool** and the **Court of Thorns** (a daily duel).
+  Quests: *A Toll in Hours* (3 TU at the Regent's hourglass for a fae gift), then *Thorns at Court* (win a duel; Briar
+  Fox).
+- **The Deep Elderwild** (from the Elder Groves): the Deepwood (with Old Tusker's tracks and a green shadow overhead) and
+  the Canopy Road. Venues: the **Hollow Oak** (a waystation), **Verdigrax's Old Hunting Lodge** and **Alithar's
+  Watchposts** (Sentinel Aerith, the Owl-Roost).
+- **Alithar** (opened by *Passage at the Watchposts*: 5 beasts, then report to Aerith): the Hall of Speakers (Speaker
+  Ilvaran), the Canopy Market (Lithiel's shop at Friendly), the Loremaster's Library and the **Guest-Bower** (Sanctuary;
+  Home in its guest-book at Friendly). Faction **Alithar** (starts at −500; stat **Vigil**).
+  *The Canopy's Trust*: 4 Moonfern and the Speaker's letter carried to Oruwen.
+
+**Daily work** (a giver's dailies open after their first quest): Bram Hollis (timber, beasts, driving off druids: all
+raise Claim), Oruwen (planting saplings, driving back crews: these lower Claim), Vesperine (the riddle, moonfern) and
+Aerith (watch duty, turning back crews). Siding with the Company costs standing with the natives, and the reverse.
+
+**Pets:** Briar Fox (*Thorns at Court*), Moss Twiglet (the 10th sapling planted, record `ew_saplings_planted`), Canopy
+Owlet (the Owl-Roost at Friendly with Alithar) and Glowcap Moth (a rare night encounter in Moonfern Hollows). The
+Storm-Elk Calf is defined; its event comes in phase 3.
+
+**More threat tables:** Briar fae, Enclave druids and Alithar wardens (7 each, 1 elite, 3 unique drops; kills cost the
+faction's standing). Druid wardens attack Company friends on the Tors, and sentinels attack them on the Canopy Road.
+
+The `spendTu` effect (`{ "type": "spendTu", "amount": 1 }`) costs the leader TU without blocking, up to what they have.
 
 ## The Guild Hall's job board waits for Basic Training
 

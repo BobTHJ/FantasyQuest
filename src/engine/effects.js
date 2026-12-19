@@ -25,7 +25,7 @@ import { noteDroppedGear } from './gearModifiers.js';
 import { noteGot } from './ripening.js';
 import { acceptQuest, advanceQuest } from './quests.js';
 import { checkAll, itemMatches } from './conditions.js';
-import { dayKey } from './time.js';
+import { accrueTime, dayKey, spendTu } from './time.js';
 import { setZoneState as setZoneStateNow, routeClosed } from './zoneStates.js';
 import { endEvent, eventNotices, neighborZones, setEventHooks, startEvent } from './events.js';
 import { zoneOfLocation } from './zoneStates.js';
@@ -274,6 +274,15 @@ export const effectTypes = {
   },
   // Start an encounter once the current action is done (e.g. from using an item):
   // { "type": "startEncounter", "encounter": "watch_tower_gorgoroth" }
+  // Lose time: the party leader spends TU (as many as they have, up to the amount): { "type": "spendTu", "amount": 1 }
+  // (a time-slip in the Briar Realm, an hour lost answering questions). Unlike a choice's "tu", it never blocks.
+  spendTu: {
+    apply: (ctx, e) => {
+      const who = leaderOf(ctx.state); if (!who) return;
+      accrueTime(who); const n = Math.min(Math.max(0, Number(e.amount ?? 1)), Math.floor(who.tu ?? 0));
+      if (n > 0) { spendTu(who, n); ctx.log(`⏳ ${n} TU lost.`, 'time'); }
+    },
+  },
   startEncounter: {
     apply: (ctx, e) => { ctx.state.queuedEncounter = e.encounter; },
     refs: (e) => [['encounters', e.encounter]],

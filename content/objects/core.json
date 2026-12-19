@@ -12648,5 +12648,660 @@
         "text": "{Leader} steps away, and the hum fades, and the world feels light again."
       }
     ]
+  },
+  {
+    "id": "fairy_ring_stones",
+    "name": "The Fairy Ring",
+    "icon": "🍄",
+    "description": "Black-capped toadstools in a ring, and violet light inside it at dusk.",
+    "text": "The ring is waiting.",
+    "choices": [
+      {
+        "label": "Step into the ring (the Twilight Glades)",
+        "conditions": [
+          {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "timeOfDay",
+                "times": [
+                  "evening",
+                  "night"
+                ]
+              },
+              {
+                "type": "reputation",
+                "faction": "the_briar_court",
+                "min": 1000
+              }
+            ]
+          }
+        ],
+        "text": "The violet light closes over {party}, and the Verge is gone.",
+        "effects": [
+          {
+            "type": "travel",
+            "location": "ew_twilight_glades"
+          }
+        ]
+      },
+      {
+        "label": "The ring is only toadstools now",
+        "conditions": [
+          {
+            "type": "not",
+            "conditions": [
+              {
+                "type": "any",
+                "conditions": [
+                  {
+                    "type": "timeOfDay",
+                    "times": [
+                      "evening",
+                      "night"
+                    ]
+                  },
+                  {
+                    "type": "reputation",
+                    "faction": "the_briar_court",
+                    "min": 1000
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "text": "In daylight the ring is just a ring. It opens at dusk, or for friends of the Court."
+      }
+    ]
+  },
+  {
+    "id": "speaking_stone",
+    "name": "The Speaking Stone",
+    "icon": "🪨",
+    "description": "The tallest stone in the circle, worn smooth by hands. Druids say it asks a question of everyone who touches it.",
+    "text": "The stone is cold, and then not.",
+    "choices": [
+      {
+        "label": "Lay a hand on the stone",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "ew_enclave_prove",
+            "status": "active"
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "ew_stone_question"
+          }
+        ]
+      },
+      {
+        "label": "Listen to the wind in the stones",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "lucky",
+            "party": true
+          }
+        ],
+        "text": "For a moment the wind sounds like voices, very old and very kind."
+      }
+    ]
+  },
+  {
+    "id": "sapling_nursery",
+    "name": "The Sapling Nursery",
+    "icon": "🌱",
+    "description": "Rows of oak and ash saplings in clay pots, waiting for the druids to plant them where the forest is thin.",
+    "text": "A young druid hands over a trowel.",
+    "choices": [
+      {
+        "label": "Plant saplings at the forest's edge (1 TU, once a day)",
+        "tu": 1,
+        "conditions": [
+          {
+            "type": "notDoneToday",
+            "key": "ew_planting"
+          }
+        ],
+        "effects": [
+          {
+            "type": "markToday",
+            "key": "ew_planting"
+          },
+          {
+            "type": "startEncounter",
+            "encounter": "ew_sapling_planted"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ward_stones",
+    "name": "The Ward-Stones",
+    "icon": "🗿",
+    "description": "Ancient standing stones along the ridge, some glowing, some dark.",
+    "text": "The dark stones are cold to the touch, and their knotwork is cracked.",
+    "choices": [
+      {
+        "label": "Wake a dark stone (1 Ward-Moss)",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "ew_enclave_wardstones",
+            "status": "active"
+          },
+          {
+            "type": "hasItem",
+            "item": "ward_moss",
+            "count": 1
+          }
+        ],
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "ward_moss",
+            "count": 1
+          },
+          {
+            "type": "startEncounter",
+            "encounter": "ew_ward_rite"
+          }
+        ]
+      },
+      {
+        "label": "Rest in the lee of a glowing stone",
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 0.3
+          }
+        ],
+        "text": "The stone hums, warm against {leader}'s back."
+      }
+    ]
+  },
+  {
+    "id": "storm_elk_herd",
+    "name": "The Storm-Elk Herd",
+    "icon": "🦌",
+    "description": "Storm elk grazing in the high meadow, sparks crawling along their antlers.",
+    "text": "The herd lifts its heads, watching {party}.",
+    "choices": [
+      {
+        "label": "Watch the herd from the rocks",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "owls_insight",
+            "party": true
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ],
+        "text": "An hour of quiet watching, and the herd forgets {party} is there."
+      },
+      {
+        "label": "Hunt a stag",
+        "next": "ew_hunt_storm_elk"
+      }
+    ]
+  },
+  {
+    "id": "regents_toll",
+    "name": "The Regent's Toll",
+    "icon": "⏳",
+    "description": "An hourglass on a stand of black thorn, by the Regent's throne. The sand in it is silver, and it runs upwards.",
+    "text": "Sir Vesk watches the hourglass, and {party}.",
+    "choices": [
+      {
+        "label": "Pay the toll: hours of {party}'s time (3 TU)",
+        "tu": 3,
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "ew_court_toll",
+            "status": "active"
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "ew_court_toll_paid"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "mirror_pool",
+    "name": "The Mirror Pool",
+    "icon": "🪞",
+    "description": "A perfectly round pool reflecting a sky that isn't this one.",
+    "text": "In the water, a sky of strange stars.",
+    "choices": [
+      {
+        "label": "Look into the pool (once a day)",
+        "conditions": [
+          {
+            "type": "notDoneToday",
+            "key": "ew_mirror"
+          }
+        ],
+        "effects": [
+          {
+            "type": "markToday",
+            "key": "ew_mirror"
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 2,
+                "text": "The pool shows the road ahead, and {leader} remembers it.",
+                "effects": [
+                  {
+                    "type": "addBuff",
+                    "buff": "owls_insight",
+                    "party": true
+                  },
+                  {
+                    "type": "giveXp",
+                    "scale": 1
+                  }
+                ]
+              },
+              {
+                "weight": 2,
+                "text": "The pool shows something kind.",
+                "effects": [
+                  {
+                    "type": "addBuff",
+                    "buff": "lucky",
+                    "party": true
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "The pool shows something under the forest, very large, turning over in its sleep. {Leader} looks away, shaking.",
+                "effects": [
+                  {
+                    "type": "addBuff",
+                    "buff": "chilled",
+                    "party": true
+                  },
+                  {
+                    "type": "record",
+                    "record": "ew_omens_seen",
+                    "value": 1
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Ask the pool the Regent's riddle",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "ew_court_riddle",
+            "status": "active"
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "ew_court_riddle_answered"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "thorn_duelling_ring",
+    "name": "The Duelling Ring",
+    "icon": "⚔️",
+    "description": "A ring of living thorn where the fae duel.",
+    "text": "A fae knight bows from the far side of the ring. \"A bout, mortal? First to yield.\"",
+    "choices": [
+      {
+        "label": "Accept the bout (once a day)",
+        "conditions": [
+          {
+            "type": "notDoneToday",
+            "key": "ew_duel"
+          }
+        ],
+        "effects": [
+          {
+            "type": "markToday",
+            "key": "ew_duel"
+          }
+        ],
+        "next": "ew_court_duel_fight"
+      }
+    ]
+  },
+  {
+    "id": "hollow_oak_hearth",
+    "name": "The Waystation Hearth",
+    "icon": "🔥",
+    "description": "A stone hearth in the hollow oak, with firewood stacked by it.",
+    "text": "Someone has left the fire laid.",
+    "choices": [
+      {
+        "label": "Rest by the fire (once a day)",
+        "conditions": [
+          {
+            "type": "notDoneToday",
+            "key": "ew_hollow_oak"
+          }
+        ],
+        "effects": [
+          {
+            "type": "markToday",
+            "key": "ew_hollow_oak"
+          },
+          {
+            "type": "heal",
+            "fraction": 0.6
+          },
+          {
+            "type": "addBuff",
+            "buff": "well_fed",
+            "party": true
+          }
+        ],
+        "text": "Warmth, and the long creak of the oak in the wind."
+      },
+      {
+        "label": "Leave a bundle of firewood for the next traveller (2 Elderwild Timber)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "elder_timber",
+            "count": 2
+          }
+        ],
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "elder_timber",
+            "count": 2
+          },
+          {
+            "type": "reputation",
+            "faction": "alithar",
+            "amount": 50
+          },
+          {
+            "type": "reputation",
+            "faction": "druidic_enclave",
+            "amount": 50
+          }
+        ],
+        "text": "An old forest custom. Somebody will notice."
+      }
+    ]
+  },
+  {
+    "id": "lodge_bone_heap",
+    "name": "The Bone Heap",
+    "icon": "🦴",
+    "description": "A mound of old bones, and among them, glints.",
+    "text": "Verdigrax hunted here, long ago, and left what she did not eat.",
+    "choices": [
+      {
+        "label": "Dig through the bones",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 2,
+                "text": "Old coins and a buckle, from some long-dead hunter.",
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "ew_lodge_finds"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "Something under the bones did not want to be disturbed: a canopy viper strikes.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      4,
+                      8
+                    ],
+                    "damageType": "poison"
+                  },
+                  {
+                    "type": "addBuff",
+                    "buff": "poisoned",
+                    "party": true
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave the bones in peace",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ],
+        "text": "Whatever Verdigrax was then, she was something else. The bones can keep their secrets."
+      }
+    ]
+  },
+  {
+    "id": "owl_roost",
+    "name": "The Owl-Roost",
+    "icon": "🦉",
+    "description": "A platform high above the watchposts, full of great grey owls and their owlets.",
+    "text": "A dozen golden eyes turn to look at {party}.",
+    "choices": [
+      {
+        "label": "Report to Sentinel Aerith",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "ew_passage_watchposts",
+            "status": "active"
+          },
+          {
+            "type": "questGoal",
+            "quest": "ew_passage_watchposts",
+            "goal": 1,
+            "done": true
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "ew_watchpost_vouch"
+          }
+        ]
+      },
+      {
+        "label": "Accept an owlet from the riders",
+        "conditions": [
+          {
+            "type": "reputation",
+            "faction": "alithar",
+            "min": 1000
+          },
+          {
+            "type": "notFlag",
+            "flag": "ew_owlet_given"
+          }
+        ],
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "ew_owlet_given"
+          },
+          {
+            "type": "gainPet",
+            "pet": "canopy_owlet"
+          }
+        ],
+        "text": "An owl-rider puts a fluffy grey owlet into {leader}'s hands. \"Feed it mice, not bread. It will choose to stay.\""
+      },
+      {
+        "label": "Watch the owls come in at dusk",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "owls_insight",
+            "party": true
+          }
+        ],
+        "text": "They come in silent as snow."
+      }
+    ]
+  },
+  {
+    "id": "canopy_market_stalls",
+    "name": "The Market Stalls",
+    "icon": "🧺",
+    "description": "Elven goods laid out on cloths of green silk.",
+    "text": "The merchants watch {party} with polite, unblinking suspicion.",
+    "choices": [
+      {
+        "label": "Browse",
+        "conditions": [
+          {
+            "type": "not",
+            "conditions": [
+              {
+                "type": "reputation",
+                "faction": "alithar",
+                "min": 1000
+              }
+            ]
+          }
+        ],
+        "text": "Nobody will sell to a stranger. Not yet."
+      },
+      {
+        "label": "Buy a cup of moonfern tea (3 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 3
+          }
+        ],
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 3
+          },
+          {
+            "type": "addBuff",
+            "buff": "owls_insight",
+            "party": true
+          }
+        ],
+        "text": "Pale, cool, and it makes everything very clear for a while."
+      }
+    ]
+  },
+  {
+    "id": "library_shelves",
+    "name": "The Shelves",
+    "icon": "📚",
+    "description": "Scrolls and books in a spiral up into the dark.",
+    "text": "Caelith hovers nearby, delighted to have readers.",
+    "choices": [
+      {
+        "label": "Read the oldest histories (once a day)",
+        "conditions": [
+          {
+            "type": "notDoneToday",
+            "key": "ew_library"
+          }
+        ],
+        "effects": [
+          {
+            "type": "markToday",
+            "key": "ew_library"
+          },
+          {
+            "type": "giveXp",
+            "scale": 1
+          }
+        ],
+        "text": "The Elderwild before the hiding: a forest the elves call the Mantle, and stories of a \"sleeper\" the oldest scrolls refuse to name."
+      }
+    ]
+  },
+  {
+    "id": "guest_bower_book",
+    "name": "The Guest-Book",
+    "icon": "📖",
+    "description": "A book of living leaves where Alithar's guests sign their names.",
+    "text": "A handful of names, centuries apart.",
+    "choices": [
+      {
+        "label": "Sign the guest-book (make this the party's Home)",
+        "conditions": [
+          {
+            "type": "reputation",
+            "faction": "alithar",
+            "min": 1000
+          },
+          {
+            "type": "not",
+            "conditions": [
+              {
+                "type": "atHome"
+              }
+            ]
+          }
+        ],
+        "text": "{Leader} signs. The leaf takes the ink and grows a little. Alithar will look after {party} now, and this is where {they} will wake after a fall.",
+        "effects": [
+          {
+            "type": "setHome"
+          }
+        ]
+      },
+      {
+        "label": "Only friends of Alithar may sign",
+        "conditions": [
+          {
+            "type": "not",
+            "conditions": [
+              {
+                "type": "reputation",
+                "faction": "alithar",
+                "min": 1000
+              }
+            ]
+          }
+        ],
+        "text": "The keeper of the bower closes the book, gently."
+      }
+    ]
   }
 ]
