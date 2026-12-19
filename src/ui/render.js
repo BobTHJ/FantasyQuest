@@ -2026,7 +2026,7 @@ function equipmentSection(game) {
       slotLayout(db, p).map((slot) => {
         const itemId = equipment[slot.id];
         const item = db.items[itemId];
-        const options = owned.filter((id) => fits(db.items[id], slot));
+        const options = [...owned.filter((id) => fits(db.items[id], slot)), ...(game.pc.npc ? [] : game.wornElsewhere(slot.id).map((w) => w.id))];
         const broken = Boolean(state.gear?.[itemId]?.broken);
         const notes = item && [
           item.use && item.charges !== 'unlimited' && `${game.equippedCharges(slot.id)}/${item.charges ?? 1} charges`,
@@ -2062,15 +2062,18 @@ function swapScreen(game, slotId) {
   const slot = slotLayout(db, p).find((s) => s.id === slotId);
   const current = p.equipment?.[slotId];
   const options = Object.keys(state.inventory).filter((id) => itemType(db.items[id]) === 'gear' && fits(db.items[id], slot));
+  const worn = game.wornElsewhere(slotId); // on other PCs and pets, in the party or not
   const back = () => { swapping = null; rerender(); };
   const piece = (id) => itemChip(db, id, { piece: state.gear?.[id], wrap: true });
+  const slotName = (w, sid) => slotLayout(db, w).find((x) => x.id === sid)?.name ?? sid;
   return el('div', { class: 'swap-screen' },
     el('div', { class: 'swap-head' },
       el('button', { class: 'small', onclick: back }, '← Back'),
       el('b', {}, `${slot?.name ?? slotId}`),
       el('span', { class: 'muted small-text' }, current ? ' · equipped now:' : ' · empty')),
     current && gearCard(db, state, current),
-    !options.length && el('p', { class: 'muted' }, 'Nothing in the pack fits this slot.'),
+    !options.length && !worn.length && el('p', { class: 'muted' }, 'Nothing in the pack fits this slot, and nobody else wears anything that does.'),
+    options.length > 0 && worn.length > 0 && el('h4', { class: 'swap-section' }, '🎒 In the pack'),
     el('div', { class: 'swap-list' }, options.map((id) => {
       const pv = game.equipPreview(id, slotId);
       const changes = pv.before ? statChanges(db, pv.before, pv.after, id, [current, ...(pv.freed ?? []).map((s) => p.equipment?.[s])].filter(Boolean)) : [];
@@ -2081,6 +2084,23 @@ function swapScreen(game, slotId) {
             onclick: () => { const err = game.equipItem(id, slotId); if (err) alertLine(err); else { swapping = null; rerender(); } } }, 'Equip')),
         pv.error && el('div', { class: 'warn-line small-text' }, pv.error),
         freed.length > 0 && el('div', { class: 'muted small-text' }, `Two hands: the ${freed.join(' and ')} goes back to the pack.`),
+        changes.length
+          ? el('ul', { class: 'stat-changes' }, changes.map((c) => el('li', { class: c.tone ?? '' }, el('span', { class: 'sc-label' }, c.label), ' ', el('span', { class: 'sc-from' }, c.from), ' → ', el('b', {}, c.to))))
+          : !pv.error && el('div', { class: 'muted small-text' }, 'No change to stats.'));
+    })),
+    worn.length > 0 && el('h4', { class: 'swap-section' }, '🔁 Worn by others'),
+    worn.length > 0 && el('div', { class: 'swap-list' }, worn.map((w) => {
+      const pv = game.equipPreview(w.id, slotId);
+      const changes = pv.before ? statChanges(db, pv.before, pv.after, w.id, [current, ...(pv.freed ?? []).map((s) => p.equipment?.[s])].filter(Boolean)) : [];
+      const giveBack = current && slotLayout(db, w.wearer).find((x) => x.id === w.slot && fits(db.items[current], x));
+      const away = !game.partyMembers().includes(w.wearer);
+      return el('div', { class: 'swap-option' },
+        el('div', { class: 'swap-option-head' }, piece(w.id),
+          el('span', { class: 'muted small-text' }, ` · ${w.wearer.isPet ? '🐾 ' : ''}${w.wearer.name}'s ${slotName(w.wearer, w.slot)}${away ? ' (not in the party)' : ''}`),
+          el('button', { class: 'small primary', disabled: Boolean(pv.error), title: pv.error ?? (giveBack ? `${w.wearer.name} gets the ${db.items[current]?.name ?? 'old piece'} in exchange` : `Take it from ${w.wearer.name}`),
+            onclick: () => { const err = game.equipFrom(w.id, slotId, w.key); if (err) alertLine(err); else { swapping = null; rerender(); } } }, giveBack ? 'Swap' : 'Take')),
+        pv.error && el('div', { class: 'warn-line small-text' }, pv.error),
+        current && el('div', { class: 'muted small-text' }, giveBack ? `${w.wearer.name} gets the ${db.items[current]?.name ?? 'old piece'} in exchange.` : `The ${db.items[current]?.name ?? 'old piece'} goes to the pack.`),
         changes.length
           ? el('ul', { class: 'stat-changes' }, changes.map((c) => el('li', { class: c.tone ?? '' }, el('span', { class: 'sc-label' }, c.label), ' ', el('span', { class: 'sc-from' }, c.from), ' → ', el('b', {}, c.to))))
           : !pv.error && el('div', { class: 'muted small-text' }, 'No change to stats.'));

@@ -12,7 +12,7 @@ import { useNote } from './combat/battle.js';
 import { availableActions, deckCounts, minDeckSize, actionSources } from './combat/deck.js';
 import { abilitiesGainedAt, trainBlocker, trainClass } from './classes.js';
 import { ATTRIBUTES } from './combat/rules.js';
-import { activeBuffs, equip, gearSheet, playerSheet, unequip, previewEquip } from './gear.js';
+import { activeBuffs, equip, fits, gearSheet, playerSheet, slotLayout, unequip, previewEquip } from './gear.js';
 import { triggerProcs } from './combat/procs.js';
 import { grantedBuffs, isGranted, tickBuffs } from './buffs.js';
 import { connectionOpen, connectionsOf } from './travel.js';
@@ -1195,6 +1195,51 @@ export function createGame(db, initialState, { onChange } = {}) {
     return previewEquip(def ? { ...db, items: { ...db.items, [itemId]: def } } : db, state, pc, itemId, slotId);
   }
 
+  /**
+   * Gear worn by other PCs and pets (in the party or not; not companions, not anyone's own bound gear) that fits this
+   * character's slot: [{ id, wearer, key, slot }].
+   */
+  function wornElsewhere(slotId, pcIn = null) {
+    const pc = who(pcIn);
+    const slot = pc && slotLayout(db, pc).find((s) => s.id === slotId);
+    if (!slot) return [];
+    const wearers = [state.player, ...Object.values(state.companions ?? {}).filter((c) => !c.npc), ...Object.values(state.pets ?? {})].filter((w) => w && w !== pc);
+    const out = [];
+    for (const w of wearers) for (const [s, id] of Object.entries(w.equipment ?? {})) {
+      if (!id || state.gear?.[id]?.boundTo || !db.items[id] || !fits(db.items[id], slot)) continue;
+      out.push({ id, wearer: w, key: keyOf(state, w), slot: s });
+    }
+    return out;
+  }
+
+  /**
+   * Move a piece straight from another PC or pet to this character's slot. What this character wore there goes to the
+   * giver if it fits the slot it came from (a swap), else to the pack. Returns an error message or null.
+   */
+  function equipFrom(itemId, slotId, pcIn, fromKey) {
+    const pc = who(pcIn);
+    const from = fromKey == null ? null : memberByKey(state, fromKey)?.who;
+    if (state.battle) return "Gear can't be changed during a battle.";
+    if (!pc || !from) return 'Unknown character.';
+    if (companionLock(pc) || companionLock(from)) return companionLock(pc) ?? companionLock(from);
+    const fromSlot = Object.keys(from.equipment ?? {}).find((s) => from.equipment[s] === itemId);
+    if (!fromSlot) return `${from.name} isn't wearing that.`;
+    const displaced = pc.equipment?.[slotId] ?? null;
+    let err = unequip(db, state, fromSlot, from);
+    if (err) return err;
+    err = equip(db, state, itemId, slotId, pc);
+    if (err) { equip(db, state, itemId, fromSlot, from); return err; }
+    let swapped = false;
+    const back = displaced && state.inventory[displaced] > 0 ? slotLayout(db, from).find((s) => s.id === fromSlot) : null;
+    if (back && fits(db.items[displaced], back) && !equip(db, state, displaced, fromSlot, from)) swapped = true;
+    const name = label(db.items[itemId], itemId);
+    ctx.log(swapped
+      ? `🔁 ${pc.name} and ${from.name} swap: ${pc.name} takes the ${name}, ${from.name} the ${label(db.items[displaced], displaced)}.`
+      : `🔁 ${pc.name} takes the ${name} from ${from.name}${displaced ? ` (the ${label(db.items[displaced], displaced)} goes to the pack)` : ''}.`, 'system', { kind: 'items', id: itemId });
+    clampToMax(); commit();
+    return null;
+  }
+
   function unequipSlot(slotId, pcIn = null) {
     if (companionLock(who(pcIn))) return companionLock(who(pcIn));
     if (state.battle) return "Gear can't be changed during a battle.";
@@ -1281,6 +1326,8 @@ export function createGame(db, initialState, { onChange } = {}) {
       equipItem: (id, slot = null) => equipItem(id, slot, pc),
       equipPreview: (id, slot) => equipPreview(id, slot, pc),
       unequipSlot: (slot) => unequipSlot(slot, pc),
+      wornElsewhere: (slot) => wornElsewhere(slot, pc),
+      equipFrom: (id, slot, fromKey) => equipFrom(id, slot, pc, fromKey),
       equippedCharges: (slot) => equippedCharges(db, pc, slot),
       useEquipped: (slot) => useEquipped(slot, pc),
       playerSheet: () => playerSheet(db, pc),
@@ -1559,6 +1606,9 @@ export function createGame(db, initialState, { onChange } = {}) {
     train,
     equipItem,
     equipPreview,
+    wornElsewhere,
+    equipFrom,
+    partyMembers: () => partyMembers(state),
     unequipSlot,
     playerSheet: (pc = null) => playerSheet(db, who(pc)),
     addBuff: (id, stacks = 1) => { applyEffects(ctx, [{ type: 'addBuff', buff: id, stacks }]); clampToMax(); commit(); }, // admin / console testing

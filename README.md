@@ -3476,6 +3476,11 @@ The character page's **Equipment** tab is one compact row per slot, so it fits a
   - For each piece, it lists the stats that would change if it were equipped, better in green and worse in red: attributes, HP/MP, the basic attack, combat numbers, damage-type stats, deck cards and the slot's encumbrance and arcana.
   - It works these out with `previewEquip()` in `gear.js` (`game.equipPreview(item, slot)`), which applies the same checks as equipping, so a piece that can't be equipped says why.
   - Equipping a two-handed weapon says what goes back to the pack.
+  - **🔁 Worn by others:** pieces that fit, worn by any other PC or pet (in the party or not; never companions' gear, which
+    the player can't touch, or anyone's own bound gear), each with its wearer, the stat changes and a **Take** button
+    (`game.wornElsewhere(slot)`, `game.equipFrom(item, slot, pc, fromKey)`). It moves the piece straight across. What
+    this character wore there goes to the giver if it fits the slot it came from (the button says **Swap**), else to
+    the pack. Not during a battle.
 - **Compare in shops:** every piece of gear a shop sells (special offers too) has a **Compare** button. It opens the
   same comparison inside the shop: pick a character (tabs, when the party has more than one), then for each of their
   slots the piece fits, what's equipped there now and the stats that would change, with Buy at the top. A special
