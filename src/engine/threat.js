@@ -18,7 +18,7 @@
 
 import { derive, rankOf, creatureSheet } from './combat/rules.js';
 import { playerSheet } from './gear.js';
-import { livingPcs, partyMembers, partyPets } from './party.js';
+import { livingPcs, partyCompanions, partyMembers, partyPets } from './party.js';
 import { random, weightedPick } from './rng.js';
 import { dungeonThreat } from './dungeon.js';
 import { encounterTable } from './mobTables.js';
@@ -33,13 +33,13 @@ export const EXTRA_MONSTER_CHANCE = 0.5;  // halved each time an extra monster j
 const MAX_STEPS = 500;
 
 /**
- * The party's part of the threat: { pcs (levels of living PCs), others (levels of living pets and NPC allies),
+ * The party's part of the threat: { pcs (levels of living PCs), others (levels of living pets, companions and NPC allies),
  * half (others / 2, rounded down), total (pcs + half) }. The Dead don't count.
  */
 export function partyThreat(db, state) {
   const level = (m) => derive(playerSheet(db, m)).level;
   const pcs = livingPcs(state).reduce((n, m) => n + level(m), 0);
-  let others = partyPets(state).filter((p) => !p.dead).reduce((n, m) => n + level(m), 0);
+  let others = [...partyPets(state), ...partyCompanions(state)].filter((p) => !p.dead).reduce((n, m) => n + level(m), 0);
   for (const id of state.party?.followers ?? []) { const npc = db.npcs?.[id]; if (npc) others += derive(creatureSheet(npc)).level; } // escorted NPCs
   for (const c of state.party?.companions ?? []) others += Number(c.level ?? 0); // called creatures
   const half = Math.floor(others / 2);

@@ -40,6 +40,7 @@ import { deleteCharacter, isDiscovered, listCharacters, newCharacterSlot, newSta
 import { battleRoster, blockedBasics, playerAct, playerOptions, startAutoBattle, startBattle } from './combat/battle.js';
 import { creatureSheet, DEFEAT_HP_FRACTION, derive, xpForLevel } from './combat/rules.js';
 import { gainXp } from './combat/experience.js';
+import { companionBehaviorsOf } from './combat/behaviors.js';
 import { GENDERS, newPlayer, regenerate } from './combat/player.js';
 import { isFood, recordMeal } from './foods.js';
 import { fillStranger, rollStranger } from './strangers.js';
@@ -53,7 +54,9 @@ import {
   hireCompanion, hireInfo, homeLocation, isHome, keyOf, livingPcs, memberByKey, mountCapacity, partyMembers,
   partyPcs as pcsOf, partyPets, payFastTravel, pcKey, petKey, removeFromParty, reviveAll, syncParty, tavernHere,
   companionLeaves, MAIN_ID, leaderOf, setLeader, petIdsOf, petSlotsOf,
+  companionsAway, companionsWaitingHere, partyCompanions, partySize, isCompanionNpc,
 } from './party.js';
+import { companionGearScore, companionLock, companionsVisitTrainers, primaryAttributes } from './companions.js';
 
 /** Basic discoveries: chance per Explore = Explores here since the last discovery ÷ this (586 ≈ 30 Explores on average). */
 const DISCOVERY_RAMP = 586;
@@ -133,6 +136,7 @@ export function createGame(db, initialState, { onChange } = {}) {
     runHooks(ctx, loc, 'enter', { from: from === id ? null : from }); // location event hooks (hooks.js)
     checkQuestZones(ctx); // quests that must stay in one zone
     checkEscorts(ctx); // escort quests whose destination this is
+    if (from !== id) companionsVisitTrainers(ctx, npcsHere()); // companions may train with a class trainer here (companions.js)
     startQueued(); // e.g. an enter hook with a "startEncounter" effect (monsters waiting at a cemetery)
   }
 
@@ -528,10 +532,11 @@ export function createGame(db, initialState, { onChange } = {}) {
     commit();
   }
   /** A PC's or pet's behaviors (null = the defaults), and setting them: game.setBehaviors(list, key). */
-  function behaviorsFor(key = null) { return who(key)?.behaviors ?? null; }
+  function behaviorsFor(key = null) { const w = who(key); return isCompanionNpc(w) ? companionBehaviorsOf(w, db.companions?.[w.template]) : w?.behaviors ?? null; }
   function setBehaviors(list, key = null) {
     const w = who(key);
     if (!w) return;
+    if (companionLock(w)) return companionLock(w);
     if (Array.isArray(list) && list.length) w.behaviors = structuredClone(list); else delete w.behaviors;
     commit();
   }
@@ -591,6 +596,12 @@ export function createGame(db, initialState, { onChange } = {}) {
       list.push({ key: `object:${id}`, kind: 'objects', id, name: o.name ?? id, side: 'neutral', object: true,
         interact: canInteract(id), note: state.scene?.object === id ? '👀 Examining' : null, marks: serviceMarks('objects', id) });
     }
+    // Companions waiting here (back at their own home after falling, or left at Home): they can rejoin.
+    for (const pc of companionsWaitingHere(db, state)) {
+      const d = derive(playerSheet(db, pc));
+      list.push({ key: `waiting:${pc.id}`, kind: 'player', id: pc.id, name: pc.name, side: 'neutral', level: d.level, hp: pc.hp, maxHp: d.maxHp, mp: pc.mp, maxMp: d.maxMp,
+        buffs: [], icon: pc.icon, rejoin: !state.battle && !state.scene, note: '⏳ Waiting to rejoin the party' });
+    }
     // Companions for hire at a tavern here (not already with the party): talk to them to hire them.
     for (const id of forHire()) {
       const tpl = db.companions[id];
@@ -626,9 +637,9 @@ export function createGame(db, initialState, { onChange } = {}) {
     return {
       key: keyOf(state, m), kind: pet ? 'monsters' : 'player', id: pet ? (db.pets?.[m.template]?.monster ?? m.template) : (m === state.player ? MAIN_ID : m.id),
       name: m.name, side: 'player', level: d.level, hp: m.dead ? 0 : m.hp, maxHp: d.maxHp, mp: m.mp, maxMp: d.maxMp,
-      buffs: activeBuffs(db, m), controlled: true, pet: pet ? m.id : null, icon: pet ? null : m.icon,
+      buffs: activeBuffs(db, m), controlled: !m.npc, companionNpc: Boolean(m.npc), pet: pet ? m.id : null, icon: pet ? null : m.icon,
       dead: Boolean(m.dead), status: m.dead ? '💀 Dead' : null,
-      note: pet && owner ? `🐾 ${owner.name}'s pet` : m.hire ? (m.hire.free ? '🤝 Friend' : '📜 Hired') : null,
+      note: pet && owner ? `🐾 ${owner.name}'s pet` : m.hire ? (m.hire.free ? '🤝 Companion (friend)' : '📜 Companion (hired)') : m.npc ? '🤝 Companion' : null,
     };
   }
 
@@ -858,10 +869,11 @@ export function createGame(db, initialState, { onChange } = {}) {
     who.forEach((x) => accrueTime(x));
     const sanctuary = Boolean(currentLocation()?.sanctuary);
     const cost = sanctuary ? 0 : REST_COST;
-    const healthy = !who.some(isHurt) && (pc || (!hurtFollowers().length && !partyPets(state).some(isHurt)));
+    const healthy = !who.some(isHurt) && (pc || (!hurtFollowers().length && ![...partyPets(state), ...partyCompanions(state)].some(isHurt)));
     const short = who.filter((x) => x.tu < cost);
     let reason = null;
     if (state.battle || state.scene) reason = 'Finish the current encounter first.';
+    else if (isCompanionNpc(pc)) reason = `${pc.name} is a companion: they rest when the party rests.`;
     else if (pc?.dead) reason = 'Resting won\'t bring back the Dead.';
     else if (healthy) reason = pc ? 'Already fully rested.' : 'The party is already fully rested.';
     else if (short.length) reason = pc || partyPcs().length === 1
@@ -876,7 +888,7 @@ export function createGame(db, initialState, { onChange } = {}) {
     if (!info.ok) return info.reason;
     const resting = pc ? [pc] : livingPcs(state);
     for (const x of resting) { spendTu(x, info.cost); healPc(x); }
-    if (!pc) { healFollowers(true); for (const pet of partyPets(state)) if (!pet.dead) healPc(pet); }
+    if (!pc) { healFollowers(true); for (const m of [...partyPets(state), ...partyCompanions(state)]) if (!m.dead) healPc(m); }
     const paid = info.cost ? ` (−${info.cost} TU${resting.length > 1 ? ' each' : ''})` : '';
     if (pc && partyPcs().length > 1) ctx.log(`${pcName(pc)} rests${paid} and is fully restored.`, 'rest');
     else ctx.log(info.sanctuary
@@ -941,6 +953,10 @@ export function createGame(db, initialState, { onChange } = {}) {
   /** Run battle-style effects on a character outside battle (heal, addBuff…) and story effects. */
   const onPcFor = (pc) => (effects) => asPc(pc, () => onPlayer((me, battle) => applyUseEffects(ctx, battle, me, null, effects), pc));
   /** Run fn with ctx.pc set: story effects ("you" gain a buff, learn a skill…) then work on that character. */
+  /** Run an action a character performs (gather, craft, use a skill): not for companions, who act on their own. */
+  function asActor(pc, fn) {
+    return companionLock(pc) ?? asPc(pc, fn);
+  }
   function asPc(pc, fn) {
     const before = ctx.pc;
     ctx.pc = pc;
@@ -965,6 +981,7 @@ export function createGame(db, initialState, { onChange } = {}) {
   function trainingBlocker(classId, pcIn = null) {
     const pc = who(pcIn);
     if (!pc || pc.isPet) return 'Pets can\'t train in classes.';
+    if (companionLock(pc)) return `${pc.name} is a companion: they train on their own when the party visits a trainer.`;
     if (state.battle) return "There's no training during a battle.";
     const trainer = currentTrainer();
     if (!trainer || !trainer.trains.includes(classId)) return 'This class needs a trainer.';
@@ -1090,6 +1107,7 @@ export function createGame(db, initialState, { onChange } = {}) {
   /** Use a character's equipped gear outside battle. */
   function useEquipped(slotId, pcIn = null) {
     const pc = who(pcIn);
+    if (companionLock(pc)) return companionLock(pc);
     const item = db.items?.[pc?.equipment?.[slotId]];
     if (state.battle) return 'Use items with the Use Item button during battle.';
     if (pc?.dead) return 'They are Dead.';
@@ -1119,6 +1137,7 @@ export function createGame(db, initialState, { onChange } = {}) {
   /** Set how many copies of a card are in the deck. Returns an error message or null. */
   function setDeckCount(actionId, count, pcIn = null) {
     const pc = who(pcIn);
+    if (companionLock(pc)) return companionLock(pc);
     if (state.battle) return "Decks can't be changed during a battle.";
     const info = deckInfo(pc);
     const n = Math.max(0, Math.min(info.available[actionId] ?? 0, Math.floor(count)));
@@ -1133,6 +1152,7 @@ export function createGame(db, initialState, { onChange } = {}) {
 
   /** Put every card you have back in the deck. */
   function resetDeck(pcIn = null) {
+    if (companionLock(who(pcIn))) return companionLock(who(pcIn));
     if (state.battle) return "Decks can't be changed during a battle.";
     delete who(pcIn).deck;
     commit();
@@ -1144,6 +1164,7 @@ export function createGame(db, initialState, { onChange } = {}) {
   /** Equip an item from the inventory (not during battle). Returns an error message or null. */
   function equipItem(itemId, slotId = null, pcIn = null) {
     const pc = who(pcIn);
+    if (companionLock(pc)) return companionLock(pc);
     if (state.battle) return "Gear can't be changed during a battle.";
     if (!pc) return 'Unknown character.';
     normalizeGear(db, state);
@@ -1166,6 +1187,7 @@ export function createGame(db, initialState, { onChange } = {}) {
   }
 
   function unequipSlot(slotId, pcIn = null) {
+    if (companionLock(who(pcIn))) return companionLock(who(pcIn));
     if (state.battle) return "Gear can't be changed during a battle.";
     const error = unequip(db, state, slotId, who(pcIn));
     if (!error) { clampToMax(); commit(); }
@@ -1327,6 +1349,14 @@ export function createGame(db, initialState, { onChange } = {}) {
     for (const pc of [state.player, ...Object.values(state.companions)]) { pc.skills ??= {}; pc.equipment ??= {}; pc.buffs ??= []; pc.classes ??= {}; if (pc.tu == null) Object.assign(pc, newTu(db)); }
     for (const pet of Object.values(state.pets)) { pet.equipment ??= {}; pet.buffs ??= []; }
     for (const pc of [state.player, ...Object.values(state.companions)]) { if (pc.petId && !state.pets[pc.petId]) pc.petId = null; if (pc.extraPets) pc.extraPets = pc.extraPets.filter((id) => state.pets[id]); }
+    // Companions from a template are NPCs now (party.js): no pets, can't lead, no hold on their own skills.
+    for (const pc of Object.values(state.companions)) {
+      if (!pc.template || !db.companions?.[pc.template]) continue;
+      pc.npc = true;
+      pc.petId = null; delete pc.extraPets;
+      if (state.party.leader === pc.id) delete state.party.leader;
+      if (pc.dead) { delete pc.dead; const d = derive(playerSheet(db, pc)); pc.hp = d.maxHp; pc.mp = d.maxMp; }
+    }
     syncParty(db, state);
     partyPcs().forEach((pc) => accrueTime(pc));
     if (state.battle && !state.battle.combatants?.length) state.battle = null;
@@ -1380,6 +1410,15 @@ export function createGame(db, initialState, { onChange } = {}) {
     isHome: () => isHome(db, state),
     homeLocation: () => homeLocation(db, state),
     companionsAtHome: () => companionsAtHome(state),
+    companionsAway: () => companionsAway(state),
+    companionsWaitingHere: () => companionsWaitingHere(db, state),
+    partyCompanions: () => partyCompanions(state),
+    isCompanion: (pc) => isCompanionNpc(who(pc)),
+    companionLock: (pc) => companionLock(who(pc)),
+    primaryAttributes: (pc) => primaryAttributes(db, who(pc)),
+    companionGearScore: (pc, itemId) => companionGearScore(db, who(pc), itemId, state),
+    /** A companion waiting here (after falling) joins the party again. */
+    rejoin: (id) => partyAction(() => addToParty(ctx, id)),
     addToParty: (id) => partyAction(() => addToParty(ctx, id)),
     removeFromParty: (id) => partyAction(() => removeFromParty(ctx, id)),
     setLeader: (id) => partyAction(() => setLeader(ctx, id)),
@@ -1452,22 +1491,23 @@ export function createGame(db, initialState, { onChange } = {}) {
     skillTeacher: () => (state.scene?.npc && !state.battle && teacherOf(db, state.scene.npc) ? state.scene.npc : null),
     skillTrainingOptions: (pc = null) => (state.scene?.npc ? trainingOptions(db, state, who(pc), state.scene.npc) : []),
     trainSkill: (skillId, pc = null, amount = null) => {
+      if (companionLock(who(pc))) return companionLock(who(pc));
       if (state.battle || !state.scene?.npc || !teacherOf(db, state.scene.npc)) return 'Talk to a skill trainer first.';
       return partyAction(() => trainSkill(ctx, who(pc), state.scene.npc, skillId, amount));
     },
     skillTraining: (pc = null) => trainingOf(who(pc)),
     gatheringOptions: (pc = null) => gatheringOptions(db, state, who(pc)),
-    gather: (key, pc = null) => skillAction(() => asPc(who(pc), () => gather(ctx, who(pc), key))),
+    gather: (key, pc = null) => skillAction(() => asActor(who(pc), () => gather(ctx, who(pc), key))),
     remainsOptions: (pc = null) => remainsOptions(db, state, who(pc)),
-    gatherRemains: (skillId, pc = null) => skillAction(() => asPc(who(pc), () => gatherRemains(ctx, who(pc), skillId))),
+    gatherRemains: (skillId, pc = null) => skillAction(() => asActor(who(pc), () => gatherRemains(ctx, who(pc), skillId))),
     patternsFor: (skillId) => patternsFor(db, state, skillId),
     craftInfo: (patternId, chosen = [], pc = null) => craftInfo(db, state, who(pc), patternId, chosen),
-    craft: (patternId, chosen = [], pc = null) => skillAction(() => asPc(who(pc), () => craftItem(ctx, who(pc), patternId, chosen))),
+    craft: (patternId, chosen = [], pc = null) => skillAction(() => asActor(who(pc), () => craftItem(ctx, who(pc), patternId, chosen))),
     enchantInfo: (patternId, pieceId, pc = null) => enchantInfo(db, state, who(pc), patternId, pieceId),
     enchantTargets: (patternId) => enchantTargets(db, state, patternId),
-    enchant: (patternId, pieceId, pc = null) => skillAction(() => asPc(who(pc), () => enchantPiece(ctx, who(pc), patternId, pieceId))),
+    enchant: (patternId, pieceId, pc = null) => skillAction(() => asActor(who(pc), () => enchantPiece(ctx, who(pc), patternId, pieceId))),
     skillUseInfo: (skillId, pc = null) => skillUseInfo(db, state, who(pc), skillId),
-    useSkill: (skillId, pc = null) => skillAction(() => (who(pc)?.dead ? 'They are Dead.' : asPc(who(pc), () => runSkill(ctx, who(pc), skillId, onPcFor(who(pc)))))),
+    useSkill: (skillId, pc = null) => skillAction(() => (who(pc)?.dead ? 'They are Dead.' : asActor(who(pc), () => runSkill(ctx, who(pc), skillId, onPcFor(who(pc)))))),
     currentNpc,
     // Gear pieces: sockets, gems, repairs
     piece: (id) => pieceOf(state, id),
@@ -1475,7 +1515,7 @@ export function createGame(db, initialState, { onChange } = {}) {
     insertGem: (id, index, gemId) => skillAction(() => insertGem(ctx, id, index, gemId)),
     removeGem: (id, index) => skillAction(() => removeGem(ctx, id, index)),
     repairInfo: (id, pc = null) => repairInfo(db, state, who(pc), id),
-    repair: (id, pc = null) => skillAction(() => repairPiece(ctx, who(pc), id)),
+    repair: (id, pc = null) => skillAction(() => companionLock(who(pc)) ?? repairPiece(ctx, who(pc), id)),
     currentShop,
     /** The NPC you're talking to runs the Auction House (auctionClient.js does the trading). */
     auctioneer: () => (!state.battle && !state.creating && currentNpc()?.auction ? currentNpc() : null),

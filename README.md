@@ -253,7 +253,8 @@ add or remove, or reset to the defaults:
 - heal itself at 40%;
 - engage, then attack cards, then basic attacks.
 
-Hired companions start with their template's `"behaviors"`, if it has any. In a fight, **▶ Auto-battle** (on the turn line)
+Companions fight on their template's `"behaviors"` (without the auto-battle stops), else: heal at 40%, engage, attack
+cards, basic attacks. The player can't change them. In a fight, **▶ Auto-battle** (on the turn line)
 lets the party's behaviors play out the rest of the battle at once, until it ends or a stop behavior says "⏸ Auto-battle
 stopped: you are at 28% HP. Your move."
 
@@ -1570,7 +1571,7 @@ Twelve trinkets with effects you won't find on other gear:
 | Mirror Shard | 25% when an attack misses you: the attacker is Overextended | – |
 | Hare's-Foot Charm | +5% luck, +10% flee chance | Leatherworking 2 |
 | Pocket Hourglass | +1 card in your opening hand | Jewelcrafting 3 |
-| Shepherd's Bell | Your pets and hired companions: +3 Max HP, +1 STR, +1 CON | Blacksmithing 2 |
+| Shepherd's Bell | Your pets and companions: +3 Max HP, +1 STR, +1 CON | Blacksmithing 2 |
 | Prospector's Pebble | +1 to every gathering skill you know | – |
 | Wayfarer's Compass | 15% chance an Explore counts twice toward travel distances | Jewelcrafting 2 |
 
@@ -1588,7 +1589,7 @@ Twelve trinkets with effects you won't find on other gear:
 **New mechanics behind them:**
 - **New bonus keys** (any `"bonuses"`): `fleeChance` (added to the flee roll), `handSize` (extra opening cards) and
   `exploreBonus` (chance an Explore counts twice toward travel; the party's best counts).
-- **`"partyBuffs"` on gear:** ongoing buffs that every pet and hired companion in the party has while the wearer has it
+- **`"partyBuffs"` on gear:** ongoing buffs that every pet and companion in the party has while the wearer has it
   on. They show as "from a party member's Shepherd's Bell".
 - **`oneOf` proc effect:** picks one of several outcomes by weight, safely inside battle (the story `random` effect
   isn't available there): `{ "type": "oneOf", "outcomes": [{ "weight": 2, "text": "…", "effects": [...] }, …] }`.
@@ -1795,29 +1796,54 @@ bottom says so; the next change sends it again.
 
 ## Party: companions, pets, mounts and fast travel
 
-The party is your main character, any **companions** (extra player characters) and each character's chosen **pet**.
-You control all of them: open anyone's page by clicking them in the sidebar (chips at the top switch between party
-members). Gear, skills, classes, deck and TU are per character; the inventory and money are shared. In battle you
-choose an action for each of them on their turn ("Bram's turn"). The code is in `src/engine/party.js`.
+The party is your main character, any **recruited PCs** (strangers who joined), any **companions** and each PC's chosen
+**pet**. Open anyone's page by clicking them in the sidebar (chips at the top switch between party members). The code is
+in `src/engine/party.js` and `src/engine/companions.js`.
+
+- **PCs** (the main character and recruited strangers): you control them. Gear, skills, classes, deck and TU are per
+  character; the inventory and money are shared. In battle you choose an action for each of them on their turn.
+- **Companions** (Bram, Wren, Kestrel, Brother Anselm, Bosun Tarry, Espin) are **NPCs**, not PCs: they travel and fight
+  with the party for longer than an escort, but the game runs them. Their Summary, Equipment, Skills, Behaviors and Deck
+  tabs can be looked at but not changed (a 🤝 banner says so). They have no TU and no pets, can't lead, don't gather,
+  craft or use skills on command, and fight on their own behaviors (auto-battle stops are ignored for them).
 
 **Companions** (`content/companions/`):
 
 ```json
 { "id": "bram", "name": "Bram", "icon": "🪓", "level": 1,
-  "attributes": { "strength": 26 }, "classes": { "warrior": 1 }, "skills": { "foraging": 1 },
+  "attributes": { "strength": 26 }, "primaryAttributes": ["strength", "constitution", "dexterity"],
+  "classes": { "warrior": 1 }, "skills": { "foraging": 1 }, "home": "rusty_flagon",
   "equipment": ["rusty_sword"], "faction": "greenwood_village", "freeAt": "honored",
   "hire": { "price": 40, "currency": "gold", "days": 3 } }
 ```
+
+- **Growing:** companions take a full share of XP and level up. Each has three **primary attributes**
+  (`"primaryAttributes"`, else its three highest attributes); the editor ticks them like a monster's.
+  - **Class trainers:** when the party arrives somewhere an NPC `"trains"` classes, each companion with level points
+    has a 50% chance to spend them all there, in a class the trainer teaches whose attribute points can land on one of
+    its primaries (a fixed `"attribute"`, or a `"from"` list holding one; random-only classes don't count). It sticks
+    with the class it has the most levels in.
+  - **Gear:** a companion gets a random piece of gear on each level up, and a 3% chance after each won battle it fought
+    in. The piece fits one of its slots, has a rolled rarity (Common 55, Uncommon 28, Rare 12, Epic 4, Legendary 1,
+    falling back to commoner when nothing fits) and a gear level of at most its level + 2; every socket gets a random
+    gem that fits, and there's a 35% chance of a modifier (sometimes two). It puts the piece on only if it scores higher
+    than what's in that slot and stays within its encumbrance and arcana limits; the old piece is thrown away, and so is
+    a piece it doesn't want.
+  - **Score** = gear level × (1 + 0.25 × rarity step: Common 0 … Legendary 4) + 2 × the piece's bonus to its primary
+    attributes + 0.5 × its bonus to other attributes (an empty slot is 0; a broken piece counts half).
 
 - **Hiring:** at a location with `"tavern": { "name": "The Rusty Flagon", "companions": ["bram"] }`, the companions
   for hire stand in the sidebar like NPCs. **💬 Talk** to one to hear their `"greeting"` and see their level, classes,
   attributes, gear and terms, with a **🤝 Hire** (or **Join**, when free) button. The example tavern is **The Rusty Flagon**, a
   non-explorable Sanctuary off the Guild Hall, with Bram and Wren. A hired companion stays for `days` real-time days (default 3), then goes back to
-  that tavern. Their starting gear is theirs: it can't be taken off them and leaves with them (gear you gave them comes back).
+  that tavern for good.
 - **Free:** with a `faction`, once the party is `freeAt` (default Honored) or better with it, the companion joins for
   free and stays while that lasts (a contract that runs out while you're that friendly turns into this).
 - **Permanent:** the effect `{ "type": "gainCompanion", "companion": "bram" }` (e.g. the end of a quest chain).
-- **Falling:** a hired companion who falls goes back to their tavern (hire them again). Anyone else is **Dead**: they
+- **Falling:** a companion who falls is never Dead: it is carried back to its **home** (`"home"`, else its tavern, else
+  where it joined), healed, and waits there. At that place it shows in the sidebar (⏳ Waiting to rejoin) with a
+  **🤝 Rejoin** button, free (a hired one while its contract runs; the contract keeps ticking). Menu → 👥 Party lists
+  companions waiting elsewhere. A **PC** who falls is **Dead**: they
   stay in the party, greyed out and marked Dead in the sidebar, but can't fight or act until revived (the
   `{ "type": "revive", "hp": 0.25 }` effect: the example **Revival Draught** and **Resurrection** skill) or until
   the whole party falls (everyone wakes up at Home). Resting doesn't revive.
@@ -1829,10 +1855,10 @@ choose an action for each of them on their turn ("Bram's turn"). The code is in 
 
 **Leadership** is a **passive** skill (skill `"type": "passive"`). The first character is free; each one beyond that
 and beyond the party's best Leadership gives every member a stack of the **Disorganized** debuff (−1 to every
-attribute per stack): **stacks = PCs − 1 − best Leadership** (never below 0). Pets don't count. Only your starting
-character begins with Leadership 1 (`game.json`: `"player": { "skills": { "leadership": 1 } }`); companions have only
-the skills their entry lists. So with Leadership 1 you can take one companion freely; a second needs Leadership 2
-(the example Potion of Leadership).
+attribute per stack): **stacks = ⌊PCs + companions ÷ 2 − 1 − best Leadership⌋** (never below 0): a companion counts as
+**half** a member. Pets don't count. Only your starting character begins with Leadership 1 (`game.json`:
+`"player": { "skills": { "leadership": 1 } }`); companions' Leadership doesn't help. So with Leadership 1 you can take
+two companions (or one more PC) freely. Companions also count **half** toward the party's threat (with pets and allies).
 
 **Pets** (`content/pets/`) are creatures in the party without skills, classes or level points. They gain XP and
 levels. Their stats, attack, cards and innate buffs come from a monster at the pet's level; their gear slots come from
@@ -1854,8 +1880,9 @@ a **body type** (`content/bodyTypes/`: `{ "id": "quadruped", "slots": ["head", "
   straight to any discovered place it can reach, for **1 TU from each PC per 5 Explores** the trip would normally take
   (shortest route, rounded up; Explores already made here count).
 
-Save data: `state.companions` (companion PCs), `state.party.members` (who's in the party), `state.pets`,
-and each character's `petId` and `dead`.
+Save data: `state.companions` (companions, `npc: true`, and recruited PCs), `state.party.members` (who's in the
+party), `state.pets`, and each character's `petId`, `dead` and (a companion away from the party) `waitAt`. Older saves'
+companions become NPCs on load: they lose their pets and the lead, and a Dead one is healed.
 
 ## Travel distances
 

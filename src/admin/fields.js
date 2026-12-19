@@ -895,11 +895,14 @@ export const KIND_FIELDS = {
     { key: 'gender', label: 'Gender', type: 'select', options: ['male', 'female'] },
     { key: 'level', label: 'Level', type: 'number', placeholder: '0' },
     { key: 'attributes', label: 'Attributes', type: 'json', rows: 1, placeholder: '{ "strength": 26, "constitution": 24 }', help: 'Anything left out is 20 (average).' },
+    { key: 'primaryAttributes', label: 'Primary attributes', type: 'checks', options: Object.entries(ATTRIBUTES).map(([key, info]) => ({ value: key, label: info.short, title: key })),
+      help: 'Tick three: the companion trains classes that raise them and prefers gear that adds to them. None ticked = its three highest attributes.' },
+    { key: 'home', label: 'Home', type: 'ref', kind: 'locations', help: 'Where it goes to recover when it falls, and waits to rejoin. Blank = its tavern, else where it joined.' },
     { key: 'classes', label: 'Class levels', type: 'json', rows: 1, placeholder: '{ "warrior": 1 }', help: 'Trained when they join (random attribute gains, like the player\'s).' },
-    { key: 'skills', label: 'Skill levels', type: 'json', rows: 1, placeholder: '{ "foraging": 1 }', help: 'Companions start with only these (the Leadership 1 from game.json is for the starting character only).' },
-    { key: 'equipment', label: 'Starting gear', type: 'refList', kind: 'items', help: 'Gear they wear when they join. A hired companion\'s own gear can\'t be taken off them and leaves with them.' },
+    { key: 'skills', label: 'Skill levels', type: 'json', rows: 1, placeholder: '{ "foraging": 1 }', help: 'Companions start with only these (the Leadership 1 from game.json is for the starting character only), and the player can\'t train them.' },
+    { key: 'equipment', label: 'Starting gear', type: 'refList', kind: 'items', help: 'Gear they wear when they join. Companions manage their own gear: they replace it with better pieces they find as they level up.' },
     { key: 'levelPoints', label: 'Unspent level points', type: 'number', placeholder: '0' },
-    behaviorsField('Their starting behaviors for auto-battle (the player can change them on the character\'s Behaviors tab). Blank = the usual defaults.'),
+    behaviorsField('How they fight (the game runs companions; the player can\'t change this). Auto-battle stop behaviors are ignored. Blank = heal when hurt, engage, special attacks, basic attacks.'),
     {
       key: 'hire', label: 'Hiring', type: 'group', columns: 3, help: 'At a tavern that lists them. Days are real-time days.',
       fields: [

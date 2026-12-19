@@ -11,7 +11,7 @@
 //
 // The game fills these in for every log line and for scene text, choices, descriptions and quest text in the UI.
 
-import { leaderOf, partyName, partyPcs, pronounsOf } from './party.js';
+import { leaderOf, partyName, partySize, pronounsOf } from './party.js';
 
 const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 
@@ -25,10 +25,10 @@ export function narrate(state, text) {
       case 'leader': case 'Leader': return leader.name ?? 'The adventurer';
       case 'party': return partyName(state, false);
       case 'Party': return partyName(state, true);
-      case 'its': case 'Its': { const v = partyPcs(state).length > 1 ? 'its' : p.his; return k === 'Its' ? cap(v) : v; }
-      case 'it': case 'It': { const v = partyPcs(state).length > 1 ? 'it' : p.him; return k === 'It' ? cap(v) : v; }
-      case 'they': case 'They': { const v = partyPcs(state).length > 1 ? 'it' : p.he; return k === 'They' ? cap(v) : v; }
-      case 'itself': return partyPcs(state).length > 1 ? 'itself' : p.himself;
+      case 'its': case 'Its': { const v = partySize(state) > 1 ? 'its' : p.his; return k === 'Its' ? cap(v) : v; }
+      case 'it': case 'It': { const v = partySize(state) > 1 ? 'it' : p.him; return k === 'It' ? cap(v) : v; }
+      case 'they': case 'They': { const v = partySize(state) > 1 ? 'it' : p.he; return k === 'They' ? cap(v) : v; }
+      case 'itself': return partySize(state) > 1 ? 'itself' : p.himself;
       case 's': return p.plural ? '' : 's';
       case 'is': return p.plural ? 'are' : 'is';
       case 'was': return p.plural ? 'were' : 'was';

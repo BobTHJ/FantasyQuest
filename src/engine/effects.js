@@ -19,7 +19,7 @@ import { changeFactionStat, statDef } from './factionStats.js';
 import { noteLuck, partyLuck, rollLucky } from './luck.js';
 import { learnSkill, masterworkOf, summonCompanion } from './skills.js';
 import { isDiscovered, markDiscovered } from './state.js';
-import { gainCompanion, companionLeaves, gainPet, homeLocation, leaderOf, partyMembers, partyPcs, recruitStranger, reviveEffect } from './party.js';
+import { gainCompanion, companionLeaves, gainPet, homeLocation, leaderOf, partyMembers, partyPcs, partyPeople, recruitStranger, reviveEffect } from './party.js';
 import { recordMeal } from './foods.js';
 import { noteDroppedGear } from './gearModifiers.js';
 import { noteGot } from './ripening.js';
@@ -144,7 +144,7 @@ export const effectTypes = {
   addBuff: {
     apply(ctx, e) {
       if (e.party && !ctx.forOnePc) {
-        for (const pc of partyPcs(ctx.state).filter((p) => !p.dead)) effectTypes.addBuff.apply({ ...ctx, pc, forOnePc: true }, e);
+        for (const pc of partyPeople(ctx.state).filter((p) => !p.dead)) effectTypes.addBuff.apply({ ...ctx, pc, forOnePc: true }, e);
         return;
       }
       const def = ctx.db.buffs?.[e.buff];
@@ -225,7 +225,7 @@ export const effectTypes = {
   // A meal that isn't an item (see foods.js): { "type": "eatFood", "food": "village_feast", "name": "Village Feast", "icon": "🍲", "party": true }
   eatFood: {
     apply: (ctx, e) => {
-      const eaters = e.party ? partyPcs(ctx.state).filter((p) => !p.dead) : [me(ctx)];
+      const eaters = e.party ? partyPeople(ctx.state).filter((p) => !p.dead) : [me(ctx)];
       for (const pc of eaters) recordMeal(ctx.state, e.food, pc, e);
     },
   },

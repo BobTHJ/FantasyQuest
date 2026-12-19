@@ -372,8 +372,9 @@ export function mountUI(root, game, { problems = { errors: [], warnings: [] }, a
 
   /** Open a creature's stats popup, or (with a buff index) that buff's detail popup. */
   function inspect(key, buffIndex = null) {
+    if (String(key).startsWith('waiting:')) { show({ type: 'character', pc: `pc:${String(key).slice(8)}`, tab: 'summary' }); return; } // a companion waiting to rejoin
     if (buffIndex != null) inspectingBuff = { key, index: buffIndex };
-    else if (game.roster().find((r) => r.key === key)?.controlled) {
+    else if (game.roster().find((r) => r.key === key && (r.controlled || r.companionNpc))) {
       // Player characters get their full page (Summary / Equipment / Deck); others get a popup.
       show({ type: 'character', pc: key, tab: view.type === 'character' ? view.tab : 'summary' });
       return;
@@ -1323,9 +1324,9 @@ function creatureSidebar(game, edit, inspect) {
 }
 
 function creatureCard(game, c, edit, inspect) {
-  const who = c.controlled ? game.member(c.key)?.who : null;
+  const who = c.controlled || c.companionNpc ? game.member(c.key)?.who : null;
   const portrait = c.kind === 'player'
-    ? iconForEntry('player', { name: c.name, icon: who?.icon ?? game.state.player.icon }, 'player')
+    ? iconForEntry('player', { name: c.name, icon: who?.icon ?? c.icon ?? game.state.player.icon }, 'player')
     : c.pet && who ? icon(game.db, { kind: 'pets', id: who.template }) : icon(game.db, { kind: c.kind, id: c.id });
   const meta = c.status
     ? [c.status]
@@ -1362,6 +1363,7 @@ function creatureCard(game, c, edit, inspect) {
       serviceLines(c.marks),
       c.buffs?.length > 0 && el('div', { class: 'buff-row' }, c.buffs.map((b, i) => buffChip(game.db, b, () => inspect?.(c.key, i)))),
       c.talk && el('button', { class: 'small talk-btn', onclick: (e) => { e.stopPropagation(); if (c.kind === 'companions') game.talkToHire(c.id); else game.talkTo(c.id); } }, '💬 Talk'),
+      c.rejoin && el('button', { class: 'small primary talk-btn', onclick: (e) => { e.stopPropagation(); const err = game.rejoin(c.id); if (err) alertLine(err); } }, '🤝 Rejoin'),
     ),
   );
 }
@@ -1840,25 +1842,45 @@ function characterView(gameIn, view, edit, setTab, close, switchTo) {
   if (!p) return el('section', { class: 'panel-view' }, el('p', {}, 'They are no longer with the party.'), el('button', { onclick: close }, 'Close'));
   const tabs = PC_TABS.filter((t) => !(t.pcOnly && p.isPet));
   const tab = tabs.find((t) => t.id === view.tab) ?? tabs[0];
-  const members = [...gameIn.partyPcs(), ...gameIn.pets().filter((pet) => gameIn.partyPcs().some((pc) => gameIn.petIdsOf(pc).includes(pet.id)))];
+  const members = [...gameIn.partyPcs(), ...gameIn.partyCompanions(), ...gameIn.pets().filter((pet) => gameIn.partyPcs().some((pc) => gameIn.petIdsOf(pc).includes(pet.id)))];
+  const locked = gameIn.companionLock(p);
   return el('section', { class: 'panel-view' },
     el('div', { class: 'bar' },
       memberPortrait(game, p),
-      el('h2', {}, p.name, el('span', { class: 'muted' }, ` · level ${p.stats?.level ?? 0}${p.isPet ? ' · pet' : ''}`), p.dead && el('span', { class: 'dead-badge' }, '💀 Dead')),
+      el('h2', {}, p.name, el('span', { class: 'muted' }, ` · level ${p.stats?.level ?? 0}${p.isPet ? ' · pet' : locked ? ' · companion' : ''}`), p.dead && el('span', { class: 'dead-badge' }, '💀 Dead')),
       el('button', { class: 'small', onclick: close }, '✕ Close'),
     ),
     members.length > 1 && el('nav', { class: 'member-chips', 'aria-label': 'Party members' }, members.map((m) => {
       const key = gameIn.pcKeyOf(m);
       return el('button', { class: `member-chip${m === p ? ' active' : ''}${m.dead ? ' dead' : ''}`, onclick: () => switchTo(key) },
-        m.isPet ? '🐾 ' : '', m === gameIn.leader() ? `${m.name} (leader)` : m.name);
+        m.isPet ? '🐾 ' : m.npc ? '🤝 ' : '', m === gameIn.leader() ? `${m.name} (leader)` : m.name);
     })),
     el('nav', { class: 'kind-tabs pc-tabs', role: 'tablist' },
       tabs.map((t) => el('button', {
         class: t.id === tab.id ? 'tab active' : 'tab', role: 'tab', 'aria-selected': String(t.id === tab.id),
         onclick: () => setTab(t.id),
       }, t.label))),
-    el('div', { class: 'scroll-area' }, tab.render(game, edit, view)),
+    locked && companionBanner(gameIn, p),
+    el('div', { class: 'scroll-area' }, locked ? readOnly(tab.render(game, edit, view)) : tab.render(game, edit, view)),
   );
+}
+
+/** What a companion is and how it grows, above each of its tabs. */
+function companionBanner(g, p) {
+  const prim = g.primaryAttributes(p).map((a) => ATTRIBUTES[a]?.label ?? a.charAt(0).toUpperCase() + a.slice(1)).join(', ');
+  const away = p.waitAt && !g.state.party.members.includes(p.id);
+  return el('div', { class: 'field-help companion-banner' },
+    el('b', {}, `🤝 ${p.name} is a companion. `),
+    `The game runs them: their gear, cards, tactics and training can be looked at but not changed. Primary attributes: ${prim}. `,
+    'They train at class trainers the party visits, find gear as they level up (and sometimes after a won battle), and count as half a member for Leadership and threat.',
+    away && el('div', {}, `⏳ Waiting at ${g.db.locations?.[p.waitAt]?.name ?? p.waitAt} to rejoin the party.`));
+}
+
+/** Disable every control inside a companion's tab (visible but not changeable). */
+function readOnly(content) {
+  const box = el('div', { class: 'companion-locked' }, content);
+  for (const c of box.querySelectorAll('button, select, input, textarea')) { c.disabled = true; c.title = 'Companions choose for themselves'; }
+  return box;
 }
 
 // ---- Character panel ----
@@ -3376,7 +3398,7 @@ function hireOffer(game) {
       el('div', { class: 'small-text' }, [classes && `Classes: ${classes}`, attrs && `Attributes: ${attrs}`, gear && `Gear: ${gear}`].filter(Boolean).join(' · ')),
       el('div', { class: 'small-text' }, o.free
         ? el('b', {}, `Joins for free (the party is friends with ${faction?.name ?? t.faction}) and stays while that lasts.`)
-        : `Contract: ${formatPrice(db, o.price, o.currency)} for ${formatDays(o.days)}. Hired companions are full party members; when the contract ends or they fall, they come back here.`),
+        : `Contract: ${formatPrice(db, o.price, o.currency)} for ${formatDays(o.days)}. Companions fight beside the party but choose their own gear and tactics. If they fall they come back here to recover and can rejoin while the contract lasts; when it ends they come back for good.`),
       faction && !o.free && el('div', { class: 'muted small-text' }, `Joins for free at ${rankOf(o.freeAt).label} with ${faction.name}.`),
       leadershipLine(game, null),
       o.reason && el('p', { class: 'field-help' }, o.reason)),
@@ -3406,14 +3428,15 @@ function partyPanel(g, edit, nav) {
   const act = (fn) => { const err = fn(); if (err) alertLine(err); };
   const d = g.disorganization();
   const leader = g.leader();
-  const pcs = [leader, ...g.partyPcs().filter((p) => p !== leader)];
+  const pcs = [leader, ...g.partyPcs().filter((p) => p !== leader), ...g.partyCompanions()];
   const waiting = g.companionsAtHome();
+  const away = g.companionsAway();
   const busy = Boolean(state.scene || state.battle);
   const petNote = (pc) => { const ps = g.petIdsOf(pc).map((id) => state.pets?.[id]).filter(Boolean); return ps.length ? `🐾 ${ps.map((pet) => `${pet.name}${db.pets?.[pet.template]?.mount ? ' (mount)' : ''}`).join(', ')}` : null; };
   const note = (pc) => [pc !== state.player && g.contractLine(pc), petNote(pc)].filter(Boolean).join(' · ');
   return [
     el('p', { class: d.stacks ? 'warn-line' : 'muted small-text' },
-      `🧭 ${d.pcs} character${d.pcs === 1 ? '' : 's'} in the party · best Leadership ${d.leadership}`,
+      `🧭 ${d.pcs} character${d.pcs === 1 ? '' : 's'}${d.companions ? ` + ${d.companions} companion${d.companions === 1 ? '' : 's'} (half each)` : ''} in the party · best Leadership ${d.leadership}`,
       d.stacks ? ` · everyone is Disorganized ×${d.stacks} (−${d.stacks} to all attributes). Raise Leadership or leave someone at Home.` : ' · no penalty'),
     el('p', { class: 'field-help' }, home
       ? 'The party is at Home: choose its leader here, and which companions (with their pets) come along. Those left behind wait here.'
@@ -3423,7 +3446,7 @@ function partyPanel(g, edit, nav) {
     el('ul', { class: 'entries members' }, pcs.map((pc) => memberRow(g, pc, [
       pc === leader && el('span', { class: 'leader-badge', title: 'Party leader' }, '👑 Leader'),
       el('button', { class: 'small', onclick: () => nav.openCharacter(g.pcKeyOf(pc)) }, 'Open'),
-      pc !== leader && !pc.dead && el('button', { class: 'small', disabled: !home || busy, title: home ? `Make ${pc.name} the party leader` : 'Only at Home', onclick: () => act(() => g.setLeader(pc === state.player ? null : pc.id)) }, '👑 Make leader'),
+      pc !== leader && !pc.dead && !pc.npc && el('button', { class: 'small', disabled: !home || busy, title: home ? `Make ${pc.name} the party leader` : 'Only at Home', onclick: () => act(() => g.setLeader(pc === state.player ? null : pc.id)) }, '👑 Make leader'),
       home && pcs.length > 1 && el('button', { class: 'small', disabled: busy, onclick: () => act(() => g.removeFromParty(pc === state.player ? 'player' : pc.id)) }, 'Leave at Home'),
     ], note(pc)))),
     waiting.length > 0 && [
@@ -3432,6 +3455,14 @@ function partyPanel(g, edit, nav) {
         el('button', { class: 'small', onclick: () => nav.openCharacter(g.pcKeyOf(pc)) }, 'Open'),
         el('button', { class: 'small primary', disabled: !home || Boolean(state.scene || state.battle), title: home ? '' : 'Only at Home', onclick: () => act(() => g.addToParty(pc === state.player ? 'player' : pc.id)) }, 'Add to party'),
       ], note(pc)))),
+    ],
+    away.length > 0 && [
+      el('h3', {}, 'Waiting elsewhere'),
+      el('p', { class: 'field-help' }, 'Companions who fell went back to their own home to recover. Go there to pick them up again.'),
+      el('ul', { class: 'entries members' }, away.map((pc) => memberRow(g, pc, [
+        el('button', { class: 'small', onclick: () => nav.openCharacter(g.pcKeyOf(pc)) }, 'Open'),
+        el('button', { class: 'small primary', disabled: state.location !== pc.waitAt || busy, title: state.location === pc.waitAt ? '' : `At ${db.locations?.[pc.waitAt]?.name ?? pc.waitAt}`, onclick: () => act(() => g.rejoin(pc.id)) }, 'Rejoin'),
+      ], [`⏳ at ${db.locations?.[pc.waitAt]?.name ?? pc.waitAt}`, g.contractLine(pc)].filter(Boolean).join(' · ')))),
     ],
   ];
 }

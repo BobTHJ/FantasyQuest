@@ -2,6 +2,7 @@
 
 import { playerSheet } from '../gear.js';
 import { leaderOf, partyMembers } from '../party.js';
+import { companionLeveledUp } from '../companions.js';
 import { derive, FLED_CREATURE_XP, FLED_MEMBER_SHARE, formatXp, LEVEL_POINTS_PER_LEVEL, MONSTER_RANKS, QUEST_XP_BASE, STORY_XP_BASE, xpForKill as baseXp, xpForLevel } from './rules.js';
 
 // Elites are worth 2× XP and bosses 5× (MONSTER_RANKS).
@@ -78,7 +79,7 @@ export function shareXp(ctx, amount) {
 
 /** The living PCs' average level, at least 1 (the baseline for non-combat XP). */
 export function averagePartyLevel(ctx) {
-  const pcs = partyMembers(ctx.state).filter((m) => !m.dead && !m.isPet);
+  const pcs = partyMembers(ctx.state).filter((m) => !m.dead && !m.isPet && !m.npc);
   const avg = pcs.length ? pcs.reduce((n, m) => n + Number(m.stats?.level ?? 0), 0) / pcs.length : 0;
   return Math.max(1, avg);
 }
@@ -104,14 +105,16 @@ export function gainXp(ctx, amount, note = '', who = null, p = ctx.pc ?? leaderO
 
   // XP counts within the level: each level-up spends what it costs and keeps the rest.
   let level = p.stats.level ?? 0;
+  const before = level;
   while (p.xp >= xpForLevel(level + 1)) {
     p.xp = round4(p.xp - xpForLevel(level + 1));
     level += 1;
     if (p.isPet) { ctx.log(`Level up! ${p.name} is now level ${level}.`, 'levelup'); continue; }
     p.levelPoints = (p.levelPoints ?? 0) + LEVEL_POINTS_PER_LEVEL;
-    ctx.log(`Level up! ${p.name} is now level ${level} and gained a level point to train in a class.`, 'levelup');
+    ctx.log(p.npc ? `Level up! ${p.name} is now level ${level}.` : `Level up! ${p.name} is now level ${level} and gained a level point to train in a class.`, 'levelup');
   }
   p.stats.level = level;
+  if (p.npc && level > before) companionLeveledUp(ctx, p, level - before); // a companion finds gear as it grows (companions.js)
 }
 
 /** XP progress for display: { level, xp (within this level), next (what the next level costs), needed, fraction } */

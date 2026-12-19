@@ -16,7 +16,7 @@ import { activeBuffs, gearSheet, playerSheet } from '../gear.js';
 import { addBuff, grantedBuffs, isGranted, tickBuffs } from '../buffs.js';
 import { refreshCombatant } from './combatant.js';
 import { ACTIONS, isActive, isEngaged, performSpecial, specialTargets, whyUnavailable } from './actions.js';
-import { behaviorsOf, chooseByBehaviors, DEFAULT_BEHAVIORS } from './behaviors.js';
+import { behaviorsOf, chooseByBehaviors, companionBehaviorsOf, DEFAULT_BEHAVIORS } from './behaviors.js';
 import { buildDeck, countList, creatureDeck, deckCounts, draw, DRAW_PER_ROUND, HAND_START, playCard } from './deck.js';
 import { applyKillReputation, applyZoneKillReputation } from '../reputation.js';
 import { recordRemains } from '../skills.js';
@@ -29,7 +29,8 @@ import { applyUseEffects } from './useItem.js';
 import { actionCost, creatureSheet, derive, rankOf, COMBAT_MP_REGEN_SHARE, DEFAULT_ATTACK, DEFEAT_HP_FRACTION, randAp } from './rules.js';
 import { random } from '../rng.js';
 import { awardBattleXp, characterOf } from './experience.js';
-import { companionLeaves, leaderOf, livingPcs, petIdsOf, memberByKey, mountOf, partyPcs, petMonster, reviveAll, homeLocation } from '../party.js';
+import { companionFalls, leaderOf, livingPcs, petIdsOf, memberByKey, mountOf, partyCompanions, partyPcs, partySize, petMonster, reviveAll, homeLocation } from '../party.js';
+import { companionBattleSpoils } from '../companions.js';
 import { dismount, syncMounts } from './actions.js';
 import { PROC_EFFECTS, triggerProcs } from './procs.js';
 import { isFood, recordMeal } from '../foods.js';
@@ -39,8 +40,12 @@ const round2 = (x) => Math.round(x * 100) / 100; // keeps fractional AP free of 
 const MAX_STEPS = 2000; // safety net against endless loops
 
 export const playerOf = (battle) => battle.combatants.find((c) => c.uid === 'p') ?? battle.combatants.find((c) => c.kind === 'player');
+/** Is this combatant the player's to command (a PC or pet; not a companion, an escort or a summon)? */
+export const isControlled = (c) => Boolean(c.controlled || (c.kind === 'player' && !c.npcCompanion));
 /** Everyone the player controls (PCs and pets). Older saved battles: the player character. */
-const controlledOf = (battle) => battle.combatants.filter((c) => c.controlled || c.kind === 'player');
+const controlledOf = (battle) => battle.combatants.filter(isControlled);
+/** Party characters with save data (PCs, pets and NPC companions): they keep HP, MP and buffs after the fight. */
+const charactersOf = (battle) => battle.combatants.filter((c) => c.side === 'player' && (isControlled(c) || c.npcCompanion));
 /** NPCs fighting on the player's side (escorted quest NPCs). They act on their own. */
 const alliesOf = (battle) => battle.combatants.filter((c) => c.side === 'player' && c.kind === 'npcs');
 const companionsOf = (battle) => battle.combatants.filter((c) => c.companion);
@@ -149,6 +154,19 @@ export function startBattle(ctx, { monsters = [], foes: extra = [], allies: help
     return [c];
   });
 
+  // NPC companions (party.js): party characters the game runs, on their own behaviors (the player can't change them).
+  const npcCompanions = partyCompanions(state).filter((pc) => !pc.dead).map((pc) => {
+    const c = combatant(db, `pc:${pc.id}`, 'player', 'player', pc.id, gearSheet(db, pc), pc.name, activeBuffs(db, pc));
+    c.npcCompanion = true;
+    c.behaviors = companionBehaviorsOf(pc, db.companions?.[pc.template]);
+    c.gearTags = gearTagsOf(db, pc);
+    c.properName = true;
+    dealCards(c, deckCounts(db, pc));
+    c.hp = Math.min(pc.hp, c.maxHp);
+    c.mp = Math.min(pc.mp, c.maxMp);
+    return c;
+  });
+
   // Name duplicates "Wolf A", "Wolf B", ...
   const list = [...monsters.map((m) => (typeof m === 'string' ? { kind: 'monsters', id: m } : { kind: 'monsters', ...m })), ...extra]
     .filter((f) => db[f.kind]?.[f.id]);
@@ -206,7 +224,7 @@ export function startBattle(ctx, { monsters = [], foes: extra = [], allies: help
   });
 
   for (const c of [...pcs, ...pets]) if (revivedUids.has(c.uid)) c.hp = c.maxHp; // revived for the match: full HP
-  const combatants = [...pcs, ...pets, ...allies, ...companions, ...helping, ...foes];
+  const combatants = [...pcs, ...pets, ...npcCompanions, ...allies, ...companions, ...helping, ...foes];
 
   // Stances: everyone knows the basic ones plus what their gear/classes/nature teach; they start Balanced unless
   // something gives them an alternate starting stance.
@@ -370,13 +388,14 @@ export function run(ctx) {
     if (outcome) return finish(ctx, outcome);
 
     const actor = nextActor(battle);
-    const mine = actor.controlled || actor.kind === 'player';
+    const mine = isControlled(actor);
     if (mine && !battle.auto) {
       battle.turn = actor.uid;
       return;
     }
     // Monsters, NPCs, escorts, and the party on auto-battle: their behaviors pick the action (behaviors.js).
-    const choice = chooseByBehaviors(battle, actor, ctx.db, ctx.state);
+    let choice = chooseByBehaviors(battle, actor, ctx.db, ctx.state);
+    if (choice.stop && !isControlled(actor)) choice = { action: 'wait', target: null }; // only the player's own hand back control
     if (choice.stop) {
       battle.auto = false;
       ctx.log(`⏸ Auto-battle stopped: ${choice.stop}. The party awaits orders.`, 'system');
@@ -516,7 +535,7 @@ function finish(ctx, outcome) {
   state.battle = null;
   if (battle.challenge) return finishChallenge(ctx, battle, outcome);
   // Each PC and pet keeps their HP, MP and buffs from the fight (gear buffs come from the gear), then counts this combat.
-  const fought = controlledOf(battle).map((c) => ({ c, who: characterOf(state, c) })).filter((x) => x.who);
+  const fought = charactersOf(battle).map((c) => ({ c, who: characterOf(state, c) })).filter((x) => x.who);
   for (const { c, who } of fought) {
     who.hp = Math.max(0, c.hp);
     who.mp = c.mp;
@@ -579,33 +598,32 @@ function finish(ctx, outcome) {
     }
     recordWin(db, state, battle.encounterId); // quest "win" goals
     applyEffects(ctx, db.encounters[battle.encounterId]?.onVictory);
+    companionBattleSpoils(ctx, fought.filter((x) => x.c.hp > 0).map((x) => x.who)); // companions may find gear (companions.js)
   } else if (outcome === 'escape') {
-    ctx.log(partyPcs(state).length > 1 ? 'The party gets away.' : `${leaderOf(state).name} gets away.`, 'system');
+    ctx.log(partySize(state) > 1 ? 'The party gets away.' : `${leaderOf(state).name} gets away.`, 'system');
     awardBattleXp(ctx, battle); // party members who stayed still earn XP for kills
   } else {
     awardBattleXp(ctx, battle);
-    ctx.log(partyPcs(state).length > 1 ? 'The whole party has fallen…' : `${leaderOf(state).name} has been defeated…`, 'hurt');
+    ctx.log(partySize(state) > 1 ? 'The whole party has fallen…' : `${leaderOf(state).name} has been defeated…`, 'hurt');
     partyDefeated(ctx); // escorts fail (before waking up somewhere else)
+    for (const { c, who } of fought) if (c.hp <= 0 && who.npc) companionFalls(ctx, who); // fallen companions go to their own home
     applyEffects(ctx, db.encounters[battle.encounterId]?.onDefeat);
     reviveAll(ctx, DEFEAT_HP_FRACTION); // everyone wakes up at Home, the Dead too
-    ctx.log(partyPcs(state).length > 1 ? 'Some time later the party wakes up at Home, battered but alive.' : `Some time later ${leaderOf(state).name} wakes up, battered but alive.`, 'system');
+    ctx.log(partySize(state) > 1 ? 'Some time later the party wakes up at Home, battered but alive.' : `Some time later ${leaderOf(state).name} wakes up, battered but alive.`, 'system');
     ctx.enterLocation(homeLocation(db, state));
     return;
   }
-  // Anyone who fell (the party fought on, or got away): Dead until revived. Hired companions go back to their tavern.
+  // Anyone who fell (the party fought on, or got away): Dead until revived. Companions go back to their own home.
   for (const { c, who } of fought) {
     if (c.hp > 0) continue;
-    if (!who.isPet && who.hire) {
-      companionLeaves(ctx, who.id, `💀 ${who.name} has fallen. They are carried back to ${db.locations?.[who.hire.tavern]?.name ?? 'their tavern'} and must be hired again.`);
-      continue;
-    }
+    if (!who.isPet && who.npc) { companionFalls(ctx, who); continue; }
     who.dead = true;
     who.hp = 0;
     ctx.log(`💀 ${who.name} is Dead until revived.`, 'hurt');
   }
   // Escaped by a Scroll of Homecoming: everyone lands at Home, Exhausted.
   if (outcome === 'escape' && battle.recallHome) {
-    for (const pc of partyPcs(state)) addBuff(db, (pc.buffs ??= []), 'exhausted');
+    for (const pc of [...partyPcs(state), ...partyCompanions(state)]) addBuff(db, (pc.buffs ??= []), 'exhausted');
     state.lostIn = null;
     const home = homeLocation(db, state);
     if (state.location !== home) ctx.enterLocation(home);
@@ -617,7 +635,7 @@ function finish(ctx, outcome) {
 function challengeSnapshot(state) {
   const keep = (who) => structuredClone({ hp: who.hp, mp: who.mp, buffs: who.buffs ?? [], dead: Boolean(who.dead) });
   const chars = {};
-  for (const pc of partyPcs(state)) chars[pc === state.player ? 'p' : `pc:${pc.id}`] = keep(pc);
+  for (const pc of [...partyPcs(state), ...partyCompanions(state)]) chars[pc === state.player ? 'p' : `pc:${pc.id}`] = keep(pc);
   for (const pet of Object.values(state.pets ?? {})) chars[`pet:${pet.id}`] = keep(pet);
   return {
     chars,
@@ -646,9 +664,9 @@ function finishChallenge(ctx, battle, outcome) {
     if (snap.companions) state.party.companions = snap.companions;
   }
   const enc = db.encounters[battle.encounterId];
-  if (outcome === 'victory') ctx.log(partyPcs(state).length > 1 ? '🏆 The party wins the match!' : `🏆 ${leaderOf(state).name} wins the match!`, 'victory');
-  else if (outcome === 'escape') ctx.log(partyPcs(state).length > 1 ? 'The party withdraws from the match.' : `${leaderOf(state).name} withdraws from the match.`, 'system');
-  else ctx.log(partyPcs(state).length > 1 ? 'The party loses the match.' : `${leaderOf(state).name} loses the match.`, 'hurt');
+  if (outcome === 'victory') ctx.log(partySize(state) > 1 ? '🏆 The party wins the match!' : `🏆 ${leaderOf(state).name} wins the match!`, 'victory');
+  else if (outcome === 'escape') ctx.log(partySize(state) > 1 ? 'The party withdraws from the match.' : `${leaderOf(state).name} withdraws from the match.`, 'system');
+  else ctx.log(partySize(state) > 1 ? 'The party loses the match.' : `${leaderOf(state).name} loses the match.`, 'hurt');
   ctx.log('Everyone is restored to how they were before the match.', 'system');
   awardBattleXp(ctx, battle);
   if (outcome === 'victory') recordWin(db, state, battle.encounterId); // quest "win" goals (a challenge win still counts)
@@ -674,8 +692,9 @@ export function battleRoster(battle) {
     targetedBy: battle.combatants.filter((o) => o.meleeTarget === c.uid && isActive(o)).map((o) => o.name),
     engagedWith: battle.combatants.filter((o) => o !== c && isActive(o) && isEngaged(battle, c, o)).map((o) => o.name),
     status: c.hp <= 0 ? 'defeated' : c.fled ? 'fled' : null,
-    ally: c.side === 'player' && !c.controlled && c.kind !== 'player',
-    controlled: Boolean(c.controlled || c.kind === 'player'),
+    ally: c.side === 'player' && !isControlled(c),
+    controlled: isControlled(c),
+    companionNpc: Boolean(c.npcCompanion),
     pet: c.pet ?? null,
     mounted: Boolean(c.stanceRules?.mounted),
     rank: c.rank ?? null,

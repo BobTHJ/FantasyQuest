@@ -7,7 +7,13 @@
 // main character can wait at Home like anyone else (the party always keeps at least one PC). Every player character (PC) has its own TU, gear, skills, classes and deck; the player
 // controls all of them (and their pets) in battle. Inventory and money are shared.
 //
-// COMPANIONS (content/companions/): templates for extra PCs.
+// COMPANIONS (content/companions/) are NPCs, not PCs: they travel and fight with the party for longer than an escort,
+//   but the game runs them. The player can look at their deck, gear, behaviors and skills but not change them; they
+//   fight on their own behaviors, gain XP (a full share) and level up, train classes and get gear on their own
+//   (companions.js). They have no TU and no pets, can't lead, and count as half a member for Leadership and threat.
+//   pc.npc = true marks one. RECRUITED STRANGERS (recruitStranger) are PCs: they live in state.companions too, but
+//   without a template or the npc mark, and the player controls them like the main character.
+//   Templates:
 //   { "id": "bram", "name": "Bram", "icon": "🪓", "description": "…", "level": 2,
 //     "attributes": { "strength": 26 }, "classes": { "warrior": 1 }, "skills": { "leadership": 1 },
 //     "equipment": ["rusty_sword"], "faction": "greenwood_village", "freeAt": "honored",
@@ -19,8 +25,10 @@
 //   - Free: with "faction" set, once the party's reputation with that faction reaches "freeAt" (a rank or a number,
 //     default "honored") the companion joins for free and stays as long as the reputation stays that high.
 //   - Permanent: the effect { "type": "gainCompanion", "companion": "bram" } (quest chains, story choices).
-//   - Killed: a hired companion goes back to its tavern (hire again). Anyone else is Dead until revived (the
-//     "revive" effect: items, the Resurrection skill) or until the whole party falls (everyone wakes up at Home).
+//   - Killed: a companion goes back to its own home (companionHome: the template's "home", else its tavern, else where
+//     it joined), healed, and waits there (pc.waitAt); the party can pick it up again there, free (a hired one while its
+//     contract runs). A PC is Dead until revived (the "revive" effect: items, the Resurrection skill) or until the
+//     whole party falls (everyone wakes up at Home).
 //   - HOME (state.home, set by a "setHome" effect; else game.json "respawnLocation", else the start location): where the party wakes up after a defeat. There
 //     the party can be changed: companions taken out wait at Home until they're added back.
 //
@@ -40,7 +48,7 @@
 //
 // LEADERSHIP (a passive skill): the first PC is free; every PC beyond that and beyond the best Leadership level among
 //   them gives every member a stack of the "disorganized" debuff (−1 to all attributes per stack):
-//   stacks = PCs − 1 − best Leadership. Pets don't count. Only the main character starts with Leadership 1
+//   stacks = ⌊PCs + companions ÷ 2 − 1 − best Leadership⌋ (companions count half). Pets don't count. Only the main character starts with Leadership 1
 //   (game.json "player": { "skills": { "leadership": 1 } }); companions have only the skills their entry gives.
 //
 // Save data: state.companions = { id: pc }, state.party.members = [companion ids in the party],
@@ -71,6 +79,7 @@ export const DEFAULT_CONTRACT_DAYS = 3;
 export const DEFAULT_FREE_AT = 'honored';
 export const FAST_TRAVEL_EXPLORES = 5;
 export const LEADERSHIP = 'leadership';
+export const COMPANION_WEIGHT = 0.5; // a companion counts as half a party member (Leadership, threat)
 export const DISORGANIZED = 'disorganized';
 export const REVIVE_HP = 0.25; // share of max HP a revived character comes back with
 
@@ -142,26 +151,35 @@ export function pronounsOf(pc) {
 }
 
 /** The party, as a subject: the leader's name alone, or "the party" when there are several PCs. Takes singular verbs. */
-export const partyName = (state, cap = false) => (partyPcs(state).length > 1 ? (cap ? 'The party' : 'the party') : leaderOf(state).name);
+export const partyName = (state, cap = false) => (partySize(state) > 1 ? (cap ? 'The party' : 'the party') : leaderOf(state).name);
 export const keyOf = (state, who) => (who?.isPet ? petKey(who) : pcKey(who));
 
 /** Is the main character with the party (not waiting at Home)? */
 export const mainInParty = (state) => Boolean(state.player) && !state.party?.mainAtHome;
 
-/** The party's PCs: the main character first (if not at Home), then companions in the party (dead ones too). */
+/** Is this an NPC companion (not a PC: the game runs it)? */
+export const isCompanionNpc = (pc) => Boolean(pc && !pc.isPet && pc.npc);
+
+/** The party's PCs: the main character first (if not at Home), then recruited PCs in the party (dead ones too). */
 export function partyPcs(state) {
-  const comps = (state.party?.members ?? []).map((id) => state.companions?.[id]).filter(Boolean);
+  const comps = (state.party?.members ?? []).map((id) => state.companions?.[id]).filter((pc) => pc && !pc.npc);
   if (!mainInParty(state) && comps.length) return comps;
   return [state.player, ...comps]; // (a party is never empty: with nobody else, the main character comes along)
 }
+/** NPC companions travelling with the party. */
+export const partyCompanions = (state) => (state.party?.members ?? []).map((id) => state.companions?.[id]).filter(isCompanionNpc);
+/** PCs and companions in the party (everyone but pets). */
+export const partyPeople = (state) => [...partyPcs(state), ...partyCompanions(state)];
+/** How many people the party has, for "the party" vs a name in narration. */
+export const partySize = (state) => partyPcs(state).length + partyCompanions(state).length;
 export const livingPcs = (state) => partyPcs(state).filter((pc) => !pc.dead);
 
 /** Pets in the party: each party PC's chosen pet. */
 export function partyPets(state) {
   return partyPcs(state).flatMap((pc) => petIdsOf(pc).map((id) => state.pets?.[id])).filter(Boolean);
 }
-/** Everyone the player controls: PCs and their pets. */
-export const partyMembers = (state) => [...partyPcs(state), ...partyPets(state)];
+/** Everyone in the party: PCs, companions and the PCs' pets. */
+export const partyMembers = (state) => [...partyPcs(state), ...partyCompanions(state), ...partyPets(state)];
 
 /** The PC whose chosen pet this is, or null. */
 export function ownerOf(state, petId) {
@@ -171,8 +189,36 @@ export function ownerOf(state, petId) {
 /** Companions waiting at Home (owned, not in the party). */
 export function companionsAtHome(state) {
   const inParty = new Set(state.party?.members ?? []);
-  const waiting = Object.values(state.companions ?? {}).filter((pc) => !inParty.has(pc.id));
+  const waiting = Object.values(state.companions ?? {}).filter((pc) => !inParty.has(pc.id) && !pc.waitAt);
   return partyPcs(state).includes(state.player) ? waiting : [state.player, ...waiting];
+}
+
+/** NPC companions waiting somewhere other than Home (back at their own home after falling): [pc]. */
+export const companionsAway = (state) => Object.values(state.companions ?? {}).filter((pc) => pc.waitAt && !(state.party?.members ?? []).includes(pc.id));
+
+/** Companions waiting at this location (Home or their own home): they can rejoin here. */
+export function companionsWaitingHere(db, state) {
+  return Object.values(state.companions ?? {}).filter((pc) => isCompanionNpc(pc) && !(state.party?.members ?? []).includes(pc.id)
+    && (pc.waitAt ?? homeLocation(db, state)) === state.location);
+}
+
+/** Where a companion goes when it falls: the template's "home", else its tavern, else where it joined, else Home. */
+export function companionHome(db, state, pc) {
+  const tpl = db.companions?.[pc?.template];
+  for (const id of [tpl?.home, pc?.hire?.tavern, pc?.joinedAt]) if (id && db.locations?.[id]) return id;
+  return homeLocation(db, state);
+}
+
+/** A companion fell in battle: it is carried back to its home, healed, and waits there to rejoin. */
+export function companionFalls(ctx, pc) {
+  const { db, state } = ctx;
+  const home = companionHome(db, state, pc);
+  state.party.members = state.party.members.filter((x) => x !== pc.id);
+  delete pc.dead;
+  const d = derive(playerSheet(db, pc));
+  pc.hp = d.maxHp; pc.mp = d.maxMp;
+  if (home === homeLocation(db, state)) delete pc.waitAt; else pc.waitAt = home;
+  ctx.log(`💀 ${pc.name} has fallen. They are carried back to ${label(db.locations?.[home], home)} to recover, and can rejoin the party there.`, 'hurt', { kind: 'companions', id: pc.template ?? pc.id });
 }
 
 // A character can make another place Home with the effect { "type": "setHome" } (e.g. signing a guild register): state.home.
@@ -234,6 +280,7 @@ export function petSlotsOf(db, pc) {
 
 /** Put a pet in one of a PC's pet slots (0 = the main slot; null pet = empty it). A pet belongs to one PC at a time. */
 export function assignPet(ctx, pcIdOrKey, petId, slot = 0) {
+  if (isCompanionNpc(pcById(ctx.state, pcIdOrKey))) return 'Companions don\'t keep pets.';
   const { db, state } = ctx;
   if (state.battle) return 'Not during a battle.';
   const pc = pcById(state, pcIdOrKey);
@@ -266,7 +313,7 @@ export function createCompanion(db, state, tpl, { bound = false } = {}) {
     attack: { ...PLAYER_START.attack, ...(tpl.attack ?? {}) },
   };
   const pc = {
-    id: tpl.id, template: tpl.id,
+    id: tpl.id, template: tpl.id, npc: true, joinedAt: state.location ?? null,
     race: tpl.race && db.races?.[tpl.race] ? tpl.race : null,
     gender: tpl.gender ?? null,
     name: tpl.name ?? tpl.id,
@@ -336,7 +383,7 @@ export function hireInfo(db, state, id) {
   const have = state.inventory[terms.currency] ?? 0;
   let reason = null;
   if (state.battle || (state.scene && state.scene.hire !== id)) reason = 'Finish the current encounter first.';
-  else if (state.companions?.[id]) reason = state.party.members.includes(id) ? 'Already in the party.' : 'Already with the party (waiting at Home).';
+  else if (state.companions?.[id]) reason = state.party.members.includes(id) ? 'Already in the party.' : `Already with the party (waiting at ${label(db.locations?.[state.companions[id].waitAt ?? homeLocation(db, state)], 'Home')}).`;
   else if (!free && have < terms.price) reason = `Not enough ${label(db.items?.[terms.currency], terms.currency)}.`;
   return { tpl, ...terms, free, freeAt: freeJoinValue(tpl), reason };
 }
@@ -390,7 +437,7 @@ export function recruitStranger(ctx, e = {}) {
   const id = `stranger_${state.strangerSeq}`;
   const race = db.races?.[s.race];
   const pc = createCompanion(db, state, { id, name: s.name, race: s.race, gender: s.gender, icon: race?.icon ?? '🧑', level: Math.max(0, Math.floor(Number(e.level ?? 0))) });
-  delete pc.template; // not from a companion template
+  delete pc.template; delete pc.npc; delete pc.joinedAt; // a PC, not an NPC companion from a template
   addCompanion(ctx, pc);
   delete state.stranger;
   ctx.log(`${pc.name} joins the party!`, 'reward');
@@ -475,6 +522,16 @@ export function contractLine(db, state, pc) {
 export function addToParty(ctx, id) {
   const { db, state } = ctx;
   if (state.battle || state.scene) return 'Finish the current encounter first.';
+  const npc = state.companions?.[id];
+  if (isCompanionNpc(npc) && npc.waitAt) {
+    // A companion back at its own home after falling: picked up there.
+    if (state.party.members.includes(id)) return 'Already in the party.';
+    if (state.location !== npc.waitAt) return `${npc.name} is waiting at ${label(db.locations?.[npc.waitAt], npc.waitAt)}.`;
+    delete npc.waitAt;
+    state.party.members.push(id);
+    ctx.log(`${npc.name} rejoins the party.`, 'system', { kind: 'companions', id: npc.template ?? id });
+    return null;
+  }
   if (!isHome(db, state)) return 'The party can only be changed at Home.';
   if (id === MAIN_ID || id === 'p') {
     if (mainInParty(state) || partyPcs(state).includes(state.player)) return 'Already in the party.';
@@ -557,9 +614,11 @@ export function reviveAll(ctx, fraction) {
 /** How many PCs the party has beyond its best Leadership: the stacks of "disorganized" everyone gets. */
 export function disorganization(db, state) {
   const pcs = partyPcs(state);
+  const companions = partyCompanions(state).length;
   const lead = Math.max(0, ...livingPcs(state).map((pc) => skillLevel(db, pc, LEADERSHIP).total));
-  // The first character is free: stacks = PCs − 1 − best Leadership (pets don't count).
-  return { pcs: pcs.length, leadership: lead, stacks: db.buffs?.[DISORGANIZED] ? Math.max(0, pcs.length - 1 - lead) : 0 };
+  // The first character is free: stacks = ⌊PCs + companions ÷ 2 − 1 − best Leadership⌋ (pets don't count).
+  const size = pcs.length + companions * COMPANION_WEIGHT;
+  return { pcs: pcs.length, companions, size, leadership: lead, stacks: db.buffs?.[DISORGANIZED] ? Math.max(0, Math.floor(size - 1 - lead)) : 0 };
 }
 
 /** Store each member's Disorganized stacks (shown as an ongoing debuff; see activeBuffs). */
@@ -578,7 +637,7 @@ export function syncParty(db, state) {
   for (const m of [state.player, ...Object.values(state.companions ?? {}), ...Object.values(state.pets ?? {})]) {
     const n = inParty.has(m) ? stacks : 0;
     if (n) m.disorganized = n; else delete m.disorganized;
-    const mine = inParty.has(m) && (m.isPet || m.hire) ? auras : [];
+    const mine = inParty.has(m) && (m.isPet || m.npc) ? auras : [];
     if (mine.length) m.partyAuras = mine; else delete m.partyAuras;
     if (!m.isPet && m.extraPets?.length) { const keep = petSlotsOf(db, m) - 1; if (m.extraPets.length > keep) m.extraPets = m.extraPets.slice(0, Math.max(0, keep)); if (!m.extraPets.length) delete m.extraPets; }
     // Class abilities with "petBonuses" (Houndmaster): the owner's class makes their pet stronger.
@@ -602,7 +661,7 @@ export function syncParty(db, state) {
 /** Capacity of the party's (living) mounts, and how many need carrying (PCs + escorted NPCs). */
 export function mountCapacity(db, state) {
   const capacity = partyPets(state).filter((p) => !p.dead).reduce((s, p) => s + Math.max(0, Number(mountOf(db, p)?.capacity ?? 0)), 0);
-  const riders = partyPcs(state).length + (state.party?.followers ?? []).filter((id) => db.npcs?.[id]).length;
+  const riders = partySize(state) + (state.party?.followers ?? []).filter((id) => db.npcs?.[id]).length;
   return { capacity, riders, ok: capacity > 0 && capacity >= riders };
 }
 

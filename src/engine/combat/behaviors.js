@@ -176,6 +176,11 @@ export const DEFAULT_PC_BEHAVIORS = [
   { type: 'engage', target: 'random' }, { type: 'specialAttack', target: 'myTarget' }, { type: 'basicAttack', target: 'myTarget' },
 ];
 
+/** An NPC companion's list when it has none of its own (no auto-battle stops: the game always runs it). */
+export const DEFAULT_COMPANION_BEHAVIORS = [
+  { type: 'healSelf', hp: 40 }, { type: 'engage', target: 'random' }, { type: 'specialAttack', target: 'myTarget' }, { type: 'basicAttack', target: 'myTarget' },
+];
+
 const num = (x, d) => (x == null || x === '' || Number.isNaN(Number(x)) ? d : Number(x));
 const hpPct = (c) => 100 * share(c);
 
@@ -273,7 +278,7 @@ export function chooseByBehaviors(battle, actor, db, state = null, list = actor.
   const known = actor.knownStances ?? [];
   if (!canMove(actor) && known.includes('balanced') && actor.stance !== 'balanced' && dc.stance('balanced')) return pick(dc.stance('balanced'));
   if (known.includes('flying') && actor.stance !== 'flying' && opponents(battle, actor).some(isFlying) && dc.stance('flying')) return pick(dc.stance('flying'));
-  if (actor.controlled || actor.kind === 'player') {
+  if (actor.controlled || (actor.kind === 'player' && !actor.npcCompanion)) {
     // Out of reach (e.g. every enemy is flying) but someone in the party can still get at them, or draw one down with
     // a Taunt: wait for the turn and let them, rather than stopping auto-battle. A long stalemate still stops it.
     if (partyCanReach(battle, actor, db, state) && (battle.autoIdle = (battle.autoIdle ?? 0) + 1) <= 6 * allies(battle, actor).length) {
@@ -312,6 +317,13 @@ export function behaviorsOf(entryOrCharacter, { pc = false } = {}) {
   const flee = Number(entryOrCharacter?.ai?.fleeBelow ?? 0);
   if (!pc && flee > 0) return [{ type: 'fleeBelowHp', hp: Math.round(flee * 100) }, ...DEFAULT_BEHAVIORS.slice(1)];
   return pc ? DEFAULT_PC_BEHAVIORS : null;
+}
+
+/** An NPC companion's behaviors: its own (or its template's) without the auto-battle stops, else the companion defaults. */
+export function companionBehaviorsOf(pc, tpl = null) {
+  const src = Array.isArray(pc?.behaviors) && pc.behaviors.length ? pc.behaviors : tpl?.behaviors;
+  const own = (Array.isArray(src) ? src : []).filter((b) => BEHAVIORS[b?.type] && BEHAVIORS[b.type].group !== 'auto');
+  return own.length ? own : DEFAULT_COMPANION_BEHAVIORS;
 }
 
 export { ACTIONS, isActive };

@@ -131,6 +131,9 @@ export function normalizeGear(db, state, rng = random) {
   return changed;
 }
 
+/** The NPC companion wearing this piece, or null. */
+const companionWearing = (state, id) => Object.values(state.companions ?? {}).find((pc) => pc.npc && Object.values(pc.equipment ?? {}).includes(id)) ?? null;
+
 /** Every character that can wear gear: the main character, companions and pets. */
 const everyone = (state) => [state.player, ...Object.values(state.companions ?? {}), ...Object.values(state.pets ?? {})].filter(Boolean);
 
@@ -278,6 +281,7 @@ export function insertGem(ctx, id, index, gemId) {
   const socket = piece?.sockets?.[index];
   const gem = db.items?.[gemId]?.gem;
   if (state.battle) return 'Not during a battle.';
+  if (companionWearing(state, id)) return `${companionWearing(state, id).name} is a companion: they look after their own gear.`;
   if (!socket) return 'No such socket.';
   if (!gem || !(state.inventory[gemId] > 0)) return "The party doesn't have that gem.";
   if (!gemFits(gem.color, socket.color)) return `A ${GEM_COLORS[gem.color]?.label ?? gem.color} gem doesn't fit a ${GEM_COLORS[socket.color]?.label ?? socket.color} socket.`;
@@ -295,6 +299,7 @@ export function removeGem(ctx, id, index) {
   const piece = pieceOf(state, id);
   const socket = piece?.sockets?.[index];
   if (state.battle) return 'Not during a battle.';
+  if (companionWearing(state, id)) return `${companionWearing(state, id).name} is a companion: they look after their own gear.`;
   if (!socket?.gem) return 'That socket is empty.';
   const gemId = socket.gem;
   socket.gem = null;

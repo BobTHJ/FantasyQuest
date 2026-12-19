@@ -13,7 +13,7 @@
 import { weatherAt } from './calendar.js';
 import { zoneOfLocation } from './zoneStates.js';
 import { applyEffects } from './effects.js';
-import { partyPcs } from './party.js';
+import { partyPeople } from './party.js';
 
 /** Is this PC wearing any gear with the tag (e.g. "warm")? */
 export function wearsTag(db, pc, tag) {
@@ -34,7 +34,7 @@ export function applyHazards(ctx) {
       if (hz.protectedText) ctx.log(hz.protectedText, 'system');
       continue;
     }
-    const exposed = hz.wornTag ? partyPcs(state).filter((pc) => !pc.dead && !wearsTag(db, pc, hz.wornTag)) : null;
+    const exposed = hz.wornTag ? partyPeople(state).filter((pc) => !pc.dead && !wearsTag(db, pc, hz.wornTag)) : null;
     if (exposed && !exposed.length) { if (hz.protectedText) ctx.log(hz.protectedText, 'system'); continue; }
     if (hz.text) ctx.log(hz.text, 'hurt');
     if (hz.buff) {

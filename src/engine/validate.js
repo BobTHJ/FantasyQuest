@@ -608,6 +608,14 @@ export function validate(db, { onRef = null } = {}) {
     if (!c.name) warnings.push(`${at}: has no "name"`);
     if (c.level !== undefined && !(Number.isInteger(c.level) && c.level >= 0)) errors.push(`${at}: "level" should be a whole number, 0 or more`);
     for (const k of Object.keys(c.attributes ?? {})) if (!ATTRIBUTES[k]) errors.push(`${at}: unknown attribute "${k}"`);
+    if (c.primaryAttributes !== undefined) {
+      if (!Array.isArray(c.primaryAttributes)) errors.push(`${at}: "primaryAttributes" should be a list of attributes`);
+      else {
+        for (const k of c.primaryAttributes) if (!ATTRIBUTES[k]) errors.push(`${at} › primaryAttributes: unknown attribute "${k}"`);
+        if (c.primaryAttributes.length !== 3) warnings.push(`${at}: companions should have three "primaryAttributes" (this has ${c.primaryAttributes.length})`);
+      }
+    } else warnings.push(`${at}: no "primaryAttributes": its three highest attributes are used`);
+    if (c.home) ref(`${at} › home`, 'locations', c.home);
     for (const [cls, n] of Object.entries(c.classes ?? {})) { ref(`${at} › classes`, 'classes', cls); if (!(Number.isInteger(n) && n >= 0)) errors.push(`${at} › classes: "${cls}" level should be a whole number`); }
     for (const [sk, n] of Object.entries(c.skills ?? {})) { ref(`${at} › skills`, 'skills', sk); if (!(Number.isInteger(n) && n >= 0)) errors.push(`${at} › skills: "${sk}" level should be a whole number`); }
     for (const id of c.equipment ?? []) {
@@ -876,7 +884,7 @@ export function validate(db, { onRef = null } = {}) {
       if (b.stance) ref(at, 'stances', b.stance);
       if (b.type === 'useCard') { if (!b.card) warnings.push(`${at}: "useCard" has no "card" chosen, so it never does anything`); else ref(at, 'actions', b.card); }
       if (b.tag && !ACTION_TAGS[b.tag] && !Object.values(db.actions ?? {}).some((x) => (x.tags ?? []).includes(b.tag))) warnings.push(`${at}: no card has the tag "${b.tag}"`);
-      if (kind !== 'companions' && def.group === 'auto') warnings.push(`${at}: "${b.type}" only does anything for the player's characters (auto-battle)`);
+      if (def.group === 'auto') warnings.push(`${at}: "${b.type}" only does anything for the player's characters (auto-battle)`);
     });
   }
 
