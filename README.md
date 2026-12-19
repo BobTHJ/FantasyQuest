@@ -3194,7 +3194,7 @@ A warm, dry frontier south of the Kedric Valley, at levels 7–12. The Guard's b
 - the Sphinx (11)
 - Solithra (12) and the Sun Unbound (13)
 
-**Recruits** (level 4):
+**Recruits** (level 0):
 - Clan scout (Clans 3,000)
 - Lamplighter acolyte (Lamplighters 3,000)
 - Lizardfolk reed-warden (after the Chalk Pilgrim)
@@ -3306,6 +3306,9 @@ gives **Into the Teeth** (after The Defence of Derrick's Mill).
   parts, ending with the Hollow King); The Bound Ancestors (two parts); The Moot of the Peaks. Repeatables: Break the
   Tithe, Wardens' Contract, Den Cull (daily); Break the Legion, The Drake Hunt, The Hollow Heart Grows Back, The King
   Returns (weekly).
+- **Recruits** (level-0 strangers, once each): a Greyhelm forge apprentice (a dwarf, in Greyhelm Hold, after Shelter and
+  Friendly with the Greyhelm), a Hollow Eye youngster (human or orc, on the Warring Ridges, Hollow Eye 500+) and a freed
+  tithe captive (any race, on the Hollowcrown Road, after The Ledger).
 - **Classes:** Hunter (Huntmaster Sigrun, after Tracks in the Snow), Rimewarden (Warden Kira, after the Sealed Deepgate),
   Spiritbinder (Ancestor-Speaker Orla, after Voices from the North).
 - **The Hollow King:** three phases (at 75%, 50% and 25% HP). Burning **Phylactery Shards** (found in the Undercroft's
