@@ -93,7 +93,7 @@ export const effectTypes = {
       inv[e.item] = (inv[e.item] ?? 0) + count;
       noteGot(ctx.db, ctx.state, e.item, count); // items that ripen start their clock (ripening.js)
       discover(ctx, 'items', e.item, { quiet: true });
-      ctx.log(`{Party} receives ${label(ctx.db.items[e.item], e.item)}${count > 1 ? ` ×${count}` : ''}.`, 'reward', { kind: 'items', id: e.item });
+      ctx.log(`{Party} receives ${label(ctx.db.items[e.item], e.item)}${count > 1 ? ` ×${count}` : ''}.`, 'reward', { kind: 'items', id: e.item, count });
     },
     refs: (e) => [['items', e.item]],
   },

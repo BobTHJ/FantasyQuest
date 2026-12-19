@@ -707,7 +707,7 @@ function clockBadge(game) {
 function storyView(game, edit, inspect, open) {
   const { state, db } = game;
   const log = el('div', { class: 'scroll-area log', 'aria-live': 'polite' },
-    state.log.map((entry) => logEntry(db, entry, edit)));
+    state.log.map((entry) => logEntry(db, entry, edit, state)));
 
   const story = el('section', { class: 'story' },
     el('div', { class: 'bar' },
@@ -742,14 +742,30 @@ function logText(db, entry) {
     : p.text));
 }
 
+/** A line about an item (loot, a reward, a purchase): its name becomes a chip with the item's tooltip (the piece it became, if it still exists). */
+function itemLogText(db, entry, state) {
+  const parts = logText(db, entry);
+  const { id, pieces } = entry.icon;
+  const pieceId = (pieces ?? []).find((p) => db.items?.[p] && state?.gear?.[p]);
+  const show = pieceId ?? id;
+  const name = db.items?.[id]?.name;
+  const i = name ? parts.findIndex((p) => typeof p === 'string' && p.includes(name)) : -1;
+  if (!db.items?.[show] || i < 0) return parts;
+  const chip = itemChip(db, show, { piece: pieceId ? state.gear[pieceId] : null, wrap: true });
+  chip.querySelector('.inline-icon')?.remove(); // the line already has the item's icon
+  chip.childNodes.forEach((n) => { if (n.nodeType === 3) n.textContent = name; }); // keep the line's wording
+  const at = parts[i].indexOf(name);
+  return [...parts.slice(0, i), parts[i].slice(0, at), chip, parts[i].slice(at + name.length), ...parts.slice(i + 1)];
+}
+
 function mentionIcon(db, ref) {
   const node = ref.kind === 'player' ? iconForEntry('player', { name: ref.name, icon: ref.glyph }, 'player') : icon(db, ref);
   node.classList.add('inline-icon');
   return node;
 }
 
-function logEntry(db, entry, edit) {
-  const text = el('p', {}, ...logText(db, entry),
+function logEntry(db, entry, edit, state = null) {
+  const text = el('p', {}, ...(entry.icon?.kind === 'items' ? itemLogText(db, entry, state) : logText(db, entry)),
     entry.ap != null && el('span', {
       class: 'ap-cost',
       title: entry.apLeft != null ? `${formatAp(entry.ap)} AP spent · ${formatAp(entry.apLeft)} AP left` : null,

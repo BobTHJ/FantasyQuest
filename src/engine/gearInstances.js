@@ -98,6 +98,20 @@ export function createPiece(db, state, baseId, rng = random, { dropped = false, 
   return id;
 }
 
+/**
+ * The log line that just announced this gear ("The party receives a Rusty Sword") learns which piece it became, so its
+ * tooltip can show that piece (rolled modifiers, sockets). icon.pieces fills up to icon.count, newest line first.
+ */
+function linkLogLine(state, base, piece) {
+  const log = state.log ?? [];
+  for (let i = log.length - 1; i >= Math.max(0, log.length - 40); i--) {
+    const ic = log[i]?.icon;
+    if (ic?.kind !== 'items' || ic.id !== base || (ic.pieces?.length ?? 0) >= (ic.count ?? 1)) continue;
+    (ic.pieces ??= []).push(piece);
+    return;
+  }
+}
+
 /** Is this an item that should be a unique piece (gear that isn't one yet)? */
 const needsPiece = (db, state, id) => db.items?.[id]?.type === 'gear' && !isPiece(state, id);
 
@@ -114,7 +128,9 @@ export function normalizeGear(db, state, rng = random) {
       const mods = state.pendingMods?.[id]?.shift() ?? null; // set modifiers: a shop's special offer, a crafting extra
       const dropped = !mods && (state.pendingDrops?.[id] ?? 0) > 0; // loot can roll modifiers
       if (dropped) state.pendingDrops[id] -= 1;
-      state.inventory[createPiece(db, state, id, rng, { dropped, mods })] = 1;
+      const piece = createPiece(db, state, id, rng, { dropped, mods });
+      state.inventory[piece] = 1;
+      linkLogLine(state, id, piece);
     }
     delete state.itemCharges?.[id];
     changed = true;

@@ -1967,6 +1967,11 @@ Rules are in `src/engine/itemUse.js`.
 
 ## Loot
 
+**In the log:** a line about getting an item (loot, a reward, a purchase: "Ash receives Rusty Sword") shows the item's
+name as a chip: hover, focus or tap it for the full tooltip. Dropped gear becomes a piece a moment later (rolling any
+modifiers and sockets); the line remembers which piece (`icon.pieces`), so its tooltip shows that piece while the party
+still has it, else the plain item.
+
 **Loot tables** (`content/lootTables/`, admin-only, hidden from players) are weighted lists. Each roll picks one entry:
 ```json
 { "id": "greenwood_finds", "name": "Greenwood finds", "entries": [
