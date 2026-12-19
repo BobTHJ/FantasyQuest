@@ -1858,7 +1858,7 @@ function characterView(gameIn, view, edit, setTab, close, switchTo) {
     el('nav', { class: 'kind-tabs pc-tabs', role: 'tablist' },
       tabs.map((t) => el('button', {
         class: t.id === tab.id ? 'tab active' : 'tab', role: 'tab', 'aria-selected': String(t.id === tab.id),
-        onclick: () => setTab(t.id),
+        onclick: () => { delete view.crafting; setTab(t.id); },
       }, t.label))),
     locked && companionBanner(gameIn, p),
     el('div', { class: 'scroll-area' }, locked ? readOnly(tab.render(game, edit, view)) : tab.render(game, edit, view)),
@@ -1879,7 +1879,7 @@ function companionBanner(g, p) {
 /** Disable every control inside a companion's tab (visible but not changeable). */
 function readOnly(content) {
   const box = el('div', { class: 'companion-locked' }, content);
-  for (const c of box.querySelectorAll('button, select, input, textarea')) { c.disabled = true; c.title = 'Companions choose for themselves'; }
+  for (const c of box.querySelectorAll('button, select, input, textarea')) { if (c.classList.contains('keep-enabled')) continue; c.disabled = true; c.title = 'Companions choose for themselves'; }
   return box;
 }
 
@@ -1972,6 +1972,7 @@ function equipmentSection(game) {
               && el('button', { class: 'small primary', onclick: () => { const err = game.useEquipped(slot.id); if (err) alertLine(err); else showStory(); } }, 'Use'),
             !inBattle && options.length > 0 && el('button', { class: 'small', title: `Compare ${options.length} option${options.length === 1 ? '' : 's'}`, onclick: () => { swapping = { pc: pcKey, slot: slot.id }; rerender(); } }, itemId ? 'Swap' : 'Equip'),
             itemId && (state.gear?.[itemId]?.sockets ?? []).length > 0 && el('button', { class: 'small', title: 'Insert, swap or remove gems', onclick: () => openItemPopup(itemId) }, '💎 Gems'),
+            itemId && state.gear?.[itemId]?.broken && repairButton(game, itemId),
             itemId && !inBattle && el('button', { class: 'small', onclick: () => { const err = game.unequipSlot(slot.id); if (err) alertLine(err); } }, 'Unequip')));
       })),
   ];
@@ -2172,6 +2173,21 @@ function leadershipLine(game, who) {
   return el('div', { class: d.stacks ? 'small-text warn-line' : 'muted small-text' },
     `🧭 Party of ${d.pcs}, best Leadership ${d.leadership}`,
     d.stacks ? ` · everyone is Disorganized ×${d.stacks} (−${d.stacks} to all attributes)` : ' · organized');
+}
+
+/** Inventory: a recipe is learned by one PC (and used up): a Learn button, or a picker when several could. */
+function learnControl(g, id) {
+  const all = g.recipeLearners(id);
+  const ok = all.filter((x) => !x.reason);
+  const learn = (key) => { const err = g.learnRecipe(id, key); if (err) alertLine(err); else showStory(); };
+  if (ok.length <= 1) {
+    const why = ok.length ? `${ok[0].name} learns it (the recipe is used up)` : all.map((x) => `${x.name}: ${x.reason}`).join(' · ') || 'Nobody can learn it';
+    return el('button', { class: 'small primary', disabled: !ok.length, title: why, onclick: () => learn(ok[0]?.key) }, ok.length ? `📖 Learn (${ok[0].name})` : '📖 Learn');
+  }
+  const select = el('select', { class: 'use-select', 'aria-label': 'Who learns it' },
+    el('option', { value: '' }, '📖 Learn: who?'), ok.map((t) => el('option', { value: t.key }, t.name)));
+  select.addEventListener('change', () => { if (select.value) learn(select.value); });
+  return select;
 }
 
 /** Inventory: Use (on yourself), or a picker of who to use it on when there's a choice. */
@@ -2481,6 +2497,7 @@ function inventoryTile(g, id, count, type, edit) {
     ],
     controls: [
       canUse && (blocker ? el('button', { class: 'small', disabled: true, title: blocker }, 'Use') : useControl(g, id)),
+      item?.pattern && !g.state.battle && learnControl(g, id),
       type === 'gear' && !g.state.battle && el('button', { class: 'small', onclick: () => { const err = g.equipItem(id); if (err) alertLine(err); } }, 'Equip'),
       edit && editButton(() => edit('items', id)),
     ],
@@ -2937,6 +2954,7 @@ function skillButtons(game, only = null) {
 /** Character page → Skills: every skill the character knows, by type, with what can be done with it now. */
 function skillsTab(game, edit, view) {
   const { db } = game;
+  if (view.crafting && db.skills[view.crafting]) return craftingPage(game, view.crafting, edit, view);
   // Known skills, plus any being learned from a trainer (shown with their progress, even before level 1).
   const training = game.skillTraining();
   const known = [...new Set([...game.knownSkills(), ...Object.keys(training).filter((id) => db.skills[id])])];
@@ -2975,7 +2993,10 @@ function skillCard(game, id, edit, view) {
     body = r ? el('button', { class: 'small primary', disabled: Boolean(r.reason), title: r.reason, onclick: () => act(() => game.gatherRemains(id)) }, `Gather from ${r.count} (${r.tu} TU)`)
       : el('p', { class: 'muted small-text' }, 'Use it right after winning a battle against suitable creatures.');
   } else if (type === 'crafting') {
-    body = [craftingList(game, id, view), repairList(game, id)];
+    const n = game.recipeCounts(id);
+    body = el('div', { class: 'row-tools' },
+      el('span', { class: 'small-text' }, `📜 ${n.known} recipe${n.known === 1 ? '' : 's'} known · ${n.ready} can be made with what's in the pack`),
+      el('button', { class: 'small primary', onclick: () => { view.crafting = id; game.refresh(); } }, `🔨 Craft`));
   } else if (type === 'passive') {
     body = id === 'leadership' ? leadershipLine(game, game.pc) ?? el('p', { class: 'muted small-text' }, 'Always on.') : el('p', { class: 'muted small-text' }, 'Always on.');
   } else {
@@ -2984,7 +3005,9 @@ function skillCard(game, id, edit, view) {
       el('span', { class: 'muted small-text' }, `${Math.round(u.chance * 100)}% chance · ${u.tu} TU${u.mp ? ` · ${u.mp} MP` : ''}`),
       el('button', { class: 'small primary', disabled: Boolean(u.reason), title: u.reason, onclick: () => act(() => game.useSkill(id)) }, 'Use'));
   }
-  return el('article', { class: 'skill-card' },
+  const openCraft = type === 'crafting' && lv.total > 0 ? () => { view.crafting = id; game.refresh(); } : null;
+  return el('article', { class: openCraft ? 'skill-card clickable-card' : 'skill-card', title: openCraft ? `Open ${skill.name ?? id} crafting` : null,
+    onclick: openCraft ? (e) => { if (!e.target.closest('button, a, select, input, .edit-btn')) openCraft(); } : null },
     el('div', { class: 'class-head' },
       icon(db, { kind: 'skills', id }),
       el('div', { class: 'grow' },
@@ -2995,11 +3018,38 @@ function skillCard(game, id, edit, view) {
     body);
 }
 
-/** The patterns the party has for a crafting skill, each with components, optional extras, odds and a Craft button. */
+/** A broken piece someone in the party can repair: 🔧 Repair, by the PC with the best chance (works on companions' gear too). */
+function repairButton(game, id) {
+  const b = game.bestRepairer(id);
+  if (!b.pc && !b.skilled) return null; // nobody in the party knows how
+  const tip = b.pc ? `${b.pc.name} repairs it: ${Math.round(b.info.chance * 100)}% (${b.info.tu} TU from ${b.pc.name})` : b.reason;
+  return el('button', { class: 'small primary keep-enabled', disabled: !b.pc, title: tip,
+    onclick: () => { const err = game.repairWithBest(id); if (err) alertLine(err); else showStory(); } },
+    '🔧 Repair', b.pc && el('span', { class: 'cost' }, `${Math.round(b.info.chance * 100)}%`));
+}
+
+/** The crafting page for one skill: the recipes this character knows, then broken gear this skill repairs. */
+function craftingPage(game, skillId, edit, view) {
+  const { db } = game;
+  const skill = db.skills[skillId];
+  const lv = game.skillLevel(skillId);
+  const n = game.recipeCounts(skillId);
+  return el('div', { class: 'sheet crafting-page' },
+    el('div', { class: 'row-tools' },
+      el('button', { class: 'small', onclick: () => { delete view.crafting; game.refresh(); } }, '← Skills'),
+      icon(db, { kind: 'skills', id: skillId }),
+      el('h3', { class: 'grow' }, `${skill.name ?? skillId}`, el('span', { class: 'muted' }, ` · level ${lv.total} · ${n.known} recipe${n.known === 1 ? '' : 's'} known, ${n.ready} ready`)),
+      edit && editButton(() => edit('skills', skillId))),
+    pcTimeLine(game, game.pc),
+    craftingList(game, skillId, view),
+    repairList(game, skillId));
+}
+
+/** The recipes a character knows for a crafting skill, each with components, optional extras, odds and a Craft button. */
 function craftingList(game, skillId, view) {
   const { db, state } = game;
   const patterns = game.patternsFor(skillId);
-  if (!patterns.length) return el('p', { class: 'muted small-text' }, 'The party has no patterns for this skill. Patterns are items: find or buy them.');
+  if (!patterns.length) return el('p', { class: 'muted small-text' }, `${game.pc.name} doesn't know any recipes for this skill yet. Recipes are items: find or buy one, then use it from the pack to learn it.`);
   view.craft ??= {};
   return el('div', { class: 'pattern-list' }, patterns.map((pid) => {
     if (db.items[pid]?.pattern?.enchant) return enchantRow(game, pid, view);
@@ -3013,7 +3063,7 @@ function craftingList(game, skillId, view) {
       el('div', { class: 'class-head' },
         icon(db, { kind: 'items', id: info.pattern.result }),
         el('div', { class: 'grow' },
-          el('div', { class: 'entry-name' }, `${result?.name ?? info.pattern.result}${(info.pattern.count ?? 1) > 1 ? ` ×${info.pattern.count}` : ''}`,
+          el('div', { class: 'entry-name' }, result ? itemChip(db, info.pattern.result, { wrap: true }) : info.pattern.result, (info.pattern.count ?? 1) > 1 ? ` ×${info.pattern.count}` : '',
             el('span', { class: 'muted small-text' }, ` · ${info.pattern.cutting ? '✂️ Cut a gem' : db.items[pid]?.name ?? pid} · needs level ${info.need}`)),
           el('div', { class: 'small-text' }, 'Components: ', (info.pattern.components ?? []).map((c, i) => [i ? ', ' : '', have(c.item, (c.count ?? 1))])),
           info.optional.length > 0 && el('div', { class: 'small-text optional-list' }, 'Optional: ', info.optional.map((o) => el('label', { class: 'optional' },

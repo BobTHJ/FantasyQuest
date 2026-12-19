@@ -1380,7 +1380,7 @@ Skills are content (`content/skills/`, **Content → Skills**). They're used **o
 |---|---|
 | **Gathering** (Archaeology, Fishing, Foraging, Herbalism, Ley Draining, Lumberjacking, Mining) | Locations and story encounters can be **gathering points**: `"gathering": [{ "skill": "foraging", "table": "forest_forage" }]`. A button (🌿 Foraging · 1 TU) shows when a character knows the skill. Each use rolls the loot table. |
 | **Combat gathering** (Butchering, Skinning, Essence Collecting) | After winning a battle, buttons appear for skills that fit what was killed (🔪 Skinning (2) = 2 bodies), until the next Explore, travel or encounter. Each skill can be used once per battle. |
-| **Crafting** (Alchemy, Blacksmithing, Carpentry, Cooking, Jewelcrafting, Leatherworking, Tailoring) | Made from **pattern** items (item type **Patterns**), from the Skills tab. Patterns are kept after use. |
+| **Crafting** (Alchemy, Blacksmithing, Carpentry, Cooking, Jewelcrafting, Leatherworking, Tailoring) | Made from **recipes** a PC has learned (pattern items, item type **Patterns**: 📖 Learn from the pack uses one up), on the skill's crafting page. |
 | **Other** (e.g. **Call of the Wild**, **Resurrection**) | Used from the Skills tab: `"use": { "mp": 0, "chance": 0.5, "chancePerLevel": 0.1, "effects": [...] }`. |
 | **Passive** (e.g. **Leadership**) | Always on; nothing to use. Leadership: the first character is free, plus one per Leadership level; beyond that everyone is Disorganized. |
 
@@ -1403,6 +1403,13 @@ These rolls use the same level scaling as gathering.
   "optional":   [{ "item": "wolf_fang", "count": 2, "name": "Fanged", "bonuses": { "attributes": { "strength": 1 } } }],
   "masterwork": { "bonuses": { "hp": 2, "attributes": { "constitution": 1 } } } }
 ```
+- **Learning:** a pattern in the pack is a recipe to learn. Its **📖 Learn** button (a picker when several can) teaches it to
+  one PC and **uses it up**. Only a PC (not a companion or pet) with the pattern's skill at its level or higher, who
+  doesn't know it yet, can learn it. Each PC keeps their own recipes (`pc.recipes`), and can only craft what they know.
+  Gem cutting needs no recipe. Patterns in an older save's pack are still there: learn them.
+- **Skills tab:** a crafting skill shows how many recipes that PC knows and how many could be made with what's in the
+  pack. Clicking it (or **🔨 Craft**) opens its **crafting page**: every known recipe with its components, optional extras,
+  odds and a Craft button (hover, focus or tap the result to see its full stats), then broken gear the skill repairs.
 - **Success** is 70% (or the pattern's `successChance`) +10% per skill level above the pattern's level, up to 98%.
   A failure wastes the TU but keeps the components. A success uses them up.
 - **Optional components** are ticked on the pattern's row and add their `bonuses` and/or `charges` (e.g. a *Honeyed Healing Draught* with 2 charges).
@@ -1715,7 +1722,7 @@ A crafting skill whose patterns add a gear modifier to a piece of gear the party
 
 **Breaking.** After every battle each piece the party is wearing has a 0.5% chance to break (`"breakChance"` on the item changes it). A break raises its **Taint** by 1. Broken gear stays equipped but gives nothing (no bonuses, cards, procs or attack) until repaired. Taint only affects repairs for now.
 
-**Repairing.** Use the item's crafting skill, from the item popup or the skill's card in the Skills tab. It costs the skill's TU. The chance is 50% +2% per skill level −1% per Taint −5% per rarity step above Common. A failure costs only the TU, but 1 in 100 failures destroys the piece (its gems go back to the Inventory). The skill is set per item in the editor ("Repaired with"); blank uses the slot: weapons/held → Blacksmithing, armor → Leatherworking, back → Tailoring, neck and rings → Jewelcrafting.
+**Repairing.** Use the item's crafting skill, from the item popup or the skill's crafting page. On the Equipment tab a broken piece has a **🔧 Repair** button whenever a PC in the party knows its repair skill: the PC with the best chance does it, from their own TU. It works on companions' gear too (their pages are otherwise read-only). It costs the skill's TU. The chance is 50% +2% per skill level −1% per Taint −5% per rarity step above Common. A failure costs only the TU, but 1 in 100 failures destroys the piece (its gems go back to the Inventory). The skill is set per item in the editor ("Repaired with"); blank uses the slot: weapons/held → Blacksmithing, armor → Leatherworking, back → Tailoring, neck and rings → Jewelcrafting.
 
 **Sockets.** Uncommon and better pieces roll random sockets: Uncommon 0–2, Rare 1–3, Epic 2–5, Legendary 3–7, Mythical 5–10. An item can instead list fixed `"sockets": ["red", "black"]`. Colors: red, orange, yellow, green, blue, purple, white, black.
 

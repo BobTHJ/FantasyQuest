@@ -22,7 +22,10 @@
 // encounter). Mob types (or monsters, to override) list what each skill finds per creature killed:
 //   "skillLoot": { "skinning": { "table": "wolf_hides" }, "butchering": { "table": "beast_meat" } }
 //
-// CRAFTING: pattern items ("type": "pattern") hold a recipe. Patterns aren't used up.
+// CRAFTING: pattern items ("type": "pattern") hold a recipe. A PC USES one from the pack to LEARN it (learnRecipe): only a
+//   PC (not a companion or pet) with the pattern's skill at its level or higher, who doesn't know it yet; the pattern is
+//   used up and the recipe is that PC's for good (pc.recipes = [pattern ids]). A PC can only craft recipes they know
+//   (gem cutting, below, needs no recipe).
 //   "pattern": { "skill": "alchemy", "level": 1, "result": "healing_draught", "count": 1,
 //                "components": [{ "item": "herb", "count": 3 }],
 //                "optional":   [{ "item": "honeycomb", "count": 1, "name": "Honeyed", "charges": 1, "bonuses": { … } }],
@@ -293,9 +296,41 @@ export function patternOf(db, id) {
   return db.items?.[id]?.pattern ?? null;
 }
 
-/** Patterns in the inventory for a crafting skill (plus gem cutting for Jewelcrafting): [pattern ids]. */
-export function patternsFor(db, state, skillId) {
-  const own = Object.keys(state.inventory).filter((id) => db.items?.[id]?.pattern?.skill === skillId);
+/** Does this character know a recipe? (Gem cutting needs none.) */
+export const knowsRecipe = (pc, id) => String(id).startsWith(CUT_PREFIX) || (pc?.recipes ?? []).includes(id);
+
+/** Why this character can't learn this pattern now, or null. */
+export function learnBlocker(db, pc, itemId) {
+  const pattern = db.items?.[itemId]?.pattern;
+  if (!pattern) return "That isn't a recipe.";
+  if (!pc || pc.isPet) return 'Pets can\'t learn recipes.';
+  if (pc.npc) return `${pc.name} is a companion: only the party's own characters learn recipes.`;
+  if (pc.dead) return `${pc.name} is Dead.`;
+  if ((pc.recipes ?? []).includes(itemId)) return `${pc.name} already knows it.`;
+  const skill = db.skills?.[pattern.skill];
+  const need = Math.max(1, Math.floor(Number(pattern.level ?? 1)));
+  if (skillLevel(db, pc, pattern.skill).total < need) return `Needs ${label(skill, pattern.skill)} level ${need}.`;
+  return null;
+}
+
+/** A PC learns the recipe from a pattern in the pack, which is used up. Returns an error message or null. */
+export function learnRecipe(ctx, pc, itemId) {
+  const { db, state } = ctx;
+  if (!(state.inventory[itemId] > 0)) return "The party doesn't have that recipe.";
+  const blocked = learnBlocker(db, pc, itemId);
+  if (blocked) return blocked;
+  (pc.recipes ??= []).push(itemId);
+  state.inventory[itemId] -= 1;
+  if (state.inventory[itemId] <= 0) delete state.inventory[itemId];
+  const p = db.items[itemId].pattern;
+  const what = p.enchant ? (db.gearModifiers?.[p.enchant]?.name ?? p.enchant) : label(db.items?.[p.result], p.result);
+  ctx.log(`📖 ${pc.name} studies the ${label(db.items[itemId], itemId)} and learns to make ${what}. (The recipe is used up.)`, 'reward', { kind: 'items', id: itemId });
+  return null;
+}
+
+/** Recipes a character knows for a crafting skill (plus gem cutting for Jewelcrafting, from uncut gems in the pack). */
+export function patternsFor(db, state, skillId, pc = null) {
+  const own = (pc?.recipes ?? []).filter((id) => db.items?.[id]?.pattern?.skill === skillId);
   const cuts = skillId === CUT_SKILL
     ? Object.keys(state.inventory).filter((id) => state.inventory[id] > 0 && db.items?.[id]?.gem?.cutsInto).map((id) => `${CUT_PREFIX}${id}`)
     : [];
@@ -332,6 +367,7 @@ export function craftInfo(db, state, pc, patternId, chosen = []) {
   const tu = skillTu(skill);
   let reason = costBlocker(state, pc, tu);
   if (!skill) reason = 'Unknown skill.';
+  else if (!knowsRecipe(pc, patternId)) reason = `${pc?.name ?? 'They'} hasn't learned this recipe.`;
   else if (level < need) reason = `Needs ${label(skill)} level ${need}.`;
   else if (missing.length) reason = 'Missing components.';
   return { pattern, skill, level, need, chance, masterworkChance, extraChance, needs: [...needs].map(([item, n]) => ({ item, need: n, have: state.inventory[item] ?? 0 })), optional, missing, tu, reason };

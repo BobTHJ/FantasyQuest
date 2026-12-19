@@ -33,7 +33,7 @@ import { activeEvents, eventConnections, eventDescriptions, eventEncounterRows, 
 import { isHostile, RANK_VALUES } from './reputation.js';
 import { buyItem, sellItem, shopInfo } from './shop.js';
 import { gemsForSocket, insertGem, normalizeGear, pieceOf, registerAllPieces, removeGem, repairInfo, repairPiece } from './gearInstances.js';
-import { craft as craftItem, craftInfo, gather, gatheringOptions, gatherRemains, knownSkills, patternsFor, registerCrafted, remainsOptions, skillLevel, skillUseInfo, useSkill as runSkill } from './skills.js';
+import { craft as craftItem, craftInfo, learnBlocker, learnRecipe, gather, gatheringOptions, gatherRemains, knownSkills, patternsFor, registerCrafted, remainsOptions, skillLevel, skillUseInfo, useSkill as runSkill } from './skills.js';
 import { encounterTypes } from './encounters.js';
 import { random, weightedPick } from './rng.js';
 import { deleteCharacter, isDiscovered, listCharacters, newCharacterSlot, newState, save, selectCharacter } from './state.js';
@@ -953,6 +953,15 @@ export function createGame(db, initialState, { onChange } = {}) {
   /** Run battle-style effects on a character outside battle (heal, addBuff…) and story effects. */
   const onPcFor = (pc) => (effects) => asPc(pc, () => onPlayer((me, battle) => applyUseEffects(ctx, battle, me, null, effects), pc));
   /** Run fn with ctx.pc set: story effects ("you" gain a buff, learn a skill…) then work on that character. */
+  /** The PC with the best chance to repair this piece now; else the reason nobody can. */
+  function bestRepairer(id) {
+    const pcs = partyPcs().filter((pc) => !pc.dead);
+    const all = pcs.map((pc) => ({ pc, info: repairInfo(db, state, pc, id) }));
+    const ready = all.filter((x) => !x.info.reason).sort((a, b) => b.info.chance - a.info.chance);
+    if (ready.length) return ready[0];
+    const skilled = all.filter((x) => x.info.level >= 1);
+    return { reason: (skilled[0] ?? all[0])?.info.reason ?? "That can't be repaired.", skilled: skilled.length > 0 };
+  }
   /** Run an action a character performs (gather, craft, use a skill): not for companions, who act on their own. */
   function asActor(pc, fn) {
     return companionLock(pc) ?? asPc(pc, fn);
@@ -1257,6 +1266,8 @@ export function createGame(db, initialState, { onChange } = {}) {
       remainsOptions: () => api.remainsOptions(pc),
       gatherRemains: (id) => api.gatherRemains(id, pc),
       craftInfo: (id, chosen = []) => api.craftInfo(id, chosen, pc),
+      patternsFor: (skillId) => api.patternsFor(skillId, pc),
+      recipeCounts: (skillId) => api.recipeCounts(skillId, pc),
       craft: (id, chosen = []) => api.craft(id, chosen, pc),
       enchantInfo: (id, piece) => api.enchantInfo(id, piece, pc),
       enchant: (id, piece) => api.enchant(id, piece, pc),
@@ -1500,7 +1511,21 @@ export function createGame(db, initialState, { onChange } = {}) {
     gather: (key, pc = null) => skillAction(() => asActor(who(pc), () => gather(ctx, who(pc), key))),
     remainsOptions: (pc = null) => remainsOptions(db, state, who(pc)),
     gatherRemains: (skillId, pc = null) => skillAction(() => asActor(who(pc), () => gatherRemains(ctx, who(pc), skillId))),
-    patternsFor: (skillId) => patternsFor(db, state, skillId),
+    patternsFor: (skillId, pc = null) => patternsFor(db, state, skillId, who(pc)),
+    /** Recipe counts for a character's crafting skill: { known, ready } (ready: all components in the pack). */
+    recipeCounts: (skillId, pc = null) => {
+      const p = who(pc);
+      const ids = patternsFor(db, state, skillId, p).filter((id) => !String(id).startsWith('cut:'));
+      const ready = ids.filter((id) => { const i = craftInfo(db, state, p, id); return i && !i.missing.length && (!i.pattern.enchant || enchantTargets(db, state, id).length); }).length;
+      return { known: ids.length, ready };
+    },
+    /** Who in the party could learn this recipe item: [{ key, name, reason }] (reason null = can learn now). */
+    recipeLearners: (itemId) => partyPcs().filter((pc) => !pc.dead).map((pc) => ({ key: keyOf(state, pc), name: pc.name, reason: learnBlocker(db, pc, itemId) })),
+    learnRecipe: (itemId, pc = null) => partyAction(() => (state.battle ? 'Not during a battle.' : learnRecipe(ctx, who(pc), itemId))),
+    /** The best PC in the party to repair a broken piece now: { pc, info } or { reason }. */
+    bestRepairer: (id) => bestRepairer(id),
+    /** Repair a broken piece (anyone's, companions' too) with the party's best repairer. */
+    repairWithBest: (id) => skillAction(() => { const b = bestRepairer(id); return b.pc ? repairPiece(ctx, b.pc, id) : b.reason; }),
     craftInfo: (patternId, chosen = [], pc = null) => craftInfo(db, state, who(pc), patternId, chosen),
     craft: (patternId, chosen = [], pc = null) => skillAction(() => asActor(who(pc), () => craftItem(ctx, who(pc), patternId, chosen))),
     enchantInfo: (patternId, pieceId, pc = null) => enchantInfo(db, state, who(pc), patternId, pieceId),
