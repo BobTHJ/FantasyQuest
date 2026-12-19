@@ -1820,9 +1820,12 @@ in `src/engine/party.js` and `src/engine/companions.js`.
 - **Growing:** companions take a full share of XP and level up. Each has three **primary attributes**
   (`"primaryAttributes"`, else its three highest attributes); the editor ticks them like a monster's.
   - **Class trainers:** when the party arrives somewhere an NPC `"trains"` classes, each companion with level points
-    has a 50% chance to spend them all there, in a class the trainer teaches whose attribute points can land on one of
-    its primaries (a fixed `"attribute"`, or a `"from"` list holding one; random-only classes don't count). It sticks
-    with the class it has the most levels in.
+    rolls once for each class taught there, by how the class's attribute points relate to its primaries:
+    **50%** if a fixed `"attribute"` grant is a primary (sure to raise one), **30%** if it only might (a `"from"` list
+    holding a primary, or a `"random"` grant), **10%** if it can't. Sure classes roll first, then might, then can't; each
+    success trains one level (one point) until the points run out. Each class is rolled **once per level the companion
+    gains** (`pc.trainChecks`), so coming back to the same trainer gives no new rolls until it levels up again; a
+    companion with no points rolls nothing.
   - **Gear:** a companion gets a random piece of gear on each level up, and a 3% chance after each won battle it fought
     in. The piece fits one of its slots, has a rolled rarity (Common 55, Uncommon 28, Rare 12, Epic 4, Legendary 1,
     falling back to commoner when nothing fits) and a gear level of at most its level + 2; every socket gets a random

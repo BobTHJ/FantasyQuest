@@ -6,9 +6,15 @@
 //   (["strength", "constitution", "dexterity"]), else its three highest template attributes.
 //
 // CLASS TRAINERS: when the party arrives somewhere an NPC "trains" classes, each companion in the party with level
-//   points has TRAIN_CHANCE to spend them all there, in one class the trainer teaches whose attribute points can land
-//   on one of its primaries (a fixed "attribute" or a "from" list that holds one; random-only classes don't count).
-//   It keeps the class it already has the most levels in when several fit. The player never picks.
+//   points rolls once for each class taught there, with a chance by how the class's attribute points (classTier)
+//   relate to its primaries:
+//   - "sure" (TRAIN_CHANCES.sure, 50%): a fixed "attribute" grant that is one of its primaries;
+//   - "maybe" (30%): no such fixed grant, but a "from" list that holds a primary, or a "random" grant;
+//   - "none" (10%): it can't raise a primary.
+//   Sure classes roll first, then maybe, then none; each success trains one level (one level point), until the points
+//   run out. Each class is rolled only once per level the companion gains (pc.trainChecks = { class: level when
+//   rolled }), so coming back to the same trainer gives no new rolls until the companion levels up again. A companion
+//   without points rolls nothing (and uses up no checks). The player never picks.
 //
 // GEAR AWARDS: a companion gets a random piece of gear on each level up, and GEAR_BATTLE_CHANCE after each won battle
 //   it fought in. The piece (rollAwardGear):
@@ -33,7 +39,7 @@ import { rollModifiers } from './gearModifiers.js';
 import { gearStats, loadoutError } from './gearLevel.js';
 import { label } from './effects.js';
 
-export const TRAIN_CHANCE = 0.5;
+export const TRAIN_CHANCES = { sure: 0.5, maybe: 0.3, none: 0.1 };
 export const GEAR_BATTLE_CHANCE = 0.03;
 export const AWARD_MODIFIER_CHANCE = 0.35;
 export const AWARD_LEVEL_ABOVE = 2;
@@ -69,17 +75,23 @@ export function companionGearScore(db, pc, itemId, state = null) {
 
 // ---- Class trainers ----
 
-/** Does training a level of this class have a chance to raise one of these attributes? */
-export function classFeedsPrimary(cls, primaries) {
-  return grantsOf(cls).some((g) => (g.attribute && primaries.includes(g.attribute)) || (Array.isArray(g.from) && g.from.some((a) => primaries.includes(a))));
+/** How sure a class level is to raise one of these attributes: 'sure', 'maybe' or 'none'. */
+export function classTier(cls, primaries) {
+  const grants = grantsOf(cls);
+  if (grants.some((g) => g.attribute && primaries.includes(g.attribute))) return 'sure';
+  if (grants.some((g) => g.random || (Array.isArray(g.from) && g.from.some((a) => primaries.includes(a))))) return 'maybe';
+  return 'none';
 }
+const TIER_ORDER = ['sure', 'maybe', 'none'];
 
-/** The class a companion would train with this trainer, or null. */
-export function classToTrain(db, pc, classIds) {
+/** Classes a companion can still roll for here (taught, trainable, not rolled yet at its current level), best first. */
+export function classesToRoll(db, pc, classIds) {
   const primaries = primaryAttributes(db, pc);
-  const ok = classIds.filter((id) => db.classes?.[id] && classFeedsPrimary(db.classes[id], primaries) && !trainBlocker(db, pc, id));
-  if (!ok.length) return null;
-  return ok.sort((a, b) => (pc.classes?.[b]?.level ?? 0) - (pc.classes?.[a]?.level ?? 0))[0];
+  const level = Number(pc.stats?.level ?? 0);
+  return classIds
+    .filter((id) => db.classes?.[id] && !trainBlocker(db, pc, id) && !(Number(pc.trainChecks?.[id] ?? -1) >= level))
+    .map((id) => ({ id, tier: classTier(db.classes[id], primaries) }))
+    .sort((a, b) => TIER_ORDER.indexOf(a.tier) - TIER_ORDER.indexOf(b.tier));
 }
 
 /** The party arrived at a location: companions may train with a class trainer here. */
@@ -88,15 +100,16 @@ export function companionsVisitTrainers(ctx, npcIds, rng = random) {
   const teaches = [...new Set(npcIds.flatMap((id) => db.npcs?.[id]?.trains ?? []))];
   if (!teaches.length) return;
   for (const pc of companionsIn(state)) {
-    if (pc.dead || !(pc.levelPoints > 0) || rng() >= TRAIN_CHANCE) continue;
-    const classId = classToTrain(db, pc, teaches);
-    if (!classId) continue;
-    let trained = 0;
-    while (pc.levelPoints > 0 && !trainBlocker(db, pc, classId)) {
-      if (trainClass(db, pc, classId, rng).error) break;
-      trained += 1;
+    if (pc.dead || !(pc.levelPoints > 0)) continue;
+    for (const { id, tier } of classesToRoll(db, pc, teaches)) {
+      if (!(pc.levelPoints > 0)) break;
+      (pc.trainChecks ??= {})[id] = Number(pc.stats?.level ?? 0);
+      if (rng() >= TRAIN_CHANCES[tier]) continue;
+      const r = trainClass(db, pc, id, rng);
+      if (r.error) continue;
+      const gains = Object.entries(r.gains ?? {}).map(([k, v]) => `+${v} ${k.slice(0, 3).toUpperCase()}`).join(', ');
+      ctx.log(`🎓 ${pc.name} spends some time with the trainer: ${label(db.classes[id], id)} ${r.level}${gains ? ` (${gains})` : ''}.`, 'levelup', { kind: 'classes', id });
     }
-    if (trained) ctx.log(`🎓 ${pc.name} spends some time with the trainer: ${label(db.classes[classId], classId)} ${pc.classes[classId].level}.`, 'levelup', { kind: 'classes', id: classId });
   }
 }
 
