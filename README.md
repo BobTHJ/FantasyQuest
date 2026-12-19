@@ -203,7 +203,10 @@ On a character's **Summary**, hover over any attribute, combat stat or the HP/MP
 source adding to it: the base (race, or a pet's creature and level gains), class training points and abilities, race
 bonuses, each piece of gear, and each active buff or debuff (with stacks), with the total. Derived stats also show the part
 that comes from attributes (e.g. Dodge from AGI). The breakdown comes from `src/engine/statSources.js`, which lists the same
-sources the game adds up, so it always matches the numbers shown.
+sources the game adds up, so it always matches the numbers shown. A socketed gem gets a line of its own ("Uncut Onyx (in Rusty Sword)": the piece
+records its own bonuses and each gem's, `_ownBonuses` / `_gemBonuses`). The **Basic attack** line shows the weapon's damage,
+the STR multiplier, any flat damage per hit (gems, gear, buffs) and the range that makes ("2–4 slashing damage, +1 per hit
+→ 3–5"), before armour and damage types.
 
 **Monsters and NPCs** get the same tooltips in their stats popup (click them in the sidebar), from `creatureBreakdown`:
 the base attributes (their race's, overridden by their own), level gains (×2 for elites, ×5 for bosses), race bonuses,

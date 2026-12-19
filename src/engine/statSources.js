@@ -33,7 +33,11 @@ export function bonusSources(db, who) {
   if (race?.bonuses) out.push({ label: `${race.name ?? who.race} (race)`, bonuses: race.bonuses, times: 1 });
   for (const itemId of Object.values(who?.equipment ?? {})) {
     const item = db.items?.[itemId];
-    if (item?.bonuses) out.push({ label: item.name ?? itemId, bonuses: item.bonuses, times: 1 });
+    if (!item?.bonuses) continue;
+    if (!item._gemBonuses) { out.push({ label: item.name ?? itemId, bonuses: item.bonuses, times: 1 }); continue; }
+    // A socketed piece: its own bonuses, then each gem's on a line of its own ("Uncut Onyx (in Rusty Sword)").
+    out.push({ label: item.name ?? itemId, bonuses: item._ownBonuses, times: 1 });
+    for (const g of item._gemBonuses) out.push({ label: `${db.items?.[g.gem]?.name ?? g.gem} (in ${item.name ?? itemId})`, bonuses: g.bonuses, times: 1 });
   }
   for (const b of who?.ownerBonuses ?? []) out.push({ label: b.label, bonuses: b.bonuses, times: b.times });
   for (const t of memberTalents(db, who)) if (t.bonuses) out.push({ label: `${t.name ?? t.id} (talent)`, bonuses: t.bonuses, times: 1 });

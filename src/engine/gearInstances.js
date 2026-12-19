@@ -181,13 +181,17 @@ export function registerPiece(db, state, id) {
     def.name = `${name} (broken)`;
   } else {
     applyModifiers(db, def, piece.mods); // before gems, so gems boost modifier procs too
+    const own = def.bonuses;
+    const gemBonuses = [];
     for (const s of piece.sockets) {
       const gem = db.items?.[s.gem]?.gem;
       if (!gem) continue;
-      if (gem.bonuses) def.bonuses = mergeBonuses(def.bonuses ?? {}, gem.bonuses);
+      if (gem.bonuses) { def.bonuses = mergeBonuses(def.bonuses ?? {}, gem.bonuses); gemBonuses.push({ gem: s.gem, bonuses: gem.bonuses }); }
       if (gem.weaponDamage && def.attack?.damage) def.attack = { ...def.attack, damage: def.attack.damage.map((d) => d + Number(gem.weaponDamage)) };
       if (gem.procChance && def.procs?.length) def.procs = def.procs.map((p) => ({ ...p, chance: Math.min(1, Number(p.chance ?? 1) + Number(gem.procChance)) }));
     }
+    // Where its bonuses come from, for the character sheet's breakdowns (statSources.js): its own, then each gem's.
+    if (gemBonuses.length) { def._ownBonuses = own ?? {}; def._gemBonuses = gemBonuses; }
   }
   // Gems come back out when it's sold, so they don't add to its price; modifiers do.
   def.value = Number(base.value ?? 0) + (piece.mods ?? []).reduce((s, m) => s + Number(db.gearModifiers?.[m]?.value ?? 0), 0);

@@ -2348,6 +2348,19 @@ function creatureStats(game, c) {
   });
 }
 
+/** "Rusty Sword (melee): 2–5 physical damage, ×1.05 from STR, +1 per hit → 3–6" — the weapon's dice, then what the sheet adds. */
+function basicAttackLine(atk, d) {
+  const [lo, hi] = (atk.damage ?? [1, 3]).map(Number);
+  const mult = Number(d.damageMultiplier ?? 1);
+  const flat = Number(d.damageBonus ?? 0);
+  const parts = [`${lo}–${hi} ${damageLabel(atk.damageType ?? UNARMED_DAMAGE_TYPE).toLowerCase()} damage`];
+  if (mult !== 1) parts.push(`×${mult.toFixed(2)} from STR`);
+  if (flat) parts.push(`${flat > 0 ? '+' : '−'}${Math.abs(flat)} per hit`);
+  const range = [lo, hi].map((x) => Math.max(1, Math.round(x * mult) + flat)); // as rules.js rolls it (before armour and damage types)
+  const shown = mult !== 1 || flat ? ` → ${range[0]}–${range[1]}` : '';
+  return `${atk.name}${atk.ranged ? ' (ranged)' : ' (melee)'} (${parts.join(', ')}${shown})`;
+}
+
 function statSheet({ portrait, name, derived: d, hp, mp, attack, extraMeters, banner, status, description, gains, primary = [], recovery = false, footnote, extraSections, afterAttributes, breakdown: B = null }) {
   const pct = (x) => { const r = Math.round(x * 1000) / 10; return `${r > 0 ? '+' : r < 0 ? '−' : ''}${Math.abs(r)}%`; };
   const atk = attack ?? { name: 'Attack', damage: [1, 3] };
@@ -2358,7 +2371,8 @@ function statSheet({ portrait, name, derived: d, hp, mp, attack, extraMeters, ba
     'Basic attack': statTip('Basic attack', [
       `${atk.name}: ${(atk.damage ?? [1, 3]).join('–')} damage${attack?.name && attack.name !== 'Punch' ? ' (weapon)' : ''}`,
       `× ${d.damageMultiplier.toFixed(2)} from ${S('strength')} ${A.strength}`,
-      ...B.damage.lines.map((l) => [l.label, signed(l.amount), 'flat damage per hit'])]),
+      ...B.damage.lines.map((l) => [l.label, signed(l.amount), 'flat damage per hit']),
+      (d.damageMultiplier !== 1 || d.damageBonus) && `= ${basicAttackLine(atk, d).replace(/^.*→ /, '').replace(/\)$/, '')} per hit, before armour and damage types`]),
     Initiative: statTip('Initiative', [`From ${S('dexterity')} ${A.dexterity} and ${S('perception')} ${A.perception} (their average vs 20)`]),
     'AP per round': statTip('AP per round', [`From ${S('agility')} ${A.agility} and ${S('perception')} ${A.perception} (their average vs 20)`]),
     'Dodge bonus': statTip('Dodge bonus', B.dodge.lines.map((l) => [l.label, pctSigned(l.amount)]), pctSigned(B.dodge.total)),
@@ -2402,7 +2416,7 @@ function statSheet({ portrait, name, derived: d, hp, mp, attack, extraMeters, ba
     el('h3', {}, 'Combat'),
     el('table', { class: 'stat-table' },
       [
-        ['Basic attack', `${atk.name}${atk.ranged ? ' (ranged)' : ' (melee)'} (${(atk.damage ?? [1, 3]).join('–')} ${damageLabel(atk.damageType ?? UNARMED_DAMAGE_TYPE).toLowerCase()} damage${d.damageMultiplier !== 1 ? `, ×${d.damageMultiplier.toFixed(2)} from STR` : ''})`],
+        ['Basic attack', basicAttackLine(atk, d)],
         ['Initiative', `0–${formatAp(d.initiative)} AP at the start of a battle`],
         ['AP per round', formatAp(d.apPerRound)],
         ['Dodge bonus', pct(d.evasion)],
