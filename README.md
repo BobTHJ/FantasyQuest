@@ -206,7 +206,9 @@ that comes from attributes (e.g. Dodge from AGI). The breakdown comes from `src/
 sources the game adds up, so it always matches the numbers shown. A socketed gem gets a line of its own ("Uncut Onyx (in Rusty Sword)": the piece
 records its own bonuses and each gem's, `_ownBonuses` / `_gemBonuses`). The **Basic attack** line shows the weapon's damage,
 the STR multiplier, any flat damage per hit (gems, gear, buffs) and the range that makes ("2–4 slashing damage, +1 per hit
-→ 3–5"), before armour and damage types.
+→ 3–5"), before armour and damage types. The **Damage types** table shows that flat bonus as its own row, **⚔️ Weapon hits**: it isn't
+the **All** row, which counts for every typed hit (spells' own damage and poisons too), while the flat bonus only adds to
+basic attacks and attack cards.
 
 **Monsters and NPCs** get the same tooltips in their stats popup (click them in the sidebar), from `creatureBreakdown`:
 the base attributes (their race's, overridden by their own), level gains (×2 for elites, ×5 for bosses), race bonuses,
@@ -2344,6 +2346,7 @@ items and currencies can't be sold.
   value" (54 items today); gear, consumables, recipes, gems, quest items, currency and usable items never do, and
   `"sellOnly": false` opts an item out. Validation warns if such an item is needed anywhere (a recipe component, a quest
   goal, a `takeItem` or `hasItem`, a shop currency).
+  In the **Inventory** these items have their own section (and filter), **🗑️ Junk**, last, whatever their item type.
 - **Rotating stock (today's wares):** `"rotating": { "table": "mara_wares", "rolls": 4 }` (editor: **Today's wares**). The
   `items` list is the everyday stock; on top of that, each day (the player's local calendar day) the shop rolls the loot
   table that many times and sells whatever comes up, that many of each (an entry's `count`), at the item's value. The

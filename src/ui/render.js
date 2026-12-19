@@ -19,6 +19,7 @@ import { stanceSources } from '../engine/combat/stances.js';
 import { abilitiesGainedAt, classLevel, describeGrants, describeSchedule, maxLevelOf, timesReceived } from '../engine/classes.js';
 import { describeBonusParts } from '../engine/bonuses.js';
 import { BUFF_KINDS, buffKind, describeBonuses, describeDuration, stackLimitOf } from '../engine/buffs.js';
+import { isSellOnly } from '../engine/shop.js';
 import { bonusSummary, fits, heldTwoHanded, ITEM_TYPES, itemType, slotLayout, slotTypeName } from '../engine/gear.js';
 import { describeAttuned, describeProc } from '../engine/combat/procs.js';
 import { formatWait } from '../engine/time.js';
@@ -2431,7 +2432,7 @@ function statSheet({ portrait, name, derived: d, hp, mp, attack, extraMeters, ba
         d.threat ? ['Threat', `${d.threat > 0 ? '+' : '−'}${Math.abs(d.threat)} to every fight (${d.threat > 0 ? 'more' : 'fewer'} enemies)`] : null,
       ].filter(Boolean).map(([k, v]) => el('tr', tipRowAttrs(tips?.[k], null, `${k}: where it comes from`), el('th', {}, k, tips?.[k]), el('td', { colspan: 2 }, String(v))))),
     primary.length > 0 && el('p', { class: 'field-help' }, '★ Primary attributes: each level adds +1 to one of these.'),
-    damageSection(d.damageTypes, B?.damageTypes),
+    damageSection(d.damageTypes, B?.damageTypes, { bonus: Number(d.damageBonus ?? 0), lines: B?.damage?.lines ?? [] }),
     extraSections,
     footnote && el('p', { class: 'field-help' }, footnote),
   );
@@ -2580,14 +2581,17 @@ function questGiverView(game, view, edit, close) {
 function inventoryPanel(g, edit, nav) {
   const owned = Object.entries(g.state.inventory).filter(([id, n]) => n > 0 && g.db.items[id]);
   if (!owned.length) return el('p', { class: 'muted' }, 'The party\'s pack is empty. (Equipped gear is on the Character screen.)');
-  const types = Object.entries(ITEM_TYPES).filter(([type]) => owned.some(([id]) => itemType(g.db.items[id]) === type));
+  // Sections: the item types, then 🗑️ Junk for items only good for selling (shop.js isSellOnly; shops sell them all at once).
+  const groups = { ...ITEM_TYPES, junk: { label: 'Junk', icon: '🗑️' } };
+  const groupOf = (item) => (isSellOnly(item) ? 'junk' : itemType(item));
+  const types = Object.entries(groups).filter(([type]) => owned.some(([id]) => groupOf(g.db.items[id]) === type));
   const want = filterOf('inventory');
   const sections = types.filter(([type]) => want === 'all' || want === type).map(([type, info]) => {
-    const rows = owned.filter(([id]) => itemType(g.db.items[id]) === type)
+    const rows = owned.filter(([id]) => groupOf(g.db.items[id]) === type)
       .sort(([a], [b]) => label(g.db.items[a], a).localeCompare(label(g.db.items[b], b)));
     return el('section', { class: 'inv-section', 'data-sgroup': '' },
-      el('h3', {}, `${info.icon} ${info.label} (${rows.length})`),
-      el('div', { class: 'tile-grid' }, rows.map(([id, count]) => inventoryTile(g, id, count, type, edit))));
+      el('h3', {}, `${info.icon} ${info.label} (${rows.length})`, type === 'junk' && el('span', { class: 'muted small-text' }, ' · only good for selling: a shop\'s Sell tab sells it all at once')),
+      el('div', { class: 'tile-grid' }, rows.map(([id, count]) => inventoryTile(g, id, count, itemType(g.db.items[id]), edit))));
   });
   return withSearch('inventory', 'Search the pack', sections,
     filterButtons('inventory', [['all', 'All'], ...types.map(([type, info]) => [type, `${info.icon} ${info.label}`])], nav));
@@ -3417,7 +3421,7 @@ const PLAYER_DAMAGE_STAT_TEXT = {
   reduction: 'Taken off the damage of each hit taken, after resistance.',
 };
 
-function damageSection(block, breakdown = null) {
+function damageSection(block, breakdown = null, weapon = null) {
   const rows = damageRows(block);
   const fmt = {
     bonus: (v) => (v ? `${v > 0 ? '+' : '−'}${Math.abs(Math.round(v * 100) / 100)}` : '·'),
@@ -3446,16 +3450,27 @@ function damageSection(block, breakdown = null) {
     return el('td', { class: [r[stat] ? null : 'muted', tip && 'has-tip tip-cell'].filter(Boolean).join(' ') || null,
       ...(tip ? { tabindex: '0', 'aria-label': `${r.label} ${DAMAGE_STATS[stat].label}: where it comes from` } : {}) }, fmt[stat](r[stat]), tip);
   };
-  const table = (list) => el('table', { class: 'stats damage-table' },
+  // Flat damage on weapon hits (gems like Onyx, some gear and buffs): added to the weapon roll, before the type rows.
+  const weaponRow = weapon?.bonus ? el('tr', { class: 'weapon-hits' },
+    el('th', {}, '⚔️ Weapon hits'),
+    Object.keys(DAMAGE_STATS).map((stat, i) => {
+      if (stat !== 'bonus') return el('td', { class: 'muted' }, '·');
+      const tip = statTip('⚔️ Weapon hits bonus', [...weapon.lines.map((l) => [l.label, signed(l.amount)]),
+        'Flat damage on every basic attack and attack card, added to the weapon roll (× STR) before damage types. Not on spells\' own damage or poisons: those use the All row.'], signed(weapon.bonus));
+      if (i >= Object.keys(DAMAGE_STATS).length - 2) tip.classList.add('tip-left');
+      return el('td', { class: 'has-tip tip-cell', tabindex: '0', 'aria-label': 'Weapon hits bonus: where it comes from' }, fmt.bonus(weapon.bonus), tip);
+    })) : null;
+  const table = (list, withWeapon = true) => el('table', { class: 'stats damage-table' },
     el('tr', {}, el('th', {}, 'Type'), Object.entries(DAMAGE_STATS).map(([k, s]) => el('th', { title: s.about }, s.label))),
+    withWeapon && weaponRow,
     list.map((r) => el('tr', { class: r.resistance < 0 ? 'vulnerable' : null },
       el('th', {}, `${DAMAGE_KEYS[r.key]?.icon ?? ''} ${r.label}`),
       Object.keys(DAMAGE_STATS).map((s, i) => cell(r, s, i)))));
   const all = Object.keys(DAMAGE_KEYS).map((key) => rows.find((r) => r.key === key) ?? { key, label: DAMAGE_KEYS[key].label, bonus: 0, multiplier: 0, resistance: 0, reduction: 0 });
   return el('section', { class: 'damage-types' },
     el('h3', {}, 'Damage types'),
-    rows.length ? table(rows) : el('p', { class: 'muted small-text' }, 'No damage-type bonuses, resistances or weaknesses.'),
-    el('details', {}, el('summary', { class: 'small-text muted' }, 'Show all damage types'), table(all),
+    rows.length || weaponRow ? table(rows) : el('p', { class: 'muted small-text' }, 'No damage-type bonuses, resistances or weaknesses.'),
+    el('details', {}, el('summary', { class: 'small-text muted' }, 'Show all damage types'), table(all, false),
       el('p', { class: 'field-help' }, `Bonus and Multiplier raise damage dealt; Resistance (a share) and Reduction (flat) lower damage taken. Physical/Magical/All rows apply to each matching type.${breakdown ? ' Hover or tap a number to see where it comes from.' : ''}`)));
 }
 
