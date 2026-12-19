@@ -3038,7 +3038,7 @@ function enchantRow(game, pid, view) {
 /** Broken gear the party owns that this crafting skill repairs, each with its odds and a Repair button. */
 function repairList(game, skillId) {
   const { db, state } = game;
-  const equipped = [state.player, ...Object.values(state.companions ?? {})].flatMap((pc) => Object.values(pc.equipment ?? {}));
+  const equipped = [state.player, ...Object.values(state.companions ?? {}), ...Object.values(state.pets ?? {})].flatMap((pc) => Object.values(pc?.equipment ?? {}));
   const broken = Object.entries(state.gear ?? {}).filter(([id, p]) => p.broken
     && ((state.inventory[id] ?? 0) > 0 || equipped.includes(id)) && repairSkillOf(db, db.items[p.base]) === skillId);
   if (!broken.length) return null;
@@ -3290,7 +3290,7 @@ function itemDetails(game, id) {
   const rarity = rarityOf(item);
   const piece = game.piece(id);
   const act = (fn) => { const err = fn(); if (err) alertLine(err); };
-  const owned = (state.inventory[id] ?? 0) + [state.player, ...Object.values(state.companions ?? {})].flatMap((pc) => Object.values(pc.equipment ?? {})).filter((e) => e === id).length;
+  const owned = (state.inventory[id] ?? 0) + [state.player, ...Object.values(state.companions ?? {}), ...Object.values(state.pets ?? {})].flatMap((pc) => Object.values(pc?.equipment ?? {})).filter((e) => e === id).length;
   const gem = item.gem;
   const fitsList = gem ? Object.keys(GEM_COLORS).filter((c) => gemFits(gem.color, c)) : [];
   const describeBonuses = (b) => describeBonusParts(b, 1, SHORT);
