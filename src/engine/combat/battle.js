@@ -580,10 +580,22 @@ function finish(ctx, outcome) {
   for (const ally of alliesOf(battle)) if (ally.hp <= 0) followerDied(ctx, ally.id);
 
   const luck = partyLuck(db, state);
+  // Anyone who fell (the party fought on, or got away): Dead until revived; companions go back to their own home.
+  // Settled before any rewards, so the fallen get no share of the encounter's or monsters' XP and other party rewards.
+  const settleFallen = () => {
+    for (const { c, who } of fought) {
+      if (c.hp > 0) continue;
+      if (!who.isPet && who.npc) { companionFalls(ctx, who); continue; }
+      who.dead = true;
+      who.hp = 0;
+      ctx.log(`💀 ${who.name} is Dead until revived.`, 'hurt');
+    }
+  };
   if (outcome === 'victory') {
     ctx.log('Victory!', 'victory');
     recordRemains(state, battle); // for combat-gathering skills (Skinning, Butchering…)
     awardBattleXp(ctx, battle);
+    settleFallen();
     const location = db.locations[state.location];
     for (const c of battle.combatants) {
       if (c.side !== 'enemy' || c.hp > 0 || c.summoned) continue; // summoned mid-battle: no loot
@@ -602,6 +614,7 @@ function finish(ctx, outcome) {
   } else if (outcome === 'escape') {
     ctx.log(partySize(state) > 1 ? 'The party gets away.' : `${leaderOf(state).name} gets away.`, 'system');
     awardBattleXp(ctx, battle); // party members who stayed still earn XP for kills
+    settleFallen();
   } else {
     awardBattleXp(ctx, battle);
     ctx.log(partySize(state) > 1 ? 'The whole party has fallen…' : `${leaderOf(state).name} has been defeated…`, 'hurt');
@@ -612,14 +625,6 @@ function finish(ctx, outcome) {
     ctx.log(partySize(state) > 1 ? 'Some time later the party wakes up at Home, battered but alive.' : `Some time later ${leaderOf(state).name} wakes up, battered but alive.`, 'system');
     ctx.enterLocation(homeLocation(db, state));
     return;
-  }
-  // Anyone who fell (the party fought on, or got away): Dead until revived. Companions go back to their own home.
-  for (const { c, who } of fought) {
-    if (c.hp > 0) continue;
-    if (!who.isPet && who.npc) { companionFalls(ctx, who); continue; }
-    who.dead = true;
-    who.hp = 0;
-    ctx.log(`💀 ${who.name} is Dead until revived.`, 'hurt');
   }
   // Escaped by a Scroll of Homecoming: everyone lands at Home, Exhausted.
   if (outcome === 'escape' && battle.recallHome) {

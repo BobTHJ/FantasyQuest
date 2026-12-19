@@ -325,7 +325,9 @@ Total XP to reach a level: **10, 30, 60, 100, 150…** (10 × triangular numbers
 for training in a class at a trainer NPC (see Classes). Your character page (click them in the sidebar) shows level,
 an XP bar and unspent points. Story rewards can give XP with the effect `{ "type": "giveXp", "amount": 5 }`.
 Story XP (encounter choices, quest rewards, a story challenge's outcome) is **shared equally** by the living party: PCs
-and their pets, like battle XP ("Experience: 10 XP, shared by 2.", then a line each); the Dead get none. When one
+and their pets, like battle XP ("Experience: 10 XP, shared by 2.", then a line each); the Dead get none. Members who
+fell in a battle are settled (Dead, or a companion carried home) before the battle's victory rewards, so the fallen get no
+share of an encounter's `onVictory` XP or a monster's reward XP either. When one
 character is acting (drinking a potion, using a skill, attempting a challenge step) the XP is theirs alone.
 Console tip: `game.giveXp(25)`. Tune it in `rules.js` (`XP_PER_KILL`, `XP_PER_KILL_LEVEL`, `FLED_CREATURE_XP`, `FLED_MEMBER_SHARE`, `XP_LEVEL_STEP`, `LEVEL_POINTS_PER_LEVEL`).
 
