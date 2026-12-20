@@ -9679,5 +9679,4531 @@
         "label": "Move on"
       }
     ]
+  },
+  {
+    "id": "ew_verge_boar_sow",
+    "type": "battle",
+    "icon": "🐗",
+    "provoked": true,
+    "text": "A sow as big as an ox, with a litter of striped piglets behind her, and {party} between her and them.",
+    "mobTable": [
+      "elder_beasts"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "ew_verge_rot_stalkers",
+    "type": "battle",
+    "icon": "🍄",
+    "provoked": true,
+    "text": "The ferns ahead are grey, and the things moving through them are grey too: beasts with fungus growing out of their eyes.",
+    "mobTable": [
+      "rot_touched"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "ew_verge_wardens_wake",
+    "type": "battle",
+    "icon": "🌳",
+    "provoked": true,
+    "text": "A tree with an axe-scar in its side pulls its roots out of the moss and comes after the nearest thing that smells of iron.",
+    "mobTable": [
+      "treant_wardens"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "ew_verge_old_ring",
+    "type": "story",
+    "icon": "⭕",
+    "text": "A ring of grey stones half sunk in the moss, older than the trees round it. The air inside hums.",
+    "gathering": [
+      {
+        "skill": "ley_draining",
+        "table": "fairy_ring_ley",
+        "text": "{Leader} draws on the old ring's humming"
+      }
+    ],
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "ew_verge_deadfall",
+    "type": "storyChallenge",
+    "name": "The Fallen Giant",
+    "icon": "🪵",
+    "text": "A giant tree has come down across the trail, its trunk a wall twenty feet high, and its crown has crushed the forest flat for a hundred yards on either side.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "ew_verge_deadfall_1",
+        "name": "Find a way over",
+        "label": "Find a way over",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "A burl, a split, a crack in the bark.",
+        "onSuccess": {
+          "text": "A ramp of rotten bark, halfway along."
+        },
+        "onFailure": {
+          "text": "Every way up looks worse than the last."
+        }
+      },
+      {
+        "id": "ew_verge_deadfall_2",
+        "name": "Climb",
+        "label": "Climb",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Up the bark.",
+        "onSuccess": {
+          "text": "Over the top, and down the far side."
+        },
+        "onFailure": {
+          "text": "The bark peels away in a sheet."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "Up on top of the trunk, nests and seeds that never reach the ground.",
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        },
+        {
+          "type": "rollLoot",
+          "table": "ew_giant_tree_finds"
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "In the end, the long way round.",
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            3,
+            7
+          ],
+          "damageType": "bludgeoning"
+        },
+        {
+          "type": "spendTu",
+          "amount": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "ew_verge_camp",
+    "type": "story",
+    "icon": "🏕️",
+    "text": "A hollow between the roots of a giant, roofed with ferns, with the ashes of a Company campfire and a painted sign: \"GLC SURVEY CAMP 14\".",
+    "choices": [
+      {
+        "label": "Make camp (2 TU)",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 2
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 4,
+                "text": "{Party} sleeps well and wakes rested.",
+                "effects": [
+                  {
+                    "type": "heal",
+                    "fraction": 0.6
+                  },
+                  {
+                    "type": "addBuff",
+                    "buff": "warmed_up",
+                    "party": true
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "In the night, something comes nosing round the camp.",
+                "effects": [
+                  {
+                    "type": "heal",
+                    "fraction": 0.3
+                  },
+                  {
+                    "type": "startEncounter",
+                    "encounter": "ew_verge_beasts"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "A short rest",
+        "text": "{Party} sits a while, catches a breath, and moves on.",
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 0.2
+          }
+        ]
+      },
+      {
+        "label": "Keep moving"
+      }
+    ]
+  },
+  {
+    "id": "ew_verge_survey_cache",
+    "type": "story",
+    "icon": "📦",
+    "text": "A Company supply cache, nailed to a tree and painted green so the crews can find it. The druids would call it litter.",
+    "choices": [
+      {
+        "label": "Break it open",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "ew_lodge_finds"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "A crew foreman left a spring-trap on it, for thieves.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      3,
+                      7
+                    ],
+                    "damageType": "piercing"
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "ew_lodge_finds"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave it be"
+      }
+    ]
+  },
+  {
+    "id": "ew_verge_paint_marks",
+    "type": "story",
+    "icon": "🖌️",
+    "text": "A line of trees with fresh green paint on them: the Company's mark for \"fell this one\". Some of them are older than Isaborne.",
+    "choices": [
+      {
+        "label": "Scrub the marks off",
+        "text": "An hour with moss and spit. The crews will be confused. The druids, if they hear, will be pleased.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "druidic_enclave",
+            "amount": 2
+          },
+          {
+            "type": "reputation",
+            "faction": "greenwood_logging_co",
+            "amount": -2
+          }
+        ]
+      },
+      {
+        "label": "Leave them",
+        "text": "Not {party}'s forest.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "greenwood_logging_co",
+            "amount": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ew_verge_trap_line",
+    "type": "story",
+    "icon": "🪤",
+    "text": "A trapper's line through the ferns: snares and deadfalls, some with something caught in them, some sprung and empty.",
+    "choices": [
+      {
+        "label": "Help yourself to the catch",
+        "text": "Furs and meat. Whoever set the line will be hungry this week.",
+        "effects": [
+          {
+            "type": "rollLoot",
+            "table": "beast_hides"
+          },
+          {
+            "type": "reputation",
+            "faction": "greenwood_logging_co",
+            "amount": -1
+          }
+        ]
+      },
+      {
+        "label": "Spring the traps",
+        "text": "One after another, until the line is harmless. A fox limps away. The forest feels a little less watched.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "druidic_enclave",
+            "amount": 1
+          },
+          {
+            "type": "addBuff",
+            "buff": "sylvan_grace"
+          }
+        ]
+      },
+      {
+        "label": "Walk round it"
+      }
+    ]
+  },
+  {
+    "id": "ew_groves_rot_herd",
+    "type": "battle",
+    "icon": "🦌",
+    "provoked": true,
+    "text": "A herd of elk comes through the gold light, and their antlers are sprouting grey fungus, and their eyes are blank.",
+    "mobTable": [
+      "rot_touched"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "ew_groves_great_cat",
+    "type": "battle",
+    "icon": "🐈‍⬛",
+    "provoked": true,
+    "text": "Up on a root like a castle wall, a great black cat stretches, yawns, and drops.",
+    "mobTable": [
+      "elder_beasts"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "ew_groves_glowing_sap",
+    "type": "story",
+    "icon": "✨",
+    "text": "One of the glowing trees, its bark split by a lightning strike long ago, and the wound beads with sap that shines.",
+    "gathering": [
+      {
+        "skill": "ley_draining",
+        "table": "fairy_ring_ley",
+        "text": "{Leader} gathers the shining sap"
+      }
+    ],
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "ew_groves_seedfall",
+    "type": "storyChallenge",
+    "name": "Seedfall",
+    "icon": "🌰",
+    "text": "A wind high in the crowns, and then the giant trees drop their seeds: pods the size of a fist, falling a hundred feet.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "ew_groves_seedfall_1",
+        "name": "Spot the falls",
+        "label": "Spot the falls",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Listen for the crack above.",
+        "onSuccess": {
+          "text": "There, and there: dodge."
+        },
+        "onFailure": {
+          "text": "A crack above, and no idea where."
+        }
+      },
+      {
+        "id": "ew_groves_seedfall_2",
+        "name": "Run for a root",
+        "label": "Run for a root",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Under the arch of a root.",
+        "onSuccess": {
+          "text": "Into shelter as the pods drum down."
+        },
+        "onFailure": {
+          "text": "Not fast enough."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "After the fall, the ground is covered in seeds, and some are worth keeping.",
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 0.5
+        },
+        {
+          "type": "rollLoot",
+          "table": "ew_verge_forage"
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            4,
+            8
+          ],
+          "damageType": "bludgeoning"
+        }
+      ]
+    }
+  },
+  {
+    "id": "ew_groves_camp",
+    "type": "story",
+    "icon": "🏕️",
+    "text": "A ring of moss between three giant trees, so quiet and gold that even sleep feels like a blessing here.",
+    "choices": [
+      {
+        "label": "Make camp (2 TU)",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 2
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 4,
+                "text": "{Party} sleeps well and wakes rested.",
+                "effects": [
+                  {
+                    "type": "heal",
+                    "fraction": 0.6
+                  },
+                  {
+                    "type": "addBuff",
+                    "buff": "warmed_up",
+                    "party": true
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "In the night, something big, between the roots.",
+                "effects": [
+                  {
+                    "type": "heal",
+                    "fraction": 0.3
+                  },
+                  {
+                    "type": "startEncounter",
+                    "encounter": "ew_groves_beasts"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "A short rest",
+        "text": "{Party} sits a while, catches a breath, and moves on.",
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 0.2
+          }
+        ]
+      },
+      {
+        "label": "Keep moving"
+      }
+    ]
+  },
+  {
+    "id": "ew_groves_druid_cache",
+    "type": "story",
+    "icon": "🌿",
+    "text": "A hollow in a root, sealed with a woven grass door and a druid's rune: a cache for the Enclave's wanderers.",
+    "choices": [
+      {
+        "label": "Open it",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "ew_finds"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "The rune was a ward. It stings.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      3,
+                      7
+                    ],
+                    "damageType": "earth"
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "ew_finds"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave it be"
+      }
+    ]
+  },
+  {
+    "id": "ew_groves_communion",
+    "type": "story",
+    "icon": "🌳",
+    "text": "One of the glowing trees, and when {leader} lays a hand on the bark, there is a pulse under it, slow as a tide.",
+    "choices": [
+      {
+        "label": "Stay and listen",
+        "text": "An hour, two, with a hand on the bark. When {leader} steps away, the world feels very young and very loud.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 2
+          },
+          {
+            "type": "addBuff",
+            "buff": "heartwood_vigor",
+            "party": true
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Carve a mark in it",
+        "text": "A name in the bark of a tree that has stood for a thousand years. The glow under the cut goes out.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "druidic_enclave",
+            "amount": -2
+          },
+          {
+            "type": "addBuff",
+            "buff": "fae_curse"
+          }
+        ]
+      },
+      {
+        "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "ew_groves_pilgrim",
+    "type": "story",
+    "icon": "🧙",
+    "text": "An old druid is tending a sapling between two giants, singing to it under her breath. \"Help an old woman water it? The spring is far, and my legs are not.\"",
+    "choices": [
+      {
+        "label": "Fetch the water",
+        "text": "Down to the spring and back, twice. The druid blesses {party} with a handful of seeds and a word.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "druidic_enclave",
+            "amount": 2
+          },
+          {
+            "type": "addBuff",
+            "buff": "sylvan_grace",
+            "party": true
+          }
+        ]
+      },
+      {
+        "label": "Ask about the groves",
+        "text": "She talks about the trees as if they were family. Some of them are, apparently.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk on"
+      }
+    ]
+  },
+  {
+    "id": "ew_groves_axe_camp",
+    "type": "story",
+    "icon": "🪓",
+    "text": "A Company felling crew has made camp right in the groves, a giant tree half-sawn beside it. The foreman offers {party} a share of supper. \"Long way from home, eh?\"",
+    "choices": [
+      {
+        "label": "Eat with them",
+        "text": "Bacon and beans, and talk of the wages. The druids would not approve.",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "hearty_meal",
+            "party": true
+          },
+          {
+            "type": "reputation",
+            "faction": "greenwood_logging_co",
+            "amount": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "druidic_enclave",
+            "amount": -1
+          }
+        ]
+      },
+      {
+        "label": "Ask them to leave the old tree",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 1,
+                "text": "The foreman looks at the tree a long time, then at his crew. \"Leave it, lads.\" They move camp.",
+                "effects": [
+                  {
+                    "type": "reputation",
+                    "faction": "druidic_enclave",
+                    "amount": 2
+                  },
+                  {
+                    "type": "giveXp",
+                    "scale": 1
+                  }
+                ]
+              },
+              {
+                "weight": 2,
+                "text": "\"Orders is orders.\" They go on sawing.",
+                "effects": [
+                  {
+                    "type": "reputation",
+                    "faction": "greenwood_logging_co",
+                    "amount": -1
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Walk past"
+      }
+    ]
+  },
+  {
+    "id": "ew_tors_wolves",
+    "type": "battle",
+    "icon": "🐺",
+    "provoked": true,
+    "text": "Grey shapes run along the skyline, and then down the slope: a pack of tor wolves, big as ponies.",
+    "mobTable": [
+      "elder_beasts"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "ew_tors_rot_ravens",
+    "type": "battle",
+    "icon": "🐦‍⬛",
+    "provoked": true,
+    "text": "The ravens on this tor are wrong: grey-feathered, silent, sprouting fungus. They come down all at once.",
+    "mobTable": [
+      "rot_touched"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "ew_tors_bear",
+    "type": "battle",
+    "icon": "🐻",
+    "provoked": true,
+    "text": "A cave under a tor, and in it a bear the size of a cart, and it has heard {party}.",
+    "mobTable": [
+      "elder_beasts"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "ew_tors_outcrop",
+    "type": "story",
+    "icon": "⛏️",
+    "text": "Where a tor has split, the grey stone inside is laced with bright ore.",
+    "gathering": [
+      {
+        "skill": "mining",
+        "table": "ew_ridge_ore",
+        "text": "{Leader} works the split in the tor"
+      }
+    ],
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "ew_tors_heather",
+    "type": "story",
+    "icon": "🌸",
+    "text": "A slope of purple heather, humming with wild bees, and rare herbs in the lee of the rocks.",
+    "gathering": [
+      {
+        "skill": "foraging",
+        "table": "ew_tors_herbs",
+        "text": "{Leader} forages the heather slope"
+      }
+    ],
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "ew_tors_scree",
+    "type": "storyChallenge",
+    "name": "Scree Run",
+    "icon": "🪨",
+    "text": "The path down off the tor is a river of loose grey stone, and it starts to move.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "ew_tors_scree_1",
+        "name": "Ride it",
+        "label": "Ride it",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Lean back and slide.",
+        "onSuccess": {
+          "text": "Down in a roar of stone, on two feet."
+        },
+        "onFailure": {
+          "text": "Down in a roar of stone, on everything else."
+        }
+      },
+      {
+        "id": "ew_tors_scree_2",
+        "name": "Spot the bottom",
+        "label": "Spot the bottom",
+        "attribute": "perception",
+        "difficulty": "easy",
+        "who": "choose",
+        "text": "Where does it end?",
+        "onSuccess": {
+          "text": "In heather. Good."
+        },
+        "onFailure": {
+          "text": "At a drop."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 0.5
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            4,
+            8
+          ],
+          "damageType": "bludgeoning"
+        },
+        {
+          "type": "spendTu",
+          "amount": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "ew_tors_camp",
+    "type": "story",
+    "icon": "🏕️",
+    "text": "A ring of standing stones on a low tor, with a fire-pit at its heart that the druids keep stocked with dry heather.",
+    "choices": [
+      {
+        "label": "Make camp (2 TU)",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 2
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 4,
+                "text": "{Party} sleeps well and wakes rested.",
+                "effects": [
+                  {
+                    "type": "heal",
+                    "fraction": 0.6
+                  },
+                  {
+                    "type": "addBuff",
+                    "buff": "warmed_up",
+                    "party": true
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "In the night, eyes beyond the ring of stones.",
+                "effects": [
+                  {
+                    "type": "heal",
+                    "fraction": 0.3
+                  },
+                  {
+                    "type": "startEncounter",
+                    "encounter": "ew_tors_beasts"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "A short rest",
+        "text": "{Party} sits a while, catches a breath, and moves on.",
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 0.2
+          }
+        ]
+      },
+      {
+        "label": "Keep moving"
+      }
+    ]
+  },
+  {
+    "id": "ew_tors_cairn",
+    "type": "story",
+    "icon": "🗿",
+    "text": "An old cairn on a tor, its stones moss-grown, and in its side a gap where someone has been digging.",
+    "choices": [
+      {
+        "label": "Reach into the cairn",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "ew_finds"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "The cairn shifts, and stones fall.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      3,
+                      7
+                    ],
+                    "damageType": "bludgeoning"
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "ew_finds"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave it be"
+      }
+    ]
+  },
+  {
+    "id": "ew_tors_stone_circle",
+    "type": "story",
+    "icon": "🪨",
+    "text": "A circle of standing stones on a hilltop, and as the sun drops behind them a line of light runs along the ground, straight through the centre.",
+    "choices": [
+      {
+        "label": "Stand in the light",
+        "text": "Warm, gold light, and for a moment {leader} can see for a hundred miles.",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "eagle_eye"
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Leave an offering (2 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 2
+          }
+        ],
+        "text": "A coin on the altar stone. The druids will find it, and think well of whoever left it.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 2
+          },
+          {
+            "type": "reputation",
+            "faction": "druidic_enclave",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Move on before dark"
+      }
+    ]
+  },
+  {
+    "id": "ew_tors_shepherd",
+    "type": "story",
+    "icon": "🐑",
+    "text": "A druid shepherd with a flock of shaggy grey sheep, and a wolf lying among them like a dog. \"They're safe with him. Mostly.\"",
+    "choices": [
+      {
+        "label": "Help bring them down off the tor",
+        "text": "An hour of chasing sheep, with the wolf doing most of the work. The shepherd gives {party} a cheese.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "addBuff",
+            "buff": "well_fed",
+            "party": true
+          },
+          {
+            "type": "reputation",
+            "faction": "druidic_enclave",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Ask about the wolf",
+        "text": "He bonded with it as a cub. The druids can do that. He talks about it the way some talk about love.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ew_tors_eagle_feather",
+    "type": "story",
+    "icon": "🪶",
+    "text": "A great golden feather lies in the heather, as long as an arm. High above, an eagle circles.",
+    "choices": [
+      {
+        "label": "Take it",
+        "text": "It's a fine thing. The eagle screams overhead and follows {party} off the tor.",
+        "effects": [
+          {
+            "type": "rollLoot",
+            "table": "bird_feathers"
+          },
+          {
+            "type": "addBuff",
+            "buff": "hunted"
+          }
+        ]
+      },
+      {
+        "label": "Leave it",
+        "text": "It belongs to the tor.",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "lucky"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ew_ridge_hail_spirits",
+    "type": "battle",
+    "icon": "🌨️",
+    "provoked": true,
+    "text": "The wind on the ridge fills with hail, and the hail has faces.",
+    "mobTable": [
+      "storm_spirits"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "ew_ridge_goats",
+    "type": "battle",
+    "icon": "🐐",
+    "provoked": true,
+    "text": "Great-horned goats on the crags above, and one of them decides {party} is a rival.",
+    "mobTable": [
+      "elder_beasts"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "ew_ridge_rootbound_scouts",
+    "type": "battle",
+    "icon": "🌱",
+    "provoked": true,
+    "text": "Figures crouched by a dark ward-stone, prying at it with root-grown hands: Rootbound, and they don't want to be seen.",
+    "mobTable": [
+      "rootbound"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "ew_ridge_seam",
+    "type": "story",
+    "icon": "⛏️",
+    "text": "A seam of bright ore along a wind-cut, where the rock has been scoured down to the vein.",
+    "gathering": [
+      {
+        "skill": "mining",
+        "table": "ew_ridge_ore",
+        "text": "{Leader} picks at the bright seam"
+      }
+    ],
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "ew_ridge_lightning",
+    "type": "storyChallenge",
+    "name": "Lightning on the Ridge",
+    "icon": "⚡",
+    "text": "Black cloud over the ridge, and the hair stands up on {party}'s arms. Up here, everyone is the tallest thing for a mile.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "ew_ridge_lightning_1",
+        "name": "Get low",
+        "label": "Get low",
+        "attribute": "wisdom",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Away from the stones, into a hollow.",
+        "onSuccess": {
+          "text": "Flat in a hollow as the sky splits."
+        },
+        "onFailure": {
+          "text": "Next to a ward-stone, which is a mistake."
+        }
+      },
+      {
+        "id": "ew_ridge_lightning_2",
+        "name": "Wait it out",
+        "label": "Wait it out",
+        "attribute": "constitution",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Rain, hail, thunder.",
+        "onSuccess": {
+          "text": "Soaked and deafened, and whole."
+        },
+        "onFailure": {
+          "text": "A strike close by, and a blast of light."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "Hair smoking, ears ringing.",
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            5,
+            10
+          ],
+          "damageType": "shock"
+        },
+        {
+          "type": "addBuff",
+          "buff": "dazed"
+        }
+      ]
+    }
+  },
+  {
+    "id": "ew_ridge_ice",
+    "type": "storyChallenge",
+    "name": "Black Ice",
+    "icon": "🧊",
+    "text": "The path along the crest is glazed with ice, clear as glass, and the drop on either side is a long one.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "ew_ridge_ice_1",
+        "name": "Cut steps",
+        "label": "Cut steps",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Hack a foothold.",
+        "onSuccess": {
+          "text": "Step by step."
+        },
+        "onFailure": {
+          "text": "The ice is too hard."
+        }
+      },
+      {
+        "id": "ew_ridge_ice_2",
+        "name": "Cross",
+        "label": "Cross",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Arms out.",
+        "onSuccess": {
+          "text": "Over."
+        },
+        "onFailure": {
+          "text": "A slip, a long slide, a hard stop against a rock."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 0.5
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            4,
+            8
+          ],
+          "damageType": "bludgeoning"
+        },
+        {
+          "type": "addBuff",
+          "buff": "chilled"
+        }
+      ]
+    }
+  },
+  {
+    "id": "ew_ridge_camp",
+    "type": "story",
+    "icon": "🏕️",
+    "text": "The lee of a great ward-stone, still glowing faintly, out of the wind. Warmer than it should be.",
+    "choices": [
+      {
+        "label": "Make camp (2 TU)",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 2
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 4,
+                "text": "{Party} sleeps well and wakes rested.",
+                "effects": [
+                  {
+                    "type": "heal",
+                    "fraction": 0.6
+                  },
+                  {
+                    "type": "addBuff",
+                    "buff": "warmed_up",
+                    "party": true
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "The ward-stone flickers in the night, and something comes over the crest.",
+                "effects": [
+                  {
+                    "type": "heal",
+                    "fraction": 0.3
+                  },
+                  {
+                    "type": "startEncounter",
+                    "encounter": "ew_ridge_beasts"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "A short rest",
+        "text": "{Party} sits a while, catches a breath, and moves on.",
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 0.2
+          }
+        ]
+      },
+      {
+        "label": "Keep moving"
+      }
+    ]
+  },
+  {
+    "id": "ew_ridge_eyrie_cache",
+    "type": "story",
+    "icon": "🪺",
+    "text": "A ledge just below the crest with an old eagle's eyrie on it, and among the bones, things that glint.",
+    "choices": [
+      {
+        "label": "Climb down to it",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "ew_finds"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "The eagle comes home.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      4,
+                      8
+                    ],
+                    "damageType": "slashing"
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "ew_finds"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave it be"
+      }
+    ]
+  },
+  {
+    "id": "ew_ridge_dark_stone",
+    "type": "story",
+    "icon": "🗿",
+    "text": "A ward-stone that has gone dark, its runes dull. Around its base, the heather is grey and dead, and the grey is creeping outwards.",
+    "choices": [
+      {
+        "label": "Try to wake it",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 1,
+                "text": "{Leader} traces the runes, and one by one they kindle. The grey stops creeping.",
+                "effects": [
+                  {
+                    "type": "giveXp",
+                    "scale": 1.5
+                  },
+                  {
+                    "type": "reputation",
+                    "faction": "druidic_enclave",
+                    "amount": 2
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "The runes stay dark, and something under the stone pushes back.",
+                "effects": [
+                  {
+                    "type": "addBuff",
+                    "buff": "root_sick"
+                  },
+                  {
+                    "type": "giveXp",
+                    "scale": 0.5
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Mark it for the druids",
+        "text": "A cairn of three stones, the Enclave's sign for \"come and see\".",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "druidic_enclave",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Leave it"
+      }
+    ]
+  },
+  {
+    "id": "ew_ridge_wind_song",
+    "type": "story",
+    "icon": "🌬️",
+    "text": "The wind through a row of holed stones on the ridge makes a sound like a choir, rising and falling. The druids say the ridge was built to sing.",
+    "choices": [
+      {
+        "label": "Stand and listen",
+        "text": "Something in the song lifts the heart.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "addBuff",
+            "buff": "battle_hymn",
+            "party": true
+          }
+        ]
+      },
+      {
+        "label": "Block a hole and change the note",
+        "text": "The song turns sour, and the wind picks up.",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "storm_fury"
+          },
+          {
+            "type": "hurt",
+            "amount": [
+              1,
+              3
+            ],
+            "damageType": "bludgeoning"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ew_glades_redcaps",
+    "type": "battle",
+    "icon": "🔴",
+    "provoked": true,
+    "text": "Little men in red caps with long knives drop out of the black lace trees, cackling.",
+    "mobTable": [
+      "briar_fae"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "ew_glades_huntsmen",
+    "type": "battle",
+    "icon": "🏹",
+    "provoked": true,
+    "text": "A horn, far off, and then close: the Briar Court's huntsmen, and they have found a quarry.",
+    "mobTable": [
+      "briar_fae"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "ew_glades_thorn_patrol",
+    "type": "battle",
+    "icon": "🌹",
+    "provoked": true,
+    "text": "A patrol of thorn-armoured fae knights steps out of the dusk, lances lowered. \"Mortals, without leave of the Regent.\"",
+    "mobTable": [
+      "briar_fae"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "ew_glades_dusk_ferns",
+    "type": "story",
+    "icon": "🌿",
+    "text": "Under the violet sky, a hollow of ferns that glow as if the stars had fallen into them.",
+    "gathering": [
+      {
+        "skill": "foraging",
+        "table": "ew_moonfern_herbs",
+        "text": "{Leader} gathers the glowing ferns"
+      }
+    ],
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "ew_glades_mushroom_ring",
+    "type": "story",
+    "icon": "🍄",
+    "text": "A perfect ring of white toadstools, humming in the dusk. Inside it, the air shimmers.",
+    "gathering": [
+      {
+        "skill": "ley_draining",
+        "table": "fairy_ring_ley",
+        "text": "{Leader} draws the humming from the ring"
+      }
+    ],
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "ew_glades_shifting_path",
+    "type": "storyChallenge",
+    "name": "The Shifting Path",
+    "icon": "🌀",
+    "text": "The path forks, and forks again, and the same black tree is on the left every time.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "ew_glades_shifting_path_1",
+        "name": "Mark the trees",
+        "label": "Mark the trees",
+        "attribute": "intelligence",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "A scratch on the bark.",
+        "onSuccess": {
+          "text": "Here before. So: right."
+        },
+        "onFailure": {
+          "text": "The scratches vanish."
+        }
+      },
+      {
+        "id": "ew_glades_shifting_path_2",
+        "name": "Walk backwards",
+        "label": "Walk backwards",
+        "attribute": "wisdom",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Fae paths hate a mortal who won't play fair.",
+        "onSuccess": {
+          "text": "The path gives up and lets {party} out."
+        },
+        "onFailure": {
+          "text": "The path laughs."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "Hours lost in the dusk, and the stars have moved.",
+      "effects": [
+        {
+          "type": "spendTu",
+          "amount": 2
+        },
+        {
+          "type": "addBuff",
+          "buff": "glamoured"
+        }
+      ]
+    }
+  },
+  {
+    "id": "ew_glades_thorn_riddle",
+    "type": "storyChallenge",
+    "name": "The Thorn Gate",
+    "icon": "❓",
+    "text": "An arch of thorns across the path, and in it a face of roses. \"Answer, mortal, or go round. Round is far.\"",
+    "goal": {
+      "successes": 1,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "ew_glades_thorn_riddle_1",
+        "name": "Answer the riddle",
+        "label": "Answer the riddle",
+        "attribute": "intelligence",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "\"What grows when fed and dies when watered?\"",
+        "onSuccess": {
+          "text": "\"Fire.\" The roses sigh and part."
+        },
+        "onFailure": {
+          "text": "Wrong. The thorns tighten."
+        }
+      },
+      {
+        "id": "ew_glades_thorn_riddle_2",
+        "name": "Charm the gate",
+        "label": "Charm the gate",
+        "attribute": "charisma",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Fae love flattery.",
+        "onSuccess": {
+          "text": "The roses blush and part."
+        },
+        "onFailure": {
+          "text": "The roses are not flattered."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "Beyond the gate, a gift left for whoever answered.",
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        },
+        {
+          "type": "rollLoot",
+          "table": "ew_fae_gifts"
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            3,
+            6
+          ],
+          "damageType": "piercing"
+        },
+        {
+          "type": "spendTu",
+          "amount": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "ew_glades_camp",
+    "type": "story",
+    "icon": "🏕️",
+    "text": "A glade where a ring of stones keeps the fae out, or so a mortal carving on one of them claims.",
+    "choices": [
+      {
+        "label": "Make camp (2 TU)",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 2
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 4,
+                "text": "{Party} sleeps well and wakes rested.",
+                "effects": [
+                  {
+                    "type": "heal",
+                    "fraction": 0.6
+                  },
+                  {
+                    "type": "addBuff",
+                    "buff": "warmed_up",
+                    "party": true
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "The carving lied.",
+                "effects": [
+                  {
+                    "type": "heal",
+                    "fraction": 0.3
+                  },
+                  {
+                    "type": "startEncounter",
+                    "encounter": "ew_glades_fae"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "A short rest",
+        "text": "{Party} sits a while, catches a breath, and moves on.",
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 0.2
+          }
+        ]
+      },
+      {
+        "label": "Keep moving"
+      }
+    ]
+  },
+  {
+    "id": "ew_glades_toadstool",
+    "type": "story",
+    "icon": "🍄",
+    "text": "Under a great red toadstool, something glints: a fae trinket, dropped or hidden.",
+    "choices": [
+      {
+        "label": "Lift the toadstool",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "ew_fae_gifts"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "Fae gifts bite.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      2,
+                      6
+                    ],
+                    "damageType": "dark"
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "ew_fae_gifts"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave it be"
+      }
+    ]
+  },
+  {
+    "id": "ew_glades_snickwit",
+    "type": "story",
+    "icon": "👺",
+    "npc": "snickwit",
+    "text": "Snickwit the fae goblin pops out from behind a tree, coat jangling. \"Trade? Trade! A name for a nut, a nail for a nightingale. What has the mortal got?\"",
+    "choices": [
+      {
+        "label": "Trade coin (5 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 5
+          }
+        ],
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 5
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 2,
+                "text": "A fair trade, by fae standards.",
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "ew_fae_gifts"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "A walnut. Just a walnut. Snickwit is delighted.",
+                "effects": [
+                  {
+                    "type": "addBuff",
+                    "buff": "fae_luck"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Trade a secret",
+        "text": "{Leader} tells him something true. Snickwit gives something in return, and the secret is gone from {leader}'s memory.",
+        "effects": [
+          {
+            "type": "rollLoot",
+            "table": "ew_fae_gifts"
+          },
+          {
+            "type": "addBuff",
+            "buff": "dazed"
+          }
+        ]
+      },
+      {
+        "label": "No trade"
+      }
+    ]
+  },
+  {
+    "id": "ew_glades_tea_party",
+    "type": "story",
+    "icon": "🫖",
+    "text": "A long table set for a tea party in the dusk, cups steaming, and three fae in moth-wing masks waving {party} to empty chairs. \"Sit! Sit! You're late!\"",
+    "choices": [
+      {
+        "label": "Sit, but eat nothing",
+        "text": "An hour of riddles and nonsense. The fae are put out, but impressed.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "giveXp",
+            "scale": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "the_briar_court",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Eat the cakes",
+        "text": "Delicious. And when {leader} stands up, it is very much later than it was.",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "starlit_grace"
+          },
+          {
+            "type": "spendTu",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Decline and walk on",
+        "text": "\"Rude,\" says one of the masks.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "the_briar_court",
+            "amount": -1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ew_glades_dancer",
+    "type": "story",
+    "icon": "💃",
+    "text": "A mortal woman is dancing in a fairy ring, alone, her feet bleeding, her face blissful. She has been dancing a long time.",
+    "choices": [
+      {
+        "label": "Drag her out",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 1,
+                "text": "She stumbles out of the ring and falls weeping. She was a miller's daughter, forty years ago, she says.",
+                "effects": [
+                  {
+                    "type": "giveXp",
+                    "scale": 1.5
+                  },
+                  {
+                    "type": "reputation",
+                    "faction": "the_briar_court",
+                    "amount": -2
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "The ring pulls {leader} in too, for a while.",
+                "effects": [
+                  {
+                    "type": "spendTu",
+                    "amount": 2
+                  },
+                  {
+                    "type": "addBuff",
+                    "buff": "exhausted"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave her",
+        "text": "She doesn't even see {party} go.",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "unlucky"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ew_moonfern_gloomkin",
+    "type": "battle",
+    "icon": "🌑",
+    "provoked": true,
+    "text": "The glowing ferns go dark in a wave, and out of the dark come little shapes with too many eyes.",
+    "mobTable": [
+      "briar_fae"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "ew_moonfern_bladedancers",
+    "type": "battle",
+    "icon": "🗡️",
+    "provoked": true,
+    "text": "Fae bladedancers flicker between the ferns, laughing, testing {party} with little cuts.",
+    "mobTable": [
+      "briar_fae"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "ew_moonfern_root_creep",
+    "type": "battle",
+    "icon": "🌱",
+    "provoked": true,
+    "text": "Even here, grey roots have pushed up through the moonferns, and things are walking along them.",
+    "mobTable": [
+      "rootbound"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "ew_moonfern_deep_bed",
+    "type": "story",
+    "icon": "🌿",
+    "text": "The deepest hollow, where the moonferns are tall as a man and silver as a blade.",
+    "gathering": [
+      {
+        "skill": "foraging",
+        "table": "ew_moonfern_herbs",
+        "text": "{Leader} cuts the silver fronds"
+      }
+    ],
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "ew_moonfern_star_pool",
+    "type": "story",
+    "icon": "🌟",
+    "text": "A pool in the hollows that reflects stars that aren't in the sky. The water hums.",
+    "gathering": [
+      {
+        "skill": "ley_draining",
+        "table": "fairy_ring_ley",
+        "text": "{Leader} draws the humming out of the star-pool"
+      }
+    ],
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "ew_moonfern_slip",
+    "type": "storyChallenge",
+    "name": "Lost Hours",
+    "icon": "⌛",
+    "text": "The light flickers. The ferns are taller. {Leader}'s beard, or hair, is longer than it was. How long has it been?",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "ew_moonfern_slip_1",
+        "name": "Count heartbeats",
+        "label": "Count heartbeats",
+        "attribute": "wisdom",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Hold onto something real.",
+        "onSuccess": {
+          "text": "Sixty, a hundred, and the hollows settle."
+        },
+        "onFailure": {
+          "text": "The count slips away."
+        }
+      },
+      {
+        "id": "ew_moonfern_slip_2",
+        "name": "Find the way out",
+        "label": "Find the way out",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Where the light is plain.",
+        "onSuccess": {
+          "text": "There, a grey patch of plain daylight."
+        },
+        "onFailure": {
+          "text": "Glow everywhere."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "Half a day, gone like a breath.",
+      "effects": [
+        {
+          "type": "spendTu",
+          "amount": 3
+        },
+        {
+          "type": "addBuff",
+          "buff": "dazed",
+          "party": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "ew_moonfern_spores",
+    "type": "storyChallenge",
+    "name": "Sleep-Spores",
+    "icon": "💤",
+    "text": "A puff of silver dust from the ferns, sweet as honey, and {party}'s eyelids are suddenly heavy.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "ew_moonfern_spores_1",
+        "name": "Stay awake",
+        "label": "Stay awake",
+        "attribute": "constitution",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Pinch, slap, anything.",
+        "onSuccess": {
+          "text": "Awake, stumbling clear."
+        },
+        "onFailure": {
+          "text": "Asleep on the ferns."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 0.5
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "Waking hours later, purses lighter: the fae had fun.",
+      "effects": [
+        {
+          "type": "spendTu",
+          "amount": 2
+        },
+        {
+          "type": "if",
+          "conditions": [
+            {
+              "type": "hasItem",
+              "item": "gold",
+              "count": 5
+            }
+          ],
+          "then": [
+            {
+              "type": "takeItem",
+              "item": "gold",
+              "count": 5
+            }
+          ]
+        },
+        {
+          "type": "heal",
+          "fraction": 0.3
+        }
+      ]
+    }
+  },
+  {
+    "id": "ew_moonfern_camp",
+    "type": "story",
+    "icon": "🏕️",
+    "text": "A hollow of plain green ferns among the silver ones, where time seems to run as it should.",
+    "choices": [
+      {
+        "label": "Make camp (2 TU)",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 2
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 4,
+                "text": "{Party} sleeps well and wakes rested.",
+                "effects": [
+                  {
+                    "type": "heal",
+                    "fraction": 0.6
+                  },
+                  {
+                    "type": "addBuff",
+                    "buff": "warmed_up",
+                    "party": true
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "Time doesn't run as it should. Neither do the fae.",
+                "effects": [
+                  {
+                    "type": "heal",
+                    "fraction": 0.3
+                  },
+                  {
+                    "type": "startEncounter",
+                    "encounter": "ew_moonfern_fae"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "A short rest",
+        "text": "{Party} sits a while, catches a breath, and moves on.",
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 0.2
+          }
+        ]
+      },
+      {
+        "label": "Keep moving"
+      }
+    ]
+  },
+  {
+    "id": "ew_moonfern_lost_pack",
+    "type": "story",
+    "icon": "🎒",
+    "text": "A mortal's pack, moss-grown, lying in the ferns. Its owner is nowhere to be seen, and may not be for a hundred years.",
+    "choices": [
+      {
+        "label": "Open the pack",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "ew_finds"
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "coin_purse"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "The moss on it is not moss.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      2,
+                      6
+                    ],
+                    "damageType": "poison"
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "ew_finds"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave it be"
+      }
+    ]
+  },
+  {
+    "id": "ew_moonfern_lovers",
+    "type": "story",
+    "icon": "💔",
+    "text": "Two fae are quarrelling by a pool, one with antlers, one with wings, and both turn to {party}. \"You! Mortal! Judge between us!\"",
+    "choices": [
+      {
+        "label": "Take the antlered one's side",
+        "text": "The winged one shrieks and vanishes. The antlered one gives {leader} a silver acorn.",
+        "effects": [
+          {
+            "type": "rollLoot",
+            "table": "ew_fae_gifts"
+          },
+          {
+            "type": "addBuff",
+            "buff": "fae_curse"
+          }
+        ]
+      },
+      {
+        "label": "Refuse to judge",
+        "text": "Both turn on {leader} in fury, then laugh, and make up. \"Wise,\" says one.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "the_briar_court",
+            "amount": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ew_moonfern_silver_stag",
+    "type": "story",
+    "icon": "🦌",
+    "text": "A stag with silver antlers stands in the glowing ferns, watching {party}. The fae say whoever follows it never comes home, and whoever sees it is lucky.",
+    "choices": [
+      {
+        "label": "Follow it",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 2
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 1,
+                "text": "It leads {party} to a glade of white flowers, and is gone.",
+                "effects": [
+                  {
+                    "type": "addBuff",
+                    "buff": "moonlit_vigor",
+                    "party": true
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "ew_moonfern_herbs"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "It leads {party} in circles until they're lost, and is gone.",
+                "effects": [
+                  {
+                    "type": "addBuff",
+                    "buff": "glamoured"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Bow, and let it go",
+        "text": "It dips its head, and fades into the ferns.",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "lucky",
+            "party": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ew_moonfern_mirror_pool",
+    "type": "story",
+    "icon": "🪞",
+    "text": "A pool so still that the reflection in it is clearer than the world, and in the reflection {leader} is older, and alone.",
+    "choices": [
+      {
+        "label": "Ask it a question",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 1,
+                "text": "The reflection answers, in {leader}'s own voice. It is true, and it helps.",
+                "effects": [
+                  {
+                    "type": "addBuff",
+                    "buff": "owls_insight"
+                  },
+                  {
+                    "type": "giveXp",
+                    "scale": 1
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "The reflection laughs, and won't stop.",
+                "effects": [
+                  {
+                    "type": "addBuff",
+                    "buff": "dazed"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Throw a stone in",
+        "text": "The reflection shatters, and for a moment {leader} feels much lighter.",
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 0.2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ew_deepwood_husks",
+    "type": "battle",
+    "icon": "🐻",
+    "provoked": true,
+    "text": "Something shambles out of the mist between the trees: a bear, or the husk of one, grey rot flowering out of its back.",
+    "mobTable": [
+      "rot_touched"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "ew_deepwood_vipers",
+    "type": "battle",
+    "icon": "🐍",
+    "provoked": true,
+    "text": "The roots are moving. No: the snakes on the roots are moving, and there are a lot of them.",
+    "mobTable": [
+      "elder_beasts"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "ew_deepwood_sinkhole",
+    "type": "storyChallenge",
+    "name": "Between the Roots",
+    "icon": "🕳️",
+    "text": "The moss gives way, and {leader} drops into a hollow between two vast roots, a pit twenty feet deep with smooth walls.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "ew_deepwood_sinkhole_1",
+        "name": "Climb out",
+        "label": "Climb out",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Fingers in the bark.",
+        "onSuccess": {
+          "text": "Up and out."
+        },
+        "onFailure": {
+          "text": "Down again."
+        }
+      },
+      {
+        "id": "ew_deepwood_sinkhole_2",
+        "name": "Find a way",
+        "label": "Find a way",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Roots go somewhere.",
+        "onSuccess": {
+          "text": "A tunnel under a root, back up to the light."
+        },
+        "onFailure": {
+          "text": "Nothing."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "Something was down there with {leader}: the bones of an older traveller, and their pack.",
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        },
+        {
+          "type": "rollLoot",
+          "table": "ew_finds"
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            4,
+            8
+          ],
+          "damageType": "bludgeoning"
+        },
+        {
+          "type": "spendTu",
+          "amount": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "ew_deepwood_silence",
+    "type": "storyChallenge",
+    "name": "The Silence",
+    "icon": "🤫",
+    "text": "The Deepwood's silence is so complete that {party} can hear their own blood. Every direction looks the same. The mist closes in.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "ew_deepwood_silence_1",
+        "name": "Keep a heading",
+        "label": "Keep a heading",
+        "attribute": "wisdom",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Moss, light, the lie of the roots.",
+        "onSuccess": {
+          "text": "This way. Definitely."
+        },
+        "onFailure": {
+          "text": "That way. Probably."
+        }
+      },
+      {
+        "id": "ew_deepwood_silence_2",
+        "name": "Keep calm",
+        "label": "Keep calm",
+        "attribute": "charisma",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Talk. Sing. Anything.",
+        "onSuccess": {
+          "text": "A marching song, and the mist thins."
+        },
+        "onFailure": {
+          "text": "Nobody wants to sing."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "Hours in the mist, and frayed nerves at the end of it.",
+      "effects": [
+        {
+          "type": "spendTu",
+          "amount": 2
+        },
+        {
+          "type": "addBuff",
+          "buff": "shadowed"
+        }
+      ]
+    }
+  },
+  {
+    "id": "ew_deepwood_camp",
+    "type": "story",
+    "icon": "🏕️",
+    "text": "A hollow in a fallen giant, dry inside, big enough for a party to sleep in.",
+    "choices": [
+      {
+        "label": "Make camp (2 TU)",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 2
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 4,
+                "text": "{Party} sleeps well and wakes rested.",
+                "effects": [
+                  {
+                    "type": "heal",
+                    "fraction": 0.6
+                  },
+                  {
+                    "type": "addBuff",
+                    "buff": "warmed_up",
+                    "party": true
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "Something else used to sleep here.",
+                "effects": [
+                  {
+                    "type": "heal",
+                    "fraction": 0.3
+                  },
+                  {
+                    "type": "startEncounter",
+                    "encounter": "ew_deepwood_beasts"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "A short rest",
+        "text": "{Party} sits a while, catches a breath, and moves on.",
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 0.2
+          }
+        ]
+      },
+      {
+        "label": "Keep moving"
+      }
+    ]
+  },
+  {
+    "id": "ew_deepwood_hunters_cache",
+    "type": "story",
+    "icon": "🏹",
+    "text": "An elven hunters' cache high in a crook of roots, hung with a feather charm to keep the animals off.",
+    "choices": [
+      {
+        "label": "Climb up to it",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "ew_finds"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "The feather charm keeps people off too.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      3,
+                      7
+                    ],
+                    "damageType": "force"
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "ew_finds"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave it be"
+      }
+    ]
+  },
+  {
+    "id": "ew_deepwood_giant_bones",
+    "type": "story",
+    "icon": "🦴",
+    "text": "Bones in the moss, each the size of a man: ribs like a ruined hall, and a skull with antlers spreading wider than the path.",
+    "choices": [
+      {
+        "label": "Search among them",
+        "text": "Under the ribs, things the old beast swallowed, and moss-grown teeth.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "rollLoot",
+            "table": "beast_hides"
+          },
+          {
+            "type": "rollLoot",
+            "table": "ew_giant_tree_finds"
+          }
+        ]
+      },
+      {
+        "label": "Leave a token",
+        "text": "{Leader} lays a sprig of green on the skull. The silence feels a little kinder.",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "ancestor_ward"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ew_deepwood_elf_blind",
+    "type": "story",
+    "icon": "🍃",
+    "text": "A hunting blind of woven branches, and in it two elven hunters who put a finger to their lips. Something is coming down the trail.",
+    "choices": [
+      {
+        "label": "Wait with them",
+        "text": "An hour of stillness, and then a stag like a cathedral steps past. The hunters let it go, and teach {party} to move as quietly.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "addBuff",
+            "buff": "quickstep",
+            "party": true
+          },
+          {
+            "type": "reputation",
+            "faction": "alithar",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk on noisily",
+        "text": "The stag bolts. The hunters' looks could kill.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "alithar",
+            "amount": -2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ew_canopy_climbers",
+    "type": "battle",
+    "icon": "🐒",
+    "provoked": true,
+    "text": "Long-armed shapes swing along under the walkway and come up over the rail.",
+    "mobTable": [
+      "elder_beasts"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "ew_canopy_rotfeathers",
+    "type": "battle",
+    "icon": "🦉",
+    "provoked": true,
+    "text": "Owls, grey with rot, drop out of the canopy in silence.",
+    "mobTable": [
+      "rot_touched"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "ew_canopy_vipers",
+    "type": "battle",
+    "icon": "🐍",
+    "provoked": true,
+    "text": "A green viper as long as the bridge is wide drops onto the walkway from a branch, and another, and another.",
+    "mobTable": [
+      "elder_beasts"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "ew_canopy_garden",
+    "type": "story",
+    "icon": "🌺",
+    "text": "A platform where the elves grow herbs in moss-filled baskets, left for travellers to share.",
+    "gathering": [
+      {
+        "skill": "foraging",
+        "table": "ew_verge_forage",
+        "text": "{Leader} takes a share from the hanging garden"
+      }
+    ],
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "ew_canopy_snapped_walk",
+    "type": "storyChallenge",
+    "name": "The Snapped Walkway",
+    "icon": "🌉",
+    "text": "Ahead, the walkway has snapped, one end hanging, the other a gap of ten feet over a hundred-foot drop.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "ew_canopy_snapped_walk_1",
+        "name": "Swing across",
+        "label": "Swing across",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "On a hanging rope.",
+        "onSuccess": {
+          "text": "Across, and a whoop from the far side."
+        },
+        "onFailure": {
+          "text": "The rope swings back."
+        }
+      },
+      {
+        "id": "ew_canopy_snapped_walk_2",
+        "name": "Rig a line",
+        "label": "Rig a line",
+        "attribute": "intelligence",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "For the others.",
+        "onSuccess": {
+          "text": "A line across, and everyone safe."
+        },
+        "onFailure": {
+          "text": "The knot slips."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "Back down to the forest floor, and the long way round.",
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            3,
+            6
+          ],
+          "damageType": "bludgeoning"
+        },
+        {
+          "type": "spendTu",
+          "amount": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "ew_canopy_vertigo",
+    "type": "storyChallenge",
+    "name": "A Hundred Feet Up",
+    "icon": "😵‍💫",
+    "text": "The bridge sways. The forest floor is a long way down. Very, very far down.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "ew_canopy_vertigo_1",
+        "name": "Don't look down",
+        "label": "Don't look down",
+        "attribute": "wisdom",
+        "difficulty": "easy",
+        "who": "choose",
+        "text": "Eyes on the far platform.",
+        "onSuccess": {
+          "text": "Eyes forward, and across."
+        },
+        "onFailure": {
+          "text": "Looked down."
+        }
+      },
+      {
+        "id": "ew_canopy_vertigo_2",
+        "name": "Steady feet",
+        "label": "Steady feet",
+        "attribute": "constitution",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "The stomach lurches.",
+        "onSuccess": {
+          "text": "Across."
+        },
+        "onFailure": {
+          "text": "On hands and knees, with everybody watching."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 0.5
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "addBuff",
+          "buff": "dazed",
+          "party": true
+        },
+        {
+          "type": "spendTu",
+          "amount": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "ew_canopy_waystation",
+    "type": "story",
+    "icon": "🏕️",
+    "text": "An elven waystation: a covered platform in a great tree's crown, with hammocks of silver rope and a little lantern that never goes out.",
+    "choices": [
+      {
+        "label": "Make camp (2 TU)",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 2
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 4,
+                "text": "{Party} sleeps well and wakes rested.",
+                "effects": [
+                  {
+                    "type": "heal",
+                    "fraction": 0.6
+                  },
+                  {
+                    "type": "addBuff",
+                    "buff": "warmed_up",
+                    "party": true
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "In the night, something climbs the trunk.",
+                "effects": [
+                  {
+                    "type": "heal",
+                    "fraction": 0.3
+                  },
+                  {
+                    "type": "startEncounter",
+                    "encounter": "ew_canopy_beasts"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "A short rest",
+        "text": "{Party} sits a while, catches a breath, and moves on.",
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 0.2
+          }
+        ]
+      },
+      {
+        "label": "Keep moving"
+      }
+    ]
+  },
+  {
+    "id": "ew_canopy_aerith_post",
+    "type": "story",
+    "icon": "🧝",
+    "npc": "sentinel_aerith",
+    "text": "Sentinel Aerith's watchpost: a platform bristling with longbows. Aerith looks {party} over. \"Your business on the Road, and how long you mean to stay.\"",
+    "choices": [
+      {
+        "label": "Answer honestly",
+        "text": "Aerith nods slowly. \"Keep to the Road.\" She gives {party} a token to show at the next post.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "alithar",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Offer to stand a watch",
+        "text": "An hour with a longbow and the wind. Aerith warms a degree.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "alithar",
+            "amount": 2
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Push past",
+        "text": "The bows come up. Then down. Aerith writes something down.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "alithar",
+            "amount": -2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ew_canopy_courier",
+    "type": "story",
+    "icon": "📜",
+    "text": "An elven courier sprints along the walkway, trips on a slat, and his satchel goes over the rail, caught on a branch ten feet down.",
+    "choices": [
+      {
+        "label": "Climb down for it",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 2,
+                "text": "Got it. The courier gives {leader} a silver leaf, the elves' thanks.",
+                "effects": [
+                  {
+                    "type": "giveItem",
+                    "item": "gold",
+                    "count": 6
+                  },
+                  {
+                    "type": "reputation",
+                    "faction": "alithar",
+                    "amount": 2
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "Got it, and nearly lost {leader} with it.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      2,
+                      5
+                    ],
+                    "damageType": "bludgeoning"
+                  },
+                  {
+                    "type": "reputation",
+                    "faction": "alithar",
+                    "amount": 2
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Read it before handing it back",
+        "text": "News from the Speaker. Interesting. The courier sees, and is not pleased.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "alithar",
+            "amount": -1
+          }
+        ]
+      },
+      {
+        "label": "Walk on"
+      }
+    ]
+  },
+  {
+    "id": "ew_canopy_lithiel_cart",
+    "type": "story",
+    "icon": "🛍️",
+    "npc": "merchant_lithiel",
+    "text": "Lithiel of the Canopy Market is carrying a pack of goods down the Road to the edge-posts, and stops to show off her wares. \"Elven work. Nothing finer, outside Alithar.\"",
+    "choices": [
+      {
+        "label": "Buy something (10 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 10
+          }
+        ],
+        "text": "Light, fine and strong.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 10
+          },
+          {
+            "type": "rollLoot",
+            "table": "uncommon_gear"
+          }
+        ]
+      },
+      {
+        "label": "Carry her pack a while",
+        "text": "She lets {leader} carry it to the next post, and gives a small thing for the trouble.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "rollLoot",
+            "table": "curious_trinkets"
+          },
+          {
+            "type": "reputation",
+            "faction": "alithar",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk on"
+      }
+    ]
+  },
+  {
+    "id": "ew_canopy_nestling",
+    "type": "story",
+    "icon": "🐣",
+    "text": "An owl chick has fallen out of its nest onto the walkway, and is squalling. Somewhere above, a very large owl is looking for it.",
+    "choices": [
+      {
+        "label": "Put it back",
+        "text": "Up a branch with a squalling chick inside {leader}'s shirt. The mother owl watches, and lets it happen.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "hurt",
+            "amount": [
+              1,
+              3
+            ],
+            "damageType": "piercing"
+          },
+          {
+            "type": "addBuff",
+            "buff": "owls_insight"
+          }
+        ]
+      },
+      {
+        "label": "Leave it on the walkway",
+        "text": "The mother swoops down for it a moment later, and her look is not friendly.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ew_canopy_rope_mender",
+    "type": "story",
+    "icon": "🪢",
+    "text": "An old elf is mending a walkway, splicing silver rope with fingers that move too fast to follow. \"Hold this end. Tight.\"",
+    "choices": [
+      {
+        "label": "Hold the rope",
+        "text": "An hour, and {leader} learns a splice the elves don't teach outsiders.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "giveXp",
+            "scale": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "alithar",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "\"Sorry, in a hurry.\"",
+        "text": "He shrugs. The splice takes him twice as long.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "alithar",
+            "amount": -1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ew_canopy_old_nest",
+    "type": "story",
+    "icon": "🪺",
+    "text": "An old owl nest in a hollow above the walkway, abandoned, and full of the shiny things owls take.",
+    "choices": [
+      {
+        "label": "Reach in",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "ew_finds"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "Not abandoned.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      3,
+                      7
+                    ],
+                    "damageType": "piercing"
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "ew_finds"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave it be"
+      }
+    ]
+  },
+  {
+    "id": "ew_alithar_library",
+    "type": "story",
+    "icon": "📚",
+    "npc": "loremaster_caelith",
+    "text": "Loremaster Caelith waves {party} into the Library, a hall of living wood lined with scroll-shelves. \"Visitors! From outside! Sit, sit, tell me everything about the world below.\"",
+    "choices": [
+      {
+        "label": "Trade stories",
+        "text": "An afternoon of questions. Caelith writes it all down, and in return shows {party} maps no human has seen.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 2
+          },
+          {
+            "type": "giveXp",
+            "scale": 1.5
+          },
+          {
+            "type": "reputation",
+            "faction": "alithar",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Ask about the Root Deep",
+        "text": "His face falls. He tells what he knows, briefly. It is not encouraging.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 1
+          }
+        ]
+      },
+      {
+        "label": "Make an excuse"
+      }
+    ]
+  },
+  {
+    "id": "ew_alithar_market",
+    "type": "story",
+    "icon": "🛍️",
+    "npc": "merchant_lithiel",
+    "text": "The Canopy Market, a ring of platforms round a great trunk, lanterns strung between them. Lithiel calls to {party} from her stall.",
+    "choices": [
+      {
+        "label": "Buy elven bread (4 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 4
+          }
+        ],
+        "text": "Light as air, and it keeps a traveller going all day.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 4
+          },
+          {
+            "type": "addBuff",
+            "buff": "well_fed",
+            "party": true
+          }
+        ]
+      },
+      {
+        "label": "Browse and haggle",
+        "text": "Lithiel finds {leader}'s haggling charming. She doesn't lower her prices.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "alithar",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk on"
+      }
+    ]
+  },
+  {
+    "id": "ew_alithar_wine",
+    "type": "story",
+    "icon": "🍷",
+    "text": "An elf with a cask of starflower wine is offering tastes on a bridge. \"The last of the century's vintage. Taste, and tell me what you think.\"",
+    "choices": [
+      {
+        "label": "Taste it",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 2,
+                "text": "It tastes of summer, and of being young. {Leader} is mildly drunk for an hour.",
+                "effects": [
+                  {
+                    "type": "addBuff",
+                    "buff": "flattered"
+                  },
+                  {
+                    "type": "spendTu",
+                    "amount": 1
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "Very strong. {Leader} sits down rather suddenly.",
+                "effects": [
+                  {
+                    "type": "addBuff",
+                    "buff": "dazed"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Decline",
+        "text": "\"More for me,\" says the elf."
+      }
+    ]
+  },
+  {
+    "id": "ew_alithar_archery",
+    "type": "storyChallenge",
+    "name": "The Sentinels' Butts",
+    "icon": "🏹",
+    "text": "Off a high platform, elven sentinels shoot at targets hung in the branches of another tree, a hundred yards away. \"A guest! Try, guest.\"",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "ew_alithar_archery_1",
+        "name": "Judge the wind",
+        "label": "Judge the wind",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Breeze in the crowns.",
+        "onSuccess": {
+          "text": "Half a hand to the right."
+        },
+        "onFailure": {
+          "text": "No breeze. There's a breeze."
+        }
+      },
+      {
+        "id": "ew_alithar_archery_2",
+        "name": "Loose",
+        "label": "Loose",
+        "attribute": "dexterity",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "A long way.",
+        "onSuccess": {
+          "text": "Gold, and the sentinels cheer."
+        },
+        "onFailure": {
+          "text": "Into the leaves."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The sentinels give {leader} a fletching of white owl-feather.",
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        },
+        {
+          "type": "reputation",
+          "faction": "alithar",
+          "amount": 2
+        },
+        {
+          "type": "addBuff",
+          "buff": "steady_aim"
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "The sentinels are very polite about it.",
+      "effects": [
+        {
+          "type": "reputation",
+          "faction": "alithar",
+          "amount": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "ew_alithar_stargazers",
+    "type": "story",
+    "icon": "🔭",
+    "text": "On the highest platform in the city, above the canopy, elves are lying on their backs watching the stars wheel. One moves over to make room.",
+    "choices": [
+      {
+        "label": "Lie down and watch",
+        "text": "The stars are close up here. An old elf names them, one by one.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "addBuff",
+            "buff": "starlit_mind"
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Climb back down",
+        "text": "Too high.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ew_alithar_ilvaran",
+    "type": "story",
+    "icon": "👑",
+    "npc": "speaker_ilvaran",
+    "text": "Speaker Ilvaran crosses a bridge with his attendants, and stops when he sees {party}. \"Our guests. I hope the city has been kind.\"",
+    "choices": [
+      {
+        "label": "Thank him gracefully",
+        "text": "He inclines his head. Word goes round that the outsiders have manners.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "alithar",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Tell him about the Company",
+        "text": "His face goes still. \"Thank you. I know.\" He moves on, troubled.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "alithar",
+            "amount": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "greenwood_logging_co",
+            "amount": -1
+          },
+          {
+            "type": "giveXp",
+            "scale": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ew_alithar_song_lesson",
+    "type": "story",
+    "icon": "🎵",
+    "text": "An elven singer is teaching a song to a ring of children, and invites {party} to join. The song has forty verses.",
+    "choices": [
+      {
+        "label": "Learn the song",
+        "text": "Badly, but the children love it. The song stays in {leader}'s head for days.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "addBuff",
+            "buff": "anthem_of_valor"
+          }
+        ]
+      },
+      {
+        "label": "Listen only",
+        "text": "It is very beautiful.",
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 0.2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ew_alithar_healers",
+    "type": "story",
+    "icon": "🌿",
+    "text": "A grove of the healers, high in a tree, where wounded sentinels lie in hammocks of moss. A healer looks {party} over. \"You are hurt. Come.\"",
+    "choices": [
+      {
+        "label": "Accept their care (5 gold offering)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 5
+          }
+        ],
+        "text": "Moss, song and something bitter to drink. Everyone feels much better.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 5
+          },
+          {
+            "type": "heal",
+            "fraction": 0.6
+          }
+        ]
+      },
+      {
+        "label": "Offer to help the healers",
+        "text": "An hour fetching water and grinding herbs. They share what they know.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "giveXp",
+            "scale": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "alithar",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "\"We're fine.\""
+      }
+    ]
+  },
+  {
+    "id": "ew_alithar_owl_roost",
+    "type": "story",
+    "icon": "🦉",
+    "text": "The great owl-roost of the riders: a hollow tree full of owls as big as horses, and grooms brushing their feathers. \"Want to meet one?\"",
+    "choices": [
+      {
+        "label": "Meet an owl",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 2,
+                "text": "The owl looks at {leader} a long time, and then puts its head down to be scratched.",
+                "effects": [
+                  {
+                    "type": "addBuff",
+                    "buff": "owls_insight"
+                  },
+                  {
+                    "type": "reputation",
+                    "faction": "alithar",
+                    "amount": 1
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "The owl does not like {leader}. At all.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      2,
+                      5
+                    ],
+                    "damageType": "piercing"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Watch from the door",
+        "text": "A rider takes off in a storm of feathers.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ew_alithar_courtesy_duel",
+    "type": "storyChallenge",
+    "name": "A Duel of Courtesy",
+    "icon": "🤺",
+    "text": "A young elf in silver taps {leader}'s shoulder with a wooden blade. \"In Alithar we greet strangers with a bout. Unless strangers are afraid?\"",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "ew_alithar_courtesy_duel_1",
+        "name": "Bow correctly",
+        "label": "Bow correctly",
+        "attribute": "charisma",
+        "difficulty": "easy",
+        "who": "choose",
+        "text": "Manners first.",
+        "onSuccess": {
+          "text": "A deep bow. The crowd murmurs."
+        },
+        "onFailure": {
+          "text": "Wrong bow. Someone titters."
+        }
+      },
+      {
+        "id": "ew_alithar_courtesy_duel_2",
+        "name": "Parry",
+        "label": "Parry",
+        "attribute": "dexterity",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Fast.",
+        "onSuccess": {
+          "text": "Parried."
+        },
+        "onFailure": {
+          "text": "Rapped on the knuckles."
+        }
+      },
+      {
+        "id": "ew_alithar_courtesy_duel_3",
+        "name": "Riposte",
+        "label": "Riposte",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Faster.",
+        "onSuccess": {
+          "text": "A touch! The crowd applauds."
+        },
+        "onFailure": {
+          "text": "Too slow."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        },
+        {
+          "type": "reputation",
+          "faction": "alithar",
+          "amount": 2
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            1,
+            3
+          ],
+          "damageType": "bludgeoning"
+        }
+      ]
+    }
+  },
+  {
+    "id": "ew_alithar_poet",
+    "type": "story",
+    "icon": "🖋️",
+    "text": "A young elven poet is stuck on a poem about the world outside the wood, and begs {leader} for a story to finish it.",
+    "choices": [
+      {
+        "label": "Tell a true story",
+        "text": "The poem, when he reads it out that night, is about {leader}. It's quite flattering.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "addBuff",
+            "buff": "flattered"
+          },
+          {
+            "type": "reputation",
+            "faction": "alithar",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Make one up",
+        "text": "The poem is a great success. Nobody in Alithar knows it isn't true.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ew_alithar_storm",
+    "type": "story",
+    "icon": "⛈️",
+    "text": "A storm in the crowns: the whole city sways and creaks, lanterns swinging, bridges bucking like ships. The elves go on as if nothing were happening.",
+    "choices": [
+      {
+        "label": "Help tie down the lanterns",
+        "text": "An hour on the bucking bridges, roped to a rail. The elves are impressed.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "alithar",
+            "amount": 2
+          },
+          {
+            "type": "addBuff",
+            "buff": "soaked"
+          }
+        ]
+      },
+      {
+        "label": "Shelter inside a trunk",
+        "text": "Dry, and seasick.",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "dazed"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ew_alithar_feast",
+    "type": "story",
+    "icon": "🍽️",
+    "text": "Someone is having a feast on a platform hung with flowers, and since {party} are guests in the city, they're invited.",
+    "choices": [
+      {
+        "label": "Join the feast",
+        "text": "Elven food is very small, very beautiful, and endless.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 2
+          },
+          {
+            "type": "addBuff",
+            "buff": "feast_fortitude",
+            "party": true
+          }
+        ]
+      },
+      {
+        "label": "Bring a gift (5 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 5
+          }
+        ],
+        "text": "A gift from outside. The host is delighted and gives a seat of honour.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 5
+          },
+          {
+            "type": "addBuff",
+            "buff": "feast_fortitude",
+            "party": true
+          },
+          {
+            "type": "reputation",
+            "faction": "alithar",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Decline"
+      }
+    ]
+  },
+  {
+    "id": "ew_deep_zealots",
+    "type": "battle",
+    "icon": "🌱",
+    "provoked": true,
+    "text": "Rootbound zealots, chanting numbers, with roots grown through their arms like veins.",
+    "mobTable": [
+      "rootbound"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "ew_deep_hulk",
+    "type": "battle",
+    "icon": "🪵",
+    "provoked": true,
+    "text": "The tunnel wall heaves, and something made of root and rot and an old elk's skull pulls itself free of it.",
+    "mobTable": [
+      "rootbound"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "ew_deep_husk_pack",
+    "type": "battle",
+    "icon": "🐺",
+    "provoked": true,
+    "text": "Wolves, once. Now grey husks on root-strings, moving all together like one thing.",
+    "mobTable": [
+      "rot_touched"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "ew_deep_spore_beasts",
+    "type": "battle",
+    "icon": "🍄",
+    "provoked": true,
+    "text": "A cave of grey bloom, and in it shapes that were animals, now mostly mushroom.",
+    "mobTable": [
+      "rot_touched"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "ew_deep_counters",
+    "type": "battle",
+    "icon": "🔢",
+    "provoked": true,
+    "text": "A ring of Rootbound sitting round a pool, counting aloud together. They stop, and all turn their heads at once.",
+    "mobTable": [
+      "rootbound"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "ew_deep_crushed_stone",
+    "type": "story",
+    "icon": "⛏️",
+    "text": "Where the roots have crushed the bedrock, ore spills out of the cracks like seeds from a pod.",
+    "gathering": [
+      {
+        "skill": "mining",
+        "table": "ew_ridge_ore",
+        "text": "{Leader} picks ore from the crushed stone"
+      }
+    ],
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "ew_deep_grey_seep",
+    "type": "story",
+    "icon": "💧",
+    "text": "A seep of grey water down a root, glowing faintly. It hums like a ley-line, but wrong.",
+    "gathering": [
+      {
+        "skill": "ley_draining",
+        "table": "grotto_ley_seep",
+        "minLevel": 3,
+        "text": "{Leader} draws carefully on the grey seep"
+      }
+    ],
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "ew_deep_spore_cloud",
+    "type": "storyChallenge",
+    "name": "Spore Cloud",
+    "icon": "🌫️",
+    "text": "A pod bursts underfoot and the tunnel fills with grey dust. It tastes of numbers.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "ew_deep_spore_cloud_1",
+        "name": "Cover your face",
+        "label": "Cover your face",
+        "attribute": "dexterity",
+        "difficulty": "easy",
+        "who": "choose",
+        "text": "Cloth, quick.",
+        "onSuccess": {
+          "text": "Mouth covered."
+        },
+        "onFailure": {
+          "text": "Too slow."
+        }
+      },
+      {
+        "id": "ew_deep_spore_cloud_2",
+        "name": "Push through",
+        "label": "Push through",
+        "attribute": "constitution",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Eyes streaming.",
+        "onSuccess": {
+          "text": "Through."
+        },
+        "onFailure": {
+          "text": "A lungful."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 0.5
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "The grey gets in, and the counting starts in {leader}'s head.",
+      "effects": [
+        {
+          "type": "addBuff",
+          "buff": "root_sick",
+          "party": true
+        },
+        {
+          "type": "hurt",
+          "amount": [
+            2,
+            5
+          ],
+          "damageType": "poison"
+        }
+      ]
+    }
+  },
+  {
+    "id": "ew_deep_constriction",
+    "type": "storyChallenge",
+    "name": "The Squeezing Roots",
+    "icon": "🫀",
+    "text": "The tunnel is narrowing, and not because it was built that way. The roots are tightening.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "ew_deep_constriction_1",
+        "name": "Cut through",
+        "label": "Cut through",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Hack at the roots.",
+        "onSuccess": {
+          "text": "A gap, and through."
+        },
+        "onFailure": {
+          "text": "The roots grip the blade."
+        }
+      },
+      {
+        "id": "ew_deep_constriction_2",
+        "name": "Wriggle",
+        "label": "Wriggle",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Sideways, fast.",
+        "onSuccess": {
+          "text": "Out the far side."
+        },
+        "onFailure": {
+          "text": "Caught round the chest."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            4,
+            9
+          ],
+          "damageType": "bludgeoning"
+        },
+        {
+          "type": "spendTu",
+          "amount": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "ew_deep_dry_pocket",
+    "type": "story",
+    "icon": "🏕️",
+    "text": "A dry pocket of plain earth among the roots, where the grey doesn't reach. Someone has scratched a tally of days on the wall. It stops at forty.",
+    "choices": [
+      {
+        "label": "Make camp (2 TU)",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 2
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 4,
+                "text": "{Party} sleeps well and wakes rested.",
+                "effects": [
+                  {
+                    "type": "heal",
+                    "fraction": 0.6
+                  },
+                  {
+                    "type": "addBuff",
+                    "buff": "warmed_up",
+                    "party": true
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "The grey reaches.",
+                "effects": [
+                  {
+                    "type": "heal",
+                    "fraction": 0.3
+                  },
+                  {
+                    "type": "startEncounter",
+                    "encounter": "ew_deep_beasts"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "A short rest",
+        "text": "{Party} sits a while, catches a breath, and moves on.",
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 0.2
+          }
+        ]
+      },
+      {
+        "label": "Keep moving"
+      }
+    ]
+  },
+  {
+    "id": "ew_deep_explorer",
+    "type": "story",
+    "icon": "💀",
+    "text": "A husk sitting against a root: an explorer, long dead, roots grown through the eye-holes. Their pack is still on their back.",
+    "choices": [
+      {
+        "label": "Take the pack",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "ew_finds"
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "aberration_remains"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "The roots in the husk twitch.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      3,
+                      8
+                    ],
+                    "damageType": "piercing"
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "ew_finds"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave it be"
+      }
+    ]
+  },
+  {
+    "id": "ew_deep_counting_stone",
+    "type": "story",
+    "icon": "🔢",
+    "text": "A stone carved all over with tally marks, thousands upon thousands, and a root grown round it like a hand. The last mark is fresh.",
+    "choices": [
+      {
+        "label": "Count them",
+        "text": "The numbers make a kind of sense, and then a kind of horror. {Leader} stops before the end.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "giveXp",
+            "scale": 1.5
+          },
+          {
+            "type": "addBuff",
+            "buff": "root_sick"
+          }
+        ]
+      },
+      {
+        "label": "Scratch the marks out",
+        "text": "Something deep in the tunnels howls.",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "ew_deep_counters"
+          }
+        ]
+      },
+      {
+        "label": "Leave it"
+      }
+    ]
+  },
+  {
+    "id": "ew_deep_captive",
+    "type": "story",
+    "icon": "🥀",
+    "text": "A man is half grown into a tunnel wall, roots through his legs, and his eyes are still his own. \"Kill me,\" he whispers. \"Or cut me out. Please. Before I count.\"",
+    "choices": [
+      {
+        "label": "Cut him free",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 1,
+                "text": "He comes out, ruined but alive, and staggers for the surface. He gives {leader} a ring.",
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "ew_finds"
+                  },
+                  {
+                    "type": "giveXp",
+                    "scale": 1.5
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "He comes out, and starts to count.",
+                "effects": [
+                  {
+                    "type": "startEncounter",
+                    "encounter": "ew_deep_zealots"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Give him mercy",
+        "text": "{Leader} does what he asked. The roots go still.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 1
+          },
+          {
+            "type": "addBuff",
+            "buff": "shadowed"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "text": "His whispers follow {party} a long way.",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "unlucky"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ew_alithar_lost_way",
+    "type": "story",
+    "icon": "🧭",
+    "text": "Alithar's bridges all look the same to an outsider, and {party} has been round this trunk three times. A small elf child watches, very amused.",
+    "choices": [
+      {
+        "label": "Ask the child for directions",
+        "text": "She leads {party} by the hand, telling everyone they pass that she found some lost humans.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "alithar",
+            "amount": 1
+          },
+          {
+            "type": "addBuff",
+            "buff": "flattered"
+          }
+        ]
+      },
+      {
+        "label": "Keep trying alone",
+        "text": "An hour later, {party} finds the way, and knows the city a little better.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      }
+    ]
   }
 ]
