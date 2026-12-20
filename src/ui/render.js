@@ -1157,6 +1157,7 @@ let travelCollapsed = (() => { try { return localStorage.getItem('fq.travelColla
 function travelPanel(game, travel) {
   const { db } = game;
   const plural = (n) => `${n} Explore${n === 1 ? '' : 's'}`;
+  const here = game.canExplore(); // from a place that can't be explored, distances don't apply: no "N Explores away"
   const ready = travel.filter((t) => t.remaining === 0).length;
   const toggle = () => {
     travelCollapsed = !travelCollapsed;
@@ -1179,7 +1180,7 @@ function travelPanel(game, travel) {
         icon(db, { kind: 'locations', id: t.id }),
         el('span', { class: 'travel-name' }, name),
         el('span', { class: 'travel-need' }, ok
-          ? (t.distance > 0 ? `✓ Ready (${plural(t.distance)} away)` : '✓ Ready (next door)')
+          ? (!here ? '✓ Ready' : t.distance > 0 ? `✓ Ready (${plural(t.distance)} away)` : '✓ Ready (next door)')
           : `🔍 ${plural(t.remaining)} more (${t.distance} away)`));
     })));
 }

@@ -32,7 +32,7 @@ for (const file of await listJson(contentDir)) {
 }
 
 const { db, errors: loadErrors } = buildDatabase(files);
-const { errors, warnings } = validate(db);
+const { errors, warnings, notes = [] } = validate(db);
 const allErrors = [...parseErrors, ...loadErrors, ...errors];
 
 // Images live in public/ (e.g. "image": "images/monsters/wolf.png" -> public/images/monsters/wolf.png)
@@ -52,6 +52,7 @@ const counts = Object.entries(db)
   .join(', ');
 console.log(`Loaded ${files.length} files: ${counts}`);
 
+for (const n of notes) console.log(`  ℹ  ${n}`);
 for (const w of warnings) console.log(`  ⚠  ${w}`);
 for (const e of allErrors) console.log(`  ✖  ${e}`);
 

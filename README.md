@@ -64,6 +64,25 @@ The threat system's job is fair, challenging fights at any zone and any level. B
 the low-level variants and a high-level party can afford the tough ones. A hard fight (up to 150% of the party's levels)
 can still bring a higher-level kind now and then: that's intended.
 
+## Writing content: places
+
+- **Travel distances** (Explores at the departure point before the party can travel on):
+  - **Short, 1–3:** places close together, such as two districts of one city, or a lair just off the road.
+  - **Medium, 4–6:** regions of one wild zone.
+  - **Long, 7–10:** from one zone to another. A zone-to-zone trip runs through a non-explorable gate that belongs to one
+    side; put the long distance on the **road side** only. The gate's own side stays short (leaving a city by its gate is
+    quick; arriving down the long road is not).
+  - Distances only apply where the party can Explore: a connection *from* a non-explorable place has none (and the
+    Travel menu doesn't show one there).
+- **Encounter variety:** an explorable area should have at least **15 always-on encounters** (no conditions, can happen
+  again and again) so it doesn't go stale, and **30+ in all** once conditional ones are added (zone states, events,
+  quests). `npm run validate` notes how many areas fall short; **`node scripts/audit-variety.mjs [--all]`** lists them.
+- **Gathering spots are encounters,** not part of an explorable location: a story encounter with a `"gathering"` point
+  (see skills.js) and a "Move on" choice, weighted at about 4% of the area's table. Non-explorable places (a shrine, a
+  boat, a ruin) can still have location gathering points, used whenever the party is there.
+- **Discoveries:** a basic discovery turns up about once every 25 Explores in an area (see *How often discoveries come
+  up*).
+
 ## Non-combat XP
 
 XP from anything but kills is a multiple of a **baseline**, worked out when it's given:
@@ -2563,9 +2582,9 @@ has its own image). Anything else shows the encounter's own image/icon.
 
 **How often discoveries come up:** a *basic* discovery (a `path` encounter with no conditions of its own, on the
 encounter or its row) is held back from the normal weighted pick. Instead, each Explore at a location rolls a separate
-chance: Explores there since the last discovery ÷ 586 (`DISCOVERY_RAMP` in game.js; `"discoveryRamp"` in game.json
-overrides it). That averages about 30 Explores per discovery: rare at first (about 9% within 10 Explores), certain
-within 90. Any discovery at a location resets its count (`state.sinceDiscovery`). Discoveries with conditions (a
+chance: Explores there since the last discovery ÷ 398 (`DISCOVERY_RAMP` in game.js; `"discoveryRamp"` in game.json
+overrides it). That averages about 25 Explores per discovery: rare at first (about 13% within 10 Explores), certain
+within 60. Any discovery at a location resets its count (`state.sinceDiscovery`). Discoveries with conditions (a
 reputation, a quest, a flag) keep their normal weights, so they turn up as soon as they are unlocked.
 
 **Which basic discovery:** when the chance hits, one of the location's open basic discoveries is picked by kind, not by

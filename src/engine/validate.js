@@ -1228,5 +1228,20 @@ export function validate(db, { onRef = null } = {}) {
       else checkXp(x, where(x), false);
     }
   }
-  return { errors, warnings };
+  return { errors, warnings, notes: varietyNotes(db) };
+}
+
+// ---- Encounter variety (a guideline, not an error: README "Writing content: places") ----
+export const VARIETY_MIN = 15;      // always-on encounters an explorable area should have
+export const VARIETY_TARGET = 30;   // with its conditional ones (zone states, events, quests…)
+
+/** An explorable area's encounters: always-on (no conditions, can happen again and again) and conditional ones. */
+export function encounterVariety(db, loc) {
+  const rows = (loc?.encounters ?? []).map((r) => ({ r, e: db.encounters?.[r.id] })).filter((x) => x.e && x.e.type !== 'path');
+  const always = rows.filter(({ r, e }) => !r.conditions?.length && !e.conditions?.length && !e.once);
+  return { always: always.length, total: rows.length };
+}
+function varietyNotes(db) {
+  const thin = Object.values(db.locations ?? {}).filter((l) => l.explorable !== false && !l.dungeon && encounterVariety(db, l).always < VARIETY_MIN);
+  return thin.length ? [`${thin.length} explorable area(s) have fewer than ${VARIETY_MIN} always-on encounters (node scripts/audit-variety.mjs)`] : [];
 }

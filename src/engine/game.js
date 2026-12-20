@@ -59,8 +59,8 @@ import {
 } from './party.js';
 import { companionGearScore, companionLock, companionsVisitTrainers, primaryAttributes } from './companions.js';
 
-/** Basic discoveries: chance per Explore = Explores here since the last discovery ÷ this (586 ≈ 30 Explores on average). */
-const DISCOVERY_RAMP = 586;
+/** Basic discoveries: chance per Explore = Explores here since the last discovery ÷ this (398 ≈ 25 Explores on average). */
+const DISCOVERY_RAMP = 398;
 
 /** A basic discovery that leads onward to another explorable place is this many times as likely as a sub-location. */
 const ONWARD_DISCOVERY_WEIGHT = 2;
@@ -320,8 +320,8 @@ export function createGame(db, initialState, { onChange } = {}) {
 
   /**
    * A basic discovery (a "path" encounter with no conditions of its own) is rare at first and grows likelier with every
-   * Explore at this location since the last discovery here: chance = explores ÷ DISCOVERY_RAMP, so about 30 Explores
-   * on average (9% within 10, 55% within 30, 96% within 60). Other encounters, conditional discoveries included, are
+   * Explore at this location since the last discovery here: chance = explores ÷ DISCOVERY_RAMP, so about 25 Explores
+   * on average (13% within 10, 57% within 25, 99% within 60). Other encounters, conditional discoveries included, are
    * picked by weight as usual.
    */
   function isBasicDiscovery(row) {
