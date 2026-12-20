@@ -2835,10 +2835,17 @@
     "icon": "🚪",
     "conditions": [
       {
-        "type": "factionStat",
-        "faction": "brine_choir",
-        "stat": "omens",
-        "min": 3
+        "type": "any",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "brine_heard_cellar"
+          },
+          {
+            "type": "flag",
+            "flag": "found_mission_tunnel"
+          }
+        ]
       }
     ],
     "description": "A low door behind the Mission's kitchen. Water seeps out from under it.",
@@ -2850,9 +2857,56 @@
           {
             "type": "notFlag",
             "flag": "found_mission_tunnel"
+          },
+          {
+            "type": "quest",
+            "quest": "brine_cellar",
+            "status": "active"
+          },
+          {
+            "type": "notFlag",
+            "flag": "brine_cellar_caught"
           }
         ],
         "next": "mission_cellar_search"
+      },
+      {
+        "label": "Try the door (Morwenna is watching)",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "found_mission_tunnel"
+          },
+          {
+            "type": "flag",
+            "flag": "brine_cellar_caught"
+          }
+        ],
+        "text": "Sister Morwenna is in the kitchen, humming, and her eyes follow {leader} every step toward the cellar door. Not now. Something will have to keep her busy first."
+      },
+      {
+        "label": "Search the cellar",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "found_mission_tunnel"
+          },
+          {
+            "type": "not",
+            "conditions": [
+              {
+                "type": "quest",
+                "quest": "brine_cellar",
+                "status": "active"
+              }
+            ]
+          },
+          {
+            "type": "notFlag",
+            "flag": "brine_cellar_caught"
+          }
+        ],
+        "text": "Not yet. Barnaby will want to know what's been learned before {party} goes poking under the Mission."
       }
     ]
   },
@@ -2917,12 +2971,6 @@
         "label": "Stop the waking hymn",
         "conditions": [
           {
-            "type": "factionStat",
-            "faction": "brine_choir",
-            "stat": "omens",
-            "min": 6
-          },
-          {
             "type": "quest",
             "quest": "brine_main",
             "status": "active"
@@ -2934,13 +2982,17 @@
         "label": "Watch and wait",
         "conditions": [
           {
-            "type": "factionStat",
-            "faction": "brine_choir",
-            "stat": "omens",
-            "max": 5
+            "type": "not",
+            "conditions": [
+              {
+                "type": "quest",
+                "quest": "brine_main",
+                "status": "active"
+              }
+            ]
           }
         ],
-        "text": "There are too many of them, and the party doesn't yet understand what they're doing. Find out more first (6 omens)."
+        "text": "There are too many of them, and {party} doesn't yet understand what they're doing. Barnaby will know what to do next."
       }
     ]
   },

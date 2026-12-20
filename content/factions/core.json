@@ -344,7 +344,47 @@
         "min": 0,
         "max": 99,
         "start": 0,
-        "description": "Signs of the Brine Choir uncovered in the Docks."
+        "description": "Signs of the Brine Choir uncovered in the Docks. Barnaby Hook on the Long Pier wants to hear about them.",
+        "onGain": [
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "notFlag",
+                "flag": "brine_started"
+              }
+            ],
+            "then": [
+              {
+                "type": "setFlag",
+                "flag": "brine_started"
+              },
+              {
+                "type": "setFlag",
+                "flag": "brine_tide_started"
+              },
+              {
+                "type": "factionStat",
+                "faction": "brine_choir",
+                "stat": "tide",
+                "set": 10
+              },
+              {
+                "type": "startQuest",
+                "quest": "brine_omens"
+              },
+              {
+                "type": "text",
+                "text": "Somewhere under the harbour, something has begun to stir. (The Brine Choir's ritual clock, The Tide Rises, now climbs a little every day. Disrupt their rituals to push it back.)"
+              }
+            ]
+          },
+          {
+            "type": "questProgress",
+            "quest": "brine_omens",
+            "goal": 1
+          }
+        ]
       },
       {
         "id": "tide",

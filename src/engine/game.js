@@ -1355,6 +1355,21 @@ export function createGame(db, initialState, { onChange } = {}) {
     }
   }
 
+  // The Brine Choir became a chain of four quests (the old single quest is the last one). Older saves mid-way: past the
+  // cellar, they're on the last quest; before it, they start the chain with their omens counted.
+  function migrateBrine() {
+    if (state.brineV2 || !state.flags) { state.brineV2 = true; return; }
+    state.brineV2 = true;
+    const q = (state.quests ??= {});
+    if (q.brine_main?.status !== 'active') return;
+    if (state.flags.found_mission_tunnel) {
+      for (const id of ['brine_omens', 'brine_whispers', 'brine_cellar']) q[id] = { status: 'done', times: Math.max(1, q[id]?.times ?? 0) };
+    } else {
+      delete q.brine_main;
+      q.brine_omens = { status: 'active', progress: [Math.min(12, statValue(db, state, 'brine_choir', 'omens'))], times: 0 };
+    }
+  }
+
   function repairState() {
     if (!state.player) state.player = newPlayer(db); // saves from before combat existed
     // "Homeward, Apprentice" was folded into "Ezroth's Missing Apprentice" (find her, then walk her home).
@@ -1368,6 +1383,7 @@ export function createGame(db, initialState, { onChange } = {}) {
     }
     replaceOldItems();
     migrateNecromancer();
+    migrateBrine();
     // Felling moved from Greenwood Village to the Greenwood Logging Company.
     const oldFelling = state.factionStats?.greenwood_village?.felling;
     if (oldFelling) {

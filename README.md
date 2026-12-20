@@ -1073,14 +1073,29 @@ The harbour district (`isaborne_docks`). Sub-locations are found by exploring; d
 - **Omens:** counted like the Necromancer's Clues, from idols in the nets, the walking drowned, a sailor's tale, the
   midnight singing, a missing dockhand, the many-eyed fish, the Mission hymn, Barnaby's legend and Nestor's crate. A
   chalk-marked drowned body is an Omen and a Necromancer clue.
-- **The Tide Rises:** the first omen starts quest **The Song Beneath the Waves** and this second stat. It starts at 10
-  and rises 5 a day in real time, using the new faction-stat option `"rise": { "amount", "per", "whileFlag" }`.
+- **The Tide Rises:** the first omen starts this second stat. It starts at 10 and rises 5 a day in real time, using the
+  faction-stat option `"rise": { "amount", "per", "whileFlag" }`.
 - **Pushing it back:** breaking up a ritual on the breakwater or in the caves (once a day each) takes −20.
 - **Drowned Night:** at 100, the Docks' `onEnter` starts **Drowned Night** (the Tidecaller Horror and the drowned) and
   drops the tide to 40.
-- **The cellar:** at 3 omens the Mission cellar leads to the Sea Caves.
-- **The finale:** at 6 omens the Drowned Grotto opens onto Morwenna and the Avatar of the Drowned Father. Winning stops
-  the tide for good and gives her hymnal, with a note from the Hollow Crown. Turn the quest in to Quill or Barnaby.
+- **The quests** (category *The Brine Choir*, all turned in to **Barnaby Hook** on the Long Pier):
+  1. **Signs from the Deep:** 12 omens (started and counted by the Omens stat's `onGain`, from the first omen).
+  2. **Whispers on the Water:** ask four people around the Docks (a choice on each, while their goal is open):
+     Harbourmaster Quill (the tides), Peg Saltmarsh at the Barnacle (the Mission's **cellar door**: it only shows from
+     then on), Inspector Dunmore (customs reports), and Sister Morwenna at the Seamen's Mission (so the Mission must
+     have been found).
+  3. **The Door Below the Mission:** get through the cellar door: *Search the Cellar*, 4 Difficult steps, 3 successes
+     before 2 setbacks. Success opens the way from the Mission down to the **Sea Caves**. If Morwenna catches the party,
+     the Tide rises 2, the door can't be tried again, and **A Kindness for the Sister** starts (repeatable): take a
+     widow's letter from a fishwife on the Docks to Morwenna (turned in to her), and she's too busy to watch the door.
+  4. **The Song Beneath the Waves:** stop the waking hymn in the **Drowned Grotto** (Morwenna and the Avatar of the
+     Drowned Father). Winning stops the tide for good and gives her hymnal, with a note from the Hollow Crown. Turned in to
+     Barnaby or Harbourmaster Quill.
+- **The way in:** the Sea Caves can't be reached straight from the Docks: through the Mission cellar, the smugglers'
+  hatch in Warehouse Nine, the Rusty Crow's back room, or a long tunnel found by exploring the **Sewers** (6 explores
+  each way once found).
+- **Repeating it:** the storyline is the event `brine_choir_cycle` (secret, one per party, whatever the city's zone
+  state). It ends when the last quest is turned in; 40 game days later the whole chain starts over with a new Sister.
 - **The Hollow Crown:** with both the Plague Pits and the Grotto done, an encounter on the Docks connects the two plots.
 
 **Nestor's Big Shipment** (the Dice Man, Friendly with Nestor): take Krake's crate past customs (bribe, sneak, or hand
@@ -2744,7 +2759,7 @@ Small repeatable encounters in each district. Each has a game effect (gold, item
 
 **An Empty Street** (`city_empty_street`, weight 1) is an uncommon encounter in all four city districts. Its scene has a **Manhole** room object (`sewer_manhole`) that climbs down into the Sewers (a `travel` effect). The manhole only exists while that encounter is open, so the party has to find an empty street every time.
 
-**The Isaborne Sewers** (`isaborne_sewers`) has no connections, so it never appears in Travel or Fast Travel. The way out is the **ladder** encounter, which climbs up into a random city district, or a defeat.
+**The Isaborne Sewers** (`isaborne_sewers`) has one connection: a long smugglers' culvert to the **Sea Caves** (6 explores each way), found by exploring the sewers (`sewers_path_sea_caves`, rare). Otherwise the way out is the **ladder** encounter, which climbs up into a random city district, or a defeat.
 
 **Encounters:**
 - rats, slimes and giant roaches;

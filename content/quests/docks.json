@@ -118,10 +118,10 @@
   {
     "id": "brine_main",
     "name": "The Song Beneath the Waves",
-    "category": "Isaborne",
+    "category": "The Brine Choir",
     "icon": "🐙",
-    "description": "A cult called the Brine Choir is singing to wake Thalgorr, the Drowned Father, beneath the harbour. Uncover their omens (counted under The Brine Choir on the Reputation screen), break up their rituals before the tide rises too far, and find where they sing. With 6 omens the party will know enough to stop them.",
-    "offerText": "Something under the harbour is waking.",
+    "description": "The Brine Choir is singing to wake Thalgorr, the Drowned Father, beneath the harbour. Find their Drowned Grotto somewhere in the sea caves and stop the waking hymn, then tell Barnaby or Harbourmaster Quill.",
+    "offerText": "\"Find where they sing,\" says Barnaby, \"and stop them. Before the tide comes all the way in.\"",
     "completeText": "\"A cult. Under my harbour.\" The listener goes pale, then grim. \"And you stopped them. The city owes you more than it knows.\"",
     "goals": [
       {
@@ -134,11 +134,11 @@
       {
         "type": "giveItem",
         "item": "gold",
-        "count": 200
+        "count": 250
       },
       {
         "type": "giveXp",
-        "scale": 2
+        "scale": 3
       },
       {
         "type": "reputation",
@@ -149,6 +149,13 @@
         "type": "reputation",
         "faction": "merchants_guild",
         "amount": 200
+      }
+    ],
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "brine_cellar",
+        "status": "done"
       }
     ]
   },
@@ -417,6 +424,147 @@
         "type": "giveItem",
         "item": "pattern_cobalt_tide_charm",
         "count": 1
+      }
+    ]
+  },
+  {
+    "category": "The Brine Choir",
+    "icon": "🐙",
+    "id": "brine_omens",
+    "name": "Signs from the Deep",
+    "description": "Strange things are happening on the Docks: idols in the nets, drowned men walking, singing under the pier. Gather the signs (12 omens; the Omens counter on the Reputation screen keeps count) and take them to old Barnaby Hook on the Long Pier, who knows every story the sea ever told.",
+    "offerText": "Something under the harbour is waking.",
+    "completeText": "Barnaby listens to every omen without a word, his line forgotten in the water. \"The Drowned Father,\" he says at last. \"My grandmother sang us to sleep with songs to keep him down there. Somebody's singing the other way.\"",
+    "goals": [
+      {
+        "type": "progress",
+        "text": "Uncover omens of the Brine Choir",
+        "count": 12
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 75
+      },
+      {
+        "type": "giveXp",
+        "scale": 1.5
+      },
+      {
+        "type": "reputation",
+        "faction": "city_guard",
+        "amount": 100
+      }
+    ]
+  },
+  {
+    "category": "The Brine Choir",
+    "icon": "🐙",
+    "id": "brine_whispers",
+    "name": "Whispers on the Water",
+    "description": "Barnaby wants to know who is doing the singing. Ask around the Docks: Harbourmaster Quill keeps the tide records, Peg Saltmarsh at the Barnacle hears every rumour, Customs Inspector Dunmore has a drawer full of reports nobody reads, and Sister Morwenna at the Seamen's Mission comforts every family the sea has robbed.",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "brine_omens",
+        "status": "done"
+      }
+    ],
+    "offerText": "\"Somebody's singing,\" says Barnaby. \"Go and find out who. Ask Quill, ask Peg, ask that customs fellow Dunmore. And ask the Sister at the Mission: she knows every widow on the Docks.\"",
+    "completeText": "\"Water under the Mission's cellar door,\" Barnaby repeats slowly. \"And the Sister humming the old tune.\" He spits into the sea. \"Go and see what's under that door.\"",
+    "goals": [
+      {
+        "type": "progress",
+        "text": "Ask Harbourmaster Quill about the tides",
+        "count": 1
+      },
+      {
+        "type": "progress",
+        "text": "Ask Peg Saltmarsh at the Barnacle what she's heard",
+        "count": 1
+      },
+      {
+        "type": "progress",
+        "text": "Ask Inspector Dunmore what customs has seen",
+        "count": 1
+      },
+      {
+        "type": "progress",
+        "text": "Ask Sister Morwenna at the Seamen's Mission",
+        "count": 1
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 50
+      },
+      {
+        "type": "giveXp",
+        "scale": 1.5
+      }
+    ]
+  },
+  {
+    "category": "The Brine Choir",
+    "icon": "🐙",
+    "id": "brine_cellar",
+    "name": "The Door Below the Mission",
+    "description": "Water seeps out from under a cellar door behind the Seamen's Mission kitchen, and the singing is louder there. Get through it without Sister Morwenna catching {party}, and find out where it goes. Then tell Barnaby.",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "brine_whispers",
+        "status": "done"
+      }
+    ],
+    "offerText": "\"The Sister mustn't see you,\" says Barnaby. \"If she's what I think she is, she'll have the whole Choir on you. Wait till she's busy.\"",
+    "completeText": "\"The sea caves,\" says Barnaby. \"Under the whole harbour. The smugglers used them in my granddad's day.\" He reels in his line. \"And now the Choir does.\"",
+    "goals": [
+      {
+        "type": "progress",
+        "text": "Get through the cellar door at the Seamen's Mission",
+        "count": 1
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 100
+      },
+      {
+        "type": "giveXp",
+        "scale": 2
+      }
+    ]
+  },
+  {
+    "category": "The Brine Choir",
+    "icon": "✉️",
+    "id": "brine_distract",
+    "name": "A Kindness for the Sister",
+    "repeatable": "immediately",
+    "description": "Sister Morwenna caught {party} at the cellar door. To get another try, keep her busy: find something on the Docks that will hold her attention (she can never say no to a grieving family) and bring it to her at the Mission.",
+    "completeText": "Morwenna takes it in both cold hands and sits down at once, already reaching for her pen. \"Of course. Of course I will.\" She doesn't look up again. Behind her, the kitchen is empty, and so is the corridor to the cellar door.",
+    "goals": [
+      {
+        "type": "gather",
+        "item": "unanswered_letter",
+        "count": 1
+      }
+    ],
+    "rewards": [
+      {
+        "type": "clearFlag",
+        "flag": "brine_cellar_caught"
+      },
+      {
+        "type": "text",
+        "text": "🚪 Morwenna is busy with the letter. Now is the time to try the cellar door again."
       }
     ]
   }

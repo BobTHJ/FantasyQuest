@@ -349,7 +349,7 @@
                   },
                   {
                     "type": "startQuest",
-                    "quest": "brine_main"
+                    "quest": "brine_omens"
                   },
                   {
                     "type": "text",
@@ -1028,7 +1028,7 @@
                 },
                 {
                   "type": "startQuest",
-                  "quest": "brine_main"
+                  "quest": "brine_omens"
                 },
                 {
                   "type": "text",
@@ -1107,7 +1107,7 @@
                   },
                   {
                     "type": "startQuest",
-                    "quest": "brine_main"
+                    "quest": "brine_omens"
                   },
                   {
                     "type": "text",
@@ -1185,7 +1185,7 @@
               },
               {
                 "type": "startQuest",
-                "quest": "brine_main"
+                "quest": "brine_omens"
               },
               {
                 "type": "text",
@@ -1317,7 +1317,7 @@
                 },
                 {
                   "type": "startQuest",
-                  "quest": "brine_main"
+                  "quest": "brine_omens"
                 },
                 {
                   "type": "text",
@@ -1400,7 +1400,7 @@
                   },
                   {
                     "type": "startQuest",
-                    "quest": "brine_main"
+                    "quest": "brine_omens"
                   },
                   {
                     "type": "text",
@@ -2001,7 +2001,7 @@
                   },
                   {
                     "type": "startQuest",
-                    "quest": "brine_main"
+                    "quest": "brine_omens"
                   },
                   {
                     "type": "text",
@@ -2134,7 +2134,7 @@
                   },
                   {
                     "type": "startQuest",
-                    "quest": "brine_main"
+                    "quest": "brine_omens"
                   },
                   {
                     "type": "text",
@@ -2235,7 +2235,7 @@
                 },
                 {
                   "type": "startQuest",
-                  "quest": "brine_main"
+                  "quest": "brine_omens"
                 },
                 {
                   "type": "text",
@@ -2256,9 +2256,9 @@
     "type": "storyChallenge",
     "name": "Search the Cellar",
     "icon": "🚪",
-    "text": "Find out where the water is coming from.",
+    "text": "Get through the cellar door and find out where the water comes from, before Sister Morwenna notices.",
     "goal": {
-      "successes": 2,
+      "successes": 3,
       "failures": 2,
       "successLabel": "Success",
       "failureLabel": "Setbacks",
@@ -2266,11 +2266,41 @@
     },
     "steps": [
       {
+        "id": "slip",
+        "name": "Slip past",
+        "label": "Slip past the kitchen",
+        "attribute": "agility",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Slip past the kitchen while Morwenna's back is turned.",
+        "onSuccess": {
+          "text": "Not a floorboard creaks."
+        },
+        "onFailure": {
+          "text": "A pan rings on the floor. The humming stops for a moment."
+        }
+      },
+      {
+        "id": "lock",
+        "name": "Open the lock",
+        "label": "Open the lock",
+        "attribute": "intelligence",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "The cellar door is locked with an old ship's lock, crusted with salt.",
+        "onSuccess": {
+          "text": "The lock gives with a gritty click."
+        },
+        "onFailure": {
+          "text": "The pick snaps off in the lock."
+        }
+      },
+      {
         "id": "s0",
         "name": "Search",
         "label": "Search",
         "attribute": "perception",
-        "difficulty": "average",
+        "difficulty": "difficult",
         "who": "choose",
         "text": "Search the flooded cellar.",
         "onSuccess": {
@@ -2285,7 +2315,7 @@
         "name": "Squeeze",
         "label": "Climb",
         "attribute": "agility",
-        "difficulty": "average",
+        "difficulty": "difficult",
         "who": "same",
         "text": "Squeeze through the gap.",
         "onSuccess": {
@@ -2310,18 +2340,59 @@
         },
         {
           "type": "openPath",
-          "from": "isaborne_docks",
-          "to": "docks_sea_caves"
-        },
-        {
-          "type": "openPath",
           "from": "docks_sea_caves",
           "to": "docks_seamens_mission"
+        },
+        {
+          "type": "questProgress",
+          "quest": "brine_cellar",
+          "goal": 1
+        },
+        {
+          "type": "giveXp",
+          "scale": 1
         }
       ]
     },
     "onFailure": {
-      "text": "Sister Morwenna appears in the doorway. \"Lost, child?\" Time to leave."
+      "text": "Sister Morwenna is standing in the doorway. \"Lost, child?\" she says gently. She doesn't move until {party} has gone, and somewhere far below, the singing grows louder.",
+      "effects": [
+        {
+          "type": "setFlag",
+          "flag": "brine_cellar_caught"
+        },
+        {
+          "type": "factionStat",
+          "faction": "brine_choir",
+          "stat": "tide",
+          "amount": 2
+        },
+        {
+          "type": "text",
+          "text": "🌊 The Tide rises: the Choir knows someone is looking."
+        },
+        {
+          "type": "if",
+          "conditions": [
+            {
+              "type": "not",
+              "conditions": [
+                {
+                  "type": "quest",
+                  "quest": "brine_distract",
+                  "status": "active"
+                }
+              ]
+            }
+          ],
+          "then": [
+            {
+              "type": "startQuest",
+              "quest": "brine_distract"
+            }
+          ]
+        }
+      ]
     }
   },
   {
@@ -2572,7 +2643,7 @@
                       },
                       {
                         "type": "startQuest",
-                        "quest": "brine_main"
+                        "quest": "brine_omens"
                       },
                       {
                         "type": "text",
@@ -2765,7 +2836,7 @@
                       },
                       {
                         "type": "startQuest",
-                        "quest": "brine_main"
+                        "quest": "brine_omens"
                       },
                       {
                         "type": "text",
@@ -2857,7 +2928,7 @@
                       },
                       {
                         "type": "startQuest",
-                        "quest": "brine_main"
+                        "quest": "brine_omens"
                       },
                       {
                         "type": "text",
@@ -4541,7 +4612,7 @@
                   },
                   {
                     "type": "startQuest",
-                    "quest": "brine_main"
+                    "quest": "brine_omens"
                   },
                   {
                     "type": "text",
@@ -4778,6 +4849,35 @@
       {
         "type": "text",
         "text": "They fall back into the black water."
+      }
+    ]
+  },
+  {
+    "id": "docks_widows_letter",
+    "type": "story",
+    "icon": "✉️",
+    "conditions": [
+      {
+        "type": "questGoal",
+        "quest": "brine_distract"
+      }
+    ],
+    "text": "A fishwife with red, chapped hands stops {leader} by the nets. \"You going up the Mission? Would you take this to the Sister? I can't write, see, and she writes to the drowned for us. She always answers.\"",
+    "choices": [
+      {
+        "label": "Take the letter",
+        "text": "The fishwife presses a folded, salt-stained letter into {leader}'s hands. Morwenna will want to sit down with this one right away.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "unanswered_letter",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "label": "Not today",
+        "text": "The fishwife tucks it away again and turns back to her nets."
       }
     ]
   }
