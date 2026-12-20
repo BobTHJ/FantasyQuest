@@ -1768,5 +1768,362 @@
         "label": "Move on"
       }
     ]
+  },
+  {
+    "id": "shore_great_crab",
+    "type": "battle",
+    "icon": "🦀",
+    "provoked": true,
+    "text": "A boulder on the beach unfolds a pair of claws as big as doors.",
+    "mobTable": [
+      "shore_creatures"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "shore_dune_camp",
+    "type": "story",
+    "icon": "🏕️",
+    "text": "A hollow in the dunes behind the beach, out of the wind, with a driftwood fire-ring and the sound of the surf.",
+    "choices": [
+      {
+        "label": "Make camp (2 TU)",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 2
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 4,
+                "text": "{Party} sleeps well and wakes rested.",
+                "effects": [
+                  {
+                    "type": "heal",
+                    "fraction": 0.6
+                  },
+                  {
+                    "type": "addBuff",
+                    "buff": "warmed_up",
+                    "party": true
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "The tide comes up in the night, and so do the crabs.",
+                "effects": [
+                  {
+                    "type": "heal",
+                    "fraction": 0.3
+                  },
+                  {
+                    "type": "startEncounter",
+                    "encounter": "shore_crab_scuttle"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "A short rest",
+        "text": "{Party} sits a while, catches a breath, and moves on.",
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 0.2
+          }
+        ]
+      },
+      {
+        "label": "Keep moving"
+      }
+    ]
+  },
+  {
+    "id": "shore_tide_cutoff",
+    "type": "storyChallenge",
+    "name": "Cut Off by the Tide",
+    "icon": "🌊",
+    "text": "Round the headland the sand was wide and dry an hour ago. Now the sea is coming in fast, and the cliffs behind are steep.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "shore_tide_cutoff_1",
+        "name": "Run for the point",
+        "label": "Run for the point",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Through the shallows.",
+        "onSuccess": {
+          "text": "Round the point with the sea at {party}'s heels."
+        },
+        "onFailure": {
+          "text": "The water is up to the waist already."
+        }
+      },
+      {
+        "id": "shore_tide_cutoff_2",
+        "name": "Climb the cliff",
+        "label": "Climb the cliff",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Hand over hand, above the surf.",
+        "onSuccess": {
+          "text": "Up onto a ledge to wait it out."
+        },
+        "onFailure": {
+          "text": "The rock is rotten, and gives."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 0.5
+        },
+        {
+          "type": "rollLoot",
+          "table": "shore_beachcombing"
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "Hours stuck on a rock, soaked and battered, until the tide goes back.",
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            3,
+            7
+          ],
+          "damageType": "bludgeoning"
+        },
+        {
+          "type": "addBuff",
+          "buff": "soaked",
+          "party": true
+        },
+        {
+          "type": "spendTu",
+          "amount": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "shore_wreck_chest",
+    "type": "story",
+    "icon": "🪙",
+    "text": "A ship's chest, half buried in the sand, its lock rusted through. The tide uncovered it last night and will cover it again tonight.",
+    "choices": [
+      {
+        "label": "Dig it out",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "shore_storm_wrack"
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "coin_purse"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "A weever fish was buried in the sand beside it, and {leader} kneels right on its spines.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      3,
+                      7
+                    ],
+                    "damageType": "poison"
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "shore_storm_wrack"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave it be"
+      }
+    ]
+  },
+  {
+    "id": "shore_beached_whale",
+    "type": "story",
+    "icon": "🐋",
+    "text": "A whale has beached on the sand in the night, still alive, its great eye rolling. Gulls are already circling. Wreckers will be along soon.",
+    "choices": [
+      {
+        "label": "Try to get it back to the sea",
+        "text": "Hours of digging and hauling as the tide comes in, and at last the whale rolls free and swims. {Party} is exhausted, and strangely happy.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 2
+          },
+          {
+            "type": "giveXp",
+            "scale": 1.5
+          },
+          {
+            "type": "addBuff",
+            "buff": "lucky",
+            "party": true
+          }
+        ]
+      },
+      {
+        "label": "Leave it to the wreckers",
+        "text": "By sundown the wreckers will have it in barrels. Nothing to be done.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "shore_wren_beachcombing",
+    "type": "story",
+    "icon": "🐚",
+    "npc": "wren_tallow",
+    "text": "Old Wren, the beachcomber, is working the wrack line with a stick, her coat clattering with shells. \"Low tide's the best tide. Walk with me, and I'll show you where to look.\"",
+    "choices": [
+      {
+        "label": "Walk the wrack line with her",
+        "text": "An hour bent double over weed and shells. Wren knows exactly where things fetch up.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "rollLoot",
+            "table": "shore_beachcombing"
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Buy her best find (5 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 5
+          }
+        ],
+        "text": "She digs in a pocket and hands over something smooth and strange.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 5
+          },
+          {
+            "type": "rollLoot",
+            "table": "curious_trinkets"
+          }
+        ]
+      },
+      {
+        "label": "Leave her to it"
+      }
+    ]
+  },
+  {
+    "id": "shore_message_bottle",
+    "type": "story",
+    "icon": "🍾",
+    "text": "A green bottle rolls in the surf, corked and sealed with wax. There's paper inside.",
+    "choices": [
+      {
+        "label": "Break it open",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 2,
+                "text": "A letter from a sailor to his love, a long way from here, with a coin tucked in for the finder's kindness in posting it. {Leader} keeps the coin.",
+                "effects": [
+                  {
+                    "type": "giveItem",
+                    "item": "gold",
+                    "count": 3
+                  },
+                  {
+                    "type": "addBuff",
+                    "buff": "unlucky"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "A map. A very old map of this very shore, with an X near Gull Point.",
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "shore_storm_wrack"
+                  },
+                  {
+                    "type": "giveXp",
+                    "scale": 0.5
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Throw it back out to sea",
+        "text": "Let it reach whoever it was meant for. It feels like the right thing.",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "lucky"
+          }
+        ]
+      }
+    ]
   }
 ]

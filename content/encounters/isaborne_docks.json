@@ -5200,5 +5200,1381 @@
         "label": "Move on"
       }
     ]
+  },
+  {
+    "id": "pier_jelly_bloom",
+    "type": "battle",
+    "icon": "🪼",
+    "provoked": true,
+    "text": "The water round the pier legs has gone milky with a bloom of great jellies, and something bigger is moving through them, up the ladder.",
+    "mobTable": [
+      "shore_creatures"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "pier_night_lurker",
+    "type": "battle",
+    "icon": "🦑",
+    "provoked": true,
+    "text": "A rope tied off at the rail jerks tight, and something with arms comes climbing up it.",
+    "mobTable": [
+      "shore_creatures"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "pier_lobster_pots",
+    "type": "story",
+    "icon": "🦞",
+    "text": "A line of lobster pots tied off at the rail. Old Hook says the ones on the end are anyone's, if they put the bait back.",
+    "gathering": [
+      {
+        "skill": "fishing",
+        "table": "pier_fishing",
+        "text": "{Leader} hauls up a pot and rebaits it"
+      }
+    ],
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "pier_rotten_planks",
+    "type": "storyChallenge",
+    "name": "Rotten Planks",
+    "icon": "🪵",
+    "text": "Halfway out, the pier sags. The planks here are green and soft, and the gap between two of them shows grey water a long way down.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "pier_rotten_planks_1",
+        "name": "Spot the bad boards",
+        "label": "Spot the bad boards",
+        "attribute": "perception",
+        "difficulty": "easy",
+        "who": "choose",
+        "text": "Green is soft.",
+        "onSuccess": {
+          "text": "Stepping on the nail-heads only."
+        },
+        "onFailure": {
+          "text": "One looks fine. It isn't."
+        }
+      },
+      {
+        "id": "pier_rotten_planks_2",
+        "name": "Jump the gap",
+        "label": "Jump the gap",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Short run, long jump.",
+        "onSuccess": {
+          "text": "Over, with a thump that shakes the whole pier."
+        },
+        "onFailure": {
+          "text": "Into the harbour."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 0.5
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "Fished out by a laughing fisherman, soaked to the bone.",
+      "effects": [
+        {
+          "type": "addBuff",
+          "buff": "soaked",
+          "party": true
+        },
+        {
+          "type": "hurt",
+          "amount": [
+            1,
+            4
+          ],
+          "damageType": "bludgeoning"
+        }
+      ]
+    }
+  },
+  {
+    "id": "pier_old_hook_yarn",
+    "type": "story",
+    "icon": "🎣",
+    "npc": "old_hook",
+    "text": "Old Hook is mending a line and in a talkative mood. \"Did I ever tell you how I lost the hand? It was a sea serpent. Or a wife. Sit down, I'll tell you both.\"",
+    "choices": [
+      {
+        "label": "Sit and listen",
+        "text": "Two stories, both outrageous. Somewhere in them is good advice about where the big fish lie.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "addBuff",
+            "buff": "keen_eyes"
+          },
+          {
+            "type": "reputation",
+            "faction": "merchants_guild",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Ask for a fishing tip instead",
+        "text": "\"Bait deep. Wait longer than you want to.\" He goes back to his line.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pier_net_menders",
+    "type": "story",
+    "icon": "🕸️",
+    "text": "A row of fishwives is mending a great net spread down the planks, and one of them is short a pair of hands. \"Hold this. Like that. No, like that.\"",
+    "choices": [
+      {
+        "label": "Help with the nets",
+        "text": "An hour of knots. They pay in fish, and in the gossip of the docks.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "rollLoot",
+            "table": "pier_fishing"
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Walk round the net",
+        "text": "And trip over it. They laugh.",
+        "effects": [
+          {
+            "type": "hurt",
+            "amount": [
+              1,
+              2
+            ],
+            "damageType": "bludgeoning"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pier_begging_seal",
+    "type": "story",
+    "icon": "🦭",
+    "text": "A fat grey seal has hauled out on the pier's landing stage and is barking hopefully at anyone with a fish. The fishermen say it's good luck to feed her.",
+    "choices": [
+      {
+        "label": "Throw her something",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "herring",
+            "count": 1
+          }
+        ],
+        "text": "She swallows it whole and claps her flippers. The fishermen cheer.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "herring",
+            "count": 1
+          },
+          {
+            "type": "addBuff",
+            "buff": "lucky"
+          }
+        ]
+      },
+      {
+        "label": "Buy a herring off a fisherman for her (1 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 1
+          }
+        ],
+        "text": "The fisherman grins; the seal claps.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 1
+          },
+          {
+            "type": "addBuff",
+            "buff": "lucky"
+          }
+        ]
+      },
+      {
+        "label": "Ignore her",
+        "text": "She barks at {leader}'s back all the way down the pier."
+      }
+    ]
+  },
+  {
+    "id": "pier_bobbing_float",
+    "type": "story",
+    "icon": "🛟",
+    "text": "A cork float bobs just off the pier's end, tied to something under the water. It wasn't there yesterday, and it isn't a fisherman's float.",
+    "choices": [
+      {
+        "label": "Haul it up",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 2,
+                "text": "A sealed tar-sack: somebody's smuggled goods, waiting for a night boat. Not anymore.",
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "stolen_goods_drop"
+                  },
+                  {
+                    "type": "reputation",
+                    "faction": "nestors_bandits",
+                    "amount": -1
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "Haul, haul, and a drowned man comes up with it, tied to the sack. The Guard has questions for an hour.",
+                "effects": [
+                  {
+                    "type": "spendTu",
+                    "amount": 1
+                  },
+                  {
+                    "type": "reputation",
+                    "faction": "city_guard",
+                    "amount": 1
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Report it to the harbourmaster",
+        "text": "Quill is delighted. Someone will be fined. {Party} is paid a small reward.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 3
+          },
+          {
+            "type": "reputation",
+            "faction": "merchants_guild",
+            "amount": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "nestors_bandits",
+            "amount": -1
+          }
+        ]
+      },
+      {
+        "label": "Leave it"
+      }
+    ]
+  },
+  {
+    "id": "pier_gig_race",
+    "type": "story",
+    "icon": "🚣",
+    "text": "Two gig crews are lining up at the pier end for a race round the harbour buoy, and the dock crowd is laying bets.",
+    "choices": [
+      {
+        "label": "Bet on the blue crew (5 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 5
+          }
+        ],
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 5
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 1,
+                "text": "Blue wins by a length.",
+                "effects": [
+                  {
+                    "type": "giveItem",
+                    "item": "gold",
+                    "count": 10
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "Blue catches a crab and comes in last."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Row for a short-handed crew",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 1,
+                "text": "{Leader} pulls like a demon and they win. The crew carries {leader} down the pier.",
+                "effects": [
+                  {
+                    "type": "giveItem",
+                    "item": "gold",
+                    "count": 6
+                  },
+                  {
+                    "type": "addBuff",
+                    "buff": "rallied",
+                    "party": true
+                  },
+                  {
+                    "type": "giveXp",
+                    "scale": 0.5
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "They lose, but nobody can say it was {leader}'s fault. Much.",
+                "effects": [
+                  {
+                    "type": "addBuff",
+                    "buff": "weakened"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Just watch"
+      }
+    ]
+  },
+  {
+    "id": "pier_quill_mooring",
+    "type": "story",
+    "icon": "📋",
+    "npc": "harbourmaster_quill",
+    "text": "Harbourmaster Quill is stalking the pier with a ledger, fining every boat with a wet rope on the wrong cleat. His eye falls on {party}. \"You! Are you crew? Whose boat?\"",
+    "choices": [
+      {
+        "label": "Help him count the moorings",
+        "text": "An hour of very fussy counting. Quill is touched. He pays from petty cash.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 4
+          },
+          {
+            "type": "reputation",
+            "faction": "merchants_guild",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "\"Nobody's boat.\"",
+        "text": "He writes that down too, with a frown.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pier_krake_crew",
+    "type": "story",
+    "icon": "⚓",
+    "npc": "bosun_krake",
+    "text": "Bosun Krake leans on a bollard, picking his teeth with a knife. \"One of my lads didn't show. You. Shift crates off the Mary Gull for me today. Nestor pays fair.\"",
+    "choices": [
+      {
+        "label": "Work the day for Krake",
+        "text": "Heavy crates, and not one of them on the manifest. Krake pays in coin and in favour.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 2
+          },
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 10
+          },
+          {
+            "type": "reputation",
+            "faction": "nestors_bandits",
+            "amount": 2
+          },
+          {
+            "type": "reputation",
+            "faction": "city_guard",
+            "amount": -1
+          }
+        ]
+      },
+      {
+        "label": "Turn him down",
+        "text": "Krake shrugs, which on him looks like a hill moving. \"Your loss.\"",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "nestors_bandits",
+            "amount": -1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "row_shakedown",
+    "type": "battle",
+    "icon": "💰",
+    "provoked": true,
+    "text": "Three of Nestor's enforcers are leaning on a warehouse door, and on the clerk behind it. They don't like witnesses.",
+    "mobTable": [
+      "nestors_crew"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The clerk presses a little purse on {party} with trembling hands."
+      },
+      {
+        "type": "rollLoot",
+        "table": "coin_purse"
+      }
+    ]
+  },
+  {
+    "id": "row_dockside_gang",
+    "type": "battle",
+    "icon": "🔪",
+    "provoked": true,
+    "text": "A gang of dock toughs steps out of an alley between two warehouses, cudgels swinging. \"Toll for the Row.\"",
+    "mobTable": [
+      "street_toughs"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "row_falling_cargo",
+    "type": "storyChallenge",
+    "name": "Falling Cargo",
+    "icon": "🏗️",
+    "text": "A crane-rope creaks, then sings, then snaps. A pallet of barrels is coming down, and there are dockers underneath.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "row_falling_cargo_1",
+        "name": "Shout a warning",
+        "label": "Shout a warning",
+        "attribute": "charisma",
+        "difficulty": "easy",
+        "who": "choose",
+        "text": "Loud!",
+        "onSuccess": {
+          "text": "Heads turn, feet move."
+        },
+        "onFailure": {
+          "text": "Nobody hears over the gulls."
+        }
+      },
+      {
+        "id": "row_falling_cargo_2",
+        "name": "Pull a docker clear",
+        "label": "Pull a docker clear",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "One man hasn't moved.",
+        "onSuccess": {
+          "text": "Dragged clear as the barrels smash down."
+        },
+        "onFailure": {
+          "text": "The barrels clip them both."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The dockers stand {party} a round and the foreman slips them a coin.",
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": 5
+        },
+        {
+          "type": "giveXp",
+          "scale": 1
+        },
+        {
+          "type": "reputation",
+          "faction": "merchants_guild",
+          "amount": 1
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            4,
+            8
+          ],
+          "damageType": "bludgeoning"
+        }
+      ]
+    }
+  },
+  {
+    "id": "row_night_watchman",
+    "type": "story",
+    "icon": "🏮",
+    "text": "The night watchman of a nameless warehouse is dozing on a stool outside it, lantern guttering. The door behind him is ajar.",
+    "choices": [
+      {
+        "label": "Peek inside",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 2,
+                "text": "Crates and crates of the ordinary, and one with something worth pocketing.",
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "common_gear"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "He wakes with a yell, and {party} runs for it.",
+                "effects": [
+                  {
+                    "type": "reputation",
+                    "faction": "merchants_guild",
+                    "amount": -2
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Wake him and tell him",
+        "text": "Mortified, he pays {party} not to mention it.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 3
+          }
+        ]
+      },
+      {
+        "label": "Leave him sleeping"
+      }
+    ]
+  },
+  {
+    "id": "row_spilled_spice",
+    "type": "story",
+    "icon": "🌶️",
+    "text": "A sack of saffron from the south has split on the cobbles, and a ragged boy is scooping it into his shirt as fast as he can. The carter hasn't noticed yet.",
+    "choices": [
+      {
+        "label": "Help the boy and say nothing",
+        "text": "The boy grins and runs. The Rookery will hear of it.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "rookery_urchins",
+            "amount": 2
+          },
+          {
+            "type": "reputation",
+            "faction": "merchants_guild",
+            "amount": -1
+          }
+        ]
+      },
+      {
+        "label": "Shout for the carter",
+        "text": "The boy bolts; the carter thanks {party} and gives them a pinch for their trouble.",
+        "effects": [
+          {
+            "type": "rollLoot",
+            "table": "curious_trinkets"
+          },
+          {
+            "type": "reputation",
+            "faction": "rookery_urchins",
+            "amount": -1
+          }
+        ]
+      },
+      {
+        "label": "Walk on"
+      }
+    ]
+  },
+  {
+    "id": "row_unclaimed_goods",
+    "type": "story",
+    "icon": "📦",
+    "text": "A Guild clerk is auctioning off unclaimed goods outside a warehouse: lots sold sealed, sight unseen. \"Lot seventeen! Four gold! Who'll give me four?\"",
+    "choices": [
+      {
+        "label": "Bid (4 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 4
+          }
+        ],
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 4
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 1,
+                "text": "A bargain: somebody's good gear, never collected.",
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "uncommon_gear"
+                  }
+                ]
+              },
+              {
+                "weight": 2,
+                "text": "Damp linen and a broken lamp.",
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "common_gear"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Watch the bidding",
+        "text": "A merchant bids up every lot she's already marked. Interesting.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Walk on"
+      }
+    ]
+  },
+  {
+    "id": "row_dunmore_check",
+    "type": "story",
+    "icon": "🔍",
+    "npc": "inspector_dunmore",
+    "text": "Inspector Dunmore of customs is going from door to door with a list. \"You. You've been on the Row a while. Which of these doors has a light on after midnight?\"",
+    "choices": [
+      {
+        "label": "Tell him what you've seen",
+        "text": "Dunmore writes it down. Somewhere, a smuggler is going to have a bad week, and might work out why.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "city_guard",
+            "amount": 2
+          },
+          {
+            "type": "reputation",
+            "faction": "nestors_bandits",
+            "amount": -2
+          }
+        ]
+      },
+      {
+        "label": "\"Never noticed.\"",
+        "text": "Dunmore looks at {leader} for a long moment. \"Nobody ever has.\"",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "nestors_bandits",
+            "amount": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "city_guard",
+            "amount": -1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "row_mouser",
+    "type": "story",
+    "icon": "🐈",
+    "text": "A one-eyed tomcat sits on a sack of grain, a dead rat at its feet, looking extremely pleased with itself. The warehouse clerk says it's worth more than the guards.",
+    "choices": [
+      {
+        "label": "Give the hero a scratch",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 2,
+                "text": "It purrs like a winch. A good omen, the dockers say.",
+                "effects": [
+                  {
+                    "type": "addBuff",
+                    "buff": "lucky"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "It bites. Of course it bites.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      1,
+                      2
+                    ],
+                    "damageType": "piercing"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave it to its work"
+      }
+    ]
+  },
+  {
+    "id": "row_dockers_strike",
+    "type": "story",
+    "icon": "✊",
+    "text": "The dockers have downed tools outside the Guild warehouses, shouting about pay. A Guild man is looking for strong backs to break the strike.",
+    "choices": [
+      {
+        "label": "Take the Guild's coin",
+        "text": "A day of carrying under a hail of insults. The Guild pays well. The docks will remember.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 2
+          },
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 12
+          },
+          {
+            "type": "reputation",
+            "faction": "merchants_guild",
+            "amount": 2
+          },
+          {
+            "type": "reputation",
+            "faction": "rookery_urchins",
+            "amount": -2
+          }
+        ]
+      },
+      {
+        "label": "Stand with the dockers",
+        "text": "An afternoon on the picket line, chanting. They share their bread. The Guild man takes names.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "giveItem",
+            "item": "fresh_bread",
+            "count": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "merchants_guild",
+            "amount": -2
+          },
+          {
+            "type": "reputation",
+            "faction": "rookery_urchins",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Keep out of it"
+      }
+    ]
+  },
+  {
+    "id": "row_rocco_errand",
+    "type": "story",
+    "icon": "🧥",
+    "npc": "rocco",
+    "text": "Rocco materialises at {leader}'s elbow, the way he does. \"Friend. A package, from here to the Rusty Crow. Nothing to it. Three gold. Don't open it.\"",
+    "choices": [
+      {
+        "label": "Carry the package",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "text": "It gets there. Rocco pays, and winks.",
+                "effects": [
+                  {
+                    "type": "giveItem",
+                    "item": "gold",
+                    "count": 3
+                  },
+                  {
+                    "type": "reputation",
+                    "faction": "nestors_bandits",
+                    "amount": 1
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "A guard stops {leader} on the way and wants to look in it. {Leader} talks fast and the guard lets it go, but now the Watch knows that face.",
+                "effects": [
+                  {
+                    "type": "giveItem",
+                    "item": "gold",
+                    "count": 3
+                  },
+                  {
+                    "type": "reputation",
+                    "faction": "city_guard",
+                    "amount": -1
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Open it first",
+        "text": "Inside: a ledger, written in cipher. Rocco is very disappointed. He takes it back and doesn't pay.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          },
+          {
+            "type": "reputation",
+            "faction": "nestors_bandits",
+            "amount": -1
+          }
+        ]
+      },
+      {
+        "label": "\"Not today, Rocco.\""
+      }
+    ]
+  },
+  {
+    "id": "caves_crab_nest",
+    "type": "battle",
+    "icon": "🦀",
+    "provoked": true,
+    "text": "The cave floor is a field of broken shell, and in the middle of it something enormous is moulting. It is not pleased to have visitors.",
+    "mobTable": [
+      "shore_creatures"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "caves_choir_procession",
+    "type": "battle",
+    "icon": "🕯️",
+    "provoked": true,
+    "text": "Green lanterns, a low chant, and a procession of the Choir leading something drowned and shuffling deeper into the dark. They turn as one.",
+    "mobTable": [
+      "brine_cult",
+      "drowned_dead"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "caves_skiff_timbers",
+    "type": "story",
+    "icon": "🛶",
+    "text": "A smugglers' skiff, stove in and left to rot on a ledge, its ribs still sound oak.",
+    "gathering": [
+      {
+        "skill": "lumberjacking",
+        "table": "shore_driftwood_tangle_table",
+        "text": "{Leader} breaks up the old skiff for its good timber"
+      }
+    ],
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "caves_squeeze",
+    "type": "storyChallenge",
+    "name": "The Squeeze",
+    "icon": "🫁",
+    "text": "The way on is a crack in the rock, half full of water, barely wide enough for a body. The tide is coming in.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "caves_squeeze_1",
+        "name": "Breathe out and push",
+        "label": "Breathe out and push",
+        "attribute": "constitution",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Underwater, sideways, in the dark.",
+        "onSuccess": {
+          "text": "Through, gasping."
+        },
+        "onFailure": {
+          "text": "Stuck, for a long, long moment."
+        }
+      },
+      {
+        "id": "caves_squeeze_2",
+        "name": "Guide the others",
+        "label": "Guide the others",
+        "attribute": "wisdom",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "A hand on the rope, calm words.",
+        "onSuccess": {
+          "text": "Everyone through."
+        },
+        "onFailure": {
+          "text": "Panic, and a scraped face."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "On the far side, a pocket of dry cave nobody has been in for years.",
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        },
+        {
+          "type": "rollLoot",
+          "table": "sea_cave_salvage"
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            3,
+            7
+          ],
+          "damageType": "bludgeoning"
+        },
+        {
+          "type": "addBuff",
+          "buff": "soaked",
+          "party": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "caves_old_deadfall",
+    "type": "storyChallenge",
+    "name": "The Smugglers' Deadfall",
+    "icon": "🪤",
+    "text": "An old smugglers' trap: a tripline, and above it a hanging net of rocks gone green with weed. The line's still taut.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "caves_old_deadfall_1",
+        "name": "Find the line",
+        "label": "Find the line",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Under the water?",
+        "onSuccess": {
+          "text": "There, glinting."
+        },
+        "onFailure": {
+          "text": "Too late."
+        }
+      },
+      {
+        "id": "caves_old_deadfall_2",
+        "name": "Step over",
+        "label": "Step over",
+        "attribute": "dexterity",
+        "difficulty": "easy",
+        "who": "choose",
+        "text": "Carefully.",
+        "onSuccess": {
+          "text": "Over."
+        },
+        "onFailure": {
+          "text": "A toe catches."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 0.5
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            4,
+            9
+          ],
+          "damageType": "bludgeoning"
+        }
+      ]
+    }
+  },
+  {
+    "id": "caves_dry_ledge_camp",
+    "type": "story",
+    "icon": "🏕️",
+    "text": "A ledge above the high-water mark, dry and sandy, with old smugglers' candle-stubs pushed into cracks in the rock.",
+    "choices": [
+      {
+        "label": "Make camp (2 TU)",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 2
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 4,
+                "text": "{Party} sleeps well and wakes rested.",
+                "effects": [
+                  {
+                    "type": "heal",
+                    "fraction": 0.6
+                  },
+                  {
+                    "type": "addBuff",
+                    "buff": "warmed_up",
+                    "party": true
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "The tide comes in in the night, and something walks up out of it.",
+                "effects": [
+                  {
+                    "type": "heal",
+                    "fraction": 0.3
+                  },
+                  {
+                    "type": "startEncounter",
+                    "encounter": "caves_drowned"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "A short rest",
+        "text": "{Party} sits a while, catches a breath, and moves on.",
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 0.2
+          }
+        ]
+      },
+      {
+        "label": "Keep moving"
+      }
+    ]
+  },
+  {
+    "id": "caves_smugglers_cache",
+    "type": "story",
+    "icon": "🧰",
+    "text": "A ring-bolt in the rock, and on it a rope down into a pool. On the end of the rope, under the water, something heavy.",
+    "choices": [
+      {
+        "label": "Haul it up",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "sea_cave_salvage"
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "coin_purse"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "Something in the pool doesn't want to let go of it.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      3,
+                      7
+                    ],
+                    "damageType": "piercing"
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "sea_cave_salvage"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave it be"
+      }
+    ]
+  },
+  {
+    "id": "caves_echoing_hymn",
+    "type": "story",
+    "icon": "🎶",
+    "text": "From somewhere deeper, a hymn drifts through the tunnels, many voices, in no language anyone knows. It is beautiful, and it gets into the head.",
+    "choices": [
+      {
+        "label": "Listen closely",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 1,
+                "text": "For a moment {leader} almost understands it, and something cold and clear settles in {his} mind.",
+                "effects": [
+                  {
+                    "type": "addBuff",
+                    "buff": "abyssal_clarity"
+                  },
+                  {
+                    "type": "giveXp",
+                    "scale": 0.5
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "It goes on, and on, and {leader} comes to standing knee-deep in a pool, with no memory of walking there.",
+                "effects": [
+                  {
+                    "type": "addBuff",
+                    "buff": "dazed"
+                  },
+                  {
+                    "type": "spendTu",
+                    "amount": 1
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Hum something else, loudly",
+        "text": "{Party} sings a tavern song all the way past. It drowns the hymn out. It also tells everything in the caves where they are.",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "rallied",
+            "party": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "caves_drowned_locket",
+    "type": "story",
+    "icon": "🧿",
+    "text": "A skeleton in a sailor's coat is wedged in a crack in the rock, and round its neck is a silver locket. Inside, a painted face, and a name: Isobel.",
+    "choices": [
+      {
+        "label": "Take the locket",
+        "text": "Silver is silver.",
+        "effects": [
+          {
+            "type": "rollLoot",
+            "table": "curious_trinkets"
+          },
+          {
+            "type": "addBuff",
+            "buff": "unlucky"
+          }
+        ]
+      },
+      {
+        "label": "Close the locket and say a word",
+        "text": "{Leader} closes it and lays the sailor's hands over it. The cave seems a little less cold.",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "ghostward"
+          }
+        ]
+      }
+    ]
   }
 ]

@@ -1521,5 +1521,131 @@
         "text": "The patrol falls apart in the gutter."
       }
     ]
+  },
+  {
+    "id": "palace_vessaline_invite",
+    "type": "story",
+    "icon": "🌹",
+    "npc": "vessaline_steward",
+    "text": "A steward in rose-and-silver livery steps into {party}'s path with a silver tray and a card. \"Lady Vessaline is receiving this afternoon. She collects interesting people. You appear to be some.\"",
+    "choices": [
+      {
+        "label": "Accept and attend",
+        "text": "An afternoon of small cakes and large gossip. Nobody says anything outright, and {leader} comes away knowing who hates whom at court.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 2
+          },
+          {
+            "type": "giveXp",
+            "scale": 1
+          },
+          {
+            "type": "addBuff",
+            "buff": "flattered"
+          }
+        ]
+      },
+      {
+        "label": "Decline with thanks",
+        "text": "The steward bows. \"Her Ladyship will be desolated.\" Her Ladyship will not notice.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "palace_cutpurse_bump",
+    "type": "story",
+    "icon": "👜",
+    "text": "A well-dressed young man stumbles into {leader} on the avenue, all apologies, and is off down a side street with a little too much hurry.",
+    "choices": [
+      {
+        "label": "Check the purse and chase",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 2,
+                "text": "Lighter, yes, but {leader} catches him by the collar at the corner and gets it all back, with interest from his own pocket.",
+                "effects": [
+                  {
+                    "type": "giveItem",
+                    "item": "gold",
+                    "count": 4
+                  },
+                  {
+                    "type": "reputation",
+                    "faction": "city_guard",
+                    "amount": 1
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "Gone into the crowd. And so are a few coins.",
+                "effects": [
+                  {
+                    "type": "if",
+                    "conditions": [
+                      {
+                        "type": "hasItem",
+                        "item": "gold",
+                        "count": 5
+                      }
+                    ],
+                    "then": [
+                      {
+                        "type": "takeItem",
+                        "item": "gold",
+                        "count": 5
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Call the Guard",
+        "text": "A guard takes a statement, slowly. The young man is long gone, but the Guard likes a citizen who reports things.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "city_guard",
+            "amount": 2
+          },
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "hasItem",
+                "item": "gold",
+                "count": 3
+              }
+            ],
+            "then": [
+              {
+                "type": "takeItem",
+                "item": "gold",
+                "count": 3
+              }
+            ]
+          }
+        ]
+      }
+    ]
   }
 ]

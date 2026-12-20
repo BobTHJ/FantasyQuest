@@ -4815,5 +4815,1168 @@
         "label": "Move on"
       }
     ]
+  },
+  {
+    "id": "enc_shared_pot",
+    "type": "story",
+    "icon": "🍲",
+    "text": "A family is stirring a great pot of something spiced and fragrant over their fire, and they wave {party} over. \"Eat! Eat! There is enough.\" There isn't quite enough.",
+    "choices": [
+      {
+        "label": "Eat with them",
+        "text": "Hot, fiery, delicious. The children watch every spoonful. {Leader} feels it all the way down.",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "hearty_meal",
+            "party": true
+          },
+          {
+            "type": "reputation",
+            "faction": "encampment",
+            "amount": -1
+          }
+        ]
+      },
+      {
+        "label": "Eat, and leave coin (3 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 3
+          }
+        ],
+        "text": "They protest, and take it, and give {party} another bowl.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 3
+          },
+          {
+            "type": "addBuff",
+            "buff": "hearty_meal",
+            "party": true
+          },
+          {
+            "type": "reputation",
+            "faction": "encampment",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Politely decline",
+        "text": "They look a little hurt.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "encampment",
+            "amount": -1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "enc_tent_mending",
+    "type": "story",
+    "icon": "⛺",
+    "text": "A storm last night tore half the tents open, and everyone is out with needles and rope. An old man is struggling to raise his alone.",
+    "choices": [
+      {
+        "label": "Help raise it",
+        "text": "An hour of rope and pegs. The old man gives {leader} a carved bone charm from his homeland.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "rollLoot",
+            "table": "curious_trinkets"
+          },
+          {
+            "type": "reputation",
+            "faction": "encampment",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Give him some cloth (2 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 2
+          }
+        ],
+        "text": "He takes the coin and bows. Someone else helps him with the pole.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 2
+          },
+          {
+            "type": "reputation",
+            "faction": "encampment",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk on"
+      }
+    ]
+  },
+  {
+    "id": "enc_translator",
+    "type": "story",
+    "icon": "🗣️",
+    "text": "A Guard sergeant is shouting at a refugee woman who doesn't speak a word of the common tongue, and getting louder. She's getting frightened.",
+    "choices": [
+      {
+        "label": "Step in and help them talk",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 1,
+                "text": "With hands and pictures in the dirt, {leader} works it out: she's looking for her son, not stealing. The sergeant, embarrassed, helps her look.",
+                "effects": [
+                  {
+                    "type": "reputation",
+                    "faction": "encampment",
+                    "amount": 2
+                  },
+                  {
+                    "type": "reputation",
+                    "faction": "city_guard",
+                    "amount": 1
+                  },
+                  {
+                    "type": "giveXp",
+                    "scale": 1
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "Nobody understands anyone better, but the shouting stops.",
+                "effects": [
+                  {
+                    "type": "reputation",
+                    "faction": "encampment",
+                    "amount": 1
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave it to the Guard",
+        "text": "The sergeant marches her off. The camp watches {party} not help.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "encampment",
+            "amount": -2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "enc_amira_charm",
+    "type": "story",
+    "icon": "🧿",
+    "npc": "amira_far_trader",
+    "text": "Amira the Far-Trader is laying out charms on a blanket by the central fire: eye-beads, knotted cords, little bags of herbs. \"For luck on the road. Only five gold, and I only tell the truth.\"",
+    "choices": [
+      {
+        "label": "Buy a charm (5 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 5
+          }
+        ],
+        "text": "Amira ties it on {leader}'s wrist with a prayer in a language that sounds like water.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 5
+          },
+          {
+            "type": "addBuff",
+            "buff": "fortune_favored"
+          }
+        ]
+      },
+      {
+        "label": "Ask about her homeland",
+        "text": "Rivers, and terraces of green, and soldiers. She tells it flatly, and then sells someone else a charm.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          },
+          {
+            "type": "reputation",
+            "faction": "encampment",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk past"
+      }
+    ]
+  },
+  {
+    "id": "enc_hizard_curio",
+    "type": "story",
+    "icon": "🦎",
+    "npc": "hizard",
+    "text": "Hizard is turning over a battered brass astrolabe in his clawed hands, muttering. \"Interesting. Very interesting. You! You have the look of someone who finds interesting things. Bring me more, I trade.\"",
+    "choices": [
+      {
+        "label": "Buy something from his collection (6 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 6
+          }
+        ],
+        "text": "Hizard sniffs a dozen things, licks two, and hands over one with great ceremony.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 6
+          },
+          {
+            "type": "rollLoot",
+            "table": "curious_trinkets"
+          },
+          {
+            "type": "reputation",
+            "faction": "encampment",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Ask about the astrolabe",
+        "text": "A long, rambling lecture on the stars of the south. Hizard is pleased to have a listener.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "giveXp",
+            "scale": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "encampment",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Leave him muttering"
+      }
+    ]
+  },
+  {
+    "id": "enc_lost_child",
+    "type": "story",
+    "icon": "🧒",
+    "text": "A woman is going from tent to tent, calling a name, her voice cracking. Her little boy has wandered off.",
+    "choices": [
+      {
+        "label": "Help her search",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "text": "{Leader} finds him at the Rookery, watching the urchins play dice. The mother weeps and won't let go of {leader}'s hands.",
+                "effects": [
+                  {
+                    "type": "reputation",
+                    "faction": "encampment",
+                    "amount": 3
+                  },
+                  {
+                    "type": "giveXp",
+                    "scale": 1
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "An hour of searching, and then a shout from the far side of camp: someone else found him first.",
+                "effects": [
+                  {
+                    "type": "reputation",
+                    "faction": "encampment",
+                    "amount": 1
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Ask the urchins to look",
+        "text": "Magpie's urchins find him in ten minutes, and want paying.",
+        "effects": [
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "hasItem",
+                "item": "gold",
+                "count": 2
+              }
+            ],
+            "then": [
+              {
+                "type": "takeItem",
+                "item": "gold",
+                "count": 2
+              }
+            ]
+          },
+          {
+            "type": "reputation",
+            "faction": "rookery_urchins",
+            "amount": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "encampment",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk on",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "encampment",
+            "amount": -1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "enc_card_game",
+    "type": "story",
+    "icon": "🃏",
+    "text": "Three old men from three different lands are playing a card game that seems to be all three of their games at once, and they want a fourth.",
+    "choices": [
+      {
+        "label": "Play (3 gold stake)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 3
+          }
+        ],
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 3
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 1,
+                "text": "Nobody, including the old men, knows the rules. {Leader} wins anyway.",
+                "effects": [
+                  {
+                    "type": "giveItem",
+                    "item": "gold",
+                    "count": 7
+                  }
+                ]
+              },
+              {
+                "weight": 2,
+                "text": "They change the rules every time {leader} looks like winning."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Watch and laugh",
+        "text": "An hour of arguing in four languages. Nobody wins. Everybody enjoys it.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "encampment",
+            "amount": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "enc_carver",
+    "type": "story",
+    "icon": "🪵",
+    "text": "A young refugee is carving tiny animals out of driftwood with a knife the length of a finger. They're very good. \"Two gold each. For my sister's medicine.\"",
+    "choices": [
+      {
+        "label": "Buy one (2 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 2
+          }
+        ],
+        "text": "A tiny heron, perfect down to the feathers.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 2
+          },
+          {
+            "type": "addBuff",
+            "buff": "lucky"
+          },
+          {
+            "type": "reputation",
+            "faction": "encampment",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Ask about his sister",
+        "text": "Fever. {Leader} points him to the plague-nun at the soup kitchen. He looks doubtful, and hopeful.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "encampment",
+            "amount": 1
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Walk past"
+      }
+    ]
+  },
+  {
+    "id": "enc_protection_racket",
+    "type": "battle",
+    "icon": "👊",
+    "provoked": true,
+    "text": "Toughs from the Slums are going tent to tent demanding \"protection money,\" kicking over pots when they don't get it. They turn on {party} when {leader} gets in the way.",
+    "mobTable": [
+      "street_toughs"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The camp brings out bread and tea, and the toughs won't be back this week."
+      }
+    ]
+  },
+  {
+    "id": "enc_language_lesson",
+    "type": "story",
+    "icon": "📖",
+    "text": "An old schoolteacher from across the sea is teaching the camp children their letters in the dirt, in the common tongue, and needs someone to read aloud.",
+    "choices": [
+      {
+        "label": "Read for the children",
+        "text": "Fables of the foxes and the crows, with an audience that hangs on every word.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "encampment",
+            "amount": 2
+          },
+          {
+            "type": "addBuff",
+            "buff": "flattered"
+          }
+        ]
+      },
+      {
+        "label": "Walk on"
+      }
+    ]
+  },
+  {
+    "id": "enc_rain_flood",
+    "type": "story",
+    "icon": "🌧️",
+    "text": "Rain sheets down, and the ditches round the camp are overflowing into the low tents. People are bailing with pots.",
+    "choices": [
+      {
+        "label": "Dig a channel",
+        "text": "Shovel and mud for an hour, and the water runs away down the alley instead.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "addBuff",
+            "buff": "soaked",
+            "party": true
+          },
+          {
+            "type": "reputation",
+            "faction": "encampment",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Shelter in Hizard's tent",
+        "text": "Dry, and Hizard serves strange tea. Outside, others bail.",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "hearth_warmth"
+          },
+          {
+            "type": "reputation",
+            "faction": "encampment",
+            "amount": -1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "enc_funeral",
+    "type": "story",
+    "icon": "🕯️",
+    "text": "A procession winds through the camp: a funeral, the body wrapped in white, a song in a language from far away. The mourners are few.",
+    "choices": [
+      {
+        "label": "Walk with the mourners",
+        "text": "{Party} follows to the pauper's gate. Afterwards the family presses bread and salt into their hands.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "giveItem",
+            "item": "fresh_bread",
+            "count": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "encampment",
+            "amount": 2
+          },
+          {
+            "type": "addBuff",
+            "buff": "hallowed"
+          }
+        ]
+      },
+      {
+        "label": "Stand aside respectfully",
+        "text": "Heads bow as the procession passes.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "encampment",
+            "amount": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "enc_dance",
+    "type": "story",
+    "icon": "💃",
+    "text": "Somebody has a drum and somebody else has a pipe, and a wedding is spilling out between the tents: dancing, clapping, food. A grinning girl drags {leader} into the circle.",
+    "choices": [
+      {
+        "label": "Dance",
+        "text": "Badly, but with spirit. The camp roars with laughter and approval.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "addBuff",
+            "buff": "rallied",
+            "party": true
+          },
+          {
+            "type": "reputation",
+            "faction": "encampment",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Give a gift for the couple (5 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 5
+          }
+        ],
+        "text": "The bride's father kisses {leader} on both cheeks.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 5
+          },
+          {
+            "type": "reputation",
+            "faction": "encampment",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Slip away"
+      }
+    ]
+  },
+  {
+    "id": "enc_sparrow_trick",
+    "type": "story",
+    "icon": "🐦",
+    "npc": "the_sparrow",
+    "text": "The Sparrow, Magpie's little brother, is doing card tricks for a crowd of refugee children, and badly. He catches {leader}'s eye. \"Pick a card! Any card!\"",
+    "choices": [
+      {
+        "label": "Pick a card",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 1,
+                "text": "He gets it right, somehow, and glows.",
+                "effects": [
+                  {
+                    "type": "reputation",
+                    "faction": "rookery_urchins",
+                    "amount": 2
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "He gets it wrong, and while everyone laughs, his other hand is in {leader}'s pocket.",
+                "effects": [
+                  {
+                    "type": "if",
+                    "conditions": [
+                      {
+                        "type": "hasItem",
+                        "item": "gold",
+                        "count": 2
+                      }
+                    ],
+                    "then": [
+                      {
+                        "type": "takeItem",
+                        "item": "gold",
+                        "count": 2
+                      }
+                    ]
+                  },
+                  {
+                    "type": "reputation",
+                    "faction": "rookery_urchins",
+                    "amount": 1
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Show him a better trick",
+        "text": "{Leader} shows him how to palm a coin. He'll put it to terrible use.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "rookery_urchins",
+            "amount": 2
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pits_skeleton_heap",
+    "type": "battle",
+    "icon": "💀",
+    "provoked": true,
+    "text": "A heap of bones at the bottom of a chute starts to sort itself out into skeletons, picking up whatever comes to hand.",
+    "mobTable": [
+      "restless_dead"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "pits_grave_robbers",
+    "type": "battle",
+    "icon": "⛏️",
+    "provoked": true,
+    "text": "Lantern-light and the scrape of shovels: grave robbers, digging through the plague dead for rings. They're not about to share.",
+    "mobTable": [
+      "grave_robbers"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "pits_rat_swarm",
+    "type": "battle",
+    "icon": "🐀",
+    "provoked": true,
+    "text": "The pits are alive with rats, fat on what they've found down here. A river of them comes boiling out of a burrow.",
+    "mobTable": [
+      "rat_pack"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "pits_wailing_dead",
+    "type": "battle",
+    "icon": "👻",
+    "provoked": true,
+    "text": "A cold wind with nowhere to come from, and a wailing: the restless spirits of the plague dead, and they are angry.",
+    "mobTable": [
+      "restless_dead"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "pits_lower_layer",
+    "type": "story",
+    "icon": "🦴",
+    "text": "Deeper, where the earth has slumped away from an older layer: lime, pottery, and things dropped with the dead.",
+    "gathering": [
+      {
+        "skill": "archaeology",
+        "table": "plague_pit_dig",
+        "text": "{Leader} digs carefully into the older layer"
+      }
+    ],
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "pits_bone_slope",
+    "type": "storyChallenge",
+    "name": "The Bone Slope",
+    "icon": "⛰️",
+    "text": "The only way down is a slope of loose bones and lime, sliding at every step.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "pits_bone_slope_1",
+        "name": "Pick a line",
+        "label": "Pick a line",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Where the bones are packed, not piled.",
+        "onSuccess": {
+          "text": "Along the wall, where it's firmer."
+        },
+        "onFailure": {
+          "text": "Straight down the middle."
+        }
+      },
+      {
+        "id": "pits_bone_slope_2",
+        "name": "Keep your feet",
+        "label": "Keep your feet",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Slide, don't fall.",
+        "onSuccess": {
+          "text": "Down in a cloud of lime."
+        },
+        "onFailure": {
+          "text": "Head over heels to the bottom."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 0.5
+        },
+        {
+          "type": "rollLoot",
+          "table": "plague_pit_dig"
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            3,
+            7
+          ],
+          "damageType": "bludgeoning"
+        },
+        {
+          "type": "spendTu",
+          "amount": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "pits_miasma",
+    "type": "storyChallenge",
+    "name": "The Miasma",
+    "icon": "🤢",
+    "text": "A side passage where the air is green and sweet and wrong. The lantern flame shrinks to a blue bead.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "pits_miasma_1",
+        "name": "Hold your breath",
+        "label": "Hold your breath",
+        "attribute": "constitution",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "A long way through.",
+        "onSuccess": {
+          "text": "Out the other side, gasping clean air."
+        },
+        "onFailure": {
+          "text": "A breath, and it burns all the way down."
+        }
+      },
+      {
+        "id": "pits_miasma_2",
+        "name": "Find the draught",
+        "label": "Find the draught",
+        "attribute": "wisdom",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Fresh air comes from somewhere.",
+        "onSuccess": {
+          "text": "Up there, a crack to the street."
+        },
+        "onFailure": {
+          "text": "Nothing but the sweet, rotten stillness."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "On the far side, a sealed alcove the robbers never reached.",
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        },
+        {
+          "type": "rollLoot",
+          "table": "undead_remains"
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "addBuff",
+          "buff": "poisoned",
+          "party": true
+        },
+        {
+          "type": "hurt",
+          "amount": [
+            2,
+            5
+          ],
+          "damageType": "poison"
+        }
+      ]
+    }
+  },
+  {
+    "id": "pits_votive_niche",
+    "type": "story",
+    "icon": "🕯️",
+    "text": "A niche in the old chapel crypt wall, full of votive tokens left for the plague dead: lead hearts, tin saints, and a few coins nobody dared take.",
+    "choices": [
+      {
+        "label": "Take the coins",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "coin_purse"
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "plague_pit_dig"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "The dead don't like it. A cold hand closes round {leader}'s wrist.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      3,
+                      8
+                    ],
+                    "damageType": "frost"
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "coin_purse"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave it be"
+      }
+    ]
+  },
+  {
+    "id": "pits_physicians_journal",
+    "type": "story",
+    "icon": "📓",
+    "text": "A plague-doctor's journal lies open on a ledge, its pages furred with damp. The last entries are about the dead that wouldn't stay down, forty years ago.",
+    "choices": [
+      {
+        "label": "Read it",
+        "text": "Salt and fire, the doctor wrote. Salt and fire and the old prayers. And then nothing.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "giveXp",
+            "scale": 1
+          },
+          {
+            "type": "addBuff",
+            "buff": "ghostward"
+          }
+        ]
+      },
+      {
+        "label": "Take it to sell",
+        "text": "An antiquarian might pay. It feels heavier than a book should.",
+        "effects": [
+          {
+            "type": "rollLoot",
+            "table": "curious_trinkets"
+          },
+          {
+            "type": "addBuff",
+            "buff": "unlucky"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pits_trapped_ratcatcher",
+    "type": "story",
+    "icon": "🪤",
+    "text": "A ratcatcher has fallen through a rotten floor into a burial chamber and broken his leg. He's been shouting for a day, and the dead are starting to listen.",
+    "choices": [
+      {
+        "label": "Haul him out",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 2,
+                "text": "Up he comes, white-faced and grateful. He gives {leader} his best trap and his blessing.",
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "rat_skins"
+                  },
+                  {
+                    "type": "giveXp",
+                    "scale": 1
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "Up he comes, and the dead come after.",
+                "effects": [
+                  {
+                    "type": "startEncounter",
+                    "encounter": "pits_dead_rise"
+                  },
+                  {
+                    "type": "giveXp",
+                    "scale": 1
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Throw him a rope and go",
+        "text": "He climbs out himself, eventually, cursing {party}'s name.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pits_plague_saint",
+    "type": "story",
+    "icon": "🙏",
+    "text": "A little shrine to the plague saint, built into the pit wall forty years ago by people who had nothing else to try. A candle-stub still sits in front of it, and a bowl of tarnished offerings.",
+    "choices": [
+      {
+        "label": "Light the candle and pray",
+        "text": "The flame burns very straight in the still air. Something in the dark draws back from it.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "addBuff",
+            "buff": "hallowed",
+            "party": true
+          }
+        ]
+      },
+      {
+        "label": "Take the offerings",
+        "text": "Old coins, a tin ring. The candle-stub topples over as {party} turns away.",
+        "effects": [
+          {
+            "type": "rollLoot",
+            "table": "coin_purse"
+          },
+          {
+            "type": "addBuff",
+            "buff": "unlucky",
+            "party": true
+          }
+        ]
+      },
+      {
+        "label": "Leave it be"
+      }
+    ]
   }
 ]
