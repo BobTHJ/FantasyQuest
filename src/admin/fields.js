@@ -59,6 +59,9 @@ const STORY_CHALLENGE_FIELDS = [
   },
   { key: 'shuffle', label: 'Shuffle the steps', type: 'bool', showIf: isSC },
   { key: 'draw', label: 'Use only this many steps', type: 'number', showIf: isSC, placeholder: 'all', help: 'With Shuffle: a random handful each time.' },
+  { key: 'difficultyByStat', label: 'Difficulty by a faction stat', type: 'json', rows: 2, showIf: isSC,
+    placeholder: '{ "faction": "necromancer", "stat": "clues", "above": 16, "per": -2, "most": -40, "text": "The evidence helps" }',
+    help: 'Every step gets easier (per below 0) or harder for each point of the stat above "above", up to "most" in all.' },
   {
     key: 'steps', label: 'Steps', type: 'list', itemLabel: 'Step', showIf: isSC,
     help: 'Simple challenges have 3–10 steps. Target numbers: Easy 20–50, Average 51–70, Difficult 71–90, Extremely Difficult 91–110, Heroically Difficult 111–130, Insanely Difficult 131–150. An average character (attribute 20) rolls about 72.',
@@ -870,7 +873,7 @@ export const KIND_FIELDS = {
     { key: 'hideReputation', label: 'Hide reputation', type: 'bool', help: 'Show only this faction\'s stats (e.g. a Clues counter) on the Reputation screen, not a reputation bar. For mysteries and other non-factions.' },
     { key: 'stats', label: 'Tracked stats', type: 'json', array: true, rows: 6,
       placeholder: '[{ "id": "suspicion", "name": "Suspicion", "icon": "👁️", "max": 100, "warnAt": 75, "decay": { "amount": 5, "per": "day" }, "limit": { "text": "…", "effects": [], "resetTo": 0 } }]',
-      help: 'Extra values this faction keeps on the party, shown under its reputation on the Factions screen. Change one with the effect { "type": "factionStat", "faction", "stat", "amount" }; test it with the condition of the same name ("min"/"max"). At "max" its "limit" happens (text + effects) and it resets.' },
+      help: 'Extra values this faction keeps on the party, shown under its reputation on the Factions screen. Change one with the effect { "type": "factionStat", "faction", "stat", "amount" }; test it with the condition of the same name ("min"/"max"). At "max" its "limit" happens (text + effects) and it resets. "rise": { "amount", "per", "whileFlag", "plusPerFlag": [flags] } creeps it up over real time, 1 faster for each listed flag that is set; "onGain": [effects] runs once for each point it goes up.' },
   ],
   skills: [
     ID, NAME, ICON, IMAGE,

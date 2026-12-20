@@ -19,7 +19,7 @@ import { mobTableIds, usesThreat } from './mobTables.js';
 import { stateDistance } from './zoneStates.js';
 import { connectionsOf } from './travel.js';
 import { discover, label } from './effects.js';
-import { newChallenge } from './storyChallenge.js';
+import { newChallenge, statDifficulty } from './storyChallenge.js';
 import { describeThreat, generateMonsters } from './threat.js';
 import { rankOf } from './combat/rules.js';
 import { checkAll } from './conditions.js';
@@ -75,11 +75,13 @@ export const encounterTypes = {
       ...[enc.onSuccess?.next, enc.onFailure?.next, ...(enc.steps ?? []).flatMap((s) => [s?.onSuccess?.next, s?.onFailure?.next])].filter(Boolean).map((id) => ['encounters', id]),
     ],
     start(ctx, enc) {
+      const eased = statDifficulty(ctx.db, ctx.state, enc);
+      const note = eased ? ` (${enc.difficultyByStat?.text ?? (eased < 0 ? 'Every step is easier' : 'Every step is harder')}: ${eased > 0 ? '+' : '−'}${Math.abs(eased)} on every check.)` : '';
       return {
-        text: enc.text ?? `${enc.name ?? 'A challenge'} begins.`,
+        text: (enc.text ?? `${enc.name ?? 'A challenge'} begins.`) + note,
         icon: enc.icon ? null : { kind: 'encounters', id: enc.id },
         npc: enc.npc ?? null,
-        challenge: newChallenge(enc),
+        challenge: newChallenge(enc, undefined, ctx),
       };
     },
   },

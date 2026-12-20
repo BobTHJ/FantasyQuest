@@ -2377,36 +2377,117 @@
     "text": "The chalk symbols on the door are the same as the ones in the alleys. Behind it, chains rattle.",
     "choices": [
       {
-        "label": "Break the seal",
+        "label": "Open the door with the Bone Key",
         "conditions": [
           {
-            "type": "factionStat",
-            "faction": "necromancer",
-            "stat": "clues",
-            "min": 8
+            "type": "hasItem",
+            "item": "bone_key",
+            "count": 1
           },
           {
             "type": "notFlag",
             "flag": "necro_pits_cleared"
           }
         ],
-        "next": "plague_pits_abomination"
+        "text": "The Bone Key slides into a lock that wasn't there a moment ago. It turns by itself.",
+        "effects": [
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "flag",
+                "flag": "necro_ward_ready"
+              }
+            ],
+            "then": [
+              {
+                "type": "text",
+                "text": "☀️ Inquisitor Calder lays a hand on each of {party} in turn, murmuring a prayer, and the ward of light settles over them."
+              },
+              {
+                "type": "addBuff",
+                "buff": "divine_ward",
+                "party": true
+              },
+              {
+                "type": "clearFlag",
+                "flag": "necro_ward_ready"
+              }
+            ]
+          },
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "flag",
+                "flag": "necro_amp_ready"
+              }
+            ],
+            "then": [
+              {
+                "type": "text",
+                "text": "🔷 Magister Venn sets the resonance lens on its tripod. It begins to hum, and the air tastes of lightning."
+              },
+              {
+                "type": "addBuff",
+                "buff": "arcane_resonance",
+                "party": true
+              },
+              {
+                "type": "clearFlag",
+                "flag": "necro_amp_ready"
+              }
+            ]
+          },
+          {
+            "type": "startEncounter",
+            "encounter": "plague_pits_abomination"
+          }
+        ]
       },
       {
         "label": "Study the seal",
         "conditions": [
           {
-            "type": "factionStat",
-            "faction": "necromancer",
-            "stat": "clues",
-            "max": 7
+            "type": "not",
+            "conditions": [
+              {
+                "type": "hasItem",
+                "item": "bone_key",
+                "count": 1
+              }
+            ]
           },
           {
             "type": "notFlag",
             "flag": "necro_pits_cleared"
           }
         ],
-        "text": "The party doesn't yet understand enough about what it's dealing with to risk opening it. More clues are needed (8 or more)."
+        "text": "Black wax, chalk sigils and old bone, and no lock, no handle, no hinge. Something on the other side shifts its weight. Whoever sealed this door knew dark magic; it will take someone who knows it too to open it."
+      },
+      {
+        "label": "Something else stirs behind the door (once a day)",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "necro_pits_cleared"
+          },
+          {
+            "type": "notDoneToday",
+            "key": "pits_door"
+          }
+        ],
+        "text": "The pits keep making horrors, even with their master gone from them.",
+        "effects": [
+          {
+            "type": "markToday",
+            "key": "pits_door"
+          },
+          {
+            "type": "startEncounter",
+            "encounter": "plague_pits_abomination_again"
+          }
+        ]
       }
     ]
   },
@@ -7407,6 +7488,49 @@
           }
         ],
         "text": "Morcant's rooms have been stripped bare. He took nothing but his bag."
+      },
+      {
+        "label": "Search Morcant's empty rooms",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "king_dead"
+          },
+          {
+            "type": "notFlag",
+            "flag": "morcant_unmasked"
+          },
+          {
+            "type": "hasItem",
+            "item": "morcants_casebook",
+            "count": 1
+          },
+          {
+            "type": "notFlag",
+            "flag": "necromancer_defeated"
+          }
+        ],
+        "text": "With the King dead, the Physician-Royal has quietly left the palace. His rooms are bare, but the casebook's last pages name the place he means to go: the Barrow of the First Kings.",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "morcant_unmasked"
+          },
+          {
+            "type": "takeItem",
+            "item": "morcants_casebook",
+            "count": 1
+          },
+          {
+            "type": "questProgress",
+            "quest": "necro_expose",
+            "goal": 1
+          },
+          {
+            "type": "giveXp",
+            "scale": 1
+          }
+        ]
       }
     ]
   },
@@ -7421,8 +7545,17 @@
         "label": "Steal the Hollow Crown",
         "conditions": [
           {
+            "type": "quest",
+            "quest": "necro_rite_crown_stop",
+            "status": "active"
+          },
+          {
             "type": "notFlag",
             "flag": "rite_crown_thwarted"
+          },
+          {
+            "type": "notFlag",
+            "flag": "rite_crown_done"
           },
           {
             "type": "notFlag",
@@ -7430,6 +7563,20 @@
           }
         ],
         "next": "barrow_crown_heist"
+      },
+      {
+        "label": "Take the books from the shelf",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "necro_casebook_found"
+          },
+          {
+            "type": "notFlag",
+            "flag": "necromancer_defeated"
+          }
+        ],
+        "next": "barrow_shelf_fight"
       },
       {
         "label": "Search the vault (once a day)",
@@ -7471,11 +7618,28 @@
             "flag": "necromancer_defeated"
           }
         ],
-        "text": "\"You,\" says Morcant, almost fondly. \"You have cost me a king.\"",
+        "text": "\"You,\" says Morcant, almost fondly. \"You have cost me a king.\" Behind {party}, someone draws a weapon: the fight has come with them.",
         "effects": [
           {
-            "type": "startEncounter",
-            "encounter": "barrow_morcant_fight"
+            "type": "if",
+            "conditions": [
+              {
+                "type": "flag",
+                "flag": "rite_crown_done"
+              }
+            ],
+            "then": [
+              {
+                "type": "startEncounter",
+                "encounter": "barrow_morcant_fight_crowned"
+              }
+            ],
+            "else": [
+              {
+                "type": "startEncounter",
+                "encounter": "barrow_morcant_fight"
+              }
+            ]
           }
         ]
       },

@@ -8,9 +8,13 @@
 //     "decay": { "amount": 5, "per": "day" },          drifts back toward "start" over real time ("day" or "hour": real ones, not game days)
 //     "limit": { "text": "…", "effects": [...], "resetTo": 0 } }   when it reaches "max": text, effects, then reset
 //   "counter": true shows it as a plain count (no bar), e.g. contracts completed.
+//   "onGain": [effects]   run once for each point the stat goes up (e.g. each clue found advances a quest)
 //   "rise": { "amount": 5, "per": "day", "whileFlag": "brine_tide_started" }   creeps UP toward "max" over real time
 //       (only while that flag is set; e.g. a cult's ritual clock). Reaching max by rising doesn't run "limit": use a
 //       condition ({ "type": "factionStat", …, "min": 100 }) in an encounter or a location's onEnter instead.
+//       "plusPerFlag": ["rite_bones_done", …]  the rise is 1 a period faster for each of these flags that is set
+//       (a storyline clock that speeds up as things go wrong). Set the flag right after a change to the stat (a
+//       { "factionStat", "amount": 0 } effect settles the rise so far at the old rate).
 // Effect:    { "type": "factionStat", "faction": "gilded_chamber", "stat": "suspicion", "amount": 10 }  (or "set": 0)
 // Condition: { "type": "factionStat", "faction": "gilded_chamber", "stat": "suspicion", "min": 40 }   (min / max)
 // Save data: state.factionStats = { faction: { stat: { value, at } } } (at = when it was last changed, for decay).
@@ -25,6 +29,14 @@ export const statDef = (db, factionId, statId) => (db.factions?.[factionId]?.sta
 const lo = (def) => Number(def.min ?? 0);
 const hi = (def) => Number(def.max ?? 100);
 const start = (def) => Math.max(lo(def), Math.min(hi(def), Number(def.start ?? lo(def))));
+
+/** How much a rising stat goes up each period: its amount, +1 for each of its "plusPerFlag" flags that is set. */
+export function riseAmount(def, state) {
+  const base = Math.abs(Number(def?.rise?.amount ?? 0));
+  if (!base) return 0;
+  return base + (def.rise.plusPerFlag ?? []).filter((f) => state.flags?.[f]).length;
+}
+const rising = (def, state) => Boolean(def?.rise) && (!def.rise.whileFlag || state.flags?.[def.rise.whileFlag]);
 
 /** The stat's current value, with any decay since it was last changed. */
 export function statValue(db, state, factionId, statId, now = Date.now()) {
@@ -41,8 +53,8 @@ export function statValue(db, state, factionId, statId, now = Date.now()) {
     v = v > s ? Math.max(s, v - steps) : Math.min(s, v + steps);
   }
   const rPer = PERIOD[def.rise?.per] ?? 0;
-  const rAmt = Math.abs(Number(def.rise?.amount ?? 0));
-  if (rPer && rAmt && rec.at && (!def.rise.whileFlag || state.flags?.[def.rise.whileFlag])) {
+  const rAmt = riseAmount(def, state);
+  if (rPer && rAmt && rec.at && rising(def, state)) {
     v += Math.floor(Math.max(0, now - rec.at) / rPer) * rAmt;
   }
   return Math.max(lo(def), Math.min(hi(def), Math.round(v)));
@@ -56,8 +68,15 @@ export function factionStats(db, state, factionId, now = Date.now()) {
   });
 }
 
-function store(state, factionId, statId, value, now) {
-  ((state.factionStats ??= {})[factionId] ??= {})[statId] = { value, at: now };
+function store(state, factionId, statId, value, now, at = now) {
+  ((state.factionStats ??= {})[factionId] ??= {})[statId] = { value, at };
+}
+
+/** For a stat that's rising now: when its current period began, so a change doesn't throw away a part-done period. */
+function riseClock(db, state, def, rec, now) {
+  const per = PERIOD[def.rise?.per] ?? 0;
+  if (!per || !rec?.at || !riseAmount(def, state) || !rising(def, state) || def.decay) return now;
+  return now - (Math.max(0, now - rec.at) % per);
 }
 
 /** Change (or set) a stat, logging it; at its "max", its "limit" happens (e.g. you're exposed). */
@@ -67,12 +86,14 @@ export function changeFactionStat(ctx, factionId, statId, { amount = 0, set } = 
   if (!def) return;
   const before = statValue(db, state, factionId, statId, now);
   const after = Math.max(lo(def), Math.min(hi(def), Math.round(set != null ? Number(set) : before + Number(amount || 0))));
-  store(state, factionId, statId, after, now);
+  const rec = state.factionStats?.[factionId]?.[statId];
+  store(state, factionId, statId, after, now, set != null ? now : riseClock(db, state, def, rec, now));
   if (after === before) return;
+  const gained = () => { if (after > before && def.onGain?.length) for (let i = 0; i < after - before; i++) apply(def.onGain); };
   markDiscovered(state, 'factions', factionId); // the faction shows on the Reputation screen from now on
   const fname = label(db.factions[factionId], factionId);
   const icon = { kind: 'factions', id: factionId };
-  if (def.counter) { ctx.log(`${def.icon ? `${def.icon} ` : ''}${def.name ?? statId}: ${after}.`, 'reward', icon); return; }
+  if (def.counter) { ctx.log(`${def.icon ? `${def.icon} ` : ''}${def.name ?? statId}: ${after}.`, 'reward', icon); gained(); return; }
   ctx.log(`${after > before ? '+' : '−'}${Math.abs(after - before)} ${def.name ?? statId} with ${fname} (${after}/${hi(def)}).`, after > before ? 'hurt' : 'reward', icon);
   if (def.warnAt != null && before < def.warnAt && after >= def.warnAt && after < hi(def)) {
     ctx.log(def.warnText ?? `${fname}'s ${String(def.name ?? statId).toLowerCase()} of {party} is running dangerously high.`, 'hurt', icon);
@@ -82,4 +103,5 @@ export function changeFactionStat(ctx, factionId, statId, { amount = 0, set } = 
     apply(def.limit.effects ?? []);
     store(state, factionId, statId, Math.max(lo(def), Math.min(hi(def), Number(def.limit.resetTo ?? start(def)))), now);
   }
+  gained();
 }

@@ -26,7 +26,7 @@ import { noteGot } from './ripening.js';
 import { acceptQuest, advanceQuest, failQuest } from './quests.js';
 import { checkAll, itemMatches } from './conditions.js';
 import { accrueTime, dayKey, spendTu } from './time.js';
-import { setZoneState as setZoneStateNow, routeClosed } from './zoneStates.js';
+import { setZoneState as setZoneStateNow, routeClosed, setZoneStateHooks } from './zoneStates.js';
 import { endEvent, eventNotices, neighborZones, setEventHooks, startEvent } from './events.js';
 import { zoneOfLocation } from './zoneStates.js';
 import { record } from './records.js';
@@ -683,3 +683,4 @@ export function giveDrops(ctx, drops) {
 }
 
 setEventHooks({ effects: (ctx, effects) => applyEffects(ctx, effects ?? []) });
+setZoneStateHooks({ effects: (ctx, effects) => applyEffects(ctx, effects ?? []) });

@@ -1,6 +1,7 @@
 // The game's actions: explore, choose, travel, fight, new game.
 // The UI calls these; they change the state, save it, and ask the UI to redraw.
 
+import { statValue } from './factionStats.js';
 import { encounterTable } from './mobTables.js';
 import { battleMentions } from './combat/logMentions.js';
 import { endRun } from './dungeon.js';
@@ -1339,6 +1340,21 @@ export function createGame(db, initialState, { onChange } = {}) {
     return view;
   }
 
+  // The Necromancer storyline became a chain of quests (Act 1) and two quest lines (Act 2). Older saves: a party past the
+  // Plague Pits has finished Act 1; one still on the first quest gets its clues counted.
+  function migrateNecromancer() {
+    if (state.necroV2 || !state.flags) { state.necroV2 = true; return; }
+    state.necroV2 = true;
+    const q = (state.quests ??= {});
+    if (state.flags.necro_pits_cleared) {
+      for (const id of ['necro_main', 'necro_deeper', 'necro_door_lore', 'necro_essences', 'necro_bone_key', 'necro_sealed_door']) q[id] = { status: 'done', times: Math.max(1, q[id]?.times ?? 0) };
+      state.flags.necro_act1_done = true;
+      state.flags.necro_door_found = true;
+    } else if (q.necro_main?.status === 'active') {
+      q.necro_main.progress = [Math.min(8, statValue(db, state, 'necromancer', 'clues'))];
+    }
+  }
+
   function repairState() {
     if (!state.player) state.player = newPlayer(db); // saves from before combat existed
     // "Homeward, Apprentice" was folded into "Ezroth's Missing Apprentice" (find her, then walk her home).
@@ -1351,6 +1367,7 @@ export function createGame(db, initialState, { onChange } = {}) {
       delete state.quests.ezroth_apprentice_homeward;
     }
     replaceOldItems();
+    migrateNecromancer();
     // Felling moved from Greenwood Village to the Greenwood Logging Company.
     const oldFelling = state.factionStats?.greenwood_village?.felling;
     if (oldFelling) {

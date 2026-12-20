@@ -2757,7 +2757,7 @@
     "icon": "⚕️",
     "text": "The whole court is gathered in the Royal Infirmary. {Leader} holds up the casebook. Morcant only smiles.",
     "goal": {
-      "successes": 2,
+      "successes": 3,
       "failures": 2,
       "successLabel": "Success",
       "failureLabel": "Setbacks",
@@ -2769,7 +2769,7 @@
         "name": "Read his own words aloud",
         "label": "Read his own words aloud",
         "attribute": "charisma",
-        "difficulty": "average",
+        "difficulty": "extreme",
         "who": "choose",
         "text": "Every dose, every date.",
         "onSuccess": {
@@ -2784,7 +2784,7 @@
         "name": "Test the medicine",
         "label": "Test the medicine",
         "attribute": "intelligence",
-        "difficulty": "average",
+        "difficulty": "extreme",
         "who": "choose",
         "text": "A drop on a silver spoon.",
         "onSuccess": {
@@ -2795,15 +2795,30 @@
         }
       },
       {
+        "id": "poison",
+        "name": "Name the poison",
+        "label": "Name the poison",
+        "attribute": "wisdom",
+        "difficulty": "extreme",
+        "who": "choose",
+        "text": "Mire-nightshade: the dose, the symptoms, the slow, careful timing.",
+        "onSuccess": {
+          "text": "The King's own surgeon goes pale and nods."
+        },
+        "onFailure": {
+          "text": "\"Any herbalist could make such a claim.\""
+        }
+      },
+      {
         "id": "guard",
         "name": "Hold him there",
         "label": "Hold him there",
         "attribute": "strength",
-        "difficulty": "average",
+        "difficulty": "extreme",
         "who": "choose",
         "text": "Don't let him reach the door.",
         "onSuccess": {
-          "text": "Too late: he's already gone."
+          "text": "He's pinned against the wall, and every eye in the room is on him."
         },
         "onFailure": {
           "text": "He walks out through the crowd."
@@ -2848,39 +2863,28 @@
           "scale": 3
         },
         {
-          "type": "if",
-          "conditions": [
-            {
-              "type": "flag",
-              "flag": "necro_rites_begun"
-            },
-            {
-              "type": "factionStat",
-              "faction": "necromancer",
-              "stat": "dread",
-              "max": 99
-            },
-            {
-              "type": "notFlag",
-              "flag": "rite_breath_thwarted"
-            }
-          ],
-          "then": [
-            {
-              "type": "setFlag",
-              "flag": "rite_breath_thwarted"
-            },
-            {
-              "type": "text",
-              "text": "💀 The King will not die of Morcant's poison. One of the Necromancer's Rites (The King's Last Breath) will never be finished now."
-            }
-          ]
+          "type": "questProgress",
+          "quest": "necro_expose",
+          "goal": 1
         }
       ]
     },
     "onFailure": {
-      "text": "The court doesn't believe it, not yet. Morcant bows and walks away. Find more proof, or say it better.",
-      "effects": []
+      "text": "The court doesn't believe it, not yet. Morcant bows and walks out unhurried, with a sad little smile. {Leader} needs more evidence. Find another clue!",
+      "effects": [
+        {
+          "type": "setFlag",
+          "flag": "necro_need_evidence"
+        }
+      ]
+    },
+    "difficultyByStat": {
+      "faction": "necromancer",
+      "stat": "clues",
+      "above": 16,
+      "per": -2,
+      "most": -40,
+      "text": "Every clue {party} has makes the case stronger"
     }
   },
   {

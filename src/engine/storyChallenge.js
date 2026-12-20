@@ -32,7 +32,10 @@
 //   "if" passes). "if" can use any condition, plus the challenge's own: { "type": "track" | "successes" | "failures" |
 //   "stepsTaken", "atLeast"?, "atMost"? } and { "type": "stepResult", "step": "id", "success": true }.
 // A challenge that loops ends as if its steps ran out after "goal.maxSteps" steps (default 60).
-//     "onSuccess": { "text", "effects", "next" }, "onFailure": { "text", "effects", "next" }
+//     "onSuccess": { "text", "effects", "next" }, "onFailure": { "text", "effects", "next" },
+//     "difficultyByStat": { "faction": "necromancer", "stat": "clues", "above": 16, "per": -2, "most": -40,
+//                           "text": "The evidence helps" }   every step is easier (per < 0) or harder for each point
+//                           of a faction stat above "above", up to "most" in all (e.g. more clues, an easier case)
 //   }
 //
 // A step outcome: { "text", "effects" (applied to the PC who rolled: buffs, items, XP…), "count" (successes/failures
@@ -47,6 +50,7 @@ import { derive, ATTRIBUTES } from './combat/rules.js';
 import { random } from './rng.js';
 import { keyOf, leaderOf, livingPcs, memberByKey } from './party.js';
 import { recordWin } from './quests.js';
+import { statValue } from './factionStats.js';
 
 export const DICE = 5;
 export const SIDES = 20;
@@ -104,7 +108,18 @@ const stepsOf = (enc) => enc?.steps ?? [];
 const goalOf = (enc) => enc?.goal ?? {};
 
 /** A new run of a story challenge encounter (kept in state.scene.challenge). */
-export function newChallenge(enc, rng = random) {
+/** The change to every step's difficulty from a challenge's "difficultyByStat" (0 without one). */
+export function statDifficulty(db, state, enc) {
+  const d = enc?.difficultyByStat;
+  if (!d || !db || !state) return 0;
+  const v = statValue(db, state, d.faction, d.stat);
+  const over = Math.max(0, v - Number(d.above ?? 0));
+  let n = over * Number(d.per ?? 0);
+  if (d.most != null) n = Number(d.most) < 0 ? Math.max(Number(d.most), n) : Math.min(Number(d.most), n);
+  return Math.round(n);
+}
+
+export function newChallenge(enc, rng = random, ctx = null) {
   let order = stepsOf(enc).map((_, i) => i);
   if (enc.shuffle) order = shuffled(order, rng);
   if (enc.draw > 0) order = order.slice(0, enc.draw);
@@ -116,7 +131,7 @@ export function newChallenge(enc, rng = random) {
     successes: 0,
     failures: 0,
     track: track ? Number(track.start ?? 0) : null,
-    mods: { next: 0, rest: 0 },
+    mods: { next: 0, rest: statDifficulty(ctx?.db, ctx?.state, enc) },
     used: {},       // step id → key of the PC who did it
     results: [],
     outcome: null,  // 'success' | 'failure' | 'branch' once it's over

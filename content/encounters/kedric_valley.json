@@ -5706,36 +5706,27 @@
     "icon": "⚰️",
     "conditions": [
       {
-        "type": "factionStat",
-        "faction": "necromancer",
-        "stat": "clues",
-        "min": 1
-      },
-      {
         "type": "any",
         "conditions": [
-          {
-            "type": "notFlag",
-            "flag": "clue_ithnar_robbers"
-          },
           {
             "type": "all",
             "conditions": [
               {
-                "type": "flag",
-                "flag": "necro_rites_begun"
-              },
-              {
                 "type": "factionStat",
                 "faction": "necromancer",
-                "stat": "dread",
-                "max": 19
+                "stat": "clues",
+                "min": 1
               },
               {
                 "type": "notFlag",
-                "flag": "rite_bones_thwarted"
+                "flag": "clue_ithnar_robbers"
               }
             ]
+          },
+          {
+            "type": "quest",
+            "quest": "necro_rite_bones_stop",
+            "status": "active"
           }
         ]
       }
@@ -5764,27 +5755,37 @@
         "text": "🔍 In their sacks: bones from the mausoleum's outer crypts, and a note: \"The old king's bones will answer better than the city's paupers. Bring all you can. The Crown needs them.\" The Necromancer is reaching out of the city."
       },
       {
-        "type": "setFlag",
-        "flag": "clue_ithnar_robbers"
-      },
-      {
-        "type": "factionStat",
-        "faction": "necromancer",
-        "stat": "clues",
-        "amount": 1
+        "type": "if",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "clue_ithnar_robbers"
+          }
+        ],
+        "then": [
+          {
+            "type": "setFlag",
+            "flag": "clue_ithnar_robbers"
+          },
+          {
+            "type": "factionStat",
+            "faction": "necromancer",
+            "stat": "clues",
+            "amount": 1
+          }
+        ]
       },
       {
         "type": "if",
         "conditions": [
           {
-            "type": "flag",
-            "flag": "necro_rites_begun"
+            "type": "quest",
+            "quest": "necro_rite_bones_stop",
+            "status": "active"
           },
           {
-            "type": "factionStat",
-            "faction": "necromancer",
-            "stat": "dread",
-            "max": 19
+            "type": "notFlag",
+            "flag": "rite_bones_done"
           },
           {
             "type": "notFlag",
@@ -5797,8 +5798,13 @@
             "flag": "rite_bones_thwarted"
           },
           {
+            "type": "questProgress",
+            "quest": "necro_rite_bones_stop",
+            "goal": 1
+          },
+          {
             "type": "text",
-            "text": "💀 The stolen bones of the old kings go back into their crypts. One of the Necromancer's Rites (The Bones of Kings) will never be finished now."
+            "text": "💀 One of the Necromancer's Rites will never be done: The Bones of Kings."
           }
         ]
       }
@@ -5841,14 +5847,25 @@
       "text": "🔍 The cart has the same corpse-carter's mark as the Body Road in the Greenwood. The Necromancer's reach goes further than anyone thought.",
       "effects": [
         {
-          "type": "setFlag",
-          "flag": "clue_ithnar_robbers"
-        },
-        {
-          "type": "factionStat",
-          "faction": "necromancer",
-          "stat": "clues",
-          "amount": 1
+          "type": "if",
+          "conditions": [
+            {
+              "type": "notFlag",
+              "flag": "clue_ithnar_robbers"
+            }
+          ],
+          "then": [
+            {
+              "type": "setFlag",
+              "flag": "clue_ithnar_robbers"
+            },
+            {
+              "type": "factionStat",
+              "faction": "necromancer",
+              "stat": "clues",
+              "amount": 1
+            }
+          ]
         },
         {
           "type": "giveXp",
@@ -5858,14 +5875,13 @@
           "type": "if",
           "conditions": [
             {
-              "type": "flag",
-              "flag": "necro_rites_begun"
+              "type": "quest",
+              "quest": "necro_rite_bones_stop",
+              "status": "active"
             },
             {
-              "type": "factionStat",
-              "faction": "necromancer",
-              "stat": "dread",
-              "max": 19
+              "type": "notFlag",
+              "flag": "rite_bones_done"
             },
             {
               "type": "notFlag",
@@ -5878,8 +5894,13 @@
               "flag": "rite_bones_thwarted"
             },
             {
+              "type": "questProgress",
+              "quest": "necro_rite_bones_stop",
+              "goal": 1
+            },
+            {
               "type": "text",
-              "text": "💀 The Guard seizes the corpse cart at the city gate. One of the Necromancer's Rites (The Bones of Kings) will never be finished now."
+              "text": "💀 The Guard seizes the corpse cart at the city gate. The Rite of the Bones of Kings will never be done."
             }
           ]
         }
@@ -6199,19 +6220,14 @@
     "to": "barrow_of_first_kings",
     "conditions": [
       {
-        "type": "any",
-        "conditions": [
-          {
-            "type": "flag",
-            "flag": "hollow_crown_revealed"
-          },
-          {
-            "type": "factionStat",
-            "faction": "necromancer",
-            "stat": "clues",
-            "min": 10
-          }
-        ]
+        "type": "flag",
+        "flag": "necro_act1_done"
+      },
+      {
+        "type": "factionStat",
+        "faction": "necromancer",
+        "stat": "clues",
+        "min": 21
       }
     ],
     "text": "Up in the hills above the road, crows circle a green mound with its door broken open: the barrows of Kedric, where the Necromancer's letter pointed."
@@ -6280,20 +6296,65 @@
       "text": "Out with the Hollow Crown, and the Necromancer's casebook from the same shelf.",
       "effects": [
         {
-          "type": "giveItem",
-          "item": "the_hollow_crown",
-          "count": 1
+          "type": "if",
+          "conditions": [
+            {
+              "type": "notFlag",
+              "flag": "rite_crown_thwarted"
+            }
+          ],
+          "then": [
+            {
+              "type": "giveItem",
+              "item": "the_hollow_crown",
+              "count": 1
+            }
+          ]
         },
         {
-          "type": "giveItem",
-          "item": "morcants_casebook",
-          "count": 1
+          "type": "if",
+          "conditions": [
+            {
+              "type": "notFlag",
+              "flag": "necro_casebook_found"
+            }
+          ],
+          "then": [
+            {
+              "type": "setFlag",
+              "flag": "necro_casebook_found"
+            },
+            {
+              "type": "giveItem",
+              "item": "morcants_casebook",
+              "count": 1
+            },
+            {
+              "type": "text",
+              "text": "📕 On the shelf beside the cushion: a physician's casebook, in a neat hand."
+            }
+          ]
         },
         {
-          "type": "factionStat",
-          "faction": "necromancer",
-          "stat": "clues",
-          "amount": 1
+          "type": "if",
+          "conditions": [
+            {
+              "type": "notFlag",
+              "flag": "clue_ithnar_crown"
+            }
+          ],
+          "then": [
+            {
+              "type": "setFlag",
+              "flag": "clue_ithnar_crown"
+            },
+            {
+              "type": "factionStat",
+              "faction": "necromancer",
+              "stat": "clues",
+              "amount": 1
+            }
+          ]
         },
         {
           "type": "giveXp",
@@ -6303,14 +6364,13 @@
           "type": "if",
           "conditions": [
             {
-              "type": "flag",
-              "flag": "necro_rites_begun"
+              "type": "quest",
+              "quest": "necro_rite_crown_stop",
+              "status": "active"
             },
             {
-              "type": "factionStat",
-              "faction": "necromancer",
-              "stat": "dread",
-              "max": 79
+              "type": "notFlag",
+              "flag": "rite_crown_done"
             },
             {
               "type": "notFlag",
@@ -6323,8 +6383,13 @@
               "flag": "rite_crown_thwarted"
             },
             {
+              "type": "questProgress",
+              "quest": "necro_rite_crown_stop",
+              "goal": 1
+            },
+            {
               "type": "text",
-              "text": "💀 The Hollow Crown is out of the Necromancer's reach. One of the Necromancer's Rites (The Hollow Crown) will never be finished now."
+              "text": "💀 The Hollow Crown is out of the Necromancer's reach. The Rite of the Hollow Crown will never be done."
             }
           ]
         }
@@ -6347,20 +6412,65 @@
         "text": "The kings fall back into their niches. On the cushion, the Hollow Crown; on the shelf, a black casebook."
       },
       {
-        "type": "giveItem",
-        "item": "the_hollow_crown",
-        "count": 1
+        "type": "if",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "rite_crown_thwarted"
+          }
+        ],
+        "then": [
+          {
+            "type": "giveItem",
+            "item": "the_hollow_crown",
+            "count": 1
+          }
+        ]
       },
       {
-        "type": "giveItem",
-        "item": "morcants_casebook",
-        "count": 1
+        "type": "if",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "necro_casebook_found"
+          }
+        ],
+        "then": [
+          {
+            "type": "setFlag",
+            "flag": "necro_casebook_found"
+          },
+          {
+            "type": "giveItem",
+            "item": "morcants_casebook",
+            "count": 1
+          },
+          {
+            "type": "text",
+            "text": "📕 On the shelf beside the cushion: a physician's casebook, in a neat hand."
+          }
+        ]
       },
       {
-        "type": "factionStat",
-        "faction": "necromancer",
-        "stat": "clues",
-        "amount": 1
+        "type": "if",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "clue_ithnar_crown"
+          }
+        ],
+        "then": [
+          {
+            "type": "setFlag",
+            "flag": "clue_ithnar_crown"
+          },
+          {
+            "type": "factionStat",
+            "faction": "necromancer",
+            "stat": "clues",
+            "amount": 1
+          }
+        ]
       },
       {
         "type": "giveXp",
@@ -6370,14 +6480,13 @@
         "type": "if",
         "conditions": [
           {
-            "type": "flag",
-            "flag": "necro_rites_begun"
+            "type": "quest",
+            "quest": "necro_rite_crown_stop",
+            "status": "active"
           },
           {
-            "type": "factionStat",
-            "faction": "necromancer",
-            "stat": "dread",
-            "max": 79
+            "type": "notFlag",
+            "flag": "rite_crown_done"
           },
           {
             "type": "notFlag",
@@ -6390,8 +6499,13 @@
             "flag": "rite_crown_thwarted"
           },
           {
+            "type": "questProgress",
+            "quest": "necro_rite_crown_stop",
+            "goal": 1
+          },
+          {
             "type": "text",
-            "text": "💀 The Hollow Crown is out of the Necromancer's reach. One of the Necromancer's Rites (The Hollow Crown) will never be finished now."
+            "text": "💀 The Hollow Crown is out of the Necromancer's reach. The Rite of the Hollow Crown will never be done."
           }
         ]
       }
@@ -6516,6 +6630,71 @@
             "type": "reputation",
             "faction": "city_guard",
             "amount": 500
+          },
+          {
+            "type": "questProgress",
+            "quest": "necro_hunt",
+            "goal": 1
+          },
+          {
+            "type": "failQuest",
+            "quest": "necro_rite_bones_find",
+            "reason": "the Necromancer is dead"
+          },
+          {
+            "type": "failQuest",
+            "quest": "necro_rite_bones_stop",
+            "reason": "the Necromancer is dead"
+          },
+          {
+            "type": "failQuest",
+            "quest": "necro_rite_well_find",
+            "reason": "the Necromancer is dead"
+          },
+          {
+            "type": "failQuest",
+            "quest": "necro_rite_well_stop",
+            "reason": "the Necromancer is dead"
+          },
+          {
+            "type": "failQuest",
+            "quest": "necro_rite_drowned_find",
+            "reason": "the Necromancer is dead"
+          },
+          {
+            "type": "failQuest",
+            "quest": "necro_rite_drowned_stop",
+            "reason": "the Necromancer is dead"
+          },
+          {
+            "type": "failQuest",
+            "quest": "necro_rite_crown_find",
+            "reason": "the Necromancer is dead"
+          },
+          {
+            "type": "failQuest",
+            "quest": "necro_rite_crown_stop",
+            "reason": "the Necromancer is dead"
+          },
+          {
+            "type": "failQuest",
+            "quest": "necro_rite_bell_find",
+            "reason": "the Necromancer is dead"
+          },
+          {
+            "type": "failQuest",
+            "quest": "necro_rite_bell_stop",
+            "reason": "the Necromancer is dead"
+          },
+          {
+            "type": "failQuest",
+            "quest": "necro_ally_radiant_daily",
+            "reason": "the Necromancer is dead"
+          },
+          {
+            "type": "failQuest",
+            "quest": "necro_ally_azure_daily",
+            "reason": "the Necromancer is dead"
           }
         ]
       },
@@ -6554,6 +6733,28 @@
             "type": "setZoneState",
             "zone": "greenwood",
             "state": "quiet_wood"
+          }
+        ]
+      }
+    ],
+    "allies": [
+      {
+        "id": "calder_ally",
+        "count": 1,
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "necro_ally_radiant"
+          }
+        ]
+      },
+      {
+        "id": "venn_ally",
+        "count": 1,
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "necro_ally_azure"
           }
         ]
       }
@@ -7016,6 +7217,387 @@
       {
         "type": "text",
         "text": "The Harvest Lord falls. Word will spread."
+      }
+    ]
+  },
+  {
+    "id": "barrow_shelf_fight",
+    "type": "battle",
+    "icon": "📕",
+    "provoked": true,
+    "text": "Behind the Crown's cushion, a shelf of books. The risen kings turn their heads, slowly, as {leader} reaches for it.",
+    "first": "risen_king",
+    "mobTable": [
+      "restless_dead"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The kings sink back into their niches."
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "necro_casebook_found"
+          }
+        ],
+        "then": [
+          {
+            "type": "setFlag",
+            "flag": "necro_casebook_found"
+          },
+          {
+            "type": "giveItem",
+            "item": "morcants_casebook",
+            "count": 1
+          },
+          {
+            "type": "text",
+            "text": "📕 On the shelf beside the cushion: a physician's casebook, in a neat hand."
+          }
+        ]
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "clue_barrow_casebook"
+          }
+        ],
+        "then": [
+          {
+            "type": "setFlag",
+            "flag": "clue_barrow_casebook"
+          },
+          {
+            "type": "factionStat",
+            "faction": "necromancer",
+            "stat": "clues",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "type": "giveXp",
+        "scale": 2
+      }
+    ]
+  },
+  {
+    "id": "barrow_morcant_fight_crowned",
+    "type": "battle",
+    "icon": "💀",
+    "provoked": true,
+    "text": "Morcant spreads his hands, and the green fire roars. The Hollow Crown sits on the head of a dead king beside him, and a second king rises at its call.",
+    "monsters": [
+      {
+        "id": "morcant_necromancer",
+        "count": 1
+      },
+      {
+        "id": "risen_king",
+        "count": 2
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "Morcant falls, and the green fire gutters out. All over Isaborne, the dead lie down. (Something of him lingers in the barrow's altar-fire: the Hollow Crown's maker does not die easily.)"
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "necromancer_defeated"
+          }
+        ],
+        "then": [
+          {
+            "type": "setFlag",
+            "flag": "necromancer_defeated"
+          },
+          {
+            "type": "clearFlag",
+            "flag": "necro_rites_begun"
+          },
+          {
+            "type": "factionStat",
+            "faction": "necromancer",
+            "stat": "dread",
+            "set": 0
+          },
+          {
+            "type": "giveXp",
+            "scale": 3
+          },
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 300
+          },
+          {
+            "type": "reputation",
+            "faction": "radiant_order",
+            "amount": 500
+          },
+          {
+            "type": "reputation",
+            "faction": "azure_conclave",
+            "amount": 500
+          },
+          {
+            "type": "reputation",
+            "faction": "city_guard",
+            "amount": 500
+          },
+          {
+            "type": "questProgress",
+            "quest": "necro_hunt",
+            "goal": 1
+          },
+          {
+            "type": "failQuest",
+            "quest": "necro_rite_bones_find",
+            "reason": "the Necromancer is dead"
+          },
+          {
+            "type": "failQuest",
+            "quest": "necro_rite_bones_stop",
+            "reason": "the Necromancer is dead"
+          },
+          {
+            "type": "failQuest",
+            "quest": "necro_rite_well_find",
+            "reason": "the Necromancer is dead"
+          },
+          {
+            "type": "failQuest",
+            "quest": "necro_rite_well_stop",
+            "reason": "the Necromancer is dead"
+          },
+          {
+            "type": "failQuest",
+            "quest": "necro_rite_drowned_find",
+            "reason": "the Necromancer is dead"
+          },
+          {
+            "type": "failQuest",
+            "quest": "necro_rite_drowned_stop",
+            "reason": "the Necromancer is dead"
+          },
+          {
+            "type": "failQuest",
+            "quest": "necro_rite_crown_find",
+            "reason": "the Necromancer is dead"
+          },
+          {
+            "type": "failQuest",
+            "quest": "necro_rite_crown_stop",
+            "reason": "the Necromancer is dead"
+          },
+          {
+            "type": "failQuest",
+            "quest": "necro_rite_bell_find",
+            "reason": "the Necromancer is dead"
+          },
+          {
+            "type": "failQuest",
+            "quest": "necro_rite_bell_stop",
+            "reason": "the Necromancer is dead"
+          },
+          {
+            "type": "failQuest",
+            "quest": "necro_ally_radiant_daily",
+            "reason": "the Necromancer is dead"
+          },
+          {
+            "type": "failQuest",
+            "quest": "necro_ally_azure_daily",
+            "reason": "the Necromancer is dead"
+          }
+        ]
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "zoneState",
+            "zone": "kedric_valley",
+            "states": [
+              "barrows_wake"
+            ]
+          }
+        ],
+        "then": [
+          {
+            "type": "setZoneState",
+            "zone": "kedric_valley",
+            "state": "kings_peace"
+          }
+        ]
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "zoneState",
+            "zone": "greenwood",
+            "states": [
+              "grey_blight"
+            ]
+          }
+        ],
+        "then": [
+          {
+            "type": "setZoneState",
+            "zone": "greenwood",
+            "state": "quiet_wood"
+          }
+        ]
+      }
+    ],
+    "allies": [
+      {
+        "id": "calder_ally",
+        "count": 1,
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "necro_ally_radiant"
+          }
+        ]
+      },
+      {
+        "id": "venn_ally",
+        "count": 1,
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "necro_ally_azure"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "kr_rite_bones_signs",
+    "type": "story",
+    "icon": "🔍",
+    "conditions": [
+      {
+        "type": "questGoal",
+        "quest": "necro_rite_bones_find"
+      }
+    ],
+    "text": "A barrow beside the King's Road has been opened: the stone rolled back, fresh spoil heaped on the grass.",
+    "choices": [
+      {
+        "label": "Look closer",
+        "text": "🔍 The barrow is empty: not robbed, emptied. Every bone of the old king inside has gone, down to the finger-joints, and the cart tracks lead toward the city.",
+        "effects": [
+          {
+            "type": "questProgress",
+            "quest": "necro_rite_bones_find",
+            "goal": 1
+          },
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "notFlag",
+                "flag": "clue_rite_bones"
+              }
+            ],
+            "then": [
+              {
+                "type": "setFlag",
+                "flag": "clue_rite_bones"
+              },
+              {
+                "type": "factionStat",
+                "faction": "necromancer",
+                "stat": "clues",
+                "amount": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave it for now"
+      }
+    ]
+  },
+  {
+    "id": "kr_rite_crown_signs",
+    "type": "story",
+    "icon": "🔍",
+    "conditions": [
+      {
+        "type": "questGoal",
+        "quest": "necro_rite_crown_find"
+      }
+    ],
+    "text": "At dusk, green light flickers between the barrows on the hill above the King's Road.",
+    "choices": [
+      {
+        "label": "Look closer",
+        "text": "🔍 From a ditch, {party} watches hooded figures carry tools and a crate of gold leaf into the Barrow of the First Kings. They're making something down there: a crown.",
+        "effects": [
+          {
+            "type": "questProgress",
+            "quest": "necro_rite_crown_find",
+            "goal": 1
+          },
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "notFlag",
+                "flag": "clue_rite_crown"
+              }
+            ],
+            "then": [
+              {
+                "type": "setFlag",
+                "flag": "clue_rite_crown"
+              },
+              {
+                "type": "factionStat",
+                "faction": "necromancer",
+                "stat": "clues",
+                "amount": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave it for now"
+      }
+    ]
+  },
+  {
+    "id": "kr_risen_kings_patrol",
+    "type": "battle",
+    "icon": "👑",
+    "text": "A dead king in rusted mail walks the King's Road with his court of bones behind him, and they have seen {party}.",
+    "first": "risen_king",
+    "mobTable": [
+      "restless_dead"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The king falls in a clatter of bone and old gold."
+      },
+      {
+        "type": "rollLoot",
+        "table": "undead_remains"
       }
     ]
   }

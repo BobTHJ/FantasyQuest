@@ -242,7 +242,7 @@
     "icon": "🕯️",
     "startingReputation": 0,
     "hideReputation": true,
-    "description": "Someone in the Slums is raising the dead and quietly stirring up trouble. Nobody has seen his face. Gather clues to find out what he wants.",
+    "description": "Someone in the Slums is raising the dead and quietly stirring up trouble. Nobody has seen his face. Gather clues to find out who he is and what he wants.",
     "stats": [
       {
         "id": "clues",
@@ -252,7 +252,42 @@
         "min": 0,
         "max": 99,
         "start": 0,
-        "description": "Evidence of the Necromancer found in the Slums."
+        "description": "Evidence of the Necromancer. Mother Brindle wants it brought to her; more clues also make it easier to prove a case against him.",
+        "onGain": [
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "notFlag",
+                "flag": "necro_started"
+              }
+            ],
+            "then": [
+              {
+                "type": "setFlag",
+                "flag": "necro_started"
+              },
+              {
+                "type": "startQuest",
+                "quest": "necro_main"
+              }
+            ]
+          },
+          {
+            "type": "questProgress",
+            "quest": "necro_main",
+            "goal": 1
+          },
+          {
+            "type": "questProgress",
+            "quest": "necro_deeper",
+            "goal": 1
+          },
+          {
+            "type": "clearFlag",
+            "flag": "necro_need_evidence"
+          }
+        ]
       },
       {
         "id": "dread",
@@ -264,11 +299,18 @@
         "rise": {
           "amount": 2,
           "per": "day",
-          "whileFlag": "necro_rites_begun"
+          "whileFlag": "necro_rites_begun",
+          "plusPerFlag": [
+            "rite_bones_done",
+            "rite_well_done",
+            "rite_drowned_done",
+            "rite_crown_done",
+            "rite_bell_done"
+          ]
         },
-        "warnAt": 80,
-        "warnText": "The dead are restless all over Isaborne. The Necromancer's work is nearly done.",
-        "description": "How close the Necromancer is to his goal. It rises 2 every day once his Rites have begun. At 20, 40, 60, 80 and 100 another Rite is done, unless the party stopped it first: the Bones of Kings (20), the Poisoned Well (40), the Drowned Host (60), the Hollow Crown (80) and the King's Last Breath (100). If all five are done, the dead take the city."
+        "warnAt": 75,
+        "warnText": "The dead are restless all over Isaborne. Dread is nearly at its height: when it reaches 100, the dead will rise and take the city.",
+        "description": "How close the Necromancer is to taking Isaborne. Once his Rites have begun it rises 2 every day, and 1 a day faster for each Rite the party fails to stop: the Bones of Kings (20), the Poisoned Well (40), the Drowned Host (60), the Hollow Crown (80) and the Dead Bell (90). At 100 the dead take the city. Only killing the Necromancer ends it."
       }
     ]
   },

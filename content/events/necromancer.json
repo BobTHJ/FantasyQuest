@@ -1,0 +1,416 @@
+[
+  {
+    "id": "necro_rite_bones",
+    "name": "Rite: The Bones of Kings",
+    "icon": "💀",
+    "secret": true,
+    "description": "The Necromancer's Rite of the Bones of Kings is done (Dread reached 20 before {party} could stop it). It lasts until the storyline starts over.",
+    "triggers": [
+      {
+        "type": "conditions",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "necro_rites_begun"
+          },
+          {
+            "type": "notFlag",
+            "flag": "necromancer_defeated"
+          },
+          {
+            "type": "factionStat",
+            "faction": "necromancer",
+            "stat": "dread",
+            "min": 20
+          },
+          {
+            "type": "notFlag",
+            "flag": "rite_bones_thwarted"
+          },
+          {
+            "type": "notFlag",
+            "flag": "rite_bones_done"
+          }
+        ]
+      }
+    ],
+    "onStart": [
+      {
+        "type": "factionStat",
+        "faction": "necromancer",
+        "stat": "dread",
+        "amount": 0
+      },
+      {
+        "type": "setFlag",
+        "flag": "rite_bones_done"
+      },
+      {
+        "type": "failQuest",
+        "quest": "necro_rite_bones_find",
+        "reason": "the Rite is done"
+      },
+      {
+        "type": "failQuest",
+        "quest": "necro_rite_bones_stop",
+        "reason": "the Rite is done"
+      },
+      {
+        "type": "text",
+        "text": "💀 The bones of the first kings are in the Necromancer's hands. The Rite of the Bones of Kings is done, and the risen kings walk the King's Road. Dread will rise faster now."
+      }
+    ],
+    "endConditions": [
+      {
+        "type": "notFlag",
+        "flag": "rite_bones_done"
+      }
+    ],
+    "places": {
+      "kedric_kings_road": {
+        "encounters": [
+          {
+            "id": "kr_risen_kings_patrol",
+            "weight": 25
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "necro_rite_well",
+    "name": "Rite: The Poisoned Well",
+    "icon": "💀",
+    "secret": true,
+    "description": "The Necromancer's Rite of the Poisoned Well is done (Dread reached 40 before {party} could stop it). It lasts until the storyline starts over.",
+    "triggers": [
+      {
+        "type": "conditions",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "necro_rites_begun"
+          },
+          {
+            "type": "notFlag",
+            "flag": "necromancer_defeated"
+          },
+          {
+            "type": "factionStat",
+            "faction": "necromancer",
+            "stat": "dread",
+            "min": 40
+          },
+          {
+            "type": "notFlag",
+            "flag": "rite_well_thwarted"
+          },
+          {
+            "type": "notFlag",
+            "flag": "rite_well_done"
+          }
+        ]
+      }
+    ],
+    "onStart": [
+      {
+        "type": "factionStat",
+        "faction": "necromancer",
+        "stat": "dread",
+        "amount": 0
+      },
+      {
+        "type": "setFlag",
+        "flag": "rite_well_done"
+      },
+      {
+        "type": "failQuest",
+        "quest": "necro_rite_well_find",
+        "reason": "the Rite is done"
+      },
+      {
+        "type": "failQuest",
+        "quest": "necro_rite_well_stop",
+        "reason": "the Rite is done"
+      },
+      {
+        "type": "text",
+        "text": "💀 The Encampment's well runs black with grave-water. The Rite of the Poisoned Well is done, and the rat fever is spreading. Dread will rise faster now."
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "not",
+            "conditions": [
+              {
+                "type": "event",
+                "event": "rat_fever"
+              }
+            ]
+          }
+        ],
+        "then": [
+          {
+            "type": "startEvent",
+            "event": "rat_fever"
+          }
+        ]
+      }
+    ],
+    "endConditions": [
+      {
+        "type": "notFlag",
+        "flag": "rite_well_done"
+      }
+    ]
+  },
+  {
+    "id": "necro_rite_drowned",
+    "name": "Rite: The Drowned Host",
+    "icon": "💀",
+    "secret": true,
+    "description": "The Necromancer's Rite of the Drowned Host is done (Dread reached 60 before {party} could stop it). It lasts until the storyline starts over.",
+    "triggers": [
+      {
+        "type": "conditions",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "necro_rites_begun"
+          },
+          {
+            "type": "notFlag",
+            "flag": "necromancer_defeated"
+          },
+          {
+            "type": "factionStat",
+            "faction": "necromancer",
+            "stat": "dread",
+            "min": 60
+          },
+          {
+            "type": "notFlag",
+            "flag": "rite_drowned_thwarted"
+          },
+          {
+            "type": "notFlag",
+            "flag": "rite_drowned_done"
+          }
+        ]
+      }
+    ],
+    "onStart": [
+      {
+        "type": "factionStat",
+        "faction": "necromancer",
+        "stat": "dread",
+        "amount": 0
+      },
+      {
+        "type": "setFlag",
+        "flag": "rite_drowned_done"
+      },
+      {
+        "type": "failQuest",
+        "quest": "necro_rite_drowned_find",
+        "reason": "the Rite is done"
+      },
+      {
+        "type": "failQuest",
+        "quest": "necro_rite_drowned_stop",
+        "reason": "the Rite is done"
+      },
+      {
+        "type": "text",
+        "text": "💀 The drowned rise from the harbour mud. The Rite of the Drowned Host is done, and the dead walk the Docks at night. Dread will rise faster now."
+      }
+    ],
+    "endConditions": [
+      {
+        "type": "notFlag",
+        "flag": "rite_drowned_done"
+      }
+    ],
+    "places": {
+      "isaborne_docks": {
+        "encounters": [
+          {
+            "id": "docks_drowned_walk",
+            "weight": 25
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "necro_rite_crown",
+    "name": "Rite: The Hollow Crown",
+    "icon": "💀",
+    "secret": true,
+    "description": "The Necromancer's Rite of the Hollow Crown is done (Dread reached 80 before {party} could stop it). It lasts until the storyline starts over.",
+    "triggers": [
+      {
+        "type": "conditions",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "necro_rites_begun"
+          },
+          {
+            "type": "notFlag",
+            "flag": "necromancer_defeated"
+          },
+          {
+            "type": "factionStat",
+            "faction": "necromancer",
+            "stat": "dread",
+            "min": 80
+          },
+          {
+            "type": "notFlag",
+            "flag": "rite_crown_thwarted"
+          },
+          {
+            "type": "notFlag",
+            "flag": "rite_crown_done"
+          }
+        ]
+      }
+    ],
+    "onStart": [
+      {
+        "type": "factionStat",
+        "faction": "necromancer",
+        "stat": "dread",
+        "amount": 0
+      },
+      {
+        "type": "setFlag",
+        "flag": "rite_crown_done"
+      },
+      {
+        "type": "failQuest",
+        "quest": "necro_rite_crown_find",
+        "reason": "the Rite is done"
+      },
+      {
+        "type": "failQuest",
+        "quest": "necro_rite_crown_stop",
+        "reason": "the Rite is done"
+      },
+      {
+        "type": "text",
+        "text": "💀 The Hollow Crown is finished, and set on a dead king's head. The Rite of the Hollow Crown is done. Dread will rise faster now."
+      }
+    ],
+    "endConditions": [
+      {
+        "type": "notFlag",
+        "flag": "rite_crown_done"
+      }
+    ]
+  },
+  {
+    "id": "necro_rite_bell",
+    "name": "Rite: The Dead Bell",
+    "icon": "💀",
+    "secret": true,
+    "description": "The Necromancer's Rite of the Dead Bell is done (Dread reached 90 before {party} could stop it). It lasts until the storyline starts over.",
+    "triggers": [
+      {
+        "type": "conditions",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "necro_rites_begun"
+          },
+          {
+            "type": "notFlag",
+            "flag": "necromancer_defeated"
+          },
+          {
+            "type": "factionStat",
+            "faction": "necromancer",
+            "stat": "dread",
+            "min": 90
+          },
+          {
+            "type": "notFlag",
+            "flag": "rite_bell_thwarted"
+          },
+          {
+            "type": "notFlag",
+            "flag": "rite_bell_done"
+          }
+        ]
+      }
+    ],
+    "onStart": [
+      {
+        "type": "factionStat",
+        "faction": "necromancer",
+        "stat": "dread",
+        "amount": 0
+      },
+      {
+        "type": "setFlag",
+        "flag": "rite_bell_done"
+      },
+      {
+        "type": "failQuest",
+        "quest": "necro_rite_bell_find",
+        "reason": "the Rite is done"
+      },
+      {
+        "type": "failQuest",
+        "quest": "necro_rite_bell_stop",
+        "reason": "the Rite is done"
+      },
+      {
+        "type": "text",
+        "text": "💀 The Dead Bell tolls over the Plague Pits, and every grave in Isaborne answers. The Rite of the Dead Bell is done, and the dead patrol the streets. Dread will rise faster now."
+      }
+    ],
+    "endConditions": [
+      {
+        "type": "notFlag",
+        "flag": "rite_bell_done"
+      }
+    ],
+    "places": {
+      "isaborne_slums": {
+        "encounters": [
+          {
+            "id": "city_dead_patrol",
+            "weight": 20
+          }
+        ]
+      },
+      "isaborne_trade_district": {
+        "encounters": [
+          {
+            "id": "city_dead_patrol",
+            "weight": 20
+          }
+        ]
+      },
+      "isaborne_palace_district": {
+        "encounters": [
+          {
+            "id": "city_dead_patrol",
+            "weight": 20
+          }
+        ]
+      },
+      "isaborne_docks": {
+        "encounters": [
+          {
+            "id": "city_dead_patrol",
+            "weight": 20
+          }
+        ]
+      }
+    }
+  }
+]

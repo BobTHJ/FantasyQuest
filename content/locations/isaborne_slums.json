@@ -127,11 +127,21 @@
       },
       {
         "id": "encampment_well_watch",
-        "weight": 4
+        "weight": 8
       },
       {
         "id": "encampment_path_central_fire",
         "weight": 5
+      },
+      {
+        "id": "encampment_rite_well_signs",
+        "weight": 6,
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "necro_rite_well_find"
+          }
+        ]
       }
     ]
   },
@@ -291,6 +301,20 @@
             "quest": "cleanser_pits_made_clean"
           }
         ]
+      },
+      {
+        "id": "pits_rite_bell_signs",
+        "weight": 8,
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "necro_rite_bell_find"
+          }
+        ]
+      },
+      {
+        "id": "pits_bell_ringers",
+        "weight": 8
       }
     ],
     "gathering": [
@@ -356,6 +380,35 @@
         "id": "slums_plague_pits",
         "distance": 0,
         "alwaysAvailable": true
+      }
+    ],
+    "hooks": [
+      {
+        "id": "door_found",
+        "on": "enter",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "necro_door_found"
+          },
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "quest",
+                "quest": "necro_deeper",
+                "status": "active"
+              }
+            ],
+            "then": [
+              {
+                "type": "questProgress",
+                "quest": "necro_deeper",
+                "goal": 2
+              }
+            ]
+          }
+        ]
       }
     ]
   }

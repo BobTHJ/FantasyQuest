@@ -12,6 +12,8 @@
 //       "hideEncounters": ["…"], "hideNpcs": ["…"], "hideObjects": ["…"],                 gone in this state
 //       "npcs": { "location": ["…"] }, "objects": { "location": ["…"] }                     here only in this state
 //       "closedRoutes": [["from", "to"], …]                                              routes shut both ways
+//       "onEnter": [effects]                               run each time the zone changes to this state (e.g. a
+//                                                          storyline starting over when the city is at peace again)
 //     }, …]
 // Save data: state.zoneStates = { zone: { id, since, next?, at? } }. With "next"/"at" the zone is on its way to another
 // state: it changes on its own once "at" (a real time) has passed (e.g. a few game days of Restoration).
@@ -19,6 +21,9 @@
 // Conditions: { "type": "zoneState", "states": ["gilded_throne"], "zone"? } (the party's zone if none given).
 // Effects:    { "type": "setZoneState", "zone": "isaborne", "state": "restoration", "then"?: "fragile_peace", "days"?: 3 }
 //             (with "then": the zone changes again to that state "days" game days later).
+
+let runEffects = null; // set by effects.js (avoids an import loop)
+export const setZoneStateHooks = ({ effects }) => { if (effects) runEffects = effects; };
 
 import { CALENDAR_EPOCH, dayKey, GAME_DAY_MS, GAME_HOUR_MS, gameDate, WEATHER_SPAN, weatherAt } from './calendar.js';
 
@@ -130,6 +135,7 @@ function announce(ctx, zoneId, to) {
   const zone = ctx.db.zones?.[zoneId];
   ctx.log(`${def?.icon ?? '🏛️'} ${zone?.name ?? zoneId}: ${def?.name ?? to}.`, 'system');
   if (def?.enterText) ctx.log(def.enterText, 'narration');
+  if (def?.onEnter?.length) runEffects?.(ctx, def.onEnter);
 }
 
 // ---- What the state changes at a location ----

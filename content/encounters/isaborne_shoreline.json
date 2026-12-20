@@ -598,7 +598,7 @@
         "next": "shore_drowned_host_fight"
       },
       {
-        "label": "Watch, and learn what you can",
+        "label": "Watch from the rocks",
         "conditions": [
           {
             "type": "notFlag",
@@ -620,27 +620,35 @@
         "text": "🔍 {Leader} watches from the rocks. The chant names \"the Physician\" twice. The dead are being gathered for someone at court."
       },
       {
-        "label": "Slip away"
+        "label": "Slip away",
+        "text": "The chanting follows {party} up the beach.",
+        "effects": [
+          {
+            "type": "factionStat",
+            "faction": "necromancer",
+            "stat": "dread",
+            "amount": 2
+          },
+          {
+            "type": "text",
+            "text": "💀 More of the drowned answer the call. Dread rises."
+          }
+        ]
       }
     ],
     "conditions": [
       {
-        "type": "flag",
-        "flag": "necro_rites_begun"
+        "type": "quest",
+        "quest": "necro_rite_drowned_stop",
+        "status": "active"
       },
       {
-        "type": "factionStat",
-        "faction": "necromancer",
-        "stat": "dread",
-        "max": 59
+        "type": "notFlag",
+        "flag": "rite_drowned_done"
       },
       {
         "type": "notFlag",
         "flag": "rite_drowned_thwarted"
-      },
-      {
-        "type": "notFlag",
-        "flag": "brine_choir_ever_defeated"
       }
     ]
   },
@@ -652,14 +660,25 @@
     "text": "The grave robber shouts a word, and the drowned rise to defend him.",
     "onVictory": [
       {
-        "type": "setFlag",
-        "flag": "rite_drowned_thwarted"
-      },
-      {
-        "type": "factionStat",
-        "faction": "necromancer",
-        "stat": "clues",
-        "amount": 1
+        "type": "if",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "clue_drowned_host_fight"
+          }
+        ],
+        "then": [
+          {
+            "type": "setFlag",
+            "flag": "clue_drowned_host_fight"
+          },
+          {
+            "type": "factionStat",
+            "faction": "necromancer",
+            "stat": "clues",
+            "amount": 1
+          }
+        ]
       },
       {
         "type": "giveXp",
@@ -668,6 +687,39 @@
       {
         "type": "text",
         "text": "💀 The bodies sink back into the shallows, and this time they stay down. One of the Necromancer's Rites (The Drowned Host) will never be finished now."
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "necro_rite_drowned_stop",
+            "status": "active"
+          },
+          {
+            "type": "notFlag",
+            "flag": "rite_drowned_done"
+          },
+          {
+            "type": "notFlag",
+            "flag": "rite_drowned_thwarted"
+          }
+        ],
+        "then": [
+          {
+            "type": "setFlag",
+            "flag": "rite_drowned_thwarted"
+          },
+          {
+            "type": "questProgress",
+            "quest": "necro_rite_drowned_stop",
+            "goal": 1
+          },
+          {
+            "type": "text",
+            "text": "💀 One of the Necromancer's Rites will never be done: The Drowned Host."
+          }
+        ]
       }
     ],
     "mobTable": [
@@ -1610,6 +1662,55 @@
       {
         "type": "text",
         "text": "Captain Saltbones falls. Word will spread."
+      }
+    ]
+  },
+  {
+    "id": "shore_rite_drowned_signs",
+    "type": "story",
+    "icon": "🔍",
+    "conditions": [
+      {
+        "type": "questGoal",
+        "quest": "necro_rite_drowned_find"
+      }
+    ],
+    "text": "Three drowned sailors lie in a row at the tideline, and each one has a little green stone pushed into its mouth.",
+    "choices": [
+      {
+        "label": "Look closer",
+        "text": "🔍 Chalk marks on the rocks above them, the same as in the Slums. Someone is gathering the drowned, and soon there will be enough.",
+        "effects": [
+          {
+            "type": "questProgress",
+            "quest": "necro_rite_drowned_find",
+            "goal": 1
+          },
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "notFlag",
+                "flag": "clue_rite_drowned"
+              }
+            ],
+            "then": [
+              {
+                "type": "setFlag",
+                "flag": "clue_rite_drowned"
+              },
+              {
+                "type": "factionStat",
+                "faction": "necromancer",
+                "stat": "clues",
+                "amount": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave it for now"
       }
     ]
   }

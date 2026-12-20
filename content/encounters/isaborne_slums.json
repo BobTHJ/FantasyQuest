@@ -191,46 +191,35 @@
             ],
             "then": [
               {
+                "type": "text",
+                "text": "🔍 The body's hands are gone, cut off cleanly at the wrist, and there's no blood. None at all."
+              },
+              {
+                "type": "setFlag",
+                "flag": "clue_hands"
+              },
+              {
+                "type": "factionStat",
+                "faction": "necromancer",
+                "stat": "clues",
+                "amount": 1
+              },
+              {
                 "type": "if",
                 "conditions": [
                   {
                     "type": "notFlag",
-                    "flag": "clue_hands"
+                    "flag": "necro_started"
                   }
                 ],
                 "then": [
                   {
-                    "type": "text",
-                    "text": "🔍 The body's hands are gone, cut off cleanly at the wrist, and there's no blood. None at all."
-                  },
-                  {
                     "type": "setFlag",
-                    "flag": "clue_hands"
+                    "flag": "necro_started"
                   },
                   {
-                    "type": "factionStat",
-                    "faction": "necromancer",
-                    "stat": "clues",
-                    "amount": 1
-                  },
-                  {
-                    "type": "if",
-                    "conditions": [
-                      {
-                        "type": "notFlag",
-                        "flag": "necro_started"
-                      }
-                    ],
-                    "then": [
-                      {
-                        "type": "setFlag",
-                        "flag": "necro_started"
-                      },
-                      {
-                        "type": "startQuest",
-                        "quest": "necro_main"
-                      }
-                    ]
+                    "type": "startQuest",
+                    "quest": "necro_main"
                   }
                 ]
               }
@@ -1614,51 +1603,8 @@
       },
       {
         "label": "Snuff out the candles",
+        "text": "{Leader} pinches out the candles one by one, and kicks the bowl of grave dirt into the gutter. Whoever built it will build it again somewhere else, and {party} has learned nothing about them.",
         "effects": [
-          {
-            "type": "if",
-            "conditions": [
-              {
-                "type": "notFlag",
-                "flag": "clue_candle"
-              }
-            ],
-            "then": [
-              {
-                "type": "text",
-                "text": "🔍 {Leader} pinches out the candles one by one. As the last one dies, every hair on {his} neck stands up: someone is watching."
-              },
-              {
-                "type": "setFlag",
-                "flag": "clue_candle"
-              },
-              {
-                "type": "factionStat",
-                "faction": "necromancer",
-                "stat": "clues",
-                "amount": 1
-              },
-              {
-                "type": "if",
-                "conditions": [
-                  {
-                    "type": "notFlag",
-                    "flag": "necro_started"
-                  }
-                ],
-                "then": [
-                  {
-                    "type": "setFlag",
-                    "flag": "necro_started"
-                  },
-                  {
-                    "type": "startQuest",
-                    "quest": "necro_main"
-                  }
-                ]
-              }
-            ]
-          },
           {
             "type": "giveXp",
             "scale": 0.5
@@ -2494,10 +2440,6 @@
         "flag": "necro_pits_cleared"
       },
       {
-        "type": "questProgress",
-        "quest": "necro_main"
-      },
-      {
         "type": "giveXp",
         "scale": 3
       },
@@ -2529,6 +2471,21 @@
             "text": "💀 Somewhere, the Necromancer has begun his great work. Dread will rise every day now, and with it, one by one, his Rites will be done, unless {party} stops them."
           }
         ]
+      },
+      {
+        "type": "takeItem",
+        "item": "bone_key",
+        "count": 1
+      },
+      {
+        "type": "failQuest",
+        "quest": "necro_ward_radiant",
+        "reason": "the Sealed Door was opened before the ward was ready"
+      },
+      {
+        "type": "failQuest",
+        "quest": "necro_amp_azure",
+        "reason": "the Sealed Door was opened before the lens was ready"
       }
     ]
   },
@@ -3792,19 +3749,31 @@
         "next": "encampment_well_vigil"
       },
       {
-        "label": "Not tonight"
+        "label": "Not tonight",
+        "text": "Hizard's tail droops. \"Another night, then. If there is one.\"",
+        "effects": [
+          {
+            "type": "factionStat",
+            "faction": "necromancer",
+            "stat": "dread",
+            "amount": 2
+          },
+          {
+            "type": "text",
+            "text": "💀 Another bucket of grave-water goes into the well. Dread rises."
+          }
+        ]
       }
     ],
     "conditions": [
       {
-        "type": "flag",
-        "flag": "necro_rites_begun"
+        "type": "quest",
+        "quest": "necro_rite_well_stop",
+        "status": "active"
       },
       {
-        "type": "factionStat",
-        "faction": "necromancer",
-        "stat": "dread",
-        "max": 39
+        "type": "notFlag",
+        "flag": "rite_well_done"
       },
       {
         "type": "notFlag",
@@ -3892,14 +3861,34 @@
         "type": "if",
         "conditions": [
           {
-            "type": "flag",
-            "flag": "necro_rites_begun"
+            "type": "notFlag",
+            "flag": "clue_well_poisoner"
+          }
+        ],
+        "then": [
+          {
+            "type": "setFlag",
+            "flag": "clue_well_poisoner"
           },
           {
             "type": "factionStat",
             "faction": "necromancer",
-            "stat": "dread",
-            "max": 39
+            "stat": "clues",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "necro_rite_well_stop",
+            "status": "active"
+          },
+          {
+            "type": "notFlag",
+            "flag": "rite_well_done"
           },
           {
             "type": "notFlag",
@@ -3912,8 +3901,13 @@
             "flag": "rite_well_thwarted"
           },
           {
+            "type": "questProgress",
+            "quest": "necro_rite_well_stop",
+            "goal": 1
+          },
+          {
             "type": "text",
-            "text": "💀 The Encampment's well stays clean. One of the Necromancer's Rites (The Poisoned Well) will never be finished now."
+            "text": "💀 One of the Necromancer's Rites will never be done: The Poisoned Well."
           }
         ]
       }
@@ -3994,6 +3988,66 @@
                 "state": "grey_blight"
               }
             ]
+          },
+          {
+            "type": "failQuest",
+            "quest": "necro_rite_bones_find",
+            "reason": "the dead have taken the city"
+          },
+          {
+            "type": "failQuest",
+            "quest": "necro_rite_bones_stop",
+            "reason": "the dead have taken the city"
+          },
+          {
+            "type": "failQuest",
+            "quest": "necro_rite_well_find",
+            "reason": "the dead have taken the city"
+          },
+          {
+            "type": "failQuest",
+            "quest": "necro_rite_well_stop",
+            "reason": "the dead have taken the city"
+          },
+          {
+            "type": "failQuest",
+            "quest": "necro_rite_drowned_find",
+            "reason": "the dead have taken the city"
+          },
+          {
+            "type": "failQuest",
+            "quest": "necro_rite_drowned_stop",
+            "reason": "the dead have taken the city"
+          },
+          {
+            "type": "failQuest",
+            "quest": "necro_rite_crown_find",
+            "reason": "the dead have taken the city"
+          },
+          {
+            "type": "failQuest",
+            "quest": "necro_rite_crown_stop",
+            "reason": "the dead have taken the city"
+          },
+          {
+            "type": "failQuest",
+            "quest": "necro_rite_bell_find",
+            "reason": "the dead have taken the city"
+          },
+          {
+            "type": "failQuest",
+            "quest": "necro_rite_bell_stop",
+            "reason": "the dead have taken the city"
+          },
+          {
+            "type": "failQuest",
+            "quest": "necro_expose",
+            "reason": "the dead have taken the city"
+          },
+          {
+            "type": "failQuest",
+            "quest": "necro_hunt",
+            "reason": "the dead have taken the city"
           }
         ]
       },
@@ -4054,6 +4108,66 @@
                 "state": "grey_blight"
               }
             ]
+          },
+          {
+            "type": "failQuest",
+            "quest": "necro_rite_bones_find",
+            "reason": "the dead have taken the city"
+          },
+          {
+            "type": "failQuest",
+            "quest": "necro_rite_bones_stop",
+            "reason": "the dead have taken the city"
+          },
+          {
+            "type": "failQuest",
+            "quest": "necro_rite_well_find",
+            "reason": "the dead have taken the city"
+          },
+          {
+            "type": "failQuest",
+            "quest": "necro_rite_well_stop",
+            "reason": "the dead have taken the city"
+          },
+          {
+            "type": "failQuest",
+            "quest": "necro_rite_drowned_find",
+            "reason": "the dead have taken the city"
+          },
+          {
+            "type": "failQuest",
+            "quest": "necro_rite_drowned_stop",
+            "reason": "the dead have taken the city"
+          },
+          {
+            "type": "failQuest",
+            "quest": "necro_rite_crown_find",
+            "reason": "the dead have taken the city"
+          },
+          {
+            "type": "failQuest",
+            "quest": "necro_rite_crown_stop",
+            "reason": "the dead have taken the city"
+          },
+          {
+            "type": "failQuest",
+            "quest": "necro_rite_bell_find",
+            "reason": "the dead have taken the city"
+          },
+          {
+            "type": "failQuest",
+            "quest": "necro_rite_bell_stop",
+            "reason": "the dead have taken the city"
+          },
+          {
+            "type": "failQuest",
+            "quest": "necro_expose",
+            "reason": "the dead have taken the city"
+          },
+          {
+            "type": "failQuest",
+            "quest": "necro_hunt",
+            "reason": "the dead have taken the city"
           }
         ]
       }
@@ -4072,64 +4186,14 @@
         ]
       },
       {
+        "type": "flag",
+        "flag": "necro_rites_begun"
+      },
+      {
         "type": "factionStat",
         "faction": "necromancer",
         "stat": "dread",
         "min": 100
-      },
-      {
-        "type": "not",
-        "conditions": [
-          {
-            "type": "flag",
-            "flag": "rite_bones_thwarted"
-          }
-        ]
-      },
-      {
-        "type": "not",
-        "conditions": [
-          {
-            "type": "flag",
-            "flag": "rite_well_thwarted"
-          }
-        ]
-      },
-      {
-        "type": "not",
-        "conditions": [
-          {
-            "type": "any",
-            "conditions": [
-              {
-                "type": "flag",
-                "flag": "rite_drowned_thwarted"
-              },
-              {
-                "type": "flag",
-                "flag": "brine_choir_ever_defeated"
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "type": "not",
-        "conditions": [
-          {
-            "type": "flag",
-            "flag": "rite_crown_thwarted"
-          }
-        ]
-      },
-      {
-        "type": "not",
-        "conditions": [
-          {
-            "type": "flag",
-            "flag": "rite_breath_thwarted"
-          }
-        ]
       },
       {
         "type": "notFlag",
@@ -4147,7 +4211,24 @@
     "id": "pits_path_sealed_door",
     "type": "path",
     "to": "pits_sealed_door",
-    "text": "At the very bottom of the pits, the air turns bitterly cold, and in the gloom there is an iron door sealed with black wax and chalk."
+    "text": "At the very bottom of the pits, the air turns bitterly cold, and in the gloom there is an iron door sealed with black wax and chalk.",
+    "conditions": [
+      {
+        "type": "any",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "necro_deeper",
+            "status": "active"
+          },
+          {
+            "type": "quest",
+            "quest": "necro_deeper",
+            "status": "done"
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "pits_gravebloom",
@@ -4384,6 +4465,336 @@
     "choices": [
       {
         "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "plague_pits_abomination_again",
+    "type": "battle",
+    "icon": "☣️",
+    "provoked": true,
+    "text": "Behind the broken door the pits have stitched together something new out of the plague dead. It lurches into the light.",
+    "first": "plague_pit_abomination",
+    "table": [
+      {
+        "id": "plague_ghoul",
+        "weight": 1
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "It comes apart in the corridor, and the pits go quiet. For today."
+      },
+      {
+        "type": "giveXp",
+        "scale": 1
+      }
+    ]
+  },
+  {
+    "id": "encampment_rite_well_signs",
+    "type": "story",
+    "icon": "🔍",
+    "conditions": [
+      {
+        "type": "questGoal",
+        "quest": "necro_rite_well_find"
+      }
+    ],
+    "text": "A queue of refugees with buckets waits at the Encampment's well. Hizard is sniffing the water with his tongue, and doesn't like it.",
+    "choices": [
+      {
+        "label": "Look closer",
+        "text": "🔍 The well-water leaves a grey ring in the cup, and smells faintly of the grave. Someone is coming at night and poisoning it, a little at a time.",
+        "effects": [
+          {
+            "type": "questProgress",
+            "quest": "necro_rite_well_find",
+            "goal": 1
+          },
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "notFlag",
+                "flag": "clue_rite_well"
+              }
+            ],
+            "then": [
+              {
+                "type": "setFlag",
+                "flag": "clue_rite_well"
+              },
+              {
+                "type": "factionStat",
+                "faction": "necromancer",
+                "stat": "clues",
+                "amount": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave it for now"
+      }
+    ]
+  },
+  {
+    "id": "pits_rite_bell_signs",
+    "type": "story",
+    "icon": "🔍",
+    "conditions": [
+      {
+        "type": "questGoal",
+        "quest": "necro_rite_bell_find"
+      }
+    ],
+    "text": "A deep groove runs through the mud of the Plague Pits, as if something very heavy had been dragged out of the earth.",
+    "choices": [
+      {
+        "label": "Look closer",
+        "text": "🔍 The groove ends at a scaffold of new timber. Hanging from it, crusted with grave-mud: the old plague bell that used to toll for the dead. Its clapper has been carved from a thighbone.",
+        "effects": [
+          {
+            "type": "questProgress",
+            "quest": "necro_rite_bell_find",
+            "goal": 1
+          },
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "notFlag",
+                "flag": "clue_rite_bell"
+              }
+            ],
+            "then": [
+              {
+                "type": "setFlag",
+                "flag": "clue_rite_bell"
+              },
+              {
+                "type": "factionStat",
+                "faction": "necromancer",
+                "stat": "clues",
+                "amount": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave it for now"
+      }
+    ]
+  },
+  {
+    "id": "slums_bone_cart",
+    "type": "story",
+    "icon": "⚰️",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "necro_rite_bones_stop",
+        "status": "active"
+      }
+    ],
+    "text": "A covered cart creaks through the Slums toward the Plague Pits, driven by a carter with a hood pulled low. It bears the corpse-carter's mark, and under the sacking something rattles like a bag of sticks.",
+    "choices": [
+      {
+        "label": "Seize the cart",
+        "next": "slums_bone_cart_fight"
+      },
+      {
+        "label": "Let it pass",
+        "text": "The cart rattles on into the dark.",
+        "effects": [
+          {
+            "type": "factionStat",
+            "faction": "necromancer",
+            "stat": "dread",
+            "amount": 2
+          },
+          {
+            "type": "text",
+            "text": "💀 The bones reach the Pits tonight. Dread rises."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "slums_bone_cart_fight",
+    "type": "battle",
+    "icon": "⚰️",
+    "provoked": true,
+    "text": "The carter throws back the sacking, and the bones in the cart sit up.",
+    "first": "grave_robber",
+    "mobTable": [
+      "restless_dead"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "Under the sacking: the bones of a king, crown and all, wrapped in chalk-marked shrouds."
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "necro_rite_bones_stop",
+            "status": "active"
+          },
+          {
+            "type": "notFlag",
+            "flag": "rite_bones_done"
+          },
+          {
+            "type": "notFlag",
+            "flag": "rite_bones_thwarted"
+          }
+        ],
+        "then": [
+          {
+            "type": "setFlag",
+            "flag": "rite_bones_thwarted"
+          },
+          {
+            "type": "questProgress",
+            "quest": "necro_rite_bones_stop",
+            "goal": 1
+          },
+          {
+            "type": "text",
+            "text": "💀 One of the Necromancer's Rites will never be done: The Bones of Kings."
+          }
+        ]
+      },
+      {
+        "type": "giveXp",
+        "scale": 1
+      }
+    ]
+  },
+  {
+    "id": "pits_bell_ringers",
+    "type": "story",
+    "icon": "🔔",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "necro_rite_bell_stop",
+        "status": "active"
+      },
+      {
+        "type": "notFlag",
+        "flag": "rite_bell_done"
+      },
+      {
+        "type": "notFlag",
+        "flag": "rite_bell_thwarted"
+      }
+    ],
+    "text": "Hooded figures are hauling on the ropes of the scaffold in the Plague Pits, raising the old plague bell inch by inch. A robed man chants beside it, a thighbone clapper in his hands.",
+    "choices": [
+      {
+        "label": "Stop the ringing",
+        "next": "pits_bell_fight"
+      },
+      {
+        "label": "Leave them to it",
+        "text": "Behind {party}, the scaffold creaks.",
+        "effects": [
+          {
+            "type": "factionStat",
+            "faction": "necromancer",
+            "stat": "dread",
+            "amount": 2
+          },
+          {
+            "type": "text",
+            "text": "💀 The Dead Bell is a little closer to ringing. Dread rises."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pits_bell_fight",
+    "type": "battle",
+    "icon": "🔔",
+    "provoked": true,
+    "text": "The chanter drops the clapper and raises his hands, and the plague dead climb out of the mud.",
+    "first": "grave_robber",
+    "mobTable": [
+      "restless_dead"
+    ],
+    "threatBonus": 1,
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "{Party} cuts the ropes. The plague bell falls back into the mud with a dull clank, and the thighbone clapper snaps in two."
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "clue_dead_bell"
+          }
+        ],
+        "then": [
+          {
+            "type": "setFlag",
+            "flag": "clue_dead_bell"
+          },
+          {
+            "type": "factionStat",
+            "faction": "necromancer",
+            "stat": "clues",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "type": "giveXp",
+        "scale": 3
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "necro_rite_bell_stop",
+            "status": "active"
+          },
+          {
+            "type": "notFlag",
+            "flag": "rite_bell_done"
+          },
+          {
+            "type": "notFlag",
+            "flag": "rite_bell_thwarted"
+          }
+        ],
+        "then": [
+          {
+            "type": "setFlag",
+            "flag": "rite_bell_thwarted"
+          },
+          {
+            "type": "questProgress",
+            "quest": "necro_rite_bell_stop",
+            "goal": 1
+          },
+          {
+            "type": "text",
+            "text": "💀 One of the Necromancer's Rites will never be done: The Dead Bell."
+          }
+        ]
       }
     ]
   }

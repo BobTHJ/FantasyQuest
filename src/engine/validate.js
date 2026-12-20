@@ -30,7 +30,7 @@ import { DAMAGE_KEYS, DAMAGE_STATS, DAMAGE_TYPES } from './combat/damageTypes.js
 import { MATERIALS } from './gearLevel.js';
 
 // Any field with one of these names, anywhere in an entry, is treated as an effect list.
-const EFFECT_KEYS = new Set(['effects', 'onEnter', 'rewards', 'onVictory', 'onDefeat', 'onAccept']);
+const EFFECT_KEYS = new Set(['effects', 'onEnter', 'onGain', 'rewards', 'onVictory', 'onDefeat', 'onAccept']);
 
 export function validate(db, { onRef = null } = {}) {
   const errors = [];

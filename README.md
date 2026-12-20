@@ -1005,20 +1005,37 @@ Isaborne's poor quarter (`isaborne_slums`). Sub-locations are found by exploring
   While an order is open, a second bakery encounter makes her easier to find again. NPCs can now have
   `"dailyQuests": { "quests": [...], "count": 1 }`, like room-object boards.
 
-**The Necromancer storyline.** The faction **The Necromancer** has `"hideReputation": true` and a **Clues** counter, so
-it appears on the Reputation screen (Clues only, no reputation bar) at the first clue. Gaining any faction stat now
-reveals its faction.
-- **Clues:** each clue is a one-time flag (`clue_*`) adding 1 Clue. The first one starts the quest **The Hand That Moves
-  the Dead**.
-- **Early signs:** the handless body, black candles, risen rats, chalk symbols, the soup-kitchen gossip and the
-  bone-handled knife. Hizard explains the symbols after his three tests.
-- **3 clues:** the Radiant Order (Inquisitor Calder) and the Azure Conclave (Magister Venn) both want your findings.
-  Pick one, or keep them yourself for extra gold. The **corpse cart** can be followed to open the **Plague Pits**.
-- **4 clues:** the undead raid on Nestor's warehouse, the cold-skinned agitator and the poisoned Encampment well. Each
-  shows him turning the city against itself.
-- **The Plague Pits** (explorable): undead and his notes. At **8 clues** the Sealed Door opens onto the Plague Pit
-  Abomination and his sealed letter, which hints at the Hollow Crown and the barrows of Kedric. Turn the quest in to
-  Mother Brindle or your ally.
+**The Necromancer storyline, Act 1.** The faction **The Necromancer** has `"hideReputation": true` and a **Clues** counter,
+so it appears on the Reputation screen (Clues only, no reputation bar) at the first clue. Data: `content/quests/necromancer.json`
+(category *The Necromancer*), `content/events/necromancer.json`, Gurrin in `content/npcs/greenwood.json` and
+`content/locations/forest_hermit.json`.
+- **Clues:** each clue is a one-time flag (`clue_*`) adding 1 Clue. The Clues stat's `onGain` effects start the first quest
+  at the first clue and count every clue toward the clue goals (a faction stat's `"onGain"` runs once per point gained).
+- **Early signs:** the handless body, black candles (examine them for the clue, or snuff them out for a little XP and no
+  clue), risen rats, chalk symbols, the soup-kitchen gossip and the bone-handled knife. Hizard explains the symbols after
+  his three tests.
+- **3 clues:** the Radiant Order (Inquisitor Calder) and the Azure Conclave (Magister Venn) both want your findings. Pick
+  one, or keep them to yourself for extra gold. The **corpse cart** can be followed to open the **Plague Pits**.
+- **4 clues:** the undead raid on Nestor's warehouse, the cold-skinned agitator and the poisoned Encampment well.
+- **The quests** (all from and to **Mother Brindle** at the soup kitchen, unless noted):
+  1. **The Hand That Moves the Dead:** 8 clues (starts at the first).
+  2. **Deeper Into the Dark:** 8 more clues, and find the **Sealed Door** at the bottom of the Plague Pits (its path only
+     turns up once this quest is taken).
+  3. **The Door That Will Not Open:** find **Gurrin the Hermit** in the Greenwood Forest (a path from the forest to
+     **Gurrin's Hut**); turned in to Gurrin.
+  4. **Essence of the Dead** (Gurrin): 3 **Essences of Undead**, an occasional drop from any undead creature while the
+     quest is on (`undead_remains`, an entry with a quest condition).
+  5. **The Bone Key** (Gurrin gives the pattern; turned in to Brindle): a Scribing level 1 recipe, 4 bone fragments and
+     3 ley motes. The key is kept.
+  6. **Behind the Sealed Door:** open the door with the Bone Key and kill the **Plague Pit Abomination** (the key is used
+     up). Turning it in ends Act 1 (`necro_act1_done`) with the ally's +500 reputation (or +150 gold alone).
+- **The chosen investigator's preparation** (once the door is found, before it's opened): Calder's **A Ward of Light**
+  (3 Blessed Water, 2 silver bars, 2 sunpetals) lays **Divine Ward** on the party when the door is opened; Venn's **The
+  Resonance Lens** (2 ley crystals, 2 arcane ink, an uncut sapphire) gives **Arcane Resonance**. Each lasts one battle.
+  Not finished when the Abomination dies: the quest fails.
+- Killing the Abomination starts **the Rites** (`necro_rites_begun`, Dread 0). After that the door has *Something else
+  stirs* once a day: a repeat fight without the story.
+
 ### The Docks
 
 The harbour district (`isaborne_docks`). Sub-locations are found by exploring; data in
@@ -1090,9 +1107,9 @@ files.
 - **Storyline encounters:**
   - **The Brine Choir:** a chalked cairn to kick down (an Omen, or the Tide −8 once the Tide is rising). At Tide 40+,
     drowned walk out of the surf behind an acolyte; stopping them is Tide −6.
-  - **The Necromancer:** bodies with sewn mouths on the tide line (a clue). While the Rites are under way and Dread is
-    59 or less, the **Drowned Host** rite in the shallows: stopping it thwarts that Rite for good
-    (`rite_drowned_thwarted`).
+  - **The Necromancer:** bodies with sewn mouths on the tide line (a clue). The **Drowned Host** Rite: its signs (three
+    drowned with green stones in their mouths) and the rite in the shallows, while their quests are on; stopping it
+    thwarts that Rite (`rite_drowned_thwarted`).
   - **Nestor and the Guard:** a night landing to help with or report, and a customs cutter asking which way the
     smugglers went.
   - **The court:** a Radiant Order blessing of the waters, an Azure Conclave tidal ley survey (a challenge), and a
@@ -1114,7 +1131,11 @@ in its `"stats"` and shown under its reputation on the Factions screen. Each cou
 helping its rivals raises it, it fades 5 a day, a warning shows at 75, and at 100 you're **exposed**: reputation with that
 faction drops to Disliked (−1000) if it was higher, and Suspicion resets to 25. Effect
 `{ "type": "factionStat", "faction", "stat", "amount" }` (or `"set"`), condition `{ "type": "factionStat", "faction",
-"stat", "min"/"max" }`, and effect `{ "type": "setReputation", "faction", "value", "onlyIfHigher"? }`.
+"stat", "min"/"max" }`, and effect `{ "type": "setReputation", "faction", "value", "onlyIfHigher"? }`. A stat can also have
+`"onGain": [effects]` (run once per point gained) and a rise that speeds up: `"rise": { …, "plusPerFlag": [flags] }`
+(+1 a period for each flag set). A change to a rising stat keeps the part of the current period that has already
+passed. A Story Challenge can scale with a stat: `"difficultyByStat": { "faction", "stat", "above", "per", "most",
+"text" }` (e.g. −2 on every step per clue above 16).
 
 Locations (found by exploring the Palace District, distance 2, not explorable): **Palace Gates** (closed; Captain Hollis
 explains the Writ of Audience on your first visit), **Magisterium Tower**, **Temple Grounds**, and **Lady Vessaline's
@@ -2857,7 +2878,7 @@ What each class gets:
 
 ### Isaborne tie-ins
 - **The Court (The King's Remedy):** a royal courier on the King's Road, once the Palace Gates are discovered, starts the quest. Pick a Sunbloom in the Scalding Basin and hand it to Orrin Vale, Magister Selwyn or Prelate Maudra. That faction gets +300 reputation and the other two +15 Suspicion. Sets flag `kv_king_poison_suspected`.
-- **The Necromancer:** grave robbers on the King's Road (once there is at least 1 clue) give a clue whether you fight or follow them. Ithnar's first defeat gives the Hollow Crown clue `clue_ithnar_crown`.
+- **The Necromancer:** grave robbers on the King's Road (once there is at least 1 clue) give a clue whether you fight or follow them; while the Bones of Kings quest is on they come often, and stopping them stops that Rite. The Rites' signs for the Bones of Kings and the Hollow Crown turn up on the King's Road too. Ithnar's first defeat gives the Hollow Crown clue `clue_ithnar_crown`.
 - **Nestor:** Brokkar's first defeat drops his toll ledger. Hand it to Aldric (**The Road Tax**: Guard and City Guard reputation, Nestor Suspicion +20) or sell it to the Dice Man (**A Cut of the Road**: Nestor +300, King's Guard −200).
 - **The Brine Choir:** a Choir cell in the mire. Fighting it, or singing the counter-verse, gives the Omen `omen_mire_altar` and pushes the Tide back by 10. The counter-verse also lets the party search the Drowned Hall without a fight.
 
@@ -3048,7 +3069,7 @@ After major events a zone can change to a new **state** with a different feel. A
 | 🔷 **The Azure Regency** | The Conclave's Empty Throne | Marrow as Regent. Magic licences, rationed ley wells, secret masses of the outlawed Order. Prices ×1.1 |
 | ☀️ **The Radiant Theocracy** | The Order's Empty Throne | Hale as Steward. Inquisitions, free healing for the faithful, book-burnings. Corvane, the Hooded Tutor and the Conclave are gone. Prices ×1.1 |
 | 🐀 **Anarchy** | All three factions discredited: Nestor's coup | King Pell reigns and Nestor rules. Brotherhood checkpoints and shakedowns; the Guard's resistance runs from the Rookery (Brannock moves there). Prices ×1.3 |
-| 💀 **Enslaved** | All five of the Necromancer's Rites done: the Siege | The Hollow King and the dead: patrols, executions, the Bone Tithe; the living hold the Rookery (Brannock and Mother Brindle). Prices ×1.5 |
+| 💀 **Enslaved** | The Necromancer's Dread reaches 100: the Siege (in any state) | The Hollow King and the dead: patrols, executions, the Bone Tithe; the living hold the Rookery (Brannock and Mother Brindle). Prices ×1.5 |
 | 🌅 **Restoration** | Vessaline's Restoration completed | Celebrations; after 3 game days, back to Fragile Peace. Prices ×0.9 |
 | 👑 **Long Live the Monarch** | After a Restoration, Champion with all three court factions: the King's summons in the Throne Room (**Royal Audience**) | The party rules. The Throne object gives daily revenues and petitions (rule on disputes for faction standing), and lets the party abdicate (back to Fragile Peace). Assassins, cheering crowds. Prices ×0.85 |
 
@@ -3082,19 +3103,46 @@ Two ways to use a secret:
   2. Hold the counting-house against a Guard raid.
   3. Rewards: **Nestor's Signet**, the flag `nestor_lieutenant` (free passage at Anarchy checkpoints), and a daily cut at the counting-house.
 
-### The Necromancer: Physician-Royal Morcant
-**Dread** (a hidden-faction stat, 0–100) rises 2 a (real) day once the Rites begin: when the Plague Pits are cleared or the Hollow Crown is revealed. At 20/40/60/80/100 a **Rite** is done unless it was stopped first:
+### The Necromancer, Act 2: the Rites and Physician-Royal Morcant
+**Dread** (a hidden-faction stat, 0–100) rises 2 a (real) day once the Rites begin (the Abomination's death), and **1 a day
+faster for each Rite that is done** (`rise.plusPerFlag`: the `rite_*_done` flags; the Rite's event settles Dread at the
+old rate first, so no part-day is lost). At **100** the dead take the city: the **Siege of Isaborne** comes, whatever
+Rites were stopped and whoever holds the throne. Only killing Morcant ends it (Dread 0, the Rites stop).
 
-| Rite | Done at Dread | How to stop it first |
-|---|---|---|
-| Bones of Kings | 20 | The grave robbers on the King's Road |
-| The Poisoned Well | 40 | Hizard's night watch at the Encampment well |
-| The Drowned Host | 60 | Defeat the Brine Choir |
-| The Hollow Crown | 80 | Steal it from the **Barrow of the First Kings**, a new Kedric location found from the King's Road; it also yields **Morcant's Casebook** |
-| The King's Last Breath | 100 | **Unmask Morcant** at the Royal Infirmary (Palace Gates) with the casebook |
+**Line A: the Physician.**
+- **The Barrow of the First Kings** (Kedric, found from the King's Road) opens only after Act 1 and with **more than 20
+  clues**. Its vault's shelf gives **Morcant's Casebook** (guarded by risen kings).
+- Using the casebook starts **The Physician's Casebook** (show it to Brindle), then **Before the Whole Court**: accuse
+  Morcant at the Royal Infirmary (Palace Gates). *Unmask the Physician* is a 4-step challenge, 3 successes before 2
+  setbacks, every step Extremely Difficult but **−2 per clue above 16** (at most −40; a challenge's `difficultyByStat`).
+  A failure sets `necro_need_evidence`: no new try until another clue is found. If the King is already dead (another
+  ruler), Morcant has left court: searching his empty rooms with the casebook does the same.
+- **The Physician's Last Patient:** kill Morcant in his **Sanctum** in the barrow. The chosen investigator (Calder or
+  Venn) fights beside the party. With the Hollow Crown's Rite done, a second Risen King fights for him. What's left of
+  him can be fought again once a day.
 
-- **The finale:** unmasking sends Morcant to the barrow's **Sanctum**. Defeating **Morcant, the Hollow Crown** (boss) ends the threat: Dread 0, flag `necromancer_defeated`. What remains of him can be fought again once a day.
-- **The Siege:** if all five Rites are done, **The Siege of Isaborne** makes the city Enslaved under **the Hollow King**.
+**Line B: the Rites.** Brindle sends the party to Gurrin (**What Comes Next**, with her note), who needs 8 undead killed
+and 2 Spectral Essences (**The Dead Remember**) before writing **Gurrin's Reckoning** for Brindle (**The Necromancer's
+Plan**, `necro_plan_known`). Then for each Rite Brindle gives two quests once Dread reaches the previous threshold:
+**Signs** (find the signs: a clue) and **Stop the Rite**. Both fail when Dread reaches the Rite's threshold first.
+
+| Rite | Done at Dread | Signs | Stopping it | If it's done |
+|---|---|---|---|---|
+| The Bones of Kings | 20 | An emptied barrow on the King's Road | The grave robbers on the King's Road, or seize the corpse cart in the Slums | Risen kings walk the King's Road |
+| The Poisoned Well | 40 | The Encampment's grey water | Hizard's night watch | The Rat Fever |
+| The Drowned Host | 60 | Drowned with green stones on the shore | The rite in the shallows | The drowned walk the Docks |
+| The Hollow Crown | 80 | Lights in the barrows | Steal the Crown from the barrow vault | A second Risen King in Morcant's last fight |
+| The Dead Bell | 90 | The plague bell hauled out of the Pits | Fight the bell-ringers in the Plague Pits | Patrols of the dead in every district |
+
+Each done Rite is a secret event (`necro_rite_*`) that runs until the storyline starts over. Walking away from the
+well watch, the drowned host, the bone cart or the bell-ringers adds 2 Dread.
+
+**The investigator's quest** (daily, Act 2): Calder's **Consecrate the Graves** (6 undead, 2 Blessed Water) or Venn's
+**Break the Lines** (6 undead, 4 ley motes): **Dread −5**, the only way to lower it. A party that worked alone has none.
+
+**Starting over:** whenever Isaborne goes back to **Fragile Peace** (a zone state's `"onEnter"` effects), Acts 1 and 2
+reset: clues and Dread to 0, every `necro_*` quest, the clue and Rite flags, the storyline's items, and the path to the
+barrows.
 
 ### Lady Vessaline's Restoration
 It can start in any ruled state (the Theocracy, Regency, Gilded Throne, Anarchy or Enslaved):
@@ -3107,7 +3155,7 @@ It can start in any ruled state (the Theocracy, Regency, Gilded Throne, Anarchy 
 
 Turning it in:
 - The city goes to Restoration, then Fragile Peace 3 game days later; the record `isaborne_restorations` goes up by 1.
-- **Everything resets:** Exposure, court Suspicion, Dread, secrets, the Empty Throne, the Rites, Nestor's endings and the Restoration itself, so every storyline can be played again with the same characters. The Necromancer's Rites start over if they had begun.
+- **Everything resets:** Exposure, court Suspicion, Dread, secrets, the Empty Throne, the Rites, Nestor's endings and the Restoration itself, so every storyline can be played again with the same characters. When the city reaches Fragile Peace, the whole Necromancer storyline starts over from the first clue.
 
 ### Seasonal states
 A zone's `"seasonalStates": [{ "state", "months": [...], "trigger"? }]` come and go with the calendar while the zone is in its default state, and are never saved.
@@ -3321,7 +3369,7 @@ An event's start and end notices only reach a party inside one of its `zones` (n
 | 🐫 **The Bazaar of the Far Winds** | 4% a game day, once the Docks and the Kedric caravanserai are known; half as likely after the party has robbed it | A bazaar tent-market behind the Trade District (Zahirah: eggs, scrolls, saffron, caravanserai wares); her traders at the caravanserai; camel-trains on the King's Road to guard or rob; spice tasting and pickpockets | 5 game days (20-day cooldown), or early if robbed |
 | 🏆 **The Grand Tournament** | The first time the party becomes Arena Champion, then every Highsun | The Tournament Bracket at Krunk's Arena: four challenge bouts (Brynhild Oakenshield, Muckmaw the Mountain, Magister Quillon, the Masked Knight); crowds in the Trade District, champions at the Sword & Stein. Winner: the **Tournament Laurel**, 300 gold, and a glimpse behind the Masked Knight's visor | Winning the final, or after 7 game days |
 | ☄️ **The Falling Star** | 1% a sunny game day (120-day cooldown) | Three Star-Fall Craters (the Greenwood, the hills above the King's Road, the Blackroot Mire), each with rivals for 2 Starmetal Ore; comet-watchers (**Starlit Mind**); Ezroth sells **Pattern: Sigil of the Stars** | All three claimed, or 7 game days |
-| 🐀 **The Rat Fever** | 1.5% a game day once the sewers are known, or straight away when the Necromancer's Dread reaches 40 without the Poisoned Well being stopped | Fever houses, quarantines and plague-doctor quacks in the Slums, Docks, Greenwood Village and Derrick's Mill; Fever Cures from Mother Brindle; prices ×1.1; Dread +1 a day while the rites are on | **The Cure** (Mother Brindle): 3 feverfew (Gammer Rue), 2 Blessed Water (Father Komen), and kill the Brood Mother |
+| 🐀 **The Rat Fever** | 1.5% a game day once the sewers are known, or straight away when the Necromancer's Rite of the Poisoned Well is done | Fever houses, quarantines and plague-doctor quacks in the Slums, Docks, Greenwood Village and Derrick's Mill; Fever Cures from Mother Brindle; prices ×1.1; Dread +1 a day while the rites are on | **The Cure** (Mother Brindle): 3 feverfew (Gammer Rue), 2 Blessed Water (Father Komen), and kill the Brood Mother |
 | 🥚 **The Hatching** | Verdigrax beaten 3 times (the count resets). Not during the Green Terror | Wild Wyrmlings in the mire and on the road, raided farms, a lost hatchling to tame (a Greenscale Wyrmling pet), and the Nesting Grounds, where an egg can be found | Clear the Nesting Grounds (Clutch-Mother Szisk), or 10 game days |
 | 🏮 **The Night of Lanterns** | Every year's Dark Days, in every zone | Lanterns for the dead (**Ancestors' Blessing**), friendly ghosts with treasure or a Necromancer clue, a message from a dead soldier, and Lantern Shrines at the Woodland Cemetery and Ithnar's Mausoleum. Under the Enslaved state, lanterns become defiance against the risen patrols; in the Grey Blight they hold the fog back | The end of the Dark Days |
 | 🌊 **The Black Tide** | Mistwane, after a run of storms (5 game days) | Brine Choir raids on the Docks, the drowned on the Shoreline, things in the sewer outfalls, a fisherman pulled under, and the **Drowned Grotto** open from the Shoreline, where the **Tide-Caller** (boss, level 10; Tide-Caller's Conch) sings at her altar | The Tide-Caller killed, or after 5 days |
@@ -3405,6 +3453,8 @@ gives **Into the Teeth** (after The Defence of Derrick's Mill).
   comes up instead of an ordinary encounter when the hazard strikes, e.g. "Seek shelter!").
 - **`seekShelter` effect:** the party goes to the nearest known place in the zone marked `"shelter": true` or `"indoors": true`.
 - **Zone state `"closedRoutes"`:** `[["from", "to"], …]` routes closed both ways while the state lasts.
+- **Zone state `"onEnter"`:** effects run each time the zone changes to that state (Isaborne's Fragile Peace resets the
+  Necromancer storyline).
 - **Mazes** (`src/engine/maze.js`): a location's `"maze": { lostChance, findChance, guides: [{ item, less }], skill, perLevel,
   lostText, stillLostText, foundText }`. While Lost, the party can't leave; each Explore may find the way again.
 - **`weeklyCount`** effect and condition: a tally that starts again each game week (`{ "key", "amount" }` / `{ "key", "min", "max" }`).
