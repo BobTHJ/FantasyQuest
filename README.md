@@ -3137,7 +3137,7 @@ Plan**, `necro_plan_known`). Then for each Rite Brindle gives two quests once Dr
 Each done Rite is a secret event (`necro_rite_*`) that runs until the storyline starts over. Walking away from the
 well watch, the drowned host, the bone cart or the bell-ringers adds 2 Dread.
 
-**The investigator's quest** (daily, Act 2): Calder's **Consecrate the Graves** (6 undead, 2 Blessed Water) or Venn's
+**The investigator's quest** (once per storyline, Act 2): Calder's **Consecrate the Graves** (6 undead, 2 Blessed Water) or Venn's
 **Break the Lines** (6 undead, 4 ley motes): **Dread −5**, the only way to lower it. A party that worked alone has none.
 
 **Starting over:** whenever Isaborne goes back to **Fragile Peace** (a zone state's `"onEnter"` effects), Acts 1 and 2
