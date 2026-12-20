@@ -1015,7 +1015,9 @@ so it appears on the Reputation screen (Clues only, no reputation bar) at the fi
   clue), risen rats, chalk symbols, the soup-kitchen gossip and the bone-handled knife. Hizard explains the symbols after
   his three tests.
 - **3 clues:** the Radiant Order (Inquisitor Calder) and the Azure Conclave (Magister Venn) both want your findings. Pick
-  one, or keep them to yourself for extra gold. The **corpse cart** can be followed to open the **Plague Pits**.
+  one, or keep them to yourself: the choice warns it's harder alone (no ward or lens, no way to lower Dread, nobody
+  beside the party against Morcant) but pays more (+150 gold at the end of Act 1, and +500 gold and two rolls on the Rare
+  treasures table the first time Morcant dies). The **corpse cart** can be followed to open the **Plague Pits**.
 - **4 clues:** the undead raid on Nestor's warehouse, the cold-skinned agitator and the poisoned Encampment well.
 - **The quests** (all from and to **Mother Brindle** at the soup kitchen, unless noted):
   1. **The Hand That Moves the Dead:** 8 clues (starts at the first).
@@ -1026,7 +1028,8 @@ so it appears on the Reputation screen (Clues only, no reputation bar) at the fi
   4. **Essence of the Dead** (Gurrin): 3 **Essences of Undead**, an occasional drop from any undead creature while the
      quest is on (`undead_remains`, an entry with a quest condition).
   5. **The Bone Key** (Gurrin gives the pattern; turned in to Brindle): a Scribing level 1 recipe, 4 bone fragments and
-     3 ley motes. The key is kept.
+     3 ley motes. The key is kept. While it's on, Brindle can say where Scribing is taught (Magister Selwyn Ash in the
+     Magisterium Tower, or Ezroth the Wizard).
   6. **Behind the Sealed Door:** open the door with the Bone Key and kill the **Plague Pit Abomination** (the key is used
      up). Turning it in ends Act 1 (`necro_act1_done`) with the ally's +500 reputation (or +150 gold alone).
 - **The chosen investigator's preparation** (once the door is found, before it's opened): Calder's **A Ward of Light**
