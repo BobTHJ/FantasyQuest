@@ -25,16 +25,24 @@
       {
         "action": "hamstring",
         "count": 1
+      },
+      {
+        "action": "savage_maul",
+        "count": 1
       }
     ],
     "behaviors": [
       {
         "type": "fleeBelowHp",
-        "hp": 30
+        "hp": 25
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
       },
       {
         "type": "engage",
-        "target": "random"
+        "target": "lowestHpShare"
       },
       {
         "type": "specialAttack",
@@ -47,7 +55,9 @@
     ],
     "tags": [
       "beast"
-    ]
+    ],
+    "family": "hyenas",
+    "role": "skirmisher"
   },
   {
     "id": "gnoll_whelp",
@@ -60,31 +70,40 @@
       "strength": 18,
       "agility": 26,
       "dexterity": 26,
-      "constitution": 16,
+      "constitution": 13,
       "perception": 20
     },
     "attack": {
       "name": "Bone Knife",
       "damage": [
         2,
-        5
+        4
       ],
       "damageType": "piercing"
     },
     "deck": [
       {
-        "action": "quick_jab",
+        "action": "hamstring",
+        "count": 1
+      },
+      {
+        "action": "flank",
         "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "fleeBelowHp",
-        "hp": 25
+        "type": "useDefense",
+        "hp": 40,
+        "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
       },
       {
         "type": "engage",
-        "target": "random"
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -107,7 +126,9 @@
         "table": "gnoll_trophies",
         "chance": 0.4
       }
-    ]
+    ],
+    "family": "gnoll_warband",
+    "role": "brute"
   },
   {
     "id": "gnoll_flayer",
@@ -120,39 +141,48 @@
       "strength": 27,
       "agility": 37,
       "dexterity": 37,
-      "constitution": 25,
+      "constitution": 21,
       "perception": 29
     },
     "attack": {
       "name": "Flaying Hooks",
       "damage": [
-        5,
-        9
+        4,
+        7
       ],
       "damageType": "slashing"
     },
     "deck": [
       {
-        "action": "savage_maul",
+        "action": "backstab",
+        "count": 1
+      },
+      {
+        "action": "feint",
         "count": 1
       },
       {
         "action": "hamstring",
         "count": 1
-      },
-      {
-        "action": "lunge",
-        "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 50,
         "target": "random"
       },
       {
+        "type": "useUtility",
+        "target": "weakest"
+      },
+      {
+        "type": "engage",
+        "target": "weakest"
+      },
+      {
         "type": "specialAttack",
-        "target": "myTarget"
+        "target": "weakest"
       },
       {
         "type": "basicAttack",
@@ -175,7 +205,9 @@
         "table": "gnoll_flayer_drop",
         "chance": 0.15
       }
-    ]
+    ],
+    "family": "gnoll_warband",
+    "role": "assassin"
   },
   {
     "id": "gnoll_packlord",
@@ -187,33 +219,54 @@
     "description": "A huge, grey-maned gnoll who leads a whole horde, laughing as it kills.",
     "attributes": {
       "strength": 46,
-      "constitution": 46,
+      "constitution": 38,
       "agility": 29,
       "perception": 31
     },
     "attack": {
       "name": "Great Flail",
       "damage": [
-        6,
-        12
+        5,
+        10
       ],
       "damageType": "bludgeoning"
     },
     "deck": [
       {
-        "action": "rallying_howl",
+        "action": "rallying_shout",
         "count": 1
       },
       {
-        "action": "savage_maul",
-        "count": 2
+        "action": "power_strike",
+        "count": 1
       },
       {
-        "action": "bowl_over",
+        "action": "battle_orders",
+        "count": 1
+      },
+      {
+        "action": "shield_wall",
+        "count": 1
+      },
+      {
+        "action": "flank",
         "count": 1
       }
     ],
     "behaviors": [
+      {
+        "type": "buffAllies",
+        "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
+      },
+      {
+        "type": "debuffEnemy",
+        "target": "strongest",
+        "chance": 50
+      },
       {
         "type": "engage",
         "target": "random"
@@ -243,7 +296,9 @@
         "table": "gnoll_packlord_drop",
         "chance": 0.35
       }
-    ]
+    ],
+    "family": "gnoll_warband",
+    "role": "support"
   },
   {
     "id": "gnoll_gorger",
@@ -254,32 +309,45 @@
     "description": "A bloated gnoll that has eaten so much it has grown as big as an ogre, and is still hungry.",
     "attributes": {
       "strength": 42,
-      "constitution": 42,
+      "constitution": 34,
       "agility": 28,
       "perception": 30
     },
     "attack": {
       "name": "Crushing Jaws",
       "damage": [
-        6,
-        11
+        5,
+        9
       ],
       "damageType": "piercing"
     },
     "deck": [
       {
-        "action": "savage_maul",
-        "count": 2
+        "action": "power_strike",
+        "count": 1
       },
       {
-        "action": "second_wind",
+        "action": "bowl_over",
+        "count": 1
+      },
+      {
+        "action": "strider_charge",
         "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 40,
         "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -302,7 +370,9 @@
         "table": "gnoll_trophies",
         "chance": 0.4
       }
-    ]
+    ],
+    "family": "gnoll_warband",
+    "role": "brute"
   },
   {
     "id": "sand_viper",
@@ -315,35 +385,44 @@
       "strength": 17,
       "agility": 24,
       "dexterity": 24,
-      "constitution": 15,
+      "constitution": 11,
       "perception": 19
     },
     "attack": {
       "name": "Venomous Bite",
       "damage": [
         2,
-        4
+        3
       ],
       "damageType": "poison"
     },
     "deck": [
       {
-        "action": "lunge",
+        "action": "venom_fangs",
+        "count": 1
+      },
+      {
+        "action": "hiss",
         "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "fleeBelowHp",
-        "hp": 25
-      },
-      {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 50,
         "target": "random"
       },
       {
+        "type": "useUtility",
+        "target": "weakest"
+      },
+      {
+        "type": "engage",
+        "target": "weakest"
+      },
+      {
         "type": "specialAttack",
-        "target": "myTarget"
+        "target": "weakest"
       },
       {
         "type": "basicAttack",
@@ -362,8 +441,23 @@
             "target": "other"
           }
         ]
+      },
+      {
+        "name": "Venomous",
+        "on": "hit",
+        "chance": 0.35,
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "poisoned",
+            "target": "other"
+          }
+        ],
+        "trait": true
       }
-    ]
+    ],
+    "family": "serpents",
+    "role": "assassin"
   },
   {
     "id": "desert_jackal",
@@ -391,6 +485,10 @@
       {
         "action": "hamstring",
         "count": 1
+      },
+      {
+        "action": "savage_maul",
+        "count": 1
       }
     ],
     "behaviors": [
@@ -399,8 +497,12 @@
         "hp": 25
       },
       {
-        "type": "engage",
+        "type": "useUtility",
         "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "lowestHpShare"
       },
       {
         "type": "specialAttack",
@@ -413,7 +515,9 @@
     ],
     "tags": [
       "beast"
-    ]
+    ],
+    "family": "hyenas",
+    "role": "skirmisher"
   },
   {
     "id": "sand_burrower",
@@ -438,18 +542,31 @@
     },
     "deck": [
       {
-        "action": "drag_under",
+        "action": "erupt",
         "count": 1
       },
       {
-        "action": "savage_maul",
+        "action": "bowl_over",
+        "count": 1
+      },
+      {
+        "action": "drone_sting",
         "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 40,
         "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -465,7 +582,14 @@
         "table": "sand_burrower_drop",
         "chance": 0.15
       }
-    ]
+    ],
+    "family": "insects",
+    "role": "brute",
+    "damageTypes": {
+      "physical": {
+        "resistance": 0.1
+      }
+    }
   },
   {
     "id": "emperor_scorpion",
@@ -477,36 +601,49 @@
     "description": "A black scorpion as big as a cart, whose sting can kill a camel.",
     "attributes": {
       "strength": 44,
-      "constitution": 44,
+      "constitution": 33,
       "agility": 28,
       "perception": 30
     },
     "attack": {
       "name": "Crushing Pincers",
       "damage": [
-        6,
-        11
+        5,
+        8
       ],
       "damageType": "bludgeoning"
     },
     "deck": [
       {
-        "action": "snap_shut",
+        "action": "sting",
         "count": 1
       },
       {
-        "action": "savage_maul",
+        "action": "pincer_grip",
         "count": 1
       },
       {
-        "action": "lunge",
+        "action": "brace",
+        "count": 1
+      },
+      {
+        "action": "paralysing_sting",
         "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 70,
         "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -536,7 +673,20 @@
         "table": "emperor_scorpion_drop",
         "chance": 0.35
       }
-    ]
+    ],
+    "family": "scorpions",
+    "role": "tank",
+    "damageTypes": {
+      "slashing": {
+        "resistance": 0.25
+      },
+      "piercing": {
+        "resistance": 0.25
+      },
+      "bludgeoning": {
+        "resistance": -0.2
+      }
+    }
   },
   {
     "id": "desert_roc",
@@ -563,7 +713,11 @@
     "deck": [
       {
         "action": "dive",
-        "count": 2
+        "count": 1
+      },
+      {
+        "action": "eye_peck",
+        "count": 1
       },
       {
         "action": "wing_buffet",
@@ -572,8 +726,16 @@
     ],
     "behaviors": [
       {
-        "type": "engage",
+        "type": "keepStance",
+        "stance": "flying"
+      },
+      {
+        "type": "useUtility",
         "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "lowestHpShare"
       },
       {
         "type": "specialAttack",
@@ -593,7 +755,9 @@
         "table": "desert_roc_drop",
         "chance": 0.4
       }
-    ]
+    ],
+    "family": "raptors",
+    "role": "skirmisher"
   },
   {
     "id": "sand_thief",
@@ -619,22 +783,31 @@
     },
     "deck": [
       {
-        "action": "quick_jab",
+        "action": "backstab",
+        "count": 1
+      },
+      {
+        "action": "dust_veil",
         "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "fleeBelowHp",
-        "hp": 30
-      },
-      {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 50,
         "target": "random"
       },
       {
+        "type": "useUtility",
+        "target": "weakest"
+      },
+      {
+        "type": "engage",
+        "target": "weakest"
+      },
+      {
         "type": "specialAttack",
-        "target": "myTarget"
+        "target": "weakest"
       },
       {
         "type": "basicAttack",
@@ -647,7 +820,9 @@
         "amount": 25
       }
     ],
-    "outlaw": true
+    "outlaw": true,
+    "family": "outlaws",
+    "role": "assassin"
   },
   {
     "id": "dune_raider",
@@ -672,14 +847,27 @@
     },
     "deck": [
       {
+        "action": "drag_under",
+        "count": 1
+      },
+      {
         "action": "power_strike",
         "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 40,
         "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -696,7 +884,9 @@
         "amount": 25
       }
     ],
-    "outlaw": true
+    "outlaw": true,
+    "family": "outlaws",
+    "role": "brute"
   },
   {
     "id": "smuggler_captain",
@@ -727,15 +917,36 @@
         "count": 1
       },
       {
-        "action": "feint",
+        "action": "power_strike",
         "count": 1
       },
       {
-        "action": "flourish",
+        "action": "battle_orders",
+        "count": 1
+      },
+      {
+        "action": "shield_wall",
+        "count": 1
+      },
+      {
+        "action": "smoke_bomb",
         "count": 1
       }
     ],
     "behaviors": [
+      {
+        "type": "buffAllies",
+        "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
+      },
+      {
+        "type": "debuffEnemy",
+        "target": "strongest",
+        "chance": 50
+      },
       {
         "type": "engage",
         "target": "random"
@@ -761,7 +972,9 @@
         "chance": 0.4
       }
     ],
-    "outlaw": true
+    "outlaw": true,
+    "family": "outlaws",
+    "role": "support"
   },
   {
     "id": "gorge_cutthroat",
@@ -791,18 +1004,31 @@
         "count": 1
       },
       {
+        "action": "dust_veil",
+        "count": 1
+      },
+      {
         "action": "hamstring",
         "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 50,
         "target": "random"
       },
       {
+        "type": "useUtility",
+        "target": "weakest"
+      },
+      {
+        "type": "engage",
+        "target": "weakest"
+      },
+      {
         "type": "specialAttack",
-        "target": "myTarget"
+        "target": "weakest"
       },
       {
         "type": "basicAttack",
@@ -821,7 +1047,9 @@
         "chance": 0.15
       }
     ],
-    "outlaw": true
+    "outlaw": true,
+    "family": "outlaws",
+    "role": "assassin"
   },
   {
     "id": "outlaw_chief",
@@ -855,11 +1083,32 @@
         "count": 1
       },
       {
-        "action": "sunder",
+        "action": "battle_orders",
+        "count": 1
+      },
+      {
+        "action": "shield_wall",
+        "count": 1
+      },
+      {
+        "action": "smoke_bomb",
         "count": 1
       }
     ],
     "behaviors": [
+      {
+        "type": "buffAllies",
+        "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
+      },
+      {
+        "type": "debuffEnemy",
+        "target": "strongest",
+        "chance": 50
+      },
       {
         "type": "engage",
         "target": "random"
@@ -879,7 +1128,9 @@
         "amount": 25
       }
     ],
-    "outlaw": true
+    "outlaw": true,
+    "family": "outlaws",
+    "role": "support"
   },
   {
     "id": "sand_assassin",
@@ -906,25 +1157,34 @@
     "deck": [
       {
         "action": "backstab",
-        "count": 2
+        "count": 1
       },
       {
         "action": "dust_veil",
         "count": 1
       },
       {
-        "action": "vanish",
+        "action": "hamstring",
         "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 50,
         "target": "random"
       },
       {
+        "type": "useUtility",
+        "target": "weakest"
+      },
+      {
+        "type": "engage",
+        "target": "weakest"
+      },
+      {
         "type": "specialAttack",
-        "target": "myTarget"
+        "target": "weakest"
       },
       {
         "type": "basicAttack",
@@ -937,7 +1197,9 @@
         "amount": 25
       }
     ],
-    "outlaw": true
+    "outlaw": true,
+    "family": "outlaws",
+    "role": "assassin"
   },
   {
     "id": "company_watchman",
@@ -962,18 +1224,27 @@
     },
     "deck": [
       {
-        "action": "power_strike",
+        "action": "shield_bash",
+        "count": 1
+      },
+      {
+        "action": "hold_the_line",
         "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "fleeBelowHp",
-        "hp": 25
+        "type": "useDefense",
+        "hp": 70,
+        "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
       },
       {
         "type": "engage",
-        "target": "random"
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -990,7 +1261,9 @@
         "faction": "saltreach_company",
         "amount": -50
       }
-    ]
+    ],
+    "family": "saltreach_company",
+    "role": "tank"
   },
   {
     "id": "company_crossbowman",
@@ -1017,12 +1290,29 @@
     "deck": [
       {
         "action": "aimed_shot",
-        "count": 2
+        "count": 1
+      },
+      {
+        "action": "hunters_mark",
+        "count": 1
       }
     ],
     "behaviors": [
       {
+        "type": "fleeBelowHp",
+        "hp": 20
+      },
+      {
         "type": "avoidMelee"
+      },
+      {
+        "type": "debuffEnemy",
+        "target": "strongest",
+        "chance": 50
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -1039,7 +1329,9 @@
         "faction": "saltreach_company",
         "amount": -70
       }
-    ]
+    ],
+    "family": "saltreach_company",
+    "role": "archer"
   },
   {
     "id": "company_overseer",
@@ -1065,30 +1357,54 @@
     },
     "deck": [
       {
-        "action": "rallying_shout",
+        "action": "entangling_roots",
         "count": 1
       },
       {
-        "action": "power_strike",
+        "action": "regrowth",
         "count": 1
       },
       {
-        "action": "enfeeble",
+        "action": "crones_hex",
+        "count": 1
+      },
+      {
+        "action": "whip",
+        "count": 1
+      },
+      {
+        "action": "cleave",
         "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "engage",
-        "target": "random"
+        "type": "fleeBelowHp",
+        "hp": 20
+      },
+      {
+        "type": "avoidMelee"
+      },
+      {
+        "type": "buffAllies",
+        "target": "lowestHpShare"
+      },
+      {
+        "type": "debuffEnemy",
+        "target": "strongest",
+        "chance": 60
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
-        "target": "myTarget"
+        "target": "lowestHp"
       },
       {
         "type": "basicAttack",
-        "target": "myTarget"
+        "target": "lowestHp"
       }
     ],
     "faction": "saltreach_company",
@@ -1103,7 +1419,9 @@
         "table": "company_overseer_drop",
         "chance": 0.4
       }
-    ]
+    ],
+    "family": "saltreach_company",
+    "role": "caster"
   },
   {
     "id": "company_sergeant",
@@ -1128,19 +1446,32 @@
     },
     "deck": [
       {
-        "action": "brace",
+        "action": "rallying_shout",
         "count": 1
       },
       {
-        "action": "shield_bash",
+        "action": "power_strike",
         "count": 1
       },
       {
-        "action": "hold_the_line",
+        "action": "sunder",
         "count": 1
       }
     ],
     "behaviors": [
+      {
+        "type": "buffAllies",
+        "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
+      },
+      {
+        "type": "debuffEnemy",
+        "target": "strongest",
+        "chance": 50
+      },
       {
         "type": "engage",
         "target": "random"
@@ -1166,7 +1497,9 @@
         "table": "company_sergeant_drop",
         "chance": 0.15
       }
-    ]
+    ],
+    "family": "saltreach_company",
+    "role": "support"
   },
   {
     "id": "company_marshal",
@@ -1192,19 +1525,32 @@
     },
     "deck": [
       {
-        "action": "flourish",
+        "action": "rallying_shout",
         "count": 1
       },
       {
-        "action": "road_warden_strike",
+        "action": "power_strike",
         "count": 1
       },
       {
-        "action": "lunge",
+        "action": "aimed_shot",
         "count": 1
       }
     ],
     "behaviors": [
+      {
+        "type": "buffAllies",
+        "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
+      },
+      {
+        "type": "debuffEnemy",
+        "target": "strongest",
+        "chance": 50
+      },
       {
         "type": "engage",
         "target": "random"
@@ -1224,7 +1570,9 @@
         "faction": "saltreach_company",
         "amount": -130
       }
-    ]
+    ],
+    "family": "saltreach_company",
+    "role": "support"
   },
   {
     "id": "company_champion",
@@ -1251,21 +1599,38 @@
     "deck": [
       {
         "action": "power_strike",
-        "count": 2
+        "count": 1
       },
       {
         "action": "sunder",
         "count": 1
       },
       {
-        "action": "second_wind",
+        "action": "brace",
+        "count": 1
+      },
+      {
+        "action": "cleave",
+        "count": 1
+      },
+      {
+        "action": "whip",
         "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 40,
         "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -1288,7 +1653,9 @@
         "table": "company_champion_drop",
         "chance": 0.35
       }
-    ]
+    ],
+    "family": "saltreach_company",
+    "role": "brute"
   },
   {
     "id": "clan_youth",
@@ -1315,25 +1682,35 @@
     },
     "deck": [
       {
-        "action": "aimed_shot",
+        "action": "strider_charge",
+        "count": 1
+      },
+      {
+        "action": "lunge",
         "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "fleeBelowHp",
-        "hp": 25
+        "type": "useDefense",
+        "hp": 40,
+        "target": "random"
       },
       {
-        "type": "avoidMelee"
+        "type": "useUtility",
+        "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
-        "target": "lowestHp"
+        "target": "myTarget"
       },
       {
         "type": "basicAttack",
-        "target": "lowestHp"
+        "target": "myTarget"
       }
     ],
     "faction": "sirocco_clans",
@@ -1346,7 +1723,9 @@
         "faction": "saltreach_company",
         "amount": 20
       }
-    ]
+    ],
+    "family": "sirocco_clans",
+    "role": "brute"
   },
   {
     "id": "clan_outrider",
@@ -1382,8 +1761,17 @@
     ],
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 40,
         "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -1410,7 +1798,9 @@
         "table": "clan_outrider_drop",
         "chance": 0.15
       }
-    ]
+    ],
+    "family": "sirocco_clans",
+    "role": "brute"
   },
   {
     "id": "clan_spearmaiden",
@@ -1436,22 +1826,31 @@
     },
     "deck": [
       {
+        "action": "strider_charge",
+        "count": 1
+      },
+      {
         "action": "lunge",
         "count": 1
       },
       {
-        "action": "intercept",
-        "count": 1
-      },
-      {
-        "action": "flourish",
+        "action": "dust_veil",
         "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 40,
         "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -1472,7 +1871,9 @@
         "faction": "saltreach_company",
         "amount": 50
       }
-    ]
+    ],
+    "family": "sirocco_clans",
+    "role": "brute"
   },
   {
     "id": "clan_war_chief",
@@ -1502,15 +1903,36 @@
         "count": 1
       },
       {
-        "action": "strider_charge",
+        "action": "power_strike",
         "count": 1
       },
       {
-        "action": "power_strike",
+        "action": "battle_orders",
+        "count": 1
+      },
+      {
+        "action": "shield_wall",
+        "count": 1
+      },
+      {
+        "action": "dust_veil",
         "count": 1
       }
     ],
     "behaviors": [
+      {
+        "type": "buffAllies",
+        "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
+      },
+      {
+        "type": "debuffEnemy",
+        "target": "strongest",
+        "chance": 50
+      },
       {
         "type": "engage",
         "target": "random"
@@ -1540,7 +1962,9 @@
         "table": "clan_war_chief_drop",
         "chance": 0.35
       }
-    ]
+    ],
+    "family": "sirocco_clans",
+    "role": "support"
   },
   {
     "id": "clan_sandseer",
@@ -1565,21 +1989,38 @@
     },
     "deck": [
       {
+        "action": "gale_blast",
+        "count": 1
+      },
+      {
+        "action": "mirage",
+        "count": 1
+      },
+      {
         "action": "dust_veil",
-        "count": 1
-      },
-      {
-        "action": "fireburst",
-        "count": 1
-      },
-      {
-        "action": "sunburst",
         "count": 1
       }
     ],
     "behaviors": [
       {
+        "type": "fleeBelowHp",
+        "hp": 20
+      },
+      {
         "type": "avoidMelee"
+      },
+      {
+        "type": "buffAllies",
+        "target": "lowestHpShare"
+      },
+      {
+        "type": "debuffEnemy",
+        "target": "strongest",
+        "chance": 60
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -1600,7 +2041,9 @@
         "faction": "saltreach_company",
         "amount": 75
       }
-    ]
+    ],
+    "family": "sirocco_clans",
+    "role": "caster"
   },
   {
     "id": "solari_servitor",
@@ -1625,14 +2068,27 @@
     },
     "deck": [
       {
-        "action": "grave_touch",
+        "action": "power_strike",
+        "count": 1
+      },
+      {
+        "action": "mummys_curse",
         "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 40,
         "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -1642,7 +2098,23 @@
         "type": "basicAttack",
         "target": "myTarget"
       }
-    ]
+    ],
+    "family": "solari_dead",
+    "role": "brute",
+    "damageTypes": {
+      "poison": {
+        "resistance": 0.5
+      },
+      "dark": {
+        "resistance": 0.3
+      },
+      "light": {
+        "resistance": -0.3
+      },
+      "fire": {
+        "resistance": -0.3
+      }
+    }
   },
   {
     "id": "tomb_skeleton",
@@ -1668,18 +2140,27 @@
     },
     "deck": [
       {
-        "action": "quick_jab",
+        "action": "power_strike",
         "count": 1
       },
       {
-        "action": "lunge",
+        "action": "brace",
         "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 40,
         "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -1689,7 +2170,23 @@
         "type": "basicAttack",
         "target": "myTarget"
       }
-    ]
+    ],
+    "family": "solari_dead",
+    "role": "brute",
+    "damageTypes": {
+      "poison": {
+        "resistance": 0.5
+      },
+      "dark": {
+        "resistance": 0.3
+      },
+      "light": {
+        "resistance": -0.3
+      },
+      "fire": {
+        "resistance": -0.3
+      }
+    }
   },
   {
     "id": "glass_golem",
@@ -1701,36 +2198,49 @@
     "description": "A great golem of fused desert glass that refracts sunlight into burning beams.",
     "attributes": {
       "strength": 33,
-      "constitution": 47,
+      "constitution": 39,
       "agility": 25,
       "perception": 29
     },
     "attack": {
       "name": "Glass Fists",
       "damage": [
-        6,
-        11
+        5,
+        9
       ],
       "damageType": "slashing"
     },
     "deck": [
       {
-        "action": "glassfire_strike",
+        "action": "searing_glimmer",
         "count": 1
       },
       {
-        "action": "brace",
+        "action": "prism_beam",
         "count": 1
       },
       {
         "action": "stoneskin",
         "count": 1
+      },
+      {
+        "action": "glassfire_strike",
+        "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 70,
         "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -1746,7 +2256,48 @@
         "table": "glass_golem_drop",
         "chance": 0.4
       }
-    ]
+    ],
+    "family": "glass",
+    "role": "tank",
+    "procs": [
+      {
+        "name": "Shatter",
+        "on": "death",
+        "effects": [
+          {
+            "type": "damage",
+            "amount": [
+              1,
+              3
+            ],
+            "perLevel": 0.3,
+            "damageType": "piercing",
+            "target": "enemies"
+          },
+          {
+            "type": "addBuff",
+            "buff": "bleeding",
+            "target": "enemies",
+            "chance": 0.5
+          }
+        ],
+        "trait": true
+      }
+    ],
+    "damageTypes": {
+      "light": {
+        "resistance": 0.5
+      },
+      "fire": {
+        "resistance": 0.4
+      },
+      "bludgeoning": {
+        "resistance": -0.3
+      },
+      "poison": {
+        "resistance": 1
+      }
+    }
   },
   {
     "id": "solari_tomb_priest",
@@ -1771,21 +2322,38 @@
     },
     "deck": [
       {
-        "action": "lantern_flare",
-        "count": 1
-      },
-      {
-        "action": "drain_life",
+        "action": "mummys_curse",
         "count": 1
       },
       {
         "action": "raise_fallen",
         "count": 1
+      },
+      {
+        "action": "sunburst",
+        "count": 1
       }
     ],
     "behaviors": [
       {
+        "type": "fleeBelowHp",
+        "hp": 20
+      },
+      {
         "type": "avoidMelee"
+      },
+      {
+        "type": "buffAllies",
+        "target": "lowestHpShare"
+      },
+      {
+        "type": "debuffEnemy",
+        "target": "strongest",
+        "chance": 60
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -1801,7 +2369,23 @@
         "table": "solari_tomb_priest_drop",
         "chance": 0.15
       }
-    ]
+    ],
+    "family": "solari_dead",
+    "role": "caster",
+    "damageTypes": {
+      "poison": {
+        "resistance": 0.5
+      },
+      "dark": {
+        "resistance": 0.3
+      },
+      "light": {
+        "resistance": -0.3
+      },
+      "fire": {
+        "resistance": -0.3
+      }
+    }
   },
   {
     "id": "sun_kings_guard",
@@ -1826,18 +2410,31 @@
     },
     "deck": [
       {
-        "action": "shield_wall",
+        "action": "solar_edge",
         "count": 1
       },
       {
-        "action": "solar_edge",
+        "action": "glassfire_strike",
+        "count": 1
+      },
+      {
+        "action": "shield_wall",
         "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 70,
         "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -1847,6 +2444,22 @@
         "type": "basicAttack",
         "target": "myTarget"
       }
-    ]
+    ],
+    "family": "solari_dead",
+    "role": "tank",
+    "damageTypes": {
+      "poison": {
+        "resistance": 0.5
+      },
+      "dark": {
+        "resistance": 0.3
+      },
+      "light": {
+        "resistance": -0.3
+      },
+      "fire": {
+        "resistance": -0.3
+      }
+    }
   }
 ]

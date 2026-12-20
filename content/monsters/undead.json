@@ -16,8 +16,17 @@
     },
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 40,
         "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -27,7 +36,53 @@
         "type": "basicAttack",
         "target": "myTarget"
       }
-    ]
+    ],
+    "deck": [
+      {
+        "action": "power_strike",
+        "count": 1
+      }
+    ],
+    "family": "skeletons",
+    "role": "brute",
+    "procs": [
+      {
+        "name": "Reassemble",
+        "on": "death",
+        "chance": 0.3,
+        "effects": [
+          {
+            "type": "standUp",
+            "fraction": 0.3,
+            "text": "clatters back together and stands up!"
+          }
+        ],
+        "trait": true
+      }
+    ],
+    "damageTypes": {
+      "poison": {
+        "resistance": 0.5
+      },
+      "dark": {
+        "resistance": 0.3
+      },
+      "light": {
+        "resistance": -0.3
+      },
+      "piercing": {
+        "resistance": 0.3
+      },
+      "slashing": {
+        "resistance": 0.15
+      },
+      "bludgeoning": {
+        "resistance": -0.25
+      }
+    },
+    "attributes": {
+      "constitution": 13
+    }
   },
   {
     "id": "skeleton_archer",
@@ -38,7 +93,8 @@
     "description": "A skeleton that still remembers the bow, loosing black-fletched arrows from behind the headstones.",
     "attributes": {
       "dexterity": 26,
-      "perception": 24
+      "perception": 24,
+      "constitution": 13
     },
     "attack": {
       "name": "Bone Bow",
@@ -52,12 +108,25 @@
     "deck": [
       {
         "action": "aimed_shot",
-        "count": 2
+        "count": 1
       }
     ],
     "behaviors": [
       {
+        "type": "fleeBelowHp",
+        "hp": 20
+      },
+      {
         "type": "avoidMelee"
+      },
+      {
+        "type": "debuffEnemy",
+        "target": "strongest",
+        "chance": 50
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -77,7 +146,44 @@
         "table": "skeleton_archer_drop",
         "chance": 0.15
       }
-    ]
+    ],
+    "family": "skeletons",
+    "role": "archer",
+    "procs": [
+      {
+        "name": "Reassemble",
+        "on": "death",
+        "chance": 0.3,
+        "effects": [
+          {
+            "type": "standUp",
+            "fraction": 0.3,
+            "text": "clatters back together and stands up!"
+          }
+        ],
+        "trait": true
+      }
+    ],
+    "damageTypes": {
+      "poison": {
+        "resistance": 0.5
+      },
+      "dark": {
+        "resistance": 0.3
+      },
+      "light": {
+        "resistance": -0.3
+      },
+      "piercing": {
+        "resistance": 0.3
+      },
+      "slashing": {
+        "resistance": 0.15
+      },
+      "bludgeoning": {
+        "resistance": -0.25
+      }
+    }
   },
   {
     "id": "shambling_corpse",
@@ -111,8 +217,17 @@
     ],
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 40,
         "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -128,7 +243,33 @@
         "table": "shambling_corpse_drop",
         "chance": 0.4
       }
-    ]
+    ],
+    "deck": [
+      {
+        "action": "grave_touch",
+        "count": 1
+      },
+      {
+        "action": "paralysing_claws",
+        "count": 1
+      }
+    ],
+    "family": "ghouls",
+    "role": "brute",
+    "damageTypes": {
+      "poison": {
+        "resistance": 0.5
+      },
+      "dark": {
+        "resistance": 0.3
+      },
+      "light": {
+        "resistance": -0.3
+      }
+    },
+    "attributes": {
+      "constitution": 27
+    }
   },
   {
     "id": "restless_spirit",
@@ -148,17 +289,33 @@
     "deck": [
       {
         "action": "mournful_wail",
-        "count": 2
+        "count": 1
+      },
+      {
+        "action": "grave_touch",
+        "count": 1
       }
     ],
     "behaviors": [
       {
+        "type": "fleeBelowHp",
+        "hp": 20
+      },
+      {
         "type": "avoidMelee"
       },
       {
+        "type": "buffAllies",
+        "target": "lowestHpShare"
+      },
+      {
         "type": "debuffEnemy",
-        "target": "lowestHp",
+        "target": "strongest",
         "chance": 60
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -174,7 +331,23 @@
         "table": "restless_spirit_drop",
         "chance": 0.15
       }
-    ]
+    ],
+    "family": "ghosts",
+    "role": "caster",
+    "damageTypes": {
+      "poison": {
+        "resistance": 0.5
+      },
+      "dark": {
+        "resistance": 0.3
+      },
+      "light": {
+        "resistance": -0.3
+      },
+      "physical": {
+        "resistance": 0.4
+      }
+    }
   },
   {
     "id": "grave_wight",
@@ -187,7 +360,7 @@
     "description": "A dead warlord in rusted mail, its eyes burning cold blue. It commands the lesser dead, and its touch drains the warmth from the living.",
     "attributes": {
       "strength": 30,
-      "constitution": 32,
+      "constitution": 29,
       "intelligence": 24,
       "wisdom": 20
     },
@@ -202,10 +375,18 @@
     "deck": [
       {
         "action": "grave_touch",
-        "count": 2
+        "count": 1
       },
       {
-        "action": "frost_shard",
+        "action": "paralysing_claws",
+        "count": 1
+      },
+      {
+        "action": "savage_maul",
+        "count": 1
+      },
+      {
+        "action": "raise_fallen",
         "count": 1
       }
     ],
@@ -221,25 +402,43 @@
     ],
     "behaviors": [
       {
-        "type": "avoidMelee"
+        "type": "useDefense",
+        "hp": 40,
+        "target": "random"
       },
       {
-        "type": "debuffEnemy",
-        "target": "lowestHp",
-        "chance": 60
+        "type": "useUtility",
+        "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
-        "target": "lowestHp"
+        "target": "myTarget"
       },
       {
         "type": "basicAttack",
-        "target": "lowestHp"
+        "target": "myTarget"
       }
     ],
     "skillLoot": {
       "essence_collecting": {
         "table": "spirit_essences"
+      }
+    },
+    "family": "ghouls",
+    "role": "brute",
+    "damageTypes": {
+      "poison": {
+        "resistance": 0.5
+      },
+      "dark": {
+        "resistance": 0.3
+      },
+      "light": {
+        "resistance": -0.3
       }
     }
   },
@@ -271,11 +470,23 @@
     },
     "deck": [
       {
+        "action": "deathless_blade",
+        "count": 1
+      },
+      {
         "action": "power_strike",
         "count": 1
       },
       {
-        "action": "quick_jab",
+        "action": "cleave",
+        "count": 1
+      },
+      {
+        "action": "drain_life",
+        "count": 1
+      },
+      {
+        "action": "bone_spear",
         "count": 1
       }
     ],
@@ -287,16 +498,17 @@
     ],
     "behaviors": [
       {
-        "type": "avoidMelee"
+        "type": "useDefense",
+        "hp": 40,
+        "target": "random"
       },
       {
-        "type": "debuffEnemy",
-        "target": "lowestHp",
-        "chance": 40
+        "type": "useUtility",
+        "target": "random"
       },
       {
         "type": "engage",
-        "target": "weakest"
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -306,7 +518,9 @@
         "type": "basicAttack",
         "target": "myTarget"
       }
-    ]
+    ],
+    "family": "death_cult",
+    "role": "brute"
   },
   {
     "rank": "boss",
@@ -320,7 +534,7 @@
     "attributes": {
       "strength": 22,
       "agility": 20,
-      "constitution": 40,
+      "constitution": 20,
       "perception": 26,
       "dexterity": 20,
       "intelligence": 36,
@@ -331,14 +545,26 @@
       "name": "Crook",
       "damage": [
         3,
-        5
+        4
       ],
       "damageType": "bludgeoning"
     },
     "deck": [
       {
         "action": "grave_drain",
-        "count": 3
+        "count": 1
+      },
+      {
+        "action": "shepherds_crook",
+        "count": 1
+      },
+      {
+        "action": "power_strike",
+        "count": 1
+      },
+      {
+        "action": "doom",
+        "count": 1
       }
     ],
     "damageTypes": {
@@ -392,11 +618,43 @@
             "text": "rises again at the Shepherd's call"
           }
         ]
+      },
+      {
+        "name": "Second Phase",
+        "on": "hpBelow",
+        "hp": 0.5,
+        "trait": true,
+        "effects": [
+          {
+            "type": "text",
+            "text": "The Bone Shepherd is wounded, and furious!"
+          },
+          {
+            "type": "addBuff",
+            "buff": "rallied",
+            "target": "self"
+          },
+          {
+            "type": "addBuff",
+            "buff": "frenzy",
+            "target": "self",
+            "stacks": 2
+          },
+          {
+            "type": "setStance",
+            "stance": "offensive",
+            "target": "self"
+          }
+        ]
       }
     ],
     "behaviors": [
       {
         "type": "avoidMelee"
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -412,6 +670,11 @@
         "table": "bone_shepherd_spoils",
         "chance": 1
       }
+    ],
+    "family": "skeletons",
+    "role": "support",
+    "signature": [
+      "shepherds_crook"
     ]
   },
   {
@@ -439,28 +702,58 @@
     "deck": [
       {
         "action": "crones_hex",
-        "count": 4
+        "count": 1
+      },
+      {
+        "action": "curse",
+        "count": 1
+      },
+      {
+        "action": "drain_life",
+        "count": 1
+      },
+      {
+        "action": "raise_fallen",
+        "count": 1
+      },
+      {
+        "action": "bone_spear",
+        "count": 1
       }
     ],
     "behaviors": [
       {
+        "type": "fleeBelowHp",
+        "hp": 20
+      },
+      {
         "type": "avoidMelee"
       },
       {
-        "type": "useCard",
-        "card": "crones_hex",
-        "target": "highestHp"
+        "type": "buffAllies",
+        "target": "lowestHpShare"
       },
       {
-        "type": "engage",
-        "target": "random"
+        "type": "debuffEnemy",
+        "target": "strongest",
+        "chance": 60
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
+      },
+      {
+        "type": "specialAttack",
+        "target": "lowestHp"
       },
       {
         "type": "basicAttack",
-        "target": "myTarget"
+        "target": "lowestHp"
       }
     ],
-    "outlaw": true
+    "outlaw": true,
+    "family": "death_cult",
+    "role": "caster"
   },
   {
     "id": "risen_king",
@@ -474,7 +767,7 @@
     "attributes": {
       "strength": 30,
       "agility": 18,
-      "constitution": 32,
+      "constitution": 29,
       "perception": 22,
       "dexterity": 20,
       "charisma": 20
@@ -483,13 +776,17 @@
       "name": "Ancient sword",
       "damage": [
         4,
-        7
+        6
       ],
       "damageType": "slashing"
     },
     "deck": [
       {
         "action": "deathless_blade",
+        "count": 1
+      },
+      {
+        "action": "risen_kings_command",
         "count": 1
       }
     ],
@@ -502,6 +799,10 @@
       }
     },
     "behaviors": [
+      {
+        "type": "useUtility",
+        "target": "strongest"
+      },
       {
         "type": "engage",
         "target": "random"
@@ -520,6 +821,12 @@
         "table": "sunken_ruins_dig",
         "chance": 0.6
       }
+    ],
+    "family": "skeletons",
+    "role": "brute",
+    "signature": [
+      "deathless_blade",
+      "risen_kings_command"
     ]
   },
   {
@@ -533,7 +840,7 @@
     "attributes": {
       "strength": 28,
       "agility": 14,
-      "constitution": 30,
+      "constitution": 27,
       "perception": 18,
       "dexterity": 14
     },
@@ -541,20 +848,48 @@
       "name": "Grasping hands",
       "damage": [
         3,
-        6
+        5
       ],
       "damageType": "bludgeoning"
     },
-    "deck": [],
+    "deck": [
+      {
+        "action": "grave_touch",
+        "count": 1
+      },
+      {
+        "action": "paralysing_claws",
+        "count": 1
+      },
+      {
+        "action": "savage_maul",
+        "count": 1
+      }
+    ],
     "damageTypes": {
       "light": {
-        "resistance": -0.4
+        "resistance": -0.3
+      },
+      "poison": {
+        "resistance": 0.5
+      },
+      "dark": {
+        "resistance": 0.3
       }
     },
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 40,
         "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -564,7 +899,9 @@
         "type": "basicAttack",
         "target": "myTarget"
       }
-    ]
+    ],
+    "family": "ghouls",
+    "role": "brute"
   },
   {
     "id": "morcant_necromancer",
@@ -597,14 +934,18 @@
     "deck": [
       {
         "action": "drain_life",
-        "count": 2
+        "count": 1
       },
       {
         "action": "shadow_bolt",
-        "count": 2
+        "count": 1
       },
       {
         "action": "grave_command",
+        "count": 1
+      },
+      {
+        "action": "morcants_dread",
         "count": 1
       }
     ],
@@ -656,6 +997,10 @@
         "chance": 25
       },
       {
+        "type": "useUtility",
+        "target": "strongest"
+      },
+      {
         "type": "specialAttack",
         "target": "lowestHp"
       },
@@ -677,6 +1022,11 @@
         "table": "spell_scrolls",
         "chance": 0.5
       }
+    ],
+    "family": "death_cult",
+    "role": "caster",
+    "signature": [
+      "morcants_dread"
     ]
   },
   {
@@ -709,10 +1059,14 @@
     "deck": [
       {
         "action": "deathless_blade",
-        "count": 3
+        "count": 1
       },
       {
         "action": "grave_command",
+        "count": 1
+      },
+      {
+        "action": "barrow_kings_blade",
         "count": 1
       }
     ],
@@ -749,6 +1103,10 @@
         "chance": 25
       },
       {
+        "type": "useUtility",
+        "target": "strongest"
+      },
+      {
         "type": "engage",
         "target": "strongest"
       },
@@ -760,6 +1118,11 @@
         "type": "basicAttack",
         "target": "myTarget"
       }
+    ],
+    "family": "wights",
+    "role": "brute",
+    "signature": [
+      "barrow_kings_blade"
     ]
   },
   {
@@ -785,22 +1148,45 @@
     },
     "damageTypes": {
       "physical": {
-        "resistance": 0.3
+        "resistance": 0.4
       },
       "light": {
         "resistance": -0.3
+      },
+      "poison": {
+        "resistance": 0.5
+      },
+      "dark": {
+        "resistance": 0.3
       }
     },
     "deck": [
       {
+        "action": "grave_touch",
+        "count": 1
+      },
+      {
         "action": "brace",
+        "count": 1
+      },
+      {
+        "action": "terrify",
         "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 70,
         "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -810,6 +1196,8 @@
         "type": "basicAttack",
         "target": "myTarget"
       }
-    ]
+    ],
+    "family": "ghosts",
+    "role": "tank"
   }
 ]

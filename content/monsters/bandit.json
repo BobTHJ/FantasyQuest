@@ -11,7 +11,7 @@
     "attributes": {
       "strength": 20,
       "agility": 22,
-      "constitution": 14,
+      "constitution": 11,
       "perception": 20,
       "intelligence": 16
     },
@@ -19,7 +19,7 @@
       "name": "Dagger",
       "damage": [
         1,
-        3
+        2
       ],
       "damageType": "piercing"
     },
@@ -49,26 +49,39 @@
     ],
     "behaviors": [
       {
-        "type": "fleeBelowHp",
-        "hp": 25
-      },
-      {
-        "type": "healSelf",
-        "hp": 40
-      },
-      {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 50,
         "target": "random"
       },
       {
+        "type": "useUtility",
+        "target": "weakest"
+      },
+      {
+        "type": "engage",
+        "target": "weakest"
+      },
+      {
         "type": "specialAttack",
-        "target": "myTarget"
+        "target": "weakest"
       },
       {
         "type": "basicAttack",
         "target": "myTarget"
       }
-    ]
+    ],
+    "deck": [
+      {
+        "action": "backstab",
+        "count": 1
+      },
+      {
+        "action": "feint",
+        "count": 1
+      }
+    ],
+    "family": "thornfang_gang",
+    "role": "assassin"
   },
   {
     "id": "thornfang_brute",
@@ -82,7 +95,7 @@
     "attributes": {
       "strength": 30,
       "agility": 16,
-      "constitution": 26,
+      "constitution": 21,
       "perception": 16,
       "intelligence": 12
     },
@@ -90,7 +103,7 @@
       "name": "Cudgel",
       "damage": [
         2,
-        4
+        3
       ],
       "damageType": "bludgeoning"
     },
@@ -120,16 +133,17 @@
     ],
     "behaviors": [
       {
-        "type": "fleeBelowHp",
-        "hp": 15
+        "type": "useDefense",
+        "hp": 40,
+        "target": "random"
       },
       {
-        "type": "healSelf",
-        "hp": 40
+        "type": "useUtility",
+        "target": "random"
       },
       {
         "type": "engage",
-        "target": "random"
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -139,7 +153,19 @@
         "type": "basicAttack",
         "target": "myTarget"
       }
-    ]
+    ],
+    "deck": [
+      {
+        "action": "power_strike",
+        "count": 1
+      },
+      {
+        "action": "bowl_over",
+        "count": 1
+      }
+    ],
+    "family": "thornfang_gang",
+    "role": "brute"
   },
   {
     "id": "thornfang_lookout",
@@ -152,7 +178,7 @@
     "attributes": {
       "strength": 16,
       "agility": 28,
-      "constitution": 12,
+      "constitution": 10,
       "perception": 30,
       "intelligence": 16
     },
@@ -160,7 +186,7 @@
       "name": "Hatchet",
       "damage": [
         1,
-        3
+        2
       ],
       "damageType": "slashing"
     },
@@ -193,16 +219,17 @@
     ],
     "behaviors": [
       {
-        "type": "fleeBelowHp",
-        "hp": 40
+        "type": "useDefense",
+        "hp": 40,
+        "target": "random"
       },
       {
-        "type": "healSelf",
-        "hp": 40
+        "type": "useUtility",
+        "target": "random"
       },
       {
         "type": "engage",
-        "target": "random"
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -212,7 +239,19 @@
         "type": "basicAttack",
         "target": "myTarget"
       }
-    ]
+    ],
+    "deck": [
+      {
+        "action": "power_strike",
+        "count": 1
+      },
+      {
+        "action": "sunder",
+        "count": 1
+      }
+    ],
+    "family": "thornfang_gang",
+    "role": "brute"
   },
   {
     "id": "thornfang_archer",
@@ -226,7 +265,7 @@
     "attributes": {
       "strength": 16,
       "agility": 26,
-      "constitution": 14,
+      "constitution": 11,
       "perception": 32,
       "dexterity": 28,
       "intelligence": 16
@@ -235,7 +274,7 @@
       "name": "Shortbow",
       "damage": [
         2,
-        4
+        3
       ],
       "damageType": "piercing",
       "ranged": true
@@ -243,7 +282,11 @@
     "deck": [
       {
         "action": "aimed_shot",
-        "count": 2
+        "count": 1
+      },
+      {
+        "action": "hunters_mark",
+        "count": 1
       }
     ],
     "reputation": [
@@ -273,14 +316,19 @@
     "behaviors": [
       {
         "type": "fleeBelowHp",
-        "hp": 25
-      },
-      {
-        "type": "healSelf",
-        "hp": 40
+        "hp": 20
       },
       {
         "type": "avoidMelee"
+      },
+      {
+        "type": "debuffEnemy",
+        "target": "strongest",
+        "chance": 50
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -290,7 +338,9 @@
         "type": "basicAttack",
         "target": "lowestHp"
       }
-    ]
+    ],
+    "family": "thornfang_gang",
+    "role": "archer"
   },
   {
     "id": "thornfang_rogue",
@@ -304,7 +354,7 @@
     "attributes": {
       "strength": 18,
       "agility": 30,
-      "constitution": 14,
+      "constitution": 11,
       "perception": 24,
       "dexterity": 28,
       "intelligence": 18
@@ -313,14 +363,22 @@
       "name": "Stiletto",
       "damage": [
         1,
-        4
+        3
       ],
       "damageType": "piercing"
     },
     "deck": [
       {
         "action": "backstab",
-        "count": 3
+        "count": 1
+      },
+      {
+        "action": "feint",
+        "count": 1
+      },
+      {
+        "action": "hamstring",
+        "count": 1
       }
     ],
     "reputation": [
@@ -353,26 +411,29 @@
     ],
     "behaviors": [
       {
-        "type": "fleeBelowHp",
-        "hp": 25
+        "type": "useDefense",
+        "hp": 50,
+        "target": "random"
       },
       {
-        "type": "healSelf",
-        "hp": 40
+        "type": "useUtility",
+        "target": "weakest"
       },
       {
         "type": "engage",
-        "target": "lowestHp"
+        "target": "weakest"
       },
       {
         "type": "specialAttack",
-        "target": "myTarget"
+        "target": "weakest"
       },
       {
         "type": "basicAttack",
         "target": "myTarget"
       }
-    ]
+    ],
+    "family": "thornfang_gang",
+    "role": "assassin"
   },
   {
     "id": "thornfang_captain",
@@ -386,7 +447,7 @@
     "attributes": {
       "strength": 28,
       "agility": 22,
-      "constitution": 26,
+      "constitution": 21,
       "perception": 24,
       "dexterity": 22,
       "intelligence": 20,
@@ -396,18 +457,30 @@
       "name": "Saber",
       "damage": [
         2,
-        5
+        4
       ],
       "damageType": "slashing"
     },
     "deck": [
       {
-        "action": "power_strike",
-        "count": 2
+        "action": "rallying_shout",
+        "count": 1
       },
       {
-        "action": "rallying_shout",
-        "count": 2
+        "action": "power_strike",
+        "count": 1
+      },
+      {
+        "action": "battle_orders",
+        "count": 1
+      },
+      {
+        "action": "shield_wall",
+        "count": 1
+      },
+      {
+        "action": "aimed_shot",
+        "count": 1
       }
     ],
     "reputation": [
@@ -440,12 +513,17 @@
     ],
     "behaviors": [
       {
-        "type": "healSelf",
-        "hp": 40
+        "type": "buffAllies",
+        "target": "random"
       },
       {
-        "type": "buffAllies",
-        "chance": 40
+        "type": "useUtility",
+        "target": "strongest"
+      },
+      {
+        "type": "debuffEnemy",
+        "target": "strongest",
+        "chance": 50
       },
       {
         "type": "engage",
@@ -459,7 +537,9 @@
         "type": "basicAttack",
         "target": "myTarget"
       }
-    ]
+    ],
+    "family": "thornfang_gang",
+    "role": "support"
   },
   {
     "id": "thornfang_cleric",
@@ -472,7 +552,7 @@
     "attributes": {
       "strength": 16,
       "agility": 18,
-      "constitution": 18,
+      "constitution": 15,
       "perception": 20,
       "intelligence": 24,
       "wisdom": 30,
@@ -482,18 +562,18 @@
       "name": "Mace",
       "damage": [
         1,
-        3
+        2
       ],
       "damageType": "bludgeoning"
     },
     "deck": [
       {
         "action": "mending_prayer",
-        "count": 2
+        "count": 1
       },
       {
-        "action": "battle_blessing",
-        "count": 2
+        "action": "purify",
+        "count": 1
       }
     ],
     "reputation": [
@@ -526,33 +606,32 @@
         "hp": 20
       },
       {
-        "type": "healSelf",
-        "hp": 40
-      },
-      {
         "type": "healAlly",
-        "hp": 60
-      },
-      {
-        "type": "buffAllies",
-        "chance": 50
+        "hp": 60,
+        "target": "lowestHpShare"
       },
       {
         "type": "avoidMelee"
       },
       {
-        "type": "engage",
+        "type": "buffAllies",
+        "target": "lowestHpShare"
+      },
+      {
+        "type": "useUtility",
         "target": "random"
       },
       {
         "type": "specialAttack",
-        "target": "myTarget"
+        "target": "random"
       },
       {
         "type": "basicAttack",
-        "target": "myTarget"
+        "target": "random"
       }
-    ]
+    ],
+    "family": "thornfang_gang",
+    "role": "healer"
   },
   {
     "id": "thornfang_mage",
@@ -565,7 +644,7 @@
     "attributes": {
       "strength": 12,
       "agility": 20,
-      "constitution": 14,
+      "constitution": 11,
       "perception": 22,
       "intelligence": 32,
       "wisdom": 24
@@ -574,18 +653,18 @@
       "name": "Staff",
       "damage": [
         1,
-        3
+        2
       ],
       "damageType": "bludgeoning"
     },
     "deck": [
       {
         "action": "firebolt",
-        "count": 2
+        "count": 1
       },
       {
         "action": "frost_shard",
-        "count": 2
+        "count": 1
       }
     ],
     "reputation": [
@@ -619,19 +698,23 @@
     "behaviors": [
       {
         "type": "fleeBelowHp",
-        "hp": 25
-      },
-      {
-        "type": "healSelf",
-        "hp": 40
+        "hp": 20
       },
       {
         "type": "avoidMelee"
       },
       {
+        "type": "buffAllies",
+        "target": "lowestHpShare"
+      },
+      {
         "type": "debuffEnemy",
-        "target": "lowestHp",
+        "target": "strongest",
         "chance": 60
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -641,7 +724,9 @@
         "type": "basicAttack",
         "target": "lowestHp"
       }
-    ]
+    ],
+    "family": "thornfang_gang",
+    "role": "caster"
   },
   {
     "id": "thornfang_zealot_lieutenant",
@@ -675,7 +760,7 @@
     "attributes": {
       "strength": 28,
       "agility": 20,
-      "constitution": 28,
+      "constitution": 23,
       "perception": 20,
       "dexterity": 22,
       "charisma": 24
@@ -683,29 +768,55 @@
     "attack": {
       "name": "Notched greataxe",
       "damage": [
-        3,
-        6
+        2,
+        5
       ],
       "damageType": "slashing"
     },
     "deck": [
       {
-        "action": "power_strike",
-        "count": 2
+        "action": "rallying_shout",
+        "count": 1
       },
       {
-        "action": "rallying_shout",
+        "action": "power_strike",
+        "count": 1
+      },
+      {
+        "action": "battle_orders",
+        "count": 1
+      },
+      {
+        "action": "shield_wall",
+        "count": 1
+      },
+      {
+        "action": "zealots_fervour",
         "count": 1
       }
     ],
     "behaviors": [
       {
         "type": "buffAllies",
-        "chance": 30
+        "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
+      },
+      {
+        "type": "debuffEnemy",
+        "target": "strongest",
+        "chance": 50
+      },
+      {
+        "type": "useDefense",
+        "hp": 70,
+        "target": "random"
       },
       {
         "type": "engage",
-        "target": "strongest"
+        "target": "random"
       },
       {
         "type": "specialAttack",
@@ -715,6 +826,16 @@
         "type": "basicAttack",
         "target": "myTarget"
       }
+    ],
+    "family": "thornfang_gang",
+    "role": "support",
+    "signature": [
+      "rallying_shout",
+      "power_strike",
+      "battle_orders",
+      "shield_wall",
+      "aimed_shot",
+      "zealots_fervour"
     ]
   },
   {
@@ -749,7 +870,7 @@
     "attributes": {
       "strength": 20,
       "agility": 28,
-      "constitution": 22,
+      "constitution": 18,
       "perception": 26,
       "dexterity": 28,
       "charisma": 28
@@ -758,37 +879,54 @@
       "name": "Hidden knives",
       "damage": [
         2,
-        5
+        4
       ],
       "damageType": "piercing"
     },
     "deck": [
       {
-        "action": "quick_jab",
-        "count": 2
+        "action": "rallying_shout",
+        "count": 1
       },
       {
         "action": "power_strike",
+        "count": 1
+      },
+      {
+        "action": "battle_orders",
+        "count": 1
+      },
+      {
+        "action": "shield_wall",
+        "count": 1
+      },
+      {
+        "action": "schemers_trap",
         "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "fleeBelowHp",
-        "hp": 50
+        "type": "buffAllies",
+        "target": "random"
       },
       {
-        "type": "healSelf",
-        "hp": 60
+        "type": "useUtility",
+        "target": "strongest"
       },
       {
         "type": "debuffEnemy",
-        "target": "lowestHp",
+        "target": "strongest",
         "chance": 50
       },
       {
+        "type": "useDefense",
+        "hp": 70,
+        "target": "random"
+      },
+      {
         "type": "engage",
-        "target": "lowestHp"
+        "target": "random"
       },
       {
         "type": "specialAttack",
@@ -798,6 +936,16 @@
         "type": "basicAttack",
         "target": "myTarget"
       }
+    ],
+    "family": "thornfang_gang",
+    "role": "assassin",
+    "signature": [
+      "rallying_shout",
+      "power_strike",
+      "battle_orders",
+      "shield_wall",
+      "dirty_trick",
+      "schemers_trap"
     ]
   },
   {
@@ -829,11 +977,27 @@
     "deck": [
       {
         "action": "quick_jab",
-        "count": 2
+        "count": 1
       },
       {
         "action": "power_strike",
-        "count": 2
+        "count": 1
+      },
+      {
+        "action": "crispblade_flurry",
+        "count": 1
+      },
+      {
+        "action": "backstab",
+        "count": 1
+      },
+      {
+        "action": "smoke_bomb",
+        "count": 1
+      },
+      {
+        "action": "club_sweep",
+        "count": 1
       }
     ],
     "bonuses": {
@@ -872,6 +1036,34 @@
             "target": "other"
           }
         ]
+      },
+      {
+        "name": "Second Phase",
+        "on": "hpBelow",
+        "hp": 0.5,
+        "trait": true,
+        "effects": [
+          {
+            "type": "text",
+            "text": "Fezzin Crispblade is wounded, and furious!"
+          },
+          {
+            "type": "addBuff",
+            "buff": "rallied",
+            "target": "self"
+          },
+          {
+            "type": "addBuff",
+            "buff": "frenzy",
+            "target": "self",
+            "stacks": 2
+          },
+          {
+            "type": "setStance",
+            "stance": "offensive",
+            "target": "self"
+          }
+        ]
       }
     ],
     "reputation": [
@@ -885,6 +1077,11 @@
       }
     ],
     "behaviors": [
+      {
+        "type": "useDefense",
+        "hp": 70,
+        "target": "random"
+      },
       {
         "type": "engage",
         "target": "strongest",
@@ -904,6 +1101,11 @@
         "table": "fezzin_spoils",
         "chance": 1
       }
+    ],
+    "family": "thornfang_gang",
+    "role": "assassin",
+    "signature": [
+      "crispblade_flurry"
     ]
   }
 ]

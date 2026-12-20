@@ -21,21 +21,34 @@
     "deck": [
       {
         "action": "backstab",
-        "count": 2
+        "count": 1
+      },
+      {
+        "action": "feint",
+        "count": 1
       }
     ],
     "behaviors": [
       {
         "type": "fleeBelowHp",
-        "hp": 20
+        "hp": 30
+      },
+      {
+        "type": "useDefense",
+        "hp": 50,
+        "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "weakest"
       },
       {
         "type": "engage",
-        "target": "lowestHp"
+        "target": "weakest"
       },
       {
         "type": "specialAttack",
-        "target": "myTarget"
+        "target": "weakest"
       },
       {
         "type": "basicAttack",
@@ -56,7 +69,9 @@
         "chance": 0.05
       }
     ],
-    "outlaw": true
+    "outlaw": true,
+    "family": "goblin_warband",
+    "role": "assassin"
   },
   {
     "id": "goblin_slinger",
@@ -81,16 +96,29 @@
     "deck": [
       {
         "action": "aimed_shot",
-        "count": 2
+        "count": 1
+      },
+      {
+        "action": "snare_trap",
+        "count": 1
       }
     ],
     "behaviors": [
       {
         "type": "fleeBelowHp",
-        "hp": 20
+        "hp": 30
       },
       {
         "type": "avoidMelee"
+      },
+      {
+        "type": "debuffEnemy",
+        "target": "strongest",
+        "chance": 50
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -107,7 +135,9 @@
         "chance": 0.06
       }
     ],
-    "outlaw": true
+    "outlaw": true,
+    "family": "goblin_warband",
+    "role": "archer"
   },
   {
     "id": "goblin_brute",
@@ -130,28 +160,31 @@
     },
     "deck": [
       {
-        "action": "bowl_over",
+        "action": "power_strike",
         "count": 1
       },
       {
-        "action": "power_strike",
+        "action": "bowl_over",
         "count": 1
       }
     ],
     "behaviors": [
       {
         "type": "fleeBelowHp",
-        "hp": 20
+        "hp": 30
       },
       {
-        "type": "useTag",
-        "tag": "Control",
-        "target": "myTarget",
-        "chance": 35
+        "type": "useDefense",
+        "hp": 40,
+        "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
       },
       {
         "type": "engage",
-        "target": "random"
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -168,7 +201,9 @@
         "chance": 0.06
       }
     ],
-    "outlaw": true
+    "outlaw": true,
+    "family": "goblin_warband",
+    "role": "brute"
   },
   {
     "id": "goblin_hexer",
@@ -191,26 +226,34 @@
     },
     "deck": [
       {
-        "action": "firebolt",
-        "count": 2
+        "action": "crones_hex",
+        "count": 1
       },
       {
-        "action": "bewildering_dust",
+        "action": "curse",
         "count": 1
       }
     ],
     "behaviors": [
       {
         "type": "fleeBelowHp",
-        "hp": 20
+        "hp": 30
       },
       {
         "type": "avoidMelee"
       },
       {
+        "type": "buffAllies",
+        "target": "lowestHpShare"
+      },
+      {
         "type": "debuffEnemy",
-        "target": "lowestHp",
+        "target": "strongest",
         "chance": 60
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -235,7 +278,9 @@
         "chance": 0.15
       }
     ],
-    "outlaw": true
+    "outlaw": true,
+    "family": "goblin_warband",
+    "role": "caster"
   },
   {
     "id": "goblin_warchief",
@@ -246,7 +291,7 @@
     "description": "Endless Dungeon guardian: a scarred goblin in a crown made from a saucepan, commanding the warrens with a cleaver and a very loud voice.",
     "attributes": {
       "strength": 30,
-      "constitution": 30,
+      "constitution": 21,
       "charisma": 26
     },
     "attack": {
@@ -264,7 +309,11 @@
       },
       {
         "action": "power_strike",
-        "count": 2
+        "count": 1
+      },
+      {
+        "action": "warchiefs_bellow",
+        "count": 1
       }
     ],
     "rank": "boss",
@@ -276,6 +325,10 @@
       {
         "type": "buffAllies",
         "chance": 40
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
       },
       {
         "type": "engage",
@@ -303,6 +356,41 @@
         ],
         "chance": 0.15
       }
+    ],
+    "family": "goblin_warband",
+    "role": "support",
+    "procs": [
+      {
+        "name": "Second Phase",
+        "on": "hpBelow",
+        "hp": 0.5,
+        "trait": true,
+        "effects": [
+          {
+            "type": "text",
+            "text": "Goblin Warchief is wounded, and furious!"
+          },
+          {
+            "type": "addBuff",
+            "buff": "rallied",
+            "target": "self"
+          },
+          {
+            "type": "addBuff",
+            "buff": "frenzy",
+            "target": "self",
+            "stacks": 2
+          },
+          {
+            "type": "setStance",
+            "stance": "offensive",
+            "target": "self"
+          }
+        ]
+      }
+    ],
+    "signature": [
+      "warchiefs_bellow"
     ]
   },
   {
@@ -314,7 +402,7 @@
     "description": "Endless Dungeon guardian: a writhing knot of rats whose tails have grown together, moving as one with a dozen squealing heads.",
     "attributes": {
       "strength": 24,
-      "constitution": 30,
+      "constitution": 18,
       "agility": 22
     },
     "attack": {
@@ -328,7 +416,23 @@
     "deck": [
       {
         "action": "shrill_squeal",
-        "count": 2
+        "count": 1
+      },
+      {
+        "action": "tangle_of_tails",
+        "count": 1
+      },
+      {
+        "action": "call_the_mischief",
+        "count": 1
+      },
+      {
+        "action": "plague_bite",
+        "count": 1
+      },
+      {
+        "action": "rend",
+        "count": 1
       }
     ],
     "rank": "boss",
@@ -348,12 +452,44 @@
             "target": "other"
           }
         ]
+      },
+      {
+        "name": "Second Phase",
+        "on": "hpBelow",
+        "hp": 0.5,
+        "trait": true,
+        "effects": [
+          {
+            "type": "text",
+            "text": "The Rat King is wounded, and furious!"
+          },
+          {
+            "type": "addBuff",
+            "buff": "rallied",
+            "target": "self"
+          },
+          {
+            "type": "addBuff",
+            "buff": "frenzy",
+            "target": "self",
+            "stacks": 2
+          },
+          {
+            "type": "setStance",
+            "stance": "offensive",
+            "target": "self"
+          }
+        ]
       }
     ],
     "behaviors": [
       {
         "type": "healSelf",
         "hp": 40
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
       },
       {
         "type": "engage",
@@ -373,6 +509,11 @@
         "table": "patterns_jewelcrafting",
         "chance": 0.15
       }
+    ],
+    "family": "rats",
+    "role": "support",
+    "signature": [
+      "tangle_of_tails"
     ]
   },
   {
@@ -397,10 +538,22 @@
     "deck": [
       {
         "action": "power_strike",
-        "count": 2
+        "count": 1
       },
       {
         "action": "grave_touch",
+        "count": 1
+      },
+      {
+        "action": "bone_wall",
+        "count": 1
+      },
+      {
+        "action": "shield_bash",
+        "count": 1
+      },
+      {
+        "action": "doom",
         "count": 1
       }
     ],
@@ -416,6 +569,11 @@
         "chance": 40
       },
       {
+        "type": "useDefense",
+        "hp": 70,
+        "target": "random"
+      },
+      {
         "type": "engage",
         "target": "random"
       },
@@ -427,6 +585,41 @@
         "type": "basicAttack",
         "target": "myTarget"
       }
+    ],
+    "family": "skeletons",
+    "role": "tank",
+    "procs": [
+      {
+        "name": "Second Phase",
+        "on": "hpBelow",
+        "hp": 0.5,
+        "trait": true,
+        "effects": [
+          {
+            "type": "text",
+            "text": "Bone Warden is wounded, and furious!"
+          },
+          {
+            "type": "addBuff",
+            "buff": "rallied",
+            "target": "self"
+          },
+          {
+            "type": "addBuff",
+            "buff": "frenzy",
+            "target": "self",
+            "stacks": 2
+          },
+          {
+            "type": "setStance",
+            "stance": "offensive",
+            "target": "self"
+          }
+        ]
+      }
+    ],
+    "signature": [
+      "bone_wall"
     ]
   },
   {
@@ -451,10 +644,22 @@
     "deck": [
       {
         "action": "entangling_roots",
-        "count": 2
+        "count": 1
       },
       {
         "action": "verdant_renewal",
+        "count": 1
+      },
+      {
+        "action": "mycelial_pulse",
+        "count": 1
+      },
+      {
+        "action": "spore_burst",
+        "count": 1
+      },
+      {
+        "action": "bloom",
         "count": 1
       }
     ],
@@ -477,6 +682,15 @@
         "chance": 40
       },
       {
+        "type": "useDefense",
+        "hp": 70,
+        "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
+      },
+      {
         "type": "engage",
         "target": "random"
       },
@@ -493,7 +707,42 @@
       "essence_collecting": {
         "table": "ancient_plant_essences"
       }
-    }
+    },
+    "family": "spore_minds",
+    "role": "caster",
+    "procs": [
+      {
+        "name": "Second Phase",
+        "on": "hpBelow",
+        "hp": 0.5,
+        "trait": true,
+        "effects": [
+          {
+            "type": "text",
+            "text": "Mycelium Heart is wounded, and furious!"
+          },
+          {
+            "type": "addBuff",
+            "buff": "rallied",
+            "target": "self"
+          },
+          {
+            "type": "addBuff",
+            "buff": "frenzy",
+            "target": "self",
+            "stacks": 2
+          },
+          {
+            "type": "setStance",
+            "stance": "offensive",
+            "target": "self"
+          }
+        ]
+      }
+    ],
+    "signature": [
+      "mycelial_pulse"
+    ]
   },
   {
     "id": "arena_dire_wolf",
@@ -518,10 +767,22 @@
     "deck": [
       {
         "action": "savage_maul",
-        "count": 2
+        "count": 1
       },
       {
         "action": "howl",
+        "count": 1
+      },
+      {
+        "action": "arena_lunge",
+        "count": 1
+      },
+      {
+        "action": "flank",
+        "count": 1
+      },
+      {
+        "action": "rend",
         "count": 1
       }
     ],
@@ -534,6 +795,10 @@
       {
         "type": "buffAllies",
         "chance": 25
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
       },
       {
         "type": "engage",
@@ -565,6 +830,41 @@
         ],
         "chance": 0.2
       }
+    ],
+    "family": "wolves",
+    "role": "skirmisher",
+    "procs": [
+      {
+        "name": "Second Phase",
+        "on": "hpBelow",
+        "hp": 0.5,
+        "trait": true,
+        "effects": [
+          {
+            "type": "text",
+            "text": "Krunk's Dire Wolf is wounded, and furious!"
+          },
+          {
+            "type": "addBuff",
+            "buff": "rallied",
+            "target": "self"
+          },
+          {
+            "type": "addBuff",
+            "buff": "frenzy",
+            "target": "self",
+            "stacks": 2
+          },
+          {
+            "type": "setStance",
+            "stance": "offensive",
+            "target": "self"
+          }
+        ]
+      }
+    ],
+    "signature": [
+      "arena_lunge"
     ]
   },
   {
@@ -590,10 +890,14 @@
     "deck": [
       {
         "action": "quick_jab",
-        "count": 2
+        "count": 1
       },
       {
         "action": "rallying_shout",
+        "count": 1
+      },
+      {
+        "action": "gutz_grin",
         "count": 1
       }
     ],
@@ -602,6 +906,10 @@
       {
         "type": "buffAllies",
         "chance": 40
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
       },
       {
         "type": "engage",
@@ -629,6 +937,13 @@
         ],
         "chance": 0.15
       }
+    ],
+    "family": "goblin_warband",
+    "role": "support",
+    "signature": [
+      "quick_jab",
+      "rallying_shout",
+      "gutz_grin"
     ]
   },
   {
@@ -654,7 +969,11 @@
     "deck": [
       {
         "action": "aimed_shot",
-        "count": 2
+        "count": 1
+      },
+      {
+        "action": "snare_trap",
+        "count": 1
       }
     ],
     "behaviors": [
@@ -664,6 +983,15 @@
       },
       {
         "type": "avoidMelee"
+      },
+      {
+        "type": "debuffEnemy",
+        "target": "strongest",
+        "chance": 50
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -680,7 +1008,9 @@
         "chance": 0.06
       }
     ],
-    "outlaw": true
+    "outlaw": true,
+    "family": "goblin_warband",
+    "role": "archer"
   },
   {
     "id": "boomba_brute",
@@ -703,8 +1033,12 @@
     },
     "deck": [
       {
+        "action": "power_strike",
+        "count": 1
+      },
+      {
         "action": "bowl_over",
-        "count": 2
+        "count": 1
       }
     ],
     "behaviors": [
@@ -713,14 +1047,17 @@
         "hp": 20
       },
       {
-        "type": "useTag",
-        "tag": "Control",
-        "target": "myTarget",
-        "chance": 35
+        "type": "useDefense",
+        "hp": 40,
+        "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
       },
       {
         "type": "engage",
-        "target": "random"
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -731,7 +1068,9 @@
         "target": "myTarget"
       }
     ],
-    "outlaw": true
+    "outlaw": true,
+    "family": "goblin_warband",
+    "role": "brute"
   },
   {
     "id": "brother_grim_eldest",
@@ -755,10 +1094,14 @@
     "deck": [
       {
         "action": "power_strike",
-        "count": 2
+        "count": 1
       },
       {
         "action": "shield_bash",
+        "count": 1
+      },
+      {
+        "action": "grim_brothers",
         "count": 1
       }
     ],
@@ -772,6 +1115,11 @@
         "type": "debuffEnemy",
         "target": "myTarget",
         "chance": 40
+      },
+      {
+        "type": "useDefense",
+        "hp": 70,
+        "target": "random"
       },
       {
         "type": "engage",
@@ -791,6 +1139,13 @@
         "table": "patterns_tailoring",
         "chance": 0.15
       }
+    ],
+    "family": "street_toughs",
+    "role": "tank",
+    "signature": [
+      "power_strike",
+      "shield_bash",
+      "grim_brothers"
     ]
   },
   {
@@ -815,7 +1170,11 @@
     "deck": [
       {
         "action": "lunge",
-        "count": 2
+        "count": 1
+      },
+      {
+        "action": "dirty_trick",
+        "count": 1
       }
     ],
     "behaviors": [
@@ -845,6 +1204,12 @@
         "table": "patterns_cooking",
         "chance": 0.06
       }
+    ],
+    "family": "street_toughs",
+    "role": "skirmisher",
+    "signature": [
+      "lunge",
+      "dirty_trick"
     ]
   },
   {
@@ -870,7 +1235,11 @@
     "deck": [
       {
         "action": "aimed_shot",
-        "count": 2
+        "count": 1
+      },
+      {
+        "action": "dirty_trick",
+        "count": 1
       }
     ],
     "behaviors": [
@@ -893,6 +1262,12 @@
         "type": "basicAttack",
         "target": "lowestHp"
       }
+    ],
+    "family": "street_toughs",
+    "role": "archer",
+    "signature": [
+      "aimed_shot",
+      "dirty_trick"
     ]
   },
   {
@@ -918,10 +1293,14 @@
     "deck": [
       {
         "action": "rallying_shout",
-        "count": 2
+        "count": 1
       },
       {
         "action": "hamstring",
+        "count": 1
+      },
+      {
+        "action": "madames_last_rites",
         "count": 1
       }
     ],
@@ -942,6 +1321,10 @@
         "type": "debuffEnemy",
         "target": "lowestHp",
         "chance": 60
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -965,6 +1348,13 @@
         "table": "attuned_gear",
         "chance": 0.1
       }
+    ],
+    "family": "death_cult",
+    "role": "support",
+    "signature": [
+      "rallying_shout",
+      "hamstring",
+      "madames_last_rites"
     ]
   },
   {
@@ -1025,6 +1415,15 @@
         "chance": 40
       },
       {
+        "type": "useDefense",
+        "hp": 70,
+        "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
+      },
+      {
         "type": "engage",
         "target": "random"
       },
@@ -1050,6 +1449,13 @@
         ],
         "chance": 0.12
       }
+    ],
+    "family": "city_watch",
+    "role": "tank",
+    "signature": [
+      "shield_bash",
+      "taunt",
+      "brace"
     ]
   },
   {
@@ -1074,7 +1480,7 @@
     "deck": [
       {
         "action": "mending_prayer",
-        "count": 2
+        "count": 1
       },
       {
         "action": "battle_blessing",
@@ -1102,6 +1508,15 @@
         "type": "avoidMelee"
       },
       {
+        "type": "useDefense",
+        "hp": 70,
+        "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
+      },
+      {
         "type": "engage",
         "target": "random"
       },
@@ -1119,6 +1534,12 @@
         "table": "patterns_alchemy",
         "chance": 0.15
       }
+    ],
+    "family": "radiant_order",
+    "role": "healer",
+    "signature": [
+      "mending_prayer",
+      "battle_blessing"
     ]
   }
 ]

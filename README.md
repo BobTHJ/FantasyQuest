@@ -64,6 +64,53 @@ The threat system's job is fair, challenging fights at any zone and any level. B
 the low-level variants and a high-level party can afford the tough ones. A hard fight (up to 150% of the party's levels)
 can still bring a higher-level kind now and then: that's intended.
 
+## Writing content: monsters (families, roles, actions)
+
+Every monster belongs to a **family** (`content/monsterFamilies/`, "family": "wolves") and has a **role**
+("role": brute, tank, skirmisher, assassin, archer, caster, healer, support or swarm). The validator warns about a monster
+without them (pets aside).
+- **A family is a theme**, not a mob table: Elderwild, Greenwood and starving winter wolves are all Wolves. It lists 3–5
+  core **`actions`** (its signature moves) and **`extras`** (what elites, bosses and archetype kits add). A member's deck
+  may only use its family's actions and extras, plus its own **`signature`** (named foes). Bosses may use anything.
+- **Each family fights its own way**: its actions, behaviors (from its role), damage-type strengths and weaknesses,
+  passive traits (procs) and stances. The weakest members carry one or two of its actions, the strongest all of them;
+  elites add one or two of their own.
+- **Sentient families** (bandits, cults, tribes, guards, fae courts) are built from **archetype kits**: fighter, guardian,
+  rogue, archer, caster, healer, shaman, commander, brute. A family swaps in its own flavour (the Conclave's casters throw
+  shock and force; the Root Cult's count). The family record keeps its `kits`.
+- **Telegraphed attacks**: an action with `"windUp": "raises its club high"` doesn't land when a monster plays it. The log
+  warns ("⚠ The Ogre raises its club high…"), and it lands on the monster's next turn, unless the monster is Dazed or
+  knocked Prone in between (broken off), or its target gets out of reach (a melee attack finds nothing). Bosses and elites
+  use these for their big hits.
+- **Death traits**: a proc with `"on": "death"` fires as the creature falls (spores burst, shrapnel flies). Its effects work
+  from the fallen creature; `{ "type": "standUp", "fraction": 0.3 }` gets it back up once, and `{ "type": "rout", "chance":
+  0.4 }` makes its side (not bosses) lose their nerve and run.
+- **Scaling effects**: a `damage` or `heal` effect can add `"perLevel": 0.4` (× the owner's level), so a monster's area
+  attack or heal grows with it. Any effect can take `"chance": 0.5` (rolled for each target of an `"enemies"`/`"allies"`
+  effect).
+- **Bosses** get a signature action, a telegraphed attack and a second phase (an `hpBelow` proc at half HP).
+- **Deck size**: one card of each action, and at most 3 actions for a normal monster, 5 for an elite, 6 for a boss. Every
+  card is a special move, so a bigger deck means more special moves a round.
+- **Race attributes** (`content/races/`) are the members' base values (20 is average), not +/- modifiers. The
+  validator warns about one under 2.
+- **Balance, step 1, the curve**: `node scripts/balance-monsters.mjs` checks every monster's HP and basic-attack damage
+  against the curve for its level, rank and role.
+  - Normal monsters: HP 14 + 2.2 × level, damage 1.3 + 0.7 × level a hit.
+  - Rank: elite ×2.6 HP and ×1.4 damage; boss ×9 and ×2.
+  - Role: brute ×1.3 HP / ×0.9 damage; tank ×1.5 / ×0.7; skirmisher ×0.9 / ×1.1; assassin ×0.75 / ×1.3;
+    archer ×0.8 / ×1.1; caster ×0.7 / ×0.7; healer ×0.8 / ×0.6; support ×1 / ×0.8; swarm ×0.6 / ×0.7.
+  - It lists monsters under ×0.5 or over ×2 of their target. `--soft` also lists ±25%, `--summary` gives medians by
+    rank and role, and `--fix` pulls the far-off ones (not bosses) to ×0.6 or ×1.6.
+- **Balance, step 2, fights**: `node scripts/simulate-fights.mjs [runs] [family…]` runs each family on auto-battle
+  against a reference party.
+  - The party: level-matched average humans with class levels (warrior, cleric, mage), a plain weapon and armour that
+    grow with level. No potions, pets or companions.
+  - Fights: solo vs 1 normal (medium), 2 normals or 1 elite (hard); party vs 3 normals (medium), 1 elite + 2 normals
+    (hard), and each boss alone.
+  - Read the rates side by side: a family far below the rest is too strong. After the monster review, the medians
+    match the content before it: solo medium 100%, solo hard ~65%, party medium ~95%, party hard ~25%.
+  - Bosses: against this party most win (median ~10%). They're built for a stronger or higher-level party.
+
 ## Writing content: places
 
 - **Travel distances** (Explores at the departure point before the party can travel on):

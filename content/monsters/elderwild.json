@@ -29,12 +29,24 @@
       {
         "action": "hamstring",
         "count": 1
+      },
+      {
+        "action": "flank",
+        "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "engage",
+        "type": "fleeBelowHp",
+        "hp": 15
+      },
+      {
+        "type": "useUtility",
         "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "lowestHpShare"
       },
       {
         "type": "specialAttack",
@@ -44,7 +56,9 @@
         "type": "basicAttack",
         "target": "myTarget"
       }
-    ]
+    ],
+    "family": "wolves",
+    "role": "skirmisher"
   },
   {
     "id": "elderwild_lynx",
@@ -71,21 +85,38 @@
     "deck": [
       {
         "action": "pounce",
-        "count": 2
+        "count": 1
       },
       {
-        "action": "hamstring",
+        "action": "savage_maul",
+        "count": 1
+      },
+      {
+        "action": "stalk",
         "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "engage",
+        "type": "fleeBelowHp",
+        "hp": 15
+      },
+      {
+        "type": "useDefense",
+        "hp": 50,
         "target": "random"
       },
       {
+        "type": "useUtility",
+        "target": "weakest"
+      },
+      {
+        "type": "engage",
+        "target": "weakest"
+      },
+      {
         "type": "specialAttack",
-        "target": "myTarget"
+        "target": "weakest"
       },
       {
         "type": "basicAttack",
@@ -96,6 +127,22 @@
       {
         "table": "elderwild_lynx_drop",
         "chance": 0.15
+      }
+    ],
+    "family": "big_cats",
+    "role": "assassin",
+    "procs": [
+      {
+        "name": "Start Hidden",
+        "on": "battleStart",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "vanished",
+            "target": "self"
+          }
+        ],
+        "trait": true
       }
     ]
   },
@@ -108,15 +155,15 @@
     "description": "A moss-backed boar with tusks like sickles, who has never yet been told no.",
     "attributes": {
       "strength": 34,
-      "constitution": 34,
+      "constitution": 28,
       "agility": 21,
       "perception": 23
     },
     "attack": {
       "name": "Tusks",
       "damage": [
-        4,
-        8
+        3,
+        7
       ],
       "damageType": "piercing"
     },
@@ -128,12 +175,25 @@
       {
         "action": "bowl_over",
         "count": 1
+      },
+      {
+        "action": "gore",
+        "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 40,
         "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -142,6 +202,23 @@
       {
         "type": "basicAttack",
         "target": "myTarget"
+      }
+    ],
+    "family": "boars",
+    "role": "brute",
+    "procs": [
+      {
+        "name": "Last Charge",
+        "on": "death",
+        "chance": 0.5,
+        "effects": [
+          {
+            "type": "standUp",
+            "fraction": 0.1,
+            "text": "staggers back up for one last charge!"
+          }
+        ],
+        "trait": true
       }
     ]
   },
@@ -154,7 +231,7 @@
     "description": "A great elk whose antlers crackle with static before a storm.",
     "attributes": {
       "strength": 35,
-      "constitution": 35,
+      "constitution": 32,
       "agility": 22,
       "perception": 24
     },
@@ -162,24 +239,37 @@
       "name": "Antlers",
       "damage": [
         4,
-        8
+        7
       ],
       "damageType": "piercing"
     },
     "deck": [
       {
-        "action": "bowl_over",
+        "action": "tusk_charge",
         "count": 1
       },
       {
-        "action": "thunder_roll",
+        "action": "brace",
+        "count": 1
+      },
+      {
+        "action": "bowl_over",
         "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 40,
         "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -195,7 +285,9 @@
         "table": "storm_elk_stag_drop",
         "chance": 0.4
       }
-    ]
+    ],
+    "family": "grazers",
+    "role": "brute"
   },
   {
     "id": "elder_bear",
@@ -206,32 +298,45 @@
     "description": "A brown bear grown huge on the Elderwild's honey and boar, grey around the muzzle and scarred from a century of fights.",
     "attributes": {
       "strength": 37,
-      "constitution": 37,
+      "constitution": 30,
       "agility": 23,
       "perception": 25
     },
     "attack": {
       "name": "Maul",
       "damage": [
-        5,
-        9
+        4,
+        7
       ],
       "damageType": "slashing"
     },
     "deck": [
       {
         "action": "savage_maul",
-        "count": 2
+        "count": 1
       },
       {
-        "action": "earthshaker_stomp",
+        "action": "bowl_over",
+        "count": 1
+      },
+      {
+        "action": "bear_hug",
         "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 40,
         "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -240,6 +345,33 @@
       {
         "type": "basicAttack",
         "target": "myTarget"
+      }
+    ],
+    "family": "bears",
+    "role": "brute",
+    "procs": [
+      {
+        "name": "Frenzy",
+        "on": "bloodied",
+        "effects": [
+          {
+            "type": "setStance",
+            "stance": "offensive",
+            "target": "self"
+          },
+          {
+            "type": "addBuff",
+            "buff": "rallied",
+            "target": "self"
+          },
+          {
+            "type": "addBuff",
+            "buff": "frenzy",
+            "target": "self",
+            "stacks": 2
+          }
+        ],
+        "trait": true
       }
     ]
   },
@@ -254,35 +386,48 @@
       "strength": 28,
       "agility": 38,
       "dexterity": 38,
-      "constitution": 26,
+      "constitution": 20,
       "perception": 30
     },
     "attack": {
       "name": "Fangs",
       "damage": [
-        5,
-        9
+        4,
+        7
       ],
       "damageType": "poison"
     },
     "deck": [
       {
+        "action": "venom_fangs",
+        "count": 1
+      },
+      {
         "action": "hiss",
         "count": 1
       },
       {
-        "action": "bog_bite",
-        "count": 2
+        "action": "constrict",
+        "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 50,
         "target": "random"
       },
       {
+        "type": "useUtility",
+        "target": "weakest"
+      },
+      {
+        "type": "engage",
+        "target": "weakest"
+      },
+      {
         "type": "specialAttack",
-        "target": "myTarget"
+        "target": "weakest"
       },
       {
         "type": "basicAttack",
@@ -293,6 +438,23 @@
       {
         "table": "canopy_viper_drop",
         "chance": 0.15
+      }
+    ],
+    "family": "serpents",
+    "role": "assassin",
+    "procs": [
+      {
+        "name": "Venomous",
+        "on": "hit",
+        "chance": 0.35,
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "poisoned",
+            "target": "other"
+          }
+        ],
+        "trait": true
       }
     ]
   },
@@ -306,36 +468,53 @@
     "description": "The oldest boar in the Elderwild: half-blind, half-deaf, and still the most dangerous thing on four legs for a mile.",
     "attributes": {
       "strength": 46,
-      "constitution": 46,
+      "constitution": 38,
       "agility": 29,
       "perception": 31
     },
     "attack": {
       "name": "Great Tusks",
       "damage": [
-        6,
-        12
+        5,
+        10
       ],
       "damageType": "piercing"
     },
     "deck": [
       {
         "action": "tusk_charge",
-        "count": 2
+        "count": 1
+      },
+      {
+        "action": "bowl_over",
+        "count": 1
+      },
+      {
+        "action": "gore",
+        "count": 1
       },
       {
         "action": "earthshaker_stomp",
         "count": 1
       },
       {
-        "action": "bowl_over",
+        "action": "trample",
         "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 40,
         "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -351,6 +530,23 @@
         "table": "old_tusker_drop",
         "chance": 0.35
       }
+    ],
+    "family": "boars",
+    "role": "brute",
+    "procs": [
+      {
+        "name": "Last Charge",
+        "on": "death",
+        "chance": 0.5,
+        "effects": [
+          {
+            "type": "standUp",
+            "fraction": 0.1,
+            "text": "staggers back up for one last charge!"
+          }
+        ],
+        "trait": true
+      }
     ]
   },
   {
@@ -362,7 +558,7 @@
     "description": "A heap of moss, roots and old bones that heaves itself upright when something steps on it.",
     "attributes": {
       "strength": 25,
-      "constitution": 35,
+      "constitution": 24,
       "agility": 17,
       "perception": 21
     },
@@ -376,14 +572,22 @@
     },
     "deck": [
       {
-        "action": "entangling_roots",
+        "action": "briar_lash",
+        "count": 1
+      },
+      {
+        "action": "bowl_over",
         "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useUtility",
         "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "lowestHp"
       },
       {
         "type": "specialAttack",
@@ -393,7 +597,34 @@
         "type": "basicAttack",
         "target": "myTarget"
       }
-    ]
+    ],
+    "family": "briars",
+    "role": "swarm",
+    "procs": [
+      {
+        "name": "Thorns",
+        "on": "damaged",
+        "chance": 0.5,
+        "effects": [
+          {
+            "type": "damage",
+            "amount": [
+              1,
+              2
+            ],
+            "perLevel": 0.15,
+            "damageType": "piercing",
+            "target": "other"
+          }
+        ],
+        "trait": true
+      }
+    ],
+    "damageTypes": {
+      "fire": {
+        "resistance": -0.35
+      }
+    }
   },
   {
     "id": "bramble_horror",
@@ -419,13 +650,21 @@
     "deck": [
       {
         "action": "briar_lash",
-        "count": 2
+        "count": 1
+      },
+      {
+        "action": "pollen_cloud",
+        "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useUtility",
         "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "lowestHp"
       },
       {
         "type": "specialAttack",
@@ -441,7 +680,34 @@
         "table": "bramble_horror_drop",
         "chance": 0.4
       }
-    ]
+    ],
+    "family": "briars",
+    "role": "swarm",
+    "procs": [
+      {
+        "name": "Thorns",
+        "on": "damaged",
+        "chance": 0.5,
+        "effects": [
+          {
+            "type": "damage",
+            "amount": [
+              1,
+              2
+            ],
+            "perLevel": 0.15,
+            "damageType": "piercing",
+            "target": "other"
+          }
+        ],
+        "trait": true
+      }
+    ],
+    "damageTypes": {
+      "fire": {
+        "resistance": -0.35
+      }
+    }
   },
   {
     "id": "thornback_dryad",
@@ -466,24 +732,38 @@
     },
     "deck": [
       {
-        "action": "verdant_renewal",
+        "action": "briar_lash",
         "count": 1
       },
       {
-        "action": "entangling_roots",
+        "action": "pollen_cloud",
+        "count": 1
+      },
+      {
+        "action": "regrowth",
         "count": 1
       }
     ],
     "behaviors": [
       {
+        "type": "fleeBelowHp",
+        "hp": 20
+      },
+      {
         "type": "avoidMelee"
       },
       {
-        "type": "healAlly",
-        "hp": 50
+        "type": "buffAllies",
+        "target": "lowestHpShare"
       },
       {
-        "type": "buffAllies"
+        "type": "debuffEnemy",
+        "target": "strongest",
+        "chance": 60
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -493,7 +773,34 @@
         "type": "basicAttack",
         "target": "lowestHp"
       }
-    ]
+    ],
+    "family": "briars",
+    "role": "caster",
+    "procs": [
+      {
+        "name": "Thorns",
+        "on": "damaged",
+        "chance": 0.5,
+        "effects": [
+          {
+            "type": "damage",
+            "amount": [
+              1,
+              2
+            ],
+            "perLevel": 0.15,
+            "damageType": "piercing",
+            "target": "other"
+          }
+        ],
+        "trait": true
+      }
+    ],
+    "damageTypes": {
+      "fire": {
+        "resistance": -0.35
+      }
+    }
   },
   {
     "id": "wildwood_treant",
@@ -518,7 +825,11 @@
     },
     "deck": [
       {
-        "action": "earthshaker_stomp",
+        "action": "stoneskin",
+        "count": 1
+      },
+      {
+        "action": "entangling_roots",
         "count": 1
       },
       {
@@ -528,8 +839,17 @@
     ],
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 70,
         "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -539,7 +859,18 @@
         "type": "basicAttack",
         "target": "myTarget"
       }
-    ]
+    ],
+    "family": "wakened_trees",
+    "role": "tank",
+    "startingStance": "planted",
+    "damageTypes": {
+      "fire": {
+        "resistance": -0.35
+      },
+      "slashing": {
+        "resistance": -0.15
+      }
+    }
   },
   {
     "id": "rootwarden",
@@ -564,22 +895,31 @@
     },
     "deck": [
       {
+        "action": "stoneskin",
+        "count": 1
+      },
+      {
         "action": "entangling_roots",
         "count": 1
       },
       {
-        "action": "regrowth",
-        "count": 1
-      },
-      {
-        "action": "brace",
+        "action": "bowl_over",
         "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 70,
         "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -595,7 +935,18 @@
         "table": "rootwarden_drop",
         "chance": 0.15
       }
-    ]
+    ],
+    "family": "wakened_trees",
+    "role": "tank",
+    "startingStance": "planted",
+    "damageTypes": {
+      "fire": {
+        "resistance": -0.35
+      },
+      "slashing": {
+        "resistance": -0.15
+      }
+    }
   },
   {
     "id": "blossom_dryad",
@@ -620,36 +971,46 @@
     },
     "deck": [
       {
-        "action": "verdant_renewal",
-        "count": 1
-      },
-      {
         "action": "regrowth",
         "count": 1
       },
       {
-        "action": "briar_lash",
+        "action": "verdant_renewal",
+        "count": 1
+      },
+      {
+        "action": "pollen_cloud",
         "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "avoidMelee"
+        "type": "fleeBelowHp",
+        "hp": 20
       },
       {
         "type": "healAlly",
-        "hp": 50
+        "hp": 60,
+        "target": "lowestHpShare"
       },
       {
-        "type": "buffAllies"
+        "type": "avoidMelee"
+      },
+      {
+        "type": "buffAllies",
+        "target": "lowestHpShare"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
       },
       {
         "type": "specialAttack",
-        "target": "lowestHp"
+        "target": "random"
       },
       {
         "type": "basicAttack",
-        "target": "lowestHp"
+        "target": "random"
       }
     ],
     "extraLoot": [
@@ -657,7 +1018,34 @@
         "table": "blossom_dryad_drop",
         "chance": 0.15
       }
-    ]
+    ],
+    "family": "briars",
+    "role": "healer",
+    "procs": [
+      {
+        "name": "Thorns",
+        "on": "damaged",
+        "chance": 0.5,
+        "effects": [
+          {
+            "type": "damage",
+            "amount": [
+              1,
+              2
+            ],
+            "perLevel": 0.15,
+            "damageType": "piercing",
+            "target": "other"
+          }
+        ],
+        "trait": true
+      }
+    ],
+    "damageTypes": {
+      "fire": {
+        "resistance": -0.35
+      }
+    }
   },
   {
     "id": "ancient_treant",
@@ -683,11 +1071,19 @@
     },
     "deck": [
       {
-        "action": "earthshaker_stomp",
-        "count": 2
+        "action": "stoneskin",
+        "count": 1
       },
       {
         "action": "entangling_roots",
+        "count": 1
+      },
+      {
+        "action": "bowl_over",
+        "count": 1
+      },
+      {
+        "action": "uproot",
         "count": 1
       },
       {
@@ -697,8 +1093,17 @@
     ],
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 70,
         "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -714,7 +1119,18 @@
         "table": "ancient_treant_drop",
         "chance": 0.35
       }
-    ]
+    ],
+    "family": "wakened_trees",
+    "role": "tank",
+    "startingStance": "planted",
+    "damageTypes": {
+      "fire": {
+        "resistance": -0.35
+      },
+      "slashing": {
+        "resistance": -0.15
+      }
+    }
   },
   {
     "id": "glc_lumberjack",
@@ -741,12 +1157,25 @@
       {
         "action": "power_strike",
         "count": 1
+      },
+      {
+        "action": "cleave",
+        "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 40,
         "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -763,7 +1192,9 @@
         "faction": "greenwood_logging_co",
         "amount": -40
       }
-    ]
+    ],
+    "family": "glc_crews",
+    "role": "brute"
   },
   {
     "id": "glc_sawman",
@@ -789,18 +1220,27 @@
     },
     "deck": [
       {
-        "action": "hamstring",
+        "action": "power_strike",
         "count": 1
       },
       {
-        "action": "quick_jab",
+        "action": "cleave",
         "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 40,
         "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -817,7 +1257,9 @@
         "faction": "greenwood_logging_co",
         "amount": -40
       }
-    ]
+    ],
+    "family": "glc_crews",
+    "role": "brute"
   },
   {
     "id": "glc_surveyor",
@@ -847,13 +1289,30 @@
         "count": 1
       },
       {
-        "action": "snare_trap",
+        "action": "hunters_mark",
+        "count": 1
+      },
+      {
+        "action": "volatile_flask",
         "count": 1
       }
     ],
     "behaviors": [
       {
+        "type": "fleeBelowHp",
+        "hp": 20
+      },
+      {
         "type": "avoidMelee"
+      },
+      {
+        "type": "debuffEnemy",
+        "target": "strongest",
+        "chance": 50
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -870,7 +1329,9 @@
         "faction": "greenwood_logging_co",
         "amount": -40
       }
-    ]
+    ],
+    "family": "glc_crews",
+    "role": "archer"
   },
   {
     "id": "glc_company_guard",
@@ -899,7 +1360,7 @@
         "count": 1
       },
       {
-        "action": "brace",
+        "action": "hold_the_line",
         "count": 1
       },
       {
@@ -909,8 +1370,17 @@
     ],
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 70,
         "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -933,7 +1403,9 @@
         "table": "glc_company_guard_drop",
         "chance": 0.15
       }
-    ]
+    ],
+    "family": "glc_crews",
+    "role": "tank"
   },
   {
     "id": "glc_powder_man",
@@ -946,7 +1418,7 @@
       "dexterity": 35,
       "perception": 35,
       "agility": 26,
-      "constitution": 24
+      "constitution": 30
     },
     "attack": {
       "name": "Thrown Charge",
@@ -959,25 +1431,39 @@
     },
     "deck": [
       {
-        "action": "volatile_flask",
-        "count": 2
+        "action": "power_strike",
+        "count": 1
       },
       {
-        "action": "fireburst",
+        "action": "volatile_flask",
+        "count": 1
+      },
+      {
+        "action": "bowl_over",
         "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "avoidMelee"
+        "type": "useDefense",
+        "hp": 40,
+        "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
-        "target": "lowestHp"
+        "target": "myTarget"
       },
       {
         "type": "basicAttack",
-        "target": "lowestHp"
+        "target": "myTarget"
       }
     ],
     "faction": "greenwood_logging_co",
@@ -986,7 +1472,9 @@
         "faction": "greenwood_logging_co",
         "amount": -40
       }
-    ]
+    ],
+    "family": "glc_crews",
+    "role": "brute"
   },
   {
     "id": "glc_axe_master",
@@ -1015,14 +1503,27 @@
         "count": 1
       },
       {
+        "action": "cleave",
+        "count": 1
+      },
+      {
         "action": "sunder",
         "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 40,
         "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -1045,7 +1546,9 @@
         "table": "glc_axe_master_drop",
         "chance": 0.15
       }
-    ]
+    ],
+    "family": "glc_crews",
+    "role": "brute"
   },
   {
     "id": "glc_company_enforcer",
@@ -1079,11 +1582,32 @@
         "count": 1
       },
       {
-        "action": "shield_bash",
+        "action": "battle_orders",
+        "count": 1
+      },
+      {
+        "action": "shield_wall",
+        "count": 1
+      },
+      {
+        "action": "cleave",
         "count": 1
       }
     ],
     "behaviors": [
+      {
+        "type": "buffAllies",
+        "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
+      },
+      {
+        "type": "debuffEnemy",
+        "target": "strongest",
+        "chance": 50
+      },
       {
         "type": "engage",
         "target": "random"
@@ -1109,7 +1633,9 @@
         "table": "glc_company_enforcer_drop",
         "chance": 0.35
       }
-    ]
+    ],
+    "family": "glc_crews",
+    "role": "support"
   },
   {
     "id": "elderwild_great_owl",
@@ -1139,14 +1665,26 @@
         "count": 1
       },
       {
+        "action": "eye_peck",
+        "count": 1
+      },
+      {
         "action": "wing_buffet",
         "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "engage",
+        "type": "keepStance",
+        "stance": "flying"
+      },
+      {
+        "type": "useUtility",
         "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "lowestHpShare"
       },
       {
         "type": "specialAttack",
@@ -1156,7 +1694,10 @@
         "type": "basicAttack",
         "target": "myTarget"
       }
-    ]
+    ],
+    "family": "raptors",
+    "role": "skirmisher",
+    "flying": true
   },
   {
     "id": "thorn_sprite",
@@ -1182,18 +1723,18 @@
     },
     "deck": [
       {
-        "action": "bewildering_dust",
-        "count": 1
-      },
-      {
-        "action": "briar_lash",
+        "action": "backstab",
         "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useUtility",
         "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "lowestHp"
       },
       {
         "type": "specialAttack",
@@ -1210,7 +1751,9 @@
         "faction": "the_briar_court",
         "amount": -30
       }
-    ]
+    ],
+    "family": "gloom_sprites",
+    "role": "swarm"
   },
   {
     "id": "gloomkin",
@@ -1228,32 +1771,37 @@
     "attack": {
       "name": "Cold Touch",
       "damage": [
-        2,
-        5
+        3,
+        7
       ],
       "damageType": "dark"
     },
     "deck": [
       {
-        "action": "shadow_bolt",
+        "action": "backstab",
         "count": 1
       },
       {
-        "action": "searing_glimmer",
+        "action": "snuff_the_light",
         "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "avoidMelee"
+        "type": "useUtility",
+        "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "lowestHp"
       },
       {
         "type": "specialAttack",
-        "target": "lowestHp"
+        "target": "myTarget"
       },
       {
         "type": "basicAttack",
-        "target": "lowestHp"
+        "target": "myTarget"
       }
     ],
     "faction": "the_briar_court",
@@ -1268,7 +1816,9 @@
         "table": "gloomkin_drop",
         "chance": 0.4
       }
-    ]
+    ],
+    "family": "gloom_sprites",
+    "role": "swarm"
   },
   {
     "id": "redcap",
@@ -1279,7 +1829,7 @@
     "description": "A wizened fae with iron boots and a cap dyed in the blood of travellers, who must kill to keep it red.",
     "attributes": {
       "strength": 34,
-      "constitution": 34,
+      "constitution": 31,
       "agility": 21,
       "perception": 23
     },
@@ -1287,7 +1837,7 @@
       "name": "Iron Pike",
       "damage": [
         4,
-        8
+        7
       ],
       "damageType": "piercing"
     },
@@ -1303,12 +1853,21 @@
     ],
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 50,
         "target": "random"
       },
       {
+        "type": "useUtility",
+        "target": "weakest"
+      },
+      {
+        "type": "engage",
+        "target": "weakest"
+      },
+      {
         "type": "specialAttack",
-        "target": "myTarget"
+        "target": "weakest"
       },
       {
         "type": "basicAttack",
@@ -1326,6 +1885,31 @@
       {
         "table": "redcap_drop",
         "chance": 0.15
+      }
+    ],
+    "family": "redcaps",
+    "role": "assassin",
+    "procs": [
+      {
+        "name": "Dip the Cap",
+        "on": "kill",
+        "effects": [
+          {
+            "type": "heal",
+            "amount": [
+              3,
+              5
+            ],
+            "perLevel": 0.5,
+            "target": "self"
+          },
+          {
+            "type": "addBuff",
+            "buff": "frenzy",
+            "target": "self"
+          }
+        ],
+        "trait": true
       }
     ]
   },
@@ -1360,14 +1944,23 @@
         "count": 1
       },
       {
-        "action": "shield_bash",
+        "action": "briar_lash",
         "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 40,
         "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -1384,7 +1977,9 @@
         "faction": "the_briar_court",
         "amount": -30
       }
-    ]
+    ],
+    "family": "dusk_court",
+    "role": "brute"
   },
   {
     "id": "wisp_lord",
@@ -1402,24 +1997,45 @@
     "attack": {
       "name": "Searing Light",
       "damage": [
-        3,
-        6
+        4,
+        8
       ],
       "damageType": "light"
     },
     "deck": [
+      {
+        "action": "will_light",
+        "count": 1
+      },
       {
         "action": "hypnotic_pattern",
         "count": 1
       },
       {
         "action": "searing_glimmer",
-        "count": 2
+        "count": 1
       }
     ],
     "behaviors": [
       {
+        "type": "fleeBelowHp",
+        "hp": 20
+      },
+      {
         "type": "avoidMelee"
+      },
+      {
+        "type": "buffAllies",
+        "target": "lowestHpShare"
+      },
+      {
+        "type": "debuffEnemy",
+        "target": "strongest",
+        "chance": 60
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -1436,7 +2052,9 @@
         "faction": "the_briar_court",
         "amount": -30
       }
-    ]
+    ],
+    "family": "gloom_sprites",
+    "role": "caster"
   },
   {
     "id": "dusk_dryad",
@@ -1465,28 +2083,42 @@
         "count": 1
       },
       {
-        "action": "moon_dust",
+        "action": "regrowth",
+        "count": 1
+      },
+      {
+        "action": "hypnotic_pattern",
         "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "avoidMelee"
+        "type": "fleeBelowHp",
+        "hp": 20
       },
       {
         "type": "healAlly",
-        "hp": 50
+        "hp": 60,
+        "target": "lowestHpShare"
       },
       {
-        "type": "buffAllies"
+        "type": "avoidMelee"
+      },
+      {
+        "type": "buffAllies",
+        "target": "lowestHpShare"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
       },
       {
         "type": "specialAttack",
-        "target": "lowestHp"
+        "target": "random"
       },
       {
         "type": "basicAttack",
-        "target": "lowestHp"
+        "target": "random"
       }
     ],
     "faction": "the_briar_court",
@@ -1495,7 +2127,9 @@
         "faction": "the_briar_court",
         "amount": -30
       }
-    ]
+    ],
+    "family": "dusk_court",
+    "role": "healer"
   },
   {
     "id": "briar_huntsman",
@@ -1522,21 +2156,42 @@
     },
     "deck": [
       {
-        "action": "aimed_shot",
+        "action": "hunters_mark",
         "count": 1
       },
       {
-        "action": "hunters_mark",
+        "action": "snare_trap",
+        "count": 1
+      },
+      {
+        "action": "lockjaw",
         "count": 1
       },
       {
         "action": "killing_shot",
         "count": 1
+      },
+      {
+        "action": "sound_the_horn",
+        "count": 1
       }
     ],
     "behaviors": [
       {
+        "type": "fleeBelowHp",
+        "hp": 20
+      },
+      {
         "type": "avoidMelee"
+      },
+      {
+        "type": "debuffEnemy",
+        "target": "strongest",
+        "chance": 50
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -1559,7 +2214,9 @@
         "table": "briar_huntsman_drop",
         "chance": 0.35
       }
-    ]
+    ],
+    "family": "briar_hunt",
+    "role": "archer"
   },
   {
     "id": "ward_keeper",
@@ -1584,32 +2241,42 @@
     },
     "deck": [
       {
-        "action": "verdant_renewal",
+        "action": "regrowth",
         "count": 1
       },
       {
-        "action": "entangling_roots",
+        "action": "verdant_renewal",
         "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "avoidMelee"
+        "type": "fleeBelowHp",
+        "hp": 20
       },
       {
         "type": "healAlly",
-        "hp": 50
+        "hp": 60,
+        "target": "lowestHpShare"
       },
       {
-        "type": "buffAllies"
+        "type": "avoidMelee"
+      },
+      {
+        "type": "buffAllies",
+        "target": "lowestHpShare"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
       },
       {
         "type": "specialAttack",
-        "target": "lowestHp"
+        "target": "random"
       },
       {
         "type": "basicAttack",
-        "target": "lowestHp"
+        "target": "random"
       }
     ],
     "faction": "druidic_enclave",
@@ -1618,7 +2285,9 @@
         "faction": "druidic_enclave",
         "amount": -40
       }
-    ]
+    ],
+    "family": "enclave_druids",
+    "role": "healer"
   },
   {
     "id": "druid_bound_wolf",
@@ -1654,8 +2323,12 @@
     ],
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useUtility",
         "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "lowestHpShare"
       },
       {
         "type": "specialAttack",
@@ -1672,7 +2345,9 @@
         "faction": "druidic_enclave",
         "amount": -40
       }
-    ]
+    ],
+    "family": "enclave_druids",
+    "role": "skirmisher"
   },
   {
     "id": "raven_speaker",
@@ -1697,17 +2372,38 @@
     },
     "deck": [
       {
-        "action": "gale_blast",
+        "action": "entangling_roots",
         "count": 1
       },
       {
-        "action": "curse",
+        "action": "regrowth",
+        "count": 1
+      },
+      {
+        "action": "bear_shape",
         "count": 1
       }
     ],
     "behaviors": [
       {
+        "type": "fleeBelowHp",
+        "hp": 20
+      },
+      {
         "type": "avoidMelee"
+      },
+      {
+        "type": "buffAllies",
+        "target": "lowestHpShare"
+      },
+      {
+        "type": "debuffEnemy",
+        "target": "strongest",
+        "chance": 60
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -1730,7 +2426,9 @@
         "table": "raven_speaker_drop",
         "chance": 0.15
       }
-    ]
+    ],
+    "family": "enclave_druids",
+    "role": "caster"
   },
   {
     "id": "thornwarden_druid",
@@ -1763,22 +2461,38 @@
         "count": 1
       },
       {
-        "action": "stoneskin",
+        "action": "bear_shape",
         "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "engage",
-        "target": "random"
+        "type": "fleeBelowHp",
+        "hp": 20
+      },
+      {
+        "type": "avoidMelee"
+      },
+      {
+        "type": "buffAllies",
+        "target": "lowestHpShare"
+      },
+      {
+        "type": "debuffEnemy",
+        "target": "strongest",
+        "chance": 60
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
-        "target": "myTarget"
+        "target": "lowestHp"
       },
       {
         "type": "basicAttack",
-        "target": "myTarget"
+        "target": "lowestHp"
       }
     ],
     "faction": "druidic_enclave",
@@ -1787,7 +2501,9 @@
         "faction": "druidic_enclave",
         "amount": -40
       }
-    ]
+    ],
+    "family": "enclave_druids",
+    "role": "caster"
   },
   {
     "id": "storm_caller",
@@ -1812,17 +2528,38 @@
     },
     "deck": [
       {
+        "action": "gale_blast",
+        "count": 1
+      },
+      {
         "action": "lightning_lash",
         "count": 1
       },
       {
-        "action": "thunderclap",
+        "action": "bear_shape",
         "count": 1
       }
     ],
     "behaviors": [
       {
+        "type": "fleeBelowHp",
+        "hp": 20
+      },
+      {
         "type": "avoidMelee"
+      },
+      {
+        "type": "buffAllies",
+        "target": "lowestHpShare"
+      },
+      {
+        "type": "debuffEnemy",
+        "target": "strongest",
+        "chance": 60
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -1845,7 +2582,9 @@
         "table": "storm_caller_drop",
         "chance": 0.15
       }
-    ]
+    ],
+    "family": "enclave_druids",
+    "role": "caster"
   },
   {
     "id": "bear_shifter",
@@ -1870,26 +2609,46 @@
     },
     "deck": [
       {
-        "action": "bear_shape",
+        "action": "entangling_roots",
         "count": 1
       },
       {
-        "action": "savage_maul",
-        "count": 2
+        "action": "regrowth",
+        "count": 1
+      },
+      {
+        "action": "bear_shape",
+        "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "engage",
-        "target": "random"
+        "type": "fleeBelowHp",
+        "hp": 20
+      },
+      {
+        "type": "avoidMelee"
+      },
+      {
+        "type": "buffAllies",
+        "target": "lowestHpShare"
+      },
+      {
+        "type": "debuffEnemy",
+        "target": "strongest",
+        "chance": 60
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
-        "target": "myTarget"
+        "target": "lowestHp"
       },
       {
         "type": "basicAttack",
-        "target": "myTarget"
+        "target": "lowestHp"
       }
     ],
     "faction": "druidic_enclave",
@@ -1898,7 +2657,9 @@
         "faction": "druidic_enclave",
         "amount": -40
       }
-    ]
+    ],
+    "family": "enclave_druids",
+    "role": "caster"
   },
   {
     "id": "chosen_of_oruwen",
@@ -1924,7 +2685,11 @@
     },
     "deck": [
       {
-        "action": "earthshaker_stomp",
+        "action": "entangling_roots",
+        "count": 1
+      },
+      {
+        "action": "regrowth",
         "count": 1
       },
       {
@@ -1932,22 +2697,38 @@
         "count": 1
       },
       {
-        "action": "regrowth",
+        "action": "thunderclap",
         "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "engage",
-        "target": "random"
+        "type": "fleeBelowHp",
+        "hp": 20
+      },
+      {
+        "type": "avoidMelee"
+      },
+      {
+        "type": "buffAllies",
+        "target": "lowestHpShare"
+      },
+      {
+        "type": "debuffEnemy",
+        "target": "strongest",
+        "chance": 60
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
-        "target": "myTarget"
+        "target": "lowestHp"
       },
       {
         "type": "basicAttack",
-        "target": "myTarget"
+        "target": "lowestHp"
       }
     ],
     "faction": "druidic_enclave",
@@ -1962,7 +2743,9 @@
         "table": "chosen_of_oruwen_drop",
         "chance": 0.35
       }
-    ]
+    ],
+    "family": "enclave_druids",
+    "role": "caster"
   },
   {
     "id": "canopy_archer",
@@ -1975,13 +2758,13 @@
       "dexterity": 31,
       "perception": 31,
       "agility": 23,
-      "constitution": 21
+      "constitution": 17
     },
     "attack": {
       "name": "Longbow",
       "damage": [
-        3,
-        7
+        2,
+        6
       ],
       "damageType": "piercing",
       "ranged": true
@@ -1998,7 +2781,20 @@
     ],
     "behaviors": [
       {
+        "type": "fleeBelowHp",
+        "hp": 20
+      },
+      {
         "type": "avoidMelee"
+      },
+      {
+        "type": "debuffEnemy",
+        "target": "strongest",
+        "chance": 50
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -2015,7 +2811,9 @@
         "faction": "alithar",
         "amount": -40
       }
-    ]
+    ],
+    "family": "alithar_wardens",
+    "role": "archer"
   },
   {
     "id": "thorn_warden_elf",
@@ -2026,32 +2824,41 @@
     "description": "An elven warden with a tall shield of bark, who holds the narrow walkways of the Canopy Road.",
     "attributes": {
       "strength": 26,
-      "constitution": 37,
+      "constitution": 30,
       "agility": 18,
       "perception": 22
     },
     "attack": {
       "name": "Leaf-Blade Spear",
       "damage": [
-        4,
-        7
+        3,
+        6
       ],
       "damageType": "piercing"
     },
     "deck": [
       {
-        "action": "shield_wall",
+        "action": "shield_bash",
         "count": 1
       },
       {
-        "action": "intercept",
+        "action": "hold_the_line",
         "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 70,
         "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -2068,7 +2875,9 @@
         "faction": "alithar",
         "amount": -40
       }
-    ]
+    ],
+    "family": "alithar_wardens",
+    "role": "tank"
   },
   {
     "id": "bladedancer",
@@ -2081,14 +2890,14 @@
       "strength": 25,
       "agility": 34,
       "dexterity": 34,
-      "constitution": 23,
+      "constitution": 19,
       "perception": 27
     },
     "attack": {
       "name": "Twin Leaf-Blades",
       "damage": [
-        4,
-        8
+        3,
+        7
       ],
       "damageType": "slashing"
     },
@@ -2102,14 +2911,23 @@
         "count": 1
       },
       {
-        "action": "lunge",
+        "action": "quick_jab",
         "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 40,
         "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -2132,7 +2950,9 @@
         "table": "bladedancer_drop",
         "chance": 0.15
       }
-    ]
+    ],
+    "family": "alithar_wardens",
+    "role": "brute"
   },
   {
     "id": "owl_rider",
@@ -2145,31 +2965,44 @@
       "strength": 26,
       "agility": 35,
       "dexterity": 35,
-      "constitution": 24,
+      "constitution": 20,
       "perception": 28
     },
     "attack": {
       "name": "Lance",
       "damage": [
-        4,
-        8
+        3,
+        7
       ],
       "damageType": "piercing"
     },
     "deck": [
       {
-        "action": "dive",
+        "action": "flourish",
         "count": 1
       },
       {
-        "action": "lunge",
+        "action": "feint",
+        "count": 1
+      },
+      {
+        "action": "quick_jab",
         "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 40,
         "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -2186,7 +3019,9 @@
         "faction": "alithar",
         "amount": -40
       }
-    ]
+    ],
+    "family": "alithar_wardens",
+    "role": "brute"
   },
   {
     "id": "glade_mystic",
@@ -2198,45 +3033,59 @@
     "attributes": {
       "wisdom": 37,
       "intelligence": 29,
-      "constitution": 27,
+      "constitution": 22,
       "charisma": 27
     },
     "attack": {
       "name": "Moonlit Wand",
       "damage": [
-        3,
-        6
+        2,
+        5
       ],
       "damageType": "light"
     },
     "deck": [
       {
-        "action": "healing_light",
+        "action": "verdant_renewal",
         "count": 1
       },
       {
-        "action": "moon_dust",
+        "action": "regrowth",
+        "count": 1
+      },
+      {
+        "action": "purify",
         "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "avoidMelee"
+        "type": "fleeBelowHp",
+        "hp": 20
       },
       {
         "type": "healAlly",
-        "hp": 50
+        "hp": 60,
+        "target": "lowestHpShare"
       },
       {
-        "type": "buffAllies"
+        "type": "avoidMelee"
+      },
+      {
+        "type": "buffAllies",
+        "target": "lowestHpShare"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
       },
       {
         "type": "specialAttack",
-        "target": "lowestHp"
+        "target": "random"
       },
       {
         "type": "basicAttack",
-        "target": "lowestHp"
+        "target": "random"
       }
     ],
     "faction": "alithar",
@@ -2245,7 +3094,9 @@
         "faction": "alithar",
         "amount": -40
       }
-    ]
+    ],
+    "family": "alithar_wardens",
+    "role": "healer"
   },
   {
     "id": "alithari_huntress",
@@ -2258,20 +3109,24 @@
       "dexterity": 38,
       "perception": 38,
       "agility": 28,
-      "constitution": 26
+      "constitution": 21
     },
     "attack": {
       "name": "Great Bow",
       "damage": [
-        5,
-        9
+        4,
+        7
       ],
       "damageType": "piercing",
       "ranged": true
     },
     "deck": [
       {
-        "action": "killing_shot",
+        "action": "aimed_shot",
+        "count": 1
+      },
+      {
+        "action": "hunters_mark",
         "count": 1
       },
       {
@@ -2281,7 +3136,20 @@
     ],
     "behaviors": [
       {
+        "type": "fleeBelowHp",
+        "hp": 20
+      },
+      {
         "type": "avoidMelee"
+      },
+      {
+        "type": "debuffEnemy",
+        "target": "strongest",
+        "chance": 50
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -2304,7 +3172,9 @@
         "table": "alithari_huntress_drop",
         "chance": 0.15
       }
-    ]
+    ],
+    "family": "alithar_wardens",
+    "role": "archer"
   },
   {
     "id": "sentinel_captain",
@@ -2316,15 +3186,15 @@
     "description": "A captain of Alithar's sentinels, centuries old and entirely unimpressed by humans.",
     "attributes": {
       "strength": 46,
-      "constitution": 46,
+      "constitution": 38,
       "agility": 29,
       "perception": 31
     },
     "attack": {
       "name": "Leaf-Glaive",
       "damage": [
-        6,
-        12
+        5,
+        10
       ],
       "damageType": "slashing"
     },
@@ -2334,15 +3204,36 @@
         "count": 1
       },
       {
-        "action": "shield_bash",
+        "action": "power_strike",
         "count": 1
       },
       {
-        "action": "power_strike",
+        "action": "battle_orders",
+        "count": 1
+      },
+      {
+        "action": "shield_wall",
+        "count": 1
+      },
+      {
+        "action": "killing_shot",
         "count": 1
       }
     ],
     "behaviors": [
+      {
+        "type": "buffAllies",
+        "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
+      },
+      {
+        "type": "debuffEnemy",
+        "target": "strongest",
+        "chance": 50
+      },
       {
         "type": "engage",
         "target": "random"
@@ -2368,6 +3259,8 @@
         "table": "sentinel_captain_drop",
         "chance": 0.35
       }
-    ]
+    ],
+    "family": "alithar_wardens",
+    "role": "support"
   }
 ]

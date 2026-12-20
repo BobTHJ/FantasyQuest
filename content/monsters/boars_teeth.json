@@ -2,8 +2,17 @@
   {
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 70,
         "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -37,11 +46,15 @@
     },
     "deck": [
       {
-        "action": "brace",
+        "action": "shield_bash",
         "count": 1
       },
       {
-        "action": "power_strike",
+        "action": "hold_the_line",
+        "count": 1
+      },
+      {
+        "action": "taunt",
         "count": 1
       }
     ],
@@ -69,12 +82,32 @@
         "faction": "greyhelm_dwarves",
         "amount": 15
       }
-    ]
+    ],
+    "family": "iron_tusk_legion",
+    "role": "tank",
+    "startingStance": "planted"
   },
   {
     "behaviors": [
       {
+        "type": "fleeBelowHp",
+        "hp": 20
+      },
+      {
         "type": "avoidMelee"
+      },
+      {
+        "type": "buffAllies",
+        "target": "lowestHpShare"
+      },
+      {
+        "type": "debuffEnemy",
+        "target": "strongest",
+        "chance": 60
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -82,11 +115,7 @@
       },
       {
         "type": "basicAttack",
-        "target": "random"
-      },
-      {
-        "type": "engage",
-        "target": "random"
+        "target": "lowestHp"
       }
     ],
     "id": "iron_tusk_warcaster",
@@ -111,11 +140,15 @@
     },
     "deck": [
       {
-        "action": "firebolt",
-        "count": 2
+        "action": "frost_shard",
+        "count": 1
       },
       {
-        "action": "arcane_shield",
+        "action": "slow",
+        "count": 1
+      },
+      {
+        "action": "hold_the_line",
         "count": 1
       }
     ],
@@ -142,10 +175,26 @@
         "faction": "greyhelm_dwarves",
         "amount": 15
       }
-    ]
+    ],
+    "family": "iron_tusk_legion",
+    "role": "caster",
+    "startingStance": "planted"
   },
   {
     "behaviors": [
+      {
+        "type": "buffAllies",
+        "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
+      },
+      {
+        "type": "debuffEnemy",
+        "target": "strongest",
+        "chance": 50
+      },
       {
         "type": "engage",
         "target": "random"
@@ -184,14 +233,22 @@
     "deck": [
       {
         "action": "rallying_shout",
-        "count": 2
+        "count": 1
       },
       {
         "action": "power_strike",
         "count": 1
       },
       {
-        "action": "shield_bash",
+        "action": "battle_orders",
+        "count": 1
+      },
+      {
+        "action": "shield_wall",
+        "count": 1
+      },
+      {
+        "action": "intercept",
         "count": 1
       }
     ],
@@ -224,13 +281,25 @@
         "faction": "greyhelm_dwarves",
         "amount": 30
       }
-    ]
+    ],
+    "family": "iron_tusk_legion",
+    "role": "support",
+    "startingStance": "planted"
   },
   {
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 40,
         "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -252,21 +321,29 @@
     "description": "A shaggy black boar as tall as a pony, with iron caps on its tusks, bred by the Iron Tusk for the charge.",
     "attributes": {
       "strength": 36,
-      "constitution": 36,
+      "constitution": 30,
       "agility": 22
     },
     "attack": {
       "name": "Tusks",
       "damage": [
-        4,
-        8
+        3,
+        7
       ],
       "damageType": "piercing"
     },
     "deck": [
       {
+        "action": "tusk_charge",
+        "count": 1
+      },
+      {
         "action": "bowl_over",
-        "count": 2
+        "count": 1
+      },
+      {
+        "action": "gore",
+        "count": 1
       }
     ],
     "extraLoot": [
@@ -278,17 +355,43 @@
         "table": "trolls_knucklebone_drop",
         "chance": 0.02
       }
+    ],
+    "family": "boars",
+    "role": "brute",
+    "procs": [
+      {
+        "name": "Last Charge",
+        "on": "death",
+        "chance": 0.5,
+        "effects": [
+          {
+            "type": "standUp",
+            "fraction": 0.1,
+            "text": "staggers back up for one last charge!"
+          }
+        ],
+        "trait": true
+      }
     ]
   },
   {
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 50,
         "target": "random"
       },
       {
+        "type": "useUtility",
+        "target": "weakest"
+      },
+      {
+        "type": "engage",
+        "target": "weakest"
+      },
+      {
         "type": "specialAttack",
-        "target": "myTarget"
+        "target": "weakest"
       },
       {
         "type": "basicAttack",
@@ -305,21 +408,25 @@
     "attributes": {
       "strength": 36,
       "agility": 30,
-      "constitution": 32,
+      "constitution": 26,
       "perception": 32
     },
     "attack": {
       "name": "Spiked Club",
       "damage": [
-        4,
-        8
+        3,
+        7
       ],
       "damageType": "bludgeoning"
     },
     "deck": [
       {
         "action": "backstab",
-        "count": 2
+        "count": 1
+      },
+      {
+        "action": "feint",
+        "count": 1
       },
       {
         "action": "hamstring",
@@ -335,24 +442,49 @@
         "faction": "greyhelm_dwarves",
         "amount": 15
       }
+    ],
+    "family": "hollow_eye_clan",
+    "role": "assassin",
+    "procs": [
+      {
+        "name": "Start Hidden",
+        "on": "battleStart",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "vanished",
+            "target": "self"
+          }
+        ],
+        "trait": true
+      }
     ]
   },
   {
     "behaviors": [
       {
+        "type": "fleeBelowHp",
+        "hp": 20
+      },
+      {
         "type": "avoidMelee"
       },
       {
+        "type": "debuffEnemy",
+        "target": "strongest",
+        "chance": 50
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
+      },
+      {
         "type": "specialAttack",
-        "target": "random"
+        "target": "lowestHp"
       },
       {
         "type": "basicAttack",
-        "target": "random"
-      },
-      {
-        "type": "engage",
-        "target": "random"
+        "target": "lowestHp"
       }
     ],
     "id": "hollow_eye_trapper",
@@ -366,25 +498,30 @@
       "strength": 30,
       "agility": 32,
       "dexterity": 30,
-      "perception": 30
+      "perception": 30,
+      "constitution": 13
     },
     "attack": {
       "name": "Javelin",
       "damage": [
-        3,
-        7
+        2,
+        6
       ],
       "damageType": "piercing",
       "ranged": true
     },
     "deck": [
       {
-        "action": "aimed_shot",
+        "action": "net",
         "count": 1
       },
       {
-        "action": "hamstring",
-        "count": 2
+        "action": "snare_trap",
+        "count": 1
+      },
+      {
+        "action": "hunters_mark",
+        "count": 1
       }
     ],
     "reputation": [
@@ -396,17 +533,38 @@
         "faction": "greyhelm_dwarves",
         "amount": 10
       }
+    ],
+    "family": "hollow_eye_clan",
+    "role": "archer",
+    "procs": [
+      {
+        "name": "Start Hidden",
+        "on": "battleStart",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "vanished",
+            "target": "self"
+          }
+        ],
+        "trait": true
+      }
     ]
   },
   {
     "behaviors": [
       {
-        "type": "fleeBelowHp",
-        "hp": 25
+        "type": "useDefense",
+        "hp": 40,
+        "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
       },
       {
         "type": "engage",
-        "target": "random"
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -440,10 +598,14 @@
     "deck": [
       {
         "action": "quick_jab",
-        "count": 2
+        "count": 1
       },
       {
-        "action": "backstab",
+        "action": "hamstring",
+        "count": 1
+      },
+      {
+        "action": "power_strike",
         "count": 1
       }
     ],
@@ -456,28 +618,60 @@
         "faction": "kings_guard",
         "amount": 20
       }
+    ],
+    "family": "gnawbone_tribe",
+    "role": "brute",
+    "procs": [
+      {
+        "name": "Frenzy",
+        "on": "bloodied",
+        "effects": [
+          {
+            "type": "setStance",
+            "stance": "offensive",
+            "target": "self"
+          },
+          {
+            "type": "addBuff",
+            "buff": "rallied",
+            "target": "self"
+          },
+          {
+            "type": "addBuff",
+            "buff": "frenzy",
+            "target": "self",
+            "stacks": 2
+          }
+        ],
+        "trait": true
+      }
     ]
   },
   {
     "behaviors": [
       {
+        "type": "fleeBelowHp",
+        "hp": 20
+      },
+      {
         "type": "avoidMelee"
       },
       {
-        "type": "fleeBelowHp",
-        "hp": 25
+        "type": "debuffEnemy",
+        "target": "strongest",
+        "chance": 50
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
-        "target": "random"
+        "target": "lowestHp"
       },
       {
         "type": "basicAttack",
-        "target": "random"
-      },
-      {
-        "type": "engage",
-        "target": "random"
+        "target": "lowestHp"
       }
     ],
     "id": "gnawbone_slinger",
@@ -495,8 +689,8 @@
     "attack": {
       "name": "Sling",
       "damage": [
-        3,
-        6
+        4,
+        8
       ],
       "damageType": "bludgeoning",
       "ranged": true
@@ -504,7 +698,15 @@
     "deck": [
       {
         "action": "aimed_shot",
-        "count": 2
+        "count": 1
+      },
+      {
+        "action": "hunters_mark",
+        "count": 1
+      },
+      {
+        "action": "snare_trap",
+        "count": 1
       }
     ],
     "reputation": [
@@ -515,6 +717,33 @@
       {
         "faction": "kings_guard",
         "amount": 20
+      }
+    ],
+    "family": "gnawbone_tribe",
+    "role": "archer",
+    "procs": [
+      {
+        "name": "Frenzy",
+        "on": "bloodied",
+        "effects": [
+          {
+            "type": "setStance",
+            "stance": "offensive",
+            "target": "self"
+          },
+          {
+            "type": "addBuff",
+            "buff": "rallied",
+            "target": "self"
+          },
+          {
+            "type": "addBuff",
+            "buff": "frenzy",
+            "target": "self",
+            "stacks": 2
+          }
+        ],
+        "trait": true
       }
     ]
   },
@@ -579,13 +808,29 @@
         "faction": "pale_lanterns",
         "amount": -50
       }
+    ],
+    "family": "tithed",
+    "role": "healer",
+    "signature": [
+      "grave_touch",
+      "curse",
+      "mending_prayer"
     ]
   },
   {
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 40,
         "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -617,19 +862,30 @@
     },
     "deck": [
       {
-        "action": "grave_touch",
+        "action": "power_strike",
+        "count": 1
+      },
+      {
+        "action": "hold_the_line",
+        "count": 1
+      },
+      {
+        "action": "aimed_shot",
         "count": 1
       }
     ],
     "damageTypes": {
       "dark": {
-        "resistance": 0.5
+        "resistance": 0.3
       },
       "light": {
-        "resistance": -0.4
+        "resistance": -0.3
       },
       "fire": {
         "resistance": -0.2
+      },
+      "poison": {
+        "resistance": 0.5
       }
     },
     "reputation": [
@@ -637,10 +893,41 @@
         "faction": "hollow_crown",
         "amount": -10
       }
+    ],
+    "family": "tithed",
+    "role": "brute",
+    "startingStance": "planted",
+    "procs": [
+      {
+        "name": "In Step",
+        "on": "battleStart",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "rallied",
+            "target": "allies",
+            "chance": 0.5
+          }
+        ],
+        "trait": true
+      }
     ]
   },
   {
     "behaviors": [
+      {
+        "type": "buffAllies",
+        "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
+      },
+      {
+        "type": "debuffEnemy",
+        "target": "strongest",
+        "chance": 50
+      },
       {
         "type": "engage",
         "target": "random"
@@ -678,11 +965,23 @@
     },
     "deck": [
       {
-        "action": "cinder_lash",
-        "count": 2
+        "action": "rallying_shout",
+        "count": 1
       },
       {
-        "action": "rallying_shout",
+        "action": "power_strike",
+        "count": 1
+      },
+      {
+        "action": "battle_orders",
+        "count": 1
+      },
+      {
+        "action": "shield_wall",
+        "count": 1
+      },
+      {
+        "action": "intercept",
         "count": 1
       }
     ],
@@ -714,13 +1013,24 @@
         "faction": "pale_lanterns",
         "amount": 30
       }
-    ]
+    ],
+    "family": "iron_tusk_legion",
+    "role": "support",
+    "startingStance": "planted"
   },
   {
     "behaviors": [
       {
-        "type": "engage",
+        "type": "keepStance",
+        "stance": "flying"
+      },
+      {
+        "type": "useUtility",
         "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "lowestHpShare"
       },
       {
         "type": "specialAttack",
@@ -759,11 +1069,17 @@
         "count": 1
       },
       {
+        "action": "eye_peck",
+        "count": 1
+      },
+      {
         "action": "wing_buffet",
         "count": 1
       }
     ],
-    "flying": true
+    "flying": true,
+    "family": "raptors",
+    "role": "skirmisher"
   },
   {
     "id": "legate_vorkh",
@@ -795,11 +1111,27 @@
     "deck": [
       {
         "action": "rallying_shout",
-        "count": 2
+        "count": 1
       },
       {
         "action": "power_strike",
-        "count": 2
+        "count": 1
+      },
+      {
+        "action": "vorkhs_testudo",
+        "count": 1
+      },
+      {
+        "action": "battle_orders",
+        "count": 1
+      },
+      {
+        "action": "shield_wall",
+        "count": 1
+      },
+      {
+        "action": "club_sweep",
+        "count": 1
       }
     ],
     "damageTypes": {
@@ -862,6 +1194,15 @@
     ],
     "behaviors": [
       {
+        "type": "useDefense",
+        "hp": 70,
+        "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
+      },
+      {
         "type": "engage",
         "target": "strongest"
       },
@@ -873,6 +1214,11 @@
         "type": "basicAttack",
         "target": "myTarget"
       }
+    ],
+    "family": "iron_tusk_legion",
+    "role": "support",
+    "signature": [
+      "vorkhs_testudo"
     ]
   },
   {
@@ -904,14 +1250,22 @@
     "deck": [
       {
         "action": "backstab",
-        "count": 2
+        "count": 1
       },
       {
         "action": "savage_maul",
-        "count": 2
+        "count": 1
       },
       {
         "action": "hamstring",
+        "count": 1
+      },
+      {
+        "action": "the_hush",
+        "count": 1
+      },
+      {
+        "action": "net",
         "count": 1
       }
     ],
@@ -953,6 +1307,10 @@
     ],
     "behaviors": [
       {
+        "type": "useUtility",
+        "target": "strongest"
+      },
+      {
         "type": "engage",
         "target": "strongest"
       },
@@ -964,17 +1322,22 @@
         "type": "basicAttack",
         "target": "myTarget"
       }
+    ],
+    "family": "hollow_eye_clan",
+    "role": "assassin",
+    "signature": [
+      "the_hush"
     ]
   },
   {
     "behaviors": [
       {
-        "type": "fleeBelowHp",
-        "hp": 15
+        "type": "useUtility",
+        "target": "random"
       },
       {
         "type": "engage",
-        "target": "random"
+        "target": "lowestHpShare"
       },
       {
         "type": "specialAttack",
@@ -1011,11 +1374,15 @@
     },
     "deck": [
       {
+        "action": "pounce",
+        "count": 1
+      },
+      {
         "action": "hamstring",
         "count": 1
       },
       {
-        "action": "lunge",
+        "action": "flank",
         "count": 1
       }
     ],
@@ -1031,10 +1398,40 @@
       "skinning": {
         "table": "pk_snow_wolf_skins"
       }
-    }
+    },
+    "family": "wolves",
+    "role": "skirmisher",
+    "procs": [
+      {
+        "name": "Frost Bite",
+        "on": "hit",
+        "chance": 0.3,
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "chilled",
+            "target": "other"
+          }
+        ],
+        "trait": true
+      }
+    ]
   },
   {
     "behaviors": [
+      {
+        "type": "buffAllies",
+        "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
+      },
+      {
+        "type": "debuffEnemy",
+        "target": "strongest",
+        "chance": 50
+      },
       {
         "type": "engage",
         "target": "random"
@@ -1074,15 +1471,23 @@
     },
     "deck": [
       {
-        "action": "hamstring",
-        "count": 2
-      },
-      {
-        "action": "savage_maul",
+        "action": "pounce",
         "count": 1
       },
       {
-        "action": "howl",
+        "action": "hamstring",
+        "count": 1
+      },
+      {
+        "action": "flank",
+        "count": 1
+      },
+      {
+        "action": "rallying_howl",
+        "count": 1
+      },
+      {
+        "action": "pack_howl",
         "count": 1
       }
     ],
@@ -1107,6 +1512,30 @@
             "text": "comes running out of the snow"
           }
         ]
+      },
+      {
+        "name": "Pack Leader",
+        "on": "death",
+        "effects": [
+          {
+            "type": "rout",
+            "chance": 0.4
+          }
+        ],
+        "trait": true
+      },
+      {
+        "name": "Frost Bite",
+        "on": "hit",
+        "chance": 0.3,
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "chilled",
+            "target": "other"
+          }
+        ],
+        "trait": true
       }
     ],
     "skillLoot": {
@@ -1120,17 +1549,28 @@
         "table": "uncommon_gear",
         "chance": 0.5
       }
-    ]
+    ],
+    "family": "wolves",
+    "role": "support"
   },
   {
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 50,
         "target": "random"
       },
       {
+        "type": "useUtility",
+        "target": "weakest"
+      },
+      {
+        "type": "engage",
+        "target": "weakest"
+      },
+      {
         "type": "specialAttack",
-        "target": "myTarget"
+        "target": "weakest"
       },
       {
         "type": "basicAttack",
@@ -1150,7 +1590,8 @@
       "agility": 40,
       "dexterity": 34,
       "strength": 30,
-      "perception": 36
+      "perception": 36,
+      "constitution": 16
     },
     "attack": {
       "name": "Claws",
@@ -1162,11 +1603,15 @@
     },
     "deck": [
       {
-        "action": "lunge",
-        "count": 2
+        "action": "pounce",
+        "count": 1
       },
       {
-        "action": "backstab",
+        "action": "savage_maul",
+        "count": 1
+      },
+      {
+        "action": "stalk",
         "count": 1
       }
     ],
@@ -1180,13 +1625,38 @@
         "table": "snow_leopard_drop",
         "chance": 0.15
       }
+    ],
+    "family": "big_cats",
+    "role": "assassin",
+    "procs": [
+      {
+        "name": "Start Hidden",
+        "on": "battleStart",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "vanished",
+            "target": "self"
+          }
+        ],
+        "trait": true
+      }
     ]
   },
   {
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 40,
         "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -1206,20 +1676,28 @@
     "attack": {
       "name": "Fists",
       "damage": [
-        4,
-        8
+        3,
+        7
       ],
       "damageType": "bludgeoning"
     },
     "deck": [
       {
+        "action": "hurl",
+        "count": 1
+      },
+      {
         "action": "bowl_over",
+        "count": 1
+      },
+      {
+        "action": "roar",
         "count": 1
       }
     ],
     "damageTypes": {
       "frost": {
-        "resistance": 0.8
+        "resistance": 0.3
       },
       "fire": {
         "resistance": -0.3
@@ -1229,13 +1707,27 @@
       "skinning": {
         "table": "pk_yeti_skins"
       }
+    },
+    "family": "yetis_and_apes",
+    "role": "brute",
+    "attributes": {
+      "constitution": 33
     }
   },
   {
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 40,
         "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -1256,23 +1748,31 @@
     "description": "A full-grown yeti: half again as tall as a man, white-furred and blue-faced, roaring loud enough to bring down snow.",
     "attributes": {
       "strength": 40,
-      "constitution": 46
+      "constitution": 38
     },
     "attack": {
       "name": "Crushing Fists",
       "damage": [
-        5,
-        9
+        4,
+        7
       ],
       "damageType": "bludgeoning"
     },
     "deck": [
       {
-        "action": "savage_maul",
+        "action": "hurl",
         "count": 1
       },
       {
         "action": "bowl_over",
+        "count": 1
+      },
+      {
+        "action": "roar",
+        "count": 1
+      },
+      {
+        "action": "bear_hug",
         "count": 1
       },
       {
@@ -1282,7 +1782,7 @@
     ],
     "damageTypes": {
       "frost": {
-        "resistance": 0.9
+        "resistance": 0.3
       },
       "fire": {
         "resistance": -0.3
@@ -1299,21 +1799,43 @@
         "table": "trolls_knucklebone_drop",
         "chance": 0.03
       }
-    ]
+    ],
+    "family": "yetis_and_apes",
+    "role": "brute"
   },
   {
     "behaviors": [
       {
-        "type": "engage",
-        "target": "random"
+        "type": "keepStance",
+        "stance": "flying"
+      },
+      {
+        "type": "fleeBelowHp",
+        "hp": 20
+      },
+      {
+        "type": "avoidMelee"
+      },
+      {
+        "type": "buffAllies",
+        "target": "lowestHpShare"
+      },
+      {
+        "type": "debuffEnemy",
+        "target": "strongest",
+        "chance": 60
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
-        "target": "myTarget"
+        "target": "lowestHp"
       },
       {
         "type": "basicAttack",
-        "target": "myTarget"
+        "target": "lowestHp"
       }
     ],
     "id": "rime_wraith",
@@ -1325,7 +1847,8 @@
     "attributes": {
       "intelligence": 34,
       "wisdom": 30,
-      "agility": 32
+      "agility": 32,
+      "constitution": 17
     },
     "attack": {
       "name": "Freezing Touch",
@@ -1337,11 +1860,15 @@
     },
     "deck": [
       {
-        "action": "mournful_wail",
+        "action": "frost_shard",
         "count": 1
       },
       {
-        "action": "frost_shard",
+        "action": "grave_touch",
+        "count": 1
+      },
+      {
+        "action": "mournful_wail",
         "count": 1
       }
     ],
@@ -1350,13 +1877,19 @@
         "resistance": 0.5
       },
       "frost": {
-        "resistance": 1
+        "resistance": 0.5
       },
       "fire": {
-        "resistance": -0.4
+        "resistance": -0.3
       },
       "light": {
         "resistance": -0.3
+      },
+      "poison": {
+        "resistance": 0.5
+      },
+      "dark": {
+        "resistance": 0.3
       }
     },
     "flying": true,
@@ -1372,14 +1905,33 @@
             "target": "other"
           }
         ]
+      },
+      {
+        "name": "Grave Chill",
+        "on": "round",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "chilled",
+            "target": "enemies",
+            "chance": 0.3
+          }
+        ],
+        "trait": true
       }
-    ]
+    ],
+    "family": "frozen_dead",
+    "role": "caster"
   },
   {
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useUtility",
         "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "lowestHp"
       },
       {
         "type": "specialAttack",
@@ -1413,16 +1965,24 @@
     },
     "deck": [
       {
-        "action": "frost_shard",
+        "action": "drone_sting",
+        "count": 1
+      },
+      {
+        "action": "snowball",
+        "count": 1
+      },
+      {
+        "action": "burrow",
         "count": 1
       }
     ],
     "damageTypes": {
       "frost": {
-        "resistance": 0.8
+        "resistance": 0.4
       },
       "fire": {
-        "resistance": -0.4
+        "resistance": -0.3
       }
     },
     "procs": [
@@ -1437,14 +1997,50 @@
             "target": "other"
           }
         ]
+      },
+      {
+        "name": "Frozen Ground",
+        "on": "battleStart",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "chilled",
+            "target": "enemies",
+            "chance": 0.4
+          }
+        ],
+        "trait": true
+      },
+      {
+        "name": "Frost Bite",
+        "on": "hit",
+        "chance": 0.3,
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "chilled",
+            "target": "other"
+          }
+        ],
+        "trait": true
       }
-    ]
+    ],
+    "family": "ice_crawlers",
+    "role": "swarm"
   },
   {
     "behaviors": [
       {
-        "type": "engage",
+        "type": "keepStance",
+        "stance": "flying"
+      },
+      {
+        "type": "useUtility",
         "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "lowestHpShare"
       },
       {
         "type": "specialAttack",
@@ -1465,28 +2061,28 @@
     "attributes": {
       "strength": 42,
       "agility": 40,
-      "constitution": 42,
+      "constitution": 38,
       "perception": 40
     },
     "attack": {
       "name": "Raking Talons",
       "damage": [
-        6,
-        10
+        5,
+        9
       ],
       "damageType": "slashing"
     },
     "deck": [
       {
         "action": "dive",
-        "count": 2
-      },
-      {
-        "action": "hailstorm",
         "count": 1
       },
       {
-        "action": "wing_buffet",
+        "action": "tail_sting",
+        "count": 1
+      },
+      {
+        "action": "frost_breath",
         "count": 1
       }
     ],
@@ -1513,13 +2109,24 @@
         ],
         "chance": 0.8
       }
-    ]
+    ],
+    "family": "drakes",
+    "role": "skirmisher"
   },
   {
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 70,
         "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -1540,19 +2147,31 @@
     "attack": {
       "name": "Tusks",
       "damage": [
-        7,
-        12
+        6,
+        11
       ],
       "damageType": "piercing"
     },
     "deck": [
       {
+        "action": "tusk_charge",
+        "count": 1
+      },
+      {
+        "action": "brace",
+        "count": 1
+      },
+      {
         "action": "bowl_over",
-        "count": 2
+        "count": 1
       },
       {
         "action": "earthshaker_stomp",
-        "count": 2
+        "count": 1
+      },
+      {
+        "action": "trample_charge",
+        "count": 1
       }
     ],
     "damageTypes": {
@@ -1579,6 +2198,11 @@
         "table": "pk_yeti_skins",
         "rolls": 2
       }
+    },
+    "family": "grazers",
+    "role": "tank",
+    "attributes": {
+      "constitution": 50
     }
   },
   {
@@ -1617,6 +2241,18 @@
       },
       {
         "action": "howl",
+        "count": 1
+      },
+      {
+        "action": "whitemanes_avalanche",
+        "count": 1
+      },
+      {
+        "action": "hurl",
+        "count": 1
+      },
+      {
+        "action": "bear_hug",
         "count": 1
       }
     ],
@@ -1680,6 +2316,10 @@
     ],
     "behaviors": [
       {
+        "type": "useUtility",
+        "target": "strongest"
+      },
+      {
         "type": "engage",
         "target": "strongest"
       },
@@ -1691,6 +2331,11 @@
         "type": "basicAttack",
         "target": "myTarget"
       }
+    ],
+    "family": "yetis_and_apes",
+    "role": "brute",
+    "signature": [
+      "whitemanes_avalanche"
     ]
   },
   {
@@ -1726,7 +2371,7 @@
       },
       {
         "action": "wing_buffet",
-        "count": 2
+        "count": 1
       },
       {
         "action": "glass_breath",
@@ -1734,6 +2379,14 @@
       },
       {
         "action": "dive",
+        "count": 1
+      },
+      {
+        "action": "frost_breath",
+        "count": 1
+      },
+      {
+        "action": "tail_sting",
         "count": 1
       }
     ],
@@ -1843,17 +2496,31 @@
         "type": "basicAttack",
         "target": "myTarget"
       }
+    ],
+    "family": "drakes",
+    "role": "brute",
+    "signature": [
+      "frost_breath"
     ]
   },
   {
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 50,
         "target": "random"
       },
       {
+        "type": "useUtility",
+        "target": "weakest"
+      },
+      {
+        "type": "engage",
+        "target": "weakest"
+      },
+      {
         "type": "specialAttack",
-        "target": "myTarget"
+        "target": "weakest"
       },
       {
         "type": "basicAttack",
@@ -1868,19 +2535,27 @@
     "description": "The skeleton of a goblin miner, still swinging its pick at the rock, still digging the Hollow King's tunnels a hundred years after it died.",
     "attributes": {
       "strength": 32,
-      "constitution": 30
+      "constitution": 27
     },
     "attack": {
       "name": "Rusted Pick",
       "damage": [
         4,
-        7
+        6
       ],
       "damageType": "piercing"
     },
     "deck": [
       {
-        "action": "power_strike",
+        "action": "burrow",
+        "count": 1
+      },
+      {
+        "action": "paralysing_claws",
+        "count": 1
+      },
+      {
+        "action": "savage_maul",
         "count": 1
       }
     ],
@@ -1896,6 +2571,12 @@
       },
       "light": {
         "resistance": -0.3
+      },
+      "poison": {
+        "resistance": 0.5
+      },
+      "dark": {
+        "resistance": 0.3
       }
     },
     "extraLoot": [
@@ -1903,21 +2584,43 @@
         "table": "bone_tunneler_drop",
         "chance": 0.15
       }
-    ]
+    ],
+    "family": "ghouls",
+    "role": "assassin"
   },
   {
     "behaviors": [
       {
-        "type": "engage",
-        "target": "random"
+        "type": "keepStance",
+        "stance": "flying"
+      },
+      {
+        "type": "fleeBelowHp",
+        "hp": 20
+      },
+      {
+        "type": "avoidMelee"
+      },
+      {
+        "type": "buffAllies",
+        "target": "lowestHpShare"
+      },
+      {
+        "type": "debuffEnemy",
+        "target": "strongest",
+        "chance": 60
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
-        "target": "myTarget"
+        "target": "lowestHp"
       },
       {
         "type": "basicAttack",
-        "target": "myTarget"
+        "target": "lowestHp"
       }
     ],
     "id": "hollow_shade",
@@ -1928,7 +2631,8 @@
     "description": "A shadow in the shape of a goblin, with a hole where its heart should be, that drifts through the catacomb walls and hungers for warmth.",
     "attributes": {
       "agility": 34,
-      "intelligence": 30
+      "intelligence": 30,
+      "constitution": 18
     },
     "attack": {
       "name": "Hollowing Touch",
@@ -1940,32 +2644,50 @@
     },
     "deck": [
       {
-        "action": "drain_life",
+        "action": "mournful_wail",
         "count": 1
       },
       {
-        "action": "mournful_wail",
+        "action": "grave_touch",
+        "count": 1
+      },
+      {
+        "action": "drain_life",
         "count": 1
       }
     ],
     "damageTypes": {
       "physical": {
-        "resistance": 0.5
+        "resistance": 0.4
       },
       "dark": {
-        "resistance": 0.8
+        "resistance": 0.3
       },
       "light": {
-        "resistance": -0.4
+        "resistance": -0.3
+      },
+      "poison": {
+        "resistance": 0.5
       }
     },
-    "flying": true
+    "flying": true,
+    "family": "ghosts",
+    "role": "caster"
   },
   {
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 40,
         "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -1984,35 +2706,43 @@
     "description": "A grey, hairless, long-armed thing that was once a goblin, living on what it finds in the ossuaries. Its claws carry a numbing rot.",
     "attributes": {
       "agility": 32,
-      "strength": 30
+      "strength": 30,
+      "constitution": 27
     },
     "attack": {
       "name": "Rotting Claws",
       "damage": [
         3,
-        7
+        6
       ],
       "damageType": "slashing"
     },
     "deck": [
       {
-        "action": "lunge",
+        "action": "grave_touch",
         "count": 1
       },
       {
-        "action": "grave_touch",
+        "action": "paralysing_claws",
+        "count": 1
+      },
+      {
+        "action": "savage_maul",
         "count": 1
       }
     ],
     "damageTypes": {
       "dark": {
-        "resistance": 0.5
+        "resistance": 0.3
       },
       "light": {
         "resistance": -0.3
       },
       "fire": {
         "resistance": -0.2
+      },
+      "poison": {
+        "resistance": 0.5
       }
     },
     "procs": [
@@ -2027,14 +2757,46 @@
             "target": "other"
           }
         ]
+      },
+      {
+        "name": "Feast",
+        "on": "kill",
+        "effects": [
+          {
+            "type": "heal",
+            "amount": [
+              3,
+              5
+            ],
+            "perLevel": 0.5,
+            "target": "self"
+          },
+          {
+            "type": "addBuff",
+            "buff": "rallied",
+            "target": "self"
+          }
+        ],
+        "trait": true
       }
-    ]
+    ],
+    "family": "ghouls",
+    "role": "brute"
   },
   {
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 70,
         "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -2054,23 +2816,35 @@
     "description": "A towering thing built of hundreds of goblin bones, wired together and set to guard the Hollow King's secrets in the deep ossuaries. It has no face, only a shard of black glass where a heart would be.",
     "attributes": {
       "strength": 40,
-      "constitution": 46
+      "constitution": 38
     },
     "attack": {
       "name": "Bone Fists",
       "damage": [
-        5,
-        9
+        4,
+        7
       ],
       "damageType": "bludgeoning"
     },
     "deck": [
       {
-        "action": "power_strike",
+        "action": "earthshaker_stomp",
         "count": 1
       },
       {
-        "action": "grave_command",
+        "action": "stoneskin",
+        "count": 1
+      },
+      {
+        "action": "stone_gaze",
+        "count": 1
+      },
+      {
+        "action": "dive",
+        "count": 1
+      },
+      {
+        "action": "slam",
         "count": 1
       }
     ],
@@ -2089,8 +2863,16 @@
       },
       "poison": {
         "resistance": 1
+      },
+      "physical": {
+        "resistance": 0.25
+      },
+      "force": {
+        "resistance": -0.3
       }
-    }
+    },
+    "family": "living_stone",
+    "role": "tank"
   },
   {
     "id": "barrow_king_gorrath",
@@ -2123,10 +2905,18 @@
       },
       {
         "action": "power_strike",
-        "count": 2
+        "count": 1
       },
       {
         "action": "rallying_shout",
+        "count": 1
+      },
+      {
+        "action": "gorraths_crown",
+        "count": 1
+      },
+      {
+        "action": "doom",
         "count": 1
       }
     ],
@@ -2174,6 +2964,10 @@
     ],
     "behaviors": [
       {
+        "type": "useUtility",
+        "target": "strongest"
+      },
+      {
         "type": "engage",
         "target": "strongest"
       },
@@ -2185,13 +2979,27 @@
         "type": "basicAttack",
         "target": "myTarget"
       }
+    ],
+    "family": "wights",
+    "role": "support",
+    "signature": [
+      "gorraths_crown"
     ]
   },
   {
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 70,
         "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -2223,33 +3031,68 @@
     },
     "deck": [
       {
-        "action": "brace",
+        "action": "hold_the_line",
         "count": 1
       },
       {
         "action": "power_strike",
         "count": 1
+      },
+      {
+        "action": "shield_bash",
+        "count": 1
       }
     ],
     "damageTypes": {
       "dark": {
-        "resistance": 0.5
+        "resistance": 0.3
       },
       "light": {
-        "resistance": -0.35
+        "resistance": -0.3
       },
       "poison": {
-        "resistance": 1
+        "resistance": 0.5
       },
       "piercing": {
         "resistance": 0.3
       }
-    }
+    },
+    "family": "tithed",
+    "role": "tank",
+    "startingStance": "planted",
+    "procs": [
+      {
+        "name": "In Step",
+        "on": "battleStart",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "rallied",
+            "target": "allies",
+            "chance": 0.5
+          }
+        ],
+        "trait": true
+      }
+    ]
   },
   {
     "behaviors": [
       {
+        "type": "fleeBelowHp",
+        "hp": 20
+      },
+      {
         "type": "avoidMelee"
+      },
+      {
+        "type": "debuffEnemy",
+        "target": "strongest",
+        "chance": 50
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -2257,11 +3100,7 @@
       },
       {
         "type": "basicAttack",
-        "target": "random"
-      },
-      {
-        "type": "engage",
-        "target": "random"
+        "target": "lowestHp"
       }
     ],
     "id": "bone_archer",
@@ -2272,13 +3111,14 @@
     "description": "A skeletal goblin archer on the citadel walls, with a black bow and arrows fletched with crow feathers.",
     "attributes": {
       "dexterity": 36,
-      "perception": 34
+      "perception": 34,
+      "constitution": 17
     },
     "attack": {
       "name": "Black Bow",
       "damage": [
         4,
-        7
+        6
       ],
       "damageType": "piercing",
       "ranged": true
@@ -2286,26 +3126,65 @@
     "deck": [
       {
         "action": "aimed_shot",
-        "count": 2
+        "count": 1
+      },
+      {
+        "action": "volley",
+        "count": 1
       }
     ],
     "damageTypes": {
       "dark": {
-        "resistance": 0.5
+        "resistance": 0.3
       },
       "light": {
-        "resistance": -0.35
+        "resistance": -0.3
       },
       "poison": {
-        "resistance": 1
+        "resistance": 0.5
+      },
+      "piercing": {
+        "resistance": 0.3
+      },
+      "slashing": {
+        "resistance": 0.15
+      },
+      "bludgeoning": {
+        "resistance": -0.25
       }
-    }
+    },
+    "family": "skeletons",
+    "role": "archer",
+    "procs": [
+      {
+        "name": "Reassemble",
+        "on": "death",
+        "chance": 0.3,
+        "effects": [
+          {
+            "type": "standUp",
+            "fraction": 0.3,
+            "text": "clatters back together and stands up!"
+          }
+        ],
+        "trait": true
+      }
+    ]
   },
   {
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 40,
         "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -2337,30 +3216,73 @@
     },
     "deck": [
       {
-        "action": "savage_maul",
+        "action": "power_strike",
         "count": 1
       },
       {
-        "action": "backstab",
+        "action": "hold_the_line",
+        "count": 1
+      },
+      {
+        "action": "aimed_shot",
+        "count": 1
+      },
+      {
+        "action": "cleave",
         "count": 1
       }
     ],
     "damageTypes": {
       "dark": {
-        "resistance": 0.5
+        "resistance": 0.3
       },
       "light": {
-        "resistance": -0.35
+        "resistance": -0.3
       },
       "poison": {
-        "resistance": 1
+        "resistance": 0.5
       }
-    }
+    },
+    "family": "tithed",
+    "role": "brute",
+    "startingStance": "planted",
+    "procs": [
+      {
+        "name": "In Step",
+        "on": "battleStart",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "rallied",
+            "target": "allies",
+            "chance": 0.5
+          }
+        ],
+        "trait": true
+      }
+    ]
   },
   {
     "behaviors": [
       {
+        "type": "fleeBelowHp",
+        "hp": 20
+      },
+      {
         "type": "avoidMelee"
+      },
+      {
+        "type": "buffAllies",
+        "target": "lowestHpShare"
+      },
+      {
+        "type": "debuffEnemy",
+        "target": "strongest",
+        "chance": 60
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -2368,11 +3290,7 @@
       },
       {
         "type": "basicAttack",
-        "target": "random"
-      },
-      {
-        "type": "engage",
-        "target": "random"
+        "target": "lowestHp"
       }
     ],
     "id": "lich_acolyte",
@@ -2384,36 +3302,58 @@
     "description": "A Pale Lantern who climbed the stair and didn't come down: grey-skinned now, hollow-eyed, and very good at making the dead stand up.",
     "attributes": {
       "intelligence": 36,
-      "wisdom": 32
+      "wisdom": 32,
+      "constitution": 14
     },
     "attack": {
       "name": "Bone Wand",
       "damage": [
         3,
-        6
+        5
       ],
       "damageType": "dark"
     },
     "deck": [
       {
+        "action": "shadow_bolt",
+        "count": 1
+      },
+      {
         "action": "drain_life",
         "count": 1
       },
       {
-        "action": "grave_command",
-        "count": 1
-      },
-      {
-        "action": "curse",
+        "action": "raise_fallen",
         "count": 1
       }
-    ]
+    ],
+    "family": "wights",
+    "role": "caster",
+    "damageTypes": {
+      "poison": {
+        "resistance": 0.5
+      },
+      "dark": {
+        "resistance": 0.3
+      },
+      "light": {
+        "resistance": -0.3
+      }
+    }
   },
   {
     "behaviors": [
       {
-        "type": "engage",
+        "type": "keepStance",
+        "stance": "flying"
+      },
+      {
+        "type": "useUtility",
         "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "lowestHpShare"
       },
       {
         "type": "specialAttack",
@@ -2433,13 +3373,13 @@
     "description": "A Greyhelm stone guardian from the citadel's first age, its carved face chiselled off and a crown cut into its brow. It obeys the King now.",
     "attributes": {
       "strength": 40,
-      "constitution": 48
+      "constitution": 39
     },
     "attack": {
       "name": "Stone Talons",
       "damage": [
-        5,
-        9
+        4,
+        7
       ],
       "damageType": "slashing"
     },
@@ -2451,34 +3391,71 @@
       {
         "action": "wing_buffet",
         "count": 1
+      },
+      {
+        "action": "stone_gaze",
+        "count": 1
+      },
+      {
+        "action": "stoneskin",
+        "count": 1
       }
     ],
     "damageTypes": {
       "physical": {
-        "reduction": 2
+        "reduction": 2,
+        "resistance": 0.25
       },
       "poison": {
         "resistance": 1
       },
       "shock": {
         "resistance": -0.25
+      },
+      "bludgeoning": {
+        "resistance": -0.3
+      },
+      "force": {
+        "resistance": -0.3
       }
     },
-    "flying": true
+    "flying": true,
+    "family": "living_stone",
+    "role": "skirmisher"
   },
   {
     "behaviors": [
       {
-        "type": "engage",
-        "target": "random"
+        "type": "keepStance",
+        "stance": "flying"
+      },
+      {
+        "type": "fleeBelowHp",
+        "hp": 20
+      },
+      {
+        "type": "avoidMelee"
+      },
+      {
+        "type": "buffAllies",
+        "target": "lowestHpShare"
+      },
+      {
+        "type": "debuffEnemy",
+        "target": "strongest",
+        "chance": 60
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
-        "target": "myTarget"
+        "target": "lowestHp"
       },
       {
         "type": "basicAttack",
-        "target": "myTarget"
+        "target": "lowestHp"
       }
     ],
     "id": "bell_wight",
@@ -2490,20 +3467,29 @@
     "attributes": {
       "intelligence": 34,
       "wisdom": 34,
-      "agility": 30
+      "agility": 30,
+      "constitution": 15
     },
     "attack": {
       "name": "Tolling Touch",
       "damage": [
         4,
-        8
+        7
       ],
       "damageType": "dark"
     },
     "deck": [
       {
         "action": "mournful_wail",
-        "count": 2
+        "count": 1
+      },
+      {
+        "action": "shadow_bolt",
+        "count": 1
+      },
+      {
+        "action": "death_keen",
+        "count": 1
       }
     ],
     "damageTypes": {
@@ -2511,13 +3497,13 @@
         "resistance": 0.5
       },
       "dark": {
-        "resistance": 0.5
+        "resistance": 0.3
       },
       "light": {
-        "resistance": -0.35
+        "resistance": -0.3
       },
       "poison": {
-        "resistance": 1
+        "resistance": 0.5
       }
     },
     "flying": true,
@@ -2526,13 +3512,28 @@
         "table": "bell_wight_drop",
         "chance": 0.4
       }
-    ]
+    ],
+    "family": "wights",
+    "role": "caster"
   },
   {
     "behaviors": [
       {
-        "type": "engage",
+        "type": "keepStance",
+        "stance": "flying"
+      },
+      {
+        "type": "useDefense",
+        "hp": 70,
         "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -2551,14 +3552,14 @@
     "description": "The ghost of a Greyhelm dwarf in ancient armour, a black chain through its chest, fighting for the King with tears of ice on its face.",
     "attributes": {
       "strength": 36,
-      "constitution": 40,
+      "constitution": 36,
       "wisdom": 30
     },
     "attack": {
       "name": "Ghost Hammer",
       "damage": [
         5,
-        9
+        8
       ],
       "damageType": "bludgeoning"
     },
@@ -2570,6 +3571,10 @@
       {
         "action": "brace",
         "count": 1
+      },
+      {
+        "action": "frost_brand",
+        "count": 1
       }
     ],
     "damageTypes": {
@@ -2577,22 +3582,64 @@
         "resistance": 0.4
       },
       "dark": {
-        "resistance": 0.5
+        "resistance": 0.3
       },
       "light": {
-        "resistance": -0.2
+        "resistance": -0.3
+      },
+      "poison": {
+        "resistance": 0.5
       }
     },
-    "flying": true
+    "flying": true,
+    "family": "bound_ancestors",
+    "role": "tank",
+    "procs": [
+      {
+        "name": "Ancestral Fury",
+        "on": "bloodied",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "rallied",
+            "target": "self"
+          },
+          {
+            "type": "addBuff",
+            "buff": "frenzy",
+            "target": "self",
+            "stacks": 3
+          }
+        ],
+        "trait": true
+      }
+    ]
   },
   {
     "behaviors": [
       {
-        "type": "healAlly",
-        "hp": 50
+        "type": "keepStance",
+        "stance": "flying"
+      },
+      {
+        "type": "fleeBelowHp",
+        "hp": 20
       },
       {
         "type": "avoidMelee"
+      },
+      {
+        "type": "buffAllies",
+        "target": "lowestHpShare"
+      },
+      {
+        "type": "debuffEnemy",
+        "target": "strongest",
+        "chance": 60
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -2600,11 +3647,7 @@
       },
       {
         "type": "basicAttack",
-        "target": "random"
-      },
-      {
-        "type": "engage",
-        "target": "random"
+        "target": "lowestHp"
       }
     ],
     "id": "choir_voice",
@@ -2617,38 +3660,56 @@
     "attributes": {
       "intelligence": 36,
       "wisdom": 38,
-      "agility": 30
+      "agility": 30,
+      "constitution": 26
     },
     "attack": {
       "name": "Keening",
       "damage": [
         4,
-        7
+        10
       ],
       "damageType": "dark"
     },
     "deck": [
       {
         "action": "mournful_wail",
-        "count": 2
+        "count": 1
       },
       {
-        "action": "healing_light",
+        "action": "grave_touch",
+        "count": 1
+      },
+      {
+        "action": "drain_life",
+        "count": 1
+      },
+      {
+        "action": "death_keen",
+        "count": 1
+      },
+      {
+        "action": "inspiring_chorus",
         "count": 1
       }
     ],
     "damageTypes": {
       "physical": {
-        "resistance": 0.5
+        "resistance": 0.4
       },
       "dark": {
-        "resistance": 0.6
+        "resistance": 0.3
       },
       "light": {
-        "resistance": -0.2
+        "resistance": -0.3
+      },
+      "poison": {
+        "resistance": 0.5
       }
     },
-    "flying": true
+    "flying": true,
+    "family": "ghosts",
+    "role": "caster"
   },
   {
     "behaviors": [
@@ -2673,14 +3734,14 @@
     "description": "A freed Greyhelm ancestor, answering a Spiritbinder's call with a ghostly hammer.",
     "attributes": {
       "strength": 30,
-      "constitution": 30,
+      "constitution": 27,
       "wisdom": 30
     },
     "attack": {
       "name": "Ghost Hammer",
       "damage": [
         4,
-        7
+        6
       ],
       "damageType": "bludgeoning"
     },
@@ -2698,7 +3759,12 @@
         "resistance": 0.5
       }
     },
-    "flying": true
+    "flying": true,
+    "family": "bound_ancestors",
+    "role": "tank",
+    "signature": [
+      "brace"
+    ]
   },
   {
     "behaviors": [
@@ -2764,6 +3830,12 @@
           }
         ]
       }
+    ],
+    "family": "city_watch",
+    "role": "tank",
+    "signature": [
+      "shield_bash",
+      "brace"
     ]
   },
   {
@@ -2796,10 +3868,18 @@
       },
       {
         "action": "power_strike",
-        "count": 2
+        "count": 1
       },
       {
         "action": "brace",
+        "count": 1
+      },
+      {
+        "action": "gate_slam",
+        "count": 1
+      },
+      {
+        "action": "hold_the_line",
         "count": 1
       }
     ],
@@ -2842,6 +3922,15 @@
     ],
     "behaviors": [
       {
+        "type": "useDefense",
+        "hp": 70,
+        "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
+      },
+      {
         "type": "engage",
         "target": "strongest"
       },
@@ -2853,6 +3942,11 @@
         "type": "basicAttack",
         "target": "myTarget"
       }
+    ],
+    "family": "tithed",
+    "role": "tank",
+    "signature": [
+      "gate_slam"
     ]
   },
   {
@@ -2880,10 +3974,22 @@
     "deck": [
       {
         "action": "rallying_shout",
-        "count": 2
+        "count": 1
       },
       {
         "action": "savage_maul",
+        "count": 1
+      },
+      {
+        "action": "rattlejaws_drum",
+        "count": 1
+      },
+      {
+        "action": "whip",
+        "count": 1
+      },
+      {
+        "action": "club_sweep",
         "count": 1
       }
     ],
@@ -2945,6 +4051,10 @@
     ],
     "behaviors": [
       {
+        "type": "useUtility",
+        "target": "strongest"
+      },
+      {
         "type": "engage",
         "target": "strongest"
       },
@@ -2956,6 +4066,11 @@
         "type": "basicAttack",
         "target": "myTarget"
       }
+    ],
+    "family": "tithed",
+    "role": "support",
+    "signature": [
+      "rattlejaws_drum"
     ]
   },
   {
@@ -2971,7 +4086,7 @@
     "attributes": {
       "intelligence": 48,
       "wisdom": 40,
-      "constitution": 44,
+      "constitution": 31,
       "agility": 28
     },
     "attack": {
@@ -2985,7 +4100,7 @@
     "deck": [
       {
         "action": "drain_life",
-        "count": 2
+        "count": 1
       },
       {
         "action": "grave_command",
@@ -2993,6 +4108,14 @@
       },
       {
         "action": "curse",
+        "count": 1
+      },
+      {
+        "action": "the_tithe",
+        "count": 1
+      },
+      {
+        "action": "doom",
         "count": 1
       }
     ],
@@ -3060,6 +4183,10 @@
         "type": "avoidMelee"
       },
       {
+        "type": "useUtility",
+        "target": "strongest"
+      },
+      {
         "type": "specialAttack",
         "target": "lowestHp"
       },
@@ -3071,6 +4198,11 @@
         "type": "engage",
         "target": "random"
       }
+    ],
+    "family": "wights",
+    "role": "caster",
+    "signature": [
+      "the_tithe"
     ]
   },
   {
@@ -3085,24 +4217,28 @@
     "attributes": {
       "intelligence": 42,
       "wisdom": 44,
-      "constitution": 44,
+      "constitution": 31,
       "agility": 30
     },
     "attack": {
       "name": "Queen's Lament",
       "damage": [
         7,
-        11
+        10
       ],
       "damageType": "dark"
     },
     "deck": [
       {
         "action": "mournful_wail",
-        "count": 2
+        "count": 1
       },
       {
         "action": "healing_light",
+        "count": 1
+      },
+      {
+        "action": "first_voices_hymn",
         "count": 1
       }
     ],
@@ -3161,6 +4297,11 @@
         "type": "avoidMelee"
       },
       {
+        "type": "useDefense",
+        "hp": 70,
+        "target": "random"
+      },
+      {
         "type": "specialAttack",
         "target": "lowestHp"
       },
@@ -3172,6 +4313,11 @@
         "type": "engage",
         "target": "random"
       }
+    ],
+    "family": "ghosts",
+    "role": "caster",
+    "signature": [
+      "first_voices_hymn"
     ]
   },
   {
@@ -3208,6 +4354,10 @@
       },
       {
         "action": "hailstorm",
+        "count": 1
+      },
+      {
+        "action": "bonewing_dive",
         "count": 1
       }
     ],
@@ -3278,6 +4428,11 @@
         "type": "basicAttack",
         "target": "myTarget"
       }
+    ],
+    "family": "drakes",
+    "role": "brute",
+    "signature": [
+      "bonewing_dive"
     ]
   },
   {
@@ -3310,7 +4465,7 @@
     "deck": [
       {
         "action": "drain_life",
-        "count": 2
+        "count": 1
       },
       {
         "action": "grave_command",
@@ -3326,6 +4481,10 @@
       },
       {
         "action": "hailstorm",
+        "count": 1
+      },
+      {
+        "action": "hollow_crown",
         "count": 1
       }
     ],
@@ -3410,6 +4569,10 @@
     ],
     "behaviors": [
       {
+        "type": "useUtility",
+        "target": "strongest"
+      },
+      {
         "type": "engage",
         "target": "strongest"
       },
@@ -3421,6 +4584,11 @@
         "type": "basicAttack",
         "target": "myTarget"
       }
+    ],
+    "family": "wights",
+    "role": "caster",
+    "signature": [
+      "hollow_crown"
     ]
   },
   {
@@ -3453,7 +4621,7 @@
     "deck": [
       {
         "action": "drain_life",
-        "count": 2
+        "count": 1
       },
       {
         "action": "grave_command",
@@ -3469,6 +4637,10 @@
       },
       {
         "action": "hailstorm",
+        "count": 1
+      },
+      {
+        "action": "hollow_crown",
         "count": 1
       }
     ],
@@ -3553,6 +4725,10 @@
     ],
     "behaviors": [
       {
+        "type": "useUtility",
+        "target": "strongest"
+      },
+      {
         "type": "engage",
         "target": "strongest"
       },
@@ -3564,6 +4740,11 @@
         "type": "basicAttack",
         "target": "myTarget"
       }
+    ],
+    "family": "wights",
+    "role": "caster",
+    "signature": [
+      "hollow_crown"
     ]
   }
 ]

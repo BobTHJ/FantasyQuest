@@ -22,18 +22,27 @@
     },
     "deck": [
       {
-        "action": "brace",
+        "action": "shield_bash",
+        "count": 1
+      },
+      {
+        "action": "hold_the_line",
         "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "fleeBelowHp",
-        "hp": 20
+        "type": "useDefense",
+        "hp": 70,
+        "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
       },
       {
         "type": "engage",
-        "target": "random"
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -64,7 +73,10 @@
         "table": "pk_legion_spoils",
         "chance": 0.4
       }
-    ]
+    ],
+    "family": "iron_tusk_legion",
+    "role": "tank",
+    "startingStance": "planted"
   },
   {
     "id": "legion_decurion",
@@ -94,15 +106,36 @@
         "count": 1
       },
       {
-        "action": "shield_bash",
+        "action": "power_strike",
         "count": 1
       },
       {
-        "action": "power_strike",
+        "action": "battle_orders",
+        "count": 1
+      },
+      {
+        "action": "shield_wall",
+        "count": 1
+      },
+      {
+        "action": "intercept",
         "count": 1
       }
     ],
     "behaviors": [
+      {
+        "type": "buffAllies",
+        "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
+      },
+      {
+        "type": "debuffEnemy",
+        "target": "strongest",
+        "chance": 50
+      },
       {
         "type": "engage",
         "target": "random"
@@ -140,7 +173,10 @@
         "table": "legion_decurion_drop",
         "chance": 0.35
       }
-    ]
+    ],
+    "family": "iron_tusk_legion",
+    "role": "support",
+    "startingStance": "planted"
   },
   {
     "id": "legion_skirmisher",
@@ -176,7 +212,20 @@
     ],
     "behaviors": [
       {
+        "type": "fleeBelowHp",
+        "hp": 20
+      },
+      {
         "type": "avoidMelee"
+      },
+      {
+        "type": "debuffEnemy",
+        "target": "strongest",
+        "chance": 50
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -207,7 +256,10 @@
         "table": "pk_legion_spoils",
         "chance": 0.4
       }
-    ]
+    ],
+    "family": "iron_tusk_legion",
+    "role": "archer",
+    "startingStance": "planted"
   },
   {
     "id": "legion_shieldbearer",
@@ -232,22 +284,31 @@
     },
     "deck": [
       {
-        "action": "shield_wall",
-        "count": 1
-      },
-      {
-        "action": "intercept",
-        "count": 1
-      },
-      {
         "action": "shield_bash",
+        "count": 1
+      },
+      {
+        "action": "hold_the_line",
+        "count": 1
+      },
+      {
+        "action": "taunt",
         "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 70,
         "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -282,7 +343,10 @@
         "table": "legion_shieldbearer_drop",
         "chance": 0.15
       }
-    ]
+    ],
+    "family": "iron_tusk_legion",
+    "role": "tank",
+    "startingStance": "planted"
   },
   {
     "id": "legion_praetorian",
@@ -308,7 +372,7 @@
     },
     "deck": [
       {
-        "action": "sunder",
+        "action": "rallying_shout",
         "count": 1
       },
       {
@@ -316,15 +380,32 @@
         "count": 1
       },
       {
-        "action": "hold_the_line",
+        "action": "battle_orders",
         "count": 1
       },
       {
-        "action": "rallying_shout",
+        "action": "shield_wall",
+        "count": 1
+      },
+      {
+        "action": "intercept",
         "count": 1
       }
     ],
     "behaviors": [
+      {
+        "type": "buffAllies",
+        "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
+      },
+      {
+        "type": "debuffEnemy",
+        "target": "strongest",
+        "chance": 50
+      },
       {
         "type": "engage",
         "target": "random"
@@ -362,7 +443,10 @@
         "table": "legion_praetorian_drop",
         "chance": 0.35
       }
-    ]
+    ],
+    "family": "iron_tusk_legion",
+    "role": "support",
+    "startingStance": "planted"
   },
   {
     "id": "gnawbone_runt",
@@ -390,16 +474,25 @@
       {
         "action": "quick_jab",
         "count": 1
+      },
+      {
+        "action": "hamstring",
+        "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "fleeBelowHp",
-        "hp": 30
+        "type": "useDefense",
+        "hp": 40,
+        "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
       },
       {
         "type": "engage",
-        "target": "random"
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -419,6 +512,33 @@
       {
         "faction": "kings_guard",
         "amount": 10
+      }
+    ],
+    "family": "gnawbone_tribe",
+    "role": "brute",
+    "procs": [
+      {
+        "name": "Frenzy",
+        "on": "bloodied",
+        "effects": [
+          {
+            "type": "setStance",
+            "stance": "offensive",
+            "target": "self"
+          },
+          {
+            "type": "addBuff",
+            "buff": "rallied",
+            "target": "self"
+          },
+          {
+            "type": "addBuff",
+            "buff": "frenzy",
+            "target": "self",
+            "stacks": 2
+          }
+        ],
+        "trait": true
       }
     ]
   },
@@ -446,11 +566,19 @@
     },
     "deck": [
       {
+        "action": "power_strike",
+        "count": 1
+      },
+      {
         "action": "bowl_over",
         "count": 1
       },
       {
-        "action": "power_strike",
+        "action": "earthshaker_stomp",
+        "count": 1
+      },
+      {
+        "action": "quick_jab",
         "count": 1
       },
       {
@@ -460,8 +588,17 @@
     ],
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 40,
         "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -487,6 +624,33 @@
       {
         "table": "gnawbone_bully_drop",
         "chance": 0.4
+      }
+    ],
+    "family": "gnawbone_tribe",
+    "role": "brute",
+    "procs": [
+      {
+        "name": "Frenzy",
+        "on": "bloodied",
+        "effects": [
+          {
+            "type": "setStance",
+            "stance": "offensive",
+            "target": "self"
+          },
+          {
+            "type": "addBuff",
+            "buff": "rallied",
+            "target": "self"
+          },
+          {
+            "type": "addBuff",
+            "buff": "frenzy",
+            "target": "self",
+            "stacks": 2
+          }
+        ],
+        "trait": true
       }
     ]
   },
@@ -514,18 +678,27 @@
     },
     "deck": [
       {
-        "action": "tusk_charge",
+        "action": "quick_jab",
         "count": 1
       },
       {
-        "action": "lunge",
+        "action": "hamstring",
         "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 40,
         "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -545,6 +718,33 @@
       {
         "faction": "kings_guard",
         "amount": 20
+      }
+    ],
+    "family": "gnawbone_tribe",
+    "role": "brute",
+    "procs": [
+      {
+        "name": "Frenzy",
+        "on": "bloodied",
+        "effects": [
+          {
+            "type": "setStance",
+            "stance": "offensive",
+            "target": "self"
+          },
+          {
+            "type": "addBuff",
+            "buff": "rallied",
+            "target": "self"
+          },
+          {
+            "type": "addBuff",
+            "buff": "frenzy",
+            "target": "self",
+            "stacks": 2
+          }
+        ],
+        "trait": true
       }
     ]
   },
@@ -571,8 +771,8 @@
     },
     "deck": [
       {
-        "action": "mending_prayer",
-        "count": 2
+        "action": "crones_hex",
+        "count": 1
       },
       {
         "action": "curse",
@@ -581,14 +781,24 @@
     ],
     "behaviors": [
       {
+        "type": "fleeBelowHp",
+        "hp": 20
+      },
+      {
         "type": "avoidMelee"
       },
       {
-        "type": "healAlly",
-        "hp": 50
+        "type": "buffAllies",
+        "target": "lowestHpShare"
       },
       {
-        "type": "buffAllies"
+        "type": "debuffEnemy",
+        "target": "strongest",
+        "chance": 60
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -614,6 +824,33 @@
       {
         "table": "gnawbone_shaman_drop",
         "chance": 0.15
+      }
+    ],
+    "family": "gnawbone_tribe",
+    "role": "caster",
+    "procs": [
+      {
+        "name": "Frenzy",
+        "on": "bloodied",
+        "effects": [
+          {
+            "type": "setStance",
+            "stance": "offensive",
+            "target": "self"
+          },
+          {
+            "type": "addBuff",
+            "buff": "rallied",
+            "target": "self"
+          },
+          {
+            "type": "addBuff",
+            "buff": "frenzy",
+            "target": "self",
+            "stacks": 2
+          }
+        ],
+        "trait": true
       }
     ]
   },
@@ -642,18 +879,39 @@
     "deck": [
       {
         "action": "rallying_shout",
-        "count": 2
-      },
-      {
-        "action": "savage_maul",
         "count": 1
       },
       {
-        "action": "bowl_over",
+        "action": "power_strike",
+        "count": 1
+      },
+      {
+        "action": "battle_orders",
+        "count": 1
+      },
+      {
+        "action": "shield_wall",
+        "count": 1
+      },
+      {
+        "action": "dirty_trick",
         "count": 1
       }
     ],
     "behaviors": [
+      {
+        "type": "buffAllies",
+        "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
+      },
+      {
+        "type": "debuffEnemy",
+        "target": "strongest",
+        "chance": 50
+      },
       {
         "type": "engage",
         "target": "random"
@@ -676,6 +934,33 @@
       {
         "faction": "kings_guard",
         "amount": 75
+      }
+    ],
+    "family": "gnawbone_tribe",
+    "role": "support",
+    "procs": [
+      {
+        "name": "Frenzy",
+        "on": "bloodied",
+        "effects": [
+          {
+            "type": "setStance",
+            "stance": "offensive",
+            "target": "self"
+          },
+          {
+            "type": "addBuff",
+            "buff": "rallied",
+            "target": "self"
+          },
+          {
+            "type": "addBuff",
+            "buff": "frenzy",
+            "target": "self",
+            "stacks": 2
+          }
+        ],
+        "trait": true
       }
     ]
   },
@@ -702,18 +987,31 @@
     },
     "deck": [
       {
-        "action": "earthshaker_stomp",
+        "action": "power_strike",
         "count": 1
       },
       {
         "action": "bowl_over",
         "count": 1
+      },
+      {
+        "action": "quick_jab",
+        "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 40,
         "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -740,6 +1038,33 @@
         "table": "gnawbone_ogre_drop",
         "chance": 0.15
       }
+    ],
+    "family": "gnawbone_tribe",
+    "role": "brute",
+    "procs": [
+      {
+        "name": "Frenzy",
+        "on": "bloodied",
+        "effects": [
+          {
+            "type": "setStance",
+            "stance": "offensive",
+            "target": "self"
+          },
+          {
+            "type": "addBuff",
+            "buff": "rallied",
+            "target": "self"
+          },
+          {
+            "type": "addBuff",
+            "buff": "frenzy",
+            "target": "self",
+            "stacks": 2
+          }
+        ],
+        "trait": true
+      }
     ]
   },
   {
@@ -753,43 +1078,51 @@
       "strength": 18,
       "agility": 26,
       "dexterity": 26,
-      "constitution": 16,
+      "constitution": 13,
       "perception": 20
     },
     "attack": {
       "name": "Flint Knife",
       "damage": [
         2,
-        5
+        4
       ],
       "damageType": "piercing"
     },
     "deck": [
       {
-        "action": "quick_jab",
+        "action": "net",
         "count": 1
       },
       {
-        "action": "hamstring",
+        "action": "snare_trap",
         "count": 1
       }
     ],
     "behaviors": [
       {
         "type": "fleeBelowHp",
-        "hp": 25
+        "hp": 20
       },
       {
-        "type": "engage",
-        "target": "random"
+        "type": "avoidMelee"
+      },
+      {
+        "type": "debuffEnemy",
+        "target": "strongest",
+        "chance": 50
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
-        "target": "myTarget"
+        "target": "lowestHp"
       },
       {
         "type": "basicAttack",
-        "target": "myTarget"
+        "target": "lowestHp"
       }
     ],
     "faction": "hollow_eye_clan",
@@ -801,6 +1134,22 @@
       {
         "faction": "greyhelm_dwarves",
         "amount": 8
+      }
+    ],
+    "family": "hollow_eye_clan",
+    "role": "archer",
+    "procs": [
+      {
+        "name": "Start Hidden",
+        "on": "battleStart",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "vanished",
+            "target": "self"
+          }
+        ],
+        "trait": true
       }
     ]
   },
@@ -815,20 +1164,20 @@
       "dexterity": 30,
       "perception": 30,
       "agility": 22,
-      "constitution": 20
+      "constitution": 16
     },
     "attack": {
       "name": "Recurve Bow",
       "damage": [
-        3,
-        6
+        2,
+        5
       ],
       "damageType": "piercing",
       "ranged": true
     },
     "deck": [
       {
-        "action": "aimed_shot",
+        "action": "net",
         "count": 1
       },
       {
@@ -838,7 +1187,20 @@
     ],
     "behaviors": [
       {
+        "type": "fleeBelowHp",
+        "hp": 20
+      },
+      {
         "type": "avoidMelee"
+      },
+      {
+        "type": "debuffEnemy",
+        "target": "strongest",
+        "chance": 50
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -865,6 +1227,22 @@
         "table": "hollow_eye_hunter_drop",
         "chance": 0.15
       }
+    ],
+    "family": "hollow_eye_clan",
+    "role": "archer",
+    "procs": [
+      {
+        "name": "Start Hidden",
+        "on": "battleStart",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "vanished",
+            "target": "self"
+          }
+        ],
+        "trait": true
+      }
     ]
   },
   {
@@ -877,20 +1255,20 @@
     "attributes": {
       "intelligence": 38,
       "wisdom": 30,
-      "constitution": 26,
+      "constitution": 21,
       "perception": 28
     },
     "attack": {
       "name": "Eye-Staff",
       "damage": [
-        3,
-        6
+        2,
+        5
       ],
       "damageType": "dark"
     },
     "deck": [
       {
-        "action": "curse",
+        "action": "crones_hex",
         "count": 1
       },
       {
@@ -898,13 +1276,30 @@
         "count": 1
       },
       {
-        "action": "shadow_bolt",
+        "action": "curse",
         "count": 1
       }
     ],
     "behaviors": [
       {
+        "type": "fleeBelowHp",
+        "hp": 20
+      },
+      {
         "type": "avoidMelee"
+      },
+      {
+        "type": "buffAllies",
+        "target": "lowestHpShare"
+      },
+      {
+        "type": "debuffEnemy",
+        "target": "strongest",
+        "chance": 60
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -925,6 +1320,22 @@
         "faction": "greyhelm_dwarves",
         "amount": 20
       }
+    ],
+    "family": "hollow_eye_clan",
+    "role": "caster",
+    "procs": [
+      {
+        "name": "Start Hidden",
+        "on": "battleStart",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "vanished",
+            "target": "self"
+          }
+        ],
+        "trait": true
+      }
     ]
   },
   {
@@ -939,32 +1350,49 @@
       "strength": 35,
       "agility": 47,
       "dexterity": 47,
-      "constitution": 33,
+      "constitution": 27,
       "perception": 37
     },
     "attack": {
       "name": "Barbed Whip",
       "damage": [
-        7,
-        12
+        6,
+        10
       ],
       "damageType": "slashing"
     },
     "deck": [
       {
         "action": "sic_em",
-        "count": 2
+        "count": 1
       },
       {
         "action": "pack_howl",
         "count": 1
       },
       {
-        "action": "lunge",
+        "action": "rallying_shout",
+        "count": 1
+      },
+      {
+        "action": "hunters_mark",
         "count": 1
       }
     ],
     "behaviors": [
+      {
+        "type": "buffAllies",
+        "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
+      },
+      {
+        "type": "debuffEnemy",
+        "target": "strongest",
+        "chance": 50
+      },
       {
         "type": "engage",
         "target": "random"
@@ -994,6 +1422,22 @@
         "table": "hollow_eye_beastmaster_drop",
         "chance": 0.35
       }
+    ],
+    "family": "hollow_eye_clan",
+    "role": "support",
+    "procs": [
+      {
+        "name": "Start Hidden",
+        "on": "battleStart",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "vanished",
+            "target": "self"
+          }
+        ],
+        "trait": true
+      }
     ]
   },
   {
@@ -1005,7 +1449,7 @@
     "description": "A shaggy white goat that doesn't like being looked at and butts anything that does.",
     "attributes": {
       "strength": 23,
-      "constitution": 23,
+      "constitution": 21,
       "agility": 12,
       "perception": 14
     },
@@ -1019,7 +1463,11 @@
     },
     "deck": [
       {
-        "action": "bowl_over",
+        "action": "tusk_charge",
+        "count": 1
+      },
+      {
+        "action": "brace",
         "count": 1
       }
     ],
@@ -1029,8 +1477,12 @@
         "hp": 30
       },
       {
-        "type": "engage",
+        "type": "useUtility",
         "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "lowestHpShare"
       },
       {
         "type": "specialAttack",
@@ -1043,7 +1495,9 @@
     ],
     "tags": [
       "beast"
-    ]
+    ],
+    "family": "grazers",
+    "role": "skirmisher"
   },
   {
     "id": "snow_fox",
@@ -1069,22 +1523,35 @@
     },
     "deck": [
       {
-        "action": "hamstring",
+        "action": "pounce",
+        "count": 1
+      },
+      {
+        "action": "savage_maul",
         "count": 1
       }
     ],
     "behaviors": [
       {
         "type": "fleeBelowHp",
-        "hp": 30
+        "hp": 20
       },
       {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 50,
         "target": "random"
       },
       {
+        "type": "useUtility",
+        "target": "weakest"
+      },
+      {
+        "type": "engage",
+        "target": "weakest"
+      },
+      {
         "type": "specialAttack",
-        "target": "myTarget"
+        "target": "weakest"
       },
       {
         "type": "basicAttack",
@@ -1093,6 +1560,22 @@
     ],
     "tags": [
       "beast"
+    ],
+    "family": "big_cats",
+    "role": "assassin",
+    "procs": [
+      {
+        "name": "Start Hidden",
+        "on": "battleStart",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "vanished",
+            "target": "self"
+          }
+        ],
+        "trait": true
+      }
     ]
   },
   {
@@ -1105,7 +1588,7 @@
     "description": "The king of a mountain flock, with horns like battering rams, who knocks climbers off ledges for fun.",
     "attributes": {
       "strength": 34,
-      "constitution": 34,
+      "constitution": 31,
       "agility": 21,
       "perception": 23
     },
@@ -1113,24 +1596,45 @@
       "name": "Curling Horns",
       "damage": [
         4,
-        8
+        7
       ],
       "damageType": "bludgeoning"
     },
     "deck": [
       {
-        "action": "bowl_over",
-        "count": 2
+        "action": "tusk_charge",
+        "count": 1
       },
       {
-        "action": "tusk_charge",
+        "action": "brace",
+        "count": 1
+      },
+      {
+        "action": "bowl_over",
+        "count": 1
+      },
+      {
+        "action": "trample",
+        "count": 1
+      },
+      {
+        "action": "earthshaker_stomp",
         "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 70,
         "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -1149,7 +1653,9 @@
         "table": "great_horned_ram_drop",
         "chance": 0.35
       }
-    ]
+    ],
+    "family": "grazers",
+    "role": "tank"
   },
   {
     "id": "mountain_lynx",
@@ -1179,22 +1685,35 @@
         "count": 1
       },
       {
-        "action": "hamstring",
+        "action": "savage_maul",
+        "count": 1
+      },
+      {
+        "action": "stalk",
         "count": 1
       }
     ],
     "behaviors": [
       {
         "type": "fleeBelowHp",
-        "hp": 20
+        "hp": 15
       },
       {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 50,
         "target": "random"
       },
       {
+        "type": "useUtility",
+        "target": "weakest"
+      },
+      {
+        "type": "engage",
+        "target": "weakest"
+      },
+      {
         "type": "specialAttack",
-        "target": "myTarget"
+        "target": "weakest"
       },
       {
         "type": "basicAttack",
@@ -1203,6 +1722,22 @@
     ],
     "tags": [
       "beast"
+    ],
+    "family": "big_cats",
+    "role": "assassin",
+    "procs": [
+      {
+        "name": "Start Hidden",
+        "on": "battleStart",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "vanished",
+            "target": "self"
+          }
+        ],
+        "trait": true
+      }
     ]
   },
   {
@@ -1228,14 +1763,27 @@
     },
     "deck": [
       {
-        "action": "grave_touch",
+        "action": "power_strike",
+        "count": 1
+      },
+      {
+        "action": "hold_the_line",
         "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 40,
         "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -1245,7 +1793,36 @@
         "type": "basicAttack",
         "target": "myTarget"
       }
-    ]
+    ],
+    "family": "tithed",
+    "role": "brute",
+    "startingStance": "planted",
+    "procs": [
+      {
+        "name": "In Step",
+        "on": "battleStart",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "rallied",
+            "target": "allies",
+            "chance": 0.5
+          }
+        ],
+        "trait": true
+      }
+    ],
+    "damageTypes": {
+      "poison": {
+        "resistance": 0.5
+      },
+      "dark": {
+        "resistance": 0.3
+      },
+      "light": {
+        "resistance": -0.3
+      }
+    }
   },
   {
     "id": "tithed_hound",
@@ -1271,18 +1848,22 @@
     },
     "deck": [
       {
-        "action": "hamstring",
+        "action": "pounce",
         "count": 1
       },
       {
-        "action": "pounce",
+        "action": "hamstring",
         "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useUtility",
         "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "lowestHpShare"
       },
       {
         "type": "specialAttack",
@@ -1292,7 +1873,20 @@
         "type": "basicAttack",
         "target": "myTarget"
       }
-    ]
+    ],
+    "family": "bone_hounds",
+    "role": "skirmisher",
+    "damageTypes": {
+      "poison": {
+        "resistance": 0.5
+      },
+      "dark": {
+        "resistance": 0.3
+      },
+      "light": {
+        "resistance": -0.3
+      }
+    }
   },
   {
     "id": "tithe_overseer",
@@ -1318,19 +1912,36 @@
     },
     "deck": [
       {
-        "action": "grave_command",
-        "count": 1
-      },
-      {
-        "action": "hamstring",
-        "count": 1
-      },
-      {
         "action": "power_strike",
+        "count": 1
+      },
+      {
+        "action": "hold_the_line",
+        "count": 1
+      },
+      {
+        "action": "aimed_shot",
+        "count": 1
+      },
+      {
+        "action": "whip",
         "count": 1
       }
     ],
     "behaviors": [
+      {
+        "type": "buffAllies",
+        "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
+      },
+      {
+        "type": "debuffEnemy",
+        "target": "strongest",
+        "chance": 50
+      },
       {
         "type": "engage",
         "target": "random"
@@ -1349,6 +1960,35 @@
         "table": "tithe_overseer_drop",
         "chance": 0.4
       }
-    ]
+    ],
+    "family": "tithed",
+    "role": "support",
+    "startingStance": "planted",
+    "procs": [
+      {
+        "name": "In Step",
+        "on": "battleStart",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "rallied",
+            "target": "allies",
+            "chance": 0.5
+          }
+        ],
+        "trait": true
+      }
+    ],
+    "damageTypes": {
+      "poison": {
+        "resistance": 0.5
+      },
+      "dark": {
+        "resistance": 0.3
+      },
+      "light": {
+        "resistance": -0.3
+      }
+    }
   }
 ]

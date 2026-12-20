@@ -20,11 +20,11 @@
     },
     "deck": [
       {
-        "action": "frost_shard",
+        "action": "mournful_wail",
         "count": 1
       },
       {
-        "action": "mending_prayer",
+        "action": "scalding_mist",
         "count": 1
       }
     ],
@@ -36,32 +36,28 @@
         "hp": 20
       },
       {
-        "type": "healSelf",
-        "hp": 40
-      },
-      {
-        "type": "healAlly",
-        "hp": 60
-      },
-      {
         "type": "avoidMelee"
       },
       {
-        "type": "debuffEnemy",
-        "target": "myTarget",
-        "chance": 40
+        "type": "buffAllies",
+        "target": "lowestHpShare"
       },
       {
-        "type": "engage",
-        "target": "random"
+        "type": "debuffEnemy",
+        "target": "strongest",
+        "chance": 60
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
-        "target": "myTarget"
+        "target": "lowestHp"
       },
       {
         "type": "basicAttack",
-        "target": "myTarget"
+        "target": "lowestHp"
       }
     ],
     "extraLoot": [
@@ -73,7 +69,9 @@
         "table": "attunement_trinkets",
         "chance": 0.04
       }
-    ]
+    ],
+    "family": "brine_choir",
+    "role": "caster"
   },
   {
     "id": "brine_cultist",
@@ -96,11 +94,11 @@
     },
     "deck": [
       {
-        "action": "lunge",
+        "action": "drag_under",
         "count": 1
       },
       {
-        "action": "quick_jab",
+        "action": "power_strike",
         "count": 1
       }
     ],
@@ -108,16 +106,17 @@
     "outlaw": true,
     "behaviors": [
       {
-        "type": "fleeBelowHp",
-        "hp": 20
+        "type": "useDefense",
+        "hp": 40,
+        "target": "random"
       },
       {
-        "type": "healSelf",
-        "hp": 40
+        "type": "useUtility",
+        "target": "random"
       },
       {
         "type": "engage",
-        "target": "random"
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -141,7 +140,9 @@
         "table": "brine_cultist_drop",
         "chance": 0.15
       }
-    ]
+    ],
+    "family": "brine_choir",
+    "role": "brute"
   },
   {
     "id": "drowned_sailor",
@@ -152,7 +153,7 @@
     "description": "A sailor who went overboard months ago and has walked back out of the sea, weed in his hair and water pouring from his mouth.",
     "attributes": {
       "strength": 26,
-      "constitution": 28
+      "constitution": 25
     },
     "attack": {
       "name": "Sodden Grip",
@@ -164,29 +165,27 @@
     },
     "deck": [
       {
-        "action": "grave_touch",
+        "action": "drag_under",
         "count": 1
       },
       {
-        "action": "bowl_over",
+        "action": "grave_touch",
         "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "debuffEnemy",
-        "target": "myTarget",
-        "chance": 40
+        "type": "useDefense",
+        "hp": 40,
+        "target": "random"
       },
       {
-        "type": "useTag",
-        "tag": "Control",
-        "target": "myTarget",
-        "chance": 35
+        "type": "useUtility",
+        "target": "random"
       },
       {
         "type": "engage",
-        "target": "random"
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -202,7 +201,26 @@
         "table": "patterns_cooking",
         "chance": 0.06
       }
-    ]
+    ],
+    "family": "drowned",
+    "role": "brute",
+    "damageTypes": {
+      "poison": {
+        "resistance": 0.5
+      },
+      "dark": {
+        "resistance": 0.3
+      },
+      "light": {
+        "resistance": -0.3
+      },
+      "fire": {
+        "resistance": 0.3
+      },
+      "shock": {
+        "resistance": -0.3
+      }
+    }
   },
   {
     "id": "deepspawn",
@@ -226,19 +244,28 @@
     },
     "deck": [
       {
-        "action": "savage_maul",
+        "action": "drag_under",
         "count": 1
       },
       {
-        "action": "quick_jab",
+        "action": "power_strike",
         "count": 1
       }
     ],
     "outlaw": true,
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 40,
         "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -254,7 +281,9 @@
         "table": "deepspawn_drop",
         "chance": 0.4
       }
-    ]
+    ],
+    "family": "brine_choir",
+    "role": "brute"
   },
   {
     "id": "giant_crab",
@@ -265,23 +294,23 @@
     "description": "A crab the size of a cart, with claws that could snap an oar. It does not want to share the pier.",
     "attributes": {
       "strength": 28,
-      "constitution": 32
+      "constitution": 22
     },
     "attack": {
       "name": "Crushing Claw",
       "damage": [
-        2,
-        5
+        1,
+        4
       ],
       "damageType": "bludgeoning"
     },
     "deck": [
       {
-        "action": "bowl_over",
+        "action": "claw_snap",
         "count": 1
       },
       {
-        "action": "brace",
+        "action": "pincer_grip",
         "count": 1
       }
     ],
@@ -291,22 +320,17 @@
     },
     "behaviors": [
       {
-        "type": "fleeBelowHp",
-        "hp": 20
+        "type": "useDefense",
+        "hp": 70,
+        "target": "random"
       },
       {
-        "type": "buffAllies",
-        "chance": 25
-      },
-      {
-        "type": "useTag",
-        "tag": "Control",
-        "target": "myTarget",
-        "chance": 35
+        "type": "useUtility",
+        "target": "random"
       },
       {
         "type": "engage",
-        "target": "random"
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -322,7 +346,23 @@
         "table": "giant_crab_drop",
         "chance": 0.15
       }
-    ]
+    ],
+    "family": "crabs",
+    "role": "tank",
+    "damageTypes": {
+      "slashing": {
+        "resistance": 0.3
+      },
+      "piercing": {
+        "resistance": 0.3
+      },
+      "bludgeoning": {
+        "resistance": -0.2
+      },
+      "shock": {
+        "resistance": -0.2
+      }
+    }
   },
   {
     "id": "press_ganger",
@@ -345,11 +385,11 @@
     },
     "deck": [
       {
-        "action": "bowl_over",
+        "action": "power_strike",
         "count": 1
       },
       {
-        "action": "quick_jab",
+        "action": "bowl_over",
         "count": 1
       }
     ],
@@ -357,21 +397,20 @@
     "behaviors": [
       {
         "type": "fleeBelowHp",
-        "hp": 20
+        "hp": 25
       },
       {
-        "type": "healSelf",
-        "hp": 40
+        "type": "useDefense",
+        "hp": 40,
+        "target": "random"
       },
       {
-        "type": "useTag",
-        "tag": "Control",
-        "target": "myTarget",
-        "chance": 35
+        "type": "useUtility",
+        "target": "random"
       },
       {
         "type": "engage",
-        "target": "random"
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -387,7 +426,9 @@
         "table": "patterns_cooking",
         "chance": 0.06
       }
-    ]
+    ],
+    "family": "street_toughs",
+    "role": "brute"
   },
   {
     "id": "gannet_cutthroat",
@@ -410,11 +451,11 @@
     },
     "deck": [
       {
-        "action": "quick_jab",
+        "action": "backstab",
         "count": 1
       },
       {
-        "action": "backstab",
+        "action": "feint",
         "count": 1
       }
     ],
@@ -428,19 +469,24 @@
     "behaviors": [
       {
         "type": "fleeBelowHp",
-        "hp": 20
+        "hp": 25
       },
       {
-        "type": "healSelf",
-        "hp": 40
+        "type": "useDefense",
+        "hp": 50,
+        "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "weakest"
       },
       {
         "type": "engage",
-        "target": "lowestHp"
+        "target": "weakest"
       },
       {
         "type": "specialAttack",
-        "target": "myTarget"
+        "target": "weakest"
       },
       {
         "type": "basicAttack",
@@ -452,7 +498,9 @@
         "table": "patterns_cooking",
         "chance": 0.06
       }
-    ]
+    ],
+    "family": "street_toughs",
+    "role": "assassin"
   },
   {
     "id": "drowned_night_horror",
@@ -475,11 +523,23 @@
     },
     "deck": [
       {
-        "action": "savage_maul",
-        "count": 2
+        "action": "power_strike",
+        "count": 1
       },
       {
-        "action": "mournful_wail",
+        "action": "bowl_over",
+        "count": 1
+      },
+      {
+        "action": "earthshaker_stomp",
+        "count": 1
+      },
+      {
+        "action": "tide_call",
+        "count": 1
+      },
+      {
+        "action": "call_of_the_deep",
         "count": 1
       }
     ],
@@ -487,13 +547,17 @@
     "outlaw": true,
     "behaviors": [
       {
-        "type": "debuffEnemy",
-        "target": "myTarget",
-        "chance": 40
+        "type": "useDefense",
+        "hp": 40,
+        "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
       },
       {
         "type": "engage",
-        "target": "random"
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -508,7 +572,17 @@
       "essence_collecting": {
         "table": "abyssal_essences"
       }
-    }
+    },
+    "family": "brine_choir",
+    "role": "brute",
+    "signature": [
+      "power_strike",
+      "bowl_over",
+      "earthshaker_stomp",
+      "tide_call",
+      "call_of_the_deep",
+      "drag_under"
+    ]
   },
   {
     "id": "morwenna_voice",
@@ -536,11 +610,19 @@
         "count": 1
       },
       {
-        "action": "frost_shard",
-        "count": 2
+        "action": "scalding_mist",
+        "count": 1
       },
       {
-        "action": "mending_prayer",
+        "action": "tide_call",
+        "count": 1
+      },
+      {
+        "action": "grave_command",
+        "count": 1
+      },
+      {
+        "action": "call_of_the_deep",
         "count": 1
       }
     ],
@@ -549,32 +631,32 @@
     "outlaw": true,
     "behaviors": [
       {
-        "type": "healSelf",
-        "hp": 40
-      },
-      {
-        "type": "healAlly",
-        "hp": 60
+        "type": "fleeBelowHp",
+        "hp": 20
       },
       {
         "type": "avoidMelee"
       },
       {
-        "type": "debuffEnemy",
-        "target": "myTarget",
-        "chance": 40
+        "type": "buffAllies",
+        "target": "lowestHpShare"
       },
       {
-        "type": "engage",
-        "target": "random"
+        "type": "debuffEnemy",
+        "target": "strongest",
+        "chance": 60
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
-        "target": "myTarget"
+        "target": "lowestHp"
       },
       {
         "type": "basicAttack",
-        "target": "myTarget"
+        "target": "lowestHp"
       }
     ],
     "extraLoot": [
@@ -590,6 +672,16 @@
         "table": "attuned_gear",
         "chance": 0.1
       }
+    ],
+    "family": "brine_choir",
+    "role": "caster",
+    "signature": [
+      "mournful_wail",
+      "scalding_mist",
+      "tide_call",
+      "grave_command",
+      "drag_under",
+      "call_of_the_deep"
     ]
   },
   {
@@ -615,7 +707,7 @@
     "deck": [
       {
         "action": "savage_maul",
-        "count": 2
+        "count": 1
       },
       {
         "action": "bowl_over",
@@ -623,6 +715,10 @@
       },
       {
         "action": "mournful_wail",
+        "count": 1
+      },
+      {
+        "action": "thalgorrs_tide",
         "count": 1
       }
     ],
@@ -661,7 +757,42 @@
       "essence_collecting": {
         "table": "abyssal_essences"
       }
-    }
+    },
+    "family": "brine_choir",
+    "role": "brute",
+    "procs": [
+      {
+        "name": "Second Phase",
+        "on": "hpBelow",
+        "hp": 0.5,
+        "trait": true,
+        "effects": [
+          {
+            "type": "text",
+            "text": "Avatar of the Drowned Father is wounded, and furious!"
+          },
+          {
+            "type": "addBuff",
+            "buff": "rallied",
+            "target": "self"
+          },
+          {
+            "type": "addBuff",
+            "buff": "frenzy",
+            "target": "self",
+            "stacks": 2
+          },
+          {
+            "type": "setStance",
+            "stance": "offensive",
+            "target": "self"
+          }
+        ]
+      }
+    ],
+    "signature": [
+      "thalgorrs_tide"
+    ]
   },
   {
     "id": "harbour_gull",
@@ -689,8 +820,8 @@
         "hp": 30
       },
       {
-        "type": "keepStance",
-        "stance": "flying"
+        "type": "useUtility",
+        "target": "random"
       },
       {
         "type": "engage",
@@ -703,6 +834,35 @@
       {
         "type": "basicAttack",
         "target": "myTarget"
+      }
+    ],
+    "deck": [
+      {
+        "action": "dive",
+        "count": 1
+      },
+      {
+        "action": "eye_peck",
+        "count": 1
+      }
+    ],
+    "family": "seabirds",
+    "role": "swarm",
+    "procs": [
+      {
+        "name": "Thieving",
+        "on": "hit",
+        "chance": 0.2,
+        "effects": [
+          {
+            "type": "stealGold",
+            "amount": [
+              1,
+              3
+            ]
+          }
+        ],
+        "trait": true
       }
     ]
   },
@@ -718,31 +878,40 @@
     "description": "A green-shelled crab the size of a dinner plate, very sure the beach is its own.",
     "attributes": {
       "strength": 16,
-      "constitution": 22,
+      "constitution": 15,
       "agility": 14
     },
     "attack": {
       "name": "Pinch",
       "damage": [
         1,
-        2
+        1
       ],
       "damageType": "piercing"
     },
     "deck": [
       {
-        "action": "brace",
+        "action": "claw_snap",
+        "count": 1
+      },
+      {
+        "action": "pincer_grip",
         "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "fleeBelowHp",
-        "hp": 25
+        "type": "useDefense",
+        "hp": 70,
+        "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
       },
       {
         "type": "engage",
-        "target": "random"
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -752,7 +921,23 @@
         "type": "basicAttack",
         "target": "myTarget"
       }
-    ]
+    ],
+    "family": "crabs",
+    "role": "tank",
+    "damageTypes": {
+      "slashing": {
+        "resistance": 0.3
+      },
+      "piercing": {
+        "resistance": 0.3
+      },
+      "bludgeoning": {
+        "resistance": -0.2
+      },
+      "shock": {
+        "resistance": -0.2
+      }
+    }
   },
   {
     "id": "kelp_lurker",
@@ -766,7 +951,7 @@
     "description": "A long, eel-bodied thing draped in kelp that lies in the shallows and pulls waders under.",
     "attributes": {
       "strength": 28,
-      "constitution": 26,
+      "constitution": 23,
       "agility": 20,
       "perception": 22
     },
@@ -781,7 +966,11 @@
     "deck": [
       {
         "action": "drag_under",
-        "count": 2
+        "count": 1
+      },
+      {
+        "action": "savage_maul",
+        "count": 1
       }
     ],
     "damageTypes": {
@@ -794,18 +983,21 @@
     },
     "behaviors": [
       {
-        "type": "useTag",
-        "tag": "Control",
-        "target": "myTarget",
-        "chance": 35
-      },
-      {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 50,
         "target": "random"
       },
       {
+        "type": "useUtility",
+        "target": "weakest"
+      },
+      {
+        "type": "engage",
+        "target": "weakest"
+      },
+      {
         "type": "specialAttack",
-        "target": "myTarget"
+        "target": "weakest"
       },
       {
         "type": "basicAttack",
@@ -817,7 +1009,9 @@
         "table": "kelp_lurker_drop",
         "chance": 0.4
       }
-    ]
+    ],
+    "family": "deep_things",
+    "role": "assassin"
   },
   {
     "id": "shore_wrecker",
@@ -844,11 +1038,15 @@
     },
     "deck": [
       {
-        "action": "lunge",
+        "action": "quick_jab",
         "count": 1
       },
       {
-        "action": "quick_jab",
+        "action": "bowl_over",
+        "count": 1
+      },
+      {
+        "action": "power_strike",
         "count": 1
       }
     ],
@@ -860,12 +1058,17 @@
     ],
     "behaviors": [
       {
-        "type": "fleeBelowHp",
-        "hp": 20
+        "type": "useDefense",
+        "hp": 40,
+        "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
       },
       {
         "type": "engage",
-        "target": "random"
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -875,7 +1078,9 @@
         "type": "basicAttack",
         "target": "myTarget"
       }
-    ]
+    ],
+    "family": "street_toughs",
+    "role": "brute"
   },
   {
     "id": "black_lantern_hesper",
@@ -915,6 +1120,18 @@
       {
         "action": "feint",
         "count": 1
+      },
+      {
+        "action": "black_lantern",
+        "count": 1
+      },
+      {
+        "action": "envenom",
+        "count": 1
+      },
+      {
+        "action": "beheading_stroke",
+        "count": 1
       }
     ],
     "loot": {
@@ -925,6 +1142,10 @@
       {
         "type": "healSelf",
         "hp": 35
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
       },
       {
         "type": "engage",
@@ -938,6 +1159,41 @@
         "type": "basicAttack",
         "target": "myTarget"
       }
+    ],
+    "family": "nestors_crew",
+    "role": "assassin",
+    "procs": [
+      {
+        "name": "Second Phase",
+        "on": "hpBelow",
+        "hp": 0.5,
+        "trait": true,
+        "effects": [
+          {
+            "type": "text",
+            "text": "Black Lantern Hesper is wounded, and furious!"
+          },
+          {
+            "type": "addBuff",
+            "buff": "rallied",
+            "target": "self"
+          },
+          {
+            "type": "addBuff",
+            "buff": "frenzy",
+            "target": "self",
+            "stacks": 2
+          },
+          {
+            "type": "setStance",
+            "stance": "offensive",
+            "target": "self"
+          }
+        ]
+      }
+    ],
+    "signature": [
+      "black_lantern"
     ]
   },
   {
@@ -968,10 +1224,26 @@
     "deck": [
       {
         "action": "brace",
-        "count": 2
+        "count": 1
       },
       {
         "action": "bowl_over",
+        "count": 1
+      },
+      {
+        "action": "snapjaw",
+        "count": 1
+      },
+      {
+        "action": "drag_under",
+        "count": 1
+      },
+      {
+        "action": "death_roll",
+        "count": 1
+      },
+      {
+        "action": "death_roll_big",
         "count": 1
       }
     ],
@@ -986,6 +1258,11 @@
         "hp": 30
       },
       {
+        "type": "useDefense",
+        "hp": 70,
+        "target": "random"
+      },
+      {
         "type": "engage",
         "target": "strongest"
       },
@@ -997,6 +1274,41 @@
         "type": "basicAttack",
         "target": "myTarget"
       }
+    ],
+    "family": "crocodiles",
+    "role": "brute",
+    "procs": [
+      {
+        "name": "Second Phase",
+        "on": "hpBelow",
+        "hp": 0.5,
+        "trait": true,
+        "effects": [
+          {
+            "type": "text",
+            "text": "Old Snapjaw is wounded, and furious!"
+          },
+          {
+            "type": "addBuff",
+            "buff": "rallied",
+            "target": "self"
+          },
+          {
+            "type": "addBuff",
+            "buff": "frenzy",
+            "target": "self",
+            "stacks": 2
+          },
+          {
+            "type": "setStance",
+            "stance": "offensive",
+            "target": "self"
+          }
+        ]
+      }
+    ],
+    "signature": [
+      "snapjaw"
     ]
   }
 ]

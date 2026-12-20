@@ -10,7 +10,7 @@
       "strength": 15,
       "agility": 21,
       "dexterity": 21,
-      "constitution": 13,
+      "constitution": 12,
       "perception": 17
     },
     "attack": {
@@ -23,22 +23,31 @@
     },
     "deck": [
       {
-        "action": "quick_jab",
+        "action": "backstab",
+        "count": 1
+      },
+      {
+        "action": "envenom",
         "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "fleeBelowHp",
-        "hp": 30
-      },
-      {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 50,
         "target": "random"
       },
       {
+        "type": "useUtility",
+        "target": "weakest"
+      },
+      {
+        "type": "engage",
+        "target": "weakest"
+      },
+      {
         "type": "specialAttack",
-        "target": "myTarget"
+        "target": "weakest"
       },
       {
         "type": "basicAttack",
@@ -61,7 +70,9 @@
         "table": "coin_purse",
         "chance": 0.6
       }
-    ]
+    ],
+    "family": "nestors_crew",
+    "role": "assassin"
   },
   {
     "id": "nestor_heavy",
@@ -72,7 +83,7 @@
     "description": "A slab of a man who guards Nestor's counting-houses and has never once been asked to move.",
     "attributes": {
       "strength": 25,
-      "constitution": 35,
+      "constitution": 32,
       "agility": 17,
       "perception": 21
     },
@@ -80,24 +91,33 @@
       "name": "Iron Bar",
       "damage": [
         3,
-        7
+        6
       ],
       "damageType": "bludgeoning"
     },
     "deck": [
       {
-        "action": "bowl_over",
+        "action": "power_strike",
         "count": 1
       },
       {
-        "action": "brace",
+        "action": "bowl_over",
         "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 40,
         "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -128,7 +148,9 @@
         "table": "nestor_heavy_drop",
         "chance": 0.15
       }
-    ]
+    ],
+    "family": "nestors_crew",
+    "role": "brute"
   },
   {
     "id": "nestor_blademaster",
@@ -141,35 +163,44 @@
       "strength": 26,
       "agility": 35,
       "dexterity": 35,
-      "constitution": 24,
+      "constitution": 22,
       "perception": 28
     },
     "attack": {
       "name": "Twin Sabres",
       "damage": [
         4,
-        8
+        7
       ],
       "damageType": "slashing"
     },
     "deck": [
       {
-        "action": "flourish",
+        "action": "power_strike",
         "count": 1
       },
       {
-        "action": "feint",
+        "action": "sunder",
         "count": 1
       },
       {
-        "action": "lunge",
+        "action": "brace",
         "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 40,
         "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -196,7 +227,9 @@
         "table": "coin_purse",
         "chance": 0.6
       }
-    ]
+    ],
+    "family": "nestors_crew",
+    "role": "brute"
   },
   {
     "id": "nestor_lieutenant",
@@ -209,33 +242,54 @@
     "description": "One of Nestor's trusted few, who runs a whole district of the underworld and is never seen without bodyguards.",
     "attributes": {
       "strength": 44,
-      "constitution": 44,
+      "constitution": 40,
       "agility": 28,
       "perception": 30
     },
     "attack": {
       "name": "Weighted Cane",
       "damage": [
-        6,
-        11
+        5,
+        10
       ],
       "damageType": "bludgeoning"
     },
     "deck": [
       {
         "action": "rallying_shout",
-        "count": 2
+        "count": 1
       },
       {
         "action": "power_strike",
         "count": 1
       },
       {
-        "action": "feint",
+        "action": "battle_orders",
+        "count": 1
+      },
+      {
+        "action": "shield_wall",
+        "count": 1
+      },
+      {
+        "action": "envenom",
         "count": 1
       }
     ],
     "behaviors": [
+      {
+        "type": "buffAllies",
+        "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
+      },
+      {
+        "type": "debuffEnemy",
+        "target": "strongest",
+        "chance": 50
+      },
       {
         "type": "engage",
         "target": "random"
@@ -269,7 +323,9 @@
         "table": "nestor_lieutenant_drop",
         "chance": 0.35
       }
-    ]
+    ],
+    "family": "nestors_crew",
+    "role": "support"
   },
   {
     "id": "nestor_poisoner",
@@ -282,42 +338,52 @@
       "dexterity": 41,
       "perception": 41,
       "agility": 31,
-      "constitution": 29
+      "constitution": 26
     },
     "attack": {
       "name": "Poison Darts",
       "damage": [
-        6,
-        10
+        5,
+        9
       ],
       "damageType": "poison",
       "ranged": true
     },
     "deck": [
       {
-        "action": "volatile_flask",
+        "action": "backstab",
         "count": 1
       },
       {
-        "action": "aimed_shot",
+        "action": "envenom",
         "count": 1
       },
       {
-        "action": "enfeeble",
+        "action": "feint",
         "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "avoidMelee"
+        "type": "useDefense",
+        "hp": 50,
+        "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "weakest"
+      },
+      {
+        "type": "engage",
+        "target": "weakest"
       },
       {
         "type": "specialAttack",
-        "target": "lowestHp"
+        "target": "weakest"
       },
       {
         "type": "basicAttack",
-        "target": "lowestHp"
+        "target": "myTarget"
       }
     ],
     "faction": "nestors_bandits",
@@ -340,7 +406,9 @@
         "table": "nestor_poisoner_drop",
         "chance": 0.4
       }
-    ]
+    ],
+    "family": "nestors_crew",
+    "role": "assassin"
   },
   {
     "id": "nestor_shadow_broker",
@@ -352,42 +420,56 @@
     "attributes": {
       "intelligence": 42,
       "wisdom": 34,
-      "constitution": 30,
+      "constitution": 27,
       "perception": 32
     },
     "attack": {
       "name": "Concealed Blade",
       "damage": [
         4,
-        7
+        6
       ],
       "damageType": "piercing"
     },
     "deck": [
       {
-        "action": "curse",
+        "action": "rallying_shout",
         "count": 1
       },
       {
-        "action": "vanish",
+        "action": "power_strike",
         "count": 1
       },
       {
-        "action": "shadow_bolt",
+        "action": "pay_off",
         "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "avoidMelee"
+        "type": "buffAllies",
+        "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
+      },
+      {
+        "type": "debuffEnemy",
+        "target": "strongest",
+        "chance": 50
+      },
+      {
+        "type": "engage",
+        "target": "random"
       },
       {
         "type": "specialAttack",
-        "target": "lowestHp"
+        "target": "myTarget"
       },
       {
         "type": "basicAttack",
-        "target": "lowestHp"
+        "target": "myTarget"
       }
     ],
     "faction": "nestors_bandits",
@@ -406,7 +488,9 @@
         "table": "coin_purse",
         "chance": 0.6
       }
-    ]
+    ],
+    "family": "nestors_crew",
+    "role": "support"
   },
   {
     "id": "house_footman",
@@ -417,7 +501,7 @@
     "description": "A noble house's liveried servant, more used to carrying trays than cudgels.",
     "attributes": {
       "strength": 23,
-      "constitution": 23,
+      "constitution": 19,
       "agility": 12,
       "perception": 14
     },
@@ -425,24 +509,33 @@
       "name": "Cudgel",
       "damage": [
         1,
-        4
+        3
       ],
       "damageType": "bludgeoning"
     },
     "deck": [
       {
-        "action": "power_strike",
+        "action": "shield_bash",
+        "count": 1
+      },
+      {
+        "action": "hold_the_line",
         "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "fleeBelowHp",
-        "hp": 25
+        "type": "useDefense",
+        "hp": 70,
+        "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
       },
       {
         "type": "engage",
-        "target": "random"
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -459,7 +552,9 @@
         "table": "coin_purse",
         "chance": 0.7
       }
-    ]
+    ],
+    "family": "gilded_chamber",
+    "role": "tank"
   },
   {
     "id": "gilded_duellist",
@@ -472,35 +567,44 @@
       "strength": 23,
       "agility": 31,
       "dexterity": 31,
-      "constitution": 21,
+      "constitution": 17,
       "perception": 25
     },
     "attack": {
       "name": "Smallsword",
       "damage": [
-        3,
-        7
+        2,
+        6
       ],
       "damageType": "piercing"
     },
     "deck": [
       {
-        "action": "feint",
-        "count": 1
-      },
-      {
         "action": "flourish",
         "count": 1
       },
       {
-        "action": "lunge",
+        "action": "feint",
+        "count": 1
+      },
+      {
+        "action": "quick_jab",
         "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 40,
         "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -521,7 +625,9 @@
         "table": "gilded_duellist_drop",
         "chance": 0.15
       }
-    ]
+    ],
+    "family": "gilded_chamber",
+    "role": "brute"
   },
   {
     "id": "house_captain",
@@ -533,15 +639,15 @@
     "description": "The captain of a great house's private guard, armoured in gilt and very expensive steel.",
     "attributes": {
       "strength": 40,
-      "constitution": 40,
+      "constitution": 33,
       "agility": 25,
       "perception": 27
     },
     "attack": {
       "name": "Longsword",
       "damage": [
-        5,
-        10
+        4,
+        8
       ],
       "damageType": "slashing"
     },
@@ -551,15 +657,36 @@
         "count": 1
       },
       {
-        "action": "shield_bash",
+        "action": "power_strike",
         "count": 1
       },
       {
-        "action": "power_strike",
+        "action": "battle_orders",
+        "count": 1
+      },
+      {
+        "action": "shield_wall",
+        "count": 1
+      },
+      {
+        "action": "feint",
         "count": 1
       }
     ],
     "behaviors": [
+      {
+        "type": "buffAllies",
+        "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
+      },
+      {
+        "type": "debuffEnemy",
+        "target": "strongest",
+        "chance": 50
+      },
       {
         "type": "engage",
         "target": "random"
@@ -583,7 +710,9 @@
         "table": "house_captain_drop",
         "chance": 0.35
       }
-    ]
+    ],
+    "family": "gilded_chamber",
+    "role": "support"
   },
   {
     "id": "chamber_spymaster",
@@ -595,42 +724,52 @@
     "attributes": {
       "intelligence": 37,
       "wisdom": 29,
-      "constitution": 25,
+      "constitution": 21,
       "perception": 27
     },
     "attack": {
       "name": "Poisoned Ring",
       "damage": [
-        3,
-        6
+        4,
+        7
       ],
       "damageType": "poison"
     },
     "deck": [
       {
-        "action": "curse",
+        "action": "backstab",
         "count": 1
       },
       {
-        "action": "enfeeble",
+        "action": "feint",
         "count": 1
       },
       {
-        "action": "vanish",
+        "action": "hamstring",
         "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "avoidMelee"
+        "type": "useDefense",
+        "hp": 50,
+        "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "weakest"
+      },
+      {
+        "type": "engage",
+        "target": "weakest"
       },
       {
         "type": "specialAttack",
-        "target": "lowestHp"
+        "target": "weakest"
       },
       {
         "type": "basicAttack",
-        "target": "lowestHp"
+        "target": "myTarget"
       }
     ],
     "faction": "gilded_chamber",
@@ -639,7 +778,9 @@
         "table": "coin_purse",
         "chance": 0.7
       }
-    ]
+    ],
+    "family": "gilded_chamber",
+    "role": "assassin"
   },
   {
     "id": "gilded_champion",
@@ -650,36 +791,45 @@
     "description": "A tourney champion kept by the Chamber to fight its battles, in plate that costs more than a village.",
     "attributes": {
       "strength": 40,
-      "constitution": 40,
+      "constitution": 33,
       "agility": 25,
       "perception": 27
     },
     "attack": {
       "name": "Greatsword",
       "damage": [
-        5,
-        10
+        4,
+        8
       ],
       "damageType": "slashing"
     },
     "deck": [
       {
-        "action": "power_strike",
+        "action": "flourish",
         "count": 1
       },
       {
-        "action": "sunder",
+        "action": "feint",
         "count": 1
       },
       {
-        "action": "second_wind",
+        "action": "quick_jab",
         "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 40,
         "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -696,7 +846,9 @@
         "table": "coin_purse",
         "chance": 0.7
       }
-    ]
+    ],
+    "family": "gilded_chamber",
+    "role": "brute"
   },
   {
     "id": "chamber_executioner",
@@ -708,36 +860,53 @@
     "description": "The hooded headsman the noble houses keep for problems the courts won't solve.",
     "attributes": {
       "strength": 48,
-      "constitution": 48,
+      "constitution": 39,
       "agility": 32,
       "perception": 34
     },
     "attack": {
       "name": "Headsman's Axe",
       "damage": [
-        7,
-        13
+        6,
+        11
       ],
       "damageType": "slashing"
     },
     "deck": [
       {
         "action": "power_strike",
-        "count": 2
+        "count": 1
       },
       {
         "action": "sunder",
         "count": 1
       },
       {
-        "action": "hamstring",
+        "action": "bowl_over",
+        "count": 1
+      },
+      {
+        "action": "beheading_stroke",
+        "count": 1
+      },
+      {
+        "action": "battle_orders",
         "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 40,
         "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -758,7 +927,9 @@
         "table": "chamber_executioner_drop",
         "chance": 0.4
       }
-    ]
+    ],
+    "family": "gilded_chamber",
+    "role": "brute"
   },
   {
     "id": "magisterium_apprentice",
@@ -783,17 +954,34 @@
     },
     "deck": [
       {
-        "action": "arc_bolt",
-        "count": 2
+        "action": "arcing_zap",
+        "count": 1
+      },
+      {
+        "action": "kinetic_blast",
+        "count": 1
       }
     ],
     "behaviors": [
       {
         "type": "fleeBelowHp",
-        "hp": 25
+        "hp": 20
       },
       {
         "type": "avoidMelee"
+      },
+      {
+        "type": "buffAllies",
+        "target": "lowestHpShare"
+      },
+      {
+        "type": "debuffEnemy",
+        "target": "strongest",
+        "chance": 60
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -810,7 +998,9 @@
         "table": "spell_scrolls",
         "chance": 0.05
       }
-    ]
+    ],
+    "family": "azure_conclave",
+    "role": "caster"
   },
   {
     "id": "arcane_construct",
@@ -835,26 +1025,46 @@
     },
     "deck": [
       {
-        "action": "brace",
+        "action": "kinetic_blast",
         "count": 1
       },
       {
-        "action": "kinetic_blast",
+        "action": "arcane_shield",
+        "count": 1
+      },
+      {
+        "action": "overclock",
         "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "engage",
-        "target": "random"
+        "type": "fleeBelowHp",
+        "hp": 20
+      },
+      {
+        "type": "avoidMelee"
+      },
+      {
+        "type": "buffAllies",
+        "target": "lowestHpShare"
+      },
+      {
+        "type": "debuffEnemy",
+        "target": "strongest",
+        "chance": 60
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
-        "target": "myTarget"
+        "target": "lowestHp"
       },
       {
         "type": "basicAttack",
-        "target": "myTarget"
+        "target": "lowestHp"
       }
     ],
     "faction": "azure_conclave",
@@ -863,7 +1073,36 @@
         "table": "arcane_construct_drop",
         "chance": 0.4
       }
-    ]
+    ],
+    "family": "clockwork",
+    "role": "caster",
+    "procs": [
+      {
+        "name": "Gear Shrapnel",
+        "on": "death",
+        "effects": [
+          {
+            "type": "damage",
+            "amount": [
+              1,
+              3
+            ],
+            "perLevel": 0.25,
+            "damageType": "piercing",
+            "target": "enemies"
+          }
+        ],
+        "trait": true
+      }
+    ],
+    "damageTypes": {
+      "poison": {
+        "resistance": 1
+      },
+      "shock": {
+        "resistance": -0.3
+      }
+    }
   },
   {
     "id": "conclave_spellblade",
@@ -889,22 +1128,31 @@
     },
     "deck": [
       {
+        "action": "power_strike",
+        "count": 1
+      },
+      {
         "action": "arcing_zap",
         "count": 1
       },
       {
-        "action": "lunge",
-        "count": 1
-      },
-      {
-        "action": "blink",
+        "action": "arcane_shield",
         "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 40,
         "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -921,7 +1169,9 @@
         "table": "spell_scrolls",
         "chance": 0.05
       }
-    ]
+    ],
+    "family": "azure_conclave",
+    "role": "brute"
   },
   {
     "id": "conclave_archmage",
@@ -947,11 +1197,7 @@
     },
     "deck": [
       {
-        "action": "chain_lightning",
-        "count": 1
-      },
-      {
-        "action": "meteor",
+        "action": "slow",
         "count": 1
       },
       {
@@ -959,13 +1205,38 @@
         "count": 1
       },
       {
-        "action": "slow",
+        "action": "blink",
+        "count": 1
+      },
+      {
+        "action": "chain_lightning",
+        "count": 1
+      },
+      {
+        "action": "thunderclap",
         "count": 1
       }
     ],
     "behaviors": [
       {
+        "type": "fleeBelowHp",
+        "hp": 20
+      },
+      {
         "type": "avoidMelee"
+      },
+      {
+        "type": "buffAllies",
+        "target": "lowestHpShare"
+      },
+      {
+        "type": "debuffEnemy",
+        "target": "strongest",
+        "chance": 60
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -986,7 +1257,9 @@
         "table": "conclave_archmage_drop",
         "chance": 0.35
       }
-    ]
+    ],
+    "family": "azure_conclave",
+    "role": "caster"
   },
   {
     "id": "storm_magister",
@@ -1011,17 +1284,38 @@
     },
     "deck": [
       {
-        "action": "chain_lightning",
-        "count": 2
+        "action": "arcing_zap",
+        "count": 1
       },
       {
-        "action": "thunderclap",
+        "action": "kinetic_blast",
+        "count": 1
+      },
+      {
+        "action": "slow",
         "count": 1
       }
     ],
     "behaviors": [
       {
+        "type": "fleeBelowHp",
+        "hp": 20
+      },
+      {
         "type": "avoidMelee"
+      },
+      {
+        "type": "buffAllies",
+        "target": "lowestHpShare"
+      },
+      {
+        "type": "debuffEnemy",
+        "target": "strongest",
+        "chance": 60
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -1038,7 +1332,9 @@
         "table": "spell_scrolls",
         "chance": 0.05
       }
-    ]
+    ],
+    "family": "azure_conclave",
+    "role": "caster"
   },
   {
     "id": "conclave_golem",
@@ -1063,18 +1359,31 @@
     },
     "deck": [
       {
-        "action": "earthshaker_stomp",
+        "action": "brace",
         "count": 1
       },
       {
-        "action": "stoneskin",
+        "action": "shield_bash",
+        "count": 1
+      },
+      {
+        "action": "overclock",
         "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 70,
         "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -1091,7 +1400,36 @@
         "table": "conclave_golem_drop",
         "chance": 0.15
       }
-    ]
+    ],
+    "family": "clockwork",
+    "role": "tank",
+    "procs": [
+      {
+        "name": "Gear Shrapnel",
+        "on": "death",
+        "effects": [
+          {
+            "type": "damage",
+            "amount": [
+              1,
+              3
+            ],
+            "perLevel": 0.25,
+            "damageType": "piercing",
+            "target": "enemies"
+          }
+        ],
+        "trait": true
+      }
+    ],
+    "damageTypes": {
+      "poison": {
+        "resistance": 1
+      },
+      "shock": {
+        "resistance": -0.3
+      }
+    }
   },
   {
     "id": "order_acolyte",
@@ -1116,35 +1454,47 @@
     },
     "deck": [
       {
-        "action": "mending_prayer",
-        "count": 2
+        "action": "healing_light",
+        "count": 1
+      },
+      {
+        "action": "purify",
+        "count": 1
       }
     ],
     "behaviors": [
       {
         "type": "fleeBelowHp",
-        "hp": 25
+        "hp": 20
+      },
+      {
+        "type": "healAlly",
+        "hp": 60,
+        "target": "lowestHpShare"
       },
       {
         "type": "avoidMelee"
       },
       {
-        "type": "healAlly",
-        "hp": 50
+        "type": "buffAllies",
+        "target": "lowestHpShare"
       },
       {
-        "type": "buffAllies"
+        "type": "useUtility",
+        "target": "random"
       },
       {
         "type": "specialAttack",
-        "target": "lowestHp"
+        "target": "random"
       },
       {
         "type": "basicAttack",
-        "target": "lowestHp"
+        "target": "random"
       }
     ],
-    "faction": "radiant_order"
+    "faction": "radiant_order",
+    "family": "radiant_order",
+    "role": "healer"
   },
   {
     "id": "order_crusader",
@@ -1170,17 +1520,30 @@
     "deck": [
       {
         "action": "smite",
-        "count": 2
+        "count": 1
       },
       {
-        "action": "shield_bash",
+        "action": "power_strike",
+        "count": 1
+      },
+      {
+        "action": "battle_blessing",
         "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 40,
         "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -1197,7 +1560,9 @@
         "table": "order_crusader_drop",
         "chance": 0.15
       }
-    ]
+    ],
+    "family": "radiant_order",
+    "role": "brute"
   },
   {
     "id": "order_inquisitor_major",
@@ -1223,11 +1588,15 @@
     },
     "deck": [
       {
-        "action": "sunburst",
+        "action": "enfeeble",
         "count": 1
       },
       {
-        "action": "smite",
+        "action": "arcane_shield",
+        "count": 1
+      },
+      {
+        "action": "blink",
         "count": 1
       },
       {
@@ -1235,13 +1604,30 @@
         "count": 1
       },
       {
-        "action": "fireburst",
+        "action": "circle_of_mending",
         "count": 1
       }
     ],
     "behaviors": [
       {
+        "type": "fleeBelowHp",
+        "hp": 20
+      },
+      {
         "type": "avoidMelee"
+      },
+      {
+        "type": "buffAllies",
+        "target": "lowestHpShare"
+      },
+      {
+        "type": "debuffEnemy",
+        "target": "strongest",
+        "chance": 60
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -1258,7 +1644,9 @@
         "table": "order_inquisitor_major_drop",
         "chance": 0.4
       }
-    ]
+    ],
+    "family": "radiant_order",
+    "role": "caster"
   },
   {
     "id": "radiant_templar",
@@ -1283,22 +1671,31 @@
     },
     "deck": [
       {
-        "action": "shield_wall",
+        "action": "shield_bash",
         "count": 1
       },
       {
-        "action": "smite",
+        "action": "hold_the_line",
         "count": 1
       },
       {
-        "action": "battle_blessing",
+        "action": "taunt",
         "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 70,
         "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -1309,7 +1706,9 @@
         "target": "myTarget"
       }
     ],
-    "faction": "radiant_order"
+    "faction": "radiant_order",
+    "family": "radiant_order",
+    "role": "tank"
   },
   {
     "id": "sunpriest",
@@ -1335,35 +1734,45 @@
     "deck": [
       {
         "action": "healing_light",
-        "count": 2
-      },
-      {
-        "action": "circle_of_mending",
         "count": 1
       },
       {
-        "action": "sunburst",
+        "action": "purify",
+        "count": 1
+      },
+      {
+        "action": "battle_blessing",
         "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "avoidMelee"
+        "type": "fleeBelowHp",
+        "hp": 20
       },
       {
         "type": "healAlly",
-        "hp": 50
+        "hp": 60,
+        "target": "lowestHpShare"
       },
       {
-        "type": "buffAllies"
+        "type": "avoidMelee"
+      },
+      {
+        "type": "buffAllies",
+        "target": "lowestHpShare"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
       },
       {
         "type": "specialAttack",
-        "target": "lowestHp"
+        "target": "random"
       },
       {
         "type": "basicAttack",
-        "target": "lowestHp"
+        "target": "random"
       }
     ],
     "faction": "radiant_order",
@@ -1372,7 +1781,9 @@
         "table": "sunpriest_drop",
         "chance": 0.15
       }
-    ]
+    ],
+    "family": "radiant_order",
+    "role": "healer"
   },
   {
     "id": "radiant_paladin",
@@ -1398,22 +1809,39 @@
     },
     "deck": [
       {
-        "action": "smite",
-        "count": 2
-      },
-      {
-        "action": "solar_edge",
+        "action": "hold_the_line",
         "count": 1
       },
       {
-        "action": "healing_light",
+        "action": "taunt",
+        "count": 1
+      },
+      {
+        "action": "shield_wall",
+        "count": 1
+      },
+      {
+        "action": "purge",
+        "count": 1
+      },
+      {
+        "action": "circle_of_mending",
         "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 70,
         "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -1424,7 +1852,9 @@
         "target": "myTarget"
       }
     ],
-    "faction": "radiant_order"
+    "faction": "radiant_order",
+    "family": "radiant_order",
+    "role": "tank"
   },
   {
     "id": "watch_crossbowman",
@@ -1451,12 +1881,29 @@
     "deck": [
       {
         "action": "aimed_shot",
-        "count": 2
+        "count": 1
+      },
+      {
+        "action": "hunters_mark",
+        "count": 1
       }
     ],
     "behaviors": [
       {
+        "type": "fleeBelowHp",
+        "hp": 20
+      },
+      {
         "type": "avoidMelee"
+      },
+      {
+        "type": "debuffEnemy",
+        "target": "strongest",
+        "chance": 50
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -1467,7 +1914,9 @@
         "target": "lowestHp"
       }
     ],
-    "faction": "city_guard"
+    "faction": "city_guard",
+    "family": "city_watch",
+    "role": "archer"
   },
   {
     "id": "watch_sergeant",
@@ -1492,15 +1941,28 @@
     },
     "deck": [
       {
-        "action": "power_strike",
+        "action": "rallying_shout",
         "count": 1
       },
       {
-        "action": "rallying_shout",
+        "action": "power_strike",
         "count": 1
       }
     ],
     "behaviors": [
+      {
+        "type": "buffAllies",
+        "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
+      },
+      {
+        "type": "debuffEnemy",
+        "target": "strongest",
+        "chance": 50
+      },
       {
         "type": "engage",
         "target": "random"
@@ -1520,7 +1982,9 @@
         "table": "watch_sergeant_drop",
         "chance": 0.15
       }
-    ]
+    ],
+    "family": "city_watch",
+    "role": "support"
   },
   {
     "id": "guard_lieutenant",
@@ -1550,15 +2014,36 @@
         "count": 1
       },
       {
-        "action": "shield_bash",
+        "action": "power_strike",
         "count": 1
       },
       {
-        "action": "hold_the_line",
+        "action": "battle_orders",
+        "count": 1
+      },
+      {
+        "action": "shield_wall",
+        "count": 1
+      },
+      {
+        "action": "road_warden_strike",
         "count": 1
       }
     ],
     "behaviors": [
+      {
+        "type": "buffAllies",
+        "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
+      },
+      {
+        "type": "debuffEnemy",
+        "target": "strongest",
+        "chance": 50
+      },
       {
         "type": "engage",
         "target": "random"
@@ -1572,7 +2057,9 @@
         "target": "myTarget"
       }
     ],
-    "faction": "city_guard"
+    "faction": "city_guard",
+    "family": "city_watch",
+    "role": "support"
   },
   {
     "id": "palace_guard",
@@ -1597,18 +2084,31 @@
     },
     "deck": [
       {
-        "action": "shield_wall",
+        "action": "shield_bash",
         "count": 1
       },
       {
-        "action": "intercept",
+        "action": "hold_the_line",
+        "count": 1
+      },
+      {
+        "action": "road_warden_strike",
         "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 70,
         "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -1625,7 +2125,9 @@
         "table": "palace_guard_drop",
         "chance": 0.15
       }
-    ]
+    ],
+    "family": "city_watch",
+    "role": "tank"
   },
   {
     "id": "kings_blade",
@@ -1651,22 +2153,31 @@
     },
     "deck": [
       {
-        "action": "flourish",
+        "action": "power_strike",
         "count": 1
       },
       {
-        "action": "road_warden_strike",
+        "action": "sunder",
         "count": 1
       },
       {
-        "action": "lunge",
+        "action": "brace",
         "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 40,
         "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -1677,7 +2188,9 @@
         "target": "myTarget"
       }
     ],
-    "faction": "city_guard"
+    "faction": "city_guard",
+    "family": "city_watch",
+    "role": "brute"
   },
   {
     "id": "mangy_cur",
@@ -1705,16 +2218,24 @@
       {
         "action": "hamstring",
         "count": 1
+      },
+      {
+        "action": "lockjaw",
+        "count": 1
       }
     ],
     "behaviors": [
       {
         "type": "fleeBelowHp",
-        "hp": 30
+        "hp": 25
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
       },
       {
         "type": "engage",
-        "target": "random"
+        "target": "lowestHpShare"
       },
       {
         "type": "specialAttack",
@@ -1727,7 +2248,9 @@
     ],
     "tags": [
       "beast"
-    ]
+    ],
+    "family": "dogs",
+    "role": "skirmisher"
   },
   {
     "id": "junkyard_mastiff",
@@ -1752,18 +2275,31 @@
     },
     "deck": [
       {
-        "action": "savage_maul",
+        "action": "hamstring",
+        "count": 1
+      },
+      {
+        "action": "lockjaw",
+        "count": 1
+      },
+      {
+        "action": "howl",
         "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "fleeBelowHp",
-        "hp": 15
+        "type": "useDefense",
+        "hp": 70,
+        "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
       },
       {
         "type": "engage",
-        "target": "random"
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -1782,7 +2318,9 @@
         "table": "junkyard_mastiff_drop",
         "chance": 0.15
       }
-    ]
+    ],
+    "family": "dogs",
+    "role": "tank"
   },
   {
     "id": "pit_dog",
@@ -1807,22 +2345,26 @@
     },
     "deck": [
       {
-        "action": "savage_maul",
+        "action": "hamstring",
         "count": 1
       },
       {
-        "action": "hamstring",
+        "action": "lockjaw",
+        "count": 1
+      },
+      {
+        "action": "howl",
         "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "fleeBelowHp",
-        "hp": 10
+        "type": "useUtility",
+        "target": "random"
       },
       {
         "type": "engage",
-        "target": "random"
+        "target": "lowestHpShare"
       },
       {
         "type": "specialAttack",
@@ -1835,7 +2377,9 @@
     ],
     "tags": [
       "beast"
-    ]
+    ],
+    "family": "dogs",
+    "role": "skirmisher"
   },
   {
     "id": "pack_leader_hound",
@@ -1862,7 +2406,15 @@
     },
     "deck": [
       {
-        "action": "pack_howl",
+        "action": "hamstring",
+        "count": 1
+      },
+      {
+        "action": "lockjaw",
+        "count": 1
+      },
+      {
+        "action": "howl",
         "count": 1
       },
       {
@@ -1870,14 +2422,18 @@
         "count": 1
       },
       {
-        "action": "lunge",
+        "action": "round_up",
         "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useUtility",
         "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "lowestHpShare"
       },
       {
         "type": "specialAttack",
@@ -1896,7 +2452,9 @@
         "table": "pack_leader_hound_drop",
         "chance": 0.4
       }
-    ]
+    ],
+    "family": "dogs",
+    "role": "skirmisher"
   },
   {
     "id": "war_hound",
@@ -1921,18 +2479,31 @@
     },
     "deck": [
       {
-        "action": "savage_maul",
+        "action": "hamstring",
         "count": 1
       },
       {
-        "action": "bowl_over",
+        "action": "lockjaw",
+        "count": 1
+      },
+      {
+        "action": "howl",
         "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 70,
         "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -1950,7 +2521,9 @@
       "physical": {
         "reduction": 1
       }
-    }
+    },
+    "family": "dogs",
+    "role": "tank"
   },
   {
     "id": "black_shuck",
@@ -1976,7 +2549,11 @@
     },
     "deck": [
       {
-        "action": "pounce",
+        "action": "lockjaw",
+        "count": 1
+      },
+      {
+        "action": "savage_maul",
         "count": 1
       },
       {
@@ -1986,8 +2563,12 @@
     ],
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useUtility",
         "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "lowestHpShare"
       },
       {
         "type": "specialAttack",
@@ -2000,6 +2581,8 @@
     ],
     "tags": [
       "beast"
-    ]
+    ],
+    "family": "dogs",
+    "role": "skirmisher"
   }
 ]

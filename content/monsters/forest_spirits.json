@@ -11,41 +11,37 @@
       "name": "Needle Prick",
       "damage": [
         1,
-        2
+        3
       ],
       "damageType": "piercing"
     },
     "deck": [
       {
         "action": "bewildering_dust",
-        "count": 2
+        "count": 1
       },
       {
-        "action": "dive",
+        "action": "hamstring",
         "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "fleeBelowHp",
-        "hp": 30
+        "type": "useDefense",
+        "hp": 50,
+        "target": "random"
       },
       {
-        "type": "keepStance",
-        "stance": "flying"
-      },
-      {
-        "type": "debuffEnemy",
-        "target": "myTarget",
-        "chance": 40
+        "type": "useUtility",
+        "target": "weakest"
       },
       {
         "type": "engage",
-        "target": "lowestHp"
+        "target": "weakest"
       },
       {
         "type": "specialAttack",
-        "target": "myTarget"
+        "target": "weakest"
       },
       {
         "type": "basicAttack",
@@ -57,7 +53,9 @@
         "table": "pixie_trickster_drop",
         "chance": 0.4
       }
-    ]
+    ],
+    "family": "greenwood_fey",
+    "role": "assassin"
   },
   {
     "id": "will_o_wisp",
@@ -77,12 +75,33 @@
     "deck": [
       {
         "action": "searing_glimmer",
-        "count": 3
+        "count": 1
+      },
+      {
+        "action": "will_light",
+        "count": 1
       }
     ],
     "behaviors": [
       {
+        "type": "fleeBelowHp",
+        "hp": 20
+      },
+      {
         "type": "avoidMelee"
+      },
+      {
+        "type": "buffAllies",
+        "target": "lowestHpShare"
+      },
+      {
+        "type": "debuffEnemy",
+        "target": "strongest",
+        "chance": 60
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -98,7 +117,9 @@
         "table": "attunement_trinkets",
         "chance": 0.08
       }
-    ]
+    ],
+    "family": "greenwood_fey",
+    "role": "caster"
   },
   {
     "id": "dryad_thornweaver",
@@ -118,12 +139,12 @@
     },
     "deck": [
       {
-        "action": "verdant_renewal",
-        "count": 2
+        "action": "entangling_roots",
+        "count": 1
       },
       {
-        "action": "entangling_roots",
-        "count": 2
+        "action": "verdant_renewal",
+        "count": 1
       }
     ],
     "behaviors": [
@@ -132,28 +153,28 @@
         "hp": 20
       },
       {
-        "type": "healAlly",
-        "hp": 60
-      },
-      {
         "type": "avoidMelee"
       },
       {
-        "type": "debuffEnemy",
-        "target": "myTarget",
-        "chance": 40
+        "type": "buffAllies",
+        "target": "lowestHpShare"
       },
       {
-        "type": "engage",
-        "target": "random"
+        "type": "debuffEnemy",
+        "target": "strongest",
+        "chance": 60
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
-        "target": "myTarget"
+        "target": "lowestHp"
       },
       {
         "type": "basicAttack",
-        "target": "myTarget"
+        "target": "lowestHp"
       }
     ],
     "extraLoot": [
@@ -161,7 +182,9 @@
         "table": "attunement_trinkets",
         "chance": 0.06
       }
-    ]
+    ],
+    "family": "greenwood_fey",
+    "role": "caster"
   },
   {
     "id": "treant_sapling",
@@ -180,8 +203,17 @@
     },
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 70,
         "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -191,7 +223,24 @@
         "type": "basicAttack",
         "target": "myTarget"
       }
-    ]
+    ],
+    "deck": [
+      {
+        "action": "bowl_over",
+        "count": 1
+      },
+      {
+        "action": "entangling_roots",
+        "count": 1
+      }
+    ],
+    "family": "living_plants",
+    "role": "tank",
+    "damageTypes": {
+      "fire": {
+        "resistance": -0.35
+      }
+    }
   },
   {
     "id": "elder_treant",
@@ -215,11 +264,23 @@
     },
     "deck": [
       {
-        "action": "bowl_over",
+        "action": "entangling_roots",
         "count": 1
       },
       {
-        "action": "brace",
+        "action": "spore_puff",
+        "count": 1
+      },
+      {
+        "action": "constrict",
+        "count": 1
+      },
+      {
+        "action": "regrowth",
+        "count": 1
+      },
+      {
+        "action": "uproot",
         "count": 1
       }
     ],
@@ -235,18 +296,17 @@
     ],
     "behaviors": [
       {
-        "type": "buffAllies",
-        "chance": 25
+        "type": "useDefense",
+        "hp": 70,
+        "target": "random"
       },
       {
-        "type": "useTag",
-        "tag": "Control",
-        "target": "myTarget",
-        "chance": 35
+        "type": "useUtility",
+        "target": "random"
       },
       {
         "type": "engage",
-        "target": "random"
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -260,6 +320,13 @@
     "skillLoot": {
       "essence_collecting": {
         "table": "ancient_plant_essences"
+      }
+    },
+    "family": "living_plants",
+    "role": "tank",
+    "damageTypes": {
+      "fire": {
+        "resistance": -0.35
       }
     }
   },
@@ -275,7 +342,7 @@
     "attributes": {
       "strength": 18,
       "agility": 30,
-      "constitution": 34,
+      "constitution": 29,
       "perception": 28,
       "dexterity": 26,
       "intelligence": 30,
@@ -293,7 +360,11 @@
     "deck": [
       {
         "action": "briar_lash",
-        "count": 3
+        "count": 1
+      },
+      {
+        "action": "briar_crown",
+        "count": 1
       }
     ],
     "damageTypes": {
@@ -353,6 +424,11 @@
         "table": "briar_queen_spoils",
         "chance": 0.35
       }
+    ],
+    "family": "greenwood_fey",
+    "role": "caster",
+    "signature": [
+      "briar_crown"
     ]
   },
   {
@@ -367,7 +443,7 @@
     "attributes": {
       "strength": 36,
       "agility": 10,
-      "constitution": 44,
+      "constitution": 31,
       "perception": 18,
       "dexterity": 14,
       "wisdom": 26
@@ -383,7 +459,11 @@
     "deck": [
       {
         "action": "earthshaker_stomp",
-        "count": 3
+        "count": 1
+      },
+      {
+        "action": "ironbark_slam",
+        "count": 1
       }
     ],
     "damageTypes": {
@@ -454,6 +534,34 @@
             "target": "self"
           }
         ]
+      },
+      {
+        "name": "Second Phase",
+        "on": "hpBelow",
+        "hp": 0.5,
+        "trait": true,
+        "effects": [
+          {
+            "type": "text",
+            "text": "Grimbark is wounded, and furious!"
+          },
+          {
+            "type": "addBuff",
+            "buff": "rallied",
+            "target": "self"
+          },
+          {
+            "type": "addBuff",
+            "buff": "frenzy",
+            "target": "self",
+            "stacks": 2
+          },
+          {
+            "type": "setStance",
+            "stance": "offensive",
+            "target": "self"
+          }
+        ]
       }
     ],
     "behaviors": [
@@ -479,6 +587,11 @@
         "table": "grimbark_heart_drop",
         "chance": 0.3
       }
+    ],
+    "family": "living_plants",
+    "role": "tank",
+    "signature": [
+      "ironbark_slam"
     ]
   },
   {
@@ -507,7 +620,11 @@
     "deck": [
       {
         "action": "drag_under",
-        "count": 3
+        "count": 1
+      },
+      {
+        "action": "gnashers_bite",
+        "count": 1
       }
     ],
     "procs": [
@@ -549,7 +666,12 @@
         "chance": 1
       }
     ],
-    "race": "fish"
+    "race": "fish",
+    "family": "deep_things",
+    "role": "brute",
+    "signature": [
+      "gnashers_bite"
+    ]
   },
   {
     "id": "corpse_wolf",
@@ -573,19 +695,35 @@
       ],
       "damageType": "poison"
     },
-    "deck": [],
+    "deck": [
+      {
+        "action": "pounce",
+        "count": 1
+      },
+      {
+        "action": "hamstring",
+        "count": 1
+      }
+    ],
     "damageTypes": {
       "light": {
-        "resistance": -0.4
+        "resistance": -0.3
       },
       "poison": {
-        "resistance": 0.8
+        "resistance": 0.5
+      },
+      "dark": {
+        "resistance": 0.3
       }
     },
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useUtility",
         "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "lowestHpShare"
       },
       {
         "type": "specialAttack",
@@ -601,7 +739,9 @@
         "table": "bloodmane_horn_drop",
         "chance": 0.02
       }
-    ]
+    ],
+    "family": "bone_hounds",
+    "role": "skirmisher"
   },
   {
     "id": "bone_owl",
@@ -613,7 +753,7 @@
     "attributes": {
       "strength": 12,
       "agility": 32,
-      "constitution": 16,
+      "constitution": 14,
       "perception": 32,
       "dexterity": 26
     },
@@ -625,7 +765,16 @@
       ],
       "damageType": "slashing"
     },
-    "deck": [],
+    "deck": [
+      {
+        "action": "dive",
+        "count": 1
+      },
+      {
+        "action": "eye_peck",
+        "count": 1
+      }
+    ],
     "startingStance": "flying",
     "knownStances": [
       "flying",
@@ -633,17 +782,57 @@
     ],
     "damageTypes": {
       "light": {
-        "resistance": -0.4
+        "resistance": -0.3
+      },
+      "poison": {
+        "resistance": 0.5
+      },
+      "dark": {
+        "resistance": 0.3
+      },
+      "piercing": {
+        "resistance": 0.3
+      },
+      "slashing": {
+        "resistance": 0.15
+      },
+      "bludgeoning": {
+        "resistance": -0.25
       }
     },
     "behaviors": [
       {
-        "type": "basicAttack",
-        "target": "lowestHp"
+        "type": "useUtility",
+        "target": "random"
       },
       {
         "type": "engage",
-        "target": "random"
+        "target": "lowestHpShare"
+      },
+      {
+        "type": "specialAttack",
+        "target": "myTarget"
+      },
+      {
+        "type": "basicAttack",
+        "target": "myTarget"
+      }
+    ],
+    "family": "skeletons",
+    "role": "skirmisher",
+    "procs": [
+      {
+        "name": "Reassemble",
+        "on": "death",
+        "chance": 0.3,
+        "effects": [
+          {
+            "type": "standUp",
+            "fraction": 0.3,
+            "text": "clatters back together and stands up!"
+          }
+        ],
+        "trait": true
       }
     ]
   },
@@ -675,6 +864,14 @@
       {
         "action": "pack_howl",
         "count": 1
+      },
+      {
+        "action": "winter_hunt",
+        "count": 1
+      },
+      {
+        "action": "rend",
+        "count": 1
       }
     ],
     "procs": [
@@ -693,6 +890,10 @@
       }
     ],
     "behaviors": [
+      {
+        "type": "useUtility",
+        "target": "strongest"
+      },
       {
         "type": "engage",
         "target": "strongest"
@@ -715,6 +916,11 @@
         "table": "bloodmane_horn_drop",
         "chance": 0.25
       }
+    ],
+    "family": "wolves",
+    "role": "support",
+    "signature": [
+      "winter_hunt"
     ]
   }
 ]

@@ -7,7 +7,7 @@
 import { damageLabel, typedDamage, UNARMED_DAMAGE_TYPE } from './damageTypes.js';
 import { random } from '../rng.js';
 import { critOdds, DELAY_DISCOUNT, hitChance, MAX_HIT, MIN_HIT, rollDamage } from './rules.js';
-import { attunedBranch, checkBloodied, PROC_EFFECTS, reactToDamage, triggerProcs } from './procs.js';
+import { attunedBranch, checkBloodied, PROC_EFFECTS, reactToDamage, triggerDeath, triggerProcs } from './procs.js';
 import { actionType, defaultTarget } from './deck.js';
 import { DAMAGE_TYPES } from './damageTypes.js';
 import { assignStance, canMove, changeStance, DEFAULT_STANCE, isFlying, rulesOf, SHIFT_COST, stanceDef } from './stances.js';
@@ -123,7 +123,7 @@ export function resolveAttack(ctx, battle, a, t, { name, multiplier = 1, accurac
   triggerProcs(ctx, battle, a, 'attack', t);
   triggerProcs(ctx, battle, a, 'hit', t);
   if (crit) triggerProcs(ctx, battle, a, 'crit', t);
-  if (t.hp <= 0) triggerProcs(ctx, battle, a, 'kill', t);
+  if (t.hp <= 0) { triggerProcs(ctx, battle, a, 'kill', t); triggerDeath(ctx, battle, t, a); }
   else {
     triggerProcs(ctx, battle, t, 'damaged', a);
     checkBloodied(ctx, battle, t, a);

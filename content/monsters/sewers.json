@@ -7,7 +7,7 @@
     "level": 1,
     "description": "A knee-high blob of green ooze that slides toward anything warm.",
     "attributes": {
-      "constitution": 16
+      "constitution": 14
     },
     "attack": {
       "name": "Engulf",
@@ -25,14 +25,66 @@
     ],
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 70,
         "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "strongest"
+      },
+      {
+        "type": "specialAttack",
+        "target": "myTarget"
       },
       {
         "type": "basicAttack",
         "target": "myTarget"
       }
-    ]
+    ],
+    "deck": [
+      {
+        "action": "acid_splash",
+        "count": 1
+      }
+    ],
+    "family": "oozes",
+    "role": "tank",
+    "procs": [
+      {
+        "name": "Split",
+        "on": "damaged",
+        "chance": 0.2,
+        "effects": [
+          {
+            "type": "summon",
+            "monster": "sewer_slime",
+            "count": 1,
+            "max": 2,
+            "text": "splits off and wobbles into the fight"
+          }
+        ],
+        "trait": true
+      }
+    ],
+    "damageTypes": {
+      "slashing": {
+        "resistance": 0.3
+      },
+      "piercing": {
+        "resistance": 0.3
+      },
+      "fire": {
+        "resistance": -0.25
+      },
+      "shock": {
+        "resistance": -0.25
+      }
+    }
   },
   {
     "id": "acid_slime",
@@ -42,7 +94,7 @@
     "level": 3,
     "description": "A sickly yellow slime that hisses where it touches stone. Its acid burns and lingers.",
     "attributes": {
-      "constitution": 20
+      "constitution": 18
     },
     "attack": {
       "name": "Acid touch",
@@ -64,6 +116,21 @@
             "target": "other"
           }
         ]
+      },
+      {
+        "name": "Split",
+        "on": "damaged",
+        "chance": 0.2,
+        "effects": [
+          {
+            "type": "summon",
+            "monster": "sewer_slime",
+            "count": 1,
+            "max": 2,
+            "text": "splits off and wobbles into the fight"
+          }
+        ],
+        "trait": true
       }
     ],
     "extraLoot": [
@@ -78,14 +145,53 @@
     ],
     "behaviors": [
       {
+        "type": "useDefense",
+        "hp": 70,
+        "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
+      },
+      {
         "type": "engage",
         "target": "strongest"
+      },
+      {
+        "type": "specialAttack",
+        "target": "myTarget"
       },
       {
         "type": "basicAttack",
         "target": "myTarget"
       }
-    ]
+    ],
+    "deck": [
+      {
+        "action": "acid_splash",
+        "count": 1
+      },
+      {
+        "action": "engulf",
+        "count": 1
+      }
+    ],
+    "family": "oozes",
+    "role": "tank",
+    "damageTypes": {
+      "slashing": {
+        "resistance": 0.3
+      },
+      "piercing": {
+        "resistance": 0.3
+      },
+      "fire": {
+        "resistance": -0.25
+      },
+      "shock": {
+        "resistance": -0.25
+      }
+    }
   },
   {
     "id": "bloated_slime",
@@ -95,7 +201,7 @@
     "level": 2,
     "description": "A slime so swollen it can barely hold together. Hit it hard enough and it splits in two.",
     "attributes": {
-      "constitution": 24
+      "constitution": 22
     },
     "attack": {
       "name": "Slam",
@@ -118,6 +224,21 @@
             "text": "splits off from the Bloated Slime"
           }
         ]
+      },
+      {
+        "name": "Split",
+        "on": "damaged",
+        "chance": 0.2,
+        "effects": [
+          {
+            "type": "summon",
+            "monster": "sewer_slime",
+            "count": 1,
+            "max": 2,
+            "text": "splits off and wobbles into the fight"
+          }
+        ],
+        "trait": true
       }
     ],
     "extraLoot": [
@@ -128,14 +249,53 @@
     ],
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 70,
         "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "strongest"
+      },
+      {
+        "type": "specialAttack",
+        "target": "myTarget"
       },
       {
         "type": "basicAttack",
         "target": "myTarget"
       }
-    ]
+    ],
+    "deck": [
+      {
+        "action": "acid_splash",
+        "count": 1
+      },
+      {
+        "action": "engulf",
+        "count": 1
+      }
+    ],
+    "family": "oozes",
+    "role": "tank",
+    "damageTypes": {
+      "slashing": {
+        "resistance": 0.3
+      },
+      "piercing": {
+        "resistance": 0.3
+      },
+      "fire": {
+        "resistance": -0.25
+      },
+      "shock": {
+        "resistance": -0.25
+      }
+    }
   },
   {
     "id": "sewer_roach",
@@ -158,12 +318,16 @@
     },
     "behaviors": [
       {
-        "type": "fleeBelowHp",
-        "hp": 15
+        "type": "useUtility",
+        "target": "random"
       },
       {
         "type": "engage",
-        "target": "weakest"
+        "target": "lowestHp"
+      },
+      {
+        "type": "specialAttack",
+        "target": "myTarget"
       },
       {
         "type": "basicAttack",
@@ -173,6 +337,23 @@
     "skillLoot": {
       "butchering": {
         "table": "roach_parts"
+      }
+    },
+    "deck": [
+      {
+        "action": "drone_sting",
+        "count": 1
+      },
+      {
+        "action": "brace",
+        "count": 1
+      }
+    ],
+    "family": "insects",
+    "role": "swarm",
+    "damageTypes": {
+      "physical": {
+        "resistance": 0.1
       }
     }
   },
@@ -203,7 +384,19 @@
     "deck": [
       {
         "action": "power_strike",
-        "count": 2
+        "count": 1
+      },
+      {
+        "action": "brood_swarm",
+        "count": 1
+      },
+      {
+        "action": "bowl_over",
+        "count": 1
+      },
+      {
+        "action": "rend",
+        "count": 1
       }
     ],
     "damageTypes": {
@@ -254,6 +447,10 @@
     ],
     "behaviors": [
       {
+        "type": "useUtility",
+        "target": "strongest"
+      },
+      {
         "type": "engage",
         "target": "strongest"
       },
@@ -265,6 +462,11 @@
         "type": "basicAttack",
         "target": "myTarget"
       }
+    ],
+    "family": "insects",
+    "role": "brute",
+    "signature": [
+      "brood_swarm"
     ]
   },
   {
@@ -275,7 +477,7 @@
     "level": 3,
     "description": "A slime soaked in ley-charged runoff, crackling blue and humming with stolen magic. Its touch shocks.",
     "attributes": {
-      "constitution": 20,
+      "constitution": 18,
       "intelligence": 20
     },
     "attack": {
@@ -288,7 +490,16 @@
     },
     "damageTypes": {
       "shock": {
-        "resistance": 0.5
+        "resistance": -0.25
+      },
+      "slashing": {
+        "resistance": 0.3
+      },
+      "piercing": {
+        "resistance": 0.3
+      },
+      "fire": {
+        "resistance": -0.25
       }
     },
     "procs": [
@@ -307,6 +518,21 @@
             "target": "other"
           }
         ]
+      },
+      {
+        "name": "Split",
+        "on": "damaged",
+        "chance": 0.2,
+        "effects": [
+          {
+            "type": "summon",
+            "monster": "sewer_slime",
+            "count": 1,
+            "max": 2,
+            "text": "splits off and wobbles into the fight"
+          }
+        ],
+        "trait": true
       }
     ],
     "extraLoot": [
@@ -326,14 +552,46 @@
     ],
     "behaviors": [
       {
-        "type": "engage",
-        "target": "random"
+        "type": "fleeBelowHp",
+        "hp": 20
+      },
+      {
+        "type": "avoidMelee"
+      },
+      {
+        "type": "buffAllies",
+        "target": "lowestHpShare"
+      },
+      {
+        "type": "debuffEnemy",
+        "target": "strongest",
+        "chance": 60
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
+      },
+      {
+        "type": "specialAttack",
+        "target": "lowestHp"
       },
       {
         "type": "basicAttack",
-        "target": "myTarget"
+        "target": "lowestHp"
       }
-    ]
+    ],
+    "deck": [
+      {
+        "action": "acid_splash",
+        "count": 1
+      },
+      {
+        "action": "arc_bolt",
+        "count": 1
+      }
+    ],
+    "family": "oozes",
+    "role": "caster"
   },
   {
     "id": "young_watchman",
@@ -357,13 +615,38 @@
     },
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 70,
         "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "strongest"
+      },
+      {
+        "type": "specialAttack",
+        "target": "myTarget"
       },
       {
         "type": "basicAttack",
         "target": "myTarget"
       }
-    ]
+    ],
+    "deck": [
+      {
+        "action": "shield_bash",
+        "count": 1
+      },
+      {
+        "action": "hold_the_line",
+        "count": 1
+      }
+    ],
+    "family": "city_watch",
+    "role": "tank"
   }
 ]

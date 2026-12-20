@@ -43,9 +43,10 @@ export const PROC_TRIGGERS = {
   crit:        'when landing a critical hit',
   bloodied:    'the first time it drops to half HP or less in a battle (e.g. a boss enrages)',
   hpBelow:     'the first time it drops to a share of its HP or less in a battle ("hp": 0.25 = a quarter): a boss\'s next phase',
+  death:       'as it is defeated (bursting spores, a pack losing its nerve, bones pulling themselves together)',
 };
 
-const SHORT_TRIGGER = { crit: 'on a crit', bloodied: 'at half HP', hpBelow: 'at low HP', round: 'each round', battleStart: 'at battle start', attack: 'on attack', hit: 'on hit', miss: 'on miss', damaged: 'when hit', dodge: 'on dodge', kill: 'on kill' };
+const SHORT_TRIGGER = { death: 'on death', crit: 'on a crit', bloodied: 'at half HP', hpBelow: 'at low HP', round: 'each round', battleStart: 'at battle start', attack: 'on attack', hit: 'on hit', miss: 'on miss', damaged: 'when hit', dodge: 'on dodge', kill: 'on kill' };
 
 const round2 = (x) => Math.round(x * 100) / 100;
 const isPlayer = (c) => c.uid === 'p' || (!c.kind && c.side === 'player'); // the main character ("you")
@@ -61,6 +62,10 @@ function rollAmount(amount) {
   }
   return Math.max(0, Number(amount ?? 0) || 0);
 }
+
+// "perLevel": extra amount per level of the effect's owner (so a monster's area attack or heal grows with it).
+const levelOf = (c) => Number(c?.derived?.level ?? c?.level ?? 0) || 0;
+const scaled = (e, owner) => rollAmount(e.amount) + Math.round(Number(e.perLevel ?? 0) * levelOf(owner));
 
 const pick = (e, owner, other, defaultTarget) => ((e.target ?? defaultTarget) === 'self' ? owner : other);
 
@@ -128,7 +133,7 @@ export const PROC_EFFECTS = {
       // Damage from someone else uses their damage bonuses; damage a creature's own effect does to it (a poison
       // ticking) has no source. The victim's resistance/reduction always apply.
       const source = victim === owner ? null : owner;
-      const hit = typedDamage(rollAmount(e.amount), e.damageType ?? EFFECT_DAMAGE_TYPE, source?.derived?.damageTypes, victim.derived?.damageTypes);
+      const hit = typedDamage(scaled(e, owner), e.damageType ?? EFFECT_DAMAGE_TYPE, source?.derived?.damageTypes, victim.derived?.damageTypes);
       const n = hit.amount;
       victim.hp = Math.max(0, victim.hp - n);
       if (n > 0) reactToDamage(ctx, battle, victim, source, hit.type);
@@ -139,6 +144,7 @@ export const PROC_EFFECTS = {
         disengageAll(battle, victim);
         ctx.log(`${TheName(victim)} ${victim.controlled ? 'falls!' : 'is defeated!'}`, victim.side === 'player' ? 'hurt' : 'victory');
         if (source) triggerProcs(ctx, battle, source, 'kill', victim); // spells and card damage count as kills too
+        triggerDeath(ctx, battle, victim, source);
       } else checkBloodied(ctx, battle, victim, victim === owner ? other : owner);
     },
   },
@@ -158,7 +164,7 @@ export const PROC_EFFECTS = {
     apply(ctx, battle, owner, other, e) {
       const who = pick(e, owner, other, 'self');
       if (!who || who.hp <= 0) return;
-      const n = Math.min(rollAmount(e.amount), who.maxHp - who.hp);
+      const n = Math.min(scaled(e, owner), who.maxHp - who.hp);
       who.hp += n;
       ctx.log(`${TheName(who)} ${verb(who, 'recover', 'recovers')} ${n} HP.`, 'proc');
     },
@@ -267,6 +273,30 @@ export const PROC_EFFECTS = {
       changeReputation(ctx, e.faction, Number(e.amount ?? 1));
     },
   },
+  // Only from a "death" proc: the creature gets back up with a share of its HP ("fraction", default 0.25), once a battle.
+  standUp: {
+    about: 'from a "death" proc: the creature stands back up with a "fraction" of its HP (default 0.25), once per battle',
+    apply(ctx, battle, owner, other, e) {
+      if (!battle || !owner || owner.hp > 0 || owner.revived) return;
+      owner.revived = true;
+      owner.hp = Math.max(1, Math.round(owner.maxHp * Number(e.fraction ?? 0.25)));
+      ctx.log(e.text ?? `${TheName(owner)} ${verb(owner, 'get', 'gets')} back up!`, 'special');
+    },
+  },
+  // Some of the owner's side lose their nerve and run (a pack leader falls): each non-boss ally flees on a "chance".
+  rout: {
+    about: 'each standing ally of the owner (not a boss, not the party\'s side) flees on a "chance" (default 0.5)',
+    apply(ctx, battle, owner, other, e) {
+      if (!battle || !owner || owner.side === 'player') return;
+      const ran = [];
+      for (const c of battle.combatants) {
+        if (c === owner || c.side !== owner.side || c.hp <= 0 || c.fled || c.rank === 'boss' || c.controlled) continue;
+        if (random() >= Number(e.chance ?? 0.5)) continue;
+        disengageAll(battle, c); c.fled = true; ran.push(c);
+      }
+      if (ran.length) ctx.log(`${ran.map((c) => TheName(c)).join(', ')} ${ran.length > 1 ? 'lose their nerve and run' : 'loses its nerve and runs'}!`, 'special');
+    },
+  },
   text: {
     about: 'shows a message',
     apply: (ctx, battle, owner, other, e) => ctx.log(e.text, 'proc'),
@@ -276,7 +306,9 @@ export const PROC_EFFECTS = {
 // "target": "enemies" / "allies": in battle, apply the effect once to each of them.
 for (const [type, fx] of Object.entries(PROC_EFFECTS)) {
   if (type === 'attuned' || type === 'oneOf') continue;
-  const one = fx.apply;
+  const one0 = fx.apply;
+  // "chance": 0–1 on any effect: it only happens that often (rolled for each target of an "enemies"/"allies" effect).
+  const one = (ctx, battle, owner, other, e) => { if (e?.chance != null && random() >= Number(e.chance)) return; return one0(ctx, battle, owner, other, e); };
   fx.apply = (ctx, battle, owner, other, e) => {
     const t = e?.target;
     if ((t === 'enemies' || t === 'allies') && battle && owner) {
@@ -300,6 +332,26 @@ export function checkBloodied(ctx, battle, c, other) {
   if (c.bloodied || c.hp > c.maxHp / 2) return;
   c.bloodied = true;
   triggerProcs(ctx, battle, c, 'bloodied', other);
+}
+
+/** A creature has just been defeated: its "death" procs fire (once), even though it is down. `killer` may be null. */
+export function triggerDeath(ctx, battle, victim, killer = null) {
+  if (!victim || victim.hp > 0 || victim.deathDone) return;
+  victim.deathDone = true;
+  for (const proc of victim.procs ?? []) {
+    if (proc.on !== 'death') continue;
+    if (proc.conditions?.length && !checkAll(ctx.state, proc.conditions, { db: ctx.db, self: victim, other: killer })) continue;
+    if (random() >= (proc.chance ?? 1)) continue;
+    ctx.log(`${TheName(victim)}'s ${proc.name ?? 'last act'} triggers!`, 'proc');
+    for (const e of proc.effects ?? []) {
+      const fx = PROC_EFFECTS[e?.type]; if (!fx) continue;
+      // Effects on others still work from a fallen creature; "standUp" is the one that acts on the fallen owner.
+      if (e.type === 'standUp') { fx.apply(ctx, battle, victim, killer, e); continue; }
+      const proxy = { ...victim, hp: 1 }; // a stand-in, so "is the owner standing" checks pass
+      fx.apply(ctx, battle, proxy, killer, e);
+    }
+  }
+  if (victim.hp > 0) victim.deathDone = false; // revived: it can fall (and trigger) again, but revive won't repeat
 }
 
 /** Fire the owner's procs for an event. `other` is the creature on the other side (may be null). */

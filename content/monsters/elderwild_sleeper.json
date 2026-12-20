@@ -8,7 +8,7 @@
     "description": "A logger, a druid, a traveller: someone who slept too near the roots. Grey tendrils run under the skin, and the eyes are empty.",
     "attributes": {
       "strength": 31,
-      "constitution": 31,
+      "constitution": 28,
       "agility": 19,
       "perception": 21
     },
@@ -16,24 +16,33 @@
       "name": "Root-Bound Fists",
       "damage": [
         3,
-        7
+        6
       ],
       "damageType": "bludgeoning"
     },
     "deck": [
       {
-        "action": "mire_grasp",
+        "action": "root_grip",
         "count": 1
       },
       {
-        "action": "hamstring",
+        "action": "bowl_over",
         "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 40,
         "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -44,7 +53,29 @@
         "target": "myTarget"
       }
     ],
-    "faction": "the_rootbound"
+    "faction": "the_rootbound",
+    "family": "root_husks",
+    "role": "brute",
+    "procs": [
+      {
+        "name": "Grey Spores",
+        "on": "death",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "root_sick",
+            "target": "enemies",
+            "chance": 0.5
+          }
+        ],
+        "trait": true
+      }
+    ],
+    "damageTypes": {
+      "fire": {
+        "resistance": -0.35
+      }
+    }
   },
   {
     "id": "grey_husk",
@@ -55,7 +86,7 @@
     "description": "A shell of grey bark and rot in the shape of a person, hollow inside except for the roots.",
     "attributes": {
       "strength": 26,
-      "constitution": 37,
+      "constitution": 33,
       "agility": 18,
       "perception": 22
     },
@@ -63,24 +94,33 @@
       "name": "Grey Claw",
       "damage": [
         4,
-        7
+        6
       ],
       "damageType": "slashing"
     },
     "deck": [
       {
-        "action": "stoneskin",
+        "action": "root_grip",
         "count": 1
       },
       {
-        "action": "shield_wall",
+        "action": "bowl_over",
         "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 40,
         "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -91,7 +131,29 @@
         "target": "myTarget"
       }
     ],
-    "faction": "the_rootbound"
+    "faction": "the_rootbound",
+    "family": "root_husks",
+    "role": "brute",
+    "procs": [
+      {
+        "name": "Grey Spores",
+        "on": "death",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "root_sick",
+            "target": "enemies",
+            "chance": 0.5
+          }
+        ],
+        "trait": true
+      }
+    ],
+    "damageTypes": {
+      "fire": {
+        "resistance": -0.35
+      }
+    }
   },
   {
     "id": "rot_priest",
@@ -116,17 +178,34 @@
     },
     "deck": [
       {
-        "action": "curse",
+        "action": "the_count",
         "count": 1
       },
       {
-        "action": "drain_life",
+        "action": "entangling_roots",
         "count": 1
       }
     ],
     "behaviors": [
       {
+        "type": "fleeBelowHp",
+        "hp": 20
+      },
+      {
         "type": "avoidMelee"
+      },
+      {
+        "type": "buffAllies",
+        "target": "lowestHpShare"
+      },
+      {
+        "type": "debuffEnemy",
+        "target": "strongest",
+        "chance": 60
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -143,7 +222,9 @@
         "table": "rot_priest_drop",
         "chance": 0.15
       }
-    ]
+    ],
+    "family": "root_cult",
+    "role": "caster"
   },
   {
     "id": "sporemind",
@@ -168,17 +249,38 @@
     },
     "deck": [
       {
-        "action": "poison_breath",
+        "action": "spore_burst",
         "count": 1
       },
       {
         "action": "hypnotic_pattern",
         "count": 1
+      },
+      {
+        "action": "regrowth",
+        "count": 1
       }
     ],
     "behaviors": [
       {
+        "type": "fleeBelowHp",
+        "hp": 20
+      },
+      {
         "type": "avoidMelee"
+      },
+      {
+        "type": "buffAllies",
+        "target": "lowestHpShare"
+      },
+      {
+        "type": "debuffEnemy",
+        "target": "strongest",
+        "chance": 60
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -195,7 +297,14 @@
         "table": "sporemind_drop",
         "chance": 0.4
       }
-    ]
+    ],
+    "family": "spore_minds",
+    "role": "caster",
+    "damageTypes": {
+      "fire": {
+        "resistance": -0.35
+      }
+    }
   },
   {
     "id": "rootbound_zealot",
@@ -208,7 +317,7 @@
       "strength": 27,
       "agility": 37,
       "dexterity": 37,
-      "constitution": 25,
+      "constitution": 31,
       "perception": 29
     },
     "attack": {
@@ -221,18 +330,31 @@
     },
     "deck": [
       {
-        "action": "backstab",
+        "action": "power_strike",
         "count": 1
       },
       {
-        "action": "lunge",
+        "action": "root_grip",
+        "count": 1
+      },
+      {
+        "action": "brace",
         "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 40,
         "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -249,7 +371,9 @@
         "table": "rootbound_zealot_drop",
         "chance": 0.15
       }
-    ]
+    ],
+    "family": "root_cult",
+    "role": "brute"
   },
   {
     "id": "rootbound_mender",
@@ -274,35 +398,51 @@
     },
     "deck": [
       {
-        "action": "mire_mending",
+        "action": "regrowth",
         "count": 1
       },
       {
-        "action": "drain_life",
+        "action": "verdant_renewal",
+        "count": 1
+      },
+      {
+        "action": "purify",
         "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "avoidMelee"
+        "type": "fleeBelowHp",
+        "hp": 20
       },
       {
         "type": "healAlly",
-        "hp": 50
+        "hp": 60,
+        "target": "lowestHpShare"
       },
       {
-        "type": "buffAllies"
+        "type": "avoidMelee"
+      },
+      {
+        "type": "buffAllies",
+        "target": "lowestHpShare"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
       },
       {
         "type": "specialAttack",
-        "target": "lowestHp"
+        "target": "random"
       },
       {
         "type": "basicAttack",
-        "target": "lowestHp"
+        "target": "random"
       }
     ],
-    "faction": "the_rootbound"
+    "faction": "the_rootbound",
+    "family": "root_cult",
+    "role": "healer"
   },
   {
     "id": "root_hulk",
@@ -314,32 +454,53 @@
     "description": "A heap of roots and grey heartwood twelve feet high that walks, crushing whatever it walks over.",
     "attributes": {
       "strength": 46,
-      "constitution": 46,
+      "constitution": 41,
       "agility": 29,
       "perception": 31
     },
     "attack": {
       "name": "Root Fist",
       "damage": [
-        6,
-        12
+        5,
+        11
       ],
       "damageType": "bludgeoning"
     },
     "deck": [
       {
-        "action": "earthshaker_stomp",
+        "action": "root_grip",
         "count": 1
       },
       {
-        "action": "millstone_crush",
+        "action": "bowl_over",
+        "count": 1
+      },
+      {
+        "action": "constrict",
+        "count": 1
+      },
+      {
+        "action": "uproot",
+        "count": 1
+      },
+      {
+        "action": "earthshaker_stomp",
         "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 40,
         "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -356,7 +517,29 @@
         "table": "root_hulk_drop",
         "chance": 0.35
       }
-    ]
+    ],
+    "family": "root_husks",
+    "role": "brute",
+    "procs": [
+      {
+        "name": "Grey Spores",
+        "on": "death",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "root_sick",
+            "target": "enemies",
+            "chance": 0.5
+          }
+        ],
+        "trait": true
+      }
+    ],
+    "damageTypes": {
+      "fire": {
+        "resistance": -0.35
+      }
+    }
   },
   {
     "id": "rot_wolf",
@@ -382,7 +565,7 @@
     },
     "deck": [
       {
-        "action": "pounce",
+        "action": "rotting_bite",
         "count": 1
       },
       {
@@ -392,8 +575,12 @@
     ],
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useUtility",
         "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "lowestHpShare"
       },
       {
         "type": "specialAttack",
@@ -403,7 +590,29 @@
         "type": "basicAttack",
         "target": "myTarget"
       }
-    ]
+    ],
+    "family": "rotting_beasts",
+    "role": "skirmisher",
+    "procs": [
+      {
+        "name": "Grey Rot",
+        "on": "hit",
+        "chance": 0.15,
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "root_sick",
+            "target": "other"
+          }
+        ],
+        "trait": true
+      }
+    ],
+    "damageTypes": {
+      "fire": {
+        "resistance": -0.35
+      }
+    }
   },
   {
     "id": "spore_moth_swarm",
@@ -431,12 +640,20 @@
       {
         "action": "swarm_cloud",
         "count": 1
+      },
+      {
+        "action": "spore_puff",
+        "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useUtility",
         "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "lowestHp"
       },
       {
         "type": "specialAttack",
@@ -446,7 +663,29 @@
         "type": "basicAttack",
         "target": "myTarget"
       }
-    ]
+    ],
+    "family": "rotting_beasts",
+    "role": "swarm",
+    "procs": [
+      {
+        "name": "Grey Rot",
+        "on": "hit",
+        "chance": 0.15,
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "root_sick",
+            "target": "other"
+          }
+        ],
+        "trait": true
+      }
+    ],
+    "damageTypes": {
+      "fire": {
+        "resistance": -0.35
+      }
+    }
   },
   {
     "id": "grey_stag",
@@ -471,18 +710,22 @@
     },
     "deck": [
       {
-        "action": "bowl_over",
+        "action": "tusk_charge",
         "count": 1
       },
       {
-        "action": "tusk_charge",
+        "action": "rotting_bite",
         "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useUtility",
         "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "lowestHpShare"
       },
       {
         "type": "specialAttack",
@@ -492,7 +735,29 @@
         "type": "basicAttack",
         "target": "myTarget"
       }
-    ]
+    ],
+    "family": "rotting_beasts",
+    "role": "skirmisher",
+    "procs": [
+      {
+        "name": "Grey Rot",
+        "on": "hit",
+        "chance": 0.15,
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "root_sick",
+            "target": "other"
+          }
+        ],
+        "trait": true
+      }
+    ],
+    "damageTypes": {
+      "fire": {
+        "resistance": -0.35
+      }
+    }
   },
   {
     "id": "rot_boar",
@@ -517,18 +782,27 @@
     },
     "deck": [
       {
-        "action": "tusk_charge",
+        "action": "gore",
         "count": 1
       },
       {
-        "action": "stoneskin",
+        "action": "tusk_charge",
         "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 40,
         "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -538,7 +812,29 @@
         "type": "basicAttack",
         "target": "myTarget"
       }
-    ]
+    ],
+    "family": "rotting_beasts",
+    "role": "brute",
+    "procs": [
+      {
+        "name": "Grey Rot",
+        "on": "hit",
+        "chance": 0.15,
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "root_sick",
+            "target": "other"
+          }
+        ],
+        "trait": true
+      }
+    ],
+    "damageTypes": {
+      "fire": {
+        "resistance": -0.35
+      }
+    }
   },
   {
     "id": "husk_bear",
@@ -564,13 +860,30 @@
     "deck": [
       {
         "action": "savage_maul",
-        "count": 2
+        "count": 1
+      },
+      {
+        "action": "bear_hug",
+        "count": 1
+      },
+      {
+        "action": "rotting_bite",
+        "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 40,
         "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -586,7 +899,29 @@
         "table": "husk_bear_drop",
         "chance": 0.4
       }
-    ]
+    ],
+    "family": "rotting_beasts",
+    "role": "brute",
+    "procs": [
+      {
+        "name": "Grey Rot",
+        "on": "hit",
+        "chance": 0.15,
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "root_sick",
+            "target": "other"
+          }
+        ],
+        "trait": true
+      }
+    ],
+    "damageTypes": {
+      "fire": {
+        "resistance": -0.35
+      }
+    }
   },
   {
     "id": "rotfeather_owl",
@@ -616,14 +951,18 @@
         "count": 1
       },
       {
-        "action": "hypnotic_pattern",
+        "action": "rotting_bite",
         "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useUtility",
         "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "lowestHpShare"
       },
       {
         "type": "specialAttack",
@@ -639,7 +978,29 @@
         "table": "rotfeather_owl_drop",
         "chance": 0.15
       }
-    ]
+    ],
+    "family": "rotting_beasts",
+    "role": "skirmisher",
+    "procs": [
+      {
+        "name": "Grey Rot",
+        "on": "hit",
+        "chance": 0.15,
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "root_sick",
+            "target": "other"
+          }
+        ],
+        "trait": true
+      }
+    ],
+    "damageTypes": {
+      "fire": {
+        "resistance": -0.35
+      }
+    }
   },
   {
     "id": "hollow_elk",
@@ -665,18 +1026,31 @@
     },
     "deck": [
       {
-        "action": "bowl_over",
+        "action": "tusk_charge",
         "count": 1
       },
       {
-        "action": "earthshaker_stomp",
+        "action": "trample",
+        "count": 1
+      },
+      {
+        "action": "rotting_bite",
         "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 40,
         "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -692,7 +1066,29 @@
         "table": "hollow_elk_drop",
         "chance": 0.35
       }
-    ]
+    ],
+    "family": "rotting_beasts",
+    "role": "brute",
+    "procs": [
+      {
+        "name": "Grey Rot",
+        "on": "hit",
+        "chance": 0.15,
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "root_sick",
+            "target": "other"
+          }
+        ],
+        "trait": true
+      }
+    ],
+    "damageTypes": {
+      "fire": {
+        "resistance": -0.35
+      }
+    }
   },
   {
     "id": "maudrel_the_grey",
@@ -735,6 +1131,14 @@
       },
       {
         "action": "mire_mending",
+        "count": 1
+      },
+      {
+        "action": "maudrels_count",
+        "count": 1
+      },
+      {
+        "action": "last_number",
         "count": 1
       }
     ],
@@ -783,6 +1187,15 @@
         "type": "buffSelf"
       },
       {
+        "type": "useDefense",
+        "hp": 70,
+        "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
+      },
+      {
         "type": "specialAttack",
         "target": "lowestHp"
       },
@@ -790,6 +1203,11 @@
         "type": "basicAttack",
         "target": "lowestHp"
       }
+    ],
+    "family": "root_cult",
+    "role": "caster",
+    "signature": [
+      "maudrels_count"
     ]
   },
   {
@@ -820,10 +1238,6 @@
     },
     "deck": [
       {
-        "action": "flourish",
-        "count": 1
-      },
-      {
         "action": "feint",
         "count": 1
       },
@@ -833,6 +1247,18 @@
       },
       {
         "action": "briar_lash",
+        "count": 1
+      },
+      {
+        "action": "veskes_thorn_parry",
+        "count": 1
+      },
+      {
+        "action": "root_grip",
+        "count": 1
+      },
+      {
+        "action": "last_number",
         "count": 1
       }
     ],
@@ -870,6 +1296,10 @@
     ],
     "behaviors": [
       {
+        "type": "useUtility",
+        "target": "strongest"
+      },
+      {
         "type": "engage",
         "target": "lowestHp"
       },
@@ -881,6 +1311,11 @@
         "type": "basicAttack",
         "target": "myTarget"
       }
+    ],
+    "family": "root_cult",
+    "role": "brute",
+    "signature": [
+      "veskes_thorn_parry"
     ]
   },
   {
@@ -912,7 +1347,7 @@
     "deck": [
       {
         "action": "shadow_bolt",
-        "count": 2
+        "count": 1
       },
       {
         "action": "hypnotic_pattern",
@@ -920,6 +1355,10 @@
       },
       {
         "action": "drain_life",
+        "count": 1
+      },
+      {
+        "action": "caeliths_unbinding",
         "count": 1
       }
     ],
@@ -963,6 +1402,10 @@
         "type": "buffSelf"
       },
       {
+        "type": "useUtility",
+        "target": "strongest"
+      },
+      {
         "type": "specialAttack",
         "target": "lowestHp"
       },
@@ -970,6 +1413,11 @@
         "type": "basicAttack",
         "target": "lowestHp"
       }
+    ],
+    "family": "root_cult",
+    "role": "caster",
+    "signature": [
+      "caeliths_unbinding"
     ]
   },
   {
@@ -1014,6 +1462,14 @@
       {
         "action": "drain_life",
         "count": 1
+      },
+      {
+        "action": "espins_bear",
+        "count": 1
+      },
+      {
+        "action": "last_number",
+        "count": 1
       }
     ],
     "bonuses": {
@@ -1056,6 +1512,10 @@
         "type": "buffSelf"
       },
       {
+        "type": "useUtility",
+        "target": "strongest"
+      },
+      {
         "type": "specialAttack",
         "target": "lowestHp"
       },
@@ -1063,6 +1523,11 @@
         "type": "basicAttack",
         "target": "lowestHp"
       }
+    ],
+    "family": "root_cult",
+    "role": "caster",
+    "signature": [
+      "espins_bear"
     ]
   },
   {
@@ -1100,6 +1565,10 @@
       },
       {
         "action": "earthshaker_stomp",
+        "count": 1
+      },
+      {
+        "action": "grey_stags_charge",
         "count": 1
       }
     ],
@@ -1148,6 +1617,11 @@
         "type": "basicAttack",
         "target": "myTarget"
       }
+    ],
+    "family": "rotting_beasts",
+    "role": "brute",
+    "signature": [
+      "grey_stags_charge"
     ]
   },
   {
@@ -1184,6 +1658,14 @@
       },
       {
         "action": "regrowth",
+        "count": 1
+      },
+      {
+        "action": "uproot",
+        "count": 1
+      },
+      {
+        "action": "crown_of_thorns",
         "count": 1
       }
     ],
@@ -1229,6 +1711,11 @@
     ],
     "behaviors": [
       {
+        "type": "useDefense",
+        "hp": 70,
+        "target": "random"
+      },
+      {
         "type": "engage",
         "target": "lowestHp"
       },
@@ -1240,6 +1727,11 @@
         "type": "basicAttack",
         "target": "myTarget"
       }
+    ],
+    "family": "wakened_trees",
+    "role": "tank",
+    "signature": [
+      "uproot"
     ]
   },
   {
@@ -1278,6 +1770,14 @@
       },
       {
         "action": "stoneskin",
+        "count": 1
+      },
+      {
+        "action": "heart_of_stone",
+        "count": 1
+      },
+      {
+        "action": "uproot",
         "count": 1
       }
     ],
@@ -1329,6 +1829,11 @@
         "type": "buffSelf"
       },
       {
+        "type": "useDefense",
+        "hp": 70,
+        "target": "random"
+      },
+      {
         "type": "specialAttack",
         "target": "lowestHp"
       },
@@ -1336,6 +1841,11 @@
         "type": "basicAttack",
         "target": "lowestHp"
       }
+    ],
+    "family": "root_husks",
+    "role": "tank",
+    "signature": [
+      "heart_of_stone"
     ]
   },
   {
@@ -1374,6 +1884,14 @@
       },
       {
         "action": "regrowth",
+        "count": 1
+      },
+      {
+        "action": "crown_of_thorns",
+        "count": 1
+      },
+      {
+        "action": "uproot",
         "count": 1
       }
     ],
@@ -1425,6 +1943,15 @@
         "type": "buffSelf"
       },
       {
+        "type": "useDefense",
+        "hp": 70,
+        "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
+      },
+      {
         "type": "specialAttack",
         "target": "lowestHp"
       },
@@ -1432,6 +1959,11 @@
         "type": "basicAttack",
         "target": "lowestHp"
       }
+    ],
+    "family": "root_husks",
+    "role": "caster",
+    "signature": [
+      "crown_of_thorns"
     ]
   },
   {
@@ -1470,6 +2002,14 @@
       },
       {
         "action": "regrowth",
+        "count": 1
+      },
+      {
+        "action": "spore_storm",
+        "count": 1
+      },
+      {
+        "action": "uproot",
         "count": 1
       }
     ],
@@ -1521,6 +2061,11 @@
         "type": "buffSelf"
       },
       {
+        "type": "useDefense",
+        "hp": 70,
+        "target": "random"
+      },
+      {
         "type": "specialAttack",
         "target": "lowestHp"
       },
@@ -1528,6 +2073,11 @@
         "type": "basicAttack",
         "target": "lowestHp"
       }
+    ],
+    "family": "root_husks",
+    "role": "caster",
+    "signature": [
+      "spore_storm"
     ]
   },
   {
@@ -1558,7 +2108,7 @@
     "deck": [
       {
         "action": "earthshaker_stomp",
-        "count": 2
+        "count": 1
       },
       {
         "action": "drain_life",
@@ -1570,6 +2120,10 @@
       },
       {
         "action": "curse",
+        "count": 1
+      },
+      {
+        "action": "sleepers_breath",
         "count": 1
       }
     ],
@@ -1621,6 +2175,10 @@
     ],
     "behaviors": [
       {
+        "type": "useUtility",
+        "target": "strongest"
+      },
+      {
         "type": "engage",
         "target": "lowestHp"
       },
@@ -1632,6 +2190,11 @@
         "type": "basicAttack",
         "target": "myTarget"
       }
+    ],
+    "family": "root_cult",
+    "role": "brute",
+    "signature": [
+      "sleepers_breath"
     ]
   },
   {
@@ -1663,7 +2226,7 @@
     "deck": [
       {
         "action": "shadow_bolt",
-        "count": 2
+        "count": 1
       },
       {
         "action": "hypnotic_pattern",
@@ -1675,6 +2238,14 @@
       },
       {
         "action": "chain_lightning",
+        "count": 1
+      },
+      {
+        "action": "sleepers_breath",
+        "count": 1
+      },
+      {
+        "action": "last_number",
         "count": 1
       }
     ],
@@ -1726,6 +2297,10 @@
         "type": "buffSelf"
       },
       {
+        "type": "useUtility",
+        "target": "strongest"
+      },
+      {
         "type": "specialAttack",
         "target": "lowestHp"
       },
@@ -1733,6 +2308,11 @@
         "type": "basicAttack",
         "target": "lowestHp"
       }
+    ],
+    "family": "root_cult",
+    "role": "caster",
+    "signature": [
+      "sleepers_breath"
     ]
   },
   {
@@ -1763,7 +2343,7 @@
     "deck": [
       {
         "action": "power_strike",
-        "count": 2
+        "count": 1
       },
       {
         "action": "volatile_flask",
@@ -1775,6 +2355,14 @@
       },
       {
         "action": "rallying_shout",
+        "count": 1
+      },
+      {
+        "action": "felling_blow",
+        "count": 1
+      },
+      {
+        "action": "battle_orders",
         "count": 1
       }
     ],
@@ -1812,6 +2400,10 @@
     ],
     "behaviors": [
       {
+        "type": "useUtility",
+        "target": "strongest"
+      },
+      {
         "type": "engage",
         "target": "lowestHp"
       },
@@ -1823,6 +2415,11 @@
         "type": "basicAttack",
         "target": "myTarget"
       }
+    ],
+    "family": "glc_crews",
+    "role": "support",
+    "signature": [
+      "felling_blow"
     ]
   }
 ]

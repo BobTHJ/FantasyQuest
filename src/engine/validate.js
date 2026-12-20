@@ -595,6 +595,8 @@ export function validate(db, { onRef = null } = {}) {
     for (const [k, v] of Object.entries(r.attributes ?? {})) {
       if (!ATTRIBUTES[k]) errors.push(`${at}: unknown attribute "${k}"`);
       else if (typeof v !== 'number') errors.push(`${at}: attribute "${k}" should be a number`);
+      // A race's attributes are its members' base values (20 = average), not +/- modifiers.
+      else if (v < 2) warnings.push(`${at}: attribute "${k}" is ${v}. Race attributes are base values (20 is average), not modifiers`);
     }
     checkCards(`${at} › deck`, r.deck);
   }
@@ -984,6 +986,27 @@ export function validate(db, { onRef = null } = {}) {
     if (!chanceOk(m.globalLootChance)) errors.push(`${at}: "globalLootChance" should be between 0 and 1`);
   }
 
+  // ---- Monster families and roles (see content/monsterFamilies) ----
+  for (const f of Object.values(db.monsterFamilies ?? {})) {
+    const at = where(f);
+    const core = f.actions ?? [];
+    if (!Array.isArray(core) || core.length < 3 || core.length > 5) warnings.push(`${at}: a family should have 3–5 core "actions" (it has ${Array.isArray(core) ? core.length : 0})`);
+    for (const id of [...(Array.isArray(core) ? core : []), ...(f.extras ?? [])]) ref(at, 'actions', id);
+  }
+  for (const m of Object.values(db.monsters ?? {})) {
+    const at = where(m);
+    if (m.role !== undefined && !MONSTER_ROLES[m.role]) errors.push(`${at}: "role" should be one of ${Object.keys(MONSTER_ROLES).join(', ')}`);
+    const isPet = /^pet_/.test(m.id) || /(^|\/)pets\.json$/.test(m._file ?? '');
+    if (m.family === undefined) { if (!isPet && db.monsterFamilies && Object.keys(db.monsterFamilies).length) warnings.push(`${at}: needs a "family" (content/monsterFamilies)`); continue; }
+    if (m.role === undefined && !isPet) warnings.push(`${at}: needs a "role" (${Object.keys(MONSTER_ROLES).join(', ')})`);
+    const fam = db.monsterFamilies?.[m.family];
+    if (!fam) { errors.push(`${at}: unknown family "${m.family}"`); continue; }
+    if (m.rank === 'boss') continue; // bosses may use any action
+    const ok = new Set([...(fam.actions ?? []), ...(fam.extras ?? []), ...(m.signature ?? [])]);
+    const off = (m.deck ?? []).map((d) => (typeof d === 'string' ? d : d?.action)).filter((id) => id && !ok.has(id));
+    if (off.length) warnings.push(`${at}: deck uses ${[...new Set(off)].join(', ')}, which ${off.length > 1 ? 'are' : 'is'} not in its family's actions or extras (or its own "signature")`);
+  }
+
   // ---- Items & gear ----
   for (const item of Object.values(db.items ?? {})) {
     const at = where(item);
@@ -1257,6 +1280,13 @@ export function encounterKind(db, e) {
 }
 
 /** A battle's monster pool, for comparing fights: its mob tables, own rows, fixed monsters, and a boss it always starts with. */
+/** A monster's role: shapes its stat targets (scripts/balance-monsters.mjs) and is a hint in the editor. */
+export const MONSTER_ROLES = {
+  brute: 'big hits, lots of HP, slow', tank: 'very tough, protects its side, hits lightly', skirmisher: 'quick, dodgy, harasses',
+  assassin: 'fragile, hits hard, goes for the weakest', archer: 'fights from range', caster: 'fragile; spells do the damage',
+  healer: 'heals and supports its side', support: 'buffs, debuffs and commands', swarm: 'weak alone, comes in numbers',
+};
+
 export function fightSignature(db, e) {
   const tables = (Array.isArray(e.mobTable) ? e.mobTable : e.mobTable ? [e.mobTable] : []).slice().sort().join('+');
   const rows = (Array.isArray(e.table) ? e.table : []).map((r) => r.id).sort().join(',');

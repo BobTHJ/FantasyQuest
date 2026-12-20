@@ -10,23 +10,41 @@
     "attributes": {
       "strength": 26,
       "agility": 28,
-      "constitution": 26,
+      "constitution": 21,
       "perception": 24,
       "dexterity": 28
     },
     "attack": {
       "name": "Rapier",
       "damage": [
-        3,
-        6
+        2,
+        5
       ],
       "damageType": "piercing"
     },
-    "deck": [],
+    "deck": [
+      {
+        "action": "flourish",
+        "count": 1
+      },
+      {
+        "action": "feint",
+        "count": 1
+      }
+    ],
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 40,
         "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -42,7 +60,9 @@
         "table": "coin_purse",
         "chance": 0.7
       }
-    ]
+    ],
+    "family": "gilded_chamber",
+    "role": "brute"
   },
   {
     "id": "azure_warden",
@@ -71,32 +91,35 @@
     },
     "deck": [
       {
-        "action": "chain_lightning",
+        "action": "shield_bash",
         "count": 1
       },
       {
-        "action": "arcane_shield",
+        "action": "hold_the_line",
         "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "avoidMelee"
+        "type": "useDefense",
+        "hp": 70,
+        "target": "random"
       },
       {
-        "type": "buffSelf"
-      },
-      {
-        "type": "specialAttack",
-        "target": "lowestHp"
-      },
-      {
-        "type": "basicAttack",
+        "type": "useUtility",
         "target": "random"
       },
       {
         "type": "engage",
-        "target": "random"
+        "target": "strongest"
+      },
+      {
+        "type": "specialAttack",
+        "target": "myTarget"
+      },
+      {
+        "type": "basicAttack",
+        "target": "myTarget"
       }
     ],
     "extraLoot": [
@@ -104,7 +127,9 @@
         "table": "spell_scrolls",
         "chance": 0.05
       }
-    ]
+    ],
+    "family": "azure_conclave",
+    "role": "tank"
   },
   {
     "id": "radiant_zealot",
@@ -132,18 +157,27 @@
     },
     "deck": [
       {
-        "action": "healing_light",
+        "action": "smite",
+        "count": 1
+      },
+      {
+        "action": "power_strike",
         "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "healAlly",
-        "hp": 50
+        "type": "useDefense",
+        "hp": 40,
+        "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
       },
       {
         "type": "engage",
-        "target": "random"
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -153,7 +187,9 @@
         "type": "basicAttack",
         "target": "myTarget"
       }
-    ]
+    ],
+    "family": "radiant_order",
+    "role": "brute"
   },
   {
     "id": "chancellor_vane",
@@ -186,10 +222,18 @@
     "deck": [
       {
         "action": "flourish",
-        "count": 2
+        "count": 1
       },
       {
         "action": "feint",
+        "count": 1
+      },
+      {
+        "action": "chancellors_decree",
+        "count": 1
+      },
+      {
+        "action": "beheading_stroke",
         "count": 1
       }
     ],
@@ -209,6 +253,10 @@
       }
     ],
     "behaviors": [
+      {
+        "type": "useUtility",
+        "target": "strongest"
+      },
       {
         "type": "engage",
         "target": "strongest"
@@ -232,6 +280,11 @@
         "table": "rare_treasures",
         "chance": 0.5
       }
+    ],
+    "family": "gilded_chamber",
+    "role": "support",
+    "signature": [
+      "chancellors_decree"
     ]
   },
   {
@@ -265,7 +318,7 @@
     "deck": [
       {
         "action": "chain_lightning",
-        "count": 2
+        "count": 1
       },
       {
         "action": "hailstorm",
@@ -273,6 +326,10 @@
       },
       {
         "action": "arcane_shield",
+        "count": 1
+      },
+      {
+        "action": "marrows_unweaving",
         "count": 1
       }
     ],
@@ -299,6 +356,11 @@
         "type": "buffSelf"
       },
       {
+        "type": "useDefense",
+        "hp": 70,
+        "target": "random"
+      },
+      {
         "type": "specialAttack",
         "target": "lowestHp"
       },
@@ -320,6 +382,11 @@
         "table": "rare_treasures",
         "chance": 0.5
       }
+    ],
+    "family": "azure_conclave",
+    "role": "caster",
+    "signature": [
+      "marrows_unweaving"
     ]
   },
   {
@@ -353,10 +420,14 @@
     "deck": [
       {
         "action": "sunburst",
-        "count": 2
+        "count": 1
       },
       {
         "action": "healing_light",
+        "count": 1
+      },
+      {
+        "action": "hales_judgement",
         "count": 1
       }
     ],
@@ -381,6 +452,11 @@
         "hp": 35
       },
       {
+        "type": "useDefense",
+        "hp": 70,
+        "target": "random"
+      },
+      {
         "type": "engage",
         "target": "strongest"
       },
@@ -398,6 +474,11 @@
         "table": "rare_treasures",
         "chance": 0.6
       }
+    ],
+    "family": "radiant_order",
+    "role": "healer",
+    "signature": [
+      "hales_judgement"
     ]
   },
   {
@@ -464,6 +545,11 @@
         ],
         "chance": 0.08
       }
+    ],
+    "family": "radiant_order",
+    "role": "brute",
+    "signature": [
+      "smite"
     ]
   },
   {
@@ -524,6 +610,12 @@
         "chance": 0.05
       }
     ],
-    "reputation": []
+    "reputation": [],
+    "family": "azure_conclave",
+    "role": "caster",
+    "signature": [
+      "chain_lightning",
+      "arcane_shield"
+    ]
   }
 ]

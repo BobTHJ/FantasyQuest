@@ -26,10 +26,23 @@
     "deck": [
       {
         "action": "shield_bash",
-        "count": 2
+        "count": 1
+      },
+      {
+        "action": "brynhilds_bulwark",
+        "count": 1
+      },
+      {
+        "action": "brace",
+        "count": 1
       }
     ],
     "behaviors": [
+      {
+        "type": "useDefense",
+        "hp": 70,
+        "target": "random"
+      },
       {
         "type": "engage",
         "target": "strongest"
@@ -42,6 +55,13 @@
         "type": "basicAttack",
         "target": "myTarget"
       }
+    ],
+    "family": "city_watch",
+    "role": "tank",
+    "signature": [
+      "shield_bash",
+      "brynhilds_bulwark",
+      "brace"
     ]
   },
   {
@@ -56,7 +76,7 @@
     "attributes": {
       "strength": 46,
       "agility": 14,
-      "constitution": 48,
+      "constitution": 43,
       "perception": 18,
       "dexterity": 14
     },
@@ -64,14 +84,22 @@
       "name": "Tree-trunk club",
       "damage": [
         5,
-        9
+        8
       ],
       "damageType": "bludgeoning"
     },
     "deck": [
       {
         "action": "earthshaker_stomp",
-        "count": 2
+        "count": 1
+      },
+      {
+        "action": "muckmaws_mudslide",
+        "count": 1
+      },
+      {
+        "action": "bowl_over",
+        "count": 1
       }
     ],
     "behaviors": [
@@ -87,6 +115,13 @@
         "type": "basicAttack",
         "target": "myTarget"
       }
+    ],
+    "family": "tusk_tribes",
+    "role": "brute",
+    "signature": [
+      "earthshaker_stomp",
+      "muckmaws_mudslide",
+      "bowl_over"
     ]
   },
   {
@@ -110,18 +145,22 @@
     "attack": {
       "name": "Wand",
       "damage": [
-        2,
-        4
+        3,
+        5
       ],
       "damageType": "force"
     },
     "deck": [
       {
         "action": "chain_lightning",
-        "count": 2
+        "count": 1
       },
       {
         "action": "arcane_shield",
+        "count": 1
+      },
+      {
+        "action": "quillons_quill",
         "count": 1
       }
     ],
@@ -131,6 +170,11 @@
       },
       {
         "type": "buffSelf"
+      },
+      {
+        "type": "useDefense",
+        "hp": 70,
+        "target": "random"
       },
       {
         "type": "specialAttack",
@@ -144,6 +188,13 @@
         "type": "engage",
         "target": "random"
       }
+    ],
+    "family": "azure_conclave",
+    "role": "caster",
+    "signature": [
+      "chain_lightning",
+      "arcane_shield",
+      "quillons_quill"
     ]
   },
   {
@@ -174,10 +225,14 @@
     "deck": [
       {
         "action": "power_strike",
-        "count": 2
+        "count": 1
       },
       {
         "action": "shield_bash",
+        "count": 1
+      },
+      {
+        "action": "masked_knights_lance",
         "count": 1
       }
     ],
@@ -194,6 +249,41 @@
         "type": "basicAttack",
         "target": "myTarget"
       }
+    ],
+    "family": "gilded_chamber",
+    "role": "brute",
+    "procs": [
+      {
+        "name": "Second Phase",
+        "on": "hpBelow",
+        "hp": 0.5,
+        "trait": true,
+        "effects": [
+          {
+            "type": "text",
+            "text": "The Masked Knight is wounded, and furious!"
+          },
+          {
+            "type": "addBuff",
+            "buff": "rallied",
+            "target": "self"
+          },
+          {
+            "type": "addBuff",
+            "buff": "frenzy",
+            "target": "self",
+            "stacks": 2
+          },
+          {
+            "type": "setStance",
+            "stance": "offensive",
+            "target": "self"
+          }
+        ]
+      }
+    ],
+    "signature": [
+      "masked_knights_lance"
     ]
   },
   {
@@ -225,7 +315,7 @@
     "deck": [
       {
         "action": "drag_under",
-        "count": 2
+        "count": 1
       },
       {
         "action": "frost_lance",
@@ -237,6 +327,10 @@
       },
       {
         "action": "curse",
+        "count": 1
+      },
+      {
+        "action": "call_of_the_deep",
         "count": 1
       }
     ],
@@ -282,6 +376,10 @@
     ],
     "behaviors": [
       {
+        "type": "useUtility",
+        "target": "strongest"
+      },
+      {
         "type": "engage",
         "target": "lowestHp"
       },
@@ -293,6 +391,11 @@
         "type": "basicAttack",
         "target": "myTarget"
       }
+    ],
+    "family": "brine_choir",
+    "role": "caster",
+    "signature": [
+      "call_of_the_deep"
     ]
   },
   {
@@ -324,7 +427,7 @@
     "deck": [
       {
         "action": "chain_lightning",
-        "count": 2
+        "count": 1
       },
       {
         "action": "meteor",
@@ -336,6 +439,14 @@
       },
       {
         "action": "slow",
+        "count": 1
+      },
+      {
+        "action": "ascendant_storm",
+        "count": 1
+      },
+      {
+        "action": "counterspell",
         "count": 1
       }
     ],
@@ -384,6 +495,15 @@
         "type": "buffSelf"
       },
       {
+        "type": "useDefense",
+        "hp": 70,
+        "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
+      },
+      {
         "type": "specialAttack",
         "target": "lowestHp"
       },
@@ -391,6 +511,11 @@
         "type": "basicAttack",
         "target": "lowestHp"
       }
+    ],
+    "family": "azure_conclave",
+    "role": "caster",
+    "signature": [
+      "ascendant_storm"
     ]
   },
   {
@@ -420,7 +545,7 @@
     "deck": [
       {
         "action": "savage_maul",
-        "count": 2
+        "count": 1
       },
       {
         "action": "shrill_squeal",
@@ -432,6 +557,14 @@
       },
       {
         "action": "hamstring",
+        "count": 1
+      },
+      {
+        "action": "kings_court",
+        "count": 1
+      },
+      {
+        "action": "rend",
         "count": 1
       }
     ],
@@ -474,6 +607,10 @@
     ],
     "behaviors": [
       {
+        "type": "useUtility",
+        "target": "strongest"
+      },
+      {
         "type": "engage",
         "target": "lowestHp"
       },
@@ -485,6 +622,11 @@
         "type": "basicAttack",
         "target": "myTarget"
       }
+    ],
+    "family": "rats",
+    "role": "support",
+    "signature": [
+      "kings_court"
     ]
   }
 ]

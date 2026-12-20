@@ -42,8 +42,12 @@
     },
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useUtility",
         "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "lowestHp"
       },
       {
         "type": "specialAttack",
@@ -53,7 +57,23 @@
         "type": "basicAttack",
         "target": "myTarget"
       }
-    ]
+    ],
+    "deck": [
+      {
+        "action": "spore_puff",
+        "count": 1
+      }
+    ],
+    "family": "living_plants",
+    "role": "swarm",
+    "damageTypes": {
+      "fire": {
+        "resistance": -0.35
+      }
+    },
+    "attributes": {
+      "constitution": 15
+    }
   },
   {
     "id": "spore_shambler",
@@ -64,7 +84,7 @@
     "description": "A hulking mass of fungus the size of a man, trailing a cloud of spores wherever it lumbers.",
     "attributes": {
       "strength": 28,
-      "constitution": 34
+      "constitution": 21
     },
     "attack": {
       "name": "Slam",
@@ -102,16 +122,32 @@
     },
     "behaviors": [
       {
-        "type": "engage",
-        "target": "random"
+        "type": "fleeBelowHp",
+        "hp": 20
+      },
+      {
+        "type": "avoidMelee"
+      },
+      {
+        "type": "buffAllies",
+        "target": "lowestHpShare"
+      },
+      {
+        "type": "debuffEnemy",
+        "target": "strongest",
+        "chance": 60
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
-        "target": "myTarget"
+        "target": "lowestHp"
       },
       {
         "type": "basicAttack",
-        "target": "myTarget"
+        "target": "lowestHp"
       }
     ],
     "extraLoot": [
@@ -119,6 +155,23 @@
         "table": "spore_shambler_drop",
         "chance": 0.15
       }
-    ]
+    ],
+    "deck": [
+      {
+        "action": "spore_puff",
+        "count": 1
+      },
+      {
+        "action": "entangling_roots",
+        "count": 1
+      }
+    ],
+    "family": "living_plants",
+    "role": "caster",
+    "damageTypes": {
+      "fire": {
+        "resistance": -0.35
+      }
+    }
   }
 ]

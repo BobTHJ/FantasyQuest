@@ -22,20 +22,24 @@
       "agility": 24,
       "perception": 24,
       "intelligence": 4,
-      "constitution": 6
+      "constitution": 9
     },
     "attack": {
       "name": "Nip",
       "damage": [
         1,
-        1
+        3
       ],
       "damageType": "piercing"
     },
     "behaviors": [
       {
         "type": "fleeBelowHp",
-        "hp": 50
+        "hp": 20
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
       },
       {
         "type": "engage",
@@ -49,7 +53,19 @@
         "type": "basicAttack",
         "target": "myTarget"
       }
-    ]
+    ],
+    "deck": [
+      {
+        "action": "pounce",
+        "count": 1
+      },
+      {
+        "action": "hamstring",
+        "count": 1
+      }
+    ],
+    "family": "wolves",
+    "role": "skirmisher"
   },
   {
     "tags": [
@@ -80,14 +96,18 @@
       "name": "Bite",
       "damage": [
         1,
-        2
+        3
       ],
       "damageType": "piercing"
     },
     "deck": [
       {
+        "action": "pounce",
+        "count": 1
+      },
+      {
         "action": "hamstring",
-        "count": 2
+        "count": 1
       }
     ],
     "bonuses": {
@@ -100,9 +120,8 @@
         "hp": 20
       },
       {
-        "type": "debuffEnemy",
-        "target": "myTarget",
-        "chance": 40
+        "type": "useUtility",
+        "target": "random"
       },
       {
         "type": "engage",
@@ -116,7 +135,9 @@
         "type": "basicAttack",
         "target": "myTarget"
       }
-    ]
+    ],
+    "family": "wolves",
+    "role": "skirmisher"
   },
   {
     "tags": [
@@ -167,11 +188,11 @@
     ],
     "deck": [
       {
-        "action": "howl",
+        "action": "pounce",
         "count": 1
       },
       {
-        "action": "savage_maul",
+        "action": "hamstring",
         "count": 1
       }
     ],
@@ -187,8 +208,8 @@
         "hp": 20
       },
       {
-        "type": "buffAllies",
-        "chance": 25
+        "type": "useUtility",
+        "target": "random"
       },
       {
         "type": "engage",
@@ -207,7 +228,9 @@
       "skinning": {
         "table": "pack_leader_hides"
       }
-    }
+    },
+    "family": "wolves",
+    "role": "skirmisher"
   },
   {
     "tags": [
@@ -278,19 +301,38 @@
             "target": "self"
           }
         ]
+      },
+      {
+        "name": "Pack Leader",
+        "on": "death",
+        "effects": [
+          {
+            "type": "rout",
+            "chance": 0.4
+          }
+        ],
+        "trait": true
       }
     ],
     "deck": [
       {
-        "action": "savage_maul",
-        "count": 2
+        "action": "pounce",
+        "count": 1
+      },
+      {
+        "action": "hamstring",
+        "count": 1
+      },
+      {
+        "action": "flank",
+        "count": 1
       },
       {
         "action": "rallying_howl",
         "count": 1
       },
       {
-        "action": "bowl_over",
+        "action": "pack_howl",
         "count": 1
       }
     ],
@@ -317,18 +359,21 @@
     ],
     "behaviors": [
       {
-        "type": "healSelf",
-        "hp": 40
+        "type": "buffAllies",
+        "target": "random"
       },
       {
-        "type": "useTag",
-        "tag": "Control",
-        "target": "myTarget",
-        "chance": 35
+        "type": "useUtility",
+        "target": "strongest"
+      },
+      {
+        "type": "debuffEnemy",
+        "target": "strongest",
+        "chance": 50
       },
       {
         "type": "engage",
-        "target": "lowestHpShare"
+        "target": "random"
       },
       {
         "type": "specialAttack",
@@ -346,7 +391,9 @@
       "skinning": {
         "table": "pack_leader_hides"
       }
-    }
+    },
+    "family": "wolves",
+    "role": "support"
   },
   {
     "tags": [
@@ -372,7 +419,7 @@
       "perception": 32,
       "dexterity": 24,
       "intelligence": 10,
-      "constitution": 12
+      "constitution": 10
     },
     "attack": {
       "name": "Crushing Jaws",
@@ -415,7 +462,7 @@
     "deck": [
       {
         "action": "savage_maul",
-        "count": 2
+        "count": 1
       },
       {
         "action": "hamstring",
@@ -423,6 +470,14 @@
       },
       {
         "action": "rallying_howl",
+        "count": 1
+      },
+      {
+        "action": "greymaws_howl",
+        "count": 1
+      },
+      {
+        "action": "rend",
         "count": 1
       }
     ],
@@ -465,6 +520,10 @@
         "chance": 40
       },
       {
+        "type": "useUtility",
+        "target": "strongest"
+      },
+      {
         "type": "engage",
         "target": "lowestHpShare"
       },
@@ -476,6 +535,11 @@
         "type": "basicAttack",
         "target": "myTarget"
       }
+    ],
+    "family": "wolves",
+    "role": "support",
+    "signature": [
+      "greymaws_howl"
     ]
   }
 ]

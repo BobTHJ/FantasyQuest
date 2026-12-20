@@ -14,7 +14,7 @@
       "name": "Sting",
       "damage": [
         2,
-        4
+        3
       ],
       "damageType": "piercing"
     },
@@ -30,18 +30,49 @@
             "target": "other"
           }
         ]
+      },
+      {
+        "name": "Dying Sting",
+        "on": "death",
+        "effects": [
+          {
+            "type": "damage",
+            "amount": [
+              2,
+              4
+            ],
+            "perLevel": 0.6,
+            "damageType": "piercing",
+            "target": "other"
+          },
+          {
+            "type": "addBuff",
+            "buff": "poisoned",
+            "target": "other",
+            "stacks": 2
+          }
+        ],
+        "trait": true
       }
     ],
     "deck": [
       {
-        "action": "dive",
-        "count": 2
+        "action": "drone_sting",
+        "count": 1
+      },
+      {
+        "action": "swarm_cloud",
+        "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useUtility",
         "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "lowestHp"
       },
       {
         "type": "specialAttack",
@@ -56,17 +87,27 @@
       "butchering": {
         "table": "bee_parts"
       }
+    },
+    "family": "bees",
+    "role": "swarm",
+    "attributes": {
+      "constitution": 9
     }
   },
   {
     "behaviors": [
       {
-        "type": "fleeBelowHp",
-        "hp": 20
+        "type": "useDefense",
+        "hp": 40,
+        "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
       },
       {
         "type": "engage",
-        "target": "random"
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -86,7 +127,8 @@
     "faction": "boars_teeth_tribes",
     "description": "A goblin from the Boar's Teeth with a notched blade and a sack for loot.",
     "attributes": {
-      "agility": 26
+      "agility": 26,
+      "constitution": 14
     },
     "attack": {
       "name": "Notched Blade",
@@ -98,8 +140,12 @@
     },
     "deck": [
       {
-        "action": "quick_jab",
-        "count": 2
+        "action": "power_strike",
+        "count": 1
+      },
+      {
+        "action": "sunder",
+        "count": 1
       }
     ],
     "reputation": [
@@ -114,7 +160,9 @@
     ],
     "loot": {
       "table": "goblin_raider_loot"
-    }
+    },
+    "family": "tusk_tribes",
+    "role": "brute"
   },
   {
     "id": "bt_goblin_slinger",
@@ -126,7 +174,8 @@
     "description": "A goblin with a sling and terrible aim at long range, excellent aim at short.",
     "attributes": {
       "dexterity": 28,
-      "perception": 26
+      "perception": 26,
+      "constitution": 14
     },
     "attack": {
       "name": "Sling",
@@ -140,7 +189,11 @@
     "deck": [
       {
         "action": "aimed_shot",
-        "count": 2
+        "count": 1
+      },
+      {
+        "action": "hunters_mark",
+        "count": 1
       }
     ],
     "reputation": [
@@ -162,6 +215,15 @@
         "type": "avoidMelee"
       },
       {
+        "type": "debuffEnemy",
+        "target": "strongest",
+        "chance": 50
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
+      },
+      {
         "type": "specialAttack",
         "target": "lowestHp"
       },
@@ -172,13 +234,24 @@
     ],
     "loot": {
       "table": "goblin_raider_loot"
-    }
+    },
+    "family": "tusk_tribes",
+    "role": "archer"
   },
   {
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 70,
         "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -199,7 +272,7 @@
     "description": "Taller and much better disciplined than a goblin: a hobgoblin in scavenged mail who keeps the raiders in line.",
     "attributes": {
       "strength": 30,
-      "constitution": 30,
+      "constitution": 27,
       "agility": 22
     },
     "attack": {
@@ -212,11 +285,11 @@
     },
     "deck": [
       {
-        "action": "power_strike",
-        "count": 2
+        "action": "shield_bash",
+        "count": 1
       },
       {
-        "action": "rallying_shout",
+        "action": "hold_the_line",
         "count": 1
       }
     ],
@@ -232,17 +305,28 @@
     ],
     "loot": {
       "table": "goblin_raider_loot"
-    }
+    },
+    "family": "tusk_tribes",
+    "role": "tank"
   },
   {
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 50,
         "target": "random"
       },
       {
+        "type": "useUtility",
+        "target": "weakest"
+      },
+      {
+        "type": "engage",
+        "target": "weakest"
+      },
+      {
         "type": "specialAttack",
-        "target": "myTarget"
+        "target": "weakest"
       },
       {
         "type": "basicAttack",
@@ -258,7 +342,7 @@
     "description": "A hairy, hulking cousin of the goblins who moves through a hedge without a sound and hits like a falling tree.",
     "attributes": {
       "strength": 32,
-      "constitution": 28,
+      "constitution": 25,
       "agility": 26,
       "perception": 26
     },
@@ -273,7 +357,15 @@
     "deck": [
       {
         "action": "backstab",
-        "count": 2
+        "count": 1
+      },
+      {
+        "action": "feint",
+        "count": 1
+      },
+      {
+        "action": "hamstring",
+        "count": 1
       }
     ],
     "reputation": [
@@ -294,13 +386,24 @@
         "table": "bt_bugbear_drop",
         "chance": 0.4
       }
-    ]
+    ],
+    "family": "tusk_tribes",
+    "role": "assassin"
   },
   {
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 40,
         "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -323,17 +426,29 @@
       "name": "Tree-Trunk Club",
       "damage": [
         4,
-        8
+        7
       ],
       "damageType": "bludgeoning"
     },
     "deck": [
       {
         "action": "bowl_over",
-        "count": 2
+        "count": 1
+      },
+      {
+        "action": "earthshaker_stomp",
+        "count": 1
       },
       {
         "action": "power_strike",
+        "count": 1
+      },
+      {
+        "action": "club_sweep",
+        "count": 1
+      },
+      {
+        "action": "rallying_shout",
         "count": 1
       }
     ],
@@ -349,10 +464,19 @@
     ],
     "loot": {
       "table": "uncommon_gear"
+    },
+    "family": "tusk_tribes",
+    "role": "brute",
+    "attributes": {
+      "constitution": 38
     }
   },
   {
     "behaviors": [
+      {
+        "type": "useUtility",
+        "target": "strongest"
+      },
       {
         "type": "engage",
         "target": "random"
@@ -390,7 +514,7 @@
     "deck": [
       {
         "action": "earthshaker_stomp",
-        "count": 2
+        "count": 1
       },
       {
         "action": "bowl_over",
@@ -398,6 +522,14 @@
       },
       {
         "action": "power_strike",
+        "count": 1
+      },
+      {
+        "action": "club_sweep",
+        "count": 1
+      },
+      {
+        "action": "war_mask",
         "count": 1
       }
     ],
@@ -428,10 +560,26 @@
     "loot": {
       "table": "uncommon_gear",
       "rolls": 2
-    }
+    },
+    "family": "tusk_tribes",
+    "role": "brute",
+    "signature": []
   },
   {
     "behaviors": [
+      {
+        "type": "buffAllies",
+        "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
+      },
+      {
+        "type": "debuffEnemy",
+        "target": "strongest",
+        "chance": 50
+      },
       {
         "type": "engage",
         "target": "random"
@@ -456,7 +604,8 @@
     "description": "The goblin chief who watches the King's Road from Lookout Rock and picks which caravans to hit.",
     "attributes": {
       "agility": 30,
-      "intelligence": 22
+      "intelligence": 22,
+      "constitution": 14
     },
     "attack": {
       "name": "Jagged Scimitar",
@@ -468,11 +617,23 @@
     },
     "deck": [
       {
-        "action": "quick_jab",
-        "count": 2
+        "action": "rallying_shout",
+        "count": 1
       },
       {
-        "action": "rallying_shout",
+        "action": "power_strike",
+        "count": 1
+      },
+      {
+        "action": "battle_orders",
+        "count": 1
+      },
+      {
+        "action": "shield_wall",
+        "count": 1
+      },
+      {
+        "action": "war_mask",
         "count": 1
       }
     ],
@@ -488,17 +649,24 @@
     ],
     "loot": {
       "table": "uncommon_gear"
-    }
+    },
+    "family": "tusk_tribes",
+    "role": "support"
   },
   {
     "behaviors": [
       {
-        "type": "fleeBelowHp",
-        "hp": 20
+        "type": "useDefense",
+        "hp": 40,
+        "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
       },
       {
         "type": "engage",
-        "target": "random"
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -518,20 +686,25 @@
     "description": "A bandit in a crude goblin mask, too tall and too well-fed to be a goblin.",
     "attributes": {
       "strength": 26,
-      "agility": 24
+      "agility": 24,
+      "constitution": 16
     },
     "attack": {
       "name": "Shortsword",
       "damage": [
         2,
-        4
+        3
       ],
       "damageType": "slashing"
     },
     "deck": [
       {
-        "action": "quick_jab",
-        "count": 2
+        "action": "power_strike",
+        "count": 1
+      },
+      {
+        "action": "sunder",
+        "count": 1
       }
     ],
     "reputation": [
@@ -549,10 +722,25 @@
         "table": "masked_raider_loot",
         "chance": 1
       }
-    ]
+    ],
+    "family": "masked_raiders",
+    "role": "brute"
   },
   {
     "behaviors": [
+      {
+        "type": "buffAllies",
+        "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
+      },
+      {
+        "type": "debuffEnemy",
+        "target": "strongest",
+        "chance": 50
+      },
       {
         "type": "engage",
         "target": "random"
@@ -578,24 +766,37 @@
     "attributes": {
       "strength": 30,
       "agility": 28,
-      "charisma": 26
+      "charisma": 26,
+      "constitution": 16
     },
     "attack": {
       "name": "Cutlass",
       "damage": [
-        3,
-        5
+        2,
+        4
       ],
       "damageType": "slashing"
     },
     "deck": [
       {
-        "action": "feint",
+        "action": "rallying_shout",
         "count": 1
       },
       {
         "action": "power_strike",
-        "count": 2
+        "count": 1
+      },
+      {
+        "action": "battle_orders",
+        "count": 1
+      },
+      {
+        "action": "shield_wall",
+        "count": 1
+      },
+      {
+        "action": "smoke_bomb",
+        "count": 1
       }
     ],
     "reputation": [
@@ -610,13 +811,19 @@
     ],
     "loot": {
       "table": "uncommon_gear"
-    }
+    },
+    "family": "masked_raiders",
+    "role": "support"
   },
   {
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useUtility",
         "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "lowestHp"
       },
       {
         "type": "specialAttack",
@@ -658,7 +865,15 @@
     "typeLoot": false,
     "skillLoot": {
       "butchering": false
-    }
+    },
+    "deck": [
+      {
+        "action": "leech",
+        "count": 1
+      }
+    ],
+    "family": "frogs_and_leeches",
+    "role": "swarm"
   },
   {
     "id": "mire_wisp",
@@ -678,8 +893,12 @@
     },
     "deck": [
       {
-        "action": "arcing_zap",
-        "count": 2
+        "action": "searing_glimmer",
+        "count": 1
+      },
+      {
+        "action": "will_light",
+        "count": 1
       }
     ],
     "behaviors": [
@@ -691,6 +910,19 @@
         "type": "avoidMelee"
       },
       {
+        "type": "buffAllies",
+        "target": "lowestHpShare"
+      },
+      {
+        "type": "debuffEnemy",
+        "target": "strongest",
+        "chance": 60
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
+      },
+      {
         "type": "specialAttack",
         "target": "lowestHp"
       },
@@ -698,21 +930,35 @@
         "type": "basicAttack",
         "target": "lowestHp"
       }
-    ]
+    ],
+    "family": "greenwood_fey",
+    "role": "caster"
   },
   {
     "behaviors": [
       {
-        "type": "engage",
-        "target": "random"
+        "type": "fleeBelowHp",
+        "hp": 20
+      },
+      {
+        "type": "avoidMelee"
+      },
+      {
+        "type": "debuffEnemy",
+        "target": "strongest",
+        "chance": 50
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
-        "target": "myTarget"
+        "target": "lowestHp"
       },
       {
         "type": "basicAttack",
-        "target": "myTarget"
+        "target": "lowestHp"
       }
     ],
     "id": "lizardfolk_hunter",
@@ -731,8 +977,12 @@
     },
     "deck": [
       {
-        "action": "lunge",
-        "count": 2
+        "action": "aimed_shot",
+        "count": 1
+      },
+      {
+        "action": "net",
+        "count": 1
       }
     ],
     "extraLoot": [
@@ -741,13 +991,24 @@
         "chance": 0.15
       }
     ],
-    "outlaw": true
+    "outlaw": true,
+    "family": "lizardfolk",
+    "role": "archer"
   },
   {
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 40,
         "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -767,33 +1028,56 @@
     "description": "An enormous crocodile that waits in the shallows for anything that wades too close.",
     "attributes": {
       "strength": 36,
-      "constitution": 38
+      "constitution": 31
     },
     "attack": {
       "name": "Death Roll",
       "damage": [
-        4,
-        7
+        3,
+        6
       ],
       "damageType": "piercing"
     },
     "deck": [
       {
         "action": "drag_under",
-        "count": 2
+        "count": 1
+      },
+      {
+        "action": "bowl_over",
+        "count": 1
+      },
+      {
+        "action": "death_roll",
+        "count": 1
+      },
+      {
+        "action": "death_roll_big",
+        "count": 1
       }
     ],
     "damageTypes": {
       "physical": {
         "reduction": 1
       }
-    }
+    },
+    "family": "crocodiles",
+    "role": "brute"
   },
   {
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 40,
         "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -832,13 +1116,54 @@
           }
         ]
       }
-    ]
+    ],
+    "deck": [
+      {
+        "action": "drag_under",
+        "count": 1
+      },
+      {
+        "action": "grave_touch",
+        "count": 1
+      }
+    ],
+    "family": "drowned",
+    "role": "brute",
+    "damageTypes": {
+      "poison": {
+        "resistance": 0.5
+      },
+      "dark": {
+        "resistance": 0.3
+      },
+      "light": {
+        "resistance": -0.3
+      },
+      "fire": {
+        "resistance": 0.3
+      },
+      "shock": {
+        "resistance": -0.3
+      }
+    },
+    "attributes": {
+      "constitution": 27
+    }
   },
   {
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useDefense",
+        "hp": 70,
         "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -858,28 +1183,52 @@
     "description": "A knight of the old city in rusted plate, still guarding the hall where he drowned.",
     "attributes": {
       "strength": 34,
-      "constitution": 36
+      "constitution": 32
     },
     "attack": {
       "name": "Rusted Greatsword",
       "damage": [
         4,
-        7
+        6
       ],
       "damageType": "slashing"
     },
     "deck": [
       {
+        "action": "drag_under",
+        "count": 1
+      },
+      {
+        "action": "grave_touch",
+        "count": 1
+      },
+      {
         "action": "power_strike",
-        "count": 2
+        "count": 1
       },
       {
         "action": "shield_bash",
+        "count": 1
+      },
+      {
+        "action": "brace",
         "count": 1
       }
     ],
     "damageTypes": {
       "light": {
+        "resistance": -0.3
+      },
+      "poison": {
+        "resistance": 0.5
+      },
+      "dark": {
+        "resistance": 0.3
+      },
+      "fire": {
+        "resistance": 0.3
+      },
+      "shock": {
         "resistance": -0.3
       }
     },
@@ -888,17 +1237,24 @@
         "table": "sunken_knight_loot",
         "chance": 1
       }
-    ]
+    ],
+    "family": "drowned",
+    "role": "tank"
   },
   {
     "behaviors": [
       {
-        "type": "fleeBelowHp",
-        "hp": 20
+        "type": "useDefense",
+        "hp": 40,
+        "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "random"
       },
       {
         "type": "engage",
-        "target": "random"
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -925,14 +1281,20 @@
     },
     "deck": [
       {
-        "action": "quick_jab",
-        "count": 2
+        "action": "power_strike",
+        "count": 1
+      },
+      {
+        "action": "sunder",
+        "count": 1
       }
     ],
     "loot": {
       "table": "coin_purse"
     },
-    "outlaw": true
+    "outlaw": true,
+    "family": "verdigrax_brood",
+    "role": "brute"
   },
   {
     "id": "kobold_shaman",
@@ -955,8 +1317,12 @@
     },
     "deck": [
       {
-        "action": "arc_bolt",
-        "count": 2
+        "action": "bog_hex",
+        "count": 1
+      },
+      {
+        "action": "little_breath",
+        "count": 1
       }
     ],
     "behaviors": [
@@ -968,6 +1334,19 @@
         "type": "avoidMelee"
       },
       {
+        "type": "buffAllies",
+        "target": "lowestHpShare"
+      },
+      {
+        "type": "debuffEnemy",
+        "target": "strongest",
+        "chance": 60
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
+      },
+      {
         "type": "specialAttack",
         "target": "lowestHp"
       },
@@ -976,7 +1355,9 @@
         "target": "lowestHp"
       }
     ],
-    "outlaw": true
+    "outlaw": true,
+    "family": "verdigrax_brood",
+    "role": "caster"
   },
   {
     "id": "verdigrax",
@@ -998,11 +1379,19 @@
     "deck": [
       {
         "action": "poison_breath",
-        "count": 2
+        "count": 1
       },
       {
         "action": "wing_buffet",
-        "count": 2
+        "count": 1
+      },
+      {
+        "action": "verdigrax_venom",
+        "count": 1
+      },
+      {
+        "action": "tail_sting",
+        "count": 1
       }
     ],
     "damageTypes": {
@@ -1051,21 +1440,42 @@
         "type": "basicAttack",
         "target": "myTarget"
       }
+    ],
+    "family": "verdigrax_brood",
+    "role": "brute",
+    "signature": [
+      "verdigrax_venom"
     ]
   },
   {
     "behaviors": [
       {
-        "type": "engage",
-        "target": "random"
+        "type": "fleeBelowHp",
+        "hp": 20
+      },
+      {
+        "type": "avoidMelee"
+      },
+      {
+        "type": "buffAllies",
+        "target": "lowestHpShare"
+      },
+      {
+        "type": "debuffEnemy",
+        "target": "strongest",
+        "chance": 60
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
-        "target": "myTarget"
+        "target": "lowestHp"
       },
       {
         "type": "basicAttack",
-        "target": "myTarget"
+        "target": "lowestHp"
       }
     ],
     "id": "steam_elemental",
@@ -1086,7 +1496,11 @@
     "deck": [
       {
         "action": "scalding_mist",
-        "count": 2
+        "count": 1
+      },
+      {
+        "action": "steam_burst",
+        "count": 1
       }
     ],
     "damageTypes": {
@@ -1094,7 +1508,7 @@
         "resistance": 0.5
       },
       "frost": {
-        "resistance": -0.25
+        "resistance": -0.3
       }
     },
     "reputation": [
@@ -1116,21 +1530,39 @@
         "table": "steam_elemental_drop",
         "chance": 0.4
       }
-    ]
+    ],
+    "family": "hissing_tide",
+    "role": "caster"
   },
   {
     "behaviors": [
       {
-        "type": "engage",
-        "target": "random"
+        "type": "fleeBelowHp",
+        "hp": 20
+      },
+      {
+        "type": "avoidMelee"
+      },
+      {
+        "type": "buffAllies",
+        "target": "lowestHpShare"
+      },
+      {
+        "type": "debuffEnemy",
+        "target": "strongest",
+        "chance": 60
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
-        "target": "myTarget"
+        "target": "lowestHp"
       },
       {
         "type": "basicAttack",
-        "target": "myTarget"
+        "target": "lowestHp"
       }
     ],
     "id": "fire_elemental",
@@ -1151,15 +1583,19 @@
     "deck": [
       {
         "action": "cinder_lash",
-        "count": 2
+        "count": 1
+      },
+      {
+        "action": "flame_dart",
+        "count": 1
       }
     ],
     "damageTypes": {
       "fire": {
-        "resistance": 0.75
+        "resistance": 1
       },
       "frost": {
-        "resistance": -0.5
+        "resistance": -0.35
       }
     },
     "reputation": [
@@ -1177,13 +1613,22 @@
         "table": "fire_remains",
         "chance": 0.5
       }
-    ]
+    ],
+    "family": "cinder_court",
+    "role": "caster",
+    "attributes": {
+      "constitution": 20
+    }
   },
   {
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useUtility",
         "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "lowestHpShare"
       },
       {
         "type": "specialAttack",
@@ -1210,7 +1655,10 @@
     },
     "damageTypes": {
       "fire": {
-        "resistance": 0.75
+        "resistance": 0.8
+      },
+      "frost": {
+        "resistance": -0.3
       }
     },
     "procs": [
@@ -1225,6 +1673,19 @@
             "target": "other"
           }
         ]
+      },
+      {
+        "name": "Burning Bite",
+        "on": "hit",
+        "chance": 0.3,
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "scorched",
+            "target": "other"
+          }
+        ],
+        "trait": true
       }
     ],
     "extraLoot": [
@@ -1236,7 +1697,19 @@
         "table": "fire_salamander_drop",
         "chance": 0.15
       }
-    ]
+    ],
+    "deck": [
+      {
+        "action": "ember_bite",
+        "count": 1
+      },
+      {
+        "action": "lava_spit",
+        "count": 1
+      }
+    ],
+    "family": "salamanders",
+    "role": "skirmisher"
   },
   {
     "id": "scalding_wisp",
@@ -1257,6 +1730,10 @@
     "deck": [
       {
         "action": "scalding_mist",
+        "count": 1
+      },
+      {
+        "action": "vent",
         "count": 1
       }
     ],
@@ -1281,6 +1758,19 @@
         "type": "avoidMelee"
       },
       {
+        "type": "buffAllies",
+        "target": "lowestHpShare"
+      },
+      {
+        "type": "debuffEnemy",
+        "target": "strongest",
+        "chance": 60
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
+      },
+      {
         "type": "specialAttack",
         "target": "lowestHp"
       },
@@ -1288,7 +1778,17 @@
         "type": "basicAttack",
         "target": "lowestHp"
       }
-    ]
+    ],
+    "family": "hissing_tide",
+    "role": "caster",
+    "damageTypes": {
+      "fire": {
+        "resistance": 0.5
+      },
+      "frost": {
+        "resistance": -0.3
+      }
+    }
   },
   {
     "behaviors": [
@@ -1328,10 +1828,14 @@
     "deck": [
       {
         "action": "steam_burst",
-        "count": 2
+        "count": 1
       },
       {
         "action": "scalding_mist",
+        "count": 1
+      },
+      {
+        "action": "tide_champions_surge",
         "count": 1
       }
     ],
@@ -1355,6 +1859,13 @@
         "table": "steam_remains",
         "chance": 1
       }
+    ],
+    "family": "hissing_tide",
+    "role": "brute",
+    "signature": [
+      "steam_burst",
+      "scalding_mist",
+      "tide_champions_surge"
     ]
   },
   {
@@ -1382,23 +1893,27 @@
     "description": "A giant of cracked black rock and lava, the Cinder Court's chosen champion.",
     "attributes": {
       "strength": 36,
-      "constitution": 36
+      "constitution": 32
     },
     "attack": {
       "name": "Lava Fist",
       "damage": [
         3,
-        6
+        5
       ],
       "damageType": "fire"
     },
     "deck": [
       {
         "action": "magma_slam",
-        "count": 2
+        "count": 1
       },
       {
         "action": "cinder_lash",
+        "count": 1
+      },
+      {
+        "action": "cinder_champions_brand",
         "count": 1
       }
     ],
@@ -1425,6 +1940,13 @@
         "table": "fire_remains",
         "chance": 1
       }
+    ],
+    "family": "cinder_court",
+    "role": "brute",
+    "signature": [
+      "magma_slam",
+      "cinder_lash",
+      "cinder_champions_brand"
     ]
   },
   {
@@ -1457,10 +1979,22 @@
     "deck": [
       {
         "action": "deathless_blade",
-        "count": 3
+        "count": 1
       },
       {
         "action": "grave_command",
+        "count": 1
+      },
+      {
+        "action": "ithnars_oath",
+        "count": 1
+      },
+      {
+        "action": "chains_of_the_grave",
+        "count": 1
+      },
+      {
+        "action": "doom",
         "count": 1
       }
     ],
@@ -1534,6 +2068,10 @@
         "chance": 30
       },
       {
+        "type": "useUtility",
+        "target": "strongest"
+      },
+      {
         "type": "engage",
         "target": "strongest"
       },
@@ -1563,6 +2101,11 @@
         "table": "stopped_pocketwatch_drop",
         "chance": 0.1
       }
+    ],
+    "family": "wights",
+    "role": "brute",
+    "signature": [
+      "ithnars_oath"
     ]
   },
   {
@@ -1595,11 +2138,19 @@
     "deck": [
       {
         "action": "crones_hex",
-        "count": 2
+        "count": 1
       },
       {
         "action": "bog_hex",
-        "count": 3
+        "count": 1
+      },
+      {
+        "action": "gloams_brew",
+        "count": 1
+      },
+      {
+        "action": "mire_grasp",
+        "count": 1
       }
     ],
     "damageTypes": {
@@ -1641,6 +2192,10 @@
         "chance": 40
       },
       {
+        "type": "useUtility",
+        "target": "strongest"
+      },
+      {
         "type": "specialAttack",
         "target": "lowestHp"
       },
@@ -1666,6 +2221,11 @@
         "table": "spell_scrolls",
         "chance": 0.25
       }
+    ],
+    "family": "lizardfolk",
+    "role": "caster",
+    "signature": [
+      "gloams_brew"
     ]
   },
   {
@@ -1698,7 +2258,19 @@
     "deck": [
       {
         "action": "troll_maul",
-        "count": 3
+        "count": 1
+      },
+      {
+        "action": "brokkars_hunger",
+        "count": 1
+      },
+      {
+        "action": "bowl_over",
+        "count": 1
+      },
+      {
+        "action": "club_sweep",
+        "count": 1
       }
     ],
     "damageTypes": {
@@ -1789,6 +2361,11 @@
         "chance": 1,
         "rolls": 2
       }
+    ],
+    "family": "trolls",
+    "role": "brute",
+    "signature": [
+      "brokkars_hunger"
     ]
   },
   {
@@ -1821,11 +2398,19 @@
     "deck": [
       {
         "action": "magma_slam",
-        "count": 2
+        "count": 1
       },
       {
         "action": "cinder_lash",
-        "count": 2
+        "count": 1
+      },
+      {
+        "action": "ashen_eruption",
+        "count": 1
+      },
+      {
+        "action": "lava_spit",
+        "count": 1
       }
     ],
     "damageTypes": {
@@ -1895,6 +2480,11 @@
         "table": "salamander_egg_drop",
         "chance": 0.25
       }
+    ],
+    "family": "salamanders",
+    "role": "brute",
+    "signature": [
+      "ashen_eruption"
     ]
   },
   {
@@ -1927,11 +2517,19 @@
     "deck": [
       {
         "action": "millstone_crush",
-        "count": 2
+        "count": 1
       },
       {
         "action": "gear_shrapnel",
-        "count": 2
+        "count": 1
+      },
+      {
+        "action": "overclock",
+        "count": 1
+      },
+      {
+        "action": "slam",
+        "count": 1
       }
     ],
     "damageTypes": {
@@ -1977,6 +2575,10 @@
     ],
     "behaviors": [
       {
+        "type": "useUtility",
+        "target": "strongest"
+      },
+      {
         "type": "engage",
         "target": "strongest"
       },
@@ -2002,7 +2604,10 @@
         "table": "stopped_pocketwatch_drop",
         "chance": 0.1
       }
-    ]
+    ],
+    "family": "clockwork",
+    "role": "brute",
+    "signature": []
   },
   {
     "id": "cog_sprite",
@@ -2026,20 +2631,57 @@
       ],
       "damageType": "slashing"
     },
-    "deck": [],
+    "deck": [
+      {
+        "action": "gear_shrapnel",
+        "count": 1
+      }
+    ],
     "damageTypes": {
       "shock": {
         "resistance": -0.3
+      },
+      "poison": {
+        "resistance": 1
       }
     },
     "behaviors": [
       {
+        "type": "useUtility",
+        "target": "random"
+      },
+      {
         "type": "engage",
-        "target": "weakest"
+        "target": "lowestHp"
+      },
+      {
+        "type": "specialAttack",
+        "target": "myTarget"
       },
       {
         "type": "basicAttack",
         "target": "myTarget"
+      }
+    ],
+    "family": "clockwork",
+    "role": "swarm",
+    "procs": [
+      {
+        "name": "Gear Shrapnel",
+        "on": "death",
+        "effects": [
+          {
+            "type": "damage",
+            "amount": [
+              1,
+              3
+            ],
+            "perLevel": 0.25,
+            "damageType": "piercing",
+            "target": "enemies"
+          }
+        ],
+        "trait": true
       }
     ]
   },
@@ -2066,15 +2708,33 @@
       ],
       "damageType": "bludgeoning"
     },
-    "deck": [],
+    "deck": [
+      {
+        "action": "quick_jab",
+        "count": 1
+      },
+      {
+        "action": "backstab",
+        "count": 1
+      }
+    ],
     "behaviors": [
       {
-        "type": "fleeBelowHp",
-        "hp": 20
+        "type": "useDefense",
+        "hp": 50,
+        "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "weakest"
       },
       {
         "type": "engage",
-        "target": "random"
+        "target": "weakest"
+      },
+      {
+        "type": "specialAttack",
+        "target": "weakest"
       },
       {
         "type": "basicAttack",
@@ -2087,7 +2747,9 @@
         "chance": 0.6
       }
     ],
-    "outlaw": true
+    "outlaw": true,
+    "family": "death_cult",
+    "role": "assassin"
   },
   {
     "id": "walking_scarecrow",
@@ -2112,13 +2774,26 @@
       ],
       "damageType": "slashing"
     },
-    "deck": [],
+    "deck": [
+      {
+        "action": "scarecrows_fright",
+        "count": 1
+      },
+      {
+        "action": "power_strike",
+        "count": 1
+      }
+    ],
     "damageTypes": {
       "fire": {
         "resistance": -0.5
       }
     },
     "behaviors": [
+      {
+        "type": "useUtility",
+        "target": "strongest"
+      },
       {
         "type": "engage",
         "target": "random"
@@ -2127,6 +2802,12 @@
         "type": "basicAttack",
         "target": "myTarget"
       }
+    ],
+    "family": "living_plants",
+    "role": "brute",
+    "signature": [
+      "scarecrows_fright",
+      "power_strike"
     ]
   },
   {
@@ -2139,7 +2820,7 @@
     "attributes": {
       "strength": 8,
       "agility": 30,
-      "constitution": 14,
+      "constitution": 11,
       "perception": 22,
       "dexterity": 24
     },
@@ -2147,20 +2828,28 @@
       "name": "Stings",
       "damage": [
         1,
-        3
+        2
       ],
       "damageType": "piercing"
     },
     "deck": [
       {
         "action": "drone_sting",
-        "count": 2
+        "count": 1
+      },
+      {
+        "action": "swarm_cloud",
+        "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useUtility",
         "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "lowestHp"
       },
       {
         "type": "specialAttack",
@@ -2175,7 +2864,34 @@
       "butchering": {
         "table": "bee_parts"
       }
-    }
+    },
+    "family": "bees",
+    "role": "swarm",
+    "procs": [
+      {
+        "name": "Dying Sting",
+        "on": "death",
+        "effects": [
+          {
+            "type": "damage",
+            "amount": [
+              2,
+              4
+            ],
+            "perLevel": 0.6,
+            "damageType": "piercing",
+            "target": "other"
+          },
+          {
+            "type": "addBuff",
+            "buff": "poisoned",
+            "target": "other",
+            "stacks": 2
+          }
+        ],
+        "trait": true
+      }
+    ]
   },
   {
     "id": "mire_frog",
@@ -2208,7 +2924,7 @@
     "deck": [
       {
         "action": "tongue_lash",
-        "count": 2
+        "count": 1
       }
     ],
     "damageTypes": {
@@ -2218,8 +2934,12 @@
     },
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useUtility",
         "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "lowestHp"
       },
       {
         "type": "specialAttack",
@@ -2228,6 +2948,23 @@
       {
         "type": "basicAttack",
         "target": "myTarget"
+      }
+    ],
+    "family": "frogs_and_leeches",
+    "role": "swarm",
+    "procs": [
+      {
+        "name": "Toxic Skin",
+        "on": "damaged",
+        "chance": 0.4,
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "poisoned",
+            "target": "other"
+          }
+        ],
+        "trait": true
       }
     ]
   },
@@ -2262,22 +2999,37 @@
     "deck": [
       {
         "action": "round_up",
-        "count": 2
+        "count": 1
+      },
+      {
+        "action": "hamstring",
+        "count": 1
       }
     ],
     "behaviors": [
       {
-        "type": "engage",
+        "type": "fleeBelowHp",
+        "hp": 25
+      },
+      {
+        "type": "useUtility",
         "target": "random"
       },
       {
-        "type": "useUtility"
+        "type": "engage",
+        "target": "lowestHpShare"
+      },
+      {
+        "type": "specialAttack",
+        "target": "myTarget"
       },
       {
         "type": "basicAttack",
         "target": "myTarget"
       }
-    ]
+    ],
+    "family": "dogs",
+    "role": "skirmisher"
   },
   {
     "id": "ember_salamander",
@@ -2310,12 +3062,16 @@
     "deck": [
       {
         "action": "ember_bite",
-        "count": 2
+        "count": 1
+      },
+      {
+        "action": "lava_spit",
+        "count": 1
       }
     ],
     "damageTypes": {
       "fire": {
-        "resistance": 0.6
+        "resistance": 0.8
       },
       "frost": {
         "resistance": -0.3
@@ -2323,8 +3079,12 @@
     },
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useUtility",
         "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "lowestHpShare"
       },
       {
         "type": "specialAttack",
@@ -2333,6 +3093,23 @@
       {
         "type": "basicAttack",
         "target": "myTarget"
+      }
+    ],
+    "family": "salamanders",
+    "role": "skirmisher",
+    "procs": [
+      {
+        "name": "Burning Bite",
+        "on": "hit",
+        "chance": 0.3,
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "scorched",
+            "target": "other"
+          }
+        ],
+        "trait": true
       }
     ]
   },
@@ -2349,7 +3126,7 @@
     "attributes": {
       "strength": 10,
       "agility": 28,
-      "constitution": 14,
+      "constitution": 11,
       "perception": 22,
       "dexterity": 24,
       "intelligence": 4,
@@ -2367,7 +3144,11 @@
     "deck": [
       {
         "action": "drone_sting",
-        "count": 2
+        "count": 1
+      },
+      {
+        "action": "swarm_cloud",
+        "count": 1
       }
     ],
     "startingStance": "flying",
@@ -2377,23 +3158,54 @@
     ],
     "behaviors": [
       {
-        "type": "specialAttack",
-        "target": "lowestHp"
-      },
-      {
-        "type": "basicAttack",
-        "target": "lowestHp"
+        "type": "useUtility",
+        "target": "random"
       },
       {
         "type": "engage",
-        "target": "random"
+        "target": "lowestHp"
+      },
+      {
+        "type": "specialAttack",
+        "target": "myTarget"
+      },
+      {
+        "type": "basicAttack",
+        "target": "myTarget"
       }
     ],
     "skillLoot": {
       "butchering": {
         "table": "bee_parts"
       }
-    }
+    },
+    "family": "bees",
+    "role": "swarm",
+    "procs": [
+      {
+        "name": "Dying Sting",
+        "on": "death",
+        "effects": [
+          {
+            "type": "damage",
+            "amount": [
+              2,
+              4
+            ],
+            "perLevel": 0.6,
+            "damageType": "piercing",
+            "target": "other"
+          },
+          {
+            "type": "addBuff",
+            "buff": "poisoned",
+            "target": "other",
+            "stacks": 2
+          }
+        ],
+        "trait": true
+      }
+    ]
   },
   {
     "id": "greenscale_wyrmling",
@@ -2425,8 +3237,12 @@
     },
     "deck": [
       {
+        "action": "venom_fangs",
+        "count": 1
+      },
+      {
         "action": "little_breath",
-        "count": 2
+        "count": 1
       }
     ],
     "damageTypes": {
@@ -2436,8 +3252,12 @@
     },
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useUtility",
         "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "lowestHpShare"
       },
       {
         "type": "specialAttack",
@@ -2447,7 +3267,9 @@
         "type": "basicAttack",
         "target": "myTarget"
       }
-    ]
+    ],
+    "family": "verdigrax_brood",
+    "role": "skirmisher"
   },
   {
     "id": "thunder_spirit",
@@ -2459,7 +3281,7 @@
     "attributes": {
       "strength": 18,
       "agility": 34,
-      "constitution": 22,
+      "constitution": 20,
       "perception": 28,
       "dexterity": 30,
       "intelligence": 18,
@@ -2476,23 +3298,26 @@
     },
     "deck": [
       {
-        "action": "lightning_lash",
-        "count": 2
+        "action": "arcing_zap",
+        "count": 1
       },
       {
-        "action": "thunder_roll",
+        "action": "lightning_lash",
         "count": 1
       }
     ],
     "damageTypes": {
       "shock": {
-        "resistance": 0.9
+        "resistance": 0.8
       },
       "earth": {
-        "resistance": -0.4
+        "resistance": -0.25
       },
       "physical": {
         "reduction": 1
+      },
+      "wind": {
+        "resistance": 0.5
       }
     },
     "startingStance": "flying",
@@ -2502,9 +3327,24 @@
     ],
     "behaviors": [
       {
-        "type": "stanceWhenHurt",
-        "hp": 40,
-        "stance": "balanced"
+        "type": "fleeBelowHp",
+        "hp": 20
+      },
+      {
+        "type": "avoidMelee"
+      },
+      {
+        "type": "buffAllies",
+        "target": "lowestHpShare"
+      },
+      {
+        "type": "debuffEnemy",
+        "target": "strongest",
+        "chance": 60
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -2512,17 +3352,35 @@
       },
       {
         "type": "basicAttack",
-        "target": "random"
-      },
-      {
-        "type": "engage",
-        "target": "random"
+        "target": "lowestHp"
       }
     ],
     "extraLoot": [
       {
         "table": "thunder_spirit_remnants",
         "chance": 0.8
+      }
+    ],
+    "family": "thunder_spirits",
+    "role": "caster",
+    "procs": [
+      {
+        "name": "Static",
+        "on": "damaged",
+        "chance": 0.35,
+        "effects": [
+          {
+            "type": "damage",
+            "amount": [
+              1,
+              2
+            ],
+            "perLevel": 0.2,
+            "damageType": "shock",
+            "target": "other"
+          }
+        ],
+        "trait": true
       }
     ]
   },
@@ -2556,11 +3414,23 @@
     "deck": [
       {
         "action": "rallying_shout",
-        "count": 2
+        "count": 1
       },
       {
         "action": "power_strike",
-        "count": 2
+        "count": 1
+      },
+      {
+        "action": "skarns_warcry",
+        "count": 1
+      },
+      {
+        "action": "cleave",
+        "count": 1
+      },
+      {
+        "action": "club_sweep",
+        "count": 1
       }
     ],
     "procs": [
@@ -2590,6 +3460,10 @@
     ],
     "behaviors": [
       {
+        "type": "useUtility",
+        "target": "strongest"
+      },
+      {
         "type": "engage",
         "target": "strongest"
       },
@@ -2612,6 +3486,11 @@
         "table": "rare_treasures",
         "chance": 0.3
       }
+    ],
+    "family": "tusk_tribes",
+    "role": "support",
+    "signature": [
+      "skarns_warcry"
     ]
   },
   {
@@ -2645,7 +3524,23 @@
     "deck": [
       {
         "action": "feint",
-        "count": 2
+        "count": 1
+      },
+      {
+        "action": "marshals_judgement",
+        "count": 1
+      },
+      {
+        "action": "road_warden_strike",
+        "count": 1
+      },
+      {
+        "action": "battle_orders",
+        "count": 1
+      },
+      {
+        "action": "beheading_stroke",
+        "count": 1
       }
     ],
     "procs": [
@@ -2666,6 +3561,10 @@
     "behaviors": [
       {
         "type": "avoidMelee"
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
@@ -2690,6 +3589,11 @@
         "table": "rare_treasures",
         "chance": 0.3
       }
+    ],
+    "family": "city_watch",
+    "role": "support",
+    "signature": [
+      "marshals_judgement"
     ]
   },
   {
@@ -2714,7 +3618,16 @@
       ],
       "damageType": "piercing"
     },
-    "deck": [],
+    "deck": [
+      {
+        "action": "pounce",
+        "count": 1
+      },
+      {
+        "action": "hamstring",
+        "count": 1
+      }
+    ],
     "damageTypes": {
       "frost": {
         "resistance": 0.6
@@ -2729,8 +3642,12 @@
         "hp": 20
       },
       {
-        "type": "engage",
+        "type": "useUtility",
         "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "lowestHpShare"
       },
       {
         "type": "specialAttack",
@@ -2745,6 +3662,23 @@
       {
         "table": "bloodmane_horn_drop",
         "chance": 0.02
+      }
+    ],
+    "family": "wolves",
+    "role": "skirmisher",
+    "procs": [
+      {
+        "name": "Frost Bite",
+        "on": "hit",
+        "chance": 0.3,
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "chilled",
+            "target": "other"
+          }
+        ],
+        "trait": true
       }
     ]
   },
@@ -2773,34 +3707,50 @@
     },
     "deck": [
       {
-        "action": "hailstorm",
+        "action": "frost_shard",
+        "count": 1
+      },
+      {
+        "action": "snowball",
         "count": 1
       }
     ],
     "damageTypes": {
       "frost": {
-        "resistance": 0.9
+        "resistance": 0.8
       },
       "fire": {
-        "resistance": -0.5
+        "resistance": -0.35
       }
     },
     "behaviors": [
       {
-        "type": "specialAttack",
-        "target": "random"
+        "type": "fleeBelowHp",
+        "hp": 20
       },
       {
-        "type": "engage",
-        "target": "random"
+        "type": "avoidMelee"
+      },
+      {
+        "type": "buffAllies",
+        "target": "lowestHpShare"
+      },
+      {
+        "type": "debuffEnemy",
+        "target": "strongest",
+        "chance": 60
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
       },
       {
         "type": "specialAttack",
-        "target": "myTarget"
+        "target": "lowestHp"
       },
       {
         "type": "basicAttack",
-        "target": "myTarget"
+        "target": "lowestHp"
       }
     ],
     "extraLoot": [
@@ -2808,7 +3758,9 @@
         "table": "thunder_spirit_remnants",
         "chance": 0.5
       }
-    ]
+    ],
+    "family": "hail_and_frost",
+    "role": "caster"
   },
   {
     "id": "verdigrax_ascendant",
@@ -2830,11 +3782,23 @@
     "deck": [
       {
         "action": "poison_breath",
-        "count": 2
+        "count": 1
       },
       {
         "action": "wing_buffet",
-        "count": 2
+        "count": 1
+      },
+      {
+        "action": "verdigrax_venom",
+        "count": 1
+      },
+      {
+        "action": "tail_sting",
+        "count": 1
+      },
+      {
+        "action": "dive",
+        "count": 1
       }
     ],
     "damageTypes": {
@@ -2905,6 +3869,11 @@
     "knownStances": [
       "flying",
       "balanced"
+    ],
+    "family": "verdigrax_brood",
+    "role": "brute",
+    "signature": [
+      "verdigrax_venom"
     ]
   },
   {
@@ -2934,8 +3903,16 @@
     },
     "deck": [
       {
+        "action": "venom_fangs",
+        "count": 1
+      },
+      {
         "action": "little_breath",
-        "count": 2
+        "count": 1
+      },
+      {
+        "action": "lunge",
+        "count": 1
       }
     ],
     "damageTypes": {
@@ -2945,8 +3922,12 @@
     },
     "behaviors": [
       {
-        "type": "engage",
+        "type": "useUtility",
         "target": "random"
+      },
+      {
+        "type": "engage",
+        "target": "lowestHpShare"
       },
       {
         "type": "specialAttack",
@@ -2962,7 +3943,9 @@
         "table": "wyrmling_scales",
         "chance": 0.8
       }
-    ]
+    ],
+    "family": "verdigrax_brood",
+    "role": "skirmisher"
   },
   {
     "id": "kobold_clutch_mother",
@@ -2993,10 +3976,22 @@
     "deck": [
       {
         "action": "bog_hex",
-        "count": 2
+        "count": 1
       },
       {
         "action": "healing_light",
+        "count": 1
+      },
+      {
+        "action": "clutch_call",
+        "count": 1
+      },
+      {
+        "action": "dragons_blessing",
+        "count": 1
+      },
+      {
+        "action": "frost_breath",
         "count": 1
       }
     ],
@@ -3024,6 +4019,15 @@
         "type": "avoidMelee"
       },
       {
+        "type": "useDefense",
+        "hp": 70,
+        "target": "random"
+      },
+      {
+        "type": "useUtility",
+        "target": "strongest"
+      },
+      {
         "type": "specialAttack",
         "target": "lowestHp"
       },
@@ -3041,6 +4045,11 @@
         "table": "verdigrax_hoard",
         "chance": 0.6
       }
+    ],
+    "family": "verdigrax_brood",
+    "role": "healer",
+    "signature": [
+      "clutch_call"
     ]
   }
 ]

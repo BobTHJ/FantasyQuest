@@ -1,0 +1,4738 @@
+[
+  {
+    "id": "cleave",
+    "name": "Cleave",
+    "icon": "🪓",
+    "type": "attack",
+    "cost": 12,
+    "physical": true,
+    "target": "engaged",
+    "effects": [
+      {
+        "type": "strike",
+        "multiplier": 1.1
+      },
+      {
+        "type": "damage",
+        "amount": [
+          1,
+          2
+        ],
+        "damageType": "slashing",
+        "target": "enemies",
+        "perLevel": 0.25
+      }
+    ],
+    "description": "A heavy swing at the enemy in melee whose follow-through catches everyone close by (light slashing damage to every enemy)."
+  },
+  {
+    "id": "envenom",
+    "name": "Envenom",
+    "icon": "🧪",
+    "type": "utility",
+    "cost": 5,
+    "target": "self",
+    "effects": [
+      {
+        "type": "addBuff",
+        "buff": "envenomed",
+        "target": "self"
+      }
+    ],
+    "description": "Coats the blade: for 2 rounds every hit Poisons."
+  },
+  {
+    "id": "smoke_bomb",
+    "name": "Smoke Bomb",
+    "icon": "💨",
+    "type": "defense",
+    "cost": 6,
+    "target": "self",
+    "effects": [
+      {
+        "type": "withdraw"
+      },
+      {
+        "type": "addBuff",
+        "buff": "veiled_in_dust",
+        "target": "self"
+      }
+    ],
+    "description": "A burst of smoke: the user slips out of melee, Veiled (+15% dodge, +5% hit) for 2 rounds."
+  },
+  {
+    "id": "volley",
+    "name": "Volley",
+    "icon": "🏹",
+    "type": "attack",
+    "cost": 13,
+    "physical": true,
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "damage",
+        "amount": [
+          1,
+          2
+        ],
+        "damageType": "piercing",
+        "target": "enemies",
+        "perLevel": 0.35
+      }
+    ],
+    "description": "A rain of arrows: piercing damage to every enemy."
+  },
+  {
+    "id": "battle_orders",
+    "name": "Battle Orders",
+    "icon": "🚩",
+    "type": "utility",
+    "cost": 7,
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "addBuff",
+        "buff": "hunted",
+        "target": "other"
+      },
+      {
+        "type": "addBuff",
+        "buff": "ordered",
+        "target": "allies"
+      }
+    ],
+    "description": "Names one enemy as the target: it is Hunted, and the whole side is Under Orders (+10% hit, +1 damage) for 2 rounds."
+  },
+  {
+    "id": "plague_bite",
+    "name": "Plague Bite",
+    "icon": "🐀",
+    "type": "attack",
+    "cost": 7,
+    "physical": true,
+    "target": "engaged",
+    "effects": [
+      {
+        "type": "strike",
+        "multiplier": 0.9,
+        "damageType": "piercing"
+      },
+      {
+        "type": "addBuff",
+        "buff": "poisoned",
+        "target": "other"
+      },
+      {
+        "type": "oneOf",
+        "outcomes": [
+          {
+            "weight": 1,
+            "effects": [
+              {
+                "type": "addBuff",
+                "buff": "rat_fever",
+                "target": "other"
+              }
+            ]
+          },
+          {
+            "weight": 4
+          }
+        ]
+      }
+    ],
+    "description": "A filthy bite: Poisoned, and sometimes Rat Fever."
+  },
+  {
+    "id": "burrow",
+    "name": "Burrow",
+    "icon": "🕳️",
+    "type": "defense",
+    "cost": 6,
+    "target": "self",
+    "effects": [
+      {
+        "type": "withdraw"
+      },
+      {
+        "type": "addBuff",
+        "buff": "vanished",
+        "target": "self",
+        "stacks": 1
+      }
+    ],
+    "description": "Digs down and vanishes, to come up somewhere else: out of melee, and the next blow is a sure critical hit."
+  },
+  {
+    "id": "call_the_mischief",
+    "name": "Call the Mischief",
+    "icon": "🐀",
+    "type": "utility",
+    "cost": 9,
+    "target": "self",
+    "effects": [
+      {
+        "type": "summon",
+        "monster": "giant_rat",
+        "count": 2,
+        "max": 3,
+        "text": "pours out of the walls"
+      }
+    ],
+    "description": "A shriek brings rats pouring out of the walls (up to 3 at once)."
+  },
+  {
+    "id": "flank",
+    "name": "Flank",
+    "icon": "🐺",
+    "type": "attack",
+    "cost": 8,
+    "physical": true,
+    "target": "engaged",
+    "effects": [
+      {
+        "type": "strike",
+        "multiplier": 1,
+        "flanked": {
+          "multiplier": 1.6,
+          "accuracy": 0.1
+        }
+      }
+    ],
+    "description": "Circles round: much more damage if the target is already fighting two or more."
+  },
+  {
+    "id": "lockjaw",
+    "name": "Lockjaw",
+    "icon": "🐕",
+    "type": "attack",
+    "cost": 9,
+    "physical": true,
+    "target": "engaged",
+    "effects": [
+      {
+        "type": "strike",
+        "multiplier": 1,
+        "damageType": "piercing"
+      },
+      {
+        "type": "addBuff",
+        "buff": "entangled",
+        "target": "other"
+      }
+    ],
+    "description": "Bites and won't let go: the target is held (Entangled)."
+  },
+  {
+    "id": "stalk",
+    "name": "Stalk",
+    "icon": "🐾",
+    "type": "defense",
+    "cost": 5,
+    "target": "self",
+    "effects": [
+      {
+        "type": "withdraw"
+      },
+      {
+        "type": "addBuff",
+        "buff": "vanished",
+        "target": "self",
+        "stacks": 1
+      }
+    ],
+    "description": "Slinks out of sight: out of melee, and the next blow is a sure critical hit."
+  },
+  {
+    "id": "killing_leap",
+    "name": "Killing Leap",
+    "icon": "🐆",
+    "type": "attack",
+    "cost": 13,
+    "physical": true,
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "advance"
+      },
+      {
+        "type": "strike",
+        "multiplier": 1.5,
+        "critChance": 0.3,
+        "accuracy": 0.1
+      }
+    ],
+    "description": "A huge leap onto any enemy on the ground: a heavy blow with a high chance to crit."
+  },
+  {
+    "id": "bear_hug",
+    "name": "Bear Hug",
+    "icon": "🐻",
+    "type": "attack",
+    "cost": 11,
+    "physical": true,
+    "target": "engaged",
+    "effects": [
+      {
+        "type": "strike",
+        "multiplier": 0.9,
+        "damageType": "bludgeoning"
+      },
+      {
+        "type": "addBuff",
+        "buff": "constricted",
+        "target": "other"
+      }
+    ],
+    "description": "Grabs and squeezes: Constricted (crushing damage each round, −4 AGI)."
+  },
+  {
+    "id": "roar",
+    "name": "Roar",
+    "icon": "🗯️",
+    "type": "utility",
+    "cost": 7,
+    "target": "self",
+    "effects": [
+      {
+        "type": "addBuff",
+        "buff": "terrified",
+        "target": "enemies"
+      }
+    ],
+    "description": "A deafening roar: every enemy is Terrified (−10% hit, −5% crit) for 2 rounds."
+  },
+  {
+    "id": "rend",
+    "name": "Rend",
+    "icon": "🩸",
+    "type": "attack",
+    "cost": 13,
+    "physical": true,
+    "target": "engaged",
+    "effects": [
+      {
+        "type": "strike",
+        "multiplier": 1.8,
+        "damageType": "slashing"
+      },
+      {
+        "type": "addBuff",
+        "buff": "bleeding",
+        "target": "other"
+      },
+      {
+        "type": "addBuff",
+        "buff": "bleeding",
+        "target": "other"
+      }
+    ],
+    "description": "Rears up and tears with both claws: very heavy damage and two stacks of Bleeding.",
+    "windUp": "rears up on its hind legs"
+  },
+  {
+    "id": "gore",
+    "name": "Gore",
+    "icon": "🐗",
+    "type": "attack",
+    "cost": 9,
+    "physical": true,
+    "target": "engaged",
+    "effects": [
+      {
+        "type": "strike",
+        "multiplier": 1.1,
+        "damageType": "piercing"
+      },
+      {
+        "type": "addBuff",
+        "buff": "bleeding",
+        "target": "other"
+      }
+    ],
+    "description": "Tusks driven in and ripped up: Bleeding."
+  },
+  {
+    "id": "trample",
+    "name": "Trample",
+    "icon": "🐘",
+    "type": "attack",
+    "cost": 12,
+    "physical": true,
+    "target": "engaged",
+    "effects": [
+      {
+        "type": "damage",
+        "amount": [
+          1,
+          3
+        ],
+        "damageType": "bludgeoning",
+        "target": "enemies",
+        "perLevel": 0.35
+      },
+      {
+        "type": "oneOf",
+        "outcomes": [
+          {
+            "weight": 1,
+            "effects": [
+              {
+                "type": "setStance",
+                "stance": "prone",
+                "target": "enemies"
+              }
+            ]
+          },
+          {
+            "weight": 2
+          }
+        ]
+      }
+    ],
+    "description": "Charges through everyone in the way: bludgeoning damage to every enemy, and sometimes they all go down."
+  },
+  {
+    "id": "trample_charge",
+    "name": "Thundering Trample",
+    "icon": "🦣",
+    "type": "attack",
+    "cost": 14,
+    "physical": true,
+    "target": "engaged",
+    "effects": [
+      {
+        "type": "damage",
+        "amount": [
+          2,
+          4
+        ],
+        "damageType": "bludgeoning",
+        "target": "enemies",
+        "perLevel": 0.5
+      },
+      {
+        "type": "setStance",
+        "stance": "prone",
+        "target": "enemies"
+      }
+    ],
+    "description": "Lowers its head and comes on like an avalanche: heavy damage to every enemy, all knocked Prone.",
+    "windUp": "paws the ground and lowers its head"
+  },
+  {
+    "id": "eye_peck",
+    "name": "Eye Peck",
+    "icon": "🐦",
+    "type": "attack",
+    "cost": 7,
+    "physical": true,
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "advance"
+      },
+      {
+        "type": "strike",
+        "multiplier": 0.8,
+        "damageType": "piercing"
+      },
+      {
+        "type": "addBuff",
+        "buff": "blinded",
+        "target": "other"
+      }
+    ],
+    "description": "Goes for the eyes: Blinded (−15% hit) for 2 rounds."
+  },
+  {
+    "id": "snatch",
+    "name": "Snatch",
+    "icon": "🦅",
+    "type": "attack",
+    "cost": 12,
+    "physical": true,
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "strike",
+        "multiplier": 1.2,
+        "damageType": "piercing"
+      },
+      {
+        "type": "setStance",
+        "stance": "prone",
+        "target": "other"
+      }
+    ],
+    "description": "Seizes an enemy, lifts it, and drops it: damage, and it lands Prone."
+  },
+  {
+    "id": "gale_dive",
+    "name": "Gale Dive",
+    "icon": "🌬️",
+    "type": "attack",
+    "cost": 11,
+    "physical": true,
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "advance"
+      },
+      {
+        "type": "strike",
+        "multiplier": 1.3,
+        "damageType": "wind"
+      },
+      {
+        "type": "addBuff",
+        "buff": "dazed",
+        "target": "other"
+      }
+    ],
+    "description": "Dives with the storm behind it: wind damage and Dazed."
+  },
+  {
+    "id": "venom_fangs",
+    "name": "Venom Fangs",
+    "icon": "🐍",
+    "type": "attack",
+    "cost": 7,
+    "physical": true,
+    "target": "engaged",
+    "effects": [
+      {
+        "type": "strike",
+        "multiplier": 0.8,
+        "damageType": "piercing"
+      },
+      {
+        "type": "addBuff",
+        "buff": "poisoned",
+        "target": "other"
+      },
+      {
+        "type": "addBuff",
+        "buff": "poisoned",
+        "target": "other"
+      }
+    ],
+    "description": "A quick bite: two stacks of Poison."
+  },
+  {
+    "id": "constrict",
+    "name": "Constrict",
+    "icon": "🐍",
+    "type": "attack",
+    "cost": 10,
+    "physical": true,
+    "target": "engaged",
+    "effects": [
+      {
+        "type": "strike",
+        "multiplier": 0.7,
+        "damageType": "bludgeoning"
+      },
+      {
+        "type": "addBuff",
+        "buff": "constricted",
+        "target": "other"
+      }
+    ],
+    "description": "Wraps round and squeezes: Constricted."
+  },
+  {
+    "id": "spit_venom",
+    "name": "Spit Venom",
+    "icon": "💦",
+    "type": "attack",
+    "cost": 8,
+    "physical": true,
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "damage",
+        "amount": [
+          1,
+          2
+        ],
+        "damageType": "poison",
+        "target": "other",
+        "perLevel": 0.25
+      },
+      {
+        "type": "addBuff",
+        "buff": "blinded",
+        "target": "other"
+      },
+      {
+        "type": "addBuff",
+        "buff": "poisoned",
+        "target": "other"
+      }
+    ],
+    "description": "Spits venom in the eyes from a distance: poison damage, Blinded and Poisoned."
+  },
+  {
+    "id": "sting",
+    "name": "Sting",
+    "icon": "🦂",
+    "type": "attack",
+    "cost": 8,
+    "physical": true,
+    "target": "engaged",
+    "effects": [
+      {
+        "type": "strike",
+        "multiplier": 1,
+        "damageType": "piercing"
+      },
+      {
+        "type": "addBuff",
+        "buff": "poisoned",
+        "target": "other"
+      },
+      {
+        "type": "addBuff",
+        "buff": "poisoned",
+        "target": "other"
+      }
+    ],
+    "description": "The tail comes over: two stacks of Poison."
+  },
+  {
+    "id": "pincer_grip",
+    "name": "Pincer Grip",
+    "icon": "🦀",
+    "type": "attack",
+    "cost": 8,
+    "physical": true,
+    "target": "engaged",
+    "effects": [
+      {
+        "type": "strike",
+        "multiplier": 0.9
+      },
+      {
+        "type": "addBuff",
+        "buff": "hamstrung",
+        "target": "other"
+      }
+    ],
+    "description": "Clamps a limb in its pincers: Hamstrung."
+  },
+  {
+    "id": "paralysing_sting",
+    "name": "Paralysing Sting",
+    "icon": "🦂",
+    "type": "attack",
+    "cost": 12,
+    "physical": true,
+    "target": "engaged",
+    "effects": [
+      {
+        "type": "strike",
+        "multiplier": 1.2,
+        "damageType": "piercing"
+      },
+      {
+        "type": "addBuff",
+        "buff": "slowed",
+        "target": "other"
+      },
+      {
+        "type": "addBuff",
+        "buff": "dazed",
+        "target": "other"
+      }
+    ],
+    "description": "A sting that numbs: Slowed and Dazed."
+  },
+  {
+    "id": "scything_strike",
+    "name": "Scything Strike",
+    "icon": "🦗",
+    "type": "attack",
+    "cost": 9,
+    "physical": true,
+    "target": "engaged",
+    "effects": [
+      {
+        "type": "strike",
+        "multiplier": 1.2,
+        "critChance": 0.25,
+        "damageType": "slashing"
+      }
+    ],
+    "description": "A blur of forelimbs: a high chance to crit."
+  },
+  {
+    "id": "death_roll",
+    "name": "Death Roll",
+    "icon": "🐊",
+    "type": "attack",
+    "cost": 12,
+    "physical": true,
+    "target": "engaged",
+    "effects": [
+      {
+        "type": "strike",
+        "multiplier": 1.3,
+        "damageType": "piercing",
+        "flanked": {
+          "multiplier": 1
+        }
+      },
+      {
+        "type": "setStance",
+        "stance": "prone",
+        "target": "other"
+      }
+    ],
+    "description": "Clamps on and rolls: heavy damage, and the target goes down."
+  },
+  {
+    "id": "death_roll_big",
+    "name": "Great Death Roll",
+    "icon": "🐊",
+    "type": "attack",
+    "cost": 14,
+    "physical": true,
+    "target": "engaged",
+    "effects": [
+      {
+        "type": "strike",
+        "multiplier": 2,
+        "damageType": "piercing"
+      },
+      {
+        "type": "addBuff",
+        "buff": "soaked",
+        "target": "other"
+      },
+      {
+        "type": "setStance",
+        "stance": "prone",
+        "target": "other"
+      }
+    ],
+    "description": "Seizes its prey and rolls it under: very heavy damage, Soaked and Prone.",
+    "windUp": "sinks low, eyes fixed on its prey"
+  },
+  {
+    "id": "leech",
+    "name": "Leech",
+    "icon": "🪱",
+    "type": "attack",
+    "cost": 8,
+    "physical": true,
+    "target": "engaged",
+    "effects": [
+      {
+        "type": "strike",
+        "multiplier": 0.8,
+        "damageType": "piercing"
+      },
+      {
+        "type": "heal",
+        "amount": [
+          1,
+          2
+        ],
+        "target": "self",
+        "perLevel": 0.3
+      }
+    ],
+    "description": "Clamps on and drinks: damage, and it heals."
+  },
+  {
+    "id": "spawn",
+    "name": "Spawn",
+    "icon": "🥚",
+    "type": "utility",
+    "cost": 9,
+    "target": "self",
+    "effects": [
+      {
+        "type": "summon",
+        "monster": "bog_leech",
+        "count": 2,
+        "max": 3,
+        "text": "wriggles out of the water"
+      }
+    ],
+    "description": "Calls its young out of the water: leeches join the fight (up to 3 at once)."
+  },
+  {
+    "id": "pincer_crush",
+    "name": "Pincer Crush",
+    "icon": "🦀",
+    "type": "attack",
+    "cost": 10,
+    "physical": true,
+    "target": "engaged",
+    "effects": [
+      {
+        "type": "strike",
+        "multiplier": 1.1,
+        "damageType": "bludgeoning"
+      },
+      {
+        "type": "addBuff",
+        "buff": "sundered",
+        "target": "other"
+      }
+    ],
+    "description": "Crushes armour in its claw: Sundered (takes 15% more physical damage)."
+  },
+  {
+    "id": "shell_retreat",
+    "name": "Shell Retreat",
+    "icon": "🐚",
+    "type": "defense",
+    "cost": 6,
+    "target": "self",
+    "effects": [
+      {
+        "type": "addBuff",
+        "buff": "retreated",
+        "target": "self"
+      },
+      {
+        "type": "setStance",
+        "stance": "planted",
+        "target": "self"
+      }
+    ],
+    "description": "Pulls into its shell: 35% physical resistance and a little healing each round."
+  },
+  {
+    "id": "lure",
+    "name": "Lure",
+    "icon": "🏮",
+    "type": "utility",
+    "cost": 7,
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "advance"
+      },
+      {
+        "type": "addBuff",
+        "buff": "dazed",
+        "target": "other"
+      }
+    ],
+    "description": "A glowing lure in the dark: the target is drawn into melee, Dazed."
+  },
+  {
+    "id": "ink_cloud",
+    "name": "Ink Cloud",
+    "icon": "🖤",
+    "type": "defense",
+    "cost": 6,
+    "target": "self",
+    "effects": [
+      {
+        "type": "withdraw"
+      },
+      {
+        "type": "addBuff",
+        "buff": "inked",
+        "target": "self"
+      },
+      {
+        "type": "addBuff",
+        "buff": "blinded",
+        "target": "enemies"
+      }
+    ],
+    "description": "A cloud of black ink: out of melee, +20% dodge, and every enemy is Blinded."
+  },
+  {
+    "id": "stinging_fringe",
+    "name": "Stinging Fringe",
+    "icon": "🪼",
+    "type": "attack",
+    "cost": 6,
+    "physical": true,
+    "target": "engaged",
+    "effects": [
+      {
+        "type": "strike",
+        "multiplier": 0.7,
+        "damageType": "poison"
+      },
+      {
+        "type": "addBuff",
+        "buff": "poisoned",
+        "target": "other"
+      }
+    ],
+    "description": "Trailing tentacles: poison damage and Poisoned."
+  },
+  {
+    "id": "paralytic_sting",
+    "name": "Paralytic Sting",
+    "icon": "🪼",
+    "type": "attack",
+    "cost": 9,
+    "physical": true,
+    "target": "engaged",
+    "effects": [
+      {
+        "type": "strike",
+        "multiplier": 0.8,
+        "damageType": "poison"
+      },
+      {
+        "type": "addBuff",
+        "buff": "slowed",
+        "target": "other"
+      }
+    ],
+    "description": "A numbing sting: Slowed (−6 AGI) for 3 rounds."
+  },
+  {
+    "id": "cackle",
+    "name": "Cackle",
+    "icon": "😂",
+    "type": "utility",
+    "cost": 6,
+    "target": "self",
+    "effects": [
+      {
+        "type": "addBuff",
+        "buff": "dazed",
+        "target": "enemies",
+        "chance": 0.5
+      },
+      {
+        "type": "addBuff",
+        "buff": "rallied",
+        "target": "allies"
+      }
+    ],
+    "description": "A mad, whooping laugh: the pack is Rallied, and enemies are put off their stride."
+  },
+  {
+    "id": "erupt",
+    "name": "Erupt",
+    "icon": "💥",
+    "type": "attack",
+    "cost": 10,
+    "physical": true,
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "advance"
+      },
+      {
+        "type": "strike",
+        "multiplier": 1.2
+      },
+      {
+        "type": "setStance",
+        "stance": "prone",
+        "target": "other"
+      }
+    ],
+    "description": "Bursts up out of the ground under any enemy: damage and Prone."
+  },
+  {
+    "id": "tail_sting",
+    "name": "Tail Sting",
+    "icon": "🦂",
+    "type": "attack",
+    "cost": 9,
+    "physical": true,
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "strike",
+        "multiplier": 1,
+        "damageType": "piercing"
+      },
+      {
+        "type": "addBuff",
+        "buff": "poisoned",
+        "target": "other"
+      },
+      {
+        "type": "addBuff",
+        "buff": "poisoned",
+        "target": "other"
+      }
+    ],
+    "description": "A barbed tail lashes out at any enemy, flyers included: two stacks of Poison."
+  },
+  {
+    "id": "frost_breath",
+    "name": "Frost Breath",
+    "icon": "❄️",
+    "type": "attack",
+    "cost": 13,
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "damage",
+        "amount": [
+          2,
+          4
+        ],
+        "damageType": "frost",
+        "target": "enemies",
+        "perLevel": 0.4
+      },
+      {
+        "type": "addBuff",
+        "buff": "chilled",
+        "target": "enemies"
+      }
+    ],
+    "description": "A blast of freezing breath: frost damage to every enemy, all Chilled."
+  },
+  {
+    "id": "hurl",
+    "name": "Hurl",
+    "icon": "🪨",
+    "type": "attack",
+    "cost": 10,
+    "physical": true,
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "strike",
+        "multiplier": 1.4,
+        "damageType": "bludgeoning",
+        "accuracy": -0.05
+      }
+    ],
+    "description": "Picks something up and throws it hard at any enemy."
+  },
+  {
+    "id": "brood_call",
+    "name": "Brood Call",
+    "icon": "🐛",
+    "type": "utility",
+    "cost": 9,
+    "target": "self",
+    "effects": [
+      {
+        "type": "summon",
+        "monster": "rime_mite",
+        "count": 2,
+        "max": 3,
+        "text": "crawls out of the ice"
+      }
+    ],
+    "description": "Calls the brood (summons; up to 3 at once)."
+  },
+  {
+    "id": "paralysing_claws",
+    "name": "Paralysing Claws",
+    "icon": "🧟",
+    "type": "attack",
+    "cost": 8,
+    "physical": true,
+    "target": "engaged",
+    "effects": [
+      {
+        "type": "strike",
+        "multiplier": 0.9,
+        "damageType": "slashing"
+      },
+      {
+        "type": "addBuff",
+        "buff": "slowed",
+        "target": "other"
+      }
+    ],
+    "description": "Grave-filthy claws: Slowed."
+  },
+  {
+    "id": "terrify",
+    "name": "Terrify",
+    "icon": "😱",
+    "type": "utility",
+    "cost": 6,
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "addBuff",
+        "buff": "terrified",
+        "target": "other"
+      },
+      {
+        "type": "addBuff",
+        "buff": "off_balance",
+        "target": "other"
+      }
+    ],
+    "description": "A face from the grave: Terrified and off balance."
+  },
+  {
+    "id": "death_keen",
+    "name": "Death Keen",
+    "icon": "💀",
+    "type": "attack",
+    "cost": 13,
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "damage",
+        "amount": [
+          2,
+          4
+        ],
+        "damageType": "dark",
+        "target": "enemies",
+        "perLevel": 0.45
+      },
+      {
+        "type": "addBuff",
+        "buff": "terrified",
+        "target": "enemies"
+      }
+    ],
+    "description": "A scream that stops hearts: dark damage to every enemy, all Terrified.",
+    "windUp": "draws a long, rattling breath"
+  },
+  {
+    "id": "chains_of_the_grave",
+    "name": "Chains of the Grave",
+    "icon": "⛓️",
+    "type": "attack",
+    "cost": 9,
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "strike",
+        "multiplier": 0.9,
+        "damageType": "dark"
+      },
+      {
+        "type": "addBuff",
+        "buff": "entangled",
+        "target": "other"
+      }
+    ],
+    "description": "Spectral chains wrap any enemy: dark damage and Entangled."
+  },
+  {
+    "id": "doom",
+    "name": "Doom",
+    "icon": "☠️",
+    "type": "attack",
+    "cost": 12,
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "strike",
+        "multiplier": 2.2,
+        "damageType": "dark",
+        "accuracy": 0.2
+      }
+    ],
+    "description": "Names one enemy for death, and the grave answers: very heavy dark damage.",
+    "windUp": "points a bony finger and speaks a name"
+  },
+  {
+    "id": "march_of_the_dead",
+    "name": "March of the Dead",
+    "icon": "🥁",
+    "type": "utility",
+    "cost": 8,
+    "target": "self",
+    "effects": [
+      {
+        "type": "addBuff",
+        "buff": "rallied",
+        "target": "allies"
+      },
+      {
+        "type": "addBuff",
+        "buff": "braced",
+        "target": "allies"
+      }
+    ],
+    "description": "The dead step in time: the whole side is Rallied and Braced."
+  },
+  {
+    "id": "tide_call",
+    "name": "Tide Call",
+    "icon": "🌊",
+    "type": "attack",
+    "cost": 10,
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "damage",
+        "amount": [
+          1,
+          2
+        ],
+        "damageType": "frost",
+        "target": "enemies",
+        "perLevel": 0.25
+      },
+      {
+        "type": "addBuff",
+        "buff": "soaked",
+        "target": "enemies"
+      }
+    ],
+    "description": "The tide comes up through the floor: every enemy is Soaked."
+  },
+  {
+    "id": "whip",
+    "name": "Whip",
+    "icon": "🪢",
+    "type": "utility",
+    "cost": 6,
+    "target": "self",
+    "effects": [
+      {
+        "type": "addBuff",
+        "buff": "rallied",
+        "target": "allies"
+      },
+      {
+        "type": "addBuff",
+        "buff": "frenzy",
+        "target": "allies"
+      }
+    ],
+    "description": "Lashes its own side on: every ally is Rallied and works into a frenzy."
+  },
+  {
+    "id": "grave_howl",
+    "name": "Grave Howl",
+    "icon": "🐺",
+    "type": "utility",
+    "cost": 7,
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "addBuff",
+        "buff": "rallied",
+        "target": "allies"
+      },
+      {
+        "type": "addBuff",
+        "buff": "dazed",
+        "target": "other"
+      }
+    ],
+    "description": "A howl with no breath behind it: the pack is Rallied and one enemy Dazed."
+  },
+  {
+    "id": "paper_cuts",
+    "name": "Paper Cuts",
+    "icon": "📄",
+    "type": "attack",
+    "cost": 6,
+    "physical": true,
+    "target": "engaged",
+    "effects": [
+      {
+        "type": "strike",
+        "multiplier": 0.6,
+        "damageType": "slashing"
+      },
+      {
+        "type": "addBuff",
+        "buff": "bleeding",
+        "target": "other"
+      },
+      {
+        "type": "addBuff",
+        "buff": "bleeding",
+        "target": "other"
+      }
+    ],
+    "description": "A storm of sharp edges: two stacks of Bleeding."
+  },
+  {
+    "id": "ink_blot",
+    "name": "Ink Blot",
+    "icon": "🖋️",
+    "type": "attack",
+    "cost": 7,
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "strike",
+        "multiplier": 0.6,
+        "damageType": "dark"
+      },
+      {
+        "type": "addBuff",
+        "buff": "blinded",
+        "target": "other"
+      }
+    ],
+    "description": "A splash of black ink in the face: Blinded."
+  },
+  {
+    "id": "thanes_lament",
+    "name": "Thane's Lament",
+    "icon": "👑",
+    "type": "attack",
+    "cost": 12,
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "damage",
+        "amount": [
+          2,
+          3
+        ],
+        "damageType": "dark",
+        "target": "enemies",
+        "perLevel": 0.4
+      },
+      {
+        "type": "addBuff",
+        "buff": "dazed",
+        "target": "enemies"
+      }
+    ],
+    "description": "A grief older than the mountain: dark damage to every enemy, all Dazed."
+  },
+  {
+    "id": "mummys_curse",
+    "name": "Mummy's Curse",
+    "icon": "🪦",
+    "type": "utility",
+    "cost": 7,
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "addBuff",
+        "buff": "cursed_mummy",
+        "target": "other"
+      },
+      {
+        "type": "addBuff",
+        "buff": "unlucky",
+        "target": "other"
+      }
+    ],
+    "description": "A curse in a dead tongue: −5% crit and less resistance to all damage, and bad luck."
+  },
+  {
+    "id": "salt_lash",
+    "name": "Salt Lash",
+    "icon": "🧂",
+    "type": "attack",
+    "cost": 8,
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "strike",
+        "multiplier": 0.9,
+        "damageType": "earth"
+      },
+      {
+        "type": "addBuff",
+        "buff": "withered",
+        "target": "other"
+      }
+    ],
+    "description": "A whip of salt that dries the flesh: Withered (−3 CON, −2 AGI, weaker to fire)."
+  },
+  {
+    "id": "spore_puff",
+    "name": "Spore Puff",
+    "icon": "🍄",
+    "type": "attack",
+    "cost": 8,
+    "physical": true,
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "damage",
+        "amount": [
+          1,
+          1
+        ],
+        "damageType": "poison",
+        "target": "enemies",
+        "perLevel": 0.2
+      },
+      {
+        "type": "addBuff",
+        "buff": "poisoned",
+        "target": "enemies"
+      }
+    ],
+    "description": "A puff of choking spores: poison damage to every enemy, all Poisoned."
+  },
+  {
+    "id": "uproot",
+    "name": "Uproot",
+    "icon": "🌳",
+    "type": "attack",
+    "cost": 14,
+    "physical": true,
+    "target": "engaged",
+    "effects": [
+      {
+        "type": "strike",
+        "multiplier": 1.9,
+        "damageType": "bludgeoning"
+      },
+      {
+        "type": "setStance",
+        "stance": "prone",
+        "target": "other"
+      }
+    ],
+    "description": "Tears up a tree, or a person, and hurls it: very heavy damage and Prone.",
+    "windUp": "grips the earth and begins to tear itself loose"
+  },
+  {
+    "id": "pollen_cloud",
+    "name": "Pollen Cloud",
+    "icon": "🌼",
+    "type": "utility",
+    "cost": 7,
+    "target": "self",
+    "effects": [
+      {
+        "type": "addBuff",
+        "buff": "dazed",
+        "target": "enemies",
+        "chance": 0.6
+      }
+    ],
+    "description": "A golden cloud of pollen: enemies are left Dazed."
+  },
+  {
+    "id": "crown_of_thorns",
+    "name": "Crown of Thorns",
+    "icon": "🌹",
+    "type": "attack",
+    "cost": 12,
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "damage",
+        "amount": [
+          2,
+          3
+        ],
+        "damageType": "piercing",
+        "target": "enemies",
+        "perLevel": 0.35
+      },
+      {
+        "type": "addBuff",
+        "buff": "entangled",
+        "target": "enemies"
+      }
+    ],
+    "description": "Brambles burst up round every enemy: piercing damage, all Entangled."
+  },
+  {
+    "id": "engulf",
+    "name": "Engulf",
+    "icon": "🫧",
+    "type": "attack",
+    "cost": 10,
+    "physical": true,
+    "target": "engaged",
+    "effects": [
+      {
+        "type": "strike",
+        "multiplier": 0.8,
+        "damageType": "poison"
+      },
+      {
+        "type": "addBuff",
+        "buff": "constricted",
+        "target": "other"
+      },
+      {
+        "type": "addBuff",
+        "buff": "poisoned",
+        "target": "other"
+      }
+    ],
+    "description": "Flows over the target and holds it: Constricted and Poisoned."
+  },
+  {
+    "id": "glamour",
+    "name": "Glamour",
+    "icon": "✨",
+    "type": "utility",
+    "cost": 10,
+    "target": "self",
+    "effects": [
+      {
+        "type": "addBuff",
+        "buff": "dazed",
+        "target": "enemies"
+      },
+      {
+        "type": "addBuff",
+        "buff": "fae_curse",
+        "target": "enemies",
+        "chance": 0.5
+      }
+    ],
+    "description": "Fae light bends the world: every enemy is Dazed, and some are cursed."
+  },
+  {
+    "id": "sound_the_horn",
+    "name": "Sound the Horn",
+    "icon": "📯",
+    "type": "utility",
+    "cost": 9,
+    "target": "self",
+    "effects": [
+      {
+        "type": "addBuff",
+        "buff": "rallied",
+        "target": "allies"
+      },
+      {
+        "type": "summon",
+        "monster": "hound_of_thorns",
+        "count": 1,
+        "max": 2,
+        "text": "bays out of the dusk"
+      }
+    ],
+    "description": "The hunting horn: the hunt is Rallied and a hound of thorns joins it."
+  },
+  {
+    "id": "snuff_the_light",
+    "name": "Snuff the Light",
+    "icon": "🌑",
+    "type": "utility",
+    "cost": 7,
+    "target": "self",
+    "effects": [
+      {
+        "type": "addBuff",
+        "buff": "dark_lamp",
+        "target": "enemies"
+      }
+    ],
+    "description": "Every light goes out: enemies get −10% hit and are easier to crit."
+  },
+  {
+    "id": "iron_boots",
+    "name": "Iron Boots",
+    "icon": "🥾",
+    "type": "attack",
+    "cost": 10,
+    "physical": true,
+    "target": "engaged",
+    "effects": [
+      {
+        "type": "strike",
+        "multiplier": 1.2,
+        "damageType": "bludgeoning"
+      },
+      {
+        "type": "setStance",
+        "stance": "prone",
+        "target": "other"
+      }
+    ],
+    "description": "A stamp of iron boots: heavy damage and Prone."
+  },
+  {
+    "id": "root_grip",
+    "name": "Root Grip",
+    "icon": "🌱",
+    "type": "attack",
+    "cost": 8,
+    "physical": true,
+    "target": "engaged",
+    "effects": [
+      {
+        "type": "strike",
+        "multiplier": 0.8,
+        "damageType": "earth"
+      },
+      {
+        "type": "addBuff",
+        "buff": "entangled",
+        "target": "other"
+      },
+      {
+        "type": "addBuff",
+        "buff": "root_sick",
+        "target": "other",
+        "chance": 0.25
+      }
+    ],
+    "description": "Roots wrap and burrow: Entangled, and sometimes Root-Sick."
+  },
+  {
+    "id": "spore_burst",
+    "name": "Spore Burst",
+    "icon": "🍄",
+    "type": "attack",
+    "cost": 9,
+    "physical": true,
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "damage",
+        "amount": [
+          1,
+          2
+        ],
+        "damageType": "poison",
+        "target": "other",
+        "perLevel": 0.3
+      },
+      {
+        "type": "addBuff",
+        "buff": "poisoned",
+        "target": "other"
+      },
+      {
+        "type": "addBuff",
+        "buff": "root_sick",
+        "target": "other"
+      }
+    ],
+    "description": "A burst of grey spores: Poisoned and Root-Sick."
+  },
+  {
+    "id": "bloom",
+    "name": "Bloom",
+    "icon": "🌸",
+    "type": "utility",
+    "cost": 12,
+    "target": "self",
+    "effects": [
+      {
+        "type": "summon",
+        "monster": "spore_puppet",
+        "count": 2,
+        "max": 3,
+        "text": "staggers up out of the grey bloom"
+      },
+      {
+        "type": "heal",
+        "amount": [
+          2,
+          4
+        ],
+        "target": "allies",
+        "perLevel": 0.3
+      }
+    ],
+    "description": "The great bloom opens: spore puppets rise, and its side heals.",
+    "windUp": "swells, its petals trembling"
+  },
+  {
+    "id": "rotting_bite",
+    "name": "Rotting Bite",
+    "icon": "🦷",
+    "type": "attack",
+    "cost": 8,
+    "physical": true,
+    "target": "engaged",
+    "effects": [
+      {
+        "type": "strike",
+        "multiplier": 1,
+        "damageType": "piercing"
+      },
+      {
+        "type": "addBuff",
+        "buff": "root_sick",
+        "target": "other",
+        "chance": 0.4
+      }
+    ],
+    "description": "A bite that carries the grey rot: sometimes Root-Sick."
+  },
+  {
+    "id": "spore_storm",
+    "name": "Spore Storm",
+    "icon": "🌫️",
+    "type": "attack",
+    "cost": 12,
+    "physical": true,
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "damage",
+        "amount": [
+          1,
+          2
+        ],
+        "damageType": "poison",
+        "target": "enemies",
+        "perLevel": 0.3
+      },
+      {
+        "type": "addBuff",
+        "buff": "poisoned",
+        "target": "enemies"
+      },
+      {
+        "type": "addBuff",
+        "buff": "poisoned",
+        "target": "enemies"
+      }
+    ],
+    "description": "A blizzard of spores: poison damage and two stacks of Poison on every enemy."
+  },
+  {
+    "id": "lava_spit",
+    "name": "Lava Spit",
+    "icon": "🌋",
+    "type": "attack",
+    "cost": 8,
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "strike",
+        "multiplier": 1,
+        "damageType": "fire"
+      },
+      {
+        "type": "addBuff",
+        "buff": "scorched",
+        "target": "other"
+      }
+    ],
+    "description": "Spits molten rock at any enemy: fire damage and Scorched."
+  },
+  {
+    "id": "firestorm",
+    "name": "Firestorm",
+    "icon": "🔥",
+    "type": "attack",
+    "cost": 14,
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "damage",
+        "amount": [
+          3,
+          5
+        ],
+        "damageType": "fire",
+        "target": "enemies",
+        "perLevel": 0.5
+      },
+      {
+        "type": "addBuff",
+        "buff": "scorched",
+        "target": "enemies"
+      }
+    ],
+    "description": "The air itself catches fire: heavy fire damage to every enemy.",
+    "windUp": "blazes white-hot, and the air begins to shimmer"
+  },
+  {
+    "id": "vent",
+    "name": "Vent",
+    "icon": "♨️",
+    "type": "defense",
+    "cost": 5,
+    "target": "self",
+    "effects": [
+      {
+        "type": "addBuff",
+        "buff": "veiled_in_dust",
+        "target": "self"
+      },
+      {
+        "type": "addBuff",
+        "buff": "soaked",
+        "target": "enemies",
+        "chance": 0.5
+      }
+    ],
+    "description": "Bursts into a cloud of steam: harder to hit, and enemies nearby are Soaked."
+  },
+  {
+    "id": "geyser",
+    "name": "Geyser",
+    "icon": "⛲",
+    "type": "attack",
+    "cost": 14,
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "strike",
+        "multiplier": 2,
+        "damageType": "fire"
+      },
+      {
+        "type": "addBuff",
+        "buff": "soaked",
+        "target": "other"
+      },
+      {
+        "type": "setStance",
+        "stance": "prone",
+        "target": "other"
+      }
+    ],
+    "description": "A geyser erupts under one enemy: very heavy scalding damage, Soaked and Prone.",
+    "windUp": "rumbles, and the ground starts to steam"
+  },
+  {
+    "id": "whiteout",
+    "name": "Whiteout",
+    "icon": "🌨️",
+    "type": "utility",
+    "cost": 8,
+    "target": "self",
+    "effects": [
+      {
+        "type": "addBuff",
+        "buff": "blinded",
+        "target": "enemies"
+      },
+      {
+        "type": "addBuff",
+        "buff": "chilled",
+        "target": "enemies"
+      }
+    ],
+    "description": "A wall of blowing snow: every enemy is Blinded and Chilled."
+  },
+  {
+    "id": "hammer_of_hail",
+    "name": "Hammer of Hail",
+    "icon": "🧊",
+    "type": "attack",
+    "cost": 14,
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "strike",
+        "multiplier": 2,
+        "damageType": "frost"
+      },
+      {
+        "type": "setStance",
+        "stance": "prone",
+        "target": "other"
+      }
+    ],
+    "description": "A fist of hail the size of a boulder: very heavy frost damage and Prone.",
+    "windUp": "gathers the storm into one great fist"
+  },
+  {
+    "id": "overclock",
+    "name": "Overclock",
+    "icon": "⚙️",
+    "type": "utility",
+    "cost": 3,
+    "target": "self",
+    "effects": [
+      {
+        "type": "gainAp",
+        "amount": 8
+      },
+      {
+        "type": "addBuff",
+        "buff": "overheated",
+        "target": "self"
+      }
+    ],
+    "description": "Gears spin past their limit: +8 AP now, but it overheats (fire damage for 2 rounds)."
+  },
+  {
+    "id": "slam",
+    "name": "Slam",
+    "icon": "🗿",
+    "type": "attack",
+    "cost": 14,
+    "physical": true,
+    "target": "engaged",
+    "effects": [
+      {
+        "type": "strike",
+        "multiplier": 2.2,
+        "damageType": "bludgeoning"
+      },
+      {
+        "type": "setStance",
+        "stance": "prone",
+        "target": "other"
+      }
+    ],
+    "description": "Raises both fists and brings them down: crushing damage and Prone.",
+    "windUp": "raises both fists high"
+  },
+  {
+    "id": "prism_beam",
+    "name": "Prism Beam",
+    "icon": "🔷",
+    "type": "attack",
+    "cost": 10,
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "strike",
+        "multiplier": 1,
+        "damageType": "light"
+      },
+      {
+        "type": "damage",
+        "amount": [
+          1,
+          2
+        ],
+        "damageType": "light",
+        "target": "enemies",
+        "perLevel": 0.2
+      }
+    ],
+    "description": "Sunlight split through glass: light damage to one enemy and a little to every other."
+  },
+  {
+    "id": "stone_gaze",
+    "name": "Stone Gaze",
+    "icon": "👁️",
+    "type": "utility",
+    "cost": 7,
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "addBuff",
+        "buff": "slowed",
+        "target": "other"
+      },
+      {
+        "type": "addBuff",
+        "buff": "chilled",
+        "target": "other"
+      }
+    ],
+    "description": "A stare that turns the blood to stone: Slowed and Chilled."
+  },
+  {
+    "id": "bore_in",
+    "name": "Bore In",
+    "icon": "🪲",
+    "type": "attack",
+    "cost": 8,
+    "physical": true,
+    "target": "engaged",
+    "effects": [
+      {
+        "type": "strike",
+        "multiplier": 0.8,
+        "damageType": "piercing"
+      },
+      {
+        "type": "addBuff",
+        "buff": "sundered",
+        "target": "other"
+      }
+    ],
+    "description": "Bores between the plates of armour: Sundered."
+  },
+  {
+    "id": "dirty_trick",
+    "name": "Dirty Trick",
+    "icon": "👊",
+    "type": "attack",
+    "cost": 6,
+    "physical": true,
+    "target": "engaged",
+    "effects": [
+      {
+        "type": "strike",
+        "multiplier": 0.6
+      },
+      {
+        "type": "addBuff",
+        "buff": "dazed",
+        "target": "other"
+      }
+    ],
+    "description": "Sand in the eyes, a knee where it hurts: Dazed."
+  },
+  {
+    "id": "club_sweep",
+    "name": "Club Sweep",
+    "icon": "🏏",
+    "type": "attack",
+    "cost": 14,
+    "physical": true,
+    "target": "engaged",
+    "effects": [
+      {
+        "type": "damage",
+        "amount": [
+          2,
+          4
+        ],
+        "damageType": "bludgeoning",
+        "target": "enemies",
+        "perLevel": 0.5
+      },
+      {
+        "type": "setStance",
+        "stance": "prone",
+        "target": "enemies"
+      }
+    ],
+    "description": "A huge sweep of the club through everyone in front: heavy damage to every enemy, all Prone.",
+    "windUp": "hefts its club back over its shoulder"
+  },
+  {
+    "id": "sap",
+    "name": "Sap",
+    "icon": "🪵",
+    "type": "attack",
+    "cost": 7,
+    "physical": true,
+    "target": "engaged",
+    "effects": [
+      {
+        "type": "strike",
+        "multiplier": 0.8,
+        "damageType": "bludgeoning",
+        "flanked": {
+          "multiplier": 1.8
+        }
+      },
+      {
+        "type": "addBuff",
+        "buff": "dazed",
+        "target": "other"
+      }
+    ],
+    "description": "A cosh to the back of the head: Dazed, and much worse if the target is surrounded."
+  },
+  {
+    "id": "pay_off",
+    "name": "Pay Off",
+    "icon": "💰",
+    "type": "utility",
+    "cost": 6,
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "addBuff",
+        "buff": "dazed",
+        "target": "other"
+      },
+      {
+        "type": "addBuff",
+        "buff": "off_balance",
+        "target": "other"
+      }
+    ],
+    "description": "A purse tossed at the right moment: the target hesitates (Dazed and off balance)."
+  },
+  {
+    "id": "beheading_stroke",
+    "name": "Beheading Stroke",
+    "icon": "🪓",
+    "type": "attack",
+    "cost": 14,
+    "physical": true,
+    "target": "engaged",
+    "effects": [
+      {
+        "type": "strike",
+        "multiplier": 2.3,
+        "damageType": "slashing",
+        "critChance": 0.2
+      }
+    ],
+    "description": "The executioner's stroke: enormous damage.",
+    "windUp": "lifts the great axe and takes aim"
+  },
+  {
+    "id": "counterspell",
+    "name": "Counterspell",
+    "icon": "🚫",
+    "type": "utility",
+    "cost": 6,
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "dispel",
+        "kind": "buff",
+        "count": 2,
+        "target": "other"
+      },
+      {
+        "type": "addBuff",
+        "buff": "slowed",
+        "target": "other"
+      }
+    ],
+    "description": "Unweaves an enemy's magic: strips 2 buffs and Slows."
+  },
+  {
+    "id": "war_mask",
+    "name": "War Mask",
+    "icon": "👺",
+    "type": "utility",
+    "cost": 6,
+    "target": "self",
+    "effects": [
+      {
+        "type": "addBuff",
+        "buff": "terrified",
+        "target": "enemies",
+        "chance": 0.5
+      },
+      {
+        "type": "addBuff",
+        "buff": "rallied",
+        "target": "self"
+      }
+    ],
+    "description": "A howl behind the mask: some enemies are Terrified; the user is Rallied."
+  },
+  {
+    "id": "dragons_blessing",
+    "name": "Dragon's Blessing",
+    "icon": "🐉",
+    "type": "utility",
+    "cost": 7,
+    "target": "ally",
+    "effects": [
+      {
+        "type": "addBuff",
+        "buff": "envenomed",
+        "target": "other"
+      },
+      {
+        "type": "addBuff",
+        "buff": "rallied",
+        "target": "other"
+      }
+    ],
+    "description": "Calls on the dragon: an ally's weapon drips venom (every hit Poisons) and it is Rallied."
+  },
+  {
+    "id": "bone_spear",
+    "name": "Bone Spear",
+    "icon": "🦴",
+    "type": "attack",
+    "cost": 9,
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "strike",
+        "multiplier": 1.1,
+        "damageType": "piercing"
+      },
+      {
+        "type": "addBuff",
+        "buff": "bleeding",
+        "target": "other"
+      }
+    ],
+    "description": "A spear of bone bursts from the ground under any enemy: Bleeding."
+  },
+  {
+    "id": "call_of_the_deep",
+    "name": "Call of the Deep",
+    "icon": "🐙",
+    "type": "attack",
+    "cost": 14,
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "damage",
+        "amount": [
+          3,
+          5
+        ],
+        "damageType": "dark",
+        "target": "enemies",
+        "perLevel": 0.5
+      },
+      {
+        "type": "addBuff",
+        "buff": "soaked",
+        "target": "enemies"
+      },
+      {
+        "type": "addBuff",
+        "buff": "terrified",
+        "target": "enemies"
+      }
+    ],
+    "description": "Something answers from below: dark damage to every enemy, all Soaked and Terrified.",
+    "windUp": "raises its arms and begins the deep chant"
+  },
+  {
+    "id": "rite_of_bones",
+    "name": "Rite of Bones",
+    "icon": "💀",
+    "type": "utility",
+    "cost": 12,
+    "target": "self",
+    "effects": [
+      {
+        "type": "summon",
+        "monster": "rattling_skeleton",
+        "count": 2,
+        "max": 3,
+        "text": "pulls itself together out of the sand"
+      },
+      {
+        "type": "addBuff",
+        "buff": "rallied",
+        "target": "allies"
+      }
+    ],
+    "description": "Raises the bones of the badlands: skeletons join the fight.",
+    "windUp": "starts the bone-dance"
+  },
+  {
+    "id": "mirage",
+    "name": "Mirage",
+    "icon": "🏜️",
+    "type": "defense",
+    "cost": 7,
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "withdraw"
+      },
+      {
+        "type": "addBuff",
+        "buff": "vanished",
+        "target": "self",
+        "stacks": 1
+      },
+      {
+        "type": "addBuff",
+        "buff": "dazed",
+        "target": "other"
+      }
+    ],
+    "description": "Melts into the heat-shimmer: out of melee, the next blow a sure crit, and one enemy Dazed."
+  },
+  {
+    "id": "net",
+    "name": "Net",
+    "icon": "🕸️",
+    "type": "attack",
+    "cost": 8,
+    "physical": true,
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "addBuff",
+        "buff": "entangled",
+        "target": "other"
+      },
+      {
+        "type": "addBuff",
+        "buff": "hamstrung",
+        "target": "other"
+      }
+    ],
+    "description": "A weighted net thrown at any enemy, flyers included: Entangled and Hamstrung."
+  },
+  {
+    "id": "felling_blow",
+    "name": "Felling Blow",
+    "icon": "🪓",
+    "type": "attack",
+    "cost": 14,
+    "physical": true,
+    "target": "engaged",
+    "effects": [
+      {
+        "type": "strike",
+        "multiplier": 2.1,
+        "damageType": "slashing"
+      },
+      {
+        "type": "setStance",
+        "stance": "prone",
+        "target": "other"
+      }
+    ],
+    "description": "The axe swing that fells oaks: enormous damage and Prone.",
+    "windUp": "spits on its hands and sets its feet"
+  },
+  {
+    "id": "the_count",
+    "name": "The Count",
+    "icon": "🔢",
+    "type": "utility",
+    "cost": 6,
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "addBuff",
+        "buff": "counted",
+        "target": "other"
+      },
+      {
+        "type": "addBuff",
+        "buff": "dazed",
+        "target": "other"
+      },
+      {
+        "type": "addBuff",
+        "buff": "root_sick",
+        "target": "other",
+        "chance": 0.33
+      }
+    ],
+    "description": "A number whispered into the mind: Dazed and Counted (−1 WIS and INT a stack), and sometimes Root-Sick."
+  },
+  {
+    "id": "last_number",
+    "name": "The Last Number",
+    "icon": "🌑",
+    "type": "attack",
+    "cost": 14,
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "damage",
+        "amount": [
+          3,
+          5
+        ],
+        "damageType": "dark",
+        "target": "enemies",
+        "perLevel": 0.5
+      },
+      {
+        "type": "addBuff",
+        "buff": "root_sick",
+        "target": "enemies"
+      }
+    ],
+    "description": "The final number of the count: dark damage to every enemy, all Root-Sick.",
+    "windUp": "begins to count down from ten"
+  },
+  {
+    "id": "spawn_slime",
+    "name": "Bud Off",
+    "icon": "🫧",
+    "type": "utility",
+    "cost": 9,
+    "target": "self",
+    "effects": [
+      {
+        "type": "summon",
+        "monster": "sewer_slime",
+        "count": 2,
+        "max": 3,
+        "text": "buds off and wobbles into the fight"
+      }
+    ],
+    "description": "Buds off little slimes (up to 3 at once)."
+  },
+  {
+    "id": "gloom_brood",
+    "name": "Gloom Brood",
+    "icon": "🌑",
+    "type": "utility",
+    "cost": 9,
+    "target": "self",
+    "effects": [
+      {
+        "type": "summon",
+        "monster": "thorn_sprite",
+        "count": 2,
+        "max": 3,
+        "text": "flits out of the dark"
+      }
+    ],
+    "description": "Calls her brood out of the dark: thorn sprites join the fight (up to 3 at once)."
+  },
+  {
+    "id": "scarab_call",
+    "name": "Scarab Call",
+    "icon": "🪲",
+    "type": "utility",
+    "cost": 9,
+    "target": "self",
+    "effects": [
+      {
+        "type": "summon",
+        "monster": "copper_scarab",
+        "count": 2,
+        "max": 3,
+        "text": "claws up out of the sand"
+      }
+    ],
+    "description": "Calls the swarm: copper scarabs claw up out of the sand (up to 3 at once)."
+  },
+  {
+    "id": "greymaws_howl",
+    "name": "Greymaw's Howl",
+    "icon": "🐺",
+    "type": "utility",
+    "cost": 8,
+    "target": "self",
+    "effects": [
+      {
+        "type": "addBuff",
+        "buff": "rallied",
+        "target": "allies"
+      },
+      {
+        "type": "addBuff",
+        "buff": "terrified",
+        "target": "enemies",
+        "chance": 0.5
+      },
+      {
+        "type": "summon",
+        "monster": "wolf",
+        "count": 1,
+        "max": 2,
+        "text": "answers the howl out of the trees"
+      }
+    ],
+    "description": "The old wolf's howl: the pack is Rallied, a wolf answers, and some enemies are Terrified."
+  },
+  {
+    "id": "briar_crown",
+    "name": "The Briar Crown",
+    "icon": "👑",
+    "type": "attack",
+    "cost": 12,
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "damage",
+        "amount": [
+          2,
+          3
+        ],
+        "damageType": "piercing",
+        "target": "enemies",
+        "perLevel": 0.4
+      },
+      {
+        "type": "addBuff",
+        "buff": "entangled",
+        "target": "enemies"
+      },
+      {
+        "type": "heal",
+        "amount": [
+          2,
+          4
+        ],
+        "target": "self",
+        "perLevel": 0.3
+      }
+    ],
+    "description": "Thorns burst up round every enemy, and the queen drinks their pain: piercing damage, all Entangled, and she heals.",
+    "windUp": "raises her thorned arms, and the ground begins to writhe"
+  },
+  {
+    "id": "ironbark_slam",
+    "name": "Ironbark Slam",
+    "icon": "🌳",
+    "type": "attack",
+    "cost": 13,
+    "physical": true,
+    "target": "engaged",
+    "effects": [
+      {
+        "type": "strike",
+        "multiplier": 2,
+        "damageType": "bludgeoning"
+      },
+      {
+        "type": "setStance",
+        "stance": "prone",
+        "target": "other"
+      }
+    ],
+    "description": "A trunk-sized arm comes down like a felled oak: crushing damage and Prone.",
+    "windUp": "creaks back, raising a great branch"
+  },
+  {
+    "id": "gnashers_bite",
+    "name": "Old Gnasher's Bite",
+    "icon": "🐟",
+    "type": "attack",
+    "cost": 12,
+    "physical": true,
+    "target": "engaged",
+    "effects": [
+      {
+        "type": "strike",
+        "multiplier": 1.8,
+        "damageType": "piercing"
+      },
+      {
+        "type": "addBuff",
+        "buff": "bleeding",
+        "target": "other"
+      },
+      {
+        "type": "addBuff",
+        "buff": "soaked",
+        "target": "other"
+      }
+    ],
+    "description": "Jaws like a gate slam shut: heavy damage, Bleeding and Soaked.",
+    "windUp": "sinks, and the water goes still"
+  },
+  {
+    "id": "winter_hunt",
+    "name": "The Winter Hunt",
+    "icon": "❄️",
+    "type": "utility",
+    "cost": 9,
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "addBuff",
+        "buff": "hunted",
+        "target": "other"
+      },
+      {
+        "type": "addBuff",
+        "buff": "chilled",
+        "target": "other"
+      },
+      {
+        "type": "addBuff",
+        "buff": "rallied",
+        "target": "allies"
+      },
+      {
+        "type": "summon",
+        "monster": "frost_wolf",
+        "count": 1,
+        "max": 2,
+        "text": "lopes in out of the snow"
+      }
+    ],
+    "description": "Picks out the weakest: it is Hunted and Chilled, the pack is Rallied, and a frost wolf joins."
+  },
+  {
+    "id": "crispblade_flurry",
+    "name": "Crispblade Flurry",
+    "icon": "🔪",
+    "type": "attack",
+    "cost": 10,
+    "physical": true,
+    "target": "engaged",
+    "effects": [
+      {
+        "type": "strike",
+        "multiplier": 0.7,
+        "damageType": "slashing"
+      },
+      {
+        "type": "strike",
+        "multiplier": 0.7,
+        "damageType": "slashing"
+      },
+      {
+        "type": "strike",
+        "multiplier": 0.7,
+        "damageType": "slashing"
+      }
+    ],
+    "description": "Three quick cuts before anyone can blink."
+  },
+  {
+    "id": "roc_carry",
+    "name": "Carried Off",
+    "icon": "🦅",
+    "type": "attack",
+    "cost": 13,
+    "physical": true,
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "strike",
+        "multiplier": 1.6,
+        "damageType": "piercing"
+      },
+      {
+        "type": "setStance",
+        "stance": "prone",
+        "target": "other"
+      }
+    ],
+    "description": "Seizes an enemy, carries it up, and drops it: heavy damage and Prone.",
+    "windUp": "circles high, choosing its prey"
+  },
+  {
+    "id": "shepherds_crook",
+    "name": "The Shepherd's Crook",
+    "icon": "🦯",
+    "type": "utility",
+    "cost": 9,
+    "target": "self",
+    "effects": [
+      {
+        "type": "summon",
+        "monster": "rattling_skeleton",
+        "count": 2,
+        "max": 3,
+        "text": "climbs out of its grave"
+      },
+      {
+        "type": "addBuff",
+        "buff": "braced",
+        "target": "allies"
+      }
+    ],
+    "description": "Taps the crook on the graves: skeletons climb out, and the flock is Braced."
+  },
+  {
+    "id": "thalgorrs_tide",
+    "name": "Thalgorr's Tide",
+    "icon": "🌊",
+    "type": "attack",
+    "cost": 13,
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "damage",
+        "amount": [
+          3,
+          5
+        ],
+        "damageType": "frost",
+        "target": "enemies",
+        "perLevel": 0.5
+      },
+      {
+        "type": "addBuff",
+        "buff": "soaked",
+        "target": "enemies"
+      },
+      {
+        "type": "setStance",
+        "stance": "prone",
+        "target": "enemies"
+      }
+    ],
+    "description": "The god's tide rolls over everyone: heavy damage, all Soaked and knocked down.",
+    "windUp": "rises, and the water rises with it"
+  },
+  {
+    "id": "black_lantern",
+    "name": "The Black Lantern",
+    "icon": "🏮",
+    "type": "utility",
+    "cost": 7,
+    "target": "self",
+    "effects": [
+      {
+        "type": "withdraw"
+      },
+      {
+        "type": "addBuff",
+        "buff": "vanished",
+        "target": "self"
+      },
+      {
+        "type": "addBuff",
+        "buff": "dark_lamp",
+        "target": "enemies"
+      }
+    ],
+    "description": "Shutters the black lantern: the lights go out, and she is gone."
+  },
+  {
+    "id": "snapjaw",
+    "name": "Snapjaw",
+    "icon": "🐊",
+    "type": "attack",
+    "cost": 12,
+    "physical": true,
+    "target": "engaged",
+    "effects": [
+      {
+        "type": "strike",
+        "multiplier": 1.7,
+        "damageType": "piercing"
+      },
+      {
+        "type": "addBuff",
+        "buff": "hamstrung",
+        "target": "other"
+      },
+      {
+        "type": "addBuff",
+        "buff": "bleeding",
+        "target": "other"
+      }
+    ],
+    "description": "The old jaws that gave it its name: heavy damage, Hamstrung and Bleeding."
+  },
+  {
+    "id": "brood_swarm",
+    "name": "Brood Swarm",
+    "icon": "🪳",
+    "type": "utility",
+    "cost": 9,
+    "target": "self",
+    "effects": [
+      {
+        "type": "summon",
+        "monster": "sewer_roach",
+        "count": 3,
+        "max": 4,
+        "text": "pours out of the egg-sacs"
+      }
+    ],
+    "description": "The egg-sacs burst: roaches pour out to defend her."
+  },
+  {
+    "id": "plague_spew",
+    "name": "Plague Spew",
+    "icon": "🤮",
+    "type": "attack",
+    "cost": 12,
+    "physical": true,
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "damage",
+        "amount": [
+          2,
+          4
+        ],
+        "damageType": "poison",
+        "target": "enemies",
+        "perLevel": 0.4
+      },
+      {
+        "type": "addBuff",
+        "buff": "poisoned",
+        "target": "enemies"
+      },
+      {
+        "type": "addBuff",
+        "buff": "rat_fever",
+        "target": "enemies",
+        "chance": 0.3
+      }
+    ],
+    "description": "Vomits plague over everyone: poison damage, Poisoned, and sometimes Rat Fever.",
+    "windUp": "heaves, its stitched belly swelling"
+  },
+  {
+    "id": "chancellors_decree",
+    "name": "The Chancellor's Decree",
+    "icon": "📜",
+    "type": "utility",
+    "cost": 8,
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "addBuff",
+        "buff": "hunted",
+        "target": "other"
+      },
+      {
+        "type": "addBuff",
+        "buff": "ordered",
+        "target": "allies"
+      },
+      {
+        "type": "addBuff",
+        "buff": "terrified",
+        "target": "other"
+      }
+    ],
+    "description": "A word from the Chancellor: the target is Hunted and Terrified, and his people are Under Orders."
+  },
+  {
+    "id": "marrows_unweaving",
+    "name": "The Unweaving",
+    "icon": "🌀",
+    "type": "attack",
+    "cost": 12,
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "dispel",
+        "kind": "buff",
+        "count": 2,
+        "target": "enemies"
+      },
+      {
+        "type": "damage",
+        "amount": [
+          2,
+          4
+        ],
+        "damageType": "force",
+        "target": "enemies",
+        "perLevel": 0.4
+      }
+    ],
+    "description": "Pulls the magic out of everything: strips buffs from every enemy, and force damage.",
+    "windUp": "begins to unravel the air"
+  },
+  {
+    "id": "hales_judgement",
+    "name": "Hale's Judgement",
+    "icon": "☀️",
+    "type": "attack",
+    "cost": 12,
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "strike",
+        "multiplier": 2,
+        "damageType": "light",
+        "accuracy": 0.2
+      },
+      {
+        "type": "addBuff",
+        "buff": "blinded",
+        "target": "other"
+      }
+    ],
+    "description": "The Hierophant names a sinner: a blinding pillar of light, very heavy damage.",
+    "windUp": "raises a hand to the sky and begins the litany"
+  },
+  {
+    "id": "kings_court",
+    "name": "The King's Court",
+    "icon": "👑",
+    "type": "utility",
+    "cost": 9,
+    "target": "self",
+    "effects": [
+      {
+        "type": "summon",
+        "monster": "giant_rat",
+        "count": 2,
+        "max": 4,
+        "text": "scrambles to the King's side"
+      },
+      {
+        "type": "addBuff",
+        "buff": "rallied",
+        "target": "allies"
+      }
+    ],
+    "description": "The rats come to their King."
+  },
+  {
+    "id": "nestors_due",
+    "name": "Nestor's Due",
+    "icon": "💰",
+    "type": "attack",
+    "cost": 9,
+    "physical": true,
+    "target": "engaged",
+    "effects": [
+      {
+        "type": "strike",
+        "multiplier": 1.2
+      },
+      {
+        "type": "stealGold",
+        "amount": [
+          3,
+          8
+        ]
+      },
+      {
+        "type": "addBuff",
+        "buff": "off_balance",
+        "target": "other"
+      }
+    ],
+    "description": "A cut and a pickpocket in one move: damage, gold stolen, Off Balance."
+  },
+  {
+    "id": "saltbones_broadside",
+    "name": "Broadside",
+    "icon": "💥",
+    "type": "attack",
+    "cost": 13,
+    "physical": true,
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "damage",
+        "amount": [
+          3,
+          5
+        ],
+        "damageType": "fire",
+        "target": "enemies",
+        "perLevel": 0.5
+      },
+      {
+        "type": "setStance",
+        "stance": "prone",
+        "target": "enemies"
+      }
+    ],
+    "description": "The ghost ship's guns fire: heavy damage to every enemy, all knocked down.",
+    "windUp": "roars \"Run out the guns!\""
+  },
+  {
+    "id": "pale_kings_drag",
+    "name": "Into the Dark",
+    "icon": "🐊",
+    "type": "attack",
+    "cost": 13,
+    "physical": true,
+    "target": "engaged",
+    "effects": [
+      {
+        "type": "strike",
+        "multiplier": 1.6,
+        "damageType": "piercing"
+      },
+      {
+        "type": "addBuff",
+        "buff": "soaked",
+        "target": "other"
+      },
+      {
+        "type": "addBuff",
+        "buff": "blinded",
+        "target": "other"
+      },
+      {
+        "type": "setStance",
+        "stance": "prone",
+        "target": "other"
+      }
+    ],
+    "description": "Drags its prey into the black water: heavy damage, Soaked, Blinded and Prone.",
+    "windUp": "slides beneath the black water"
+  },
+  {
+    "id": "abyssal_whisper",
+    "name": "Abyssal Whisper",
+    "icon": "🐙",
+    "type": "utility",
+    "cost": 8,
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "addBuff",
+        "buff": "terrified",
+        "target": "other"
+      },
+      {
+        "type": "addBuff",
+        "buff": "counted",
+        "target": "other"
+      },
+      {
+        "type": "damage",
+        "amount": [
+          2,
+          3
+        ],
+        "perLevel": 0.4,
+        "damageType": "dark",
+        "target": "other"
+      }
+    ],
+    "description": "A child's voice from the deep, saying things no one should hear: dark damage, Terrified."
+  },
+  {
+    "id": "drowned_bell",
+    "name": "The Drowned Bell",
+    "icon": "🔔",
+    "type": "attack",
+    "cost": 12,
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "damage",
+        "amount": [
+          2,
+          4
+        ],
+        "damageType": "dark",
+        "target": "enemies",
+        "perLevel": 0.45
+      },
+      {
+        "type": "addBuff",
+        "buff": "dazed",
+        "target": "enemies"
+      }
+    ],
+    "description": "The bell rings under the water: dark damage to every enemy, all Dazed.",
+    "windUp": "lifts the drowned bell"
+  },
+  {
+    "id": "warchiefs_bellow",
+    "name": "Warchief's Bellow",
+    "icon": "📣",
+    "type": "utility",
+    "cost": 7,
+    "target": "self",
+    "effects": [
+      {
+        "type": "addBuff",
+        "buff": "rallied",
+        "target": "allies"
+      },
+      {
+        "type": "addBuff",
+        "buff": "frenzy",
+        "target": "allies"
+      },
+      {
+        "type": "summon",
+        "monster": "goblin_brute",
+        "count": 1,
+        "max": 2,
+        "text": "answers the bellow"
+      }
+    ],
+    "description": "Bellows his warband on: Rallied and frenzied, and another goblin joins."
+  },
+  {
+    "id": "tangle_of_tails",
+    "name": "Tangle of Tails",
+    "icon": "🐀",
+    "type": "attack",
+    "cost": 10,
+    "physical": true,
+    "target": "engaged",
+    "effects": [
+      {
+        "type": "strike",
+        "multiplier": 0.8
+      },
+      {
+        "type": "addBuff",
+        "buff": "entangled",
+        "target": "other"
+      },
+      {
+        "type": "addBuff",
+        "buff": "poisoned",
+        "target": "other"
+      },
+      {
+        "type": "addBuff",
+        "buff": "poisoned",
+        "target": "other"
+      }
+    ],
+    "description": "A writhing knot of rats tied by their tails falls on the target: Entangled and Poisoned."
+  },
+  {
+    "id": "bone_wall",
+    "name": "Wall of Bones",
+    "icon": "🦴",
+    "type": "defense",
+    "cost": 7,
+    "target": "self",
+    "effects": [
+      {
+        "type": "addBuff",
+        "buff": "stony",
+        "target": "allies"
+      },
+      {
+        "type": "addBuff",
+        "buff": "braced",
+        "target": "allies"
+      }
+    ],
+    "description": "Bones knit into a wall in front of its side: everyone gains physical resistance and is Braced."
+  },
+  {
+    "id": "mycelial_pulse",
+    "name": "Mycelial Pulse",
+    "icon": "🍄",
+    "type": "attack",
+    "cost": 10,
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "damage",
+        "amount": [
+          1,
+          3
+        ],
+        "damageType": "poison",
+        "target": "enemies",
+        "perLevel": 0.3
+      },
+      {
+        "type": "addBuff",
+        "buff": "poisoned",
+        "target": "enemies"
+      },
+      {
+        "type": "heal",
+        "amount": [
+          2,
+          4
+        ],
+        "target": "allies",
+        "perLevel": 0.3
+      }
+    ],
+    "description": "A pulse through the threads: poison on every enemy, healing for its side."
+  },
+  {
+    "id": "arena_lunge",
+    "name": "Crowd-Pleaser",
+    "icon": "🐺",
+    "type": "attack",
+    "cost": 10,
+    "physical": true,
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "advance"
+      },
+      {
+        "type": "strike",
+        "multiplier": 1.4
+      },
+      {
+        "type": "addBuff",
+        "buff": "hamstrung",
+        "target": "other"
+      }
+    ],
+    "description": "A leap that brings the crowd to its feet: heavy damage and Hamstrung."
+  },
+  {
+    "id": "verdigrax_venom",
+    "name": "Verdigrax's Venom",
+    "icon": "🐉",
+    "type": "attack",
+    "cost": 13,
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "damage",
+        "amount": [
+          2,
+          4
+        ],
+        "damageType": "poison",
+        "target": "enemies",
+        "perLevel": 0.5
+      },
+      {
+        "type": "addBuff",
+        "buff": "poisoned",
+        "target": "enemies",
+        "stacks": 2
+      },
+      {
+        "type": "addBuff",
+        "buff": "blinded",
+        "target": "enemies",
+        "chance": 0.5
+      }
+    ],
+    "description": "A rolling green cloud of dragon-venom: heavy poison damage, two stacks of Poison, and some are Blinded.",
+    "windUp": "draws in a long breath, green smoke curling from its jaws"
+  },
+  {
+    "id": "ithnars_oath",
+    "name": "Ithnar's Broken Oath",
+    "icon": "⚔️",
+    "type": "attack",
+    "cost": 12,
+    "target": "engaged",
+    "effects": [
+      {
+        "type": "strike",
+        "multiplier": 1.8,
+        "damageType": "dark"
+      },
+      {
+        "type": "addBuff",
+        "buff": "weakened",
+        "target": "other"
+      },
+      {
+        "type": "heal",
+        "amount": [
+          3,
+          5
+        ],
+        "target": "self",
+        "perLevel": 0.4
+      }
+    ],
+    "description": "The oath-blade that betrayed its king: heavy dark damage, Weakened, and the knight heals."
+  },
+  {
+    "id": "gloams_brew",
+    "name": "Gloam's Brew",
+    "icon": "🫕",
+    "type": "attack",
+    "cost": 10,
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "damage",
+        "amount": [
+          2,
+          3
+        ],
+        "damageType": "poison",
+        "target": "enemies",
+        "perLevel": 0.35
+      },
+      {
+        "type": "addBuff",
+        "buff": "unlucky",
+        "target": "enemies"
+      },
+      {
+        "type": "addBuff",
+        "buff": "slowed",
+        "target": "enemies",
+        "chance": 0.5
+      }
+    ],
+    "description": "A ladle of her brew flung over everyone: poison damage, bad luck, and some are Slowed."
+  },
+  {
+    "id": "brokkars_hunger",
+    "name": "Brokkar's Hunger",
+    "icon": "🧌",
+    "type": "attack",
+    "cost": 12,
+    "physical": true,
+    "target": "engaged",
+    "effects": [
+      {
+        "type": "strike",
+        "multiplier": 1.5
+      },
+      {
+        "type": "heal",
+        "amount": [
+          4,
+          6
+        ],
+        "target": "self",
+        "perLevel": 0.6
+      }
+    ],
+    "description": "Bites a chunk out of its enemy: heavy damage, and the troll heals."
+  },
+  {
+    "id": "ashen_eruption",
+    "name": "Ashen Eruption",
+    "icon": "🌋",
+    "type": "attack",
+    "cost": 13,
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "damage",
+        "amount": [
+          3,
+          5
+        ],
+        "damageType": "fire",
+        "target": "enemies",
+        "perLevel": 0.5
+      },
+      {
+        "type": "addBuff",
+        "buff": "scorched",
+        "target": "enemies"
+      },
+      {
+        "type": "addBuff",
+        "buff": "blinded",
+        "target": "enemies",
+        "chance": 0.5
+      }
+    ],
+    "description": "The lava pool erupts around her: heavy fire damage to every enemy, ash in their eyes.",
+    "windUp": "sinks into the lava, which begins to bubble"
+  },
+  {
+    "id": "skarns_warcry",
+    "name": "Skarn's War Cry",
+    "icon": "🪓",
+    "type": "utility",
+    "cost": 8,
+    "target": "self",
+    "effects": [
+      {
+        "type": "addBuff",
+        "buff": "ordered",
+        "target": "allies"
+      },
+      {
+        "type": "addBuff",
+        "buff": "frenzy",
+        "target": "allies"
+      },
+      {
+        "type": "addBuff",
+        "buff": "terrified",
+        "target": "enemies",
+        "chance": 0.4
+      }
+    ],
+    "description": "Skarn's war cry: his raiders are Under Orders and frenzied; some enemies are Terrified."
+  },
+  {
+    "id": "marshals_judgement",
+    "name": "The Marshal's Judgement",
+    "icon": "⚖️",
+    "type": "attack",
+    "cost": 11,
+    "physical": true,
+    "target": "engaged",
+    "effects": [
+      {
+        "type": "strike",
+        "multiplier": 1.5,
+        "accuracy": 0.15
+      },
+      {
+        "type": "addBuff",
+        "buff": "off_balance",
+        "target": "other"
+      },
+      {
+        "type": "addBuff",
+        "buff": "hunted",
+        "target": "other"
+      }
+    ],
+    "description": "A precise, merciless cut: heavy damage, Off Balance and Hunted."
+  },
+  {
+    "id": "clutch_call",
+    "name": "Clutch Call",
+    "icon": "🥚",
+    "type": "utility",
+    "cost": 9,
+    "target": "self",
+    "effects": [
+      {
+        "type": "summon",
+        "monster": "greenscale_wyrmling",
+        "count": 1,
+        "max": 2,
+        "text": "hatches and scrambles to her side"
+      },
+      {
+        "type": "heal",
+        "amount": [
+          2,
+          4
+        ],
+        "target": "allies",
+        "perLevel": 0.3
+      }
+    ],
+    "description": "The eggs hatch: a wyrmling joins, and her brood heals."
+  },
+  {
+    "id": "gharraks_laughter",
+    "name": "Gharrak's Laughter",
+    "icon": "😂",
+    "type": "utility",
+    "cost": 8,
+    "target": "self",
+    "effects": [
+      {
+        "type": "addBuff",
+        "buff": "terrified",
+        "target": "enemies"
+      },
+      {
+        "type": "addBuff",
+        "buff": "frenzy",
+        "target": "self",
+        "stacks": 2
+      },
+      {
+        "type": "addBuff",
+        "buff": "rallied",
+        "target": "allies"
+      }
+    ],
+    "description": "A laugh that freezes the blood: every enemy is Terrified, and the pack is Rallied."
+  },
+  {
+    "id": "chalk_circle",
+    "name": "The Chalk Circle",
+    "icon": "⭕",
+    "type": "utility",
+    "cost": 10,
+    "target": "self",
+    "effects": [
+      {
+        "type": "summon",
+        "monster": "tomb_skeleton",
+        "count": 1,
+        "max": 2,
+        "text": "steps out of the chalk circle"
+      },
+      {
+        "type": "addBuff",
+        "buff": "cursed_mummy",
+        "target": "enemies"
+      }
+    ],
+    "description": "Draws a circle in chalk: something steps out of it, and a curse settles on every enemy."
+  },
+  {
+    "id": "sunfire_breath",
+    "name": "Sunfire Breath",
+    "icon": "🔆",
+    "type": "attack",
+    "cost": 13,
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "damage",
+        "amount": [
+          3,
+          5
+        ],
+        "damageType": "fire",
+        "target": "enemies",
+        "perLevel": 0.5
+      },
+      {
+        "type": "addBuff",
+        "buff": "blinded",
+        "target": "enemies"
+      },
+      {
+        "type": "addBuff",
+        "buff": "scorched",
+        "target": "enemies"
+      }
+    ],
+    "description": "A breath of fire as bright as the sun: heavy fire damage to every enemy, all Blinded.",
+    "windUp": "rears up, light gathering in its throat"
+  },
+  {
+    "id": "shattering_roar",
+    "name": "Shattering Roar",
+    "icon": "💎",
+    "type": "attack",
+    "cost": 12,
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "damage",
+        "amount": [
+          2,
+          4
+        ],
+        "damageType": "force",
+        "target": "enemies",
+        "perLevel": 0.45
+      },
+      {
+        "type": "addBuff",
+        "buff": "sundered",
+        "target": "enemies"
+      }
+    ],
+    "description": "A roar that shatters glass and armour alike: force damage, every enemy Sundered."
+  },
+  {
+    "id": "vorkhs_testudo",
+    "name": "Testudo",
+    "icon": "🛡️",
+    "type": "defense",
+    "cost": 8,
+    "target": "self",
+    "effects": [
+      {
+        "type": "addBuff",
+        "buff": "stony",
+        "target": "allies"
+      },
+      {
+        "type": "addBuff",
+        "buff": "braced",
+        "target": "allies"
+      },
+      {
+        "type": "addBuff",
+        "buff": "ordered",
+        "target": "allies"
+      }
+    ],
+    "description": "The legion locks shields round its legate: everyone gains physical resistance, Braced and Under Orders."
+  },
+  {
+    "id": "the_hush",
+    "name": "The Hush",
+    "icon": "🤫",
+    "type": "utility",
+    "cost": 8,
+    "target": "self",
+    "effects": [
+      {
+        "type": "withdraw"
+      },
+      {
+        "type": "addBuff",
+        "buff": "vanished",
+        "target": "self"
+      },
+      {
+        "type": "addBuff",
+        "buff": "dark_lamp",
+        "target": "enemies"
+      },
+      {
+        "type": "addBuff",
+        "buff": "terrified",
+        "target": "enemies",
+        "chance": 0.5
+      }
+    ],
+    "description": "Silence falls, the lights go out, and Grandmother Hush is nowhere to be seen."
+  },
+  {
+    "id": "whitemanes_avalanche",
+    "name": "Avalanche",
+    "icon": "🏔️",
+    "type": "attack",
+    "cost": 14,
+    "physical": true,
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "damage",
+        "amount": [
+          3,
+          5
+        ],
+        "damageType": "frost",
+        "target": "enemies",
+        "perLevel": 0.55
+      },
+      {
+        "type": "setStance",
+        "stance": "prone",
+        "target": "enemies"
+      },
+      {
+        "type": "addBuff",
+        "buff": "chilled",
+        "target": "enemies"
+      }
+    ],
+    "description": "Old Whitemane beats the mountainside until it comes down: heavy frost damage, every enemy Prone and Chilled.",
+    "windUp": "beats its chest, and the snow above begins to slide"
+  },
+  {
+    "id": "gorraths_crown",
+    "name": "The Barrow Crown",
+    "icon": "👑",
+    "type": "utility",
+    "cost": 9,
+    "target": "self",
+    "effects": [
+      {
+        "type": "summon",
+        "monster": "barrow_guard",
+        "count": 1,
+        "max": 2,
+        "text": "rises from the barrow"
+      },
+      {
+        "type": "addBuff",
+        "buff": "rallied",
+        "target": "allies"
+      },
+      {
+        "type": "addBuff",
+        "buff": "stony",
+        "target": "self"
+      }
+    ],
+    "description": "The Barrow-King calls his guard: a barrow guard rises, his dead are Rallied."
+  },
+  {
+    "id": "gate_slam",
+    "name": "The Gate Slams",
+    "icon": "🚪",
+    "type": "attack",
+    "cost": 13,
+    "physical": true,
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "damage",
+        "amount": [
+          3,
+          5
+        ],
+        "damageType": "bludgeoning",
+        "target": "enemies",
+        "perLevel": 0.5
+      },
+      {
+        "type": "setStance",
+        "stance": "prone",
+        "target": "enemies"
+      }
+    ],
+    "description": "The warden hauls on the chain and the portcullis slams down: heavy damage, every enemy Prone.",
+    "windUp": "reaches for the portcullis chain"
+  },
+  {
+    "id": "rattlejaws_drum",
+    "name": "Rattlejaw's Drum",
+    "icon": "🥁",
+    "type": "utility",
+    "cost": 8,
+    "target": "self",
+    "effects": [
+      {
+        "type": "addBuff",
+        "buff": "ordered",
+        "target": "allies"
+      },
+      {
+        "type": "addBuff",
+        "buff": "frenzy",
+        "target": "allies"
+      },
+      {
+        "type": "summon",
+        "monster": "tithed_goblin",
+        "count": 2,
+        "max": 3,
+        "text": "marches in to the drumbeat"
+      }
+    ],
+    "description": "The drum beats: the Tithed march in step, Under Orders and frenzied, and more come."
+  },
+  {
+    "id": "the_tithe",
+    "name": "The Tithe",
+    "icon": "📒",
+    "type": "attack",
+    "cost": 12,
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "strike",
+        "multiplier": 1.6,
+        "damageType": "dark"
+      },
+      {
+        "type": "heal",
+        "amount": [
+          4,
+          6
+        ],
+        "target": "self",
+        "perLevel": 0.5
+      },
+      {
+        "type": "addBuff",
+        "buff": "weakened",
+        "target": "other"
+      }
+    ],
+    "description": "Writes a name in the ledger and takes its due: heavy dark damage, Weakened, and Vesh heals."
+  },
+  {
+    "id": "first_voices_hymn",
+    "name": "The First Voice",
+    "icon": "🎶",
+    "type": "attack",
+    "cost": 13,
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "damage",
+        "amount": [
+          3,
+          5
+        ],
+        "damageType": "dark",
+        "target": "enemies",
+        "perLevel": 0.5
+      },
+      {
+        "type": "addBuff",
+        "buff": "terrified",
+        "target": "enemies"
+      },
+      {
+        "type": "heal",
+        "amount": [
+          3,
+          5
+        ],
+        "target": "allies",
+        "perLevel": 0.3
+      }
+    ],
+    "description": "The first voice of the choir sings: dark damage and terror to every enemy, healing for the dead.",
+    "windUp": "draws breath for the first note"
+  },
+  {
+    "id": "bonewing_dive",
+    "name": "Bone Dive",
+    "icon": "🦴",
+    "type": "attack",
+    "cost": 13,
+    "physical": true,
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "advance"
+      },
+      {
+        "type": "strike",
+        "multiplier": 1.8,
+        "damageType": "piercing"
+      },
+      {
+        "type": "addBuff",
+        "buff": "bleeding",
+        "target": "other"
+      },
+      {
+        "type": "setStance",
+        "stance": "prone",
+        "target": "other"
+      }
+    ],
+    "description": "Folds its bone wings and drops out of the sky: very heavy damage, Bleeding and Prone.",
+    "windUp": "climbs high into the bell-tower's dark"
+  },
+  {
+    "id": "hollow_crown",
+    "name": "The Hollow Crown",
+    "icon": "👑",
+    "type": "attack",
+    "cost": 14,
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "damage",
+        "amount": [
+          4,
+          6
+        ],
+        "damageType": "dark",
+        "target": "enemies",
+        "perLevel": 0.6
+      },
+      {
+        "type": "addBuff",
+        "buff": "terrified",
+        "target": "enemies"
+      },
+      {
+        "type": "summon",
+        "monster": "tithed_goblin",
+        "count": 2,
+        "max": 3,
+        "text": "kneels and rises again, hollow"
+      }
+    ],
+    "description": "The Hollow King lifts his crown: dark damage and terror to every enemy, and the Tithed rise.",
+    "windUp": "lifts the crown from his skull"
+  },
+  {
+    "id": "maudrels_count",
+    "name": "Maudrel's Count",
+    "icon": "🔢",
+    "type": "attack",
+    "cost": 11,
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "addBuff",
+        "buff": "counted",
+        "target": "enemies"
+      },
+      {
+        "type": "addBuff",
+        "buff": "root_sick",
+        "target": "enemies",
+        "chance": 0.4
+      },
+      {
+        "type": "damage",
+        "amount": [
+          2,
+          3
+        ],
+        "damageType": "dark",
+        "target": "enemies",
+        "perLevel": 0.4
+      }
+    ],
+    "description": "Maudrel counts aloud and the numbers land on everyone: dark damage, Counted, and some Root-Sick."
+  },
+  {
+    "id": "veskes_thorn_parry",
+    "name": "Rootbound Riposte",
+    "icon": "🗡️",
+    "type": "attack",
+    "cost": 10,
+    "physical": true,
+    "target": "engaged",
+    "effects": [
+      {
+        "type": "strike",
+        "multiplier": 1.3
+      },
+      {
+        "type": "addBuff",
+        "buff": "en_garde",
+        "target": "self"
+      },
+      {
+        "type": "addBuff",
+        "buff": "entangled",
+        "target": "other"
+      }
+    ],
+    "description": "A parry and a root-grown riposte: damage, Entangled, and the knight is En Garde."
+  },
+  {
+    "id": "caeliths_unbinding",
+    "name": "The Unbinding",
+    "icon": "📖",
+    "type": "attack",
+    "cost": 12,
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "damage",
+        "amount": [
+          3,
+          4
+        ],
+        "damageType": "dark",
+        "target": "enemies",
+        "perLevel": 0.45
+      },
+      {
+        "type": "dispel",
+        "kind": "buff",
+        "count": 1,
+        "target": "enemies"
+      }
+    ],
+    "description": "Reads a page that unbinds things: dark damage to every enemy, and their protections come undone.",
+    "windUp": "opens the grey book"
+  },
+  {
+    "id": "espins_bear",
+    "name": "The Grey Bear",
+    "icon": "🐻",
+    "type": "utility",
+    "cost": 8,
+    "target": "self",
+    "effects": [
+      {
+        "type": "addBuff",
+        "buff": "bear_form",
+        "target": "self"
+      },
+      {
+        "type": "addBuff",
+        "buff": "stony",
+        "target": "self"
+      },
+      {
+        "type": "addBuff",
+        "buff": "root_sick",
+        "target": "enemies",
+        "chance": 0.3
+      }
+    ],
+    "description": "Espin becomes a great grey bear, roots for fur."
+  },
+  {
+    "id": "grey_stags_charge",
+    "name": "The Grey Charge",
+    "icon": "🦌",
+    "type": "attack",
+    "cost": 13,
+    "physical": true,
+    "target": "engaged",
+    "effects": [
+      {
+        "type": "strike",
+        "multiplier": 1.8,
+        "damageType": "piercing"
+      },
+      {
+        "type": "addBuff",
+        "buff": "root_sick",
+        "target": "other"
+      },
+      {
+        "type": "setStance",
+        "stance": "prone",
+        "target": "other"
+      }
+    ],
+    "description": "Antlers grown with grey roots, lowered for the charge: very heavy damage, Root-Sick and Prone.",
+    "windUp": "lowers its root-grown antlers"
+  },
+  {
+    "id": "heart_of_stone",
+    "name": "Heart of Stone",
+    "icon": "🪨",
+    "type": "defense",
+    "cost": 7,
+    "target": "self",
+    "effects": [
+      {
+        "type": "addBuff",
+        "buff": "stony",
+        "target": "allies"
+      },
+      {
+        "type": "heal",
+        "amount": [
+          3,
+          5
+        ],
+        "target": "allies",
+        "perLevel": 0.3
+      }
+    ],
+    "description": "The stone heart beats: its side hardens like rock and heals."
+  },
+  {
+    "id": "sleepers_breath",
+    "name": "The Sleeper's Breath",
+    "icon": "🌫️",
+    "type": "attack",
+    "cost": 14,
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "damage",
+        "amount": [
+          4,
+          6
+        ],
+        "damageType": "poison",
+        "target": "enemies",
+        "perLevel": 0.6
+      },
+      {
+        "type": "addBuff",
+        "buff": "root_sick",
+        "target": "enemies"
+      },
+      {
+        "type": "addBuff",
+        "buff": "counted",
+        "target": "enemies"
+      }
+    ],
+    "description": "The Sleeper breathes out, and the grey comes with it: heavy poison damage, every enemy Root-Sick.",
+    "windUp": "draws a breath that pulls the air out of the cavern"
+  },
+  {
+    "id": "masked_knights_lance",
+    "name": "The Masked Lance",
+    "icon": "🏇",
+    "type": "attack",
+    "cost": 12,
+    "physical": true,
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "advance"
+      },
+      {
+        "type": "strike",
+        "multiplier": 1.7
+      },
+      {
+        "type": "setStance",
+        "stance": "prone",
+        "target": "other"
+      }
+    ],
+    "description": "Couches the lance and rides: very heavy damage, and the target is unhorsed (Prone).",
+    "windUp": "wheels round and lowers the lance"
+  },
+  {
+    "id": "ascendant_storm",
+    "name": "Ascendant Storm",
+    "icon": "⚡",
+    "type": "attack",
+    "cost": 14,
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "damage",
+        "amount": [
+          4,
+          6
+        ],
+        "damageType": "shock",
+        "target": "enemies",
+        "perLevel": 0.6
+      },
+      {
+        "type": "addBuff",
+        "buff": "dazed",
+        "target": "enemies"
+      }
+    ],
+    "description": "The Archmage becomes the storm: heavy shock damage to every enemy, all Dazed.",
+    "windUp": "rises into the air, crackling"
+  },
+  {
+    "id": "pale_harts_light",
+    "name": "The Pale Light",
+    "icon": "🦌",
+    "type": "utility",
+    "cost": 8,
+    "target": "self",
+    "effects": [
+      {
+        "type": "addBuff",
+        "buff": "blinded",
+        "target": "enemies"
+      },
+      {
+        "type": "heal",
+        "amount": [
+          3,
+          5
+        ],
+        "target": "self",
+        "perLevel": 0.4
+      },
+      {
+        "type": "withdraw"
+      }
+    ],
+    "description": "The hart shines with a cold, pale light: every enemy is Blinded, and it fades back out of reach."
+  },
+  {
+    "id": "grumblebarks_grumble",
+    "name": "Grumble",
+    "icon": "🌳",
+    "type": "attack",
+    "cost": 11,
+    "physical": true,
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "damage",
+        "amount": [
+          2,
+          4
+        ],
+        "damageType": "earth",
+        "target": "enemies",
+        "perLevel": 0.4
+      },
+      {
+        "type": "addBuff",
+        "buff": "dazed",
+        "target": "enemies"
+      }
+    ],
+    "description": "A grumble so deep the ground shakes: earth damage to every enemy, all Dazed."
+  },
+  {
+    "id": "bloodmane_frenzy",
+    "name": "Blood Frenzy",
+    "icon": "🩸",
+    "type": "attack",
+    "cost": 11,
+    "physical": true,
+    "target": "engaged",
+    "effects": [
+      {
+        "type": "strike",
+        "multiplier": 0.8
+      },
+      {
+        "type": "strike",
+        "multiplier": 0.8
+      },
+      {
+        "type": "addBuff",
+        "buff": "bleeding",
+        "target": "other"
+      },
+      {
+        "type": "addBuff",
+        "buff": "frenzy",
+        "target": "self"
+      }
+    ],
+    "description": "Tears into its prey twice: Bleeding, and Bloodmane works into a frenzy."
+  },
+  {
+    "id": "harvest_of_bones",
+    "name": "Harvest of Bones",
+    "icon": "🌾",
+    "type": "utility",
+    "cost": 10,
+    "target": "self",
+    "effects": [
+      {
+        "type": "summon",
+        "monster": "walking_scarecrow",
+        "count": 1,
+        "max": 2,
+        "text": "pulls itself off its pole"
+      },
+      {
+        "type": "addBuff",
+        "buff": "rallied",
+        "target": "allies"
+      }
+    ],
+    "description": "The Harvest Lord raises its scythe: a scarecrow pulls itself off its pole."
+  },
+  {
+    "id": "isskaras_coils",
+    "name": "Isskara's Coils",
+    "icon": "🐍",
+    "type": "attack",
+    "cost": 13,
+    "physical": true,
+    "target": "engaged",
+    "effects": [
+      {
+        "type": "strike",
+        "multiplier": 1.4,
+        "damageType": "bludgeoning"
+      },
+      {
+        "type": "addBuff",
+        "buff": "constricted",
+        "target": "other"
+      },
+      {
+        "type": "addBuff",
+        "buff": "chilled",
+        "target": "other"
+      }
+    ],
+    "description": "Coils of ice-blue scale wrap the target: heavy damage, Constricted and Chilled."
+  },
+  {
+    "id": "gravel_maw",
+    "name": "Gravel Maw",
+    "icon": "🪨",
+    "type": "attack",
+    "cost": 13,
+    "physical": true,
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "damage",
+        "amount": [
+          3,
+          5
+        ],
+        "damageType": "earth",
+        "target": "enemies",
+        "perLevel": 0.5
+      },
+      {
+        "type": "addBuff",
+        "buff": "blinded",
+        "target": "enemies"
+      }
+    ],
+    "description": "Spits a mouthful of gravel like grapeshot: earth damage to every enemy, all Blinded.",
+    "windUp": "grinds its jaws, filling them with stone"
+  },
+  {
+    "id": "morcants_dread",
+    "name": "Dread",
+    "icon": "☠️",
+    "type": "attack",
+    "cost": 11,
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "damage",
+        "amount": [
+          2,
+          4
+        ],
+        "damageType": "dark",
+        "target": "enemies",
+        "perLevel": 0.45
+      },
+      {
+        "type": "addBuff",
+        "buff": "terrified",
+        "target": "enemies"
+      },
+      {
+        "type": "summon",
+        "monster": "shambling_corpse",
+        "count": 1,
+        "max": 3,
+        "text": "claws its way up"
+      }
+    ],
+    "description": "The necromancer's Dread: dark damage and terror to every enemy, and the dead rise.",
+    "windUp": "spreads his hands over the graves"
+  },
+  {
+    "id": "barrow_kings_blade",
+    "name": "The King's Blade",
+    "icon": "⚔️",
+    "type": "attack",
+    "cost": 12,
+    "target": "engaged",
+    "effects": [
+      {
+        "type": "strike",
+        "multiplier": 1.9,
+        "damageType": "dark"
+      },
+      {
+        "type": "addBuff",
+        "buff": "weakened",
+        "target": "other"
+      }
+    ],
+    "description": "The barrow king's blade falls: very heavy dark damage, and Weakened.",
+    "windUp": "raises his blade in both hands"
+  },
+  {
+    "id": "zealots_fervour",
+    "name": "Zealot's Fervour",
+    "icon": "🔥",
+    "type": "utility",
+    "cost": 7,
+    "target": "self",
+    "effects": [
+      {
+        "type": "addBuff",
+        "buff": "frenzy",
+        "target": "allies"
+      },
+      {
+        "type": "addBuff",
+        "buff": "rallied",
+        "target": "allies"
+      }
+    ],
+    "description": "A wild sermon that sends the gang into a frenzy."
+  },
+  {
+    "id": "schemers_trap",
+    "name": "The Schemer's Trap",
+    "icon": "🪤",
+    "type": "attack",
+    "cost": 8,
+    "physical": true,
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "addBuff",
+        "buff": "entangled",
+        "target": "other"
+      },
+      {
+        "type": "addBuff",
+        "buff": "hunted",
+        "target": "other"
+      },
+      {
+        "type": "addBuff",
+        "buff": "poisoned",
+        "target": "other"
+      }
+    ],
+    "description": "A trap laid before the fight began springs: Entangled, Hunted and Poisoned."
+  },
+  {
+    "id": "brynhilds_bulwark",
+    "name": "Bulwark",
+    "icon": "🛡️",
+    "type": "defense",
+    "cost": 6,
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "addBuff",
+        "buff": "stony",
+        "target": "self"
+      },
+      {
+        "type": "setStance",
+        "stance": "planted",
+        "target": "self"
+      },
+      {
+        "type": "taunt"
+      }
+    ],
+    "description": "Plants her shield and dares anyone to try."
+  },
+  {
+    "id": "muckmaws_mudslide",
+    "name": "Mudslide",
+    "icon": "🟤",
+    "type": "attack",
+    "cost": 10,
+    "physical": true,
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "damage",
+        "amount": [
+          2,
+          3
+        ],
+        "damageType": "earth",
+        "target": "enemies",
+        "perLevel": 0.35
+      },
+      {
+        "type": "setStance",
+        "stance": "prone",
+        "target": "enemies"
+      }
+    ],
+    "description": "A wave of mud kicked over the field: some go down in it."
+  },
+  {
+    "id": "quillons_quill",
+    "name": "Quillon's Quill",
+    "icon": "🪶",
+    "type": "attack",
+    "cost": 8,
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "strike",
+        "multiplier": 1.1,
+        "damageType": "force"
+      },
+      {
+        "type": "addBuff",
+        "buff": "slowed",
+        "target": "other"
+      }
+    ],
+    "description": "A spell written in the air: force damage and Slowed."
+  },
+  {
+    "id": "tide_champions_surge",
+    "name": "Steam Surge",
+    "icon": "♨️",
+    "type": "attack",
+    "cost": 9,
+    "physical": true,
+    "target": "engaged",
+    "effects": [
+      {
+        "type": "strike",
+        "multiplier": 1.3,
+        "damageType": "fire"
+      },
+      {
+        "type": "addBuff",
+        "buff": "soaked",
+        "target": "other"
+      },
+      {
+        "type": "withdraw"
+      }
+    ],
+    "description": "A scalding rush and away: damage, Soaked."
+  },
+  {
+    "id": "cinder_champions_brand",
+    "name": "Cinder Brand",
+    "icon": "🔥",
+    "type": "attack",
+    "cost": 9,
+    "physical": true,
+    "target": "engaged",
+    "effects": [
+      {
+        "type": "strike",
+        "multiplier": 1.3,
+        "damageType": "fire"
+      },
+      {
+        "type": "addBuff",
+        "buff": "scorched",
+        "target": "other"
+      },
+      {
+        "type": "addBuff",
+        "buff": "weakened",
+        "target": "other"
+      }
+    ],
+    "description": "A burning fist: fire damage, Scorched and Weakened."
+  },
+  {
+    "id": "scarecrows_fright",
+    "name": "Fright",
+    "icon": "🎃",
+    "type": "utility",
+    "cost": 6,
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "addBuff",
+        "buff": "terrified",
+        "target": "other"
+      },
+      {
+        "type": "addBuff",
+        "buff": "dazed",
+        "target": "other"
+      }
+    ],
+    "description": "The scarecrow's sackcloth face turns, and grins: Terrified and Dazed."
+  },
+  {
+    "id": "gutz_grin",
+    "name": "The Grin",
+    "icon": "😁",
+    "type": "utility",
+    "cost": 6,
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "addBuff",
+        "buff": "off_balance",
+        "target": "other"
+      },
+      {
+        "type": "addBuff",
+        "buff": "rallied",
+        "target": "allies"
+      }
+    ],
+    "description": "Gutz grins, and it is very off-putting: the target is Off Balance, the goblins are Rallied."
+  },
+  {
+    "id": "grim_brothers",
+    "name": "Brothers in Arms",
+    "icon": "👊",
+    "type": "defense",
+    "cost": 6,
+    "target": "self",
+    "effects": [
+      {
+        "type": "addBuff",
+        "buff": "braced",
+        "target": "allies"
+      },
+      {
+        "type": "addBuff",
+        "buff": "rallied",
+        "target": "allies"
+      }
+    ],
+    "description": "The eldest Grim steps in front of his brothers: everyone Braced and Rallied."
+  },
+  {
+    "id": "madames_last_rites",
+    "name": "Last Rites",
+    "icon": "⚰️",
+    "type": "utility",
+    "cost": 8,
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "addBuff",
+        "buff": "cursed_mummy",
+        "target": "other"
+      },
+      {
+        "type": "addBuff",
+        "buff": "terrified",
+        "target": "other"
+      },
+      {
+        "type": "addBuff",
+        "buff": "hunted",
+        "target": "other"
+      }
+    ],
+    "description": "Madame Mortis reads someone their last rites: cursed, Terrified and Hunted."
+  },
+  {
+    "id": "voskes_scar",
+    "name": "Scar-Eye's Headbutt",
+    "icon": "💥",
+    "type": "attack",
+    "cost": 8,
+    "physical": true,
+    "target": "engaged",
+    "effects": [
+      {
+        "type": "strike",
+        "multiplier": 1.3,
+        "damageType": "bludgeoning"
+      },
+      {
+        "type": "addBuff",
+        "buff": "dazed",
+        "target": "other"
+      }
+    ],
+    "description": "A headbutt from a man who has given many: damage and Dazed."
+  },
+  {
+    "id": "gristles_stew",
+    "name": "Mother's Stew",
+    "icon": "🍲",
+    "type": "defense",
+    "cost": 7,
+    "target": "self",
+    "effects": [
+      {
+        "type": "heal",
+        "amount": [
+          3,
+          5
+        ],
+        "target": "allies",
+        "perLevel": 0.3
+      },
+      {
+        "type": "addBuff",
+        "buff": "rallied",
+        "target": "allies"
+      }
+    ],
+    "description": "A ladle of Mother Gristle's stew for her boys: they heal and are Rallied."
+  },
+  {
+    "id": "weasels_escape",
+    "name": "Weasel Out",
+    "icon": "🦦",
+    "type": "defense",
+    "cost": 5,
+    "target": "self",
+    "effects": [
+      {
+        "type": "withdraw"
+      },
+      {
+        "type": "addBuff",
+        "buff": "vanished",
+        "target": "self"
+      },
+      {
+        "type": "stealGold",
+        "amount": [
+          2,
+          5
+        ]
+      }
+    ],
+    "description": "Slips away with someone's purse: out of melee, Vanished, and gold stolen."
+  },
+  {
+    "id": "forged_orders",
+    "name": "Forged Orders",
+    "icon": "📜",
+    "type": "utility",
+    "cost": 6,
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "addBuff",
+        "buff": "off_balance",
+        "target": "other"
+      },
+      {
+        "type": "addBuff",
+        "buff": "dazed",
+        "target": "other"
+      },
+      {
+        "type": "addBuff",
+        "buff": "ordered",
+        "target": "allies"
+      }
+    ],
+    "description": "Waves a forged warrant: the target hesitates, Off Balance and Dazed, and the gang is Under Orders."
+  },
+  {
+    "id": "sewer_kings_stench",
+    "name": "Sewer Stench",
+    "icon": "🤢",
+    "type": "attack",
+    "cost": 8,
+    "physical": true,
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "damage",
+        "amount": [
+          1,
+          2
+        ],
+        "damageType": "poison",
+        "target": "enemies",
+        "perLevel": 0.3
+      },
+      {
+        "type": "addBuff",
+        "buff": "poisoned",
+        "target": "enemies"
+      }
+    ],
+    "description": "The stink of the sewers rolls off him: poison damage to every enemy."
+  },
+  {
+    "id": "lamplighters_flare",
+    "name": "Lamp Flare",
+    "icon": "🔥",
+    "type": "attack",
+    "cost": 7,
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "strike",
+        "multiplier": 1.1,
+        "damageType": "fire"
+      },
+      {
+        "type": "addBuff",
+        "buff": "blinded",
+        "target": "other"
+      }
+    ],
+    "description": "Throws the lamp: fire damage and Blinded."
+  },
+  {
+    "id": "pells_purse",
+    "name": "Lord Pell's Purse",
+    "icon": "👛",
+    "type": "utility",
+    "cost": 6,
+    "target": "self",
+    "effects": [
+      {
+        "type": "addBuff",
+        "buff": "ordered",
+        "target": "allies"
+      },
+      {
+        "type": "addBuff",
+        "buff": "rallied",
+        "target": "allies"
+      }
+    ],
+    "description": "Lord Pell promises a bonus: his hirelings are Under Orders and Rallied."
+  },
+  {
+    "id": "iron_jaw",
+    "name": "Iron Jaw",
+    "icon": "🦷",
+    "type": "defense",
+    "cost": 6,
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "addBuff",
+        "buff": "stony",
+        "target": "self"
+      },
+      {
+        "type": "heal",
+        "amount": [
+          2,
+          4
+        ],
+        "target": "self",
+        "perLevel": 0.3
+      },
+      {
+        "type": "taunt"
+      }
+    ],
+    "description": "Hesk laughs off the blow and dares them to hit him again."
+  },
+  {
+    "id": "risen_kings_command",
+    "name": "The King's Command",
+    "icon": "👑",
+    "type": "utility",
+    "cost": 8,
+    "target": "self",
+    "effects": [
+      {
+        "type": "summon",
+        "monster": "rattling_skeleton",
+        "count": 1,
+        "max": 2,
+        "text": "rises at its king's command"
+      },
+      {
+        "type": "addBuff",
+        "buff": "rallied",
+        "target": "allies"
+      }
+    ],
+    "description": "The risen king commands his dead to stand."
+  },
+  {
+    "id": "claw_snap",
+    "name": "Claw Snap",
+    "icon": "🦀",
+    "type": "attack",
+    "cost": 8,
+    "physical": true,
+    "target": "engaged",
+    "effects": [
+      {
+        "type": "strike",
+        "multiplier": 1
+      },
+      {
+        "type": "addBuff",
+        "buff": "bleeding",
+        "target": "other",
+        "chance": 0.5
+      }
+    ],
+    "description": "A scissoring snap of the big claw: a strike that can leave the target Bleeding."
+  }
+]

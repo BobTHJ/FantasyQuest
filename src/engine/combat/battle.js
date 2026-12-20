@@ -393,6 +393,7 @@ export function run(ctx) {
       battle.turn = actor.uid;
       return;
     }
+    if (actor.windingUp) { landWindUp(ctx, battle, actor); continue; }
     // Monsters, NPCs, escorts, and the party on auto-battle: their behaviors pick the action (behaviors.js).
     let choice = chooseByBehaviors(battle, actor, ctx.db, ctx.state);
     if (choice.stop && !isControlled(actor)) choice = { action: 'wait', target: null }; // only the player's own hand back control
@@ -407,6 +408,25 @@ export function run(ctx) {
   }
   console.error('Battle stopped: too many steps');
   finish(ctx, 'escape');
+}
+
+const WIND_UP_LAND_AP = 3;
+/** A wound-up attack lands (or fizzles: the user was Dazed or knocked down, or its target got out of reach). */
+function landWindUp(ctx, battle, actor) {
+  const w = actor.windingUp; actor.windingUp = null;
+  const def = ctx.db.actions?.[w.action];
+  actor.ap = round2(actor.ap - WIND_UP_LAND_AP);
+  if (!def) return;
+  const interrupted = actor.stance === 'prone' || (actor.buffs ?? []).some((b) => b.id === 'dazed');
+  if (interrupted) { ctx.log(`💥 ${NAMES.subject(actor)} ${NAMES.verb(actor, 'lose', 'loses')} the moment: ${def.name} is broken off!`, 'special'); return; }
+  const valid = specialTargets(battle, actor, def);
+  let target = battle.combatants.find((c) => c.uid === w.target);
+  if (target && !valid.includes(target)) {
+    if (target === actor || target.hp > 0) { ctx.log(`${NAMES.subject(actor)}'s ${def.name} finds nothing in reach!`, 'special'); return; }
+    target = null;
+  }
+  if (!target && valid.length && !valid.includes(null)) target = valid[Math.floor(random() * valid.length)];
+  performSpecial(ctx, battle, actor, def, target ?? null);
 }
 
 // Wording for stance messages ("You stumble…", "The Grey Wolf stumbles…"). "You" is the main character.
@@ -457,7 +477,12 @@ function perform(ctx, actor, actionId, targetUid) {
     if (Number(def.mp ?? 0) > 0) actor.mp = Math.max(0, Number(actor.mp ?? 0) - Number(def.mp)); // spells cost MP too
     playCard(actor, Number(actionId.slice(8)));
     ctx.tagNextLog = { ap: cost, apLeft: actor.ap };
-    if (!stanceFumble(ctx, actor, NAMES)) performSpecial(ctx, battle, actor, def, target);
+    if (def.windUp && !isControlled(actor) && actor.side !== 'player') {
+      // A telegraphed attack: it winds up now and lands on the user's next turn, unless it's interrupted (Dazed,
+      // knocked Prone) or the target gets out of its reach in the meantime.
+      actor.windingUp = { action: def.id, target: target?.uid ?? null, round: battle.round };
+      ctx.log(`⚠ ${NAMES.subject(actor)} ${typeof def.windUp === 'string' ? def.windUp : `gathers itself for ${def.name}`}${target && target !== actor ? ` (aimed at ${target.side === 'player' ? target.name : `the ${target.name}`})` : ''}…`, 'special');
+    } else if (!stanceFumble(ctx, actor, NAMES)) performSpecial(ctx, battle, actor, def, target);
     ctx.tagNextLog = null;
   } else if (actionId === 'wait') {
     // The AI's last resort when nothing it can do reaches anyone and it won't flee: it gives up some AP and waits.
