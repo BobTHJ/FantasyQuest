@@ -2791,5 +2791,273 @@
         "label": "Move on"
       }
     ]
+  },
+  {
+    "id": "forest_boar_wallow",
+    "type": "battle",
+    "icon": "🐗",
+    "provoked": true,
+    "text": "A wallow of churned mud, and in it a boar the size of a pony. It sees {party}, lowers its tusks and charges.",
+    "mobTable": [
+      "forest_beasts"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "forest_strangling_briars",
+    "type": "battle",
+    "icon": "🌿",
+    "provoked": true,
+    "text": "The briars along the path are moving, slowly, the wrong way. A tendril has {leader}'s boot before anyone sees it.",
+    "mobTable": [
+      "living_plants"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "forest_ravine_log",
+    "type": "storyChallenge",
+    "name": "The Fallen Bridge",
+    "icon": "🪵",
+    "text": "A ravine cuts across the way, and the only crossing is a mossy fallen pine. Going round means half the day.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "forest_ravine_log_1",
+        "name": "Test the log",
+        "label": "Test the log",
+        "attribute": "perception",
+        "difficulty": "easy",
+        "who": "choose",
+        "text": "Some of that wood is rotten.",
+        "onSuccess": {
+          "text": "A soft patch near the middle: {leader} marks it."
+        },
+        "onFailure": {
+          "text": "It all looks sound. It isn't."
+        }
+      },
+      {
+        "id": "forest_ravine_log_2",
+        "name": "Walk it",
+        "label": "Walk it",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Slick moss, a long drop.",
+        "onSuccess": {
+          "text": "One foot in front of the other, and over."
+        },
+        "onFailure": {
+          "text": "A foot slips; {leader} hangs on by fingertips and drags back up, scraped raw."
+        }
+      },
+      {
+        "id": "forest_ravine_log_3",
+        "name": "Help the others over",
+        "label": "Help the others over",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Someone has to hold the end steady.",
+        "onSuccess": {
+          "text": "Everyone across, packs and all."
+        },
+        "onFailure": {
+          "text": "A pack goes over the edge and has to be fished out of the brambles below."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            3,
+            7
+          ],
+          "damageType": "bludgeoning"
+        },
+        {
+          "type": "spendTu",
+          "amount": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "forest_camp_glade",
+    "type": "story",
+    "icon": "🏕️",
+    "text": "A dry glade under a great beech, ringed with old fire-stones. Someone has camped here before, and often.",
+    "choices": [
+      {
+        "label": "Make camp (2 TU)",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 2
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 4,
+                "text": "{Party} sleeps well and wakes rested.",
+                "effects": [
+                  {
+                    "type": "heal",
+                    "fraction": 0.6
+                  },
+                  {
+                    "type": "addBuff",
+                    "buff": "warmed_up",
+                    "party": true
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "In the night, yellow eyes at the edge of the firelight.",
+                "effects": [
+                  {
+                    "type": "heal",
+                    "fraction": 0.3
+                  },
+                  {
+                    "type": "startEncounter",
+                    "encounter": "forest_wolf"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "A short rest",
+        "text": "{Party} sits a while, catches a breath, and moves on.",
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 0.2
+          }
+        ]
+      },
+      {
+        "label": "Keep moving"
+      }
+    ]
+  },
+  {
+    "id": "forest_snared_doe",
+    "type": "story",
+    "icon": "🦌",
+    "text": "A doe is caught in a poacher's snare, thrashing, one foreleg bloody. The snare is fresh, and the poacher will be back for it.",
+    "choices": [
+      {
+        "label": "Cut her free",
+        "text": "{Leader} saws through the wire. The doe bolts into the trees. The village will hear of the kindness; the poacher, of the lost meat.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "greenwood_village",
+            "amount": 2
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Take the doe for the pot",
+        "text": "Quick and clean. There is good meat here, if no one asks whose snare it was.",
+        "effects": [
+          {
+            "type": "rollLoot",
+            "table": "beast_meat"
+          },
+          {
+            "type": "reputation",
+            "faction": "greenwood_village",
+            "amount": -1
+          }
+        ]
+      },
+      {
+        "label": "Leave it"
+      }
+    ]
+  },
+  {
+    "id": "forest_hollow_oak_cache",
+    "type": "story",
+    "icon": "🌳",
+    "text": "A hollow oak with a scrap of red cloth tied round a branch above the hole: a woodcutter's mark for \"something hidden here\". Whoever left it hasn't been back.",
+    "choices": [
+      {
+        "label": "Reach into the hollow",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "greenwood_finds"
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "coin_purse"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "Something in the hollow bites: a nest of wasps, furious at the hand in their home.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      2,
+                      6
+                    ],
+                    "damageType": "poison"
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "greenwood_finds"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave it be"
+      }
+    ]
   }
 ]

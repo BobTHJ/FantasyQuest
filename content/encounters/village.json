@@ -494,5 +494,279 @@
     "type": "path",
     "to": "village_martas_cottage",
     "text": "At the edge of the village, washing flaps on a line beside a woodcutter's cottage with a stack of split logs by the door: Marta's Cottage."
+  },
+  {
+    "id": "village_harvest_help",
+    "type": "story",
+    "icon": "🌾",
+    "text": "A farmer's cart has lost a wheel at the edge of the village, a load of turnips spilled in the road. \"Help me get this lot in before the rain?\"",
+    "choices": [
+      {
+        "label": "Help load the cart",
+        "text": "An hour of turnips. The farmer gives {party} a sack of them, and a loaf from the farmhouse.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "giveItem",
+            "item": "fresh_bread",
+            "count": 2
+          },
+          {
+            "type": "reputation",
+            "faction": "greenwood_village",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Steal a few and walk on",
+        "text": "A couple of turnips go into a pack. The farmer is too busy to notice. Someone at a window does.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "fresh_bread",
+            "count": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "greenwood_village",
+            "amount": -2
+          }
+        ]
+      },
+      {
+        "label": "Walk on"
+      }
+    ]
+  },
+  {
+    "id": "village_komen_blessing",
+    "type": "story",
+    "icon": "🕯️",
+    "npc": "father_komen",
+    "text": "Father Komen is at the shrine, lighting candles. \"A blessing for the road? The shrine could use a coin for oil, if you have one.\"",
+    "choices": [
+      {
+        "label": "Give a coin (2 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 2
+          }
+        ],
+        "text": "Father Komen murmurs a blessing and draws a sign on {leader}'s brow with oil.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 2
+          },
+          {
+            "type": "addBuff",
+            "buff": "blessed"
+          }
+        ]
+      },
+      {
+        "label": "Ask for a blessing anyway",
+        "text": "\"The Light gives freely,\" he says, a little tightly, and gives it. A lesser one.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "greenwood_village",
+            "amount": -1
+          },
+          {
+            "type": "addBuff",
+            "buff": "lucky"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "village_well_bucket",
+    "type": "story",
+    "icon": "🪣",
+    "text": "The bucket rope has snapped and the bucket is floating at the bottom of the well. A queue of villagers with jugs is getting cross.",
+    "choices": [
+      {
+        "label": "Climb down for it",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "text": "{Leader} goes down the rungs, comes up with the bucket, and gets a round of applause.",
+                "effects": [
+                  {
+                    "type": "reputation",
+                    "faction": "greenwood_village",
+                    "amount": 2
+                  },
+                  {
+                    "type": "giveXp",
+                    "scale": 0.5
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "A rung gives. A cold dunking, and the bucket, eventually.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      1,
+                      3
+                    ],
+                    "damageType": "bludgeoning"
+                  },
+                  {
+                    "type": "addBuff",
+                    "buff": "soaked"
+                  },
+                  {
+                    "type": "reputation",
+                    "faction": "greenwood_village",
+                    "amount": 2
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave it to someone else"
+      }
+    ]
+  },
+  {
+    "id": "village_peddler",
+    "type": "story",
+    "icon": "🎒",
+    "text": "A travelling peddler has spread a blanket by the inn: ribbons, buttons, little bottles of something, and a box of \"mystery bundles, five gold each\".",
+    "choices": [
+      {
+        "label": "Buy a bundle (5 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 5
+          }
+        ],
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 5
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 2,
+                "text": "Inside: something actually useful.",
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "curious_trinkets"
+                  }
+                ]
+              },
+              {
+                "weight": 2,
+                "text": "Inside: buttons. A lot of buttons.",
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "common_gear"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "Inside: a little purse that was worth more than the bundle.",
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "coin_purse"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Just browse",
+        "text": "The peddler talks {leader}'s ear off about the roads south, all of it rumour.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Walk past"
+      }
+    ]
+  },
+  {
+    "id": "village_childrens_game",
+    "type": "story",
+    "icon": "🧒",
+    "text": "A gang of village children with wooden swords. \"You be the troll! You be the troll!\" They are all pointing at {leader}.",
+    "choices": [
+      {
+        "label": "Be the troll",
+        "text": "{Leader} roars and lumbers and is valiantly slain several times. The parents watching are delighted.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "greenwood_village",
+            "amount": 2
+          },
+          {
+            "type": "addBuff",
+            "buff": "flattered"
+          }
+        ]
+      },
+      {
+        "label": "\"Not today.\"",
+        "text": "Groans all round, and a wooden sword in the back of the knee.",
+        "effects": [
+          {
+            "type": "hurt",
+            "amount": [
+              1,
+              1
+            ],
+            "damageType": "bludgeoning"
+          }
+        ]
+      }
+    ]
   }
 ]

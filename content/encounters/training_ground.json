@@ -823,5 +823,604 @@
       }
     ],
     "threatBonus": 0
+  },
+  {
+    "id": "tg_archery_contest",
+    "type": "storyChallenge",
+    "name": "Archery at the Butts",
+    "icon": "🏹",
+    "npc": "drill_instructor",
+    "text": "A few recruits are shooting at the straw butts for coppers. \"Join in? Two gold a round, winner takes the pot.\"",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "tg_archery_contest_1",
+        "name": "Judge the wind",
+        "label": "Judge the wind",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "A crosswind off the field.",
+        "onSuccess": {
+          "text": "Half a hand to the left."
+        },
+        "onFailure": {
+          "text": "No wind at all, {leader} thinks."
+        }
+      },
+      {
+        "id": "tg_archery_contest_2",
+        "name": "Loose",
+        "label": "Loose",
+        "attribute": "dexterity",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Three arrows.",
+        "onSuccess": {
+          "text": "Two in the gold."
+        },
+        "onFailure": {
+          "text": "Into the straw at the edge."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": 6
+        },
+        {
+          "type": "giveXp",
+          "scale": 0.5
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "if",
+          "conditions": [
+            {
+              "type": "hasItem",
+              "item": "gold",
+              "count": 2
+            }
+          ],
+          "then": [
+            {
+              "type": "takeItem",
+              "item": "gold",
+              "count": 2
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "tg_shield_wall",
+    "type": "storyChallenge",
+    "name": "The Shield Wall",
+    "icon": "🛡️",
+    "npc": "drill_instructor",
+    "text": "The drill instructor lines the recruits up shoulder to shoulder, shields locked. \"Someone push. Hard. Let's see if they hold.\"",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "tg_shield_wall_1",
+        "name": "Find the weak link",
+        "label": "Find the weak link",
+        "attribute": "perception",
+        "difficulty": "easy",
+        "who": "choose",
+        "text": "One of them is leaning.",
+        "onSuccess": {
+          "text": "The skinny one on the end."
+        },
+        "onFailure": {
+          "text": "They all look solid."
+        }
+      },
+      {
+        "id": "tg_shield_wall_2",
+        "name": "Push",
+        "label": "Push",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Shoulder down.",
+        "onSuccess": {
+          "text": "The wall breaks, the recruits go down laughing."
+        },
+        "onFailure": {
+          "text": "The wall holds. {Leader} bounces off."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 0.5
+        },
+        {
+          "type": "addBuff",
+          "buff": "warmed_up"
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            1,
+            3
+          ],
+          "damageType": "bludgeoning"
+        }
+      ]
+    }
+  },
+  {
+    "id": "tg_recruit_advice",
+    "type": "story",
+    "icon": "🧑",
+    "text": "A nervous young recruit sidles up to {leader}. \"You've been out there, haven't you? In the forest? What's it really like?\"",
+    "choices": [
+      {
+        "label": "Give an honest lesson",
+        "text": "{Leader} spends an hour showing the youngster how to hold a guard and where to watch. Time well spent, maybe.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "greenwood_village",
+            "amount": 2
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Tell a tall tale",
+        "text": "Wolves the size of horses. Trees that walk. The recruit's eyes are like saucers. Half the village will hear it by supper.",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "flattered"
+          }
+        ]
+      },
+      {
+        "label": "\"Busy, sorry.\""
+      }
+    ]
+  },
+  {
+    "id": "tg_dummy_challenge",
+    "type": "story",
+    "icon": "🪆",
+    "text": "The battered practice dummy has a sign hung round its neck: \"BREAK ME AND WIN A PRIZE. 1 GOLD A SWING.\" Several recruits have bruised knuckles to show for trying.",
+    "choices": [
+      {
+        "label": "Take a swing (1 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 1
+          }
+        ],
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 1
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 1,
+                "text": "CRACK. The dummy's head goes flying. The recruits cheer, and the instructor, sighing, hands over the prize.",
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "common_gear"
+                  },
+                  {
+                    "type": "giveXp",
+                    "scale": 0.5
+                  }
+                ]
+              },
+              {
+                "weight": 3,
+                "text": "THUD. The dummy wobbles. It doesn't break."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Walk on"
+      }
+    ]
+  },
+  {
+    "id": "tg_holt_inspection",
+    "type": "story",
+    "icon": "🎖️",
+    "npc": "sergeant_holt",
+    "text": "Sergeant Holt has come over from the green to inspect the recruits, and his eye falls on {party}. \"You there! Fall in! Let's see you march!\"",
+    "choices": [
+      {
+        "label": "Fall in and march",
+        "text": "Holt marches {party} up and down the yard until everyone's legs ache. \"Not bad. Not good. Not bad.\" He seems pleased.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "greenwood_village",
+            "amount": 1
+          },
+          {
+            "type": "addBuff",
+            "buff": "rallied",
+            "party": true
+          }
+        ]
+      },
+      {
+        "label": "\"We're not recruits, Sergeant.\"",
+        "text": "\"Everyone's a recruit, the way you lot hold your shoulders.\" He stomps off, muttering.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "greenwood_village",
+            "amount": -1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tg_broken_rack",
+    "type": "story",
+    "icon": "🪓",
+    "npc": "drill_instructor",
+    "text": "The weapons rack has collapsed under the weight of the practice blades. The drill instructor eyes {party}. \"Lend a hand? There's a coin in it.\"",
+    "choices": [
+      {
+        "label": "Fix the rack",
+        "text": "An hour of hammering and lifting. The instructor pays up, and lets {leader} keep a practice weapon that's seen better days.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 3
+          },
+          {
+            "type": "rollLoot",
+            "table": "common_gear"
+          }
+        ]
+      },
+      {
+        "label": "Leave it to the recruits",
+        "text": "The recruits make a mess of it. The instructor doesn't forget who walked past.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "greenwood_village",
+            "amount": -1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tg_wrestling_ring",
+    "type": "storyChallenge",
+    "name": "The Wrestling Ring",
+    "icon": "🤼",
+    "text": "A chalked ring on the packed earth and a big farm lad in the middle of it, grinning. \"Anyone? Anyone?\"",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "tg_wrestling_ring_1",
+        "name": "Size him up",
+        "label": "Size him up",
+        "attribute": "perception",
+        "difficulty": "easy",
+        "who": "choose",
+        "text": "Big. Slow?",
+        "onSuccess": {
+          "text": "Slow on the left."
+        },
+        "onFailure": {
+          "text": "Not slow."
+        }
+      },
+      {
+        "id": "tg_wrestling_ring_2",
+        "name": "Grapple",
+        "label": "Grapple",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Get a grip.",
+        "onSuccess": {
+          "text": "Around the middle, and up."
+        },
+        "onFailure": {
+          "text": "He gets the grip instead."
+        }
+      },
+      {
+        "id": "tg_wrestling_ring_3",
+        "name": "Throw him",
+        "label": "Throw him",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Use his weight.",
+        "onSuccess": {
+          "text": "Down he goes, out of the ring."
+        },
+        "onFailure": {
+          "text": "Down {leader} goes, in a cloud of dust."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        },
+        {
+          "type": "reputation",
+          "faction": "greenwood_village",
+          "amount": 1
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            2,
+            5
+          ],
+          "damageType": "bludgeoning"
+        }
+      ]
+    }
+  },
+  {
+    "id": "tg_mock_duel",
+    "type": "storyChallenge",
+    "name": "A Mock Duel",
+    "icon": "⚔️",
+    "text": "A pair of brothers, both recruits, both convinced they're the better swordsman, want someone to judge. Then they want someone to beat. \"Two on one. Blunted blades. If you dare.\"",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "tg_mock_duel_1",
+        "name": "Keep them apart",
+        "label": "Keep them apart",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Don't let them flank.",
+        "onSuccess": {
+          "text": "One at a time, then."
+        },
+        "onFailure": {
+          "text": "Pincered."
+        }
+      },
+      {
+        "id": "tg_mock_duel_2",
+        "name": "Disarm one",
+        "label": "Disarm one",
+        "attribute": "dexterity",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "A twist of the wrist.",
+        "onSuccess": {
+          "text": "His blade spins off into the dirt."
+        },
+        "onFailure": {
+          "text": "He hangs on."
+        }
+      },
+      {
+        "id": "tg_mock_duel_3",
+        "name": "Finish it",
+        "label": "Finish it",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Press.",
+        "onSuccess": {
+          "text": "Both on their backsides, and grinning."
+        },
+        "onFailure": {
+          "text": "A blunted blade still hurts."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        },
+        {
+          "type": "addBuff",
+          "buff": "warmed_up"
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            2,
+            6
+          ],
+          "damageType": "bludgeoning"
+        }
+      ]
+    }
+  },
+  {
+    "id": "tg_stray_hound",
+    "type": "story",
+    "icon": "🐕",
+    "npc": "stray_hound",
+    "text": "The stray hound that haunts the grain shed has made off with a recruit's boot and is daring anyone to come and get it.",
+    "choices": [
+      {
+        "label": "Coax it with food",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "trail_rations",
+            "count": 1
+          }
+        ],
+        "text": "A bit of ration, and the hound trades the boot for it. The recruit is very grateful.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "trail_rations",
+            "count": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "greenwood_village",
+            "amount": 2
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Chase it",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 1,
+                "text": "Round the yard three times, and {leader} comes back with the boot and a bitten hand.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      1,
+                      3
+                    ],
+                    "damageType": "bludgeoning"
+                  },
+                  {
+                    "type": "reputation",
+                    "faction": "greenwood_village",
+                    "amount": 1
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "The hound is much faster. Everyone laughs."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave the boot to its fate"
+      }
+    ]
+  },
+  {
+    "id": "tg_rainy_mud",
+    "type": "story",
+    "icon": "🌧️",
+    "text": "Rain has turned the yard to soup. The instructor is making the recruits run the obstacle course anyway, and they are slipping and swearing in the mud.",
+    "choices": [
+      {
+        "label": "Run it too",
+        "text": "{Party} runs the course in the mud. Soaked and filthy, but legs and lungs are stronger for it.",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "soaked",
+            "party": true
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Watch from under the shed roof",
+        "text": "Dry, and the recruits give {party} sour looks.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "greenwood_village",
+            "amount": -1
+          }
+        ]
+      }
+    ]
   }
 ]

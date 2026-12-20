@@ -532,5 +532,430 @@
         "label": "Move on"
       }
     ]
+  },
+  {
+    "id": "cave_guard_post",
+    "type": "battle",
+    "icon": "🗡️",
+    "provoked": true,
+    "text": "A barricade of crates across the passage, and two Thornfangs behind it playing knucklebones. They're up and reaching for their blades.",
+    "mobTable": [
+      "thornfang_gang"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "cave_sleeping_quarters",
+    "type": "battle",
+    "icon": "🛏️",
+    "provoked": true,
+    "text": "{Party} blunders into the sleeping cave. Snoring stops. A dozen hands reach for a dozen knives.",
+    "mobTable": [
+      "thornfang_gang"
+    ],
+    "onVictory": [
+      {
+        "type": "rollLoot",
+        "table": "thornfang_loot"
+      }
+    ]
+  },
+  {
+    "id": "cave_patrol",
+    "type": "battle",
+    "icon": "🔦",
+    "provoked": true,
+    "text": "Torchlight bobs round the bend: a patrol, coming this way. There is nowhere to hide.",
+    "mobTable": [
+      "thornfang_gang"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "cave_mess_hall",
+    "type": "battle",
+    "icon": "🍖",
+    "provoked": true,
+    "text": "The cook-cave: a spit of venison, a barrel of stolen ale, and a crowd of very surprised bandits.",
+    "mobTable": [
+      "thornfang_gang"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "{Party} finishes off the venison too."
+      },
+      {
+        "type": "rollLoot",
+        "table": "thornfang_contraband"
+      }
+    ]
+  },
+  {
+    "id": "cave_cave_bats",
+    "type": "battle",
+    "icon": "🦇",
+    "provoked": true,
+    "text": "The passage narrows into a bat-roost. Something disturbs them, and the air is all wings and teeth.",
+    "mobTable": [
+      "crawling_insects"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "cave_underground_stream",
+    "type": "story",
+    "icon": "💧",
+    "text": "An underground stream runs through a side-cave, black and cold. Blind white fish turn in the lamplight.",
+    "gathering": [
+      {
+        "skill": "fishing",
+        "table": "pond_fish",
+        "minLevel": 1,
+        "text": "{Leader} drops a line into the black water"
+      }
+    ],
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "cave_old_dig",
+    "type": "story",
+    "icon": "⛏️",
+    "text": "An old dig, from before the bandits: a miner's gallery with the seam half worked out.",
+    "gathering": [
+      {
+        "skill": "mining",
+        "table": "cave_seams",
+        "minLevel": 2,
+        "text": "{Leader} works the old seam"
+      }
+    ],
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "cave_tripwire_passage",
+    "type": "storyChallenge",
+    "name": "Tripwire Passage",
+    "icon": "🪤",
+    "text": "Fishing line strung ankle-high across the passage, and above it a net heavy with rocks. Thornfangs know where to step. {Party} doesn't.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "cave_tripwire_passage_1",
+        "name": "Spot the wires",
+        "label": "Spot the wires",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Thin as hair, in bad light.",
+        "onSuccess": {
+          "text": "There, and there, and there."
+        },
+        "onFailure": {
+          "text": "Missed one."
+        }
+      },
+      {
+        "id": "cave_tripwire_passage_2",
+        "name": "Step through",
+        "label": "Step through",
+        "attribute": "dexterity",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "High knees, slow feet.",
+        "onSuccess": {
+          "text": "Over, under, through."
+        },
+        "onFailure": {
+          "text": "A wire twangs."
+        }
+      },
+      {
+        "id": "cave_tripwire_passage_3",
+        "name": "Disarm the net",
+        "label": "Disarm the net",
+        "attribute": "intelligence",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Better it doesn't fall on the next lot either.",
+        "onSuccess": {
+          "text": "The net comes down gently, and the rocks go to {party}'s side of the account: a sling-bag of good stones."
+        },
+        "onFailure": {
+          "text": "It comes down not gently."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        },
+        {
+          "type": "rollLoot",
+          "table": "thornfang_loot"
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            4,
+            9
+          ],
+          "damageType": "bludgeoning"
+        }
+      ]
+    }
+  },
+  {
+    "id": "cave_collapse",
+    "type": "storyChallenge",
+    "name": "Loose Ceiling",
+    "icon": "🪨",
+    "text": "The roof of this passage has been groaning. Now it's raining grit, and a crack runs right along it.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "cave_collapse_1",
+        "name": "Read the rock",
+        "label": "Read the rock",
+        "attribute": "wisdom",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Which way is it going to come down?",
+        "onSuccess": {
+          "text": "Forward, {leader} decides. Forward, fast."
+        },
+        "onFailure": {
+          "text": "Back the way they came, {leader} thinks. Wrong."
+        }
+      },
+      {
+        "id": "cave_collapse_2",
+        "name": "Run for it",
+        "label": "Run for it",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Now.",
+        "onSuccess": {
+          "text": "Clear, as the dust rolls out behind."
+        },
+        "onFailure": {
+          "text": "A stone the size of a head clips {leader} on the way past."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 0.5
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            5,
+            10
+          ],
+          "damageType": "bludgeoning"
+        },
+        {
+          "type": "spendTu",
+          "amount": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "cave_captive_merchant",
+    "type": "story",
+    "icon": "⛓️",
+    "text": "A merchant is chained to a ring in the wall, gagged, waiting for a ransom that isn't coming. His eyes go wide when he sees {party}.",
+    "choices": [
+      {
+        "label": "Free him and get him out",
+        "text": "It takes time to pick the chain and walk him to the cave mouth. He presses his last coins on {leader}, and won't forget a face. The Thornfangs won't either.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 15
+          },
+          {
+            "type": "reputation",
+            "faction": "merchants_guild",
+            "amount": 2
+          },
+          {
+            "type": "reputation",
+            "faction": "thornfang_bandits",
+            "amount": -2
+          },
+          {
+            "type": "giveXp",
+            "scale": 1
+          }
+        ]
+      },
+      {
+        "label": "Ask what he saw first",
+        "text": "He talks fast through the gag: where the guards sleep, where the take is kept. Then {party} leaves him. His curses follow {party} down the passage.",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "keen_eyes"
+          },
+          {
+            "type": "reputation",
+            "faction": "merchants_guild",
+            "amount": -1
+          }
+        ]
+      },
+      {
+        "label": "Leave him"
+      }
+    ]
+  },
+  {
+    "id": "cave_dice_game",
+    "type": "story",
+    "icon": "🎲",
+    "text": "Three Thornfangs round an upturned barrel, too deep in a dice game to notice {party} in the shadows. There's a fat pile of coin on the barrel.",
+    "choices": [
+      {
+        "label": "Snatch the pot and run",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 2,
+                "text": "{Leader} sweeps the coins into a sack and is gone before they've stopped blinking.",
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "coin_purse"
+                  },
+                  {
+                    "type": "reputation",
+                    "faction": "thornfang_bandits",
+                    "amount": -1
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "One of them was only pretending to be drunk.",
+                "effects": [
+                  {
+                    "type": "startEncounter",
+                    "encounter": "cave_patrol"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Listen in",
+        "text": "They grumble about the captain's cut and a stash nobody's supposed to know about. Useful, maybe.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Slip past"
+      }
+    ]
+  },
+  {
+    "id": "cave_loose_stone_stash",
+    "type": "story",
+    "icon": "🧱",
+    "text": "One stone in this wall is cleaner than the rest, worn smooth by a thumb. Somebody's private stash, hidden from the rest of the gang.",
+    "choices": [
+      {
+        "label": "Pry it out",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "thornfang_stash"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "A needle trap, smeared with something green.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      3,
+                      7
+                    ],
+                    "damageType": "poison"
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "thornfang_stash"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave it be"
+      }
+    ]
   }
 ]

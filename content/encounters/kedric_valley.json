@@ -7776,5 +7776,512 @@
         "label": "Move on"
       }
     ]
+  },
+  {
+    "id": "sb_steam_ambush",
+    "type": "battle",
+    "icon": "💨",
+    "provoked": true,
+    "text": "A vent {party} took for dead breathes out, and the steam stands up and takes a shape. Then another.",
+    "mobTable": [
+      "hissing_tide"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "sb_cinder_patrol",
+    "type": "battle",
+    "icon": "🔥",
+    "provoked": true,
+    "text": "A line of burning figures marches across the black rock, leaving glowing footprints: a patrol of the Cinder Court, and it has seen {party}.",
+    "mobTable": [
+      "cinder_court"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "sb_thin_crust",
+    "type": "storyChallenge",
+    "name": "Thin Crust",
+    "icon": "🌋",
+    "text": "The black rock underfoot rings hollow, and it's hot through boot soles. Somewhere under here is a lake of molten stone.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "sb_thin_crust_1",
+        "name": "Read the ground",
+        "label": "Read the ground",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Dull grey rock is old. Shiny black is new, and thin.",
+        "onSuccess": {
+          "text": "Keep to the grey."
+        },
+        "onFailure": {
+          "text": "It all looks the same through the heat-shimmer."
+        }
+      },
+      {
+        "id": "sb_thin_crust_2",
+        "name": "Step light",
+        "label": "Step light",
+        "attribute": "agility",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Quick, light, don't stop.",
+        "onSuccess": {
+          "text": "Across, with smoking boots."
+        },
+        "onFailure": {
+          "text": "A foot goes through, into glowing heat."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        },
+        {
+          "type": "rollLoot",
+          "table": "basin_vents"
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "Burned, and back the way {party} came.",
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            5,
+            10
+          ],
+          "damageType": "fire"
+        }
+      ]
+    }
+  },
+  {
+    "id": "sb_warm_hollow_camp",
+    "type": "story",
+    "icon": "🏕️",
+    "text": "A sheltered hollow among the black rocks, warm from a vent that only sighs now and then. A good place to sleep, if nothing else thinks so too.",
+    "choices": [
+      {
+        "label": "Make camp (2 TU)",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 2
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 4,
+                "text": "{Party} sleeps well and wakes rested.",
+                "effects": [
+                  {
+                    "type": "heal",
+                    "fraction": 0.6
+                  },
+                  {
+                    "type": "addBuff",
+                    "buff": "warmed_up",
+                    "party": true
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "In the night, glowing eyes in the vent: salamanders, come for the warmth.",
+                "effects": [
+                  {
+                    "type": "heal",
+                    "fraction": 0.3
+                  },
+                  {
+                    "type": "startEncounter",
+                    "encounter": "sb_salamanders"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "A short rest",
+        "text": "{Party} sits a while, catches a breath, and moves on.",
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 0.2
+          }
+        ]
+      },
+      {
+        "label": "Keep moving"
+      }
+    ]
+  },
+  {
+    "id": "sb_obsidian_bubble",
+    "type": "story",
+    "icon": "🫧",
+    "text": "A great bubble of glassy black rock, cracked open on one side. Inside, the walls glitter, and something has been stashed there: a prospector's pack, scorched but whole.",
+    "choices": [
+      {
+        "label": "Crawl in for the pack",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "gem_finds"
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "basin_vents"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "The glass edges are razor-sharp.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      3,
+                      7
+                    ],
+                    "damageType": "slashing"
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "gem_finds"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave it be"
+      }
+    ]
+  },
+  {
+    "id": "dm_anwen_pilgrims",
+    "type": "story",
+    "icon": "🙏",
+    "npc": "sister_anwen",
+    "text": "Sister Anwen has walked down from the Wayside Shrine with a line of footsore pilgrims, and is looking for somewhere for them to sleep. \"Would you speak to the innkeeper for us? He listens to travellers who pay.\"",
+    "choices": [
+      {
+        "label": "Pay for a night (6 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 6
+          }
+        ],
+        "text": "Wilf Tunney finds them a room. Sister Anwen blesses {party} with real warmth.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 6
+          },
+          {
+            "type": "addBuff",
+            "buff": "pilgrims_blessing",
+            "party": true
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Argue them a cheaper rate",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 1,
+                "text": "Wilf caves. \"Fine, fine. The hayloft, half price.\" The pilgrims are grateful.",
+                "effects": [
+                  {
+                    "type": "addBuff",
+                    "buff": "pilgrims_blessing"
+                  },
+                  {
+                    "type": "giveXp",
+                    "scale": 0.5
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "Wilf won't budge, and now he's cross with {party} too."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "\"Sorry, Sister.\""
+      }
+    ]
+  },
+  {
+    "id": "dm_mirabel_ledger",
+    "type": "story",
+    "icon": "📒",
+    "npc": "mirabel_derrick",
+    "text": "Mirabel Derrick is at the mill door, frowning at a ledger. \"The sacks don't add up. Someone's skimming flour, and I can't be in two places. Watch the loading for an hour?\"",
+    "choices": [
+      {
+        "label": "Watch the loading",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 2,
+                "text": "One of the carters is slipping a sack onto his own cart. Mirabel deals with him, and pays {party} for the catch.",
+                "effects": [
+                  {
+                    "type": "giveItem",
+                    "item": "gold",
+                    "count": 8
+                  },
+                  {
+                    "type": "giveXp",
+                    "scale": 1
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "Nothing. Everyone honest, for once. Mirabel pays a little anyway.",
+                "effects": [
+                  {
+                    "type": "giveItem",
+                    "item": "gold",
+                    "count": 3
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Check the ledger instead",
+        "text": "{Leader} finds the mistake on page four: Mirabel can't add, not a thief. She is grateful, and a little embarrassed.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          },
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "label": "\"Not my business.\""
+      }
+    ]
+  },
+  {
+    "id": "dm_tolly_wagon",
+    "type": "story",
+    "icon": "🛒",
+    "npc": "tolly_brask",
+    "text": "Tolly Brask's supply wagon has come in from the King's Road and needs unloading. \"A hand, and I'll knock something off your next purchase. Or pay in kind.\"",
+    "choices": [
+      {
+        "label": "Unload the wagon",
+        "text": "Barrels, sacks, crates. Tolly pays in kind: rations and a bandage or two.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "giveItem",
+            "item": "trail_rations",
+            "count": 2
+          },
+          {
+            "type": "giveItem",
+            "item": "linen_bandage",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "label": "Ask about the goblins instead",
+        "text": "Tolly has a lot to say about the goblins. Some of it is even true.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          },
+          {
+            "type": "spendTu",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk on"
+      }
+    ]
+  },
+  {
+    "id": "dm_wilf_story",
+    "type": "story",
+    "icon": "🍺",
+    "npc": "wilf_tunney",
+    "text": "Wilf Tunney is on the Millwheel's step with a mug, and he has a story about the old Derrick and the river spirit. He wants a listener. He also wants someone to buy the next round.",
+    "choices": [
+      {
+        "label": "Buy a round and listen (3 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 3
+          }
+        ],
+        "text": "A long story, well told. By the end, {leader} knows where the old spirit-stones are on the river, and feels good about the world.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 3
+          },
+          {
+            "type": "addBuff",
+            "buff": "well_fed",
+            "party": true
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Listen without buying",
+        "text": "Wilf tells the short version, pointedly.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "bm_hummock_camp",
+    "type": "story",
+    "icon": "🏕️",
+    "text": "A hummock of dry ground in the mire, with a dead tree for shelter and a fire-ring of the old city's carved stones. Dry, at least.",
+    "choices": [
+      {
+        "label": "Make camp (2 TU)",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 2
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 4,
+                "text": "{Party} sleeps well and wakes rested.",
+                "effects": [
+                  {
+                    "type": "heal",
+                    "fraction": 0.6
+                  },
+                  {
+                    "type": "addBuff",
+                    "buff": "warmed_up",
+                    "party": true
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "In the night the water rises round the hummock, and things come with it.",
+                "effects": [
+                  {
+                    "type": "heal",
+                    "fraction": 0.3
+                  },
+                  {
+                    "type": "startEncounter",
+                    "encounter": "bm_leeches"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "A short rest",
+        "text": "{Party} sits a while, catches a breath, and moves on.",
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 0.2
+          }
+        ]
+      },
+      {
+        "label": "Keep moving"
+      }
+    ]
   }
 ]

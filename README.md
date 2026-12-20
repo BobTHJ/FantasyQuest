@@ -79,6 +79,24 @@ can still bring a higher-level kind now and then: that's intended.
   quests). `npm run validate` notes how many areas fall short; **`node scripts/audit-variety.mjs [--all]`** lists them,
   and `--types` breaks each area's always-on encounters down by kind (challenge, fight, gathering, quick interaction,
   NPC, recruit; a follow-on step isn't counted, only the encounter in the area's table).
+- **The mix of encounter types** (by weight, relative to the area's usual row; *common* ≈ that weight, *uncommon* ≈
+  0.6×, *rare* ≈ 0.3×):
+  - **Monster fights** (on the area's mob tables): common in wild areas, rare in civilized ones (towns, city districts).
+  - **Gathering spots:** common.
+  - **Story challenges:** uncommon. **Hazards and traps** (a bad crossing, a tripwire, thin ice) are a kind of challenge
+    and a good choice for wild areas.
+  - **Quick interactions** (a short scene with a choice or two): uncommon; common in civilized areas.
+  - **NPC encounters** (a shopkeeper, trainer or quest giver, or a scene with a named NPC via `"npc"`): common on roads
+    and in cities, uncommon or rare elsewhere.
+  - **Camp spots** (wild areas): uncommon, about one per area. Make camp (TU for a good rest, with a small chance of a
+    night visitor from the area's fights) or a short rest.
+  - **Caches** (wild areas): rare. Something hidden, with a small risk in getting it out.
+  - **Lore and landmarks:** rarely on their own; normally wrapped into a story challenge or quick interaction so they
+    still *do* something.
+  - **Recruits:** never always-on; keep them conditional or one-off.
+  - **Discoveries:** the fixed rate below.
+  - Every encounter should have an effect (loot, XP, a buff, harm, time, reputation…); a pure flavour scene is a rare
+    exception. Every choice has a trade-off (walking away is fine as one).
 - **Gathering spots are encounters,** not part of an explorable location: a story encounter with a `"gathering"` point
   (see skills.js) and a "Move on" choice, weighted at about 4% of the area's table. Non-explorable places (a shrine, a
   boat, a ruin) can still have location gathering points, used whenever the party is there.
