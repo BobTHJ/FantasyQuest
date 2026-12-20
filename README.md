@@ -76,7 +76,9 @@ can still bring a higher-level kind now and then: that's intended.
     Travel menu doesn't show one there).
 - **Encounter variety:** an explorable area should have at least **15 always-on encounters** (no conditions, can happen
   again and again) so it doesn't go stale, and **30+ in all** once conditional ones are added (zone states, events,
-  quests). `npm run validate` notes how many areas fall short; **`node scripts/audit-variety.mjs [--all]`** lists them.
+  quests). `npm run validate` notes how many areas fall short; **`node scripts/audit-variety.mjs [--all]`** lists them,
+  and `--types` breaks each area's always-on encounters down by kind (challenge, fight, gathering, quick interaction,
+  NPC, recruit; a follow-on step isn't counted, only the encounter in the area's table).
 - **Gathering spots are encounters,** not part of an explorable location: a story encounter with a `"gathering"` point
   (see skills.js) and a "Move on" choice, weighted at about 4% of the area's table. Non-explorable places (a shrine, a
   boat, a ruin) can still have location gathering points, used whenever the party is there.

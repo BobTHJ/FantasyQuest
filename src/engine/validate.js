@@ -1241,6 +1241,18 @@ export function encounterVariety(db, loc) {
   const always = rows.filter(({ r, e }) => !r.conditions?.length && !e.conditions?.length && !e.once);
   return { always: always.length, total: rows.length };
 }
+/** What kind of encounter an explore-table encounter is, for the variety audit (its first step only: a story that
+ *  leads on to a fight counts as the story). */
+export function encounterKind(db, e) {
+  if (e.type === 'path') return 'discovery';
+  if (e.type === 'battle') return 'fight';
+  if (e.type === 'storyChallenge') return 'challenge';
+  if (e.gathering?.length) return 'gathering';
+  if (e.npc) return 'npc';
+  if (e.stranger) return 'recruit';
+  return 'interaction';
+}
+
 function varietyNotes(db) {
   const thin = Object.values(db.locations ?? {}).filter((l) => l.explorable !== false && !l.dungeon && encounterVariety(db, l).always < VARIETY_MIN);
   return thin.length ? [`${thin.length} explorable area(s) have fewer than ${VARIETY_MIN} always-on encounters (node scripts/audit-variety.mjs)`] : [];
