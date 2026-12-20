@@ -78,11 +78,18 @@
     "type": "battle",
     "icon": "🐗",
     "provoked": true,
-    "text": "An Iron Tusk patrol comes down the switchbacks in good order, shields locked. Their decurion takes one look at {party} and points a spear. \"Spies.\"",
+    "text": "An Iron Tusk patrol marches down the road in step, with a war-boar on a chain. \"Outlanders on Legion ground,\" says one. \"Toll is everything you carry.\"",
+    "onVictory": [],
+    "conditions": [
+      {
+        "type": "reputation",
+        "faction": "iron_tusk_legion",
+        "max": 999
+      }
+    ],
     "mobTable": [
       "iron_tusk_legion"
-    ],
-    "onVictory": []
+    ]
   },
   {
     "id": "pk_road_eagles",
@@ -532,7 +539,7 @@
     "text": "Escaped war-boars are rooting in a hollow, iron-capped tusks and all. They look up, and charge.",
     "onVictory": [],
     "mobTable": [
-      "mountain_beasts"
+      "highland_grazers"
     ],
     "first": "war_boar"
   },
@@ -1453,21 +1460,76 @@
     "text": "Something pale drops off a rock ledge without a sound.",
     "onVictory": [],
     "mobTable": [
-      "mountain_beasts"
+      "snow_stalkers"
     ],
     "first": "snow_leopard"
   },
   {
-    "id": "pk_snows_young_yetis",
-    "type": "battle",
+    "type": "story",
     "icon": "🦍",
-    "provoked": true,
-    "text": "Young yetis are wrestling in the snow. They stop, look at {party}, and decide this is more fun.",
-    "onVictory": [],
-    "mobTable": [
-      "mountain_beasts"
+    "text": "Young yetis are wrestling in the snow below the path, rolling and roaring, too busy to notice {party}. Yet.",
+    "choices": [
+      {
+        "label": "Creep past",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 2,
+                "text": "{Party} slips by along the ridge.",
+                "effects": [
+                  {
+                    "type": "giveXp",
+                    "scale": 0.5
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "A cornice cracks under a boot, and every white head turns.",
+                "effects": [
+                  {
+                    "type": "startEncounter",
+                    "encounter": "pk_snows_yeti"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Watch them a while",
+        "text": "They wrestle like bear cubs, and they are learning where the soft spots are. So is {leader}.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "addBuff",
+            "buff": "keen_eyes",
+            "party": true
+          }
+        ]
+      },
+      {
+        "label": "Turn back and go round",
+        "text": "The long way, through deep snow.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "addBuff",
+            "buff": "chilled"
+          }
+        ]
+      }
     ],
-    "first": "yeti_youngling"
+    "id": "pk_snows_young_yetis"
   },
   {
     "id": "pk_snows_yeti",
@@ -1477,7 +1539,7 @@
     "text": "A roar that brings snow down off the rocks, and a full-grown yeti comes over the ridge, beating its chest.",
     "onVictory": [],
     "mobTable": [
-      "mountain_beasts"
+      "yeti_kin"
     ],
     "first": "yeti"
   },
@@ -1675,7 +1737,7 @@
     "text": "The air goes colder, if that's possible. Shapes of hoarfrost drift out of the ice wall, reaching.",
     "onVictory": [],
     "mobTable": [
-      "restless_dead"
+      "frost_dead"
     ],
     "first": "rime_wraith"
   },
@@ -1687,8 +1749,7 @@
     "text": "Ice Crawlers, skittering across the ceiling.",
     "onVictory": [],
     "mobTable": [
-      "mountain_beasts",
-      "crawling_insects"
+      "ice_crawlers"
     ],
     "first": "ice_crawler"
   },
@@ -1700,7 +1761,7 @@
     "text": "A yeti family's hall: a big female, and her young behind her. She does not want visitors.",
     "onVictory": [],
     "mobTable": [
-      "mountain_beasts"
+      "yeti_kin"
     ],
     "first": "yeti"
   },
@@ -1782,7 +1843,7 @@
     "text": "A shadow, then a scream, and a frost wyvern comes down out of the glare like a falling spear.",
     "onVictory": [],
     "mobTable": [
-      "mountain_beasts"
+      "crag_flyers"
     ],
     "first": "frost_wyvern"
   },
@@ -1794,7 +1855,7 @@
     "text": "A mammoth bull and his herd are crossing the ice. He sees {party}, lifts his trunk, and trumpets.",
     "onVictory": [],
     "mobTable": [
-      "mountain_beasts"
+      "highland_grazers"
     ],
     "first": "woolly_mammoth"
   },
@@ -1806,7 +1867,7 @@
     "text": "The ice under {party}'s feet is hollow, and full of Ice Crawlers.",
     "onVictory": [],
     "mobTable": [
-      "mountain_beasts"
+      "ice_crawlers"
     ],
     "first": "ice_crawler"
   },
@@ -2164,7 +2225,7 @@
     "text": "Picks ring in the dark ahead: skeletons in rotten miners' rags, still digging the Hollow King's tunnels. They turn round, all together.",
     "onVictory": [],
     "mobTable": [
-      "hollow_host"
+      "restless_dead"
     ],
     "first": "bone_tunneler"
   },
@@ -2176,7 +2237,7 @@
     "text": "The lamps gutter. Shapes come out of the walls, goblin-shaped and hollow.",
     "onVictory": [],
     "mobTable": [
-      "hollow_host"
+      "hollow_spirits"
     ],
     "first": "hollow_shade"
   },
@@ -2188,7 +2249,7 @@
     "text": "Something has been eating in the ossuary. More than one something. They look up.",
     "onVictory": [],
     "mobTable": [
-      "hollow_host"
+      "catacomb_dead"
     ]
   },
   {
@@ -2541,7 +2602,7 @@
       }
     ],
     "mobTable": [
-      "hollow_host"
+      "tithed_ranks"
     ]
   },
   {
@@ -2552,7 +2613,7 @@
     "text": "Faceless stone guardians drop from the battlements.",
     "onVictory": [],
     "mobTable": [
-      "hollow_host"
+      "citadel_stoneworks"
     ],
     "first": "citadel_gargoyle"
   },
@@ -2621,7 +2682,7 @@
     "text": "The Tithed along the walls step forward, all together, spears down.",
     "onVictory": [],
     "mobTable": [
-      "hollow_host"
+      "tithed_ranks"
     ]
   },
   {
@@ -2632,7 +2693,7 @@
     "text": "Arrows hiss down from the murder-holes, and the archers above shriek like crows.",
     "onVictory": [],
     "mobTable": [
-      "hollow_host"
+      "citadel_archers"
     ],
     "first": "bone_archer"
   },
@@ -2693,7 +2754,7 @@
     "text": "The bone racks rattle, and the Tithed step down out of them.",
     "onVictory": [],
     "mobTable": [
-      "hollow_host"
+      "tithed_ranks"
     ]
   },
   {
@@ -2753,7 +2814,7 @@
     "text": "Lich acolytes look up from a ledger, and the dead on the pages stand up.",
     "onVictory": [],
     "mobTable": [
-      "hollow_host"
+      "crown_wardens"
     ],
     "first": "lich_acolyte"
   },
@@ -2872,7 +2933,7 @@
     "text": "A chained dwarf ghost tears itself out of its niche, weeping ice, and raises its hammer. It doesn't want to.",
     "onVictory": [],
     "mobTable": [
-      "hollow_host"
+      "bound_ancestors"
     ],
     "first": "bound_ancestor"
   },
@@ -3113,7 +3174,7 @@
     "text": "Bell wights drift out of the snow, ringing.",
     "onVictory": [],
     "mobTable": [
-      "hollow_host"
+      "hollow_spirits"
     ],
     "first": "bell_wight"
   },
@@ -5627,9 +5688,9 @@
     "type": "battle",
     "icon": "🦴",
     "provoked": true,
-    "text": "Gnawbone raiders burst out from behind a boulder, shrieking, bone knives out, and a lot braver than they ought to be.",
+    "text": "Pawprints in the snow beside the road, then fresher ones, then a pale shape low on a boulder, tail twitching: something has been pacing {party} for a mile.",
     "mobTable": [
-      "gnawbone_tribe"
+      "snow_stalkers"
     ],
     "onVictory": []
   },
@@ -6067,35 +6128,168 @@
     ]
   },
   {
-    "id": "pk_ridge_hollow_eye_ambush",
-    "type": "battle",
+    "type": "storyChallenge",
+    "name": "White Eyes in the Pines",
     "icon": "👁️",
-    "provoked": true,
-    "text": "White-painted eyes in the pines, and then arrows. The Hollow Eye don't shout before they strike.",
-    "mobTable": [
-      "hollow_eye_clan"
+    "text": "White-painted eyes in the pines, and then arrows. The Hollow Eye don't shout before they strike, and they don't stay to fight fair.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "pk_ridge_hollow_eye_ambush_1",
+        "name": "Take cover",
+        "label": "Take cover",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Behind a trunk, fast.",
+        "onSuccess": {
+          "text": "Arrows thud into the bark."
+        },
+        "onFailure": {
+          "text": "An arrow finds a shoulder."
+        }
+      },
+      {
+        "id": "pk_ridge_hollow_eye_ambush_2",
+        "name": "Spot the archers",
+        "label": "Spot the archers",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Where are they?",
+        "onSuccess": {
+          "text": "There, in the crags: and they melt away now they're seen."
+        },
+        "onFailure": {
+          "text": "Nothing but pines."
+        }
+      }
     ],
-    "onVictory": []
+    "onSuccess": {
+      "text": "The ambushers fade back into the pines, leaving a quiver behind.",
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        },
+        {
+          "type": "rollLoot",
+          "table": "pk_finds"
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "The bugbears drop out of the trees with nets.",
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            3,
+            7
+          ],
+          "damageType": "piercing"
+        },
+        {
+          "type": "startEncounter",
+          "encounter": "pk_ridge_hollow_eye_hunt"
+        }
+      ]
+    },
+    "id": "pk_ridge_hollow_eye_ambush"
   },
   {
-    "id": "pk_ridge_legion_squad",
-    "type": "battle",
+    "type": "story",
     "icon": "⚔️",
-    "provoked": true,
-    "text": "An Iron Tusk squad, hunting Gnawbone foragers, finds {party} instead and doesn't care about the difference.",
-    "mobTable": [
-      "iron_tusk_legion"
+    "text": "An Iron Tusk squad comes over the rise, hunting Gnawbone foragers, and their decurion's spear swings round to {party}. \"Papers. Or tribe.\"",
+    "choices": [
+      {
+        "label": "Talk your way past",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 2,
+                "text": "The decurion is satisfied, barely, and waves {party} on.",
+                "effects": [
+                  {
+                    "type": "reputation",
+                    "faction": "iron_tusk_legion",
+                    "amount": 1
+                  },
+                  {
+                    "type": "giveXp",
+                    "scale": 0.5
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "\"Liars.\" The squad closes in, and the column behind it.",
+                "effects": [
+                  {
+                    "type": "startEncounter",
+                    "encounter": "pk_ridge_legion_column"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Pay the road-fine (8 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 8
+          }
+        ],
+        "text": "The decurion pockets it and stamps nothing.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 8
+          }
+        ]
+      },
+      {
+        "label": "Run for the pines",
+        "text": "A javelin or two, and then the trees.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "hurt",
+            "amount": [
+              2,
+              6
+            ],
+            "damageType": "piercing"
+          }
+        ]
+      }
     ],
-    "onVictory": []
+    "id": "pk_ridge_legion_squad"
   },
   {
     "id": "pk_ridge_mountain_beasts",
     "type": "battle",
     "icon": "🐏",
     "provoked": true,
-    "text": "Something has been feeding on the battlefields, and it has grown big and bold.",
+    "text": "Carrion birds have been feeding on the battlefields, and they have grown big and bold: they come down on {party} in a shrieking cloud.",
     "mobTable": [
-      "mountain_beasts"
+      "crag_flyers"
     ],
     "onVictory": []
   },
@@ -6469,15 +6663,73 @@
     ]
   },
   {
-    "id": "pk_canyon_raiders",
-    "type": "battle",
-    "icon": "👁️",
-    "provoked": true,
-    "text": "Hollow Eye raiders on ropes, swinging down the canyon wall, white-painted eyes and black arrows.",
-    "mobTable": [
-      "hollow_eye_clan"
+    "type": "storyChallenge",
+    "name": "Ropes on the Wall",
+    "icon": "🪢",
+    "text": "Ropes uncoil down the canyon wall ahead, and figures with white-painted eyes start to swing down them.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "pk_canyon_raiders_1",
+        "name": "Cut the ropes",
+        "label": "Cut the ropes",
+        "attribute": "dexterity",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Before they reach the bottom.",
+        "onSuccess": {
+          "text": "Two ropes cut, and a scream above."
+        },
+        "onFailure": {
+          "text": "Too high to reach."
+        }
+      },
+      {
+        "id": "pk_canyon_raiders_2",
+        "name": "Shout for the wardens",
+        "label": "Shout for the wardens",
+        "attribute": "charisma",
+        "difficulty": "easy",
+        "who": "choose",
+        "text": "Loud enough to reach the wall.",
+        "onSuccess": {
+          "text": "A horn answers, and crossbow bolts start to fly from the wall."
+        },
+        "onFailure": {
+          "text": "The canyon swallows the shout."
+        }
+      }
     ],
-    "onVictory": []
+    "onSuccess": {
+      "text": "The raiders climb back up and vanish over the rim.",
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        },
+        {
+          "type": "reputation",
+          "faction": "greyhelm_dwarves",
+          "amount": 1
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "They reach the bottom.",
+      "effects": [
+        {
+          "type": "startEncounter",
+          "encounter": "pk_canyon_hollow_eye_raid"
+        }
+      ]
+    },
+    "id": "pk_canyon_raiders"
   },
   {
     "id": "pk_canyon_rams",
@@ -6486,7 +6738,7 @@
     "provoked": true,
     "text": "Horned rams on the ledges above, and one of them comes down the wall in great bounds, head lowered.",
     "mobTable": [
-      "mountain_beasts"
+      "highland_grazers"
     ],
     "onVictory": []
   },
@@ -8164,9 +8416,10 @@
     "provoked": true,
     "text": "A white bear the size of a hut rises up on its hind legs between two ice towers.",
     "mobTable": [
-      "mountain_beasts"
+      "snow_stalkers"
     ],
-    "onVictory": []
+    "onVictory": [],
+    "first": "white_bear"
   },
   {
     "id": "pk_glacier_vent_garden",
@@ -8534,7 +8787,7 @@
     "provoked": true,
     "text": "A gang of the Tithed, roped together, shuffling down a tunnel with a wight driving them. It sees {party}.",
     "mobTable": [
-      "hollow_host"
+      "tithed_ranks"
     ],
     "onVictory": []
   },
@@ -8543,9 +8796,9 @@
     "type": "battle",
     "icon": "🦴",
     "provoked": true,
-    "text": "The ossuary wall moves: things made of goblin bones, scuttling.",
+    "text": "The ossuary wall moves: carrion beetles as big as dogs, and worse things, have been living on the bones down here.",
     "mobTable": [
-      "hollow_host"
+      "crawling_insects"
     ],
     "onVictory": []
   },
@@ -8764,7 +9017,7 @@
     "provoked": true,
     "text": "Wights stand guard along the road's last mile, one every hundred yards, and they turn their heads as {party} passes.",
     "mobTable": [
-      "hollow_host"
+      "crown_wardens"
     ],
     "onVictory": []
   },
@@ -8775,7 +9028,7 @@
     "provoked": true,
     "text": "The crows on the citadel road are big as dogs and fat on the Tithed, and they come down shrieking.",
     "mobTable": [
-      "mountain_beasts"
+      "crag_flyers"
     ],
     "onVictory": []
   },
@@ -8795,9 +9048,9 @@
     "type": "battle",
     "icon": "⛓️",
     "provoked": true,
-    "text": "Tithed who have broken their ropes and wandered off the road, mindless and hungry.",
+    "text": "Tithed who have broken their ropes and wandered off the road, gone hollow and hungry, and they have been eating each other.",
     "mobTable": [
-      "hollow_host"
+      "catacomb_dead"
     ],
     "onVictory": []
   },
@@ -9243,9 +9496,9 @@
     "type": "battle",
     "icon": "🛡️",
     "provoked": true,
-    "text": "Two Tithed sentries at an inner door, spears crossed, wake with a creak of old bone.",
+    "text": "The old Greyhelm sentries at an inner door, dead six hundred years, wake with a creak of bone.",
     "mobTable": [
-      "hollow_host"
+      "restless_dead"
     ],
     "onVictory": []
   },
@@ -9256,7 +9509,7 @@
     "provoked": true,
     "text": "A wight captain and its squad come out of a guardroom, armour rattling.",
     "mobTable": [
-      "hollow_host"
+      "crown_wardens"
     ],
     "onVictory": []
   },
@@ -9267,7 +9520,7 @@
     "provoked": true,
     "text": "Bone hounds, built of goblin and wolf, come loping down the gate-hall.",
     "mobTable": [
-      "hollow_host"
+      "bone_hounds"
     ],
     "onVictory": []
   },
@@ -9287,9 +9540,9 @@
     "type": "battle",
     "icon": "⛓️",
     "provoked": true,
-    "text": "A whole rank of the Tithed turns from the wall at once.",
+    "text": "In a side-hall, ghouls are feeding on the Tithed who fell in the gate-hall, and they don't like to share.",
     "mobTable": [
-      "hollow_host"
+      "catacomb_dead"
     ],
     "onVictory": []
   },
@@ -9300,7 +9553,7 @@
     "provoked": true,
     "text": "Carrion crows nesting in the murder-holes come down in a shrieking cloud.",
     "mobTable": [
-      "mountain_beasts"
+      "crag_flyers"
     ],
     "onVictory": []
   },
@@ -9613,9 +9866,9 @@
     "type": "battle",
     "icon": "🥁",
     "provoked": true,
-    "text": "Sergeant Rattlejaw's drum beats, and the drill-yard full of Tithed turns as one toward {party}.",
+    "text": "Sergeant Rattlejaw's drum beats, and the wights who drill the Tithed turn from the yard toward {party}.",
     "mobTable": [
-      "hollow_host"
+      "crown_wardens"
     ],
     "onVictory": []
   },
@@ -9624,9 +9877,9 @@
     "type": "battle",
     "icon": "⚔️",
     "provoked": true,
-    "text": "Wight sergeants, walking the racks with whips of chain, find something new to drill.",
+    "text": "The wight sergeants keep bone hounds on chains to bring in stragglers. The chains come off.",
     "mobTable": [
-      "hollow_host"
+      "bone_hounds"
     ],
     "onVictory": []
   },
@@ -9637,29 +9890,94 @@
     "provoked": true,
     "text": "A collapsed rack spills bones across the floor, and the bones pull themselves together into something with too many arms.",
     "mobTable": [
-      "hollow_host"
+      "catacomb_dead"
     ],
     "onVictory": []
   },
   {
-    "id": "pk_hc_barracks_archers",
-    "type": "battle",
+    "type": "storyChallenge",
+    "name": "The Arrow Gallery",
     "icon": "🏹",
-    "provoked": true,
-    "text": "Skeletal archers on a gallery above the barracks, nocking black arrows.",
-    "mobTable": [
-      "hollow_host"
+    "text": "Skeletal archers stand on a gallery above the barracks floor, and the only way across is under them.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "pk_hc_barracks_archers_1",
+        "name": "Time the volleys",
+        "label": "Time the volleys",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "They loose together.",
+        "onSuccess": {
+          "text": "Between volleys: go!"
+        },
+        "onFailure": {
+          "text": "Halfway when the next one comes."
+        }
+      },
+      {
+        "id": "pk_hc_barracks_archers_2",
+        "name": "Run",
+        "label": "Run",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Across the open floor.",
+        "onSuccess": {
+          "text": "Under the far arch."
+        },
+        "onFailure": {
+          "text": "An arrow finds its mark."
+        }
+      }
     ],
-    "onVictory": []
+    "onSuccess": {
+      "text": "Across. Under the gallery, a quiver and a purse someone dropped.",
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        },
+        {
+          "type": "rollLoot",
+          "table": "pk_ossuary_finds"
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "Too slow, and the archers come down.",
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            4,
+            8
+          ],
+          "damageType": "piercing"
+        },
+        {
+          "type": "startEncounter",
+          "encounter": "pk_hc_murder_holes"
+        }
+      ]
+    },
+    "id": "pk_hc_barracks_archers"
   },
   {
     "id": "pk_hc_barracks_ghouls",
     "type": "battle",
     "icon": "🧟",
     "provoked": true,
-    "text": "Ghouls in the mess-hall, gnawing at what the Tithed don't need any more.",
+    "text": "The mess-hall's dead cooks and servers, Greyhelm once, shamble out from behind the tables.",
     "mobTable": [
-      "hollow_host"
+      "restless_dead"
     ],
     "onVictory": []
   },
@@ -9970,15 +10288,69 @@
     ]
   },
   {
-    "id": "pk_hc_ledger_keepers",
-    "type": "battle",
+    "type": "story",
     "icon": "📚",
-    "provoked": true,
-    "text": "Lich acolytes at a lectern look up, ink on their bony fingers, and start to read aloud.",
-    "mobTable": [
-      "hollow_host"
+    "text": "Two lich acolytes bend over a lectern, reading names aloud in dry voices, too absorbed to look up.",
+    "choices": [
+      {
+        "label": "Creep past the shelves",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 2,
+                "text": "Past, unseen.",
+                "effects": [
+                  {
+                    "type": "giveXp",
+                    "scale": 0.5
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "A floorboard. They look up.",
+                "effects": [
+                  {
+                    "type": "startEncounter",
+                    "encounter": "pk_hc_acolytes"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Listen to the names",
+        "text": "A long list, tribe by tribe. One of the names makes the acolytes stop, argue, and cross it out: escaped.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "giveXp",
+            "scale": 1
+          }
+        ]
+      },
+      {
+        "label": "Attack while they're reading",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "focused"
+          },
+          {
+            "type": "startEncounter",
+            "encounter": "pk_hc_acolytes"
+          }
+        ]
+      }
     ],
-    "onVictory": []
+    "id": "pk_hc_ledger_keepers"
   },
   {
     "id": "pk_hc_paper_dead",
@@ -9987,7 +10359,7 @@
     "provoked": true,
     "text": "Pages tear out of a ledger and fold themselves into shapes, and the shapes have teeth.",
     "mobTable": [
-      "hollow_host"
+      "paper_and_ink"
     ],
     "onVictory": []
   },
@@ -9996,9 +10368,9 @@
     "type": "battle",
     "icon": "🖋️",
     "provoked": true,
-    "text": "Wight clerks, quills in their hands like knives, come out from behind the shelves.",
+    "text": "Tithed scribes shackled to their desks, quills still in their hands, rise with their chains rattling.",
     "mobTable": [
-      "hollow_host"
+      "tithed_ranks"
     ],
     "onVictory": []
   },
@@ -10007,9 +10379,9 @@
     "type": "battle",
     "icon": "🔢",
     "provoked": true,
-    "text": "A whole aisle of the Tithed, standing in rows to be counted, are counted, and attack.",
+    "text": "The aisle fills with the counted: shades of every name in the ledgers, whispering their numbers.",
     "mobTable": [
-      "hollow_host"
+      "hollow_spirits"
     ],
     "onVictory": []
   },
@@ -10025,15 +10397,76 @@
     "onVictory": []
   },
   {
-    "id": "pk_hc_ink_wraiths",
-    "type": "battle",
+    "type": "storyChallenge",
+    "name": "The Ink Flood",
     "icon": "🖤",
-    "provoked": true,
-    "text": "Wraiths made of spilled ink rise out of the floor.",
-    "mobTable": [
-      "hollow_host"
+    "text": "An inkwell cracks, and then another, and a black flood pours across the floor, rising, with shapes moving in it.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "pk_hc_ink_wraiths_1",
+        "name": "Climb the shelves",
+        "label": "Climb the shelves",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Up, above the ink.",
+        "onSuccess": {
+          "text": "Up on the shelves, and along them."
+        },
+        "onFailure": {
+          "text": "A slip, and into the black."
+        }
+      },
+      {
+        "id": "pk_hc_ink_wraiths_2",
+        "name": "Hold your breath",
+        "label": "Hold your breath",
+        "attribute": "constitution",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Wading through.",
+        "onSuccess": {
+          "text": "Out the other side."
+        },
+        "onFailure": {
+          "text": "A mouthful of ink, and names in {leader}'s head."
+        }
+      }
     ],
-    "onVictory": []
+    "onSuccess": {
+      "text": "The flood drains away into the floor, leaving the shelves stained and something glinting on a high one.",
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        },
+        {
+          "type": "rollLoot",
+          "table": "pk_citadel_spoils"
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "The shapes in the ink rise up.",
+      "effects": [
+        {
+          "type": "addBuff",
+          "buff": "shadowed"
+        },
+        {
+          "type": "startEncounter",
+          "encounter": "pk_hc_paper_dead"
+        }
+      ]
+    },
+    "id": "pk_hc_ink_wraiths"
   },
   {
     "id": "pk_hc_fallen_shelf",
@@ -10347,7 +10780,7 @@
     "provoked": true,
     "text": "The faceless statues step down off their plinths.",
     "mobTable": [
-      "constructs"
+      "citadel_stoneworks"
     ],
     "onVictory": []
   },
@@ -10358,7 +10791,7 @@
     "provoked": true,
     "text": "Wight jailers, keys at their belts, walking the galleries to check the chains.",
     "mobTable": [
-      "hollow_host"
+      "crown_wardens"
     ],
     "onVictory": []
   },
@@ -10367,9 +10800,9 @@
     "type": "battle",
     "icon": "👻",
     "provoked": true,
-    "text": "Ghosts whose chains have worn thin, mad with six hundred years of it, come screaming out of their niches.",
+    "text": "Shades whose names have worn away, mad with six hundred years of it, come screaming out of the empty niches.",
     "mobTable": [
-      "hollow_host"
+      "hollow_spirits"
     ],
     "onVictory": []
   },
@@ -10380,7 +10813,7 @@
     "provoked": true,
     "text": "A squad of the Tithed in Greyhelm armour stolen from the dead.",
     "mobTable": [
-      "hollow_host"
+      "tithed_ranks"
     ],
     "onVictory": []
   },
@@ -10402,7 +10835,7 @@
     "provoked": true,
     "text": "A tangle of broken chains and the bones of everyone who tried to free a ghost, knitted into one thing.",
     "mobTable": [
-      "hollow_host"
+      "catacomb_dead"
     ],
     "onVictory": []
   },
@@ -10712,7 +11145,7 @@
     "provoked": true,
     "text": "Wights hauling on the bell-ropes stop, and let go, and come for {party}.",
     "mobTable": [
-      "hollow_host"
+      "crown_wardens"
     ],
     "onVictory": []
   },
@@ -10721,9 +11154,9 @@
     "type": "battle",
     "icon": "🦅",
     "provoked": true,
-    "text": "Things nesting in the roofless tower, half bird and half bone, come shrieking down.",
+    "text": "Things nesting in the roofless tower come shrieking down: ravens, condors, and a wyvern that has learned the bell means food.",
     "mobTable": [
-      "mountain_beasts"
+      "crag_flyers"
     ],
     "onVictory": []
   },
@@ -10734,7 +11167,7 @@
     "provoked": true,
     "text": "Snow blowing through the aerie gathers itself into wraiths.",
     "mobTable": [
-      "hollow_host"
+      "frost_dead"
     ],
     "onVictory": []
   },
@@ -10743,9 +11176,9 @@
     "type": "battle",
     "icon": "🗿",
     "provoked": true,
-    "text": "The gargoyles on the bell-frame stir.",
+    "text": "Skeletal archers stand on the bell-frame high above, and at a toll of the bell, they draw.",
     "mobTable": [
-      "constructs"
+      "citadel_archers"
     ],
     "onVictory": []
   },
@@ -10754,9 +11187,9 @@
     "type": "battle",
     "icon": "⚔️",
     "provoked": true,
-    "text": "The bell-guard: wights in black armour, the King's own.",
+    "text": "The old bell-guard: skeletons in rotten Greyhelm mail, who stood their watch until they died, and stand it still.",
     "mobTable": [
-      "hollow_host"
+      "restless_dead"
     ],
     "onVictory": []
   },
@@ -10767,7 +11200,7 @@
     "provoked": true,
     "text": "The bell hums, and in the hum the Tithed rise from the snow on the floor.",
     "mobTable": [
-      "hollow_host"
+      "tithed_ranks"
     ],
     "onVictory": []
   },
@@ -11073,7 +11506,7 @@
     "provoked": true,
     "text": "Crag eagles and ravens are squabbling over something the slide uncovered, and they turn on {party} as one.",
     "mobTable": [
-      "mountain_beasts"
+      "crag_flyers"
     ],
     "onVictory": []
   },
@@ -11084,7 +11517,7 @@
     "provoked": true,
     "text": "A snow leopard is crouched on a boulder above the terrace, watching. It has been watching for a while.",
     "mobTable": [
-      "mountain_beasts"
+      "snow_stalkers"
     ],
     "onVictory": []
   },
@@ -11656,6 +12089,60 @@
             "buff": "unlucky"
           }
         ]
+      }
+    ]
+  },
+  {
+    "id": "pk_road_lantern_pilgrims",
+    "type": "story",
+    "icon": "🏮",
+    "text": "A line of goblin pilgrims in grey, Pale Lantern acolytes, shuffling up the road with paper lanterns, chanting the names of the Tithed.",
+    "choices": [
+      {
+        "label": "Walk with them a while",
+        "text": "Their chant is slow, and the road is easier for it. At the turn they bless {party} and go on.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "addBuff",
+            "buff": "lantern_ward",
+            "party": true
+          },
+          {
+            "type": "reputation",
+            "faction": "pale_lanterns",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Give them coin for oil (3 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 3
+          }
+        ],
+        "text": "They bow, and a lantern is lit for {leader}'s own dead.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 3
+          },
+          {
+            "type": "reputation",
+            "faction": "pale_lanterns",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Pass them by"
       }
     ]
   }

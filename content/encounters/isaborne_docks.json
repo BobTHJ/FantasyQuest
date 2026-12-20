@@ -2032,7 +2032,7 @@
       }
     ],
     "mobTable": [
-      "shore_creatures"
+      "crabs"
     ],
     "first": "giant_crab"
   },
@@ -2968,8 +2968,7 @@
     "icon": "🐟",
     "text": "Something with gills and too many teeth heaves itself out of a pool.",
     "mobTable": [
-      "brine_cult",
-      "shore_creatures"
+      "deep_things"
     ]
   },
   {
@@ -5206,9 +5205,9 @@
     "type": "battle",
     "icon": "🪼",
     "provoked": true,
-    "text": "The water round the pier legs has gone milky with a bloom of great jellies, and something bigger is moving through them, up the ladder.",
+    "text": "The water round the pier legs has gone milky with a bloom of great jellies, and the tide is lifting them right up onto the landing stage.",
     "mobTable": [
-      "shore_creatures"
+      "jellyfish"
     ],
     "onVictory": []
   },
@@ -5219,7 +5218,7 @@
     "provoked": true,
     "text": "A rope tied off at the rail jerks tight, and something with arms comes climbing up it.",
     "mobTable": [
-      "shore_creatures"
+      "deep_things"
     ],
     "onVictory": []
   },
@@ -6192,21 +6191,72 @@
     "provoked": true,
     "text": "The cave floor is a field of broken shell, and in the middle of it something enormous is moulting. It is not pleased to have visitors.",
     "mobTable": [
-      "shore_creatures"
+      "crabs"
     ],
     "onVictory": []
   },
   {
-    "id": "caves_choir_procession",
-    "type": "battle",
+    "type": "story",
     "icon": "🕯️",
-    "provoked": true,
-    "text": "Green lanterns, a low chant, and a procession of the Choir leading something drowned and shuffling deeper into the dark. They turn as one.",
-    "mobTable": [
-      "brine_cult",
-      "drowned_dead"
+    "text": "Green lanterns, a low chant, and a procession of the Choir leading something drowned and shuffling deeper into the dark. They haven't seen {party}.",
+    "choices": [
+      {
+        "label": "Follow them",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 1,
+                "text": "Down to a pool where they leave an offering, and go. {Party} takes it.",
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "sea_cave_salvage"
+                  },
+                  {
+                    "type": "giveXp",
+                    "scale": 1
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "A lantern swings round. They have seen {party} after all.",
+                "effects": [
+                  {
+                    "type": "startEncounter",
+                    "encounter": "caves_acolytes"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Listen to the chant",
+        "text": "Words about the tide, and a name that isn't spoken in the city.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          },
+          {
+            "type": "addBuff",
+            "buff": "dazed"
+          }
+        ]
+      },
+      {
+        "label": "Let them pass"
+      }
     ],
-    "onVictory": []
+    "id": "caves_choir_procession"
   },
   {
     "id": "caves_skiff_timbers",

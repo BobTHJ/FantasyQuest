@@ -2129,7 +2129,7 @@
       }
     ],
     "mobTable": [
-      "mire_dwellers"
+      "bog_vermin"
     ]
   },
   {
@@ -2354,7 +2354,7 @@
     "text": "A log in the shallows opens its eyes, then its jaws.",
     "onVictory": [],
     "mobTable": [
-      "mire_dwellers"
+      "mire_reptiles"
     ],
     "first": "mire_crocodile"
   },
@@ -3077,7 +3077,7 @@
     "text": "Glowing lizards slither out of a lava pool, hissing.",
     "onVictory": [],
     "mobTable": [
-      "cinder_court"
+      "salamanders"
     ]
   },
   {
@@ -7789,15 +7789,52 @@
     "onVictory": []
   },
   {
-    "id": "sb_cinder_patrol",
-    "type": "battle",
+    "type": "story",
     "icon": "🔥",
-    "provoked": true,
-    "text": "A line of burning figures marches across the black rock, leaving glowing footprints: a patrol of the Cinder Court, and it has seen {party}.",
-    "mobTable": [
-      "cinder_court"
+    "text": "A line of burning figures marches across the black rock, leaving glowing footprints: a patrol of the Cinder Court, heading for the steam vents to make war.",
+    "choices": [
+      {
+        "label": "Stand aside and bow",
+        "text": "The fire-herald at the front inclines its head. The Court remembers manners.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "cinder_court",
+            "amount": 1
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Warn the steam spirits",
+        "text": "{Leader} throws a stone into the nearest vent. The steam boils up in alarm: the Tide is ready when the patrol arrives. The fire-herald saw who did it.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "hissing_tide",
+            "amount": 2
+          },
+          {
+            "type": "reputation",
+            "faction": "cinder_court",
+            "amount": -2
+          }
+        ]
+      },
+      {
+        "label": "Get in their way",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "sb_elemental_rift"
+          }
+        ]
+      }
     ],
-    "onVictory": []
+    "id": "sb_cinder_patrol"
   },
   {
     "id": "sb_thin_crust",

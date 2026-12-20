@@ -41,7 +41,7 @@
       }
     ],
     "mobTable": [
-      "shore_creatures"
+      "crabs"
     ]
   },
   {
@@ -62,7 +62,7 @@
       }
     ],
     "mobTable": [
-      "shore_creatures"
+      "deep_things"
     ],
     "first": "kelp_lurker"
   },
@@ -74,7 +74,7 @@
     "text": "The party's pack smells of fish. Within moments, the sky is full of screaming gulls, and they are not asking politely.",
     "onVictory": [],
     "mobTable": [
-      "shore_creatures"
+      "sea_birds"
     ]
   },
   {
@@ -1770,15 +1770,80 @@
     ]
   },
   {
-    "id": "shore_great_crab",
-    "type": "battle",
+    "type": "storyChallenge",
+    "name": "The Boulder Crab",
     "icon": "🦀",
-    "provoked": true,
-    "text": "A boulder on the beach unfolds a pair of claws as big as doors.",
-    "mobTable": [
-      "shore_creatures"
+    "text": "A boulder on the beach unfolds a pair of claws as big as doors, and settles across the only path round the point.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "sgc_1",
+        "name": "Watch its eyes",
+        "label": "Watch its eyes",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "When does it look away?",
+        "onSuccess": {
+          "text": "It turns its stalks to the sea. Now."
+        },
+        "onFailure": {
+          "text": "It never seems to look away."
+        }
+      },
+      {
+        "id": "sgc_2",
+        "name": "Creep past",
+        "label": "Creep past",
+        "attribute": "dexterity",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Along the waterline, behind its back.",
+        "onSuccess": {
+          "text": "Past, and away up the beach."
+        },
+        "onFailure": {
+          "text": "A pebble skitters. The claws swing round."
+        }
+      }
     ],
-    "onVictory": []
+    "onSuccess": {
+      "text": "Behind the crab, where it was guarding, the tide has left a little hoard of wrack.",
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        },
+        {
+          "type": "rollLoot",
+          "table": "shore_storm_wrack"
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "The crab clamps on, and its smaller kin come scuttling to help.",
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            3,
+            7
+          ],
+          "damageType": "piercing"
+        },
+        {
+          "type": "startEncounter",
+          "encounter": "shore_crab_scuttle"
+        }
+      ]
+    },
+    "id": "shore_great_crab"
   },
   {
     "id": "shore_dune_camp",

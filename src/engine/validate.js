@@ -1228,6 +1228,9 @@ export function validate(db, { onRef = null } = {}) {
       else checkXp(x, where(x), false);
     }
   }
+  // Two always-on fights in one explorable area that roll on the same monsters are really one fight: give each its own
+  // pool (its own mob table(s); a boss "first" also makes it distinct).
+  for (const [locId, groups] of Object.entries(sameFights(db))) for (const ids of groups) warnings.push(`locations (${locId}): fights ${ids.join(', ')} roll on the same monsters; give each its own mob table`);
   return { errors, warnings, notes: varietyNotes(db) };
 }
 
@@ -1251,6 +1254,32 @@ export function encounterKind(db, e) {
   if (e.npc) return 'npc';
   if (e.stranger) return 'recruit';
   return 'interaction';
+}
+
+/** A battle's monster pool, for comparing fights: its mob tables, own rows, fixed monsters, and a boss it always starts with. */
+export function fightSignature(db, e) {
+  const tables = (Array.isArray(e.mobTable) ? e.mobTable : e.mobTable ? [e.mobTable] : []).slice().sort().join('+');
+  const rows = (Array.isArray(e.table) ? e.table : []).map((r) => r.id).sort().join(',');
+  const fixed = (e.monsters ?? []).map((m) => m.id ?? m).sort().join(',');
+  const boss = e.first && (db.monsters?.[e.first]?.rank === 'boss' || db.monsters?.[e.first]?.unique) ? e.first : '';
+  return [tables, rows && `T:${rows}`, fixed && `F:${fixed}`, boss && `B:${boss}`].filter(Boolean).join(' | ');
+}
+/** { locationId: [[fight ids with the same pool], …] } for always-on fights in explorable areas. */
+export function sameFights(db) {
+  const out = {};
+  for (const loc of Object.values(db.locations ?? {})) {
+    if (loc.explorable === false || loc.dungeon) continue;
+    const bySig = new Map();
+    for (const r of loc.encounters ?? []) {
+      const e = db.encounters?.[r.id];
+      if (e?.type !== 'battle' || r.conditions?.length || e.conditions?.length || e.once) continue;
+      const k = fightSignature(db, e); if (!k) continue;
+      const ids = bySig.get(k) ?? []; if (!ids.includes(e.id)) ids.push(e.id); bySig.set(k, ids);
+    }
+    const dups = [...bySig.values()].filter((ids) => ids.length > 1);
+    if (dups.length) out[loc.id] = dups;
+  }
+  return out;
 }
 
 function varietyNotes(db) {

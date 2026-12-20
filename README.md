@@ -82,6 +82,11 @@ can still bring a higher-level kind now and then: that's intended.
 - **The mix of encounter types** (by weight, relative to the area's usual row; *common* ≈ that weight, *uncommon* ≈
   0.6×, *rare* ≈ 0.3×):
   - **Monster fights** (on the area's mob tables): common in wild areas, rare in civilized ones (towns, city districts).
+    Every fight in an area needs its **own pool of monsters**: two fights that roll on the same mob table(s) are really
+    one fight. Give each its own table (split a broad table into themed ones, e.g. `mountain_beasts` →
+    `highland_grazers`, `snow_stalkers`, `crag_flyers`, `yeti_kin`, `ice_crawlers`; add monsters to fill a new table's
+    level spread). A boss `"first"` also makes a fight distinct. The validator warns about always-on fights in one area
+    with the same pool.
   - **Gathering spots:** common.
   - **Story challenges:** uncommon. **Hazards and traps** (a bad crossing, a tripwire, thin ice) are a kind of challenge
     and a good choice for wild areas.

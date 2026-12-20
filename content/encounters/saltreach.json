@@ -16,12 +16,11 @@
     "type": "battle",
     "icon": "🦂",
     "provoked": false,
-    "text": "The sand by the road heaves, and a giant scorpion pulls itself out, claws open.",
+    "text": "Vultures have been following the caravans down the switchbacks, and now they have stopped waiting for something to die.",
     "onVictory": [],
     "mobTable": [
-      "desert_beasts"
-    ],
-    "first": "giant_scorpion"
+      "desert_raptors"
+    ]
   },
   {
     "id": "sunward_scorpions",
@@ -31,7 +30,7 @@
     "text": "Giant scorpions scuttle out from under a slab of red rock, stingers high.",
     "onVictory": [],
     "mobTable": [
-      "desert_beasts"
+      "scorpions"
     ]
   },
   {
@@ -92,7 +91,7 @@
       }
     ],
     "mobTable": [
-      "desert_outlaws"
+      "nestors_crew"
     ]
   },
   {
@@ -792,47 +791,22 @@
   {
     "id": "well_storyteller",
     "type": "story",
-    "icon": "📜",
-    "text": "In the shade of the well-house an old storyteller is telling the tale of the Sun-King of Solace and the jewel that burned his city to glass. The crowd is rapt. His bowl is nearly empty.",
+    "icon": "🔥",
+    "text": "At dusk, an old Clan storyteller sits by a fire in the square, telling children about the Solari: sun-kings who made glass from sand with a jewel of living fire, until the fire woke and ate their city.",
     "choices": [
       {
-        "label": "Listen, and tip (2 gold)",
-        "conditions": [
-          {
-            "type": "hasItem",
-            "item": "gold",
-            "count": 2
-          }
-        ],
-        "text": "The story ends with the Sun-King walking into the fire, and something about where the jewel fell. Worth knowing, out on the Flats.",
+        "label": "Listen to the end",
+        "text": "\"And the fire went to sleep under the glass,\" the old man finishes, \"and it is sleeping still. So walk softly on the Flats, little ones.\" The children giggle. The old man doesn't.",
         "effects": [
-          {
-            "type": "takeItem",
-            "item": "gold",
-            "count": 2
-          },
-          {
-            "type": "giveXp",
-            "scale": 1
-          }
-        ]
-      },
-      {
-        "label": "Listen from the back",
-        "text": "Most of it, anyway, until the bowl comes round.",
-        "effects": [
-          {
-            "type": "spendTu",
-            "amount": 1
-          },
           {
             "type": "giveXp",
             "scale": 0.5
+          },
+          {
+            "type": "setFlag",
+            "flag": "heard_solari_tale"
           }
         ]
-      },
-      {
-        "label": "Move along"
       }
     ]
   },
@@ -934,7 +908,7 @@
       }
     ],
     "mobTable": [
-      "gnoll_horde"
+      "gnoll_warband"
     ]
   },
   {
@@ -978,7 +952,7 @@
       }
     ],
     "mobTable": [
-      "gnoll_horde"
+      "bonecaller_cult"
     ],
     "first": "gnoll_bonecaller"
   },
@@ -987,7 +961,7 @@
     "type": "battle",
     "icon": "🐗",
     "provoked": false,
-    "text": "A gnoll brute steps out of a canyon mouth and roars a challenge, its pack fanning out behind.",
+    "text": "A gnoll brute comes out of a canyon mouth on the back of a hyena the size of a horse, roaring a challenge, and the rest of the riders come behind it.",
     "onVictory": [
       {
         "type": "if",
@@ -1023,7 +997,7 @@
       }
     ],
     "mobTable": [
-      "gnoll_horde"
+      "hyena_riders"
     ],
     "first": "gnoll_brute"
   },
@@ -1508,20 +1482,73 @@
     "text": "The crust bulges, cracks, and a sand drake bursts up under {party} jaws first.",
     "onVictory": [],
     "mobTable": [
-      "desert_beasts"
+      "sand_drakes"
     ],
     "first": "sand_drake"
   },
   {
-    "id": "flats_drakes",
-    "type": "battle",
+    "type": "storyChallenge",
+    "name": "Racing Ridges",
     "icon": "🦎",
-    "provoked": false,
-    "text": "Ridges of sand race toward {party} across the Flats, closing fast.",
-    "onVictory": [],
-    "mobTable": [
-      "desert_beasts"
-    ]
+    "text": "Ridges of sand race toward {party} across the Flats, closing fast: a pack of drakes, swimming under the crust.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "flats_drakes_1",
+        "name": "See which way they turn",
+        "label": "See which way they turn",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "They follow the vibrations.",
+        "onSuccess": {
+          "text": "They're circling left. Go right."
+        },
+        "onFailure": {
+          "text": "They're everywhere."
+        }
+      },
+      {
+        "id": "flats_drakes_2",
+        "name": "Get onto hard glass",
+        "label": "Get onto hard glass",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Where they can't burrow.",
+        "onSuccess": {
+          "text": "Onto a sheet of glass, and the ridges circle and give up."
+        },
+        "onFailure": {
+          "text": "Not fast enough."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The drakes lose interest and sink away into the salt.",
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "The crust bursts open under {party}.",
+      "effects": [
+        {
+          "type": "startEncounter",
+          "encounter": "flats_sand_drake"
+        }
+      ]
+    },
+    "id": "flats_drakes"
   },
   {
     "id": "flats_convoy_raid",
@@ -2282,13 +2309,26 @@
   {
     "id": "flats_clan_raiders",
     "type": "battle",
-    "icon": "🐎",
+    "icon": "🦤",
     "provoked": true,
-    "text": "Riders come out of the glare at a gallop, scarves over their faces, lances low. They don't ask questions; out here, strangers on the Flats are Company until proven otherwise.",
+    "text": "Clan riders come out of the glare at a gallop, spears lowered: word has got round whose side {party} is on.",
+    "onVictory": [
+      {
+        "type": "reputation",
+        "faction": "saltreach_company",
+        "amount": 100
+      }
+    ],
+    "conditions": [
+      {
+        "type": "questGoal",
+        "quest": "sr_company_charter",
+        "goal": 1
+      }
+    ],
     "mobTable": [
       "sirocco_clans"
-    ],
-    "onVictory": []
+    ]
   },
   {
     "id": "clans_on_the_water",
@@ -2883,7 +2923,7 @@
       }
     ],
     "mobTable": [
-      "desert_outlaws"
+      "river_reavers"
     ]
   },
   {
@@ -2894,7 +2934,7 @@
     "text": "A log in a brown pool opens its eyes.",
     "onVictory": [],
     "mobTable": [
-      "desert_beasts"
+      "mire_reptiles"
     ],
     "first": "gorge_crocodile"
   },
@@ -3880,7 +3920,7 @@
       }
     ],
     "mobTable": [
-      "solace_tombs"
+      "solari_scarabs"
     ]
   },
   {
@@ -3897,7 +3937,7 @@
       }
     ],
     "mobTable": [
-      "solace_tombs"
+      "glass_guardians"
     ]
   },
   {
@@ -3913,7 +3953,7 @@
       }
     ],
     "mobTable": [
-      "solace_tombs"
+      "solari_court"
     ]
   },
   {
@@ -3924,7 +3964,7 @@
     "text": "The sand in a sunken plaza ripples, and sand drakes surge up out of it.",
     "onVictory": [],
     "mobTable": [
-      "desert_beasts"
+      "sand_drakes"
     ]
   },
   {
@@ -6602,7 +6642,7 @@
     "provoked": true,
     "text": "Something tall and glittering is walking across the Flats, light pouring through it: one of the old city's guardians, wandered far from home and still on duty.",
     "mobTable": [
-      "solace_tombs"
+      "glass_guardians"
     ],
     "onVictory": []
   },
@@ -6613,7 +6653,7 @@
     "provoked": true,
     "text": "The salt crust cracks in a ring round {party}, and scorpions push up out of it, pale as the salt.",
     "mobTable": [
-      "desert_beasts"
+      "scorpions"
     ],
     "onVictory": []
   },
@@ -6970,7 +7010,7 @@
     "provoked": true,
     "text": "The ledge narrows past a nest-rock, and the giant vultures sitting on it don't like that at all.",
     "mobTable": [
-      "desert_beasts"
+      "desert_raptors"
     ],
     "onVictory": []
   },
@@ -7281,24 +7321,81 @@
     ]
   },
   {
-    "id": "solace_tomb_guard",
-    "type": "battle",
+    "type": "storyChallenge",
+    "name": "The Tomb Guard",
     "icon": "🛡️",
-    "provoked": true,
-    "text": "Sand pours out of an archway as something steps through it: a tomb guard in bronze, still guarding a door that isn't there any more.",
-    "mobTable": [
-      "solace_tombs"
+    "text": "Sand pours out of an archway as something steps through it: a tomb guard in bronze, still guarding a door that isn't there any more. It raises its spear, and waits for the password.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "solace_tomb_guard_1",
+        "name": "Remember the Solari greeting",
+        "label": "Remember the Solari greeting",
+        "attribute": "intelligence",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "The murals showed it.",
+        "onSuccess": {
+          "text": "Hand to heart, palm to the sun. It lowers its spear."
+        },
+        "onFailure": {
+          "text": "Wrong hand."
+        }
+      },
+      {
+        "id": "solace_tomb_guard_2",
+        "name": "Hold its gaze",
+        "label": "Hold its gaze",
+        "attribute": "charisma",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Act like you belong.",
+        "onSuccess": {
+          "text": "It steps aside."
+        },
+        "onFailure": {
+          "text": "It isn't fooled."
+        }
+      }
     ],
-    "onVictory": []
+    "onSuccess": {
+      "text": "The guard steps back into its archway. Behind it, the offerings it guarded.",
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        },
+        {
+          "type": "rollLoot",
+          "table": "solace_finds"
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "The guard attacks, and the dead of the court wake to help it.",
+      "effects": [
+        {
+          "type": "startEncounter",
+          "encounter": "solace_courtiers"
+        }
+      ]
+    },
+    "id": "solace_tomb_guard"
   },
   {
     "id": "solace_plaza_beasts",
     "type": "battle",
     "icon": "🦂",
     "provoked": true,
-    "text": "A sunken plaza where the shade is deep and cool, and something has made its lair in it.",
+    "text": "A sunken plaza where the shade is deep and cool, and the scorpions have made it their nest.",
     "mobTable": [
-      "desert_beasts"
+      "scorpions"
     ],
     "onVictory": []
   },
@@ -7745,6 +7842,138 @@
           {
             "type": "giveXp",
             "scale": 0.5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "well_square_storyteller",
+    "type": "story",
+    "icon": "📜",
+    "text": "In the shade of the well-house an old storyteller is telling the tale of the Sun-King of Solace and the jewel that burned his city to glass. The crowd is rapt. His bowl is nearly empty.",
+    "choices": [
+      {
+        "label": "Listen, and tip (2 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 2
+          }
+        ],
+        "text": "The story ends with the Sun-King walking into the fire, and something about where the jewel fell. Worth knowing, out on the Flats.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 2
+          },
+          {
+            "type": "giveXp",
+            "scale": 1
+          }
+        ]
+      },
+      {
+        "label": "Listen from the back",
+        "text": "Most of it, anyway, until the bowl comes round.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Move along"
+      }
+    ]
+  },
+  {
+    "id": "flats_clan_outriders",
+    "type": "story",
+    "icon": "🐎",
+    "text": "Riders come out of the glare at a gallop, scarves over their faces, lances low, and circle {party} without a word. Out here, strangers on the Flats are Company until proven otherwise.",
+    "choices": [
+      {
+        "label": "Parley",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 2,
+                "text": "{Leader} shows empty hands and speaks of the road. The leader of the riders lowers her lance, and shares a mouthful of water.",
+                "effects": [
+                  {
+                    "type": "reputation",
+                    "faction": "sirocco_clans",
+                    "amount": 1
+                  },
+                  {
+                    "type": "heal",
+                    "fraction": 0.1
+                  },
+                  {
+                    "type": "giveXp",
+                    "scale": 1
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "The riders don't believe a word, and ride off with a warning: next time, lances first.",
+                "effects": [
+                  {
+                    "type": "reputation",
+                    "faction": "sirocco_clans",
+                    "amount": -1
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Offer a gift (5 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 5
+          }
+        ],
+        "text": "Coin for the Clans' wells. The riders take it, and leave {party} a token for the next patrol.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 5
+          },
+          {
+            "type": "reputation",
+            "faction": "sirocco_clans",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Hold your ground and wait",
+        "text": "An hour in the sun, circled by riders, until they lose interest.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "addBuff",
+            "buff": "parched"
           }
         ]
       }
