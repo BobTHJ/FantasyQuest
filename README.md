@@ -1075,7 +1075,7 @@ The harbour district (`isaborne_docks`). Sub-locations are found by exploring; d
   chalk-marked drowned body is an Omen and a Necromancer clue.
 - **The Tide Rises:** the first omen starts this second stat. It starts at 10 and rises 5 a day in real time, and 1 a day
   faster for each of Barnaby's first three quests finished (`"rise": { …, "plusPerFlag": ["brine_progress_1", …] }`).
-- **Pushing it back:** breaking up a ritual on the breakwater or in the caves (once a day each) takes −20.
+- **Pushing it back:** breaking up a ritual on the breakwater or in the caves (once a day each) takes −10.
 - **Drowned Night:** at 100, the Docks' `onEnter` starts **Drowned Night** (the Tidecaller Horror and the drowned).
   - **The first** drops the tide to 40 (25 if Dunmore raided the drop point). **The second** is a harder fight (threat
     +4, more drowned) and the tide only falls to 55 (40 with Dunmore). **The third** is the Choir's win: no fight, the
