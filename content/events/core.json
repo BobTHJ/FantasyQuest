@@ -1900,10 +1900,15 @@
               "found_mission_tunnel",
               "brine_cycle_complete",
               "brine_heard_cellar",
-              "brine_cellar_caught"
+              "brine_cellar_caught",
+              "brine_choir_triumphant",
+              "brine_dn_paid",
+              "brine_dn_1",
+              "brine_dn_2"
             ],
             "flagPrefixes": [
-              "omen_"
+              "omen_",
+              "brine_progress_"
             ],
             "factionStats": [
               "brine_choir"
@@ -1950,5 +1955,121 @@
         "flag": "brine_cycle_complete"
       }
     ]
+  },
+  {
+    "id": "brine_flooded_docks",
+    "name": "The Flooded Docks",
+    "icon": "🌊",
+    "zones": [
+      "isaborne"
+    ],
+    "days": 3,
+    "description": "Drowned Night has left the Docks under water: the Barnacle and Warehouse Row are closed for business, prices are up all over the city, and the drowned walk the quays. A shorter flood if the party won the night, a longer one if it lost.",
+    "startText": "The sea has come over the harbour wall. The Docks are flooded.",
+    "endText": "The floodwater drains away from the Docks, and the clean-up begins.",
+    "onStart": [
+      {
+        "type": "reputation",
+        "faction": "merchants_guild",
+        "amount": -100
+      },
+      {
+        "type": "text",
+        "text": "💰 The Merchants' Guild counts its ruined cargo (Guild −100)."
+      }
+    ],
+    "priceFactor": 1.2,
+    "endConditions": [
+      {
+        "type": "flag",
+        "flag": "brine_choir_defeated"
+      }
+    ],
+    "places": {
+      "isaborne_docks": {
+        "encounters": [
+          {
+            "id": "docks_drowned_walk",
+            "weight": 20
+          }
+        ],
+        "description": "Seawater stands knee-deep on the quays, and wreckage from Drowned Night is everywhere. Things move in the flooded alleys after dark."
+      },
+      "docks_barnacle": {
+        "hideObjects": [
+          "barnacle_shanty",
+          "barnacle_arm_wrestling"
+        ],
+        "description": "The Barnacle is flooded to the bar. Peg is still pouring, standing on a crate, but there's no singing and no arm-wrestling tonight."
+      },
+      "docks_warehouse_row": {
+        "hideEncounters": [
+          "row_loading_job",
+          "row_guild_inspector",
+          "row_gilded_ship",
+          "row_unlabelled_crate",
+          "row_parrot_chase"
+        ],
+        "description": "Warehouse Row is shut: the doors are barred, the cranes stand idle and the floodwater is full of ruined cargo."
+      }
+    }
+  },
+  {
+    "id": "brine_docks_drowned",
+    "name": "The Drowned Docks",
+    "icon": "🐙",
+    "zones": [
+      "isaborne"
+    ],
+    "description": "The Brine Choir has won: three Drowned Nights, and the Drowned Father stirs beneath the harbour. The Docks stay under water until the Choir is stopped in the Drowned Grotto.",
+    "startText": "The Drowned Father stirs beneath the harbour, and the sea does not go back.",
+    "endText": "With the Choir silenced in the Grotto, the sea finally falls back from the Docks.",
+    "onStart": [
+      {
+        "type": "reputation",
+        "faction": "merchants_guild",
+        "amount": -300
+      },
+      {
+        "type": "reputation",
+        "faction": "city_guard",
+        "amount": -100
+      }
+    ],
+    "priceFactor": 1.35,
+    "endConditions": [
+      {
+        "type": "flag",
+        "flag": "brine_choir_defeated"
+      }
+    ],
+    "places": {
+      "isaborne_docks": {
+        "encounters": [
+          {
+            "id": "docks_drowned_walk",
+            "weight": 40
+          }
+        ],
+        "description": "The Docks are under water. The quays are gone below a black, unmoving tide, and the drowned walk the streets at every hour, singing."
+      },
+      "docks_barnacle": {
+        "hideObjects": [
+          "barnacle_shanty",
+          "barnacle_arm_wrestling"
+        ],
+        "description": "The Barnacle is flooded to the bar. Peg is still pouring, standing on a crate, but there's no singing and no arm-wrestling tonight."
+      },
+      "docks_warehouse_row": {
+        "hideEncounters": [
+          "row_loading_job",
+          "row_guild_inspector",
+          "row_gilded_ship",
+          "row_unlabelled_crate",
+          "row_parrot_chase"
+        ],
+        "description": "Warehouse Row is shut: the doors are barred, the cranes stand idle and the floodwater is full of ruined cargo."
+      }
+    }
   }
 ]

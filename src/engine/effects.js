@@ -27,6 +27,7 @@ import { acceptQuest, advanceQuest, failQuest } from './quests.js';
 import { checkAll, itemMatches } from './conditions.js';
 import { accrueTime, dayKey, spendTu } from './time.js';
 import { setZoneState as setZoneStateNow, routeClosed, setZoneStateHooks } from './zoneStates.js';
+import { GAME_DAY_MS } from './calendar.js';
 import { endEvent, eventNotices, neighborZones, setEventHooks, startEvent } from './events.js';
 import { zoneOfLocation } from './zoneStates.js';
 import { record } from './records.js';
@@ -58,7 +59,18 @@ export const effectTypes = {
   // End a seasonal event early this season (zoneStates.js): { "zone": "greenwood", "event": "wolf_winter" }
   endSeasonalEvent: { apply: (ctx, e) => endEvent(ctx, e.event), refs: (e) => [['events', e.event]] }, // (old name)
   // World events (events.js): { "type": "startEvent" / "endEvent", "event": "falling_star" }
-  startEvent: { apply: (ctx, e) => { if (!ctx.state.events?.[e.event] || ctx.state.events[e.event].endedAt != null || (ctx.state.events[e.event].end != null && ctx.state.events[e.event].end <= Date.now())) startEvent(ctx, e.event); }, refs: (e) => [['events', e.event]] },
+  // { "type": "startEvent", "event", "days"? }: "days" overrides the event's own length (e.g. a longer flood after a lost
+  // battle). On an event already running, "days" only sets when it ends (from now); without it, nothing happens.
+  startEvent: {
+    apply: (ctx, e) => {
+      const r = ctx.state.events?.[e.event];
+      const running = r && r.endedAt == null && !(r.end != null && r.end <= Date.now());
+      const end = e.days != null ? Date.now() + Number(e.days) * GAME_DAY_MS : undefined;
+      if (!running) startEvent(ctx, e.event, end !== undefined ? { end } : {});
+      else if (end !== undefined) r.end = end;
+    },
+    refs: (e) => [['events', e.event]],
+  },
   endEvent: { apply: (ctx, e) => endEvent(ctx, e.event), refs: (e) => [['events', e.event]] },
   // Start a storyline over (a city restored to peace…): forget its flags, faction stats, quests, records and items.
   // { "flags": [...], "flagPrefixes": ["secret_"], "factionStats": ["gilded_chamber", "necromancer.dread"],

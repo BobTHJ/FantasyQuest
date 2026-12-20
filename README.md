@@ -1073,11 +1073,17 @@ The harbour district (`isaborne_docks`). Sub-locations are found by exploring; d
 - **Omens:** counted like the Necromancer's Clues, from idols in the nets, the walking drowned, a sailor's tale, the
   midnight singing, a missing dockhand, the many-eyed fish, the Mission hymn, Barnaby's legend and Nestor's crate. A
   chalk-marked drowned body is an Omen and a Necromancer clue.
-- **The Tide Rises:** the first omen starts this second stat. It starts at 10 and rises 5 a day in real time, using the
-  faction-stat option `"rise": { "amount", "per", "whileFlag" }`.
+- **The Tide Rises:** the first omen starts this second stat. It starts at 10 and rises 5 a day in real time, and 1 a day
+  faster for each of Barnaby's first three quests finished (`"rise": { …, "plusPerFlag": ["brine_progress_1", …] }`).
 - **Pushing it back:** breaking up a ritual on the breakwater or in the caves (once a day each) takes −20.
-- **Drowned Night:** at 100, the Docks' `onEnter` starts **Drowned Night** (the Tidecaller Horror and the drowned) and
-  drops the tide to 40.
+- **Drowned Night:** at 100, the Docks' `onEnter` starts **Drowned Night** (the Tidecaller Horror and the drowned).
+  - **The first** drops the tide to 40 (25 if Dunmore raided the drop point). **The second** is a harder fight (threat
+    +4, more drowned) and the tide only falls to 55 (40 with Dunmore). **The third** is the Choir's win: no fight, the
+    Tide stops, and the event **The Drowned Docks** floods the Docks until the Choir is beaten in the Grotto.
+  - The Guard and Guild pay for a won Drowned Night (Guard +200, Guild +150, 60 gold) only once per cycle.
+  - Each Drowned Night leaves **The Flooded Docks** (event): 1 game day after a win, 5 after a loss (a `startEvent`
+    effect's `"days"`). Guild −100, Isaborne prices ×1.2, the Barnacle's shanty and arm-wrestling and Warehouse Row's
+    jobs shut, and the drowned walk the Docks. The Drowned Docks is the same, worse (Guild −300, Guard −100, prices ×1.35).
 - **The quests** (category *The Brine Choir*, all turned in to **Barnaby Hook** on the Long Pier):
   1. **Signs from the Deep:** 12 omens (started and counted by the Omens stat's `onGain`, from the first omen).
   2. **Whispers on the Water:** ask four people around the Docks (a choice on each, while their goal is open):

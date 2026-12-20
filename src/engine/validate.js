@@ -290,7 +290,7 @@ export function validate(db, { onRef = null } = {}) {
   // ---- World events (events.js) ----
   for (const ev of Object.values(db.events ?? {})) {
     const at = where(ev);
-    if (!Array.isArray(ev.triggers) || !ev.triggers.length) warnings.push(`${at}: no "triggers", so it only starts from a startEvent effect`);
+    if ((!Array.isArray(ev.triggers) || !ev.triggers.length) && !dbText().includes(`"type":"startEvent","event":"${ev.id}"`)) warnings.push(`${at}: no "triggers" and no startEvent effect starts it, so it never happens`);
     for (const t of ev.triggers ?? []) if (!['season', 'conditions', 'random'].includes(t?.type)) errors.push(`${at}: unknown trigger type "${t?.type}"`);
     for (const z of ev.zones ?? []) ref(`${at} › zones`, 'zones', z);
     for (const [z, list] of [...Object.entries(ev.onlyInStates ?? {}), ...Object.entries(ev.notInStates ?? {})]) { ref(`${at} › states`, 'zones', z); for (const st of list ?? []) if (!(db.zones?.[z]?.states ?? []).some((x) => x.id === st)) errors.push(`${at}: "${st}" isn't a state of ${z}`); }

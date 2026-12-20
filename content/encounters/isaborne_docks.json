@@ -3159,29 +3159,68 @@
         "text": "The Tidecaller Horror falls, and the sea pulls back with a roar. The drowned collapse where they stand. Dawn finds the docks wrecked, but standing. The Choir's ritual is set back, for now."
       },
       {
-        "type": "reputation",
-        "faction": "city_guard",
-        "amount": 200
-      },
-      {
-        "type": "reputation",
-        "faction": "merchants_guild",
-        "amount": 150
-      },
-      {
-        "type": "giveItem",
-        "item": "gold",
-        "count": 60
+        "type": "if",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "brine_dn_paid"
+          }
+        ],
+        "then": [
+          {
+            "type": "setFlag",
+            "flag": "brine_dn_paid"
+          },
+          {
+            "type": "reputation",
+            "faction": "city_guard",
+            "amount": 200
+          },
+          {
+            "type": "reputation",
+            "faction": "merchants_guild",
+            "amount": 150
+          },
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 60
+          }
+        ],
+        "else": [
+          {
+            "type": "text",
+            "text": "(The Guard and the Guild have already paid {party} once for this; this time the thanks are only words.)"
+          }
+        ]
       },
       {
         "type": "record",
         "record": "drowned_nights"
+      },
+      {
+        "type": "startEvent",
+        "event": "brine_flooded_docks",
+        "days": 1
+      },
+      {
+        "type": "text",
+        "text": "🌊 The water will stand on the Docks for a day."
       }
     ],
     "onDefeat": [
       {
         "type": "text",
         "text": "The drowned drag {party} down. Coming to, {leader} finds the sea gone back and the docks in ruins. The Choir's hymn goes on."
+      },
+      {
+        "type": "startEvent",
+        "event": "brine_flooded_docks",
+        "days": 5
+      },
+      {
+        "type": "text",
+        "text": "🌊 The water will stand on the Docks for 5 days."
       }
     ],
     "mobTable": [
@@ -3716,7 +3755,7 @@
     "type": "battle",
     "icon": "🌊",
     "provoked": true,
-    "text": "DROWNED NIGHT. The harbour bells are ringing. The sea has come over the wall, and out of it march the drowned, the deepspawn, and the Choir singing behind them. Dockhands flee. The Guard is nowhere. It's up to {party}. But {leader} knows the counter-verse. As the drowned come over the wall {he} sing{s} it, and half of them falter and sink back into the sea.",
+    "text": "DROWNED NIGHT. The harbour bells are ringing. The sea has come over the wall, and out of it march the drowned, the deepspawn, and the Choir singing behind them. Dockhands flee. The Guard is nowhere. It's up to {party}.",
     "first": "drowned_night_horror",
     "threatBonus": 1,
     "onVictory": [
@@ -3725,29 +3764,68 @@
         "text": "The Tidecaller Horror falls, and the sea pulls back with a roar. The drowned collapse where they stand. Dawn finds the docks wrecked, but standing. The Choir's ritual is set back, for now."
       },
       {
-        "type": "reputation",
-        "faction": "city_guard",
-        "amount": 200
-      },
-      {
-        "type": "reputation",
-        "faction": "merchants_guild",
-        "amount": 150
-      },
-      {
-        "type": "giveItem",
-        "item": "gold",
-        "count": 60
+        "type": "if",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "brine_dn_paid"
+          }
+        ],
+        "then": [
+          {
+            "type": "setFlag",
+            "flag": "brine_dn_paid"
+          },
+          {
+            "type": "reputation",
+            "faction": "city_guard",
+            "amount": 200
+          },
+          {
+            "type": "reputation",
+            "faction": "merchants_guild",
+            "amount": 150
+          },
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 60
+          }
+        ],
+        "else": [
+          {
+            "type": "text",
+            "text": "(The Guard and the Guild have already paid {party} once for this; this time the thanks are only words.)"
+          }
+        ]
       },
       {
         "type": "record",
         "record": "drowned_nights"
+      },
+      {
+        "type": "startEvent",
+        "event": "brine_flooded_docks",
+        "days": 1
+      },
+      {
+        "type": "text",
+        "text": "🌊 The water will stand on the Docks for a day."
       }
     ],
     "onDefeat": [
       {
         "type": "text",
         "text": "The drowned drag {party} down. Coming to, {leader} finds the sea gone back and the docks in ruins. The Choir's hymn goes on."
+      },
+      {
+        "type": "startEvent",
+        "event": "brine_flooded_docks",
+        "days": 5
+      },
+      {
+        "type": "text",
+        "text": "🌊 The water will stand on the Docks for 5 days."
       }
     ],
     "mobTable": [
@@ -4879,6 +4957,174 @@
         "label": "Not today",
         "text": "The fishwife tucks it away again and turns back to her nets."
       }
+    ]
+  },
+  {
+    "id": "docks_drowned_night_2",
+    "type": "battle",
+    "icon": "🌊",
+    "provoked": true,
+    "text": "The sea comes over the wall a second time, higher, and this time the drowned come up in their hundreds. The Choir is singing louder.",
+    "first": "drowned_night_horror",
+    "threatBonus": 4,
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The Tidecaller Horror falls, and the sea pulls back with a roar. The drowned collapse where they stand. Dawn finds the docks wrecked, but standing. The Choir's ritual is set back, for now."
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "brine_dn_paid"
+          }
+        ],
+        "then": [
+          {
+            "type": "setFlag",
+            "flag": "brine_dn_paid"
+          },
+          {
+            "type": "reputation",
+            "faction": "city_guard",
+            "amount": 200
+          },
+          {
+            "type": "reputation",
+            "faction": "merchants_guild",
+            "amount": 150
+          },
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 60
+          }
+        ],
+        "else": [
+          {
+            "type": "text",
+            "text": "(The Guard and the Guild have already paid {party} once for this; this time the thanks are only words.)"
+          }
+        ]
+      },
+      {
+        "type": "record",
+        "record": "drowned_nights"
+      },
+      {
+        "type": "startEvent",
+        "event": "brine_flooded_docks",
+        "days": 1
+      },
+      {
+        "type": "text",
+        "text": "🌊 The water will stand on the Docks for a day."
+      }
+    ],
+    "onDefeat": [
+      {
+        "type": "text",
+        "text": "The drowned drag {party} down. Coming to, {leader} finds the sea gone back and the docks in ruins. The Choir's hymn goes on."
+      },
+      {
+        "type": "startEvent",
+        "event": "brine_flooded_docks",
+        "days": 5
+      },
+      {
+        "type": "text",
+        "text": "🌊 The water will stand on the Docks for 5 days."
+      }
+    ],
+    "mobTable": [
+      "drowned_dead",
+      "drowned_dead",
+      "brine_cult"
+    ]
+  },
+  {
+    "id": "docks_drowned_night_2_countersung",
+    "type": "battle",
+    "icon": "🌊",
+    "provoked": true,
+    "text": "The sea comes over the wall a second time, higher, and this time the drowned come up in their hundreds. The Choir is singing louder.",
+    "first": "drowned_night_horror",
+    "threatBonus": 2,
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The Tidecaller Horror falls, and the sea pulls back with a roar. The drowned collapse where they stand. Dawn finds the docks wrecked, but standing. The Choir's ritual is set back, for now."
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "brine_dn_paid"
+          }
+        ],
+        "then": [
+          {
+            "type": "setFlag",
+            "flag": "brine_dn_paid"
+          },
+          {
+            "type": "reputation",
+            "faction": "city_guard",
+            "amount": 200
+          },
+          {
+            "type": "reputation",
+            "faction": "merchants_guild",
+            "amount": 150
+          },
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 60
+          }
+        ],
+        "else": [
+          {
+            "type": "text",
+            "text": "(The Guard and the Guild have already paid {party} once for this; this time the thanks are only words.)"
+          }
+        ]
+      },
+      {
+        "type": "record",
+        "record": "drowned_nights"
+      },
+      {
+        "type": "startEvent",
+        "event": "brine_flooded_docks",
+        "days": 1
+      },
+      {
+        "type": "text",
+        "text": "🌊 The water will stand on the Docks for a day."
+      }
+    ],
+    "onDefeat": [
+      {
+        "type": "text",
+        "text": "The drowned drag {party} down. Coming to, {leader} finds the sea gone back and the docks in ruins. The Choir's hymn goes on."
+      },
+      {
+        "type": "startEvent",
+        "event": "brine_flooded_docks",
+        "days": 5
+      },
+      {
+        "type": "text",
+        "text": "🌊 The water will stand on the Docks for 5 days."
+      }
+    ],
+    "mobTable": [
+      "drowned_dead",
+      "drowned_dead",
+      "brine_cult"
     ]
   }
 ]

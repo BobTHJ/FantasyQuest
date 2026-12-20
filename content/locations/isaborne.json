@@ -564,6 +564,10 @@
             "flag": "brine_tide_started"
           },
           {
+            "type": "notFlag",
+            "flag": "brine_choir_triumphant"
+          },
+          {
             "type": "factionStat",
             "faction": "brine_choir",
             "stat": "tide",
@@ -572,50 +576,160 @@
         ],
         "then": [
           {
-            "type": "factionStat",
-            "faction": "brine_choir",
-            "stat": "tide",
-            "set": 40
-          },
-          {
             "type": "if",
             "conditions": [
               {
-                "type": "flag",
-                "flag": "brine_drop_point_raided"
+                "type": "notFlag",
+                "flag": "brine_dn_1"
               }
             ],
             "then": [
+              {
+                "type": "setFlag",
+                "flag": "brine_dn_1"
+              },
               {
                 "type": "factionStat",
                 "faction": "brine_choir",
                 "stat": "tide",
-                "set": 25
+                "set": 40
               },
               {
-                "type": "text",
-                "text": "🛡️ Inspector Dunmore's officers are already on the harbour wall, holding the line beside {party}. With the Guard watching the waterfront, the Choir will take longer to start their hymn again."
-              }
-            ]
-          },
-          {
-            "type": "if",
-            "conditions": [
+                "type": "if",
+                "conditions": [
+                  {
+                    "type": "flag",
+                    "flag": "brine_drop_point_raided"
+                  }
+                ],
+                "then": [
+                  {
+                    "type": "factionStat",
+                    "faction": "brine_choir",
+                    "stat": "tide",
+                    "set": 25
+                  },
+                  {
+                    "type": "text",
+                    "text": "🛡️ Inspector Dunmore's officers are already on the harbour wall, holding the line beside {party}. With the Guard watching the waterfront, the Choir will take longer to start their hymn again."
+                  }
+                ]
+              },
               {
-                "type": "flag",
-                "flag": "brine_song_learned"
-              }
-            ],
-            "then": [
-              {
-                "type": "startEncounter",
-                "encounter": "docks_drowned_night_countersung"
+                "type": "if",
+                "conditions": [
+                  {
+                    "type": "flag",
+                    "flag": "brine_song_learned"
+                  }
+                ],
+                "then": [
+                  {
+                    "type": "startEncounter",
+                    "encounter": "docks_drowned_night_countersung"
+                  }
+                ],
+                "else": [
+                  {
+                    "type": "startEncounter",
+                    "encounter": "docks_drowned_night"
+                  }
+                ]
               }
             ],
             "else": [
               {
-                "type": "startEncounter",
-                "encounter": "docks_drowned_night"
+                "type": "if",
+                "conditions": [
+                  {
+                    "type": "notFlag",
+                    "flag": "brine_dn_2"
+                  }
+                ],
+                "then": [
+                  {
+                    "type": "setFlag",
+                    "flag": "brine_dn_2"
+                  },
+                  {
+                    "type": "factionStat",
+                    "faction": "brine_choir",
+                    "stat": "tide",
+                    "set": 55
+                  },
+                  {
+                    "type": "if",
+                    "conditions": [
+                      {
+                        "type": "flag",
+                        "flag": "brine_drop_point_raided"
+                      }
+                    ],
+                    "then": [
+                      {
+                        "type": "factionStat",
+                        "faction": "brine_choir",
+                        "stat": "tide",
+                        "set": 40
+                      },
+                      {
+                        "type": "text",
+                        "text": "🛡️ Dunmore's officers hold the wall again, but there are fewer of them this time."
+                      }
+                    ]
+                  },
+                  {
+                    "type": "text",
+                    "text": "⚠️ The second Drowned Night. If the tide comes in a third time, the Choir will have won."
+                  },
+                  {
+                    "type": "if",
+                    "conditions": [
+                      {
+                        "type": "flag",
+                        "flag": "brine_song_learned"
+                      }
+                    ],
+                    "then": [
+                      {
+                        "type": "startEncounter",
+                        "encounter": "docks_drowned_night_2_countersung"
+                      }
+                    ],
+                    "else": [
+                      {
+                        "type": "startEncounter",
+                        "encounter": "docks_drowned_night_2"
+                      }
+                    ]
+                  }
+                ],
+                "else": [
+                  {
+                    "type": "setFlag",
+                    "flag": "brine_choir_triumphant"
+                  },
+                  {
+                    "type": "clearFlag",
+                    "flag": "brine_tide_started"
+                  },
+                  {
+                    "type": "text",
+                    "text": "🐙 The third Drowned Night. This time nobody can stop it: the hymn reaches its end, and far below the harbour, something vast turns over in its sleep. The sea comes in and does not go back."
+                  },
+                  {
+                    "type": "endEvent",
+                    "event": "brine_flooded_docks"
+                  },
+                  {
+                    "type": "startEvent",
+                    "event": "brine_docks_drowned"
+                  },
+                  {
+                    "type": "text",
+                    "text": "The Docks will stay drowned until the Choir is stopped in the Drowned Grotto."
+                  }
+                ]
               }
             ]
           }
@@ -633,6 +747,10 @@
                 "flag": "brine_tide_started"
               },
               {
+                "type": "notFlag",
+                "flag": "brine_choir_triumphant"
+              },
+              {
                 "type": "factionStat",
                 "faction": "brine_choir",
                 "stat": "tide",
@@ -643,6 +761,21 @@
               {
                 "type": "text",
                 "text": "🌊 The sea is restless today. The water in the harbour is the wrong colour, and the gulls won't land. The Brine Choir's hymn is nearly done."
+              },
+              {
+                "type": "if",
+                "conditions": [
+                  {
+                    "type": "flag",
+                    "flag": "brine_dn_2"
+                  }
+                ],
+                "then": [
+                  {
+                    "type": "text",
+                    "text": "⚠️ One more Drowned Night, and the Choir will have won."
+                  }
+                ]
               }
             ]
           }
