@@ -78,18 +78,11 @@
     "type": "battle",
     "icon": "🐗",
     "provoked": true,
-    "text": "An Iron Tusk patrol marches down the road in step, with a war-boar on a chain. \"Outlanders on Legion ground,\" says one. \"Toll is everything you carry.\"",
-    "onVictory": [],
-    "conditions": [
-      {
-        "type": "reputation",
-        "faction": "iron_tusk_legion",
-        "max": 999
-      }
-    ],
+    "text": "An Iron Tusk patrol comes down the switchbacks in good order, shields locked. Their decurion takes one look at {party} and points a spear. \"Spies.\"",
     "mobTable": [
       "iron_tusk_legion"
-    ]
+    ],
+    "onVictory": []
   },
   {
     "id": "pk_road_eagles",
@@ -5626,6 +5619,6043 @@
     "choices": [
       {
         "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "pk_road_gnawbone_raiders",
+    "type": "battle",
+    "icon": "🦴",
+    "provoked": true,
+    "text": "Gnawbone raiders burst out from behind a boulder, shrieking, bone knives out, and a lot braver than they ought to be.",
+    "mobTable": [
+      "gnawbone_tribe"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "pk_road_camp",
+    "type": "story",
+    "icon": "🏕️",
+    "text": "A roadside shelter of piled stone, built by the Old Kingdom for its road-wardens, roofed now with turf. Still warm out of the wind.",
+    "choices": [
+      {
+        "label": "Make camp (2 TU)",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 2
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 4,
+                "text": "{Party} sleeps well and wakes rested.",
+                "effects": [
+                  {
+                    "type": "heal",
+                    "fraction": 0.6
+                  },
+                  {
+                    "type": "addBuff",
+                    "buff": "warmed_up",
+                    "party": true
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "At dawn, a shadow over the shelter, and talons on the turf roof.",
+                "effects": [
+                  {
+                    "type": "heal",
+                    "fraction": 0.3
+                  },
+                  {
+                    "type": "startEncounter",
+                    "encounter": "pk_road_eagles"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "A short rest",
+        "text": "{Party} sits a while, catches a breath, and moves on.",
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 0.2
+          }
+        ]
+      },
+      {
+        "label": "Keep moving"
+      }
+    ]
+  },
+  {
+    "id": "pk_road_rockfall",
+    "type": "storyChallenge",
+    "name": "Rockfall",
+    "icon": "🪨",
+    "text": "A rattle of pebbles down the cliff above the road, then stones, then boulders.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "pk_road_rockfall_1",
+        "name": "Look up",
+        "label": "Look up",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Where are they coming down?",
+        "onSuccess": {
+          "text": "Left. Go right!"
+        },
+        "onFailure": {
+          "text": "Everywhere at once."
+        }
+      },
+      {
+        "id": "pk_road_rockfall_2",
+        "name": "Run",
+        "label": "Run",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Hard against the cliff.",
+        "onSuccess": {
+          "text": "Under the overhang as the boulders thunder past."
+        },
+        "onFailure": {
+          "text": "Too slow."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 0.5
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "Bruised and half-buried, and the road blocked for an hour.",
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            5,
+            10
+          ],
+          "damageType": "bludgeoning"
+        },
+        {
+          "type": "spendTu",
+          "amount": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "pk_road_waymarker_cache",
+    "type": "story",
+    "icon": "🗿",
+    "text": "An Old Kingdom waymarker by the road, with a hollow behind its loose capstone: a dwarf traveller's cache, still stocked.",
+    "choices": [
+      {
+        "label": "Lift the capstone",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "pk_finds"
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "coin_purse"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "The capstone slips and crushes a hand.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      3,
+                      7
+                    ],
+                    "damageType": "bludgeoning"
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "pk_finds"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave it be"
+      }
+    ]
+  },
+  {
+    "id": "pk_road_gristle_broth",
+    "type": "story",
+    "icon": "🍲",
+    "npc": "trader_old_gristle",
+    "text": "Old Gristle has set up his brazier at a bend in the road, and the smell of broth is enough to make anyone stop. \"Hot broth! Bones of who-knows-what! One gold a bowl!\"",
+    "choices": [
+      {
+        "label": "A bowl (1 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 1
+          }
+        ],
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 1
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "text": "Hot, greasy, wonderful.",
+                "effects": [
+                  {
+                    "type": "addBuff",
+                    "buff": "hearth_warmth",
+                    "party": true
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "Hot, greasy, and something in it disagrees with {leader}.",
+                "effects": [
+                  {
+                    "type": "addBuff",
+                    "buff": "hearth_warmth"
+                  },
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      1,
+                      3
+                    ],
+                    "damageType": "poison"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Ask what's in it",
+        "text": "Gristle tells {leader}. In detail. {Leader} is not hungry any more.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          },
+          {
+            "type": "reputation",
+            "faction": "gnawbone_tribe",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk on"
+      }
+    ]
+  },
+  {
+    "id": "pk_road_hakon",
+    "type": "story",
+    "icon": "🧭",
+    "npc": "guide_hakon",
+    "text": "Hakon the Guide is coming down the road with a string of ponies, and stops to pass the time. \"Going up? Watch the third switchback, it's iced. And don't trust the eagles.\"",
+    "choices": [
+      {
+        "label": "Walk with him a while",
+        "text": "An hour of Hakon pointing out every landmark, every shortcut, every grave.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "addBuff",
+            "buff": "road_luck",
+            "party": true
+          },
+          {
+            "type": "reputation",
+            "faction": "greyhelm_dwarves",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Thank him and go on",
+        "text": "Good advice is still good, quickly given.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pk_road_stuck_cart",
+    "type": "story",
+    "icon": "🛒",
+    "text": "A dwarf trader's cart has slid off the road into a drift, one wheel cracked, and she is too proud to ask for help. Mostly.",
+    "choices": [
+      {
+        "label": "Help dig it out",
+        "text": "An hour in the snow. She pays in hard cheese and a grudging nod.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "addBuff",
+            "buff": "well_fed",
+            "party": true
+          },
+          {
+            "type": "reputation",
+            "faction": "greyhelm_dwarves",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Offer to buy her load",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 10
+          }
+        ],
+        "text": "She sells cheap, to be rid of it.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 10
+          },
+          {
+            "type": "rollLoot",
+            "table": "pk_hold_wares"
+          },
+          {
+            "type": "rollLoot",
+            "table": "pk_hold_wares"
+          }
+        ]
+      },
+      {
+        "label": "Walk on"
+      }
+    ]
+  },
+  {
+    "id": "pk_road_legion_toll",
+    "type": "story",
+    "icon": "🛡️",
+    "text": "A Legion post on the road: a barricade, a war-boar, and a hobgoblin optio with a wax tablet. \"Toll of the Iron Tusk. Ten gold, or a day's labour on the road.\"",
+    "choices": [
+      {
+        "label": "Pay (10 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 10
+          }
+        ],
+        "text": "Stamped and waved through. The Legion likes payers.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 10
+          },
+          {
+            "type": "reputation",
+            "faction": "iron_tusk_legion",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Work it off",
+        "text": "Hours breaking stone for the road under the optio's eye. Hard, honest, and the Legion respects it.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 2
+          },
+          {
+            "type": "reputation",
+            "faction": "iron_tusk_legion",
+            "amount": 2
+          },
+          {
+            "type": "addBuff",
+            "buff": "exhausted"
+          }
+        ]
+      },
+      {
+        "label": "Go round through the scree",
+        "text": "A long scramble over loose rock, out of sight of the post.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "hurt",
+            "amount": [
+              2,
+              5
+            ],
+            "damageType": "bludgeoning"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pk_ridge_hollow_eye_ambush",
+    "type": "battle",
+    "icon": "👁️",
+    "provoked": true,
+    "text": "White-painted eyes in the pines, and then arrows. The Hollow Eye don't shout before they strike.",
+    "mobTable": [
+      "hollow_eye_clan"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "pk_ridge_legion_squad",
+    "type": "battle",
+    "icon": "⚔️",
+    "provoked": true,
+    "text": "An Iron Tusk squad, hunting Gnawbone foragers, finds {party} instead and doesn't care about the difference.",
+    "mobTable": [
+      "iron_tusk_legion"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "pk_ridge_mountain_beasts",
+    "type": "battle",
+    "icon": "🐏",
+    "provoked": true,
+    "text": "Something has been feeding on the battlefields, and it has grown big and bold.",
+    "mobTable": [
+      "mountain_beasts"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "pk_ridge_camp",
+    "type": "story",
+    "icon": "🏕️",
+    "text": "An abandoned scout's hide on a ridge, dug into the slope and roofed with pine boughs. Good sightlines, and nobody's fire is visible.",
+    "choices": [
+      {
+        "label": "Make camp (2 TU)",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 2
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 4,
+                "text": "{Party} sleeps well and wakes rested.",
+                "effects": [
+                  {
+                    "type": "heal",
+                    "fraction": 0.6
+                  },
+                  {
+                    "type": "addBuff",
+                    "buff": "warmed_up",
+                    "party": true
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "In the night, snuffling, and iron-capped tusks.",
+                "effects": [
+                  {
+                    "type": "heal",
+                    "fraction": 0.3
+                  },
+                  {
+                    "type": "startEncounter",
+                    "encounter": "pk_ridge_war_boars"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "A short rest",
+        "text": "{Party} sits a while, catches a breath, and moves on.",
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 0.2
+          }
+        ]
+      },
+      {
+        "label": "Keep moving"
+      }
+    ]
+  },
+  {
+    "id": "pk_ridge_crossfire",
+    "type": "storyChallenge",
+    "name": "Crossfire",
+    "icon": "🏹",
+    "text": "Two war-bands are shooting at each other across a hanging valley, and the only path runs straight between them.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "pk_ridge_crossfire_1",
+        "name": "Wait for a lull",
+        "label": "Wait for a lull",
+        "attribute": "wisdom",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "They have to reload sometime.",
+        "onSuccess": {
+          "text": "Now: go."
+        },
+        "onFailure": {
+          "text": "Not yet. Not yet. Now? No."
+        }
+      },
+      {
+        "id": "pk_ridge_crossfire_2",
+        "name": "Run the gap",
+        "label": "Run the gap",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Heads down.",
+        "onSuccess": {
+          "text": "Across, with arrows thudding into the turf behind."
+        },
+        "onFailure": {
+          "text": "An arrow finds its mark."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "On the way, a dead runner's satchel, picked up on the run.",
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        },
+        {
+          "type": "rollLoot",
+          "table": "pk_legion_spoils"
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            5,
+            10
+          ],
+          "damageType": "piercing"
+        }
+      ]
+    }
+  },
+  {
+    "id": "pk_ridge_buried_spoils",
+    "type": "story",
+    "icon": "⚱️",
+    "text": "A mound of fresh earth under a pine, marked with a Legion sign: a cache of war-spoils, buried for later.",
+    "choices": [
+      {
+        "label": "Dig it up",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "pk_legion_spoils"
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "coin_purse"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "It was trapped: a buried spike.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      4,
+                      8
+                    ],
+                    "damageType": "piercing"
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "pk_legion_spoils"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave it be"
+      }
+    ]
+  },
+  {
+    "id": "pk_ridge_wounded_goblin",
+    "type": "story",
+    "icon": "🩹",
+    "text": "A Gnawbone forager lies in the heather with a Legion arrow through his leg, snarling at {party} like a cornered fox.",
+    "choices": [
+      {
+        "label": "Bind the wound",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "linen_bandage",
+            "count": 1
+          }
+        ],
+        "text": "He bites {leader} once, then lets it happen. He limps off without a word, and the Gnawbone will hear of it.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "linen_bandage",
+            "count": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "gnawbone_tribe",
+            "amount": 3
+          },
+          {
+            "type": "hurt",
+            "amount": [
+              1,
+              2
+            ],
+            "damageType": "piercing"
+          }
+        ]
+      },
+      {
+        "label": "Turn him over to the Legion",
+        "text": "A Legion patrol takes him off in chains. The decurion pays a bounty.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 8
+          },
+          {
+            "type": "reputation",
+            "faction": "iron_tusk_legion",
+            "amount": 2
+          },
+          {
+            "type": "reputation",
+            "faction": "gnawbone_tribe",
+            "amount": -3
+          }
+        ]
+      },
+      {
+        "label": "Leave him"
+      }
+    ]
+  },
+  {
+    "id": "pk_ridge_deserter",
+    "type": "story",
+    "icon": "🏃",
+    "text": "A young hobgoblin in a Legion cloak, no shield, no spear, crouching in a gully. A deserter, and he knows what the Legion does to deserters.",
+    "choices": [
+      {
+        "label": "Give him food and point him south",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "trail_rations",
+            "count": 1
+          }
+        ],
+        "text": "He takes the rations and runs. He tells {leader} the Legion's watchwords first.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "trail_rations",
+            "count": 1
+          },
+          {
+            "type": "giveXp",
+            "scale": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "iron_tusk_legion",
+            "amount": -1
+          }
+        ]
+      },
+      {
+        "label": "Turn him in",
+        "text": "The Legion thanks {party} coldly. Somewhere a drum beats.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "iron_tusk_legion",
+            "amount": 2
+          },
+          {
+            "type": "addBuff",
+            "buff": "shadowed"
+          }
+        ]
+      },
+      {
+        "label": "Leave him be"
+      }
+    ]
+  },
+  {
+    "id": "pk_ridge_nesh",
+    "type": "story",
+    "icon": "👁️",
+    "npc": "trader_silent_nesh",
+    "text": "Silent Nesh steps out of the pines without a sound, eyes painted white, a pack of furs and strange goods on his back. He holds up one finger: one trade.",
+    "choices": [
+      {
+        "label": "Trade (8 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 8
+          }
+        ],
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 8
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 2,
+                "text": "He hands over something wrapped in hide, and is gone.",
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "pk_finds"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "A good fur, very good.",
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "pk_snow_wolf_skins"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Shake your head",
+        "text": "He shrugs, and the pines take him back.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "hollow_eye_clan",
+            "amount": -1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pk_canyon_raiders",
+    "type": "battle",
+    "icon": "👁️",
+    "provoked": true,
+    "text": "Hollow Eye raiders on ropes, swinging down the canyon wall, white-painted eyes and black arrows.",
+    "mobTable": [
+      "hollow_eye_clan"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "pk_canyon_rams",
+    "type": "battle",
+    "icon": "🐏",
+    "provoked": true,
+    "text": "Horned rams on the ledges above, and one of them comes down the wall in great bounds, head lowered.",
+    "mobTable": [
+      "mountain_beasts"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "pk_canyon_crawlers",
+    "type": "battle",
+    "icon": "🪲",
+    "provoked": true,
+    "text": "The frozen river creaks, and things with too many legs come out from under the ice.",
+    "mobTable": [
+      "crawling_insects"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "pk_canyon_ice_hole",
+    "type": "story",
+    "icon": "🎣",
+    "text": "A hole in the river ice, kept open by the dwarf wardens for fishing, a line still tied off at its edge.",
+    "gathering": [
+      {
+        "skill": "fishing",
+        "table": "pk_meltwater_pool_table",
+        "text": "{Leader} fishes through the ice"
+      }
+    ],
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "pk_canyon_chisel_seam",
+    "type": "story",
+    "icon": "⛏️",
+    "text": "A seam the dwarves started and abandoned, their chisel-marks still sharp in the dark ore.",
+    "gathering": [
+      {
+        "skill": "mining",
+        "table": "pk_canyon_rock",
+        "text": "{Leader} picks up where the dwarves left off"
+      }
+    ],
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "pk_canyon_icicles",
+    "type": "storyChallenge",
+    "name": "Icicle Fall",
+    "icon": "🧊",
+    "text": "The canyon walls are hung with icicles as long as spears, and the sun has just reached them.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "pk_canyon_icicles_1",
+        "name": "Listen",
+        "label": "Listen",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "A crack, a whistle.",
+        "onSuccess": {
+          "text": "Dodge left."
+        },
+        "onFailure": {
+          "text": "Too late."
+        }
+      },
+      {
+        "id": "pk_canyon_icicles_2",
+        "name": "Shield up",
+        "label": "Shield up",
+        "attribute": "constitution",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Heads covered, run.",
+        "onSuccess": {
+          "text": "Through, as ice shatters behind."
+        },
+        "onFailure": {
+          "text": "An icicle hits like a spear."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 0.5
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            5,
+            10
+          ],
+          "damageType": "piercing"
+        }
+      ]
+    }
+  },
+  {
+    "id": "pk_canyon_thin_ice",
+    "type": "storyChallenge",
+    "name": "Thin River Ice",
+    "icon": "❄️",
+    "text": "The trail along the canyon floor runs onto the frozen river. The ice is grey and groans.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "pk_canyon_thin_ice_1",
+        "name": "Spread out",
+        "label": "Spread out",
+        "attribute": "intelligence",
+        "difficulty": "easy",
+        "who": "choose",
+        "text": "Not all on one spot.",
+        "onSuccess": {
+          "text": "Spread out, slow."
+        },
+        "onFailure": {
+          "text": "Bunched up."
+        }
+      },
+      {
+        "id": "pk_canyon_thin_ice_2",
+        "name": "Cross",
+        "label": "Cross",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Light feet.",
+        "onSuccess": {
+          "text": "Across."
+        },
+        "onFailure": {
+          "text": "Through the ice, into black water."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 0.5
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "Hauled out, blue and shaking.",
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            3,
+            7
+          ],
+          "damageType": "frost"
+        },
+        {
+          "type": "addBuff",
+          "buff": "frostbitten",
+          "party": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "pk_canyon_camp",
+    "type": "story",
+    "icon": "🏕️",
+    "text": "An overhang in the canyon wall, out of the wind and the falling ice, with a wardens' woodpile under a tarp.",
+    "choices": [
+      {
+        "label": "Make camp (2 TU)",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 2
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 4,
+                "text": "{Party} sleeps well and wakes rested.",
+                "effects": [
+                  {
+                    "type": "heal",
+                    "fraction": 0.6
+                  },
+                  {
+                    "type": "addBuff",
+                    "buff": "warmed_up",
+                    "party": true
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "In the night, ropes uncoil down the canyon wall.",
+                "effects": [
+                  {
+                    "type": "heal",
+                    "fraction": 0.3
+                  },
+                  {
+                    "type": "startEncounter",
+                    "encounter": "pk_canyon_raiders"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "A short rest",
+        "text": "{Party} sits a while, catches a breath, and moves on.",
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 0.2
+          }
+        ]
+      },
+      {
+        "label": "Keep moving"
+      }
+    ]
+  },
+  {
+    "id": "pk_canyon_frozen_pack",
+    "type": "story",
+    "icon": "🎒",
+    "text": "A pack frozen into the river ice, its strap sticking up. Whoever dropped it didn't come back for it.",
+    "choices": [
+      {
+        "label": "Chip it out",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "pk_finds"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "The ice cracks under {leader}.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      3,
+                      7
+                    ],
+                    "damageType": "frost"
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "pk_finds"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave it be"
+      }
+    ]
+  },
+  {
+    "id": "pk_canyon_kira",
+    "type": "story",
+    "icon": "🛡️",
+    "npc": "warden_kira_stonehand",
+    "text": "Warden Kira Stonehand comes down from the wall on a rope, crossbow on her back, to look {party} over. \"Long way from anywhere. What's your business at the Shieldgate?\"",
+    "choices": [
+      {
+        "label": "Answer, and offer news",
+        "text": "She listens to news of the road and nods. \"The Hold will want to hear that.\" A token for the gate.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "greyhelm_dwarves",
+            "amount": 2
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Offer to stand a watch",
+        "text": "An hour on the wall in the wind, with Kira's wardens. They warm to {party}.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "greyhelm_dwarves",
+            "amount": 2
+          },
+          {
+            "type": "addBuff",
+            "buff": "rimeguard"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pk_canyon_echo",
+    "type": "story",
+    "icon": "📣",
+    "text": "Here the canyon walls lean together and every sound comes back seven times. The wardens shout greetings up and down it, for luck.",
+    "choices": [
+      {
+        "label": "Shout a greeting",
+        "text": "Seven greetings come back, the last one very faint, and a cheer from the wall.",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "rallied",
+            "party": true
+          }
+        ]
+      },
+      {
+        "label": "Stay quiet",
+        "text": "Quiet is wise in a canyon. A raider's rope swings, unnoticed, further up.",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "keen_eyes"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pk_canyon_refugees",
+    "type": "story",
+    "icon": "🧒",
+    "text": "A huddle of goblin families at the foot of the Shieldgate wall, Gnawbone by their scars, begging the wardens to let them in out of the cold.",
+    "choices": [
+      {
+        "label": "Speak up for them",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 1,
+                "text": "The wardens let the children and the old ones in. The rest wait.",
+                "effects": [
+                  {
+                    "type": "reputation",
+                    "faction": "gnawbone_tribe",
+                    "amount": 3
+                  },
+                  {
+                    "type": "reputation",
+                    "faction": "greyhelm_dwarves",
+                    "amount": -1
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "The wardens won't budge. The goblins remember who tried.",
+                "effects": [
+                  {
+                    "type": "reputation",
+                    "faction": "gnawbone_tribe",
+                    "amount": 2
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Share food",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "trail_rations",
+            "count": 1
+          }
+        ],
+        "text": "A few rations go round. Not enough, but something.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "trail_rations",
+            "count": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "gnawbone_tribe",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk on"
+      }
+    ]
+  },
+  {
+    "id": "pk_canyon_dwarf_toll",
+    "type": "story",
+    "icon": "🪙",
+    "text": "A dwarf warden at the gate's side-door holds out a hand. \"Gate-tithe. Two gold. It pays for the wall.\"",
+    "choices": [
+      {
+        "label": "Pay the tithe (2 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 2
+          }
+        ],
+        "text": "The warden bites the coin and nods.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 2
+          },
+          {
+            "type": "reputation",
+            "faction": "greyhelm_dwarves",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Argue",
+        "text": "The warden doesn't argue back. He just waits, for a long, cold time.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "greyhelm_dwarves",
+            "amount": -1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pk_hold_ulla_meal",
+    "type": "story",
+    "icon": "🍖",
+    "npc": "hearthmother_ulla",
+    "text": "Hearthmother Ulla catches {party} in the Hearth Hall doorway. \"You're thin. Everyone from outside is thin. Sit. Eat.\"",
+    "choices": [
+      {
+        "label": "Sit and eat",
+        "text": "A trencher of mutton, black bread and a mug of stout. Ulla watches every bite.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "addBuff",
+            "buff": "hearty_meal",
+            "party": true
+          },
+          {
+            "type": "reputation",
+            "faction": "greyhelm_dwarves",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Pay and take it with you (3 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 3
+          }
+        ],
+        "text": "Ulla is offended, and wraps it anyway.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 3
+          },
+          {
+            "type": "addBuff",
+            "buff": "well_fed",
+            "party": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pk_hold_durgan_forge",
+    "type": "story",
+    "icon": "⚒️",
+    "npc": "forgemaster_durgan",
+    "text": "Forgemaster Durgan is roaring at an apprentice in the Deep Forge, and turns his roar on {party}. \"You! Strong arms? Pump the great bellows. My boy's burned his hand.\"",
+    "choices": [
+      {
+        "label": "Pump the bellows",
+        "text": "An hour in the forge-heat. Durgan grunts approval, and sharpens {party}'s blades while he's at it.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "addBuff",
+            "buff": "forge_kindled",
+            "party": true
+          },
+          {
+            "type": "reputation",
+            "faction": "greyhelm_dwarves",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Ask about his work",
+        "text": "He shows off a blade. He talks about it for an hour.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "giveXp",
+            "scale": 1
+          }
+        ]
+      },
+      {
+        "label": "Back away"
+      }
+    ]
+  },
+  {
+    "id": "pk_hold_sigrun_tales",
+    "type": "story",
+    "icon": "🐺",
+    "npc": "huntmaster_sigrun",
+    "text": "Huntmaster Sigrun is skinning a snow leopard in the hunters' hall, and she doesn't look up. \"Going into the snows? Listen, then.\"",
+    "choices": [
+      {
+        "label": "Listen",
+        "text": "Where the wolves den, what the yetis eat, which snow will hold.",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "keen_eyes",
+            "party": true
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Help with the skinning",
+        "text": "Messy work. She gives {leader} a scrap of the pelt.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "rollLoot",
+            "table": "pk_snow_wolf_skins"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pk_hold_thora_runes",
+    "type": "story",
+    "icon": "ᚱ",
+    "npc": "runesmith_thora",
+    "text": "Runesmith Thora sits at the door of her workshop, tracing a rune in the air with a burnt finger. \"You. Outsider. Hold out your hand. I need to test a ward.\"",
+    "choices": [
+      {
+        "label": "Hold out a hand",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 2,
+                "text": "The rune settles on {leader}'s palm, warm, and stays.",
+                "effects": [
+                  {
+                    "type": "addBuff",
+                    "buff": "ancestor_ward"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "The rune bites.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      2,
+                      4
+                    ],
+                    "damageType": "force"
+                  },
+                  {
+                    "type": "giveXp",
+                    "scale": 0.5
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "\"No, thank you.\"",
+        "text": "She grumbles and tests it on a pot. The pot explodes.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pk_hold_brannoc",
+    "type": "story",
+    "icon": "👑",
+    "npc": "thane_brannoc",
+    "text": "Thane Brannoc is walking the market stair with two guards, slow and grave, and stops in front of {leader}. \"The outlanders. My wardens speak well of you. Do you speak well of my Hold?\"",
+    "choices": [
+      {
+        "label": "Praise the Hold",
+        "text": "He nods, satisfied, and moves on. Word goes round the stair.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "greyhelm_dwarves",
+            "amount": 2
+          },
+          {
+            "type": "addBuff",
+            "buff": "greyhelm_guest"
+          }
+        ]
+      },
+      {
+        "label": "Speak plainly about the Hollowcrown",
+        "text": "His face is still. \"We know.\" A long pause. \"Thank you.\"",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "greyhelm_dwarves",
+            "amount": 1
+          },
+          {
+            "type": "giveXp",
+            "scale": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pk_hold_pell_finds",
+    "type": "story",
+    "icon": "📐",
+    "npc": "pell_varrow",
+    "text": "Pell Varrow, the antiquarian's field assistant, is laying out finds on a cloth in the market, chalk on every one. \"Help me catalogue? It's dull, but I pay.\"",
+    "choices": [
+      {
+        "label": "Catalogue finds",
+        "text": "An hour of labelling. Pell pays, and lets {leader} keep a duplicate.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 4
+          },
+          {
+            "type": "rollLoot",
+            "table": "pk_finds"
+          }
+        ]
+      },
+      {
+        "label": "Ask about the Old Kingdom",
+        "text": "Pell lights up. An hour of history. Some of it is even useful.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "giveXp",
+            "scale": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk on"
+      }
+    ]
+  },
+  {
+    "id": "pk_hold_beard_braider",
+    "type": "story",
+    "icon": "🧔",
+    "text": "A dwarf barber has a stall on the stair: beard-braiding, with beads of brass and silver. \"Outlanders get the guest pattern. Five gold, or two for a plain one.\"",
+    "choices": [
+      {
+        "label": "The guest pattern (5 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 5
+          }
+        ],
+        "text": "Every dwarf on the stair nods to {leader} after that.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 5
+          },
+          {
+            "type": "addBuff",
+            "buff": "greyhelm_guest",
+            "party": true
+          },
+          {
+            "type": "reputation",
+            "faction": "greyhelm_dwarves",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "A plain braid (2 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 2
+          }
+        ],
+        "text": "Neat, warm and dwarven.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 2
+          },
+          {
+            "type": "addBuff",
+            "buff": "flattered"
+          }
+        ]
+      },
+      {
+        "label": "Walk on"
+      }
+    ]
+  },
+  {
+    "id": "pk_hold_mushroom_farm",
+    "type": "story",
+    "icon": "🍄",
+    "text": "The Hold's mushroom-farm, a long cave of beds lit by glow-moss. The farmer is short-handed: \"Pick, or eat. Can't do both.\"",
+    "choices": [
+      {
+        "label": "Help pick",
+        "text": "An hour bent over the beds. The farmer pays in mushrooms.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "rollLoot",
+            "table": "pk_vent_forage"
+          },
+          {
+            "type": "reputation",
+            "faction": "greyhelm_dwarves",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Eat",
+        "text": "The farmer charges for what {leader} ate.",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "well_fed"
+          },
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "hasItem",
+                "item": "gold",
+                "count": 2
+              }
+            ],
+            "then": [
+              {
+                "type": "takeItem",
+                "item": "gold",
+                "count": 2
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pk_hold_cellar_tasting",
+    "type": "story",
+    "icon": "🍺",
+    "text": "Below the Hearth Hall, the ale-cellars: barrels as tall as houses, and a cellarer offering tastes of the dark stout to anyone with an opinion.",
+    "choices": [
+      {
+        "label": "Taste and give an opinion",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 2,
+                "text": "\"Strong, with a note of iron.\" The cellarer is delighted.",
+                "effects": [
+                  {
+                    "type": "addBuff",
+                    "buff": "stoneblood"
+                  },
+                  {
+                    "type": "reputation",
+                    "faction": "greyhelm_dwarves",
+                    "amount": 1
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "\"Bit thin.\" Silence. The cellarer takes the cup back.",
+                "effects": [
+                  {
+                    "type": "reputation",
+                    "faction": "greyhelm_dwarves",
+                    "amount": -1
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Pass"
+      }
+    ]
+  },
+  {
+    "id": "pk_hold_lamplighters",
+    "type": "story",
+    "icon": "🕯️",
+    "text": "The lamp-tenders of the Hold are making their rounds of the stair with long poles, and one has turned an ankle.",
+    "choices": [
+      {
+        "label": "Take her round",
+        "text": "Lamp after lamp up the stair. The whole Hold glows behind {party}.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "greyhelm_dwarves",
+            "amount": 2
+          },
+          {
+            "type": "addBuff",
+            "buff": "lamplit"
+          }
+        ]
+      },
+      {
+        "label": "Help her home",
+        "text": "She's grateful. The lamps on her round stay dark tonight.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "greyhelm_dwarves",
+            "amount": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pk_hold_wedding",
+    "type": "story",
+    "icon": "💍",
+    "text": "A dwarf wedding is spilling down the market stair: the couple in their clan colours, the families arguing about everything, and a keg on a barrow.",
+    "choices": [
+      {
+        "label": "Toast the couple",
+        "text": "Seventeen toasts, each to a different ancestor. {Leader} loses count at nine.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "addBuff",
+            "buff": "rallied",
+            "party": true
+          },
+          {
+            "type": "addBuff",
+            "buff": "dazed"
+          }
+        ]
+      },
+      {
+        "label": "Give a gift (5 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 5
+          }
+        ],
+        "text": "The bride's grandmother kisses {leader} on the forehead, which counts for a lot.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 5
+          },
+          {
+            "type": "reputation",
+            "faction": "greyhelm_dwarves",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Step aside"
+      }
+    ]
+  },
+  {
+    "id": "pk_hold_vault_rats",
+    "type": "battle",
+    "icon": "🐀",
+    "provoked": true,
+    "text": "The grain vaults at the bottom of the Hold are alive with rats grown fat and bold, and the storekeeper begs {party} to deal with them.",
+    "mobTable": [
+      "rat_pack"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The storekeeper pays in hard cheese and thanks."
+      },
+      {
+        "type": "rollLoot",
+        "table": "pk_hold_wares"
+      }
+    ]
+  },
+  {
+    "id": "pk_snows_camp",
+    "type": "story",
+    "icon": "🏕️",
+    "text": "A snow-cave dug into the lee of a drift by an earlier party, still sound. Out of the wind, it's almost warm.",
+    "choices": [
+      {
+        "label": "Make camp (2 TU)",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 2
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 4,
+                "text": "{Party} sleeps well and wakes rested.",
+                "effects": [
+                  {
+                    "type": "heal",
+                    "fraction": 0.6
+                  },
+                  {
+                    "type": "addBuff",
+                    "buff": "warmed_up",
+                    "party": true
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "In the night, wolves at the cave mouth.",
+                "effects": [
+                  {
+                    "type": "heal",
+                    "fraction": 0.3
+                  },
+                  {
+                    "type": "startEncounter",
+                    "encounter": "pk_snows_wolf_pack"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "A short rest",
+        "text": "{Party} sits a while, catches a breath, and moves on.",
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 0.2
+          }
+        ]
+      },
+      {
+        "label": "Keep moving"
+      }
+    ]
+  },
+  {
+    "id": "pk_snows_cairn_cache",
+    "type": "story",
+    "icon": "🗿",
+    "text": "A tall cairn on a saddle, a dwarf climber's marker, and tucked into its base a sealed tin.",
+    "choices": [
+      {
+        "label": "Open the tin",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "pk_finds"
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "coin_purse"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "The cairn is frozen together, and comes down on {leader}.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      3,
+                      7
+                    ],
+                    "damageType": "bludgeoning"
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "pk_finds"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave it be"
+      }
+    ]
+  },
+  {
+    "id": "pk_snows_cornice",
+    "type": "storyChallenge",
+    "name": "The Cornice",
+    "icon": "🏔️",
+    "text": "The ridge path runs along the top of a cornice: a lip of snow overhanging a thousand feet of nothing. Which bit is rock underneath?",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "pk_snows_cornice_1",
+        "name": "Probe the snow",
+        "label": "Probe the snow",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "A staff, a step at a time.",
+        "onSuccess": {
+          "text": "Rock here. And here."
+        },
+        "onFailure": {
+          "text": "Snow, snow, snow, air."
+        }
+      },
+      {
+        "id": "pk_snows_cornice_2",
+        "name": "Step back from the edge",
+        "label": "Step back from the edge",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "The cornice cracks.",
+        "onSuccess": {
+          "text": "Back, as the lip breaks off and falls away."
+        },
+        "onFailure": {
+          "text": "The snow goes, and {leader} with it, a little way."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            5,
+            10
+          ],
+          "damageType": "bludgeoning"
+        },
+        {
+          "type": "addBuff",
+          "buff": "chilled"
+        },
+        {
+          "type": "spendTu",
+          "amount": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "pk_snows_whiteout",
+    "type": "story",
+    "icon": "🌨️",
+    "text": "Cloud rolls over the snowfields, and suddenly there is no up, no down, only white. {Party} can't see each other at arm's length.",
+    "choices": [
+      {
+        "label": "Rope up and wait",
+        "text": "Hours, roped together, stamping to keep warm, until the cloud lifts.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 2
+          },
+          {
+            "type": "addBuff",
+            "buff": "chilled",
+            "party": true
+          }
+        ]
+      },
+      {
+        "label": "Keep walking by compass",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 1,
+                "text": "By luck and stubbornness, straight to the far edge of the snowfield.",
+                "effects": [
+                  {
+                    "type": "giveXp",
+                    "scale": 1
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "In a circle, to the very spot they started.",
+                "effects": [
+                  {
+                    "type": "spendTu",
+                    "amount": 1
+                  },
+                  {
+                    "type": "addBuff",
+                    "buff": "frostbitten"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pk_snows_tarn",
+    "type": "story",
+    "icon": "🎣",
+    "text": "A frozen tarn in a hollow of the snows, its ice clear as glass and the fish moving under it.",
+    "gathering": [
+      {
+        "skill": "fishing",
+        "table": "pk_meltwater_pool_table",
+        "text": "{Leader} cuts a hole and fishes the tarn"
+      }
+    ],
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "pk_rime_frozen_miners",
+    "type": "battle",
+    "icon": "⛏️",
+    "provoked": true,
+    "text": "Dwarf miners frozen in the ice, picks still raised, and the ice cracks, and they step out of it.",
+    "mobTable": [
+      "restless_dead"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "pk_rime_nest",
+    "type": "battle",
+    "icon": "🕷️",
+    "provoked": true,
+    "text": "A cave hung with frozen webs, and in them things that click.",
+    "mobTable": [
+      "crawling_insects"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "pk_rime_crystal_gallery",
+    "type": "story",
+    "icon": "💎",
+    "text": "A gallery of crystals as long as spears, catching the blue light and singing faintly when touched.",
+    "gathering": [
+      {
+        "skill": "mining",
+        "table": "pk_rimeholl_crystal",
+        "text": "{Leader} breaks off the best of the crystals"
+      }
+    ],
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "pk_rime_chandelier",
+    "type": "storyChallenge",
+    "name": "The Ice Chandelier",
+    "icon": "🧊",
+    "text": "A hall with a roof hung with icicles like a chandelier, thousands of them, and every footstep sets them chiming.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "pk_rime_chandelier_1",
+        "name": "Walk softly",
+        "label": "Walk softly",
+        "attribute": "dexterity",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Barely a sound.",
+        "onSuccess": {
+          "text": "Through, on tiptoe."
+        },
+        "onFailure": {
+          "text": "A crunch."
+        }
+      },
+      {
+        "id": "pk_rime_chandelier_2",
+        "name": "Run when they fall",
+        "label": "Run when they fall",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Run!",
+        "onSuccess": {
+          "text": "Out as the chandelier comes down."
+        },
+        "onFailure": {
+          "text": "Not fast enough."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        },
+        {
+          "type": "rollLoot",
+          "table": "pk_rimeholl_crystal"
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            5,
+            10
+          ],
+          "damageType": "piercing"
+        }
+      ]
+    }
+  },
+  {
+    "id": "pk_rime_ice_slide",
+    "type": "storyChallenge",
+    "name": "The Ice Slide",
+    "icon": "🛝",
+    "text": "The tunnel tilts down into a long chute of polished ice, and there is no other way.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "pk_rime_ice_slide_1",
+        "name": "Brace and slide",
+        "label": "Brace and slide",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Feet first.",
+        "onSuccess": {
+          "text": "A wild, whooping ride, and a soft landing in snow."
+        },
+        "onFailure": {
+          "text": "Head first, into a wall."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 0.5
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            4,
+            8
+          ],
+          "damageType": "bludgeoning"
+        }
+      ]
+    }
+  },
+  {
+    "id": "pk_rime_old_den",
+    "type": "story",
+    "icon": "🏕️",
+    "text": "An old yeti den, long abandoned: a hollow of fur and bones, and out of the wind. It smells, but it's warm.",
+    "choices": [
+      {
+        "label": "Make camp (2 TU)",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 2
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 4,
+                "text": "{Party} sleeps well and wakes rested.",
+                "effects": [
+                  {
+                    "type": "heal",
+                    "fraction": 0.6
+                  },
+                  {
+                    "type": "addBuff",
+                    "buff": "warmed_up",
+                    "party": true
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "Not as abandoned as it looked.",
+                "effects": [
+                  {
+                    "type": "heal",
+                    "fraction": 0.3
+                  },
+                  {
+                    "type": "startEncounter",
+                    "encounter": "pk_rime_yeti_family"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "A short rest",
+        "text": "{Party} sits a while, catches a breath, and moves on.",
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 0.2
+          }
+        ]
+      },
+      {
+        "label": "Keep moving"
+      }
+    ]
+  },
+  {
+    "id": "pk_rime_frozen_sack",
+    "type": "story",
+    "icon": "🧊",
+    "text": "A sack frozen into the cave wall, a gold coin glinting through the rotted cloth.",
+    "choices": [
+      {
+        "label": "Chip it out",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "coin_purse"
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "pk_finds"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "A shard of ice flies.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      3,
+                      7
+                    ],
+                    "damageType": "frost"
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "coin_purse"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave it be"
+      }
+    ]
+  },
+  {
+    "id": "pk_rime_singing_ice",
+    "type": "story",
+    "icon": "🎶",
+    "text": "A hall where the ice sings: long notes, rising and falling, as the mountain shifts. It is very beautiful, and very cold.",
+    "choices": [
+      {
+        "label": "Listen a while",
+        "text": "The song settles into {leader}'s bones like a warm fire.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "addBuff",
+            "buff": "rimeguard",
+            "party": true
+          }
+        ]
+      },
+      {
+        "label": "Hurry through",
+        "text": "The song follows, a little sadly.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pk_rime_offering",
+    "type": "story",
+    "icon": "🪔",
+    "text": "An offering left in an ice niche: a dwarf lamp, burnt out, and a carved figure of a woman with a hammer. A prayer for someone who never came out.",
+    "choices": [
+      {
+        "label": "Relight the lamp",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 1
+          }
+        ],
+        "text": "A copper's worth of oil, and the little light burns blue in the ice. The cave feels kinder.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 1
+          },
+          {
+            "type": "addBuff",
+            "buff": "ancestor_ward"
+          }
+        ]
+      },
+      {
+        "label": "Take the figure",
+        "text": "Fine old work. The cold gets colder.",
+        "effects": [
+          {
+            "type": "rollLoot",
+            "table": "pk_finds"
+          },
+          {
+            "type": "addBuff",
+            "buff": "unlucky"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pk_glacier_ice_bear",
+    "type": "battle",
+    "icon": "🐻‍❄️",
+    "provoked": true,
+    "text": "A white bear the size of a hut rises up on its hind legs between two ice towers.",
+    "mobTable": [
+      "mountain_beasts"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "pk_glacier_vent_garden",
+    "type": "story",
+    "icon": "🌿",
+    "text": "A warm vent among the ice towers, ringed with red lichen and pale mushrooms.",
+    "gathering": [
+      {
+        "skill": "foraging",
+        "table": "pk_vent_forage",
+        "text": "{Leader} picks from the warm ring"
+      }
+    ],
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "pk_glacier_serac",
+    "type": "storyChallenge",
+    "name": "Falling Serac",
+    "icon": "🧊",
+    "text": "An ice tower as tall as a church leans over the path, cracks spreading through it.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "pk_glacier_serac_1",
+        "name": "Read the crack",
+        "label": "Read the crack",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Which way will it fall?",
+        "onSuccess": {
+          "text": "Left. So: right."
+        },
+        "onFailure": {
+          "text": "It could go either way."
+        }
+      },
+      {
+        "id": "pk_glacier_serac_2",
+        "name": "Sprint",
+        "label": "Sprint",
+        "attribute": "agility",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Now!",
+        "onSuccess": {
+          "text": "Out from under as it comes down."
+        },
+        "onFailure": {
+          "text": "Chips of ice the size of fists."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            6,
+            12
+          ],
+          "damageType": "bludgeoning"
+        }
+      ]
+    }
+  },
+  {
+    "id": "pk_glacier_snow_bridge",
+    "type": "storyChallenge",
+    "name": "The Snow Bridge",
+    "icon": "🌉",
+    "text": "A crevasse, and over it a bridge of snow, sagging in the middle.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "pk_glacier_snow_bridge_1",
+        "name": "Rope up",
+        "label": "Rope up",
+        "attribute": "intelligence",
+        "difficulty": "easy",
+        "who": "choose",
+        "text": "Tied together.",
+        "onSuccess": {
+          "text": "Roped."
+        },
+        "onFailure": {
+          "text": "No time."
+        }
+      },
+      {
+        "id": "pk_glacier_snow_bridge_2",
+        "name": "Cross one at a time",
+        "label": "Cross one at a time",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Light.",
+        "onSuccess": {
+          "text": "Across."
+        },
+        "onFailure": {
+          "text": "Through, and dangling."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 0.5
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            4,
+            9
+          ],
+          "damageType": "bludgeoning"
+        },
+        {
+          "type": "spendTu",
+          "amount": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "pk_glacier_vent_camp",
+    "type": "story",
+    "icon": "🏕️",
+    "text": "A hollow by a steam vent at the glacier's edge, warm and wet. The only warm place for miles.",
+    "choices": [
+      {
+        "label": "Make camp (2 TU)",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 2
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 4,
+                "text": "{Party} sleeps well and wakes rested.",
+                "effects": [
+                  {
+                    "type": "heal",
+                    "fraction": 0.6
+                  },
+                  {
+                    "type": "addBuff",
+                    "buff": "warmed_up",
+                    "party": true
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "At dawn, a scream from the sky.",
+                "effects": [
+                  {
+                    "type": "heal",
+                    "fraction": 0.3
+                  },
+                  {
+                    "type": "startEncounter",
+                    "encounter": "pk_glacier_wyvern"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "A short rest",
+        "text": "{Party} sits a while, catches a breath, and moves on.",
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 0.2
+          }
+        ]
+      },
+      {
+        "label": "Keep moving"
+      }
+    ]
+  },
+  {
+    "id": "pk_glacier_old_climber",
+    "type": "story",
+    "icon": "🧗",
+    "text": "A climber's gear frozen into the ice: an axe, a pack, and the climber's hand still on the strap.",
+    "choices": [
+      {
+        "label": "Pry the pack free",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "pk_finds"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "The ice gives.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      4,
+                      8
+                    ],
+                    "damageType": "frost"
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "pk_finds"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave it be"
+      }
+    ]
+  },
+  {
+    "id": "pk_glacier_hot_pool",
+    "type": "story",
+    "icon": "♨️",
+    "text": "A pool fed by a hot spring at the glacier's edge, steam rising, the water blue and warm.",
+    "choices": [
+      {
+        "label": "Bathe",
+        "text": "An hour in the warm water, and the cold goes out of {party}'s bones.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "heal",
+            "fraction": 0.4
+          }
+        ]
+      },
+      {
+        "label": "Just warm your hands",
+        "text": "Enough to feel the fingers again.",
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 0.1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pk_glacier_mammoth_calf",
+    "type": "story",
+    "icon": "🦣",
+    "text": "A mammoth calf is stuck in a snow-hole, bleating. Somewhere out of sight, its mother is trumpeting.",
+    "choices": [
+      {
+        "label": "Dig it out",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 2,
+                "text": "It scrambles free and trots off to its mother, who looks at {party} for a long time and walks away.",
+                "effects": [
+                  {
+                    "type": "giveXp",
+                    "scale": 1.5
+                  },
+                  {
+                    "type": "addBuff",
+                    "buff": "lucky",
+                    "party": true
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "It scrambles free, and its mother arrives before {party} can leave.",
+                "effects": [
+                  {
+                    "type": "startEncounter",
+                    "encounter": "pk_glacier_mammoths"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave quickly",
+        "text": "Before its mother finds it.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pk_uc_tithe_gang",
+    "type": "battle",
+    "icon": "⛓️",
+    "provoked": true,
+    "text": "A gang of the Tithed, roped together, shuffling down a tunnel with a wight driving them. It sees {party}.",
+    "mobTable": [
+      "hollow_host"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "pk_uc_bone_crawlers",
+    "type": "battle",
+    "icon": "🦴",
+    "provoked": true,
+    "text": "The ossuary wall moves: things made of goblin bones, scuttling.",
+    "mobTable": [
+      "hollow_host"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "pk_uc_old_gallery",
+    "type": "story",
+    "icon": "⛏️",
+    "text": "An old Greyhelm mine-gallery, the seam half worked, a dwarf pick still stuck in the wall.",
+    "gathering": [
+      {
+        "skill": "mining",
+        "table": "pk_canyon_rock",
+        "text": "{Leader} works the dwarves' old seam"
+      }
+    ],
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "pk_uc_falling_floor",
+    "type": "storyChallenge",
+    "name": "The Rotten Floor",
+    "icon": "🕳️",
+    "text": "The floor of this gallery is old timber over a shaft, and it is groaning.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "pk_uc_falling_floor_1",
+        "name": "Find the beams",
+        "label": "Find the beams",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Where are the joists?",
+        "onSuccess": {
+          "text": "Along the wall."
+        },
+        "onFailure": {
+          "text": "Down the middle."
+        }
+      },
+      {
+        "id": "pk_uc_falling_floor_2",
+        "name": "Leap",
+        "label": "Leap",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "It's going!",
+        "onSuccess": {
+          "text": "Across, as it goes."
+        },
+        "onFailure": {
+          "text": "Down with it."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            5,
+            10
+          ],
+          "damageType": "bludgeoning"
+        },
+        {
+          "type": "spendTu",
+          "amount": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "pk_uc_dwarf_shelter",
+    "type": "story",
+    "icon": "🏕️",
+    "text": "An old dwarf miners' shelter: a stone room with a door that still bolts, and bunks carved into the walls.",
+    "choices": [
+      {
+        "label": "Make camp (2 TU)",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 2
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 4,
+                "text": "{Party} sleeps well and wakes rested.",
+                "effects": [
+                  {
+                    "type": "heal",
+                    "fraction": 0.6
+                  },
+                  {
+                    "type": "addBuff",
+                    "buff": "warmed_up",
+                    "party": true
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "The door bolts. The dead don't need doors.",
+                "effects": [
+                  {
+                    "type": "heal",
+                    "fraction": 0.3
+                  },
+                  {
+                    "type": "startEncounter",
+                    "encounter": "pk_uc_shades"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "A short rest",
+        "text": "{Party} sits a while, catches a breath, and moves on.",
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 0.2
+          }
+        ]
+      },
+      {
+        "label": "Keep moving"
+      }
+    ]
+  },
+  {
+    "id": "pk_uc_miner_cache",
+    "type": "story",
+    "icon": "💰",
+    "text": "A miner's cache under a loose stone, marked with a little chalk dwarf.",
+    "choices": [
+      {
+        "label": "Lift the stone",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "pk_undercroft_dig"
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "coin_purse"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "Something lives under it.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      3,
+                      7
+                    ],
+                    "damageType": "poison"
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "pk_undercroft_dig"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave it be"
+      }
+    ]
+  },
+  {
+    "id": "pk_approach_wights",
+    "type": "battle",
+    "icon": "👻",
+    "provoked": true,
+    "text": "Wights stand guard along the road's last mile, one every hundred yards, and they turn their heads as {party} passes.",
+    "mobTable": [
+      "hollow_host"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "pk_approach_crows",
+    "type": "battle",
+    "icon": "🐦‍⬛",
+    "provoked": true,
+    "text": "The crows on the citadel road are big as dogs and fat on the Tithed, and they come down shrieking.",
+    "mobTable": [
+      "mountain_beasts"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "pk_approach_sentries",
+    "type": "battle",
+    "icon": "🗿",
+    "provoked": true,
+    "text": "Two stone guardians stand by the road, and they are not statues.",
+    "mobTable": [
+      "constructs"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "pk_approach_tithe_runaways",
+    "type": "battle",
+    "icon": "⛓️",
+    "provoked": true,
+    "text": "Tithed who have broken their ropes and wandered off the road, mindless and hungry.",
+    "mobTable": [
+      "hollow_host"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "pk_approach_black_rock",
+    "type": "story",
+    "icon": "⛏️",
+    "text": "The black rock of the saddle, cut for the citadel's stones, and left lying in heaps where the quarry ended.",
+    "gathering": [
+      {
+        "skill": "mining",
+        "table": "pk_canyon_rock",
+        "text": "{Leader} picks over the quarry heaps"
+      }
+    ],
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "pk_approach_saddle_wind",
+    "type": "storyChallenge",
+    "name": "The Wind on the Saddle",
+    "icon": "🌬️",
+    "text": "The road crosses the saddle between the peaks, and the wind there could lift a horse.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "pk_approach_saddle_wind_1",
+        "name": "Lean into it",
+        "label": "Lean into it",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "One step at a time.",
+        "onSuccess": {
+          "text": "Across, leaning."
+        },
+        "onFailure": {
+          "text": "Knocked flat."
+        }
+      },
+      {
+        "id": "pk_approach_saddle_wind_2",
+        "name": "Find shelter",
+        "label": "Find shelter",
+        "attribute": "wisdom",
+        "difficulty": "easy",
+        "who": "choose",
+        "text": "Behind the waymarkers.",
+        "onSuccess": {
+          "text": "Marker to marker."
+        },
+        "onFailure": {
+          "text": "Out in the open."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 0.5
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            3,
+            7
+          ],
+          "damageType": "bludgeoning"
+        },
+        {
+          "type": "addBuff",
+          "buff": "chilled",
+          "party": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "pk_approach_ice_stair",
+    "type": "storyChallenge",
+    "name": "The Tithe Stair",
+    "icon": "🪜",
+    "text": "Here the road becomes a stair, cut into the rock and glazed with ice, worn smooth by ten thousand dead feet.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "pk_approach_ice_stair_1",
+        "name": "Climb carefully",
+        "label": "Climb carefully",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Every step.",
+        "onSuccess": {
+          "text": "Up."
+        },
+        "onFailure": {
+          "text": "Down a dozen steps on {leader}'s back."
+        }
+      },
+      {
+        "id": "pk_approach_ice_stair_2",
+        "name": "Help the others",
+        "label": "Help the others",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Hands down.",
+        "onSuccess": {
+          "text": "Everyone up."
+        },
+        "onFailure": {
+          "text": "A slip pulls two down."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 0.5
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            4,
+            8
+          ],
+          "damageType": "bludgeoning"
+        }
+      ]
+    }
+  },
+  {
+    "id": "pk_approach_guardhouse",
+    "type": "story",
+    "icon": "🏕️",
+    "text": "A ruined guardhouse by the road, roof half gone, but the walls still stand and the hearth still draws.",
+    "choices": [
+      {
+        "label": "Make camp (2 TU)",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 2
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 4,
+                "text": "{Party} sleeps well and wakes rested.",
+                "effects": [
+                  {
+                    "type": "heal",
+                    "fraction": 0.6
+                  },
+                  {
+                    "type": "addBuff",
+                    "buff": "warmed_up",
+                    "party": true
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "A Tithe column passes in the night, and some of them turn aside.",
+                "effects": [
+                  {
+                    "type": "heal",
+                    "fraction": 0.3
+                  },
+                  {
+                    "type": "startEncounter",
+                    "encounter": "pk_approach_tithe_column"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "A short rest",
+        "text": "{Party} sits a while, catches a breath, and moves on.",
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 0.2
+          }
+        ]
+      },
+      {
+        "label": "Keep moving"
+      }
+    ]
+  },
+  {
+    "id": "pk_approach_dead_pilgrim",
+    "type": "story",
+    "icon": "💀",
+    "text": "A dead goblin pilgrim by the road, frozen with a lantern in her lap. Her pack is still on her back.",
+    "choices": [
+      {
+        "label": "Take the pack",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "pk_finds"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "The cold of the dead seeps into the hand.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      3,
+                      7
+                    ],
+                    "damageType": "dark"
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "pk_finds"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave it be"
+      }
+    ]
+  },
+  {
+    "id": "pk_approach_lantern_shrine",
+    "type": "story",
+    "icon": "🏮",
+    "text": "A little shrine by the road, hung with paper lanterns, each with a name painted on it. The Pale Lanterns keep it for the dead who climbed the stair.",
+    "choices": [
+      {
+        "label": "Light a lantern",
+        "text": "A name for someone who went up. The flame burns steady in the wind.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "addBuff",
+            "buff": "lantern_ward",
+            "party": true
+          },
+          {
+            "type": "reputation",
+            "faction": "pale_lanterns",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Take the lantern-oil",
+        "text": "Useful, up here. The lanterns gutter as {party} walks away.",
+        "effects": [
+          {
+            "type": "rollLoot",
+            "table": "pk_finds"
+          },
+          {
+            "type": "reputation",
+            "faction": "pale_lanterns",
+            "amount": -2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pk_approach_skull_cairns",
+    "type": "story",
+    "icon": "💀",
+    "text": "Cairns of goblin skulls along the road, one for every tribe, the Tithe counted out in bone.",
+    "choices": [
+      {
+        "label": "Count the Gnawbone's",
+        "text": "A grim tally, and a long one. {Leader} will remember the number.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 1
+          },
+          {
+            "type": "addBuff",
+            "buff": "shadowed"
+          }
+        ]
+      },
+      {
+        "label": "Knock one down",
+        "text": "Skulls tumble across the road. Above, on the citadel, something notices.",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "hunted"
+          },
+          {
+            "type": "reputation",
+            "faction": "pale_lanterns",
+            "amount": -1
+          }
+        ]
+      },
+      {
+        "label": "Walk past"
+      }
+    ]
+  },
+  {
+    "id": "pk_approach_escaped_tithe",
+    "type": "story",
+    "icon": "🏃",
+    "text": "A goblin on the road, running down, not up, rope burns on her wrists: one of the Tithe, who woke up. \"Hide me. Please. They're coming.\"",
+    "choices": [
+      {
+        "label": "Hide her",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 2,
+                "text": "The wights pass by. She runs for the ridges, and the tribes will hear of it.",
+                "effects": [
+                  {
+                    "type": "reputation",
+                    "faction": "gnawbone_tribe",
+                    "amount": 2
+                  },
+                  {
+                    "type": "reputation",
+                    "faction": "iron_tusk_legion",
+                    "amount": 1
+                  },
+                  {
+                    "type": "giveXp",
+                    "scale": 1
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "The wights find her, and {party}.",
+                "effects": [
+                  {
+                    "type": "startEncounter",
+                    "encounter": "pk_approach_wights"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Point her down the road",
+        "text": "She runs. {Party} doesn't watch to see if she makes it.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pk_approach_wall_carvings",
+    "type": "story",
+    "icon": "🗿",
+    "text": "Greyhelm carvings in the cliff beside the road, old and fine: dwarves building the citadel, and at the end, a crowned figure with no face.",
+    "choices": [
+      {
+        "label": "Study the carvings",
+        "text": "The faceless king was a Greyhelm. The carvings show how he fell.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "giveXp",
+            "scale": 1
+          }
+        ]
+      },
+      {
+        "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "pk_hc_gate_sentries",
+    "type": "battle",
+    "icon": "🛡️",
+    "provoked": true,
+    "text": "Two Tithed sentries at an inner door, spears crossed, wake with a creak of old bone.",
+    "mobTable": [
+      "hollow_host"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "pk_hc_gate_wardens",
+    "type": "battle",
+    "icon": "⚔️",
+    "provoked": true,
+    "text": "A wight captain and its squad come out of a guardroom, armour rattling.",
+    "mobTable": [
+      "hollow_host"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "pk_hc_gate_hounds",
+    "type": "battle",
+    "icon": "🐕",
+    "provoked": true,
+    "text": "Bone hounds, built of goblin and wolf, come loping down the gate-hall.",
+    "mobTable": [
+      "hollow_host"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "pk_hc_gate_golem",
+    "type": "battle",
+    "icon": "🗿",
+    "provoked": true,
+    "text": "A guardian of black stone, Greyhelm-made and turned to the King's use, steps down from a plinth.",
+    "mobTable": [
+      "constructs"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "pk_hc_gate_reserve",
+    "type": "battle",
+    "icon": "⛓️",
+    "provoked": true,
+    "text": "A whole rank of the Tithed turns from the wall at once.",
+    "mobTable": [
+      "hollow_host"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "pk_hc_gate_crows",
+    "type": "battle",
+    "icon": "🐦‍⬛",
+    "provoked": true,
+    "text": "Carrion crows nesting in the murder-holes come down in a shrieking cloud.",
+    "mobTable": [
+      "mountain_beasts"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "pk_hc_gate_rubble",
+    "type": "story",
+    "icon": "🧱",
+    "text": "A collapsed guardroom, its rubble full of old armour, coins and the bits the Tithed drop.",
+    "gathering": [
+      {
+        "skill": "archaeology",
+        "table": "pk_undercroft_dig",
+        "text": "{Leader} sifts the guardroom rubble"
+      }
+    ],
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "pk_hc_portcullis",
+    "type": "storyChallenge",
+    "name": "The Portcullis",
+    "icon": "⚙️",
+    "text": "A side passage, and halfway along it the portcullis-chains start to rattle.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "pk_hc_portcullis_1",
+        "name": "Spot the plate",
+        "label": "Spot the plate",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "What set it off?",
+        "onSuccess": {
+          "text": "That stone. Off it."
+        },
+        "onFailure": {
+          "text": "No idea."
+        }
+      },
+      {
+        "id": "pk_hc_portcullis_2",
+        "name": "Dive under",
+        "label": "Dive under",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "It's coming down!",
+        "onSuccess": {
+          "text": "Under, with a foot to spare."
+        },
+        "onFailure": {
+          "text": "Caught by the spikes."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            5,
+            10
+          ],
+          "damageType": "piercing"
+        }
+      ]
+    }
+  },
+  {
+    "id": "pk_hc_boiling_pitch",
+    "type": "storyChallenge",
+    "name": "Pitch from Above",
+    "icon": "🫕",
+    "text": "A smell of hot pitch from the murder-holes overhead.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "pk_hc_boiling_pitch_1",
+        "name": "Spot the holes",
+        "label": "Spot the holes",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Which ones are steaming?",
+        "onSuccess": {
+          "text": "Those three."
+        },
+        "onFailure": {
+          "text": "All of them, it looks like."
+        }
+      },
+      {
+        "id": "pk_hc_boiling_pitch_2",
+        "name": "Run the gauntlet",
+        "label": "Run the gauntlet",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Between the drips.",
+        "onSuccess": {
+          "text": "Through."
+        },
+        "onFailure": {
+          "text": "Splashed."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 0.5
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            5,
+            10
+          ],
+          "damageType": "fire"
+        }
+      ]
+    }
+  },
+  {
+    "id": "pk_hc_gate_roll",
+    "type": "story",
+    "icon": "📜",
+    "text": "A muster-roll nailed to a door, names of the Tithed in goblin script, ticked off by a dead hand.",
+    "choices": [
+      {
+        "label": "Read it",
+        "text": "Names from every tribe. A few are crossed out in fresh ink: escaped, or gone deeper.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 1
+          }
+        ]
+      },
+      {
+        "label": "Burn it",
+        "text": "It goes up fast. Somewhere above, a drum stops.",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "hunted"
+          },
+          {
+            "type": "reputation",
+            "faction": "pale_lanterns",
+            "amount": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pk_hc_gate_armoury",
+    "type": "story",
+    "icon": "🗡️",
+    "text": "An armoury, its racks mostly empty, a few old Greyhelm blades left rusting.",
+    "choices": [
+      {
+        "label": "Search the racks",
+        "text": "One blade in a hundred is still good.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "rollLoot",
+            "table": "pk_citadel_spoils"
+          }
+        ]
+      },
+      {
+        "label": "Leave it",
+        "text": "Greyhelm steel, left for the dwarves to reclaim.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "greyhelm_dwarves",
+            "amount": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pk_hc_gate_dwarf_ghost",
+    "type": "story",
+    "icon": "👻",
+    "text": "A dwarf ghost stands at its old post by the inner gate, still on watch after six hundred years. It salutes.",
+    "choices": [
+      {
+        "label": "Return the salute",
+        "text": "It nods, and fades a little, as if relieved.",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "echo_of_valor"
+          }
+        ]
+      },
+      {
+        "label": "Ask it the way",
+        "text": "It points, silently, and the way it points is clear of the Tithed.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          },
+          {
+            "type": "addBuff",
+            "buff": "keen_eyes"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pk_hc_gate_strongbox",
+    "type": "story",
+    "icon": "🔒",
+    "text": "A gate-captain's strongbox, still chained to a pillar, the lock rusted.",
+    "choices": [
+      {
+        "label": "Break the lock",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "pk_citadel_spoils"
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "coin_purse"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "A ward on it bites.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      4,
+                      8
+                    ],
+                    "damageType": "dark"
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "pk_citadel_spoils"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave it be"
+      }
+    ]
+  },
+  {
+    "id": "pk_hc_drill_yard",
+    "type": "battle",
+    "icon": "🥁",
+    "provoked": true,
+    "text": "Sergeant Rattlejaw's drum beats, and the drill-yard full of Tithed turns as one toward {party}.",
+    "mobTable": [
+      "hollow_host"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "pk_hc_bone_sergeants",
+    "type": "battle",
+    "icon": "⚔️",
+    "provoked": true,
+    "text": "Wight sergeants, walking the racks with whips of chain, find something new to drill.",
+    "mobTable": [
+      "hollow_host"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "pk_hc_ossuary_swarm",
+    "type": "battle",
+    "icon": "🦴",
+    "provoked": true,
+    "text": "A collapsed rack spills bones across the floor, and the bones pull themselves together into something with too many arms.",
+    "mobTable": [
+      "hollow_host"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "pk_hc_barracks_archers",
+    "type": "battle",
+    "icon": "🏹",
+    "provoked": true,
+    "text": "Skeletal archers on a gallery above the barracks, nocking black arrows.",
+    "mobTable": [
+      "hollow_host"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "pk_hc_barracks_ghouls",
+    "type": "battle",
+    "icon": "🧟",
+    "provoked": true,
+    "text": "Ghouls in the mess-hall, gnawing at what the Tithed don't need any more.",
+    "mobTable": [
+      "hollow_host"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "pk_hc_barracks_rats",
+    "type": "battle",
+    "icon": "🐀",
+    "provoked": true,
+    "text": "Rats the size of dogs have a nest in the bone racks.",
+    "mobTable": [
+      "rat_pack"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "pk_hc_ossuary_sift",
+    "type": "story",
+    "icon": "🦴",
+    "text": "A heap of bones and kit swept from the racks into a corner: belt-buckles, charms, coins.",
+    "gathering": [
+      {
+        "skill": "archaeology",
+        "table": "pk_undercroft_dig",
+        "text": "{Leader} picks through the swept heap"
+      }
+    ],
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "pk_hc_collapsing_racks",
+    "type": "storyChallenge",
+    "name": "The Collapsing Racks",
+    "icon": "🪜",
+    "text": "A rack groans and leans, and the next one leans with it, and the whole row is going down like dominoes.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "pk_hc_collapsing_racks_1",
+        "name": "Spot the gap",
+        "label": "Spot the gap",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Between the racks.",
+        "onSuccess": {
+          "text": "There."
+        },
+        "onFailure": {
+          "text": "Nowhere."
+        }
+      },
+      {
+        "id": "pk_hc_collapsing_racks_2",
+        "name": "Duck through",
+        "label": "Duck through",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Fast.",
+        "onSuccess": {
+          "text": "Out the far side in a storm of bones."
+        },
+        "onFailure": {
+          "text": "Buried in bones."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            5,
+            10
+          ],
+          "damageType": "bludgeoning"
+        }
+      ]
+    }
+  },
+  {
+    "id": "pk_hc_silent_march",
+    "type": "storyChallenge",
+    "name": "The Silent March",
+    "icon": "🤫",
+    "text": "A column of the Tithed is marching through the barracks, and {party} is in the way, behind a rack.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "pk_hc_silent_march_1",
+        "name": "Stay still",
+        "label": "Stay still",
+        "attribute": "constitution",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Don't breathe.",
+        "onSuccess": {
+          "text": "They pass."
+        },
+        "onFailure": {
+          "text": "A cough."
+        }
+      },
+      {
+        "id": "pk_hc_silent_march_2",
+        "name": "Slip behind them",
+        "label": "Slip behind them",
+        "attribute": "dexterity",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "At the tail of the column.",
+        "onSuccess": {
+          "text": "Gone."
+        },
+        "onFailure": {
+          "text": "A heel clicks."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "The column halts, and turns.",
+      "effects": [
+        {
+          "type": "startEncounter",
+          "encounter": "pk_hc_racks"
+        }
+      ]
+    }
+  },
+  {
+    "id": "pk_hc_rattlejaw_drum",
+    "type": "story",
+    "icon": "🥁",
+    "text": "Sergeant Rattlejaw's drum stands on its stand in the empty drill-yard, the sergeant nowhere in sight.",
+    "choices": [
+      {
+        "label": "Slit the drumskin",
+        "text": "The yard goes very quiet. The Tithed in the racks sag, as if something has let go of them.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 1
+          },
+          {
+            "type": "addBuff",
+            "buff": "rallied",
+            "party": true
+          }
+        ]
+      },
+      {
+        "label": "Beat it",
+        "text": "Every Tithed in the barracks stands to attention.",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "pk_hc_drill_yard"
+          }
+        ]
+      },
+      {
+        "label": "Leave it"
+      }
+    ]
+  },
+  {
+    "id": "pk_hc_name_tags",
+    "type": "story",
+    "icon": "🏷️",
+    "text": "Each rack has a little bone tag: a name, a tribe, a year. Someone has been collecting the tags in a pouch, and dropped it.",
+    "choices": [
+      {
+        "label": "Take the pouch to the Pale Lanterns",
+        "text": "The names deserve to go home.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "pale_lanterns",
+            "amount": 2
+          },
+          {
+            "type": "addBuff",
+            "buff": "lantern_ward"
+          }
+        ]
+      },
+      {
+        "label": "Leave it",
+        "text": "Too many names to carry."
+      }
+    ]
+  },
+  {
+    "id": "pk_hc_mess_hall",
+    "type": "story",
+    "icon": "🍲",
+    "text": "The mess-hall of the barracks: long tables, bowls of something long rotted, and on the cook's table, a sack of salt and dried meat a living raider must have left.",
+    "choices": [
+      {
+        "label": "Take the provisions",
+        "text": "Hard rations, but rations.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "trail_rations",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "label": "Leave them for whoever comes next",
+        "text": "Someone might be escaping.",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "lucky"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pk_hc_officer_chest",
+    "type": "story",
+    "icon": "🧰",
+    "text": "An officer's chest under a bunk, unopened in six hundred years.",
+    "choices": [
+      {
+        "label": "Pry it open",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "pk_ossuary_finds"
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "coin_purse"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "Something in it was waiting.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      4,
+                      8
+                    ],
+                    "damageType": "poison"
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "pk_ossuary_finds"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave it be"
+      }
+    ]
+  },
+  {
+    "id": "pk_hc_ledger_keepers",
+    "type": "battle",
+    "icon": "📚",
+    "provoked": true,
+    "text": "Lich acolytes at a lectern look up, ink on their bony fingers, and start to read aloud.",
+    "mobTable": [
+      "hollow_host"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "pk_hc_paper_dead",
+    "type": "battle",
+    "icon": "📄",
+    "provoked": true,
+    "text": "Pages tear out of a ledger and fold themselves into shapes, and the shapes have teeth.",
+    "mobTable": [
+      "hollow_host"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "pk_hc_tithe_clerks",
+    "type": "battle",
+    "icon": "🖋️",
+    "provoked": true,
+    "text": "Wight clerks, quills in their hands like knives, come out from behind the shelves.",
+    "mobTable": [
+      "hollow_host"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "pk_hc_counting_host",
+    "type": "battle",
+    "icon": "🔢",
+    "provoked": true,
+    "text": "A whole aisle of the Tithed, standing in rows to be counted, are counted, and attack.",
+    "mobTable": [
+      "hollow_host"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "pk_hc_shelf_golem",
+    "type": "battle",
+    "icon": "🗿",
+    "provoked": true,
+    "text": "A shelf-guardian of black stone pulls itself out of the wall where it was set as a buttress.",
+    "mobTable": [
+      "constructs"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "pk_hc_ink_wraiths",
+    "type": "battle",
+    "icon": "🖤",
+    "provoked": true,
+    "text": "Wraiths made of spilled ink rise out of the floor.",
+    "mobTable": [
+      "hollow_host"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "pk_hc_fallen_shelf",
+    "type": "story",
+    "icon": "📚",
+    "text": "A fallen shelf, its ledgers spilled, and among them things the acolytes kept: seals, tokens, bones.",
+    "gathering": [
+      {
+        "skill": "archaeology",
+        "table": "pk_undercroft_dig",
+        "text": "{Leader} searches the fallen shelf"
+      }
+    ],
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "pk_hc_ink_pit",
+    "type": "storyChallenge",
+    "name": "The Ink Pit",
+    "icon": "🕳️",
+    "text": "A trap in the floor, a pit full of black ink, and a ledger floating on it that looks important.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "pk_hc_ink_pit_1",
+        "name": "Reach for it",
+        "label": "Reach for it",
+        "attribute": "dexterity",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Long arms.",
+        "onSuccess": {
+          "text": "Got it."
+        },
+        "onFailure": {
+          "text": "In, up to the shoulder."
+        }
+      },
+      {
+        "id": "pk_hc_ink_pit_2",
+        "name": "Stay out",
+        "label": "Stay out",
+        "attribute": "agility",
+        "difficulty": "easy",
+        "who": "choose",
+        "text": "Don't fall in.",
+        "onSuccess": {
+          "text": "Clear."
+        },
+        "onFailure": {
+          "text": "In."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The ledger lists the Tithe of years ago, and a cache.",
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        },
+        {
+          "type": "rollLoot",
+          "table": "pk_citadel_spoils"
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            3,
+            7
+          ],
+          "damageType": "dark"
+        },
+        {
+          "type": "addBuff",
+          "buff": "shadowed"
+        }
+      ]
+    }
+  },
+  {
+    "id": "pk_hc_the_count",
+    "type": "storyChallenge",
+    "name": "The Counting",
+    "icon": "🔢",
+    "text": "The acolytes' chant fills the hall, numbers, endless numbers, and {party}'s own names are in it.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "pk_hc_the_count_1",
+        "name": "Shut it out",
+        "label": "Shut it out",
+        "attribute": "wisdom",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Think of anything else.",
+        "onSuccess": {
+          "text": "A song, hummed, and the numbers fade."
+        },
+        "onFailure": {
+          "text": "Counting along."
+        }
+      },
+      {
+        "id": "pk_hc_the_count_2",
+        "name": "Break the rhythm",
+        "label": "Break the rhythm",
+        "attribute": "charisma",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Shout over it.",
+        "onSuccess": {
+          "text": "The chant stumbles."
+        },
+        "onFailure": {
+          "text": "The chant goes on."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "addBuff",
+          "buff": "dazed",
+          "party": true
+        },
+        {
+          "type": "spendTu",
+          "amount": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "pk_hc_family_ledger",
+    "type": "story",
+    "icon": "📖",
+    "text": "A ledger of the Gnawbone tithe from forty years ago, open on a desk. A name catches {leader}'s eye: Nettlebite's son.",
+    "choices": [
+      {
+        "label": "Take the page to Mother Nettlebite",
+        "text": "She will want to know.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "gnawbone_tribe",
+            "amount": 3
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Leave it",
+        "text": "It's not {party}'s grief."
+      }
+    ]
+  },
+  {
+    "id": "pk_hc_erase_names",
+    "type": "story",
+    "icon": "✏️",
+    "text": "A fresh ledger, half-full, with names still wet: this year's Tithe. A quill lies beside it.",
+    "choices": [
+      {
+        "label": "Strike the names out",
+        "text": "One by one. The acolytes will notice. Some of those goblins might not climb the stair.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "addBuff",
+            "buff": "hunted"
+          },
+          {
+            "type": "giveXp",
+            "scale": 1.5
+          }
+        ]
+      },
+      {
+        "label": "Leave it"
+      }
+    ]
+  },
+  {
+    "id": "pk_hc_acolyte_notes",
+    "type": "story",
+    "icon": "📝",
+    "text": "An acolyte's desk, scattered with notes on the King, his crown and his weaknesses, written in a cramped, frightened hand.",
+    "choices": [
+      {
+        "label": "Read them",
+        "text": "The acolyte was afraid of the King. Afraid of what he will do if the bell ever stops.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 1
+          },
+          {
+            "type": "addBuff",
+            "buff": "owls_insight"
+          }
+        ]
+      },
+      {
+        "label": "Pocket them",
+        "text": "For the Greyhelm. They'll pay.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "greyhelm_dwarves",
+            "amount": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pk_hc_tithe_box",
+    "type": "story",
+    "icon": "💰",
+    "text": "A tithe-box of black iron, for the coins the dead carried up the stair.",
+    "choices": [
+      {
+        "label": "Open it",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "coin_purse"
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "pk_citadel_spoils"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "A curse on the lock.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      4,
+                      8
+                    ],
+                    "damageType": "dark"
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "coin_purse"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave it be"
+      }
+    ]
+  },
+  {
+    "id": "pk_hc_faceless_statues",
+    "type": "battle",
+    "icon": "🗿",
+    "provoked": true,
+    "text": "The faceless statues step down off their plinths.",
+    "mobTable": [
+      "constructs"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "pk_hc_jailer_wights",
+    "type": "battle",
+    "icon": "⛓️",
+    "provoked": true,
+    "text": "Wight jailers, keys at their belts, walking the galleries to check the chains.",
+    "mobTable": [
+      "hollow_host"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "pk_hc_mad_ghosts",
+    "type": "battle",
+    "icon": "👻",
+    "provoked": true,
+    "text": "Ghosts whose chains have worn thin, mad with six hundred years of it, come screaming out of their niches.",
+    "mobTable": [
+      "hollow_host"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "pk_hc_gallery_guard",
+    "type": "battle",
+    "icon": "⚔️",
+    "provoked": true,
+    "text": "A squad of the Tithed in Greyhelm armour stolen from the dead.",
+    "mobTable": [
+      "hollow_host"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "pk_hc_gallery_gargoyles",
+    "type": "battle",
+    "icon": "🦇",
+    "provoked": true,
+    "text": "Gargoyles in the vaulting overhead unfold their wings.",
+    "mobTable": [
+      "constructs"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "pk_hc_chain_horror",
+    "type": "battle",
+    "icon": "🔗",
+    "provoked": true,
+    "text": "A tangle of broken chains and the bones of everyone who tried to free a ghost, knitted into one thing.",
+    "mobTable": [
+      "hollow_host"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "pk_hc_ley_ancestor",
+    "type": "story",
+    "icon": "💠",
+    "text": "Under one empty niche, cold blue ley-light seeps up through the floor where the ancestors were laid.",
+    "gathering": [
+      {
+        "skill": "ley_draining",
+        "table": "pk_rime_ley_seep_table",
+        "text": "{Leader} draws carefully on the ancestor-light"
+      }
+    ],
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "pk_hc_break_a_chain",
+    "type": "storyChallenge",
+    "name": "Breaking a Chain",
+    "icon": "⛓️",
+    "text": "A dwarf ghost, weaker than the others, begs silently, holding out its chain.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "pk_hc_break_a_chain_1",
+        "name": "Find the weak link",
+        "label": "Find the weak link",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Black iron, but old.",
+        "onSuccess": {
+          "text": "This one."
+        },
+        "onFailure": {
+          "text": "They're all strong."
+        }
+      },
+      {
+        "id": "pk_hc_break_a_chain_2",
+        "name": "Break it",
+        "label": "Break it",
+        "attribute": "strength",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Hammer, pry, heave.",
+        "onSuccess": {
+          "text": "It snaps."
+        },
+        "onFailure": {
+          "text": "It holds, and it burns."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The ghost rises, free, and lays a cold hand on {leader}'s brow before it goes.",
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 2
+        },
+        {
+          "type": "addBuff",
+          "buff": "ancestor_ward",
+          "party": true
+        },
+        {
+          "type": "reputation",
+          "faction": "greyhelm_dwarves",
+          "amount": 2
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            4,
+            8
+          ],
+          "damageType": "dark"
+        }
+      ]
+    }
+  },
+  {
+    "id": "pk_hc_wailing",
+    "type": "storyChallenge",
+    "name": "The Wailing Gallery",
+    "icon": "😱",
+    "text": "Every ghost in the gallery begins to wail at once, a sound that goes straight through the skull.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "pk_hc_wailing_1",
+        "name": "Endure it",
+        "label": "Endure it",
+        "attribute": "constitution",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Teeth clenched.",
+        "onSuccess": {
+          "text": "Through."
+        },
+        "onFailure": {
+          "text": "On {leader}'s knees."
+        }
+      },
+      {
+        "id": "pk_hc_wailing_2",
+        "name": "Speak to them",
+        "label": "Speak to them",
+        "attribute": "charisma",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Something kind.",
+        "onSuccess": {
+          "text": "The wail softens."
+        },
+        "onFailure": {
+          "text": "Louder."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "addBuff",
+          "buff": "dazed",
+          "party": true
+        },
+        {
+          "type": "hurt",
+          "amount": [
+            2,
+            5
+          ],
+          "damageType": "dark"
+        }
+      ]
+    }
+  },
+  {
+    "id": "pk_hc_name_a_ghost",
+    "type": "story",
+    "icon": "👻",
+    "text": "A dwarf ghost in a niche, its face worn away like the statues'. It doesn't remember its name.",
+    "choices": [
+      {
+        "label": "Read the plinth",
+        "text": "{Leader} reads the name aloud, and the ghost's face comes back, a little.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 1
+          },
+          {
+            "type": "addBuff",
+            "buff": "echo_of_valor"
+          }
+        ]
+      },
+      {
+        "label": "Walk past",
+        "text": "It watches {party} go."
+      }
+    ]
+  },
+  {
+    "id": "pk_hc_restore_face",
+    "type": "story",
+    "icon": "🔨",
+    "text": "A statue with its face chiselled off, and at its feet the chips, swept into a pile.",
+    "choices": [
+      {
+        "label": "Gather the chips for the Greyhelm",
+        "text": "The runesmiths might be able to do something.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "greyhelm_dwarves",
+            "amount": 2
+          },
+          {
+            "type": "spendTu",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Leave them"
+      }
+    ]
+  },
+  {
+    "id": "pk_hc_ancestor_hymn",
+    "type": "story",
+    "icon": "🎶",
+    "text": "The ghosts are humming something together, very softly, a Greyhelm hymn.",
+    "choices": [
+      {
+        "label": "Hum along",
+        "text": "Badly. The ghosts don't mind.",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "battle_hymn",
+            "party": true
+          }
+        ]
+      },
+      {
+        "label": "Listen in silence",
+        "text": "Something old and steady settles in {leader}'s chest.",
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 0.2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pk_hc_grave_goods",
+    "type": "story",
+    "icon": "⚱️",
+    "text": "An ancestor's grave-goods, swept off a plinth into a corner: a cup, a ring, a little hammer.",
+    "choices": [
+      {
+        "label": "Take them",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "pk_citadel_spoils"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "The ancestor objects.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      4,
+                      8
+                    ],
+                    "damageType": "frost"
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "pk_citadel_spoils"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave it be"
+      }
+    ]
+  },
+  {
+    "id": "pk_hc_bellringers",
+    "type": "battle",
+    "icon": "🔔",
+    "provoked": true,
+    "text": "Wights hauling on the bell-ropes stop, and let go, and come for {party}.",
+    "mobTable": [
+      "hollow_host"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "pk_hc_aerie_harpies",
+    "type": "battle",
+    "icon": "🦅",
+    "provoked": true,
+    "text": "Things nesting in the roofless tower, half bird and half bone, come shrieking down.",
+    "mobTable": [
+      "mountain_beasts"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "pk_hc_snow_wraiths",
+    "type": "battle",
+    "icon": "❄️",
+    "provoked": true,
+    "text": "Snow blowing through the aerie gathers itself into wraiths.",
+    "mobTable": [
+      "hollow_host"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "pk_hc_bell_gargoyles",
+    "type": "battle",
+    "icon": "🗿",
+    "provoked": true,
+    "text": "The gargoyles on the bell-frame stir.",
+    "mobTable": [
+      "constructs"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "pk_hc_aerie_guard",
+    "type": "battle",
+    "icon": "⚔️",
+    "provoked": true,
+    "text": "The bell-guard: wights in black armour, the King's own.",
+    "mobTable": [
+      "hollow_host"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "pk_hc_echo_host",
+    "type": "battle",
+    "icon": "🔊",
+    "provoked": true,
+    "text": "The bell hums, and in the hum the Tithed rise from the snow on the floor.",
+    "mobTable": [
+      "hollow_host"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "pk_hc_bell_bronze",
+    "type": "story",
+    "icon": "🔔",
+    "text": "Fallen bell-metal from an older, cracked bell, heaped in the snow: good bronze, if anyone can carry it.",
+    "gathering": [
+      {
+        "skill": "mining",
+        "table": "pk_canyon_rock",
+        "text": "{Leader} breaks off the old bell-metal"
+      }
+    ],
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "pk_hc_gale_through",
+    "type": "storyChallenge",
+    "name": "The Open Aerie",
+    "icon": "🌬️",
+    "text": "Half the roof is gone, and the wind comes through like a hand, trying to sweep {party} out over the drop.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "pk_hc_gale_through_1",
+        "name": "Hold on",
+        "label": "Hold on",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "To the bell-frame.",
+        "onSuccess": {
+          "text": "Held."
+        },
+        "onFailure": {
+          "text": "Lost the grip."
+        }
+      },
+      {
+        "id": "pk_hc_gale_through_2",
+        "name": "Crawl along the wall",
+        "label": "Crawl along the wall",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Low.",
+        "onSuccess": {
+          "text": "Along, and in."
+        },
+        "onFailure": {
+          "text": "The wind takes {leader}'s feet."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            5,
+            10
+          ],
+          "damageType": "bludgeoning"
+        },
+        {
+          "type": "addBuff",
+          "buff": "chilled",
+          "party": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "pk_hc_bell_toll",
+    "type": "storyChallenge",
+    "name": "The Toll",
+    "icon": "🔔",
+    "text": "The great bell swings, and the sound is a wall.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "pk_hc_bell_toll_1",
+        "name": "Cover your ears",
+        "label": "Cover your ears",
+        "attribute": "dexterity",
+        "difficulty": "easy",
+        "who": "choose",
+        "text": "Quick!",
+        "onSuccess": {
+          "text": "Muffled."
+        },
+        "onFailure": {
+          "text": "Too late."
+        }
+      },
+      {
+        "id": "pk_hc_bell_toll_2",
+        "name": "Stand firm",
+        "label": "Stand firm",
+        "attribute": "constitution",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Through the sound.",
+        "onSuccess": {
+          "text": "Shaken, but standing."
+        },
+        "onFailure": {
+          "text": "Thrown down."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 0.5
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            4,
+            8
+          ],
+          "damageType": "force"
+        },
+        {
+          "type": "addBuff",
+          "buff": "dazed"
+        }
+      ]
+    }
+  },
+  {
+    "id": "pk_hc_view",
+    "type": "story",
+    "icon": "🏔️",
+    "text": "From a broken window in the aerie, the whole of the Boar's Teeth, white and endless, under a hard blue sky.",
+    "choices": [
+      {
+        "label": "Look a while",
+        "text": "Every ridge, every camp-smoke, every road. {Leader} will not get lost in these mountains again.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "addBuff",
+            "buff": "eagle_eye",
+            "party": true
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Turn away"
+      }
+    ]
+  },
+  {
+    "id": "pk_hc_bell_rope",
+    "type": "story",
+    "icon": "🪢",
+    "text": "A bell-rope, frayed, hanging loose. One good cut would drop it.",
+    "choices": [
+      {
+        "label": "Cut it",
+        "text": "It falls. The next toll will be late. Somewhere below, the Tithed stand confused.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 1
+          },
+          {
+            "type": "addBuff",
+            "buff": "hunted"
+          }
+        ]
+      },
+      {
+        "label": "Leave it"
+      }
+    ]
+  },
+  {
+    "id": "pk_hc_nest_of_offerings",
+    "type": "story",
+    "icon": "🪺",
+    "text": "A nest built of things the harpies took from the Tithed: charms, rings, buttons, teeth.",
+    "choices": [
+      {
+        "label": "Pick through it",
+        "text": "Something worth having, and a harpy screaming at the far end of the aerie.",
+        "effects": [
+          {
+            "type": "rollLoot",
+            "table": "pk_finds"
+          },
+          {
+            "type": "addBuff",
+            "buff": "hunted"
+          }
+        ]
+      },
+      {
+        "label": "Leave it"
+      }
+    ]
+  },
+  {
+    "id": "pk_hc_ringers_cache",
+    "type": "story",
+    "icon": "💰",
+    "text": "A niche behind the bell-frame where a living bellringer, long ago, kept his pay.",
+    "choices": [
+      {
+        "label": "Reach in",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "coin_purse"
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "pk_citadel_spoils"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "The bell swings, and the frame shifts.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      4,
+                      8
+                    ],
+                    "damageType": "bludgeoning"
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "coin_purse"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave it be"
+      }
+    ]
+  },
+  {
+    "id": "pk_scar_scavengers",
+    "type": "battle",
+    "icon": "🦅",
+    "provoked": true,
+    "text": "Crag eagles and ravens are squabbling over something the slide uncovered, and they turn on {party} as one.",
+    "mobTable": [
+      "mountain_beasts"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "pk_scar_leopard",
+    "type": "battle",
+    "icon": "🐆",
+    "provoked": true,
+    "text": "A snow leopard is crouched on a boulder above the terrace, watching. It has been watching for a while.",
+    "mobTable": [
+      "mountain_beasts"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "pk_scar_second_slide",
+    "type": "storyChallenge",
+    "name": "The Second Slide",
+    "icon": "🏔️",
+    "text": "The snow above the scar cracks with a sound like a door slamming, and the slope starts to move.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "pk_scar_second_slide_1",
+        "name": "Run across, not down",
+        "label": "Run across, not down",
+        "attribute": "wisdom",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Sideways out of its path.",
+        "onSuccess": {
+          "text": "Out of the way."
+        },
+        "onFailure": {
+          "text": "Straight down, which is wrong."
+        }
+      },
+      {
+        "id": "pk_scar_second_slide_2",
+        "name": "Swim it",
+        "label": "Swim it",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "If caught, fight to stay on top.",
+        "onSuccess": {
+          "text": "Up and out."
+        },
+        "onFailure": {
+          "text": "Under."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "Dug out, blue and battered.",
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            6,
+            12
+          ],
+          "damageType": "bludgeoning"
+        },
+        {
+          "type": "addBuff",
+          "buff": "chilled",
+          "party": true
+        },
+        {
+          "type": "spendTu",
+          "amount": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "pk_scar_hidden_crevasse",
+    "type": "storyChallenge",
+    "name": "Hidden Crevasse",
+    "icon": "🕳️",
+    "text": "The slide has thrown snow over a crack in the mountainside, and it looks just like the rest.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "pk_scar_hidden_crevasse_1",
+        "name": "Probe ahead",
+        "label": "Probe ahead",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "A staff, every step.",
+        "onSuccess": {
+          "text": "There: hollow."
+        },
+        "onFailure": {
+          "text": "Solid. Solid. Not solid."
+        }
+      },
+      {
+        "id": "pk_scar_hidden_crevasse_2",
+        "name": "Catch the fall",
+        "label": "Catch the fall",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Grab!",
+        "onSuccess": {
+          "text": "Caught by the collar."
+        },
+        "onFailure": {
+          "text": "Down, a long way."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 0.5
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            5,
+            10
+          ],
+          "damageType": "bludgeoning"
+        },
+        {
+          "type": "spendTu",
+          "amount": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "pk_scar_camp",
+    "type": "story",
+    "icon": "🏕️",
+    "text": "An Old Kingdom terrace-house, its roof gone but three walls standing, out of the wind for the first time in a thousand years.",
+    "choices": [
+      {
+        "label": "Make camp (2 TU)",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 2
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 4,
+                "text": "{Party} sleeps well and wakes rested.",
+                "effects": [
+                  {
+                    "type": "heal",
+                    "fraction": 0.6
+                  },
+                  {
+                    "type": "addBuff",
+                    "buff": "warmed_up",
+                    "party": true
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "In the night, wolves come over the terrace wall.",
+                "effects": [
+                  {
+                    "type": "heal",
+                    "fraction": 0.3
+                  },
+                  {
+                    "type": "startEncounter",
+                    "encounter": "pk_scar_wolves"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "A short rest",
+        "text": "{Party} sits a while, catches a breath, and moves on.",
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 0.2
+          }
+        ]
+      },
+      {
+        "label": "Keep moving"
+      }
+    ]
+  },
+  {
+    "id": "pk_scar_buried_jar",
+    "type": "story",
+    "icon": "🏺",
+    "text": "A storage jar, sealed with wax, still upright in a ruined cellar the slide has torn open.",
+    "choices": [
+      {
+        "label": "Break the seal",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "pk_scar_dig"
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "coin_purse"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "The cellar floor gives.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      3,
+                      7
+                    ],
+                    "damageType": "bludgeoning"
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "pk_scar_dig"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave it be"
+      }
+    ]
+  },
+  {
+    "id": "pk_scar_statue",
+    "type": "story",
+    "icon": "🗿",
+    "text": "A statue of an Old Kingdom dwarf, toppled by the slide, its face perfect: the last face in the mountains the Hollow King didn't chisel off.",
+    "choices": [
+      {
+        "label": "Tell the Greyhelm",
+        "text": "They'll want to bring it home.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "greyhelm_dwarves",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Study the face",
+        "text": "A woman, smiling. A queen, perhaps.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 1
+          },
+          {
+            "type": "addBuff",
+            "buff": "ancestor_ward"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pk_scar_pell_survey",
+    "type": "story",
+    "icon": "📐",
+    "npc": "pell_varrow",
+    "text": "Pell Varrow is out on the scar with chalk and stakes, surveying the terraces. \"Hold this! Don't move! Now move!\"",
+    "choices": [
+      {
+        "label": "Hold the stakes",
+        "text": "An hour in the snow. Pell pays, and shares what the terraces mean.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 5
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Point out a find",
+        "text": "Pell nearly falls over in excitement and gives {leader} a coin.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 2
+          },
+          {
+            "type": "reputation",
+            "faction": "greyhelm_dwarves",
+            "amount": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pk_scar_buried_hut",
+    "type": "story",
+    "icon": "🛖",
+    "text": "The roof of a hut sticks out of the snow, a hunter's hut, buried in the slide. There might be someone inside.",
+    "choices": [
+      {
+        "label": "Dig down",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 1,
+                "text": "Empty, but the hunter left their stores.",
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "pk_snows_forage"
+                  },
+                  {
+                    "type": "giveItem",
+                    "item": "trail_rations",
+                    "count": 1
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "Someone inside, alive, barely. They give {leader} everything they have.",
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "pk_snow_wolf_skins"
+                  },
+                  {
+                    "type": "giveXp",
+                    "scale": 1.5
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave it",
+        "text": "Too much snow, too little time."
+      }
+    ]
+  },
+  {
+    "id": "pk_hc_gate_bread",
+    "type": "story",
+    "icon": "🍞",
+    "text": "A goblin prisoner's last meal, untouched on a tray by a cell door: hard bread and a cup of water, frozen solid. The cell is empty.",
+    "choices": [
+      {
+        "label": "Search the cell",
+        "text": "Scratched in the wall: a map of the gate-hall, and a way round the guard-posts.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 1
+          },
+          {
+            "type": "addBuff",
+            "buff": "keen_eyes",
+            "party": true
+          }
+        ]
+      },
+      {
+        "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "pk_hc_rack_survivor",
+    "type": "story",
+    "icon": "🫥",
+    "text": "In one of the bone racks a goblin is still breathing: Tithed, but not yet hollow. Her eyes follow {leader}.",
+    "choices": [
+      {
+        "label": "Cut her down",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 1,
+                "text": "She stumbles off toward the stair, free.",
+                "effects": [
+                  {
+                    "type": "giveXp",
+                    "scale": 1.5
+                  },
+                  {
+                    "type": "reputation",
+                    "faction": "gnawbone_tribe",
+                    "amount": 2
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "She comes down, and the racks around her wake.",
+                "effects": [
+                  {
+                    "type": "startEncounter",
+                    "encounter": "pk_hc_racks"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave her",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "shadowed"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pk_hc_inkwell",
+    "type": "story",
+    "icon": "🖋️",
+    "text": "A great inkwell on a lectern, the ink in it black and moving like something alive.",
+    "choices": [
+      {
+        "label": "Tip it over",
+        "text": "The ink runs across the floor and soaks into the ledgers, blotting out a thousand names. Somewhere a scream.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 1
+          },
+          {
+            "type": "addBuff",
+            "buff": "hunted"
+          }
+        ]
+      },
+      {
+        "label": "Fill a vial",
+        "text": "Strange ink. A scribe might pay for it.",
+        "effects": [
+          {
+            "type": "rollLoot",
+            "table": "pk_citadel_spoils"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pk_hc_ancestor_bench",
+    "type": "story",
+    "icon": "🪑",
+    "text": "A stone bench in an alcove, carved with a Greyhelm prayer for rest. The ghosts don't come near it.",
+    "choices": [
+      {
+        "label": "Sit and rest",
+        "text": "For a little while the cold lets go.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "heal",
+            "fraction": 0.3
+          }
+        ]
+      },
+      {
+        "label": "Read the prayer and go",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "ancestor_ward"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pk_hc_frozen_ringer",
+    "type": "story",
+    "icon": "🧊",
+    "text": "A living bellringer, once, frozen solid at the rope with his hands still on it, his face turned up to the bell.",
+    "choices": [
+      {
+        "label": "Close his eyes",
+        "text": "The bell hums, softly, as if in thanks.",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "hallowed"
+          }
+        ]
+      },
+      {
+        "label": "Search him",
+        "text": "A few coins, a key to nothing.",
+        "effects": [
+          {
+            "type": "rollLoot",
+            "table": "coin_purse"
+          },
+          {
+            "type": "addBuff",
+            "buff": "unlucky"
+          }
+        ]
       }
     ]
   }
