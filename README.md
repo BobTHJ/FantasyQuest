@@ -1460,6 +1460,22 @@ Unbound Throne**.
 - **Rift spill:** while Pressure is 70+ and the rift is open, parties of level 14+ meet Hellscar creatures in four
   older areas (Isaborne Shoreline, the Sea Caves, the Long Pier, the Slums Encampment), each with its own mob table,
   plus a sign of the trouble in the south.
+- **Events** (`content/events/hellscar.json`):
+  | Event | How it starts | What happens | How it ends |
+  | --- | --- | --- | --- |
+  | 🌕 The Silver Tide | Every full moon | The Moonwell overflows (Moon-Blessed, once a day), a procession in Lunareth (Silver Court +60), zealots and curious clanfolk in Moonshadow Wood | The moon wanes |
+  | 🥚 The Hatching Season | Every Greenreach, after landfall (6 days) | Guard three nests at the Egg Pools (clan rep); all three, the first time: the **Reedwalker Gecko** pet. Egg-thieves in the Reedmire | After 6 days |
+  | 🌑 The Night of Long Teeth | Every new moon while the rift is open | Hounds, tempters and day-walking fen dead in six areas; the **Moonless Hunter** (elite, Lv 18; Moonless Pelt) on the Ashfields | The moon returns |
+  | 🔥 The Legion Breakout | 3% a day at Pressure 80+ (not in the Sealing; 20-day cooldown) | A column marches on Saltfang or the Nesthold: hold the Barricades (three waves and a captain; Pressure −15) | Held, or after 3 days: Pressure +10 and **Saltfang/Nesthold Burns** (3 days, prices ×1.25, Mags Varro or Quartermaster Ulla gone) |
+  | 🎉 The Feast of Two Banners | A Sealing's first 3 days | Feast tables (Two Banners Feasted), the Two-Banner Games (first win: the **Twin Banner**), the toast at the Broken Stone (Accord +5), two recipes at Quartermaster Odd | After 3 days |
+  | 🌋 Ashfall | 4% a sunny Emberfield day (30-day cooldown) | Ash in the Eyes (−3 PER), ashfield blooms, brimstone elementals on the coast and the Ashfields; prices ×1.2 | After 3 days |
+  | 🏴‍☠️ The Black Corsair Fleet | 2% a day once The False Lights is done (60-day cooldown) | Corsair fights on all three crossings and the coast; **the Black Maw** opens from the Wreckers' Cove, where the **Brine Admiral** (boss, Lv 17; Black Coral, the Admiral's Spyglass) commands | The Admiral beaten, or after 5 days |
+  | ⚖️ The Moot of Grievances | Every Leaffall after The Moot (4 days) | Three petitions at the Broken Stone: a fair ruling (a talking challenge: Accord +3, both +50) or one people's (+150 rep, the other's Grudge +5) | After 4 days |
+  | 🌍 Rift Tremors | 3% a day in the Descent or the Scar Reopens (20-day cooldown) | Small rifts in the Hellscar and the Ashfields, rift shards in the cracks, rift horrors in the Depths | After 4 days |
+  | 🐍 The Running of the Serpents | Every Mistwane, after landfall (5 days) | Serpent harpooning (Brine Serpent Skin), Skipper Tessk's Harpoon Contest at Saltfang; from day 4, **Ssarra, Queen of the Run** (boss, Lv 18; Serpent Queen Scale, the Queen's Fang) off the Ember Coast | After 5 days |
+  | 🕯️ The Covenant's Last Rite | Once, about 10 days after the Ash-Tongue dies (not if Sorrowmark was taken alive) | Grey shrines in the Hellscar, the Ashfields and the Fens; from day 3 the **False Tongue** (boss, Lv 18; Grey Tongue Ash) rises from the grey fire at the Broken Stone | All shrines cast down or the False Tongue beaten; otherwise Pressure +15 after 6 days |
+  | 🌿 The Greening | Day 50 of a Sealing at Accord 70+ | The Ashfields green (foraging, no legion, hounds or tempters), clan and elf recruits, **Hessk and Lirien**'s shared stall at the Allied Camp | The scar reopens |
+  The event bosses' materials are optional extras in the Hellscar patterns (Moonless Pelt: Shadowstalker Cloak; Black Coral: Leviathan-Bone Bow, Moonsilver Band; Serpent Queen Scale: Serpentskin Boots, Steamback Jerkin; Grey Tongue Ash: Wight-Lantern Focus, Ash-Warded Robe).
 - **Balance:** all 108 Hellscar monsters sit on the stat curve; the Legion, Covenant and brimstone elites and the
   stage 4–6 bosses carry `curve` overrides (bosses stay tough, about 20–60% for the unaided reference party).
 
@@ -3357,6 +3373,7 @@ After major events a zone can change to a new **state** with a different feel. A
 **Engine pieces:**
 - Saved as `state.zoneStates[zone] = { id, since, next?, at? }`. A pending `next`/`at` change applies on its own once that real time has passed (checked on every commit).
 - Condition `{ "type": "zoneState", "states": [...], "zone"? }`. It uses the party's zone if none is given.
+- Condition `{ "type": "zoneStateDays", "zone"?, "min"?, "max"? }`: game days since the zone's current state began (the Hellscar's Feast of Two Banners runs in a Sealing's first 3 days, the Greening from day 50).
 - Effect `{ "type": "setZoneState", "zone", "state", "then"?, "days"? }`. With `then`, the zone moves on to that state `days` game days later.
 - Effect `{ "type": "resetStoryline", "flags", "flagPrefixes", "factionStats": ["faction" | "faction.stat"], "quests", "questPrefixes", "records", "items" }` starts a storyline over.
 - The location bar's clock badge shows the zone's current state.

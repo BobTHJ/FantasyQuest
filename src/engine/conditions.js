@@ -14,7 +14,7 @@ import { averagePartyLevel } from './combat/experience.js';
 import { isDiscovered } from './state.js';
 import { goalProgress, goalTarget, isAvailable, isReady } from './quests.js';
 import { dayKey } from './time.js';
-import { gameDate, MONTHS, moonPhase, MOON_PHASES, WEATHER, WEEKDAYS as WEEKDAY_DEFS, weatherAt, weekKey } from './calendar.js';
+import { GAME_DAY_MS, gameDate, MONTHS, moonPhase, MOON_PHASES, WEATHER, WEEKDAYS as WEEKDAY_DEFS, weatherAt, weekKey } from './calendar.js';
 import { zoneOfLocation, zoneStateOf } from './zoneStates.js';
 import { eventActive, setEventHooks } from './events.js';
 
@@ -225,6 +225,8 @@ export const conditionTypes = {
   event: { check: (s, c, env) => Boolean(env?.db) && eventActive(env.db, s, c.event), refs: (c) => [['events', c.event]] },
   seasonalEvent: { check: (s, c, env) => Boolean(env?.db) && eventActive(env.db, s, c.event), refs: (c) => [['events', c.event]] },
   zoneState: { check: (s, c, env) => { const db = env?.db; if (!db) return false; const z = c.zone ?? zoneOfLocation(db, s.location); return (c.states ?? []).includes(zoneStateOf(db, s, z)); }, refs: (c) => (c.zone ? [['zones', c.zone]] : []) },
+  // { "type": "zoneStateDays", "zone": "hellscar", "min"?: 50, "max"? }  game days since the zone's current state began
+  zoneStateDays: { check: (s, c, env) => { const db = env?.db; if (!db) return false; const z = c.zone ?? zoneOfLocation(db, s.location); const rec = s.zoneStates?.[z]; if (!rec) return false; const now = Date.now(); const since = rec.next && rec.at != null && rec.at <= now ? rec.at : rec.since ?? now; const d = (now - since) / GAME_DAY_MS; return d >= (c.min ?? 0) && (c.max == null || d < c.max); }, refs: (c) => (c.zone ? [['zones', c.zone]] : []) },
   any: { check: (s, c, env) => (c.conditions ?? []).some((x) => checkCondition(s, x, env)) },
   // All of a group (useful inside "any"): { "type": "all", "conditions": [...] }
   all: { check: (s, c, env) => checkAll(s, c.conditions, env) },

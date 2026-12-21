@@ -2904,5 +2904,496 @@
         ]
       }
     ]
+  },
+  {
+    "id": "hs_ev_silver_pool",
+    "name": "The Overflowing Moonwell",
+    "icon": "🌕",
+    "description": "The Moonwell, overflowing in the full moon.",
+    "text": "Silver water over the stones, and elves kneeling in it.",
+    "choices": [
+      {
+        "label": "Kneel in the water",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "hs_ev_tide_pool"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hs_ev_nest_watch",
+    "name": "The Hatching Nests",
+    "icon": "🥚",
+    "description": "The Egg Pools in the Hatching Season.",
+    "text": "Every mound in the Egg Pools is cracking open, and egg-wardens hurry between them. Tsa waves {party} over: three nests need guarding.",
+    "choices": [
+      {
+        "label": "Guard the first nest",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "hs_hatch_nest_1"
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "hs_ev_nest_1_fight"
+          }
+        ]
+      },
+      {
+        "label": "Guard the second nest",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "hs_hatch_nest_2"
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "hs_ev_nest_2_fight"
+          }
+        ]
+      },
+      {
+        "label": "Guard the third nest",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "hs_hatch_nest_3"
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "hs_ev_nest_3_fight"
+          }
+        ]
+      },
+      {
+        "label": "Help carry hatchlings to the shallows (1 TU)",
+        "conditions": [
+          {
+            "type": "notDoneToday",
+            "key": "hs_ev_carry"
+          }
+        ],
+        "text": "Tiny claws, wriggling. The wardens laugh at {leader}'s face.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "clan_council",
+            "amount": 40
+          },
+          {
+            "type": "markToday",
+            "key": "hs_ev_carry"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hs_ev_barricade_saltfang",
+    "name": "The Barricades",
+    "icon": "🚧",
+    "description": "Hasty barricades across the way into Saltfang Landing.",
+    "text": "Carts, nets and stakes across the road, and frightened defenders behind them. The legion is close.",
+    "choices": [
+      {
+        "label": "Hold the barricades",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "hs_break_held"
+          },
+          {
+            "type": "flag",
+            "flag": "hs_break_saltfang"
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "hs_ev_breakout_saltfang"
+          }
+        ]
+      },
+      {
+        "label": "The column is broken",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "hs_break_held"
+          },
+          {
+            "type": "flag",
+            "flag": "hs_break_saltfang"
+          }
+        ],
+        "text": "The defenders are clearing away the dead. Someone has started singing."
+      },
+      {
+        "label": "The column marched elsewhere",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "hs_break_saltfang"
+          }
+        ],
+        "text": "The defenders say the legion went for Reedwalker Nesthold."
+      }
+    ]
+  },
+  {
+    "id": "hs_ev_barricade_nesthold",
+    "name": "The Barricades",
+    "icon": "🚧",
+    "description": "Hasty barricades across the way into Reedwalker Nesthold.",
+    "text": "Carts, nets and stakes across the road, and frightened defenders behind them. The legion is close.",
+    "choices": [
+      {
+        "label": "Hold the barricades",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "hs_break_held"
+          },
+          {
+            "type": "flag",
+            "flag": "hs_break_nesthold"
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "hs_ev_breakout_nesthold"
+          }
+        ]
+      },
+      {
+        "label": "The column is broken",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "hs_break_held"
+          },
+          {
+            "type": "flag",
+            "flag": "hs_break_nesthold"
+          }
+        ],
+        "text": "The defenders are clearing away the dead. Someone has started singing."
+      },
+      {
+        "label": "The column marched elsewhere",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "hs_break_nesthold"
+          }
+        ],
+        "text": "The defenders say the legion went for Saltfang Landing."
+      }
+    ]
+  },
+  {
+    "id": "hs_ev_feast_tables",
+    "name": "The Feast Tables",
+    "icon": "🍲",
+    "description": "The long tables of the Feast of Two Banners.",
+    "text": "Long tables down the Allied Camp, clan drums at one end and elf harps at the other, and everyone eating together.",
+    "choices": [
+      {
+        "label": "Eat (1 TU)",
+        "conditions": [
+          {
+            "type": "notDoneToday",
+            "key": "hs_ev_feast_eat"
+          }
+        ],
+        "text": "Fish stew, moon-bread, and far too much mead.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "heal",
+            "fraction": 0.5
+          },
+          {
+            "type": "addBuff",
+            "buff": "feast_of_banners",
+            "party": true
+          },
+          {
+            "type": "markToday",
+            "key": "hs_ev_feast_eat"
+          }
+        ]
+      },
+      {
+        "label": "Enter the Two-Banner Games",
+        "conditions": [
+          {
+            "type": "notDoneToday",
+            "key": "hs_ev_feast_games"
+          }
+        ],
+        "effects": [
+          {
+            "type": "markToday",
+            "key": "hs_ev_feast_games"
+          },
+          {
+            "type": "startEncounter",
+            "encounter": "hs_ev_feast_games"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hs_ev_feast_toast",
+    "name": "The Toast at the Broken Stone",
+    "icon": "🥂",
+    "description": "The Feast's toast at the Broken Stone.",
+    "text": "Hessra and Seravael at the Broken Stone, cups raised, waiting for someone to say the toast.",
+    "choices": [
+      {
+        "label": "Give the toast",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "hs_feast_toast"
+          }
+        ],
+        "text": "\"To the ones who aren't here, and the ones who will be.\" Both peoples drink.",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "hs_feast_toast"
+          },
+          {
+            "type": "factionStat",
+            "faction": "hellscar_front",
+            "stat": "accord",
+            "amount": 5
+          },
+          {
+            "type": "reputation",
+            "faction": "clan_council",
+            "amount": 100
+          },
+          {
+            "type": "reputation",
+            "faction": "silver_court",
+            "amount": 100
+          }
+        ]
+      },
+      {
+        "label": "The toast is given",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "hs_feast_toast"
+          }
+        ],
+        "text": "Cups clatter all along the line."
+      }
+    ]
+  },
+  {
+    "id": "hs_ev_flagship_deck",
+    "name": "The Quarterdeck",
+    "icon": "⚓",
+    "description": "The Black Maw's quarterdeck.",
+    "text": "Corsairs everywhere, and at the stern rail, the Brine Admiral.",
+    "choices": [
+      {
+        "label": "Take the ship",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "hs_fleet_admiral"
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "hs_ev_admiral_fight"
+          }
+        ]
+      },
+      {
+        "label": "The ship is taken",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "hs_fleet_admiral"
+          }
+        ],
+        "text": "The Black Maw lies empty, rocking."
+      }
+    ]
+  },
+  {
+    "id": "hs_ev_grievance_stone",
+    "name": "The Moot of Grievances",
+    "icon": "⚖️",
+    "description": "The petitioners at the Broken Stone.",
+    "text": "Clan elders on one side of the Broken Stone and elf judges on the other, and petitioners waiting. They want an outsider to rule.",
+    "choices": [
+      {
+        "label": "Hear the first petition (the nets)",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "hs_griev_1"
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "hs_ev_griev_1"
+          }
+        ]
+      },
+      {
+        "label": "Hear the second petition (the grave)",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "hs_griev_2"
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "hs_ev_griev_2"
+          }
+        ]
+      },
+      {
+        "label": "Hear the third petition (the ox)",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "hs_griev_3"
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "hs_ev_griev_3"
+          }
+        ]
+      },
+      {
+        "label": "All petitions heard",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "hs_griev_1"
+          },
+          {
+            "type": "flag",
+            "flag": "hs_griev_2"
+          },
+          {
+            "type": "flag",
+            "flag": "hs_griev_3"
+          }
+        ],
+        "text": "The elders and judges thank {party}, stiffly, and mean it."
+      }
+    ]
+  },
+  {
+    "id": "hs_ev_harpoon_post",
+    "name": "The Harpoon Contest",
+    "icon": "🔱",
+    "description": "Skipper Tessk's harpoon contest on the Saltfang beach.",
+    "text": "A serpent-skin target bobbing on a line in the harbour, and a crowd betting on the throws.",
+    "choices": [
+      {
+        "label": "Throw (once a day)",
+        "conditions": [
+          {
+            "type": "notDoneToday",
+            "key": "hs_ev_harpoon"
+          }
+        ],
+        "effects": [
+          {
+            "type": "markToday",
+            "key": "hs_ev_harpoon"
+          },
+          {
+            "type": "startEncounter",
+            "encounter": "hs_ev_harpoon_contest"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hs_ev_grey_fire",
+    "name": "The Grey Fire",
+    "icon": "🔥",
+    "description": "A grey fire burning in the Broken Stone's crack.",
+    "text": "A grey fire in the crack of the Broken Stone, burning cold. It grows each day the rite goes on.",
+    "choices": [
+      {
+        "label": "Put it out",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "hs_rite_day3"
+          }
+        ],
+        "text": "Water hisses on it, and it burns on. Only breaking the shrines will stop it."
+      },
+      {
+        "label": "Face what rises from it",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "hs_rite_day3"
+          },
+          {
+            "type": "notFlag",
+            "flag": "hs_rite_stopped"
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "hs_ev_false_tongue"
+          }
+        ]
+      },
+      {
+        "label": "It is out",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "hs_rite_stopped"
+          }
+        ],
+        "text": "Cold ash in the crack."
+      }
+    ]
   }
 ]

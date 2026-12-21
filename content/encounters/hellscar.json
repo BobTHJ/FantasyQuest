@@ -16074,5 +16074,1810 @@
         "label": "Move on"
       }
     ]
+  },
+  {
+    "id": "hs_ev_tide_pool",
+    "type": "story",
+    "icon": "🌕",
+    "text": "The Moonwell has overflowed in the full moon: silver water runs over the stones, and elves kneel in it.",
+    "choices": [
+      {
+        "label": "Kneel in the silver water",
+        "conditions": [
+          {
+            "type": "notDoneToday",
+            "key": "hs_ev_tide_pool"
+          }
+        ],
+        "text": "Cold, then warm, then nothing at all but light.",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "moon_blessed",
+            "party": true
+          },
+          {
+            "type": "markToday",
+            "key": "hs_ev_tide_pool"
+          }
+        ]
+      },
+      {
+        "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "hs_ev_tide_procession",
+    "type": "story",
+    "icon": "🕯️",
+    "text": "A night procession winds through Lunareth under the full moon: lanterns, harps, and the Silver Court in white.",
+    "choices": [
+      {
+        "label": "Walk with them (1 TU)",
+        "text": "Elves glance at the outsider among them, and then make room.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "silver_court",
+            "amount": 60
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "hs_ev_tide_zealots",
+    "type": "battle",
+    "icon": "🌘",
+    "provoked": true,
+    "text": "Thornward zealots in the moonlit trees, waiting to break up the rite at the Moonwell.",
+    "mobTable": [
+      "hs_zealots"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The zealots scatter. The rite goes on."
+      },
+      {
+        "type": "reputation",
+        "faction": "silver_court",
+        "amount": 40
+      }
+    ]
+  },
+  {
+    "id": "hs_ev_tide_clan_watchers",
+    "type": "story",
+    "icon": "🦎",
+    "text": "A few clanfolk watch the elves' silver rite from the edge of the trees, curious.",
+    "choices": [
+      {
+        "label": "Invite them closer",
+        "text": "They come, slowly. One of them kneels in the water too.",
+        "effects": [
+          {
+            "type": "factionStat",
+            "faction": "hellscar_front",
+            "stat": "accord",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "hs_ev_nest_1_fight",
+    "type": "battle",
+    "icon": "🥚",
+    "provoked": true,
+    "text": "Snapjaw turtles crawling up the bank toward the first clutch.",
+    "mobTable": [
+      "hs_marsh_beasts"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The nest is safe."
+      },
+      {
+        "type": "setFlag",
+        "flag": "hs_hatch_nest_1"
+      },
+      {
+        "type": "reputation",
+        "faction": "clan_council",
+        "amount": 60
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "hs_hatch_nest_1"
+          },
+          {
+            "type": "flag",
+            "flag": "hs_hatch_nest_2"
+          },
+          {
+            "type": "flag",
+            "flag": "hs_hatch_nest_3"
+          },
+          {
+            "type": "notFlag",
+            "flag": "hs_gecko_given"
+          }
+        ],
+        "then": [
+          {
+            "type": "startEncounter",
+            "encounter": "hs_ev_gecko"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hs_ev_nest_2_fight",
+    "type": "battle",
+    "icon": "🥚",
+    "provoked": true,
+    "text": "Covenant egg-thieves creeping through the reeds with sacks.",
+    "mobTable": [
+      "hs_covenant"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The nest is safe."
+      },
+      {
+        "type": "setFlag",
+        "flag": "hs_hatch_nest_2"
+      },
+      {
+        "type": "reputation",
+        "faction": "clan_council",
+        "amount": 60
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "hs_hatch_nest_1"
+          },
+          {
+            "type": "flag",
+            "flag": "hs_hatch_nest_2"
+          },
+          {
+            "type": "flag",
+            "flag": "hs_hatch_nest_3"
+          },
+          {
+            "type": "notFlag",
+            "flag": "hs_gecko_given"
+          }
+        ],
+        "then": [
+          {
+            "type": "startEncounter",
+            "encounter": "hs_ev_gecko"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hs_ev_nest_3_fight",
+    "type": "battle",
+    "icon": "🥚",
+    "provoked": true,
+    "text": "Something big in the water under the third nest: crocodiles, and worse.",
+    "mobTable": [
+      "hs_marsh_beasts"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The nest is safe."
+      },
+      {
+        "type": "setFlag",
+        "flag": "hs_hatch_nest_3"
+      },
+      {
+        "type": "reputation",
+        "faction": "clan_council",
+        "amount": 60
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "hs_hatch_nest_1"
+          },
+          {
+            "type": "flag",
+            "flag": "hs_hatch_nest_2"
+          },
+          {
+            "type": "flag",
+            "flag": "hs_hatch_nest_3"
+          },
+          {
+            "type": "notFlag",
+            "flag": "hs_gecko_given"
+          }
+        ],
+        "then": [
+          {
+            "type": "startEncounter",
+            "encounter": "hs_ev_gecko"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hs_ev_gecko",
+    "type": "story",
+    "icon": "🦎",
+    "text": "When the last nest is safe, Tsa presses something small and wriggling into {leader}'s hands: a gecko hatchling, the clans' good-luck animal. \"It chose you,\" she says. \"Don't argue with it.\"",
+    "choices": [
+      {
+        "label": "Keep it",
+        "effects": [
+          {
+            "type": "gainPet",
+            "pet": "reedwalker_gecko"
+          },
+          {
+            "type": "setFlag",
+            "flag": "hs_gecko_given"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hs_ev_hatchlings_loose",
+    "type": "story",
+    "icon": "🐣",
+    "text": "Hatchlings everywhere in the shallows, tiny and bright, and herons circling above.",
+    "choices": [
+      {
+        "label": "Chase off the herons",
+        "text": "The herons go hungry today.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "clan_council",
+            "amount": 25
+          }
+        ]
+      },
+      {
+        "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "hs_ev_egg_thieves",
+    "type": "battle",
+    "icon": "🕯️",
+    "provoked": true,
+    "text": "Covenant thieves in the reeds with a sack of stolen eggs: rift-fire hatchlings fetch a price below.",
+    "mobTable": [
+      "hs_covenant"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The eggs go back to their nest."
+      },
+      {
+        "type": "reputation",
+        "faction": "clan_council",
+        "amount": 50
+      }
+    ]
+  },
+  {
+    "id": "hs_ev_teeth_coast",
+    "type": "battle",
+    "icon": "🌑",
+    "provoked": true,
+    "text": "Hounds running the black sand in the dark, howling at a moon that isn't there.",
+    "mobTable": [
+      "hs_hound_packs"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The hunters are gone, for tonight."
+      },
+      {
+        "type": "factionStat",
+        "faction": "hellscar_front",
+        "stat": "pressure",
+        "amount": -1
+      }
+    ]
+  },
+  {
+    "id": "hs_ev_teeth_reed",
+    "type": "battle",
+    "icon": "🌑",
+    "provoked": true,
+    "text": "Tempters wading the dark channels, calling softly to the villages.",
+    "mobTable": [
+      "hs_tempters"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The hunters are gone, for tonight."
+      },
+      {
+        "type": "factionStat",
+        "faction": "hellscar_front",
+        "stat": "pressure",
+        "amount": -1
+      }
+    ]
+  },
+  {
+    "id": "hs_ev_teeth_fens",
+    "type": "battle",
+    "icon": "🌑",
+    "provoked": true,
+    "text": "On the moonless night the fen dead walk even in daylight, in long silent lines.",
+    "mobTable": [
+      "hs_fen_dead"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The hunters are gone, for tonight."
+      },
+      {
+        "type": "factionStat",
+        "faction": "hellscar_front",
+        "stat": "pressure",
+        "amount": -1
+      }
+    ]
+  },
+  {
+    "id": "hs_ev_teeth_steps",
+    "type": "battle",
+    "icon": "🌑",
+    "provoked": true,
+    "text": "Pit hounds loping up the Steps toward the war-fires.",
+    "mobTable": [
+      "hs_depth_hounds"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The hunters are gone, for tonight."
+      },
+      {
+        "type": "factionStat",
+        "faction": "hellscar_front",
+        "stat": "pressure",
+        "amount": -1
+      }
+    ]
+  },
+  {
+    "id": "hs_ev_teeth_wood",
+    "type": "battle",
+    "icon": "🌑",
+    "provoked": true,
+    "text": "Tempters among the silver trees, wearing the faces of the elves' dead.",
+    "mobTable": [
+      "hs_tempters"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The hunters are gone, for tonight."
+      },
+      {
+        "type": "factionStat",
+        "faction": "hellscar_front",
+        "stat": "pressure",
+        "amount": -1
+      }
+    ]
+  },
+  {
+    "id": "hs_ev_teeth_ash",
+    "type": "battle",
+    "icon": "🌑",
+    "provoked": true,
+    "text": "The legion's hunters on the Ashfields: hounds, and the masks behind them.",
+    "mobTable": [
+      "hs_hound_packs",
+      "hs_tempters"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The hunters are gone, for tonight."
+      },
+      {
+        "type": "factionStat",
+        "faction": "hellscar_front",
+        "stat": "pressure",
+        "amount": -1
+      }
+    ]
+  },
+  {
+    "id": "hs_ev_hunter",
+    "type": "battle",
+    "icon": "🐺",
+    "text": "No eyes in the dark, no sound, and then a shape the size of a horse: the Moonless Hunter.",
+    "first": "moonless_hunter",
+    "mobTable": [
+      "hs_hound_packs"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The Moonless Hunter falls, and the Ashfields breathe out."
+      },
+      {
+        "type": "setFlag",
+        "flag": "hs_teeth_hunter"
+      },
+      {
+        "type": "factionStat",
+        "faction": "hellscar_front",
+        "stat": "pressure",
+        "amount": -3
+      }
+    ]
+  },
+  {
+    "id": "hs_ev_breakout_saltfang",
+    "type": "battle",
+    "icon": "🔥",
+    "text": "A legion column at the barricades of Saltfang Landing, a captain at its head, and behind it more columns coming.",
+    "first": "legion_captain",
+    "mobTable": [
+      "hs_legion"
+    ],
+    "waves": [
+      {
+        "mobTable": [
+          "hs_legion"
+        ]
+      },
+      {
+        "mobTable": [
+          "hs_legion",
+          "hs_hound_packs"
+        ]
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The column breaks on the barricades. Saltfang Landing holds."
+      },
+      {
+        "type": "setFlag",
+        "flag": "hs_break_held"
+      },
+      {
+        "type": "factionStat",
+        "faction": "hellscar_front",
+        "stat": "pressure",
+        "amount": -15
+      },
+      {
+        "type": "reputation",
+        "faction": "saltfang_landing",
+        "amount": 250
+      },
+      {
+        "type": "giveXp",
+        "scale": 3
+      }
+    ]
+  },
+  {
+    "id": "hs_ev_breakout_nesthold",
+    "type": "battle",
+    "icon": "🔥",
+    "text": "A legion column at the barricades of Reedwalker Nesthold, a captain at its head, and behind it more columns coming.",
+    "first": "legion_captain",
+    "mobTable": [
+      "hs_legion"
+    ],
+    "waves": [
+      {
+        "mobTable": [
+          "hs_legion"
+        ]
+      },
+      {
+        "mobTable": [
+          "hs_legion",
+          "hs_hound_packs"
+        ]
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The column breaks on the barricades. Reedwalker Nesthold holds."
+      },
+      {
+        "type": "setFlag",
+        "flag": "hs_break_held"
+      },
+      {
+        "type": "factionStat",
+        "faction": "hellscar_front",
+        "stat": "pressure",
+        "amount": -15
+      },
+      {
+        "type": "reputation",
+        "faction": "clan_council",
+        "amount": 250
+      },
+      {
+        "type": "giveXp",
+        "scale": 3
+      }
+    ]
+  },
+  {
+    "id": "hs_ev_feast_games",
+    "type": "storyChallenge",
+    "name": "The Two-Banner Games",
+    "icon": "🏆",
+    "text": "Mixed teams of clan and elf, one outsider each: spear-wrestling in the mud, then archery at a turning target.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "hs_ev_feast_games_1",
+        "name": "Wrestle",
+        "label": "Wrestle",
+        "attribute": "strength",
+        "difficulty": 17,
+        "who": "choose",
+        "text": "Into the mud.",
+        "onSuccess": {
+          "text": "Thrown, cleanly."
+        },
+        "onFailure": {
+          "text": "Thrown, the other way."
+        }
+      },
+      {
+        "id": "hs_ev_feast_games_2",
+        "name": "Shoot",
+        "label": "Shoot",
+        "attribute": "dexterity",
+        "difficulty": 17,
+        "who": "choose",
+        "text": "The target turns.",
+        "onSuccess": {
+          "text": "Bullseye."
+        },
+        "onFailure": {
+          "text": "Wide."
+        }
+      },
+      {
+        "id": "hs_ev_feast_games_3",
+        "name": "Hold the team together",
+        "label": "Hold the team together",
+        "attribute": "charisma",
+        "difficulty": 16,
+        "who": "choose",
+        "text": "Clan and elf, one team.",
+        "onSuccess": {
+          "text": "They cheer each other."
+        },
+        "onFailure": {
+          "text": "They argue."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "if",
+          "conditions": [
+            {
+              "type": "notFlag",
+              "flag": "hs_twin_banner_won"
+            }
+          ],
+          "then": [
+            {
+              "type": "giveItem",
+              "item": "twin_banner",
+              "count": 1
+            },
+            {
+              "type": "setFlag",
+              "flag": "hs_twin_banner_won"
+            }
+          ],
+          "else": [
+            {
+              "type": "giveItem",
+              "item": "gold",
+              "count": 120
+            }
+          ]
+        },
+        {
+          "type": "factionStat",
+          "faction": "hellscar_front",
+          "stat": "accord",
+          "amount": 2
+        },
+        {
+          "type": "giveXp",
+          "scale": 1.5
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "text",
+          "text": "Beaten, but nobody minds: the losers buy the drinks."
+        },
+        {
+          "type": "factionStat",
+          "faction": "hellscar_front",
+          "stat": "accord",
+          "amount": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "hs_ev_ash_eyes",
+    "type": "story",
+    "icon": "🌫️",
+    "text": "A gust of falling ash, straight into the eyes.",
+    "choices": [
+      {
+        "label": "Rub them clear",
+        "text": "It stings for an hour.",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "ash_blinded",
+            "party": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hs_ev_ash_blooms",
+    "type": "story",
+    "icon": "🌸",
+    "text": "The ash has opened every ashfield bloom for a mile: grey petals, red hearts.",
+    "choices": [
+      {
+        "label": "Gather them (1 TU)",
+        "text": "An armful.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "giveItem",
+            "item": "ashfield_bloom",
+            "count": 3
+          }
+        ]
+      },
+      {
+        "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "hs_ev_ash_brimstone_coast",
+    "type": "battle",
+    "icon": "🌋",
+    "provoked": true,
+    "text": "Brimstone things crawling up out of the ash-covered sand.",
+    "mobTable": [
+      "hs_brimstone"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "They cool in the ash."
+      },
+      {
+        "type": "factionStat",
+        "faction": "hellscar_front",
+        "stat": "pressure",
+        "amount": -1
+      }
+    ]
+  },
+  {
+    "id": "hs_ev_ash_brimstone_fields",
+    "type": "battle",
+    "icon": "🌋",
+    "provoked": true,
+    "text": "The Ashfields are heaving with brimstone elementals under the ash.",
+    "mobTable": [
+      "hs_brimstone"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "They crack and still."
+      },
+      {
+        "type": "factionStat",
+        "faction": "hellscar_front",
+        "stat": "pressure",
+        "amount": -1
+      }
+    ]
+  },
+  {
+    "id": "hs_ev_admiral_fight",
+    "type": "battle",
+    "icon": "🏴‍☠️",
+    "text": "The Brine Admiral turns from the rail, black coral glittering on his coat. \"Boarders? On my ship?\"",
+    "first": "brine_admiral",
+    "mobTable": [
+      "hs_corsairs"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The Brine Admiral goes over the rail. The fleet raises anchor and runs."
+      },
+      {
+        "type": "setFlag",
+        "flag": "hs_fleet_admiral"
+      },
+      {
+        "type": "reputation",
+        "faction": "saltfang_landing",
+        "amount": 300
+      },
+      {
+        "type": "giveXp",
+        "scale": 3
+      }
+    ]
+  },
+  {
+    "id": "hs_ev_fleet_raid",
+    "type": "battle",
+    "icon": "🏴‍☠️",
+    "provoked": true,
+    "text": "Corsairs ashore on the Ember Coast, raiding a fishing camp.",
+    "mobTable": [
+      "hs_corsairs"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The raiders row back to their fleet."
+      },
+      {
+        "type": "reputation",
+        "faction": "saltfang_landing",
+        "amount": 40
+      }
+    ]
+  },
+  {
+    "id": "hs_ev_griev_1_fair",
+    "type": "storyChallenge",
+    "name": "The Fishing Nets",
+    "icon": "🐟",
+    "text": "First petition: clan fishers say elf rangers cut their nets in the Moonwood streams; the rangers say the nets choked the spawning runs.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "hs_ev_griev_1_fair_1",
+        "name": "Weigh the evidence",
+        "label": "Weigh the evidence",
+        "attribute": "intelligence",
+        "difficulty": 16,
+        "who": "choose",
+        "text": "Nets and counts.",
+        "onSuccess": {
+          "text": "Both are a little right."
+        },
+        "onFailure": {
+          "text": "The counts are a muddle."
+        }
+      },
+      {
+        "id": "hs_ev_griev_1_fair_2",
+        "name": "Propose seasons",
+        "label": "Propose seasons",
+        "attribute": "wisdom",
+        "difficulty": 16,
+        "who": "choose",
+        "text": "Fish in turns.",
+        "onSuccess": {
+          "text": "They nod."
+        },
+        "onFailure": {
+          "text": "They scowl."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "text",
+          "text": "Both sides grumble, and both accept it. That is how a fair ruling sounds."
+        },
+        {
+          "type": "setFlag",
+          "flag": "hs_griev_1"
+        },
+        {
+          "type": "factionStat",
+          "faction": "hellscar_front",
+          "stat": "accord",
+          "amount": 3
+        },
+        {
+          "type": "reputation",
+          "faction": "clan_council",
+          "amount": 50
+        },
+        {
+          "type": "reputation",
+          "faction": "silver_court",
+          "amount": 50
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "text",
+          "text": "The ruling satisfies nobody. The petitioners walk off in opposite directions."
+        },
+        {
+          "type": "setFlag",
+          "flag": "hs_griev_1"
+        }
+      ]
+    }
+  },
+  {
+    "id": "hs_ev_griev_1",
+    "type": "story",
+    "icon": "🐟",
+    "text": "First petition: clan fishers say elf rangers cut their nets in the Moonwood streams; the rangers say the nets choked the spawning runs.",
+    "choices": [
+      {
+        "label": "Find a fair ruling",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "hs_ev_griev_1_fair"
+          }
+        ]
+      },
+      {
+        "label": "Rule for the clans",
+        "text": "The clans cheer; the rangers walk out.",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "hs_griev_1"
+          },
+          {
+            "type": "reputation",
+            "faction": "clan_council",
+            "amount": 150
+          },
+          {
+            "type": "factionStat",
+            "faction": "silver_court",
+            "stat": "grudge",
+            "amount": 5
+          }
+        ]
+      },
+      {
+        "label": "Rule for the elves",
+        "text": "The rangers bow; the fishers spit.",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "hs_griev_1"
+          },
+          {
+            "type": "reputation",
+            "faction": "silver_court",
+            "amount": 150
+          },
+          {
+            "type": "factionStat",
+            "faction": "clan_council",
+            "stat": "grudge",
+            "amount": 5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hs_ev_griev_2_fair",
+    "type": "storyChallenge",
+    "name": "The Wrong Grave",
+    "icon": "🪦",
+    "text": "Second petition: an elf family wants their grandmother's bones back from a clan burial mound on the Ashfields, where they were laid by mistake forty years ago.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "hs_ev_griev_2_fair_1",
+        "name": "Speak gently to both",
+        "label": "Speak gently to both",
+        "attribute": "charisma",
+        "difficulty": 17,
+        "who": "choose",
+        "text": "Grief on both sides.",
+        "onSuccess": {
+          "text": "They weep together."
+        },
+        "onFailure": {
+          "text": "Voices rise."
+        }
+      },
+      {
+        "id": "hs_ev_griev_2_fair_2",
+        "name": "Know the rites",
+        "label": "Know the rites",
+        "attribute": "wisdom",
+        "difficulty": 16,
+        "who": "choose",
+        "text": "Clan rite and elf rite.",
+        "onSuccess": {
+          "text": "A rite that honours both."
+        },
+        "onFailure": {
+          "text": "The rites clash."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "text",
+          "text": "Both sides grumble, and both accept it. That is how a fair ruling sounds."
+        },
+        {
+          "type": "setFlag",
+          "flag": "hs_griev_2"
+        },
+        {
+          "type": "factionStat",
+          "faction": "hellscar_front",
+          "stat": "accord",
+          "amount": 3
+        },
+        {
+          "type": "reputation",
+          "faction": "clan_council",
+          "amount": 50
+        },
+        {
+          "type": "reputation",
+          "faction": "silver_court",
+          "amount": 50
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "text",
+          "text": "The ruling satisfies nobody. The petitioners walk off in opposite directions."
+        },
+        {
+          "type": "setFlag",
+          "flag": "hs_griev_2"
+        }
+      ]
+    }
+  },
+  {
+    "id": "hs_ev_griev_2",
+    "type": "story",
+    "icon": "🪦",
+    "text": "Second petition: an elf family wants their grandmother's bones back from a clan burial mound on the Ashfields, where they were laid by mistake forty years ago.",
+    "choices": [
+      {
+        "label": "Find a fair ruling",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "hs_ev_griev_2_fair"
+          }
+        ]
+      },
+      {
+        "label": "Rule for the clans",
+        "text": "The bones stay in the mound. The elf family leaves in silence.",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "hs_griev_2"
+          },
+          {
+            "type": "reputation",
+            "faction": "clan_council",
+            "amount": 150
+          },
+          {
+            "type": "factionStat",
+            "faction": "silver_court",
+            "stat": "grudge",
+            "amount": 5
+          }
+        ]
+      },
+      {
+        "label": "Rule for the elves",
+        "text": "The mound is opened. The clan elders turn their backs.",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "hs_griev_2"
+          },
+          {
+            "type": "reputation",
+            "faction": "silver_court",
+            "amount": 150
+          },
+          {
+            "type": "factionStat",
+            "faction": "clan_council",
+            "stat": "grudge",
+            "amount": 5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hs_ev_griev_3_fair",
+    "type": "storyChallenge",
+    "name": "The Hungry Ox",
+    "icon": "🐄",
+    "text": "Third petition: a clan herder's swamp-ox wandered into Lunareth and ate a Starwright's prize moonflowers. Both want payment from the other.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "hs_ev_griev_3_fair_1",
+        "name": "Keep a straight face",
+        "label": "Keep a straight face",
+        "attribute": "wisdom",
+        "difficulty": 15,
+        "who": "choose",
+        "text": "It is very funny.",
+        "onSuccess": {
+          "text": "Solemn as a judge."
+        },
+        "onFailure": {
+          "text": "A snort escapes."
+        }
+      },
+      {
+        "id": "hs_ev_griev_3_fair_2",
+        "name": "Split the cost",
+        "label": "Split the cost",
+        "attribute": "intelligence",
+        "difficulty": 16,
+        "who": "choose",
+        "text": "Ox-dung for the garden.",
+        "onSuccess": {
+          "text": "A deal."
+        },
+        "onFailure": {
+          "text": "Nobody likes the deal."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "text",
+          "text": "Both sides grumble, and both accept it. That is how a fair ruling sounds."
+        },
+        {
+          "type": "setFlag",
+          "flag": "hs_griev_3"
+        },
+        {
+          "type": "factionStat",
+          "faction": "hellscar_front",
+          "stat": "accord",
+          "amount": 3
+        },
+        {
+          "type": "reputation",
+          "faction": "clan_council",
+          "amount": 50
+        },
+        {
+          "type": "reputation",
+          "faction": "silver_court",
+          "amount": 50
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "text",
+          "text": "The ruling satisfies nobody. The petitioners walk off in opposite directions."
+        },
+        {
+          "type": "setFlag",
+          "flag": "hs_griev_3"
+        }
+      ]
+    }
+  },
+  {
+    "id": "hs_ev_griev_3",
+    "type": "story",
+    "icon": "🐄",
+    "text": "Third petition: a clan herder's swamp-ox wandered into Lunareth and ate a Starwright's prize moonflowers. Both want payment from the other.",
+    "choices": [
+      {
+        "label": "Find a fair ruling",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "hs_ev_griev_3_fair"
+          }
+        ]
+      },
+      {
+        "label": "Rule for the clans",
+        "text": "The Starwright pays for the ox's bellyache.",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "hs_griev_3"
+          },
+          {
+            "type": "reputation",
+            "faction": "clan_council",
+            "amount": 150
+          },
+          {
+            "type": "factionStat",
+            "faction": "silver_court",
+            "stat": "grudge",
+            "amount": 5
+          }
+        ]
+      },
+      {
+        "label": "Rule for the elves",
+        "text": "The herder pays for every flower.",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "hs_griev_3"
+          },
+          {
+            "type": "reputation",
+            "faction": "silver_court",
+            "amount": 150
+          },
+          {
+            "type": "factionStat",
+            "faction": "clan_council",
+            "stat": "grudge",
+            "amount": 5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hs_ev_tremor_shards",
+    "type": "story",
+    "icon": "🔮",
+    "text": "The tremor has split the ground, and rift shards glitter in the crack.",
+    "choices": [
+      {
+        "label": "Pick them out (1 TU)",
+        "text": "Sharp, and humming.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "giveItem",
+            "item": "rift_shard",
+            "count": 2
+          },
+          {
+            "type": "hurt",
+            "amount": [
+              2,
+              5
+            ],
+            "damageType": "dark"
+          }
+        ]
+      },
+      {
+        "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "hs_ev_tremor_quake",
+    "type": "story",
+    "icon": "🌍",
+    "text": "The ground lurches under {party}'s feet.",
+    "choices": [
+      {
+        "label": "Hold on",
+        "text": "It passes.",
+        "effects": [
+          {
+            "type": "hurt",
+            "amount": [
+              3,
+              7
+            ],
+            "damageType": "bludgeoning"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hs_ev_tremor_horrors",
+    "type": "battle",
+    "icon": "🌀",
+    "provoked": true,
+    "text": "The tremor shakes loose a nest of rift horrors from the rock.",
+    "mobTable": [
+      "hs_rift_horrors"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "They fold back into the dark."
+      },
+      {
+        "type": "factionStat",
+        "faction": "hellscar_front",
+        "stat": "pressure",
+        "amount": -2
+      }
+    ]
+  },
+  {
+    "id": "hs_ev_serpent_fishing",
+    "type": "story",
+    "icon": "🎣",
+    "text": "Serpents by the hundred in the surf off the Ember Coast, and the clan fishers out with harpoons.",
+    "choices": [
+      {
+        "label": "Harpoon one (1 TU)",
+        "text": "A long fight, and a long serpent.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 2,
+                "effects": [
+                  {
+                    "type": "giveItem",
+                    "item": "brine_serpent_trophy",
+                    "count": 1
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "It drags {leader} through the surf first.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      4,
+                      8
+                    ],
+                    "damageType": "bludgeoning"
+                  },
+                  {
+                    "type": "giveItem",
+                    "item": "brine_serpent_trophy",
+                    "count": 1
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "hs_ev_serpent_surf",
+    "type": "battle",
+    "icon": "🐍",
+    "provoked": true,
+    "text": "Brine serpents thrashing in the shallows, snapping at anything on the beach.",
+    "mobTable": [
+      "hs_sea_beasts"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The serpents slide back out to sea."
+      }
+    ]
+  },
+  {
+    "id": "hs_ev_ssarra",
+    "type": "battle",
+    "icon": "🐉",
+    "text": "The sea bulges, and Ssarra breaches: the queen of the run, coils as thick as a ship, eyes like lanterns.",
+    "first": "ssarra_serpent_queen",
+    "mobTable": [
+      "hs_sea_beasts"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "Ssarra sinks back into the deep, wounded, and the run turns south."
+      },
+      {
+        "type": "setFlag",
+        "flag": "hs_serp_ssarra"
+      },
+      {
+        "type": "reputation",
+        "faction": "saltfang_landing",
+        "amount": 200
+      },
+      {
+        "type": "reputation",
+        "faction": "clan_council",
+        "amount": 100
+      },
+      {
+        "type": "giveXp",
+        "scale": 3
+      }
+    ]
+  },
+  {
+    "id": "hs_ev_harpoon_contest",
+    "type": "storyChallenge",
+    "name": "Skipper Tessk's Harpoon Contest",
+    "icon": "🔱",
+    "text": "Skipper Tessk has brought the Patient Reed's harpoons ashore: three throws at a bobbing serpent-skin target.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "hs_ev_harpoon_contest_1",
+        "name": "First throw",
+        "label": "First throw",
+        "attribute": "dexterity",
+        "difficulty": 16,
+        "who": "choose",
+        "text": "Steady.",
+        "onSuccess": {
+          "text": "A hit."
+        },
+        "onFailure": {
+          "text": "A miss."
+        }
+      },
+      {
+        "id": "hs_ev_harpoon_contest_2",
+        "name": "Second throw",
+        "label": "Second throw",
+        "attribute": "strength",
+        "difficulty": 16,
+        "who": "choose",
+        "text": "Hard and far.",
+        "onSuccess": {
+          "text": "A hit."
+        },
+        "onFailure": {
+          "text": "Short."
+        }
+      },
+      {
+        "id": "hs_ev_harpoon_contest_3",
+        "name": "Third throw",
+        "label": "Third throw",
+        "attribute": "perception",
+        "difficulty": 17,
+        "who": "choose",
+        "text": "Wait for the wave.",
+        "onSuccess": {
+          "text": "Dead centre."
+        },
+        "onFailure": {
+          "text": "The wave moves it."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": 80
+        },
+        {
+          "type": "reputation",
+          "faction": "clan_council",
+          "amount": 50
+        },
+        {
+          "type": "giveXp",
+          "scale": 1
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "text",
+          "text": "Tessk laughs and hands back the harpoon. \"Next year.\""
+        }
+      ]
+    }
+  },
+  {
+    "id": "hs_ev_rite_shrine_1",
+    "type": "battle",
+    "icon": "🕯️",
+    "provoked": true,
+    "text": "A grey shrine on the Hellscar's rim, Covenant priests chanting a name that isn't a name.",
+    "first": "cinderpriest",
+    "mobTable": [
+      "hs_covenant"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The grey shrine is cast down, and the rite falters."
+      },
+      {
+        "type": "setFlag",
+        "flag": "hs_rite_shrine_1"
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "hs_rite_shrine_1"
+          },
+          {
+            "type": "flag",
+            "flag": "hs_rite_shrine_2"
+          },
+          {
+            "type": "flag",
+            "flag": "hs_rite_shrine_3"
+          }
+        ],
+        "then": [
+          {
+            "type": "text",
+            "text": "The last grey shrine falls. The Covenant's rite is broken for good."
+          },
+          {
+            "type": "setFlag",
+            "flag": "hs_rite_stopped"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hs_ev_rite_shrine_2",
+    "type": "battle",
+    "icon": "🕯️",
+    "provoked": true,
+    "text": "A grey shrine among the old bones on the Ashfields, its fire burning backwards.",
+    "first": "cinderpriest",
+    "mobTable": [
+      "hs_covenant"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The grey shrine is cast down, and the rite falters."
+      },
+      {
+        "type": "setFlag",
+        "flag": "hs_rite_shrine_2"
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "hs_rite_shrine_1"
+          },
+          {
+            "type": "flag",
+            "flag": "hs_rite_shrine_2"
+          },
+          {
+            "type": "flag",
+            "flag": "hs_rite_shrine_3"
+          }
+        ],
+        "then": [
+          {
+            "type": "text",
+            "text": "The last grey shrine falls. The Covenant's rite is broken for good."
+          },
+          {
+            "type": "setFlag",
+            "flag": "hs_rite_stopped"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hs_ev_rite_shrine_3",
+    "type": "battle",
+    "icon": "🕯️",
+    "provoked": true,
+    "text": "A grey shrine on a fen island, ringed with drowned acolytes.",
+    "first": "cinderpriest",
+    "mobTable": [
+      "hs_covenant"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The grey shrine is cast down, and the rite falters."
+      },
+      {
+        "type": "setFlag",
+        "flag": "hs_rite_shrine_3"
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "hs_rite_shrine_1"
+          },
+          {
+            "type": "flag",
+            "flag": "hs_rite_shrine_2"
+          },
+          {
+            "type": "flag",
+            "flag": "hs_rite_shrine_3"
+          }
+        ],
+        "then": [
+          {
+            "type": "text",
+            "text": "The last grey shrine falls. The Covenant's rite is broken for good."
+          },
+          {
+            "type": "setFlag",
+            "flag": "hs_rite_stopped"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hs_ev_false_tongue",
+    "type": "battle",
+    "icon": "👅",
+    "text": "The grey fire at the Broken Stone rises into a shape: a burning mouth in a grey robe. The rite has called up a False Tongue.",
+    "first": "the_false_tongue",
+    "mobTable": [
+      "hs_covenant"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The False Tongue gutters out. Without it, the rite is nothing."
+      },
+      {
+        "type": "setFlag",
+        "flag": "hs_rite_stopped"
+      },
+      {
+        "type": "factionStat",
+        "faction": "hellscar_front",
+        "stat": "pressure",
+        "amount": -10
+      },
+      {
+        "type": "factionStat",
+        "faction": "hellscar_front",
+        "stat": "accord",
+        "amount": 5
+      },
+      {
+        "type": "giveXp",
+        "scale": 3
+      }
+    ]
+  },
+  {
+    "id": "hs_ev_green_forage",
+    "type": "story",
+    "icon": "🌱",
+    "text": "Green shoots across the old battlefield: herbs, blooms, and clean water in the shell-holes.",
+    "choices": [
+      {
+        "label": "Forage (1 TU)",
+        "text": "A good haul.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "giveItem",
+            "item": "herb",
+            "count": 3
+          },
+          {
+            "type": "giveItem",
+            "item": "ashfield_bloom",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "hs_ev_green_recruit",
+    "type": "story",
+    "icon": "🧑‍🌾",
+    "text": "A young {race} is clearing stones from a new field on the Ashfields, half clan-built and half elf-planted. \"{name},\" {they} says. \"Our families farm this together now. But I would rather see the world.\"",
+    "choices": [
+      {
+        "label": "Take {them} into the party",
+        "effects": [
+          {
+            "type": "recruitStranger",
+            "level": 0
+          }
+        ]
+      },
+      {
+        "label": "Wish {them} a good harvest"
+      }
+    ],
+    "stranger": {
+      "races": [
+        "lizardfolk",
+        "moon_elf"
+      ]
+    }
+  },
+  {
+    "id": "hs_ev_green_picnic",
+    "type": "story",
+    "icon": "🧺",
+    "text": "Clan and elf children chasing each other across the green Ashfields, where there were demons a season ago.",
+    "choices": [
+      {
+        "label": "Watch for a while",
+        "text": "It is worth all of it.",
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 0.3
+          },
+          {
+            "type": "factionStat",
+            "faction": "hellscar_front",
+            "stat": "accord",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Move on"
+      }
+    ]
   }
 ]
