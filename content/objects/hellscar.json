@@ -497,6 +497,26 @@
         ]
       },
       {
+        "label": "Read the harbour ledgers on Dela's desk",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "hs_unmask",
+            "status": "active"
+          },
+          {
+            "type": "notSeen",
+            "encounter": "hs_clue_ledger"
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "hs_clue_ledger"
+          }
+        ]
+      },
+      {
         "label": "Read the news",
         "text": "Imps raided the kelp-cutters again. The clans and the elves are both recruiting. A reward for Captain Brann Ashmaw, the wrecker, alive or dead. The lighthouse is burning wrong.",
         "effects": [
@@ -1798,6 +1818,313 @@
         "label": "Touch the carved stone",
         "text": "Cold, smooth, worn by many hands. Lizardfolk hands and elf hands both.",
         "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hs_parley_stone",
+    "name": "The Parley Stone",
+    "icon": "🪨",
+    "description": "The split standing stone on its hill, scarred by a thousand years of oaths and arrows.",
+    "text": "Two halves of one stone, leaning apart. Old marks on both: clan-signs on one side, elf runes on the other, and in the crack between, the ash of old fires.",
+    "choices": [
+      {
+        "label": "Cleanse the stone for the Moot",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "hs_neutral_ground",
+            "status": "active"
+          },
+          {
+            "type": "notSeen",
+            "encounter": "hs_stone_cleansed"
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "hs_stone_cleansing"
+          }
+        ]
+      },
+      {
+        "label": "Open the Moot",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "hs_the_moot",
+            "status": "active"
+          },
+          {
+            "type": "factionStat",
+            "faction": "hellscar_front",
+            "stat": "accord",
+            "min": 50
+          },
+          {
+            "type": "notSeen",
+            "encounter": "hs_moot_held"
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "hs_moot_talk"
+          }
+        ]
+      },
+      {
+        "label": "The Moot needs more trust (Accord 50)",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "hs_the_moot",
+            "status": "active"
+          },
+          {
+            "type": "factionStat",
+            "faction": "hellscar_front",
+            "stat": "accord",
+            "max": 49
+          }
+        ],
+        "text": "Clan and elf envoys arrive, look at each other, and leave. Not yet."
+      },
+      {
+        "label": "Name the Ash-Tongue",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "hs_unmask",
+            "status": "active"
+          },
+          {
+            "type": "questGoal",
+            "quest": "hs_unmask",
+            "goal": 1,
+            "done": true
+          },
+          {
+            "type": "questGoal",
+            "quest": "hs_unmask",
+            "goal": 2,
+            "done": true
+          },
+          {
+            "type": "questGoal",
+            "quest": "hs_unmask",
+            "goal": 3,
+            "done": true
+          },
+          {
+            "type": "questGoal",
+            "quest": "hs_unmask",
+            "goal": 4
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "hs_accusation"
+          }
+        ]
+      },
+      {
+        "label": "Swear the alliance",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "hs_alliance_sworn",
+            "status": "active"
+          },
+          {
+            "type": "notSeen",
+            "encounter": "hs_swearing"
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "hs_swearing"
+          }
+        ]
+      },
+      {
+        "label": "Read the old marks",
+        "text": "Truces sworn and broken, again and again, for a thousand years. The newest mark is very fresh: a clan-sign and an elf rune, cut side by side.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hs_bone_field",
+    "name": "The Bone Field",
+    "icon": "💀",
+    "description": "The hollow where clan and elf dead lie together.",
+    "text": "Bones under drifting ash, clan and elf, too mixed now to sort.",
+    "choices": [
+      {
+        "label": "Lay the dead to rest together (2 TU)",
+        "conditions": [
+          {
+            "type": "notSeen",
+            "encounter": "hs_bones_rested"
+          }
+        ],
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 2
+          },
+          {
+            "type": "startEncounter",
+            "encounter": "hs_bones_rested"
+          }
+        ]
+      },
+      {
+        "label": "Search for a lost name",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "hs_neutral_ground",
+            "status": "active"
+          }
+        ],
+        "text": "Among the bones, a clan-stone and a silver ring on the same hand.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Stand a while",
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 0.1
+          }
+        ],
+        "text": "Quiet. Even the rift seems quieter here."
+      }
+    ]
+  },
+  {
+    "id": "hs_muster_ground",
+    "name": "The Muster Ground",
+    "icon": "🚩",
+    "description": "A trampled field by the Allied Camp, where the war bands of both peoples gather.",
+    "text": "War bands drilling: clan spears in one corner, elf bows in another, and a mixed company in the middle getting in each other's way.",
+    "choices": [
+      {
+        "label": "Count the war bands",
+        "text": "Clan war bands and Silver Court war bands, sworn to the assault: see the Factions screen (the Hellscar Front).",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Drill with the mixed company (1 TU)",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 2,
+                "text": "Better, by the end. They cheer {party}.",
+                "effects": [
+                  {
+                    "type": "factionStat",
+                    "faction": "hellscar_front",
+                    "stat": "accord",
+                    "amount": 1
+                  },
+                  {
+                    "type": "addBuff",
+                    "buff": "allied_banner",
+                    "party": true
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "A spear and a bow tangle, and everyone falls over. Laughter, at least.",
+                "effects": [
+                  {
+                    "type": "addBuff",
+                    "buff": "allied_banner",
+                    "party": true
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hs_camp_fires",
+    "name": "The Camp Fires",
+    "icon": "🔥",
+    "description": "The cook-fires of the Allied Camp.",
+    "text": "Clan fires and elf fires, side by side, and between them, by now, a few shared ones.",
+    "choices": [
+      {
+        "label": "Eat at a shared fire",
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 0.4
+          },
+          {
+            "type": "addBuff",
+            "buff": "well_fed",
+            "party": true
+          },
+          {
+            "type": "addBuff",
+            "buff": "allied_banner",
+            "party": true
+          }
+        ]
+      },
+      {
+        "label": "Tell the story of the Blood Debt",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "hs_blood_debt_known"
+          }
+        ],
+        "text": "Both sides listen. Nobody argues, tonight.",
+        "effects": [
+          {
+            "type": "factionStat",
+            "faction": "hellscar_front",
+            "stat": "accord",
+            "amount": 1
+          },
           {
             "type": "giveXp",
             "scale": 0.5

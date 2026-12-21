@@ -1688,5 +1688,486 @@
         "amount": 1
       }
     ]
+  },
+  {
+    "category": "The Accord",
+    "id": "hs_neutral_ground",
+    "name": "Neutral Ground",
+    "icon": "🪨",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "hs_blood_debt",
+        "status": "done"
+      }
+    ],
+    "description": "Both peoples are talking about a Moot, at the Broken Stone in the Ashfields, where they have parleyed for a thousand years. First the stone must be cleansed of demon marks, and the dead around it given rest.",
+    "offerText": "\"A Moot,\" says the voice. \"At the Broken Stone. Make it ready.\"",
+    "completeText": "\"The stone is clean. Then we will come. All of us.\"",
+    "goals": [
+      {
+        "type": "kill",
+        "race": "demon",
+        "count": 8,
+        "text": "Drive the demons off the Ashfields around the Broken Stone (8)"
+      },
+      {
+        "type": "encounter",
+        "encounter": "hs_stone_cleansed",
+        "count": 1,
+        "text": "Cleanse the Broken Stone"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 4
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 150
+      },
+      {
+        "type": "factionStat",
+        "faction": "hellscar_front",
+        "stat": "accord",
+        "amount": 5
+      }
+    ]
+  },
+  {
+    "category": "The Accord",
+    "id": "hs_the_moot",
+    "name": "The Moot",
+    "icon": "⚖️",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "hs_neutral_ground",
+        "status": "done"
+      }
+    ],
+    "description": "The Moot at the Broken Stone: both peoples, both leaders, and everything decided there will be remembered. It needs Accord 50 to begin at all, and a long, hard argument to end well.",
+    "offerText": "\"Speak for both of us,\" says the voice. \"Nobody else can.\"",
+    "completeText": "\"It was the Covenant,\" says Hessra. \"At our Moot.\" \"And the Ash-Tongue among us,\" says Seravael. \"Find it.\"",
+    "onAccept": [
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "hs_tongue_vreka"
+          },
+          {
+            "type": "notFlag",
+            "flag": "hs_tongue_ithrandel"
+          },
+          {
+            "type": "notFlag",
+            "flag": "hs_tongue_holm"
+          }
+        ],
+        "then": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 1,
+                "effects": [
+                  {
+                    "type": "setFlag",
+                    "flag": "hs_tongue_vreka"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "effects": [
+                  {
+                    "type": "setFlag",
+                    "flag": "hs_tongue_ithrandel"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "effects": [
+                  {
+                    "type": "setFlag",
+                    "flag": "hs_tongue_holm"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "goals": [
+      {
+        "type": "encounter",
+        "encounter": "hs_moot_held",
+        "count": 1,
+        "text": "Hold the Moot at the Broken Stone (needs Accord 50)"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 5
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 200
+      },
+      {
+        "type": "factionStat",
+        "faction": "hellscar_front",
+        "stat": "accord",
+        "amount": 5
+      },
+      {
+        "type": "reputation",
+        "faction": "clan_council",
+        "amount": 200
+      },
+      {
+        "type": "reputation",
+        "faction": "silver_court",
+        "amount": 200
+      }
+    ]
+  },
+  {
+    "category": "The Accord",
+    "id": "hs_unmask",
+    "name": "Unmask the Ash-Tongue",
+    "icon": "👅",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "hs_the_moot",
+        "status": "done"
+      }
+    ],
+    "description": "The Ash-Tongue, the Covenant's hidden leader, was at the Moot: Shaman Vreka of the Sunken Eye, Counsellor Ithrandel of the Silver Court, or Purser Holm of Saltfang. Find the proof (the Saltfang ledgers, a Covenant robe in the Ashfields, a dying acolyte's words), then name the right one at the Broken Stone. Name the wrong one and both peoples will be furious.",
+    "offerText": "\"One of them,\" says the voice. \"Find out which. And be very sure.\"",
+    "completeText": "The Ash-Tongue is dead, and the Covenant headless. Both peoples breathe out.",
+    "onAccept": [
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "hs_tongue_vreka"
+          },
+          {
+            "type": "notFlag",
+            "flag": "hs_tongue_ithrandel"
+          },
+          {
+            "type": "notFlag",
+            "flag": "hs_tongue_holm"
+          }
+        ],
+        "then": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 1,
+                "effects": [
+                  {
+                    "type": "setFlag",
+                    "flag": "hs_tongue_vreka"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "effects": [
+                  {
+                    "type": "setFlag",
+                    "flag": "hs_tongue_ithrandel"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "effects": [
+                  {
+                    "type": "setFlag",
+                    "flag": "hs_tongue_holm"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "goals": [
+      {
+        "type": "encounter",
+        "encounter": "hs_clue_ledger",
+        "count": 1,
+        "text": "Read the harbour ledgers (Saltfang: Dela Crane's desk)"
+      },
+      {
+        "type": "encounter",
+        "encounter": "hs_clue_robes",
+        "count": 1,
+        "text": "Find a Covenant robe in the Ashfields"
+      },
+      {
+        "type": "encounter",
+        "encounter": "hs_clue_voice",
+        "count": 1,
+        "text": "Hear a dying acolyte in the Ashfields"
+      },
+      {
+        "type": "kill",
+        "monster": "the_ash_tongue",
+        "count": 1,
+        "text": "Name the Ash-Tongue at the Broken Stone, and defeat it"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 5
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 250
+      },
+      {
+        "type": "reputation",
+        "faction": "clan_council",
+        "amount": 250
+      },
+      {
+        "type": "reputation",
+        "faction": "silver_court",
+        "amount": 250
+      },
+      {
+        "type": "reputation",
+        "faction": "saltfang_landing",
+        "amount": 150
+      }
+    ]
+  },
+  {
+    "category": "The Accord",
+    "id": "hs_alliance_sworn",
+    "name": "The Alliance Sworn",
+    "icon": "🤝",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "hs_unmask",
+        "status": "done"
+      }
+    ],
+    "description": "With the Ash-Tongue dead, the alliance can be sworn at the Broken Stone. Both armies are waiting to hear who will lead them.",
+    "offerText": "\"Now,\" says the voice. \"Now we swear it.\"",
+    "completeText": "The clan stone and the silver moon fly together over the Broken Stone, and below them, where the ash was, an Allied Camp is going up.",
+    "goals": [
+      {
+        "type": "encounter",
+        "encounter": "hs_swearing",
+        "count": 1,
+        "text": "Swear the alliance at the Broken Stone"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 5
+      },
+      {
+        "type": "setFlag",
+        "flag": "hs_moot_sworn"
+      },
+      {
+        "type": "setZoneState",
+        "zone": "hellscar",
+        "state": "uneasy_alliance"
+      },
+      {
+        "type": "openPath",
+        "from": "hs_broken_stone",
+        "to": "hs_allied_camp"
+      },
+      {
+        "type": "giveItem",
+        "item": "allied_tabard",
+        "count": 1
+      },
+      {
+        "type": "factionStat",
+        "faction": "hellscar_front",
+        "stat": "accord",
+        "amount": 5
+      }
+    ]
+  },
+  {
+    "category": "Saltfang Landing",
+    "id": "hs_brimstone_trade",
+    "name": "The Brimstone Trade",
+    "icon": "📦",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "hs_two_doors",
+        "status": "done"
+      }
+    ],
+    "description": "Someone in Saltfang is buying brimstone from the Covenant on the Ashfields and shipping it to Isaborne's alchemists, and every crate feeds the rift. Dela Crane wants the next shipment taken.",
+    "offerText": "\"I don't care who sells what to whom. Usually. But that brimstone comes out of the rift, and the money goes to the Covenant. Take the next cart.\"",
+    "completeText": "Dela turns a crate over, sees the mark on it, and her face goes hard. \"One of mine,\" she says. \"Leave it with me. And thank you.\"",
+    "goals": [
+      {
+        "type": "gather",
+        "item": "contraband_brimstone",
+        "count": 1,
+        "text": "Take a smugglers' cart on the Ashfields"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 4
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 180
+      },
+      {
+        "type": "reputation",
+        "faction": "saltfang_landing",
+        "amount": 250
+      },
+      {
+        "type": "factionStat",
+        "faction": "hellscar_front",
+        "stat": "pressure",
+        "amount": -5
+      }
+    ]
+  },
+  {
+    "category": "The Accord",
+    "id": "hs_rift_patrol",
+    "name": "Rift Patrol",
+    "icon": "🌀",
+    "repeatable": "daily",
+    "conditions": [
+      {
+        "type": "flag",
+        "flag": "hs_moot_sworn"
+      }
+    ],
+    "description": "Small rifts keep opening on the Ashfields. Ssetha sends patrols out every day to close them.",
+    "offerText": "\"Three cracks a day, maybe four. Close them before they grow.\"",
+    "completeText": "\"Closed?\" Ssetha grunts. \"Good. More tomorrow.\"",
+    "goals": [
+      {
+        "type": "encounter",
+        "encounter": "hs_small_rift",
+        "count": 2,
+        "text": "Close 2 small rifts on the Ashfields"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 2
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 60
+      },
+      {
+        "type": "factionStat",
+        "faction": "hellscar_front",
+        "stat": "pressure",
+        "amount": -4
+      },
+      {
+        "type": "reputation",
+        "faction": "clan_council",
+        "amount": 50
+      }
+    ]
+  },
+  {
+    "category": "The Accord",
+    "id": "hs_mixed_watch",
+    "name": "Mixed Watch",
+    "icon": "🤝",
+    "repeatable": "daily",
+    "conditions": [
+      {
+        "type": "flag",
+        "flag": "hs_moot_sworn"
+      }
+    ],
+    "description": "Vaelis pairs clan and elf scouts for the watch. They need someone to stand between them, and to kill what comes.",
+    "offerText": "\"One lizard, one elf, one of you. Kill what comes. Try not to let them kill each other.\"",
+    "completeText": "\"They came back talking,\" says Vaelis, sounding almost offended. \"Talking.\"",
+    "goals": [
+      {
+        "type": "kill",
+        "race": "demon",
+        "count": 5,
+        "text": "Kill 5 demons on watch"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 2
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 60
+      },
+      {
+        "type": "reputation",
+        "faction": "silver_court",
+        "amount": 50
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "weeklyCount",
+            "key": "hs_watch_accord",
+            "max": 4
+          }
+        ],
+        "then": [
+          {
+            "type": "factionStat",
+            "faction": "hellscar_front",
+            "stat": "accord",
+            "amount": 1
+          },
+          {
+            "type": "weeklyCount",
+            "key": "hs_watch_accord"
+          }
+        ]
+      }
+    ]
   }
 ]

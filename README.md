@@ -1381,6 +1381,25 @@ favouring one people in an encounter often nudges the other's Grudge up, helping
 - **The Coast Burns:** entering any Hellscar area with Infernal Pressure at 100 sets the zone to the Coast Burns
   (fires, legion raids, prices ×1.4); once it is pushed under 60, the zone returns to the state its story has reached.
 
+**The Accord** (stage 4). **The Ashfields** (explorable, Lv 16–18): the old battlefield, linked to the Reedmire (5),
+Moonshadow Wood (5) and the Basalt Steps (2). Legion columns, hound packs, tempters and brimstone; battlefield salvage,
+ashfield blooms, an ash storm, the Ash Pit, rift tremors, deserters, an old standard, a scavenger. Sub-locations: **the
+Broken Stone** (the parley stone), **the Field of Old Bones** (lay clan and elf dead to rest together: Accord +3) and,
+once the alliance is sworn, **the Allied Camp** (*sanctuary*: Marshals Ssetha and Vaelis, Quartermaster Odd, the
+Muster Ground, shared camp fires that give *Under Both Banners*).
+- **Act 3:** *Neutral Ground* (8 demons, cleanse the Broken Stone), *The Moot* (needs **Accord 50**; a six-step talking
+  challenge, then the Covenant attacks the Moot in three waves), *Unmask the Ash-Tongue* (three clues, then name the
+  Ash-Tongue at the Broken Stone; a wrong name costs Accord −15 and 300 standing with the accused's people), *The
+  Alliance Sworn* (choose the war leader: Thask, +2 clan war bands and elf Grudge +10; Aelith, +2 elf war bands and clan
+  Grudge +10; or both, Accord +10). The zone moves to **the Uneasy Alliance**, and mixed patrols appear in five areas.
+- **The Ash-Tongue** is picked once per player when *The Moot* is taken: **Shaman Vreka** (Ossk's deputy at the
+  Sunken Eye Lodge), **Counsellor Ithrandel** (the Hall of the Silver Moon) or **Purser Holm** (Saltfang). The clues'
+  text (the harbour ledgers on Dela's desk, a Covenant robe and a dying acolyte in the Ashfields) points to the real
+  one. The unmasked one leaves for good; the boss **The Ash-Tongue** (Lv 17) drops the Ash-Tongue's Brand.
+- **Side and daily:** *The Brimstone Trade* (Dela: take a smugglers' cart on the Ashfields), *Rift Patrol* (Ssetha,
+  daily: close 2 small rifts, Pressure −10 or so), *Mixed Watch* (Vaelis, daily: 5 demons; Accord +1, up to 4 a week).
+- **Pets:** Reformed Imp (spare a snared imp on the Ashfields), Fen Frogling (the Reedmire).
+
 **Fiends** are a new mob type (50% fire resistance, −25% frost and light; brimstone, horns and ichor when butchered),
 with the Demon and Riftspawn races. New monster families: imps, hellhounds, the Infernal Legion, tempters, brimstone
 elementals, chain fiends, rift horrors, the Ashen Covenant, marsh and Moonwood wildlife, Thornward zealots and the fen

@@ -6707,5 +6707,1699 @@
         ]
       }
     ]
+  },
+  {
+    "id": "hs_path_broken_stone",
+    "type": "path",
+    "to": "hs_broken_stone",
+    "text": "On a low hill in the middle of the ash stands a great stone split down the middle: the Broken Stone, where clan and elf have parleyed for a thousand years."
+  },
+  {
+    "id": "hs_path_old_bones",
+    "type": "path",
+    "to": "hs_field_of_old_bones",
+    "text": "A hollow full of bones, clan and elf together, with ash drifting over them like snow: the Field of Old Bones."
+  },
+  {
+    "id": "hs_ash_legion",
+    "type": "battle",
+    "icon": "👿",
+    "provoked": true,
+    "text": "A column of the Infernal Legion marches out of the ash haze, black iron and red banners.",
+    "mobTable": [
+      "hs_legion"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The column breaks and scatters."
+      },
+      {
+        "type": "factionStat",
+        "faction": "hellscar_front",
+        "stat": "pressure",
+        "amount": -2
+      }
+    ]
+  },
+  {
+    "id": "hs_ash_hounds",
+    "type": "battle",
+    "icon": "🐕",
+    "provoked": true,
+    "text": "Hellhounds, quartering the ash in a pack, nose down.",
+    "mobTable": [
+      "hs_hound_packs"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The pack is broken."
+      },
+      {
+        "type": "factionStat",
+        "faction": "hellscar_front",
+        "stat": "pressure",
+        "amount": -1
+      }
+    ]
+  },
+  {
+    "id": "hs_ash_tempters",
+    "type": "battle",
+    "icon": "🎭",
+    "provoked": true,
+    "text": "White masks in the haze, and voices: soft, reasonable, suggesting {party} turn back.",
+    "mobTable": [
+      "hs_tempters"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The masks fall empty into the ash."
+      },
+      {
+        "type": "factionStat",
+        "faction": "hellscar_front",
+        "stat": "pressure",
+        "amount": -2
+      }
+    ]
+  },
+  {
+    "id": "hs_ash_brimstone",
+    "type": "battle",
+    "icon": "🌋",
+    "provoked": true,
+    "text": "The ground splits, and living brimstone heaves itself out of the crack.",
+    "mobTable": [
+      "hs_brimstone"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The elementals cool into lumps of yellow rock."
+      },
+      {
+        "type": "rollLoot",
+        "table": "hs_sulphur_vents"
+      },
+      {
+        "type": "factionStat",
+        "faction": "hellscar_front",
+        "stat": "pressure",
+        "amount": -1
+      }
+    ]
+  },
+  {
+    "id": "hs_ash_salvage",
+    "type": "story",
+    "icon": "🗡️",
+    "text": "A stretch of old battlefield, the ash blown away to show rusted blades and broken shields.",
+    "gathering": [
+      {
+        "skill": "archaeology",
+        "table": "hs_ashfield_salvage",
+        "minLevel": 6,
+        "text": "{Leader} digs through the old battlefield"
+      }
+    ],
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "hs_ash_blooms",
+    "type": "story",
+    "icon": "🌺",
+    "text": "Red flowers, growing only where the ash is thickest.",
+    "gathering": [
+      {
+        "skill": "herbalism",
+        "table": "hs_ashfield_herbs",
+        "minLevel": 7,
+        "text": "{Leader} gathers ashfield blooms"
+      }
+    ],
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "hs_ash_vents",
+    "type": "story",
+    "icon": "🟡",
+    "text": "A crack in the ash, crusted yellow and smoking.",
+    "gathering": [
+      {
+        "skill": "mining",
+        "table": "hs_sulphur_vents",
+        "minLevel": 8,
+        "text": "{Leader} prises brimstone from the crack",
+        "effects": [
+          {
+            "type": "hurt",
+            "amount": [
+              1,
+              3
+            ],
+            "damageType": "poison"
+          }
+        ]
+      }
+    ],
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "hs_ash_storm",
+    "type": "storyChallenge",
+    "name": "Ash Storm",
+    "icon": "🌪️",
+    "text": "A wall of grey ash rolls across the plain, and the world goes dark and choking.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "hs_ash_storm_1",
+        "name": "Cover faces and keep walking",
+        "label": "Cover faces and keep walking",
+        "attribute": "constitution",
+        "difficulty": 16,
+        "who": "choose",
+        "text": "Cloth over mouths, heads down.",
+        "onSuccess": {
+          "text": "Through it, grey from head to foot."
+        },
+        "onFailure": {
+          "text": "Coughing, eyes streaming, lost."
+        }
+      },
+      {
+        "id": "hs_ash_storm_2",
+        "name": "Find shelter in the old trenches",
+        "label": "Find shelter in the old trenches",
+        "attribute": "perception",
+        "difficulty": 15,
+        "who": "choose",
+        "text": "The old war left trenches.",
+        "onSuccess": {
+          "text": "Down into one, until it passes."
+        },
+        "onFailure": {
+          "text": "No trench, just ash."
+        }
+      },
+      {
+        "id": "hs_ash_storm_3",
+        "name": "Keep the party together",
+        "label": "Keep the party together",
+        "attribute": "charisma",
+        "difficulty": 14,
+        "who": "choose",
+        "text": "Shouting names into the storm.",
+        "onSuccess": {
+          "text": "Everyone accounted for."
+        },
+        "onFailure": {
+          "text": "Someone wanders off and is found an hour later."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1.5
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "spendTu",
+          "amount": 1
+        },
+        {
+          "type": "hurt",
+          "amount": [
+            5,
+            10
+          ],
+          "damageType": "poison"
+        },
+        {
+          "type": "addBuff",
+          "buff": "blinded"
+        }
+      ]
+    }
+  },
+  {
+    "id": "hs_ash_sinkhole",
+    "type": "storyChallenge",
+    "name": "The Ash Pit",
+    "icon": "🕳️",
+    "text": "The ground gives way under {leader}'s feet into a pit of soft ash, sliding toward a glowing crack below.",
+    "goal": {
+      "successes": 1,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "hs_ash_sinkhole_1",
+        "name": "Grab the edge",
+        "label": "Grab the edge",
+        "attribute": "agility",
+        "difficulty": 16,
+        "who": "choose",
+        "text": "Fingers in the ash.",
+        "onSuccess": {
+          "text": "Caught, and pulled out."
+        },
+        "onFailure": {
+          "text": "Sliding."
+        }
+      },
+      {
+        "id": "hs_ash_sinkhole_2",
+        "name": "Spread out and crawl",
+        "label": "Spread out and crawl",
+        "attribute": "wisdom",
+        "difficulty": 14,
+        "who": "choose",
+        "text": "Like ice: spread the weight.",
+        "onSuccess": {
+          "text": "Out, slowly."
+        },
+        "onFailure": {
+          "text": "Deeper in."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            6,
+            12
+          ],
+          "damageType": "fire"
+        },
+        {
+          "type": "addBuff",
+          "buff": "infernal_heat"
+        }
+      ]
+    }
+  },
+  {
+    "id": "hs_ash_tremor",
+    "type": "storyChallenge",
+    "name": "The Rift Tremor",
+    "icon": "🌋",
+    "text": "The whole plain shakes. Far off, the rift flares white, and a shock-wave of heat rolls across the ash.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "hs_ash_tremor_1",
+        "name": "Get down",
+        "label": "Get down",
+        "attribute": "agility",
+        "difficulty": 15,
+        "who": "choose",
+        "text": "Flat in the ash.",
+        "onSuccess": {
+          "text": "The heat rolls over."
+        },
+        "onFailure": {
+          "text": "Caught standing."
+        }
+      },
+      {
+        "id": "hs_ash_tremor_2",
+        "name": "Brace a shield",
+        "label": "Brace a shield",
+        "attribute": "strength",
+        "difficulty": 15,
+        "who": "choose",
+        "text": "Behind a shield, all of {party}.",
+        "onSuccess": {
+          "text": "The heat breaks on it."
+        },
+        "onFailure": {
+          "text": "The shield glows red."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            5,
+            10
+          ],
+          "damageType": "fire"
+        }
+      ]
+    }
+  },
+  {
+    "id": "hs_ash_deserters",
+    "type": "story",
+    "icon": "🏳️",
+    "text": "Three deserters crouch in a trench: two lizardfolk and an elf, who have stopped trying to kill each other because they are too tired.",
+    "choices": [
+      {
+        "label": "Send them to the Allied Camp",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "hs_moot_sworn"
+          }
+        ],
+        "text": "They go, together, arguing.",
+        "effects": [
+          {
+            "type": "factionStat",
+            "faction": "hellscar_front",
+            "stat": "accord",
+            "amount": 1
+          },
+          {
+            "type": "giveXp",
+            "scale": 1
+          }
+        ]
+      },
+      {
+        "label": "Share food and water",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "trail_rations",
+            "count": 1
+          }
+        ],
+        "text": "They eat in silence, then talk, all three, about home.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "trail_rations",
+            "count": 1
+          },
+          {
+            "type": "factionStat",
+            "faction": "hellscar_front",
+            "stat": "accord",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Leave them"
+      }
+    ]
+  },
+  {
+    "id": "hs_ash_old_standard",
+    "type": "story",
+    "icon": "🚩",
+    "text": "A battle-standard half buried in the ash: a clan jawbone on one side, and on the other, sewn over it, a silver moon. Somebody captured it, once, and somebody captured it back.",
+    "choices": [
+      {
+        "label": "Take it to the Broken Stone",
+        "text": "It goes up beside the others on the stone. Clan and elf both look at it a long time.",
+        "effects": [
+          {
+            "type": "factionStat",
+            "faction": "hellscar_front",
+            "stat": "accord",
+            "amount": 1
+          },
+          {
+            "type": "giveXp",
+            "scale": 1
+          }
+        ]
+      },
+      {
+        "label": "Keep it to sell",
+        "text": "Old war relics fetch a price.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "old_war_relic",
+            "count": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hs_ash_scavenger",
+    "type": "story",
+    "icon": "🧺",
+    "text": "A Saltfang scavenger with a hand-cart, picking the battlefield clean. \"Rusty swords, two coppers. Demon teeth, five. Whose side am I on? The cart's.\"",
+    "choices": [
+      {
+        "label": "Sell him a war relic",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "old_war_relic",
+            "count": 1
+          }
+        ],
+        "text": "\"Ooh. Clan or elf? Doesn't matter.\" He pays well over the odds.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "old_war_relic",
+            "count": 1
+          },
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 28
+          }
+        ]
+      },
+      {
+        "label": "Buy a cooling salve (18 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 18
+          }
+        ],
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 18
+          },
+          {
+            "type": "giveItem",
+            "item": "cooling_salve",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "label": "Ask what he has seen",
+        "text": "\"Grey robes, going in and out of the rift like it's a market. Smugglers from the Landing, buying brimstone off them. And a lot of dead.\"",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hs_ash_camp",
+    "type": "story",
+    "icon": "⛺",
+    "text": "An old war trench, deep enough to keep out the wind and the ash.",
+    "choices": [
+      {
+        "label": "Make camp (2 TU)",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 2
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 4,
+                "text": "{Party} sleeps well and wakes rested.",
+                "effects": [
+                  {
+                    "type": "heal",
+                    "fraction": 0.6
+                  },
+                  {
+                    "type": "addBuff",
+                    "buff": "warmed_up",
+                    "party": true
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "In the night, the smell of burning, and red eyes on the trench lip.",
+                "effects": [
+                  {
+                    "type": "heal",
+                    "fraction": 0.3
+                  },
+                  {
+                    "type": "startEncounter",
+                    "encounter": "hs_ash_hounds"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "A short rest",
+        "text": "{Party} sits a while, catches a breath, and moves on.",
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 0.2
+          }
+        ]
+      },
+      {
+        "label": "Keep moving"
+      }
+    ]
+  },
+  {
+    "id": "hs_ash_cache",
+    "type": "story",
+    "icon": "🎒",
+    "text": "A pack half buried in the ash beside a skeleton in Saltfang leathers.",
+    "choices": [
+      {
+        "label": "Search the pack (1 TU)",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "hs_ashfield_cache"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "Something under the ash bites.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      5,
+                      10
+                    ],
+                    "damageType": "fire"
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "hs_ashfield_cache"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave it be"
+      }
+    ]
+  },
+  {
+    "id": "hs_ash_border_clash",
+    "type": "battle",
+    "icon": "⚔️",
+    "provoked": true,
+    "text": "Renegades and zealots, fighting each other in the ash, and they both turn on {party}.",
+    "mobTable": [
+      "hs_renegades",
+      "hs_zealots"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "Both sides scatter, still swearing at each other."
+      }
+    ]
+  },
+  {
+    "id": "hs_ash_allied_patrol",
+    "type": "story",
+    "icon": "🤝",
+    "text": "A mixed patrol, clan spears and elf bows together, comes out of the haze. They salute {party} awkwardly, both ways at once.",
+    "choices": [
+      {
+        "label": "Patrol with them a while (1 TU)",
+        "text": "An hour with them, and a demon scout-party caught and broken.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "factionStat",
+            "faction": "hellscar_front",
+            "stat": "pressure",
+            "amount": -3
+          },
+          {
+            "type": "factionStat",
+            "faction": "hellscar_front",
+            "stat": "accord",
+            "amount": 1
+          },
+          {
+            "type": "giveXp",
+            "scale": 1
+          }
+        ]
+      },
+      {
+        "label": "Share news and move on",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hs_ash_spared_imp",
+    "type": "story",
+    "icon": "😈",
+    "text": "A single small imp is caught in a snare, squealing. It sees {party} and stops, and does its best to look adorable.",
+    "choices": [
+      {
+        "label": "Free it and feed it",
+        "text": "It eats the food, licks its fingers, and climbs onto {leader}'s shoulder. It seems to have decided something.",
+        "effects": [
+          {
+            "type": "gainPet",
+            "pet": "reformed_imp"
+          }
+        ]
+      },
+      {
+        "label": "Finish it",
+        "text": "One less imp.",
+        "effects": [
+          {
+            "type": "factionStat",
+            "faction": "hellscar_front",
+            "stat": "pressure",
+            "amount": -1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hs_ash_smugglers",
+    "type": "battle",
+    "icon": "📦",
+    "provoked": true,
+    "text": "A cart full of crates at the edge of the haze, Saltfang smugglers loading it, and grey-robed figures counting the money. They all draw steel.",
+    "first": "covenant_firecaller",
+    "mobTable": [
+      "hs_wreckers",
+      "hs_covenant"
+    ],
+    "onVictory": [
+      {
+        "type": "giveItem",
+        "item": "contraband_brimstone",
+        "count": 1
+      },
+      {
+        "type": "text",
+        "text": "The crates are stamped with a Saltfang trader's mark."
+      }
+    ]
+  },
+  {
+    "id": "hs_reed_frogling",
+    "type": "story",
+    "icon": "🐸",
+    "text": "A fat little frog, warm as a muffin, hops out of the reeds and onto {leader}'s boot, and sits there, croaking.",
+    "choices": [
+      {
+        "label": "Pick it up",
+        "text": "It climbs into a pocket and goes to sleep.",
+        "effects": [
+          {
+            "type": "gainPet",
+            "pet": "fen_frogling"
+          }
+        ]
+      },
+      {
+        "label": "Shoo it off"
+      }
+    ]
+  },
+  {
+    "id": "hs_bones_rested",
+    "type": "story",
+    "icon": "💀",
+    "text": "Clan songs and elf prayers, over the same bones. When it is done, the ash stops drifting, just for a moment.",
+    "effects": [
+      {
+        "type": "factionStat",
+        "faction": "hellscar_front",
+        "stat": "accord",
+        "amount": 3
+      },
+      {
+        "type": "giveXp",
+        "scale": 2
+      },
+      {
+        "type": "reputation",
+        "faction": "clan_council",
+        "amount": 50
+      },
+      {
+        "type": "reputation",
+        "faction": "silver_court",
+        "amount": 50
+      }
+    ]
+  },
+  {
+    "id": "hs_stone_cleansing",
+    "type": "storyChallenge",
+    "name": "Cleansing the Broken Stone",
+    "icon": "🪨",
+    "text": "The parley stone must be clean for a Moot: old ash brushed away, old blood washed off, and both peoples' rites said over it. Demons have marked it too.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "hs_stone_cleansing_1",
+        "name": "Scrub off the demon marks",
+        "label": "Scrub off the demon marks",
+        "attribute": "constitution",
+        "difficulty": 15,
+        "who": "choose",
+        "text": "Burned-in brands, and they burn back.",
+        "onSuccess": {
+          "text": "Clean grey stone, at last."
+        },
+        "onFailure": {
+          "text": "The brands flare and sear."
+        }
+      },
+      {
+        "id": "hs_stone_cleansing_2",
+        "name": "Say the clan rite",
+        "label": "Say the clan rite",
+        "attribute": "wisdom",
+        "difficulty": 15,
+        "who": "choose",
+        "text": "Ossk taught the words.",
+        "onSuccess": {
+          "text": "Said right. The clan side seems to settle."
+        },
+        "onFailure": {
+          "text": "A word wrong."
+        }
+      },
+      {
+        "id": "hs_stone_cleansing_3",
+        "name": "Say the elf rite",
+        "label": "Say the elf rite",
+        "attribute": "intelligence",
+        "difficulty": 15,
+        "who": "choose",
+        "text": "Ithiel wrote them down.",
+        "onSuccess": {
+          "text": "Said right. The elf runes glow faintly."
+        },
+        "onFailure": {
+          "text": "A rune mispronounced."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "startEncounter",
+          "encounter": "hs_stone_cleansed"
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            4,
+            8
+          ],
+          "damageType": "fire"
+        },
+        {
+          "type": "text",
+          "text": "Not clean enough. Try again."
+        }
+      ]
+    }
+  },
+  {
+    "id": "hs_stone_cleansed",
+    "type": "story",
+    "icon": "🪨",
+    "text": "The Broken Stone stands clean in the ash. Word goes out to the Reedmire and to Lunareth: the Moot may be called.",
+    "effects": [
+      {
+        "type": "giveXp",
+        "scale": 1
+      }
+    ]
+  },
+  {
+    "id": "hs_moot_talk",
+    "type": "storyChallenge",
+    "name": "The Moot",
+    "icon": "⚖️",
+    "text": "At the Broken Stone, under both banners: Elder-Mother Hessra and the Clan Council on one side, High Moonwarden Seravael and the Silver Court on the other, warriors behind both, hands on weapons. Between them, {party}, and everything said here will be remembered for a thousand years.",
+    "goal": {
+      "successes": 4,
+      "failures": 3,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "hs_moot_talk_1",
+        "name": "Open with the truth of Thornward",
+        "label": "Open with the truth of Thornward",
+        "attribute": "charisma",
+        "difficulty": 16,
+        "who": "choose",
+        "text": "The Ledger, the Testimony, the Ash-Mark.",
+        "onSuccess": {
+          "text": "Silence on both sides, but listening silence."
+        },
+        "onFailure": {
+          "text": "Thask shouts that it is an elf trick."
+        }
+      },
+      {
+        "id": "hs_moot_talk_2",
+        "name": "Speak of the First Binding",
+        "label": "Speak of the First Binding",
+        "attribute": "wisdom",
+        "difficulty": 16,
+        "who": "choose",
+        "text": "Two hands on one stone.",
+        "onSuccess": {
+          "text": "Hessra and Seravael both look at the Tomb drawing."
+        },
+        "onFailure": {
+          "text": "An elf lord says the clans had nothing to do with it."
+        }
+      },
+      {
+        "id": "hs_moot_talk_3",
+        "name": "Name the enemy",
+        "label": "Name the enemy",
+        "attribute": "intelligence",
+        "difficulty": 15,
+        "who": "choose",
+        "text": "The legion, its numbers, its lines.",
+        "onSuccess": {
+          "text": "Ssetha and Vaelis give the count together. Murmurs."
+        },
+        "onFailure": {
+          "text": "Nobody believes the numbers."
+        }
+      },
+      {
+        "id": "hs_moot_talk_4",
+        "name": "Hold the temper of the room",
+        "label": "Hold the temper of the room",
+        "attribute": "charisma",
+        "difficulty": 16,
+        "who": "choose",
+        "text": "A hand on a hothead's arm.",
+        "onSuccess": {
+          "text": "A blade half-drawn goes back into its sheath."
+        },
+        "onFailure": {
+          "text": "Someone spits. Someone else draws."
+        }
+      },
+      {
+        "id": "hs_moot_talk_5",
+        "name": "Ask what each people needs",
+        "label": "Ask what each people needs",
+        "attribute": "wisdom",
+        "difficulty": 15,
+        "who": "choose",
+        "text": "Not what they want. What they need.",
+        "onSuccess": {
+          "text": "The clans need the eggs safe. The elves need the Moonwell safe. Neither need the other dead."
+        },
+        "onFailure": {
+          "text": "They both want the other gone."
+        }
+      },
+      {
+        "id": "hs_moot_talk_6",
+        "name": "Propose the alliance",
+        "label": "Propose the alliance",
+        "attribute": "charisma",
+        "difficulty": 17,
+        "who": "choose",
+        "text": "One army, two banners, one enemy.",
+        "onSuccess": {
+          "text": "Hessra says yes. Seravael, after a very long time, says yes."
+        },
+        "onFailure": {
+          "text": "Not yet, they say. Not yet."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "startEncounter",
+          "encounter": "hs_moot_attack"
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "text",
+          "text": "The Moot breaks up in shouting. It will meet again, when tempers have cooled."
+        },
+        {
+          "type": "factionStat",
+          "faction": "hellscar_front",
+          "stat": "accord",
+          "amount": -5
+        },
+        {
+          "type": "spendTu",
+          "amount": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "hs_moot_attack",
+    "type": "battle",
+    "icon": "🔥",
+    "text": "And then the Broken Stone bursts into flame. Grey robes come out of the ash on every side, with imps and worse behind them: the Ashen Covenant has come for the Moot. Somewhere in the smoke a voice, forked and laughing, shouts \"Kill them all!\"",
+    "monsters": [
+      {
+        "id": "ash_acolyte",
+        "count": 2
+      },
+      {
+        "id": "covenant_zealot",
+        "count": 1
+      }
+    ],
+    "waves": [
+      {
+        "monsters": [
+          {
+            "id": "flame_speaker",
+            "count": 1
+          },
+          {
+            "id": "covenant_knife",
+            "count": 1
+          },
+          {
+            "id": "cinder_imp",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "monsters": [
+          {
+            "id": "fiendbound_champion",
+            "count": 1
+          },
+          {
+            "id": "cinderpriest",
+            "count": 1
+          }
+        ]
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "startEncounter",
+        "encounter": "hs_moot_held"
+      }
+    ]
+  },
+  {
+    "id": "hs_moot_held",
+    "type": "story",
+    "icon": "⚖️",
+    "text": "The Covenant is broken, its dead in the ash. Clan warriors and elf guards stand back to back where they ended the fight, and look at each other in surprise. \"The voice,\" says Hessra into the silence. \"The forked voice. The Ash-Tongue was here.\" Seravael's face is like stone. \"Then the Ash-Tongue is one of us. Find out which.\"",
+    "effects": [
+      {
+        "type": "giveXp",
+        "scale": 2
+      },
+      {
+        "type": "setFlag",
+        "flag": "hs_moot_held_flag"
+      }
+    ]
+  },
+  {
+    "id": "hs_clue_ledger",
+    "type": "story",
+    "icon": "📒",
+    "text": "Saltfang's harbour ledgers, open on Dela Crane's desk: every cargo of the last year, and the forty barrels of lamp-oil that went to Thornward forty years ago, from the old ledgers in the cellar.",
+    "choices": [
+      {
+        "label": "Look closer",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "hs_tongue_vreka"
+          }
+        ],
+        "text": "A cargo of brimstone shipped last month, paid for by \"the Sunken Eye, for rites\". Seer Ossk never ordered it. Somebody at the Lodge did.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 1
+          }
+        ]
+      },
+      {
+        "label": "Look closer",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "hs_tongue_ithrandel"
+          }
+        ],
+        "text": "A cargo of brimstone paid for with Silver Court seals, authorised by \"the Counsellor's office\". The Moonwarden never approved it.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 1
+          }
+        ]
+      },
+      {
+        "label": "Look closer",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "hs_tongue_holm"
+          }
+        ],
+        "text": "The entry for the brimstone has been scraped out and rewritten, in the purser's own neat hand. So has the forty-year-old entry for the lamp-oil.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hs_clue_robes",
+    "type": "story",
+    "icon": "🥻",
+    "text": "A grey Covenant robe, left behind in the ash after the Moot, with ash on the hood.",
+    "choices": [
+      {
+        "label": "Look closer",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "hs_tongue_vreka"
+          }
+        ],
+        "text": "In the hem, sewn in for luck, a drowned pearl, the kind only Sunken Eye shamans wear.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 1
+          }
+        ]
+      },
+      {
+        "label": "Look closer",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "hs_tongue_ithrandel"
+          }
+        ],
+        "text": "Under the ash, the robe is silk, moon elf silk, from the Night Market: the kind only the Court's great houses buy.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 1
+          }
+        ]
+      },
+      {
+        "label": "Look closer",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "hs_tongue_holm"
+          }
+        ],
+        "text": "In the pocket, a Saltfang trade-token, stamped with the purser's mark, and a stub of the purser's ink-pencil.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hs_clue_voice",
+    "type": "story",
+    "icon": "👅",
+    "text": "A Covenant acolyte, dying in the ash after the Moot, laughing. \"You will never find the Tongue. The Tongue was there, at the Stone, at your side.\"",
+    "choices": [
+      {
+        "label": "Look closer",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "hs_tongue_vreka"
+          }
+        ],
+        "text": "\"The Tongue speaks to the dead,\" the acolyte whispers. \"The Tongue never tires after a rite.\" Then she is gone.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 1
+          }
+        ]
+      },
+      {
+        "label": "Look closer",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "hs_tongue_ithrandel"
+          }
+        ],
+        "text": "\"The Tongue has argued against your peace for forty years,\" the acolyte whispers. \"In the Court, and out of it.\" Then he is gone.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 1
+          }
+        ]
+      },
+      {
+        "label": "Look closer",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "hs_tongue_holm"
+          }
+        ],
+        "text": "\"The Tongue writes everything down,\" the acolyte whispers. \"Every cargo. Every name.\" Then he is gone.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hs_accusation",
+    "type": "story",
+    "icon": "⚖️",
+    "text": "Before both peoples at the Broken Stone, the three who were near the Moot when the forked voice spoke: Shaman Vreka of the Sunken Eye, Counsellor Ithrandel of the Silver Court, and Purser Holm of Saltfang. One of them is the Ash-Tongue. {Party} must name them.",
+    "choices": [
+      {
+        "label": "Name Shaman Vreka",
+        "effects": [
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "flag",
+                "flag": "hs_tongue_vreka"
+              }
+            ],
+            "then": [
+              {
+                "type": "setFlag",
+                "flag": "hs_unmasked_vreka"
+              },
+              {
+                "type": "text",
+                "text": "Shaman Vreka goes very still. Then smiles, and the smile splits, and a forked black tongue flickers out. \"Clever,\" says the Ash-Tongue. \"Too late.\""
+              },
+              {
+                "type": "startEncounter",
+                "encounter": "hs_ash_tongue_fight"
+              }
+            ],
+            "else": [
+              {
+                "type": "text",
+                "text": "Shaman Vreka stares, white with rage. Clan and elf alike turn on {party}: a false accusation, at the Moot. The real Ash-Tongue laughs, somewhere."
+              },
+              {
+                "type": "factionStat",
+                "faction": "hellscar_front",
+                "stat": "accord",
+                "amount": -15
+              },
+              {
+                "type": "reputation",
+                "faction": "clan_council",
+                "amount": -300
+              },
+              {
+                "type": "spendTu",
+                "amount": 2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Name Counsellor Ithrandel",
+        "effects": [
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "flag",
+                "flag": "hs_tongue_ithrandel"
+              }
+            ],
+            "then": [
+              {
+                "type": "setFlag",
+                "flag": "hs_unmasked_ithrandel"
+              },
+              {
+                "type": "text",
+                "text": "Counsellor Ithrandel goes very still. Then smiles, and the smile splits, and a forked black tongue flickers out. \"Clever,\" says the Ash-Tongue. \"Too late.\""
+              },
+              {
+                "type": "startEncounter",
+                "encounter": "hs_ash_tongue_fight"
+              }
+            ],
+            "else": [
+              {
+                "type": "text",
+                "text": "Counsellor Ithrandel stares, white with rage. Clan and elf alike turn on {party}: a false accusation, at the Moot. The real Ash-Tongue laughs, somewhere."
+              },
+              {
+                "type": "factionStat",
+                "faction": "hellscar_front",
+                "stat": "accord",
+                "amount": -15
+              },
+              {
+                "type": "reputation",
+                "faction": "silver_court",
+                "amount": -300
+              },
+              {
+                "type": "spendTu",
+                "amount": 2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Name Purser Holm",
+        "effects": [
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "flag",
+                "flag": "hs_tongue_holm"
+              }
+            ],
+            "then": [
+              {
+                "type": "setFlag",
+                "flag": "hs_unmasked_holm"
+              },
+              {
+                "type": "text",
+                "text": "Purser Holm goes very still. Then smiles, and the smile splits, and a forked black tongue flickers out. \"Clever,\" says the Ash-Tongue. \"Too late.\""
+              },
+              {
+                "type": "startEncounter",
+                "encounter": "hs_ash_tongue_fight"
+              }
+            ],
+            "else": [
+              {
+                "type": "text",
+                "text": "Purser Holm stares, white with rage. Clan and elf alike turn on {party}: a false accusation, at the Moot. The real Ash-Tongue laughs, somewhere."
+              },
+              {
+                "type": "factionStat",
+                "faction": "hellscar_front",
+                "stat": "accord",
+                "amount": -15
+              },
+              {
+                "type": "reputation",
+                "faction": "saltfang_landing",
+                "amount": -300
+              },
+              {
+                "type": "spendTu",
+                "amount": 2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Not yet: look for more proof",
+        "text": "The three wait, and watch {party} go."
+      }
+    ]
+  },
+  {
+    "id": "hs_ash_tongue_fight",
+    "type": "battle",
+    "icon": "👅",
+    "text": "The Ash-Tongue throws off the borrowed face, and fire pours out of the Broken Stone's crack.",
+    "first": "the_ash_tongue",
+    "mobTable": [
+      "hs_covenant"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The Ash-Tongue falls into the ash, and the fire goes out of the stone. The Covenant is headless."
+      },
+      {
+        "type": "setFlag",
+        "flag": "hs_ash_tongue_dead"
+      },
+      {
+        "type": "factionStat",
+        "faction": "hellscar_front",
+        "stat": "pressure",
+        "amount": -10
+      },
+      {
+        "type": "factionStat",
+        "faction": "hellscar_front",
+        "stat": "accord",
+        "amount": 10
+      },
+      {
+        "type": "rollLoot",
+        "table": "ash_tongue_trophy"
+      }
+    ]
+  },
+  {
+    "id": "hs_swearing",
+    "type": "story",
+    "icon": "🤝",
+    "text": "Both peoples at the Broken Stone, the clan stone and the silver moon flying together. Hessra and Seravael, side by side, ask the question both armies are waiting for: who will lead the combined assault?",
+    "choices": [
+      {
+        "label": "Warlord Thask (the clans' fury)",
+        "text": "The Ironjaw roar. The elves exchange looks. The clan war bands will fight harder; the elves will remember who led them.",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "hs_leader_thask"
+          },
+          {
+            "type": "factionStat",
+            "faction": "hellscar_front",
+            "stat": "clan_bands",
+            "amount": 2
+          },
+          {
+            "type": "factionStat",
+            "faction": "silver_court",
+            "stat": "grudge",
+            "amount": 10
+          },
+          {
+            "type": "reputation",
+            "faction": "clan_council",
+            "amount": 200
+          }
+        ]
+      },
+      {
+        "label": "Prince Aelith (the Court's skill)",
+        "text": "The elf war party salutes. The clans hiss. The Court's bands will be better led; the clans will remember who led them.",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "hs_leader_aelith"
+          },
+          {
+            "type": "factionStat",
+            "faction": "hellscar_front",
+            "stat": "elf_bands",
+            "amount": 2
+          },
+          {
+            "type": "factionStat",
+            "faction": "clan_council",
+            "stat": "grudge",
+            "amount": 10
+          },
+          {
+            "type": "reputation",
+            "faction": "silver_court",
+            "amount": 200
+          }
+        ]
+      },
+      {
+        "label": "Both of them, together",
+        "text": "Thask and Aelith look at each other as though they had been asked to share a bed. Then Thask laughs, and holds out his iron jaw, and Aelith touches it with his silver blade. The camp goes wild.",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "hs_leader_joint"
+          },
+          {
+            "type": "factionStat",
+            "faction": "hellscar_front",
+            "stat": "accord",
+            "amount": 10
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hs_small_rift",
+    "type": "storyChallenge",
+    "name": "A Small Rift",
+    "icon": "🌀",
+    "text": "A crack in the ash, a hand wide and a spear long, glowing red, with things trying to push through it. It can be closed, with sweat and the right words.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "hs_small_rift_1",
+        "name": "Hold the edges shut",
+        "label": "Hold the edges shut",
+        "attribute": "strength",
+        "difficulty": 16,
+        "who": "choose",
+        "text": "Bare hands on the hot rock.",
+        "onSuccess": {
+          "text": "It narrows."
+        },
+        "onFailure": {
+          "text": "Something on the other side pushes back."
+        }
+      },
+      {
+        "id": "hs_small_rift_2",
+        "name": "Say the closing words",
+        "label": "Say the closing words",
+        "attribute": "wisdom",
+        "difficulty": 16,
+        "who": "choose",
+        "text": "Clan and elf words, together.",
+        "onSuccess": {
+          "text": "The glow dims."
+        },
+        "onFailure": {
+          "text": "The words slip."
+        }
+      },
+      {
+        "id": "hs_small_rift_3",
+        "name": "Cut what comes through",
+        "label": "Cut what comes through",
+        "attribute": "dexterity",
+        "difficulty": 15,
+        "who": "choose",
+        "text": "A claw, an eye, a tongue.",
+        "onSuccess": {
+          "text": "Cut, and gone."
+        },
+        "onFailure": {
+          "text": "It gets through."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "text",
+          "text": "The rift seals with a hiss."
+        },
+        {
+          "type": "factionStat",
+          "faction": "hellscar_front",
+          "stat": "pressure",
+          "amount": -3
+        },
+        {
+          "type": "giveXp",
+          "scale": 1
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "text",
+          "text": "It gets wider, and something comes out."
+        },
+        {
+          "type": "startEncounter",
+          "encounter": "hs_ash_hounds"
+        }
+      ]
+    }
+  },
+  {
+    "id": "hs_path_ash_reedmire",
+    "type": "path",
+    "to": "hs_reedmire",
+    "text": "West, the ash gives way to reeds and warm water: the way to the Reedmire."
+  },
+  {
+    "id": "hs_path_ash_moonwood",
+    "type": "path",
+    "to": "hs_moonshadow_wood",
+    "text": "East, a line of silver trees on the horizon: the way to Moonshadow Wood."
+  },
+  {
+    "id": "hs_path_ash_basalt",
+    "type": "path",
+    "to": "hs_basalt_steps",
+    "text": "South-west, black terraces climb out of the ash: the Basalt Steps."
+  },
+  {
+    "id": "hs_path_reed_ash",
+    "type": "path",
+    "to": "hs_ashfields",
+    "text": "East of the marsh the reeds die back into grey ash and black grass: the Ashfields, the old battlefield."
+  },
+  {
+    "id": "hs_path_moon_ash",
+    "type": "path",
+    "to": "hs_ashfields",
+    "text": "West of the silver trees the land opens into grey ash under a red sky: the Ashfields."
+  },
+  {
+    "id": "hs_path_basalt_ash",
+    "type": "path",
+    "to": "hs_ashfields",
+    "text": "From the lowest step, a plain of grey ash runs north-east: the Ashfields."
   }
 ]
