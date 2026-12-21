@@ -2397,6 +2397,7 @@ plus `"startsQuest": id`. A quest item that no quest uses shows under 📦 Other
   Hold), or the goal says `"keep": true` (the Bone Key still opens the Sealed Door).
 - On the Inventory screen a quest item's card says which quests it is for ("📜 For …"); hover or tap a quest's name for
   the quest: where it stands, its description, its goals with progress, and who takes the turn-in.
+- The validator also flags an Other (`misc`) item that a crafting pattern uses: it should be `crafting`.
 - Items that only look like quest items are `misc`: permanent passes (the Trading License, Krunk's VIP card, the Writ of
   Audience, the Undercroft map) and sell-only trophies (Gharrak's Bone Crown, the Drowned Idol).
 - Item quests: The Gilded Invitation, Property of Krunk's Arena (the collar), The Lost Signet (Orrin Vale, or sell it to

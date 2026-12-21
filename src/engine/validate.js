@@ -203,6 +203,8 @@ export function validate(db, { onRef = null } = {}) {
   for (const item of Object.values(db.items)) {
     if (item.startsQuest) ref(`${where(item)} › startsQuest`, 'quests', item.startsQuest);
     for (const q of item.quests ?? []) ref(`${where(item)} › quests`, 'quests', q);
+    if ((item.type ?? 'misc') === 'misc' && !item.use && Object.values(db.items).some((p) => [...(p.pattern?.components ?? []), ...(p.pattern?.optional ?? [])].some((c) => c.item === item.id)))
+      warnings.push(`${where(item)}: a crafting pattern uses this, so make it type "crafting" (it shows under Other)`);
     if (item.type === 'quest' && !itemQuests(db, item.id).length) warnings.push(`${where(item)}: a quest item that no quest uses (add "quests" or "startsQuest", or make it type "misc"); it shows under Other`);
   }
   for (const item of Object.values(db.items)) {
