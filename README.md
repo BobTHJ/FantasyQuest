@@ -1425,7 +1425,41 @@ Unbound Throne**.
 - **Conditional encounters:** every Hellscar area has 30+ encounters in all: extra ones by time of day, weather, the
   moon (full and new), the zone state (the Coast Burns, the alliance, the Sealing, the Scar Reopens), high Pressure, and
   high or low Accord.
-- **Keepsakes:** 30 Hellscar monsters drop a keepsake of their own (sell-only, 20% for normals, 50% for elites).
+- **Keepsakes are crafting materials:** 30 Hellscar monsters drop a part of their own (20% for normals, 50% for elites),
+  each naming in its description what it makes. 17 Hellscar patterns (levels 5–7) use them, mostly as optional extras
+  that add a gear modifier, bonuses or a charge; the rarest are required parts of a signature piece. Patterns are
+  sold in the Hellscar shops (Smith Kesh, Armsmaster Grul, Quartermaster Odd, Bonecarver Vess, Silkweaver Mira,
+  Jeweller Selenne, Bowyer Thalor, Ombra Vell, Mags Varro) and drop from the world pattern tables:
+  | Pattern (skill, level) | Required keepsake | Optional keepsakes |
+  | --- | --- | --- |
+  | Rift-Iron Blade (blacksmithing 6) | | Hellblade Shard ×2 (Flaming), Covenant Kris (of Draining), Captain's Rift-Medal (Captain's) |
+  | Legion-Breaker Mail (blacksmithing 7) | Colossus Core | Barbed Chain-Link ×3 (Spiked) |
+  | Hookchain Flail (blacksmithing 6) | Barbed Chain-Link ×2 | Keeper's Key-Ring (of Draining) |
+  | Troll-Knuckle Maul (blacksmithing 6) | Basalt Troll Knuckle ×2 | Bonecaller's Rattle (Brutal) |
+  | Steamback Jerkin (leatherworking 6) | Steamback Hide ×2 | Snapjaw Scute ×2 (Reinforced), Brinefire Claw ×2 |
+  | Shadowstalker Cloak (leatherworking 7) | Shadow Panther Pelt ×2 | Owlbear Night-Feather (of the Owl) |
+  | Serpentskin Boots (leatherworking 6) | Brine Serpent Skin ×2 | Geyser Newt Tail ×2 (of Swiftness) |
+  | Ash-Warded Robe (tailoring 6) | | Cinderpriest's Censer (of the Phoenix), Book of Grey Sermons |
+  | Silverhorn Mantle (tailoring 7) | Silverhorn Tine | Hexer's Moon-Charm ×2 (of Warding) |
+  | Temptress's Choker (jewelcrafting 7) | Temptress's Locket | Gilded Half-Mask (of the Magi) |
+  | Moonsilver Band (jewelcrafting 6) | | Drowned Egg-Keeper's Torque (of Fortune), Cooled Magma Pearl ×2 |
+  | Wight-Lantern Focus (enchanting 7) | Wight-Lantern | Bonecaller's Rattle |
+  | Leviathan-Bone Bow (carpentry 7) | Leviathan Baleen | Brand-Iron Arrowhead ×3 (Keen) |
+  | Drakefire Lens (glassblowing 6) | Ember Drake Scale ×2 | Cooled Magma Pearl (Lucent) |
+  | Hydra Draught (alchemy 6) | Hydra Fang | Wight-Lantern (+1 charge) |
+  | Brimstone Bomb (alchemy 5) | | Covenant Kris (+1 charge) |
+  | Scroll of Salt Warding (scribing 6) | Salt-Witch's Fetish | Corsair Mate's Logbook (+1 charge), Sorrowmark's Ledger (+2) |
+- **The Ash-Tongue's Shadow** (Marshal Vaelis, after *Unmask the Ash-Tongue* once the Depths are open): break three
+  Covenant cells (the Hellscar, the Galleries, the Sea of Cinders) for their cipher pages; then *The Second Tongue*:
+  find **Deacon Sorrowmark** (elite, Lv 19) in the Galleries. Fight him, or hear him out and hand him to the clans
+  (clan rep +300, elf Grudge +8), the Court (the reverse) or both at a joint court (Accord 60: Accord +8); taken alive,
+  he gives up **Sorrowmark's Ledger**. Reward: the Second Tongue's Signet.
+- **Achievements:** Across the Southern Sea, Neutral Ground, The Scar Sealed, Two Voices, One People's War, Alone at
+  the Gate, Unmaker (3 anchors unmade), Keeper of the Cycle (3 sealings), The Last Page. Records: `hs_sealed_allied`,
+  `hs_sealed_one`, `hs_sealed_alone`, `hs_sealed_together`, `hs_anchors_unmade`, `hs_anchors_destroyed`.
+- **Rift spill:** while Pressure is 70+ and the rift is open, parties of level 14+ meet Hellscar creatures in four
+  older areas (Isaborne Shoreline, the Sea Caves, the Long Pier, the Slums Encampment), each with its own mob table,
+  plus a sign of the trouble in the south.
 - **Balance:** all 108 Hellscar monsters sit on the stat curve; the Legion, Covenant and brimstone elites and the
   stage 4–6 bosses carry `curve` overrides (bosses stay tough, about 20–60% for the unaided reference party).
 
