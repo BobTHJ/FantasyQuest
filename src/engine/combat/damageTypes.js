@@ -8,7 +8,7 @@
 // Every creature has four stats per damage type (all 0 by default):
 //   bonus       flat extra damage it deals of that type          (+2 → every fire hit does 2 more)
 //   multiplier  extra damage it deals, multiplicative            (0.1 → +10%)
-//   resistance  share of that damage it ignores when hit         (0.25 → takes 25% less; negative = vulnerable; 1 = immune)
+//   resistance  share of that damage it ignores when hit         (0.25 → takes 25% less; negative = vulnerable; no cap either way)
 //               Wisdom also gives magical resistance: ±0.1% per point from 20 (see rules.js derive).
 //   reduction   flat damage subtracted when it's hit             (1 → each hit does 1 less)
 //
@@ -16,9 +16,9 @@
 //   "damageTypes": { "fire": { "resistance": 0.5 }, "physical": { "reduction": 1 }, "all": { "multiplier": 0.1 } }
 // A key can be a sub-type, a supertype ("physical", "magical": applies to all of its sub-types) or "all".
 //
-// Damage = round(((base + bonus) × (1 + multiplier)) × (1 − resistance) − reduction), at least 0,
+// Damage = round(((base + bonus) × (1 + multiplier)) × (1 − resistance) − reduction), at least 1 on a hit,
 // where the attacker's bonus/multiplier and the target's resistance/reduction each add up the sub-type,
-// its supertype and "all". Resistance is capped between −100% (double damage) and 100% (immune).
+// its supertype and "all". Resistance has no cap: 100% or more still lets 1 damage through, and −150% is ×2.5.
 
 export const DAMAGE_SUPERTYPES = {
   physical: { label: 'Physical', icon: '⚔️' },
@@ -91,8 +91,8 @@ export function typedDamage(base, type, attacker, defender) {
   const a = modsFor(attacker, t);
   const d = modsFor(defender, t);
   const dealt = (Number(base) + a.bonus) * (1 + a.multiplier);
-  const resistance = Math.max(-1, Math.min(1, d.resistance));
-  const amount = Math.max(0, Math.round(dealt * (1 - resistance) - d.reduction));
+  // No cap on resistance, but a hit always does at least 1 (a zero-damage effect stays 0)
+  const amount = Number(base) > 0 ? Math.max(1, Math.round(dealt * (1 - d.resistance) - d.reduction)) : 0;
   return { amount, type: t, resisted: Math.max(0, Math.round(dealt) - amount) };
 }
 

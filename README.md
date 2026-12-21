@@ -492,11 +492,17 @@ All damage has a **supertype** and a **sub-type** (`src/engine/combat/damageType
 |---|---|---|
 | `bonus` | flat extra damage dealt | `+1` → each slashing hit does 1 more |
 | `multiplier` | extra damage dealt | `0.1` → +10% |
-| `resistance` | share of damage ignored when hit | `0.25` → −25%; negative = vulnerable; `1` = immune |
+| `resistance` | share of damage ignored when hit | `0.25` → −25%; negative = vulnerable; no cap (`1` or more still lets 1 through, `−1.5` = ×2.5) |
 | `reduction` | flat damage subtracted from each hit taken | `1` |
 
-`damage = round(((base + bonus) × (1 + multiplier)) × (1 − resistance) − reduction)`, at least 0.
-Resistance is capped between −100% and 100%. Fully stopped hits are logged as "you shrug off the piercing damage."
+`damage = round(((base + bonus) × (1 + multiplier)) × (1 − resistance) − reduction)`, at least 1 on a hit.
+Resistance has no cap either way, but a hit that lands always does at least 1 damage (an effect whose own amount is 0
+still does 0).
+
+**Attribute scaling:** weapon hits (Basic Attacks and card strikes) are × the STR multiplier, 1 + (STR − 20) ÷ 40.
+`damage` effects from cards, items and procs are scaled by their source the same way: **magical types × the INT
+multiplier** (1 + (INT − 20) ÷ 40; the character sheet's "Spell power") and physical types × the STR multiplier, before
+the damage-type step. Damage an effect does to its own bearer (a poison or Hellfire ticking) has no source and isn't scaled.
 
 Stats are written as `"damageTypes"`. A key can be a sub-type, a supertype (`physical`, `magical`: applies to all its sub-types) or `all`:
 ```json

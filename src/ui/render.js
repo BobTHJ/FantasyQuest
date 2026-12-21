@@ -2379,6 +2379,7 @@ function statSheet({ portrait, name, derived: d, hp, mp, attack, extraMeters, ba
       `× ${d.damageMultiplier.toFixed(2)} from ${S('strength')} ${A.strength}`,
       ...B.damage.lines.map((l) => [l.label, signed(l.amount), 'flat damage per hit']),
       (d.damageMultiplier !== 1 || d.damageBonus) && `= ${basicAttackLine(atk, d).replace(/^.*→ /, '').replace(/\)$/, '')} per hit, before armour and damage types`]),
+    'Spell power': statTip('Spell power', [`From ${S('intelligence')} ${A.intelligence}: 1 + (INT − 20) ÷ 40`, 'Multiplies the damage of fire, frost, shock, wind, earth, light, dark and force effects from cards, spells and items (weapon hits use STR instead).']),
     Initiative: statTip('Initiative', [`From ${S('dexterity')} ${A.dexterity} and ${S('perception')} ${A.perception} (their average vs 20)`]),
     'AP per round': statTip('AP per round', [`From ${S('agility')} ${A.agility} and ${S('perception')} ${A.perception} (their average vs 20)`]),
     'Dodge bonus': statTip('Dodge bonus', B.dodge.lines.map((l) => [l.label, pctSigned(l.amount)]), pctSigned(B.dodge.total)),
@@ -2425,6 +2426,7 @@ function statSheet({ portrait, name, derived: d, hp, mp, attack, extraMeters, ba
     el('table', { class: 'stat-table' },
       [
         ['Basic attack', basicAttackLine(atk, d)],
+        ['Spell power', `×${d.spellMultiplier.toFixed(2)} to magical card, spell and item damage`],
         ['Initiative', `0–${formatAp(d.initiative)} AP at the start of a battle`],
         ['AP per round', formatAp(d.apPerRound)],
         ['Dodge bonus', pct(d.evasion)],

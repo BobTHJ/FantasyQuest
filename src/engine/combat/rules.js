@@ -180,7 +180,7 @@ export function derive(sheet) {
     // +0.1% per point above 20 (−0.1% per point below).
     damageTypes: addDamageMods(copyDamageMods(sheet?.damageTypes), { magical: { resistance: (a.wisdom - AVERAGE) * WIS_MAGIC_RESIST } }),
     damageMultiplier: scale(a.strength),                          // Basic Attack / weapon damage
-    spellMultiplier: scale(a.intelligence),                       // (for the magic system, later)
+    spellMultiplier: scale(a.intelligence),                       // spells and magical card/item damage (procs.js "damage")
     physicalResist: Math.min(1, Math.max(0, a.constitution / DEBUFF_RESIST_DIVISOR)), // chance to resist a physical debuff (CON 20 → 10%)
     magicResist: Math.min(1, Math.max(0, a.charisma / DEBUFF_RESIST_DIVISOR)),        // chance to resist a magic debuff (CHA 20 → 10%)
     hpRegen: Math.max(1, Math.round(BASE_HP_REGEN * scale(a.strength))),

@@ -22,7 +22,7 @@
 // It works in cards (where "then"/"else" can also hold strike/advance), procs and item uses.
 // Procs never trigger other procs, so they can't chain forever.
 
-import { damageLabel, EFFECT_DAMAGE_TYPE, typedDamage } from './damageTypes.js';
+import { DAMAGE_TYPES, damageLabel, EFFECT_DAMAGE_TYPE, typedDamage } from './damageTypes.js';
 import { random } from '../rng.js';
 import { changeReputation } from '../reputation.js';
 import { disengageAll } from './actions.js';
@@ -133,7 +133,11 @@ export const PROC_EFFECTS = {
       // Damage from someone else uses their damage bonuses; damage a creature's own effect does to it (a poison
       // ticking) has no source. The victim's resistance/reduction always apply.
       const source = victim === owner ? null : owner;
-      const hit = typedDamage(scaled(e, owner), e.damageType ?? EFFECT_DAMAGE_TYPE, source?.derived?.damageTypes, victim.derived?.damageTypes);
+      // Spells and card damage scale with their source like weapons do: INT for magical types, STR for physical
+      // ones (a poison ticking on its victim has no source and isn't scaled).
+      const dtype = e.damageType ?? EFFECT_DAMAGE_TYPE;
+      const power = source ? Number((DAMAGE_TYPES[dtype]?.super === 'magical' ? source.derived?.spellMultiplier : source.derived?.damageMultiplier) ?? 1) : 1;
+      const hit = typedDamage(Math.round(scaled(e, owner) * power), dtype, source?.derived?.damageTypes, victim.derived?.damageTypes);
       const n = hit.amount;
       victim.hp = Math.max(0, victim.hp - n);
       if (n > 0) reactToDamage(ctx, battle, victim, source, hit.type);
