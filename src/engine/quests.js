@@ -40,6 +40,7 @@
 //            state.party.followers = [npc ids travelling with the party (escorts)]; followerHp = { npc id: hp }
 //            state.party.explores = total Explores (for time limits counted in explores)
 
+import { dropFinishedQuestItems } from './questItems.js';
 import { endRun } from './dungeon.js';
 import { applyEffects, describeEffects, discover, label } from './effects.js';
 import { checkAll } from './conditions.js';
@@ -211,7 +212,7 @@ export function completeQuest(ctx, id, npcId) {
   const { db, state } = ctx;
   const quest = db.quests?.[id];
   if (!isReady(db, state, id)) return 'The quest is not finished yet.';
-  if (!turnInNpcs(db, id).includes(npcId)) return `${label(db.npcs?.[npcId], npcId)} can't complete this quest.`;
+  if (!(quest.autoComplete && npcId == null) && !turnInNpcs(db, id).includes(npcId)) return `${label(db.npcs?.[npcId], npcId)} can't complete this quest.`;
   // Hand over gathered items.
   for (const g of quest.goals ?? []) {
     if (g.type !== 'gather' || g.keep) continue;
@@ -231,6 +232,7 @@ export function completeQuest(ctx, id, npcId) {
   if (repeatMode(quest) === 'flag' && quest.repeatFlag) state.flags[quest.repeatFlag] = true; // cleared later = offered again
   ctx.log(`Quest complete: ${label(quest, id)}`, 'victory', { kind: 'quests', id });
   if (quest.completeText) ctx.log(quest.completeText);
+  dropFinishedQuestItems(ctx, id); // its quest items go, unless another open quest still needs them (questItems.js)
   const before = ctx.xpBase; ctx.xpBase = 'quest'; // giveXp in a quest's rewards uses the quest baseline (×4)
   try { applyEffects(ctx, quest.rewards); } finally { ctx.xpBase = before; }
   return null;

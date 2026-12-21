@@ -8,6 +8,7 @@ import { endRun } from './dungeon.js';
 import { leaderboardText } from './records.js';
 import { equippedCharges, inventoryCharges, spendEquippedCharge, spendInventoryCharge, usableIn } from './itemUse.js';
 import { applyUseEffects } from './combat/useItem.js';
+import { checkQuestItems } from './questItems.js';
 import { abandonQuest, acceptQuest, checkEscorts, deliver, deliveriesHere, checkQuestZones, checkTimers, completeQuest, isReady, noteProgress, npcQuests, partyDefeated, recordEncounter, recordUse } from './quests.js';
 import { useNote } from './combat/battle.js';
 import { availableActions, deckCounts, minDeckSize, actionSources } from './combat/deck.js';
@@ -107,6 +108,7 @@ export function createGame(db, initialState, { onChange } = {}) {
     checkContracts(ctx);      // hired companions whose contract ran out go home (not mid-battle)
     syncParty(db, state);     // Leadership: Disorganized stacks
     clampToMax();             // (which can lower max HP)
+    if (!state.creating && !state.battle) checkQuestItems(ctx, { acceptQuest, completeQuest, isReady }); // items that start quests; quests that complete by themselves
     noteProgress(ctx); // "Quest: Defeat Wolf 2/3", "… is ready to turn in"
     if (!state.creating) { checkAchievements(ctx); syncParty(db, state); checkRaceUnlocks(ctx); } // achievements can unlock talents
     save(state);

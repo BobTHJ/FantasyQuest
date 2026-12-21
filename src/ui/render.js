@@ -22,6 +22,7 @@ import { BUFF_KINDS, buffKind, describeBonuses, describeDuration, stackLimitOf }
 import { isSellOnly } from '../engine/shop.js';
 import { bonusSummary, fits, heldTwoHanded, ITEM_TYPES, itemType, slotLayout, slotTypeName } from '../engine/gear.js';
 import { isFood } from '../engine/foods.js';
+import { itemQuests } from '../engine/questItems.js';
 import { describeAttuned, describeProc } from '../engine/combat/procs.js';
 import { formatWait } from '../engine/time.js';
 import { formatDays, freeJoinValue, FAST_TRAVEL_EXPLORES } from '../engine/party.js';
@@ -2599,7 +2600,7 @@ function inventoryPanel(g, edit, nav) {
   // Food sits right after Consumables; 🗑️ Junk last.
   const groups = Object.fromEntries(Object.entries({ ...ITEM_TYPES, junk: { label: 'Junk', icon: '🗑️' } })
     .flatMap(([k, v]) => (k === 'consumable' ? [[k, v], ['food', { label: 'Food', icon: '🍲' }]] : [[k, v]])));
-  const groupOf = (item) => (isSellOnly(item) ? 'junk' : isFood(item) && itemType(item) !== 'gear' ? 'food' : itemType(item));
+  const groupOf = (item) => (isSellOnly(item) ? 'junk' : isFood(item) && itemType(item) !== 'gear' ? 'food' : itemType(item) === 'quest' && !itemQuests(g.db, item.id).length ? 'misc' : itemType(item)); // a quest item no quest uses: 📦 Other
   const types = Object.entries(groups).filter(([type]) => owned.some(([id]) => groupOf(g.db.items[id]) === type));
   const want = filterOf('inventory');
   const sections = types.filter(([type]) => want === 'all' || want === type).map(([type, info]) => {

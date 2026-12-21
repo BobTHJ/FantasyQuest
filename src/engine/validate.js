@@ -1,6 +1,7 @@
 // Checks content for mistakes: broken references, unknown types, missing fields.
 // Runs in the browser at startup (shown in a banner) and via `npm run validate`.
 
+import { itemQuests } from './questItems.js';
 import { isSellOnly } from './shop.js';
 import { encounterTable } from './mobTables.js';
 import { BEHAVIORS, TARGET_RULES } from './combat/behaviors.js';
@@ -198,6 +199,12 @@ export function validate(db, { onRef = null } = {}) {
   }
 
   // Items
+  // Quest items belong to a quest (questItems.js): "startsQuest", "quests", or a quest that mentions them
+  for (const item of Object.values(db.items)) {
+    if (item.startsQuest) ref(`${where(item)} › startsQuest`, 'quests', item.startsQuest);
+    for (const q of item.quests ?? []) ref(`${where(item)} › quests`, 'quests', q);
+    if (item.type === 'quest' && !itemQuests(db, item.id).length) warnings.push(`${where(item)}: a quest item that no quest uses (add "quests" or "startsQuest", or make it type "misc"); it shows under Other`);
+  }
   for (const item of Object.values(db.items)) {
     if (item.rarity && !RARITIES[item.rarity]) {
       errors.push(`${where(item)}: unknown rarity "${item.rarity}" (use: ${Object.keys(RARITIES).join(', ')})`);
@@ -868,9 +875,10 @@ export function validate(db, { onRef = null } = {}) {
     const givers = [...Object.values(db.npcs ?? {}).filter((n) => (n.offersQuests ?? []).includes(quest.id) || (n.dailyQuests?.quests ?? []).includes(quest.id)),
       ...Object.values(db.objects ?? {}).filter((o) => objectQuestPool(o).includes(quest.id))];
     // A quest can also start from a "startQuest" effect anywhere in the content.
-    const startedByEffect = dbText().includes(`"type":"startQuest","quest":"${quest.id}"`);
+    // …or from picking up an item with "startsQuest".
+    const startedByEffect = dbText().includes(`"type":"startQuest","quest":"${quest.id}"`) || Object.values(db.items).some((i) => i.startsQuest === quest.id);
     if (!givers.length && !startedByEffect) warnings.push(`${at}: no NPC or room object offers this quest (add it to an NPC's "offersQuests", a room object's quests, or start it with a "startQuest" effect)`);
-    else if (!turnInNpcs(db, quest.id).length) warnings.push(`${at}: no NPC can complete this quest`);
+    else if (!quest.autoComplete && !turnInNpcs(db, quest.id).length) warnings.push(`${at}: no NPC can complete this quest (or give it "autoComplete": true)`);
     if (!(quest.rewards ?? []).length) warnings.push(`${at}: has no rewards`);
     if (quest.repeatable !== undefined && quest.repeatable !== true && quest.repeatable !== false && !['never', 'immediately', 'daily', 'weekly', 'flag'].includes(quest.repeatable))
       errors.push(`${at}: "repeatable" should be never, immediately, daily, weekly or flag`);

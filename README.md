@@ -2385,6 +2385,22 @@ Conditions can be grouped: `{ "type": "all", "conditions": [...] }` passes when 
 ## Items and gear
 
 Items have a **type**, which sets their Inventory section: `gear`, `consumable`, `crafting`, `quest` or `misc` (Other, the default).
+
+**Quest items belong to quests** (`src/engine/questItems.js`). An item of type `quest` is linked to the quests that use it:
+found automatically (the item in a quest's goals, conditions or "on accept" effects), plus the item's own `"quests": [ids]`,
+plus `"startsQuest": id`. A quest item that no quest uses shows under 📦 Other, and the validator warns about it.
+- **`startsQuest`**: the quest starts the moment the party has the item (from any source). Pair it with a quest that has
+  `"autoComplete": true` and a `progress` goal: every choice that takes the item (`takeItem`) also has a `questProgress`
+  for it, so the quest finishes on its own when the item is handed over. No NPC is needed to turn it in.
+- **Removal:** when a quest is turned in, its quest items leave the inventory ("…it's no longer needed"), unless a
+  repeatable quest uses them (phylactery shards), another linked quest isn't finished yet (the Seal Texts for The Sleeper's
+  Hold), or the goal says `"keep": true` (the Bone Key still opens the Sealed Door).
+- Items that only look like quest items are `misc`: permanent passes (the Trading License, Krunk's VIP card, the Writ of
+  Audience, the Undercroft map) and sell-only trophies (Gharrak's Bone Crown, the Drowned Idol).
+- Item quests: The Gilded Invitation, Property of Krunk's Arena (the collar), The Lost Signet (Orrin Vale, or sell it to
+  Old Sallow for 60 gold), An Omen of the Sleeper (repeatable), and one **Evidence** quest per proof that discredits a
+  faction (repeatable, since the Restoration cycle brings the proofs back): make it public at the Crier's Press, or take
+  it to a rival faction's leaders.
 Gear has a **slot** and optional bonuses and a weapon attack:
 ```json
 { "id": "rusty_sword", "type": "gear", "slot": "main_hand", "attack": { "name": "Slash", "damage": [2, 4] },
