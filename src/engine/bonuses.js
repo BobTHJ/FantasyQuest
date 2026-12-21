@@ -19,7 +19,7 @@ import { addDamageMods, describeDamageMods } from './combat/damageTypes.js';
 //   exploreBonus   chance an Explore counts twice toward travel distances (the party's best)
 //   healing        bonus healing: more HP from every heal this creature casts or uses (0.1 = +10%)
 //   healingAbsorption  healing received: more (or, negative, less) HP from every heal this creature gets, and from
-//                  natural recovery (0.1 = +10%; −1 = no healing at all). Lingering diseases lower it.
+//                  natural recovery (0.1 = +10%). It adds to the healer's "healing" (never below 0). Diseases lower it.
 //   damageTypes  per damage type: { "fire": { "bonus", "multiplier", "resistance", "reduction" } } (see combat/damageTypes.js)
 
 export const MOD_KEYS = ['accuracy', 'dodge', 'damage', 'critChance', 'critDamage', 'critResist', 'critAvoidance', 'luck', 'xpGain', 'threat', 'fleeChance', 'handSize', 'exploreBonus', 'healing', 'healingAbsorption'];
