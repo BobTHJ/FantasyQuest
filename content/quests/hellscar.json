@@ -1,0 +1,375 @@
+[
+  {
+    "category": "The Southern Crossing",
+    "id": "hs_smoke_on_water",
+    "name": "Smoke on the Water",
+    "icon": "🔥",
+    "conditions": [
+      {
+        "type": "reputation",
+        "faction": "encampment",
+        "min": 1000
+      },
+      {
+        "type": "partyLevel",
+        "min": 12
+      }
+    ],
+    "description": "Hizard has heard that a second refugee ship is coming in from the south, and that this one is burned. He asks {party} to meet it at the Long Pier and hear what the survivors say.",
+    "offerText": "\"A ship is coming from home. Burned, the gulls say. I cannot go. They would not speak to me.\" He turns a stone over in his claws. \"Go and listen. Then tell me everything.\"",
+    "completeText": "Hizard listens without moving, the way only lizardfolk can. When {leader} is finished he sets his stone down very carefully. \"The Hellscar. Our grandmothers told us it would hold for ever.\" He looks up. \"I must tell you something. I am not a refugee. I am an exile.\"",
+    "goals": [
+      {
+        "type": "encounter",
+        "encounter": "hs_burned_ship",
+        "count": 1,
+        "text": "Meet the burned ship at the Long Pier"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 2
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 60
+      },
+      {
+        "type": "reputation",
+        "faction": "encampment",
+        "amount": 150
+      }
+    ]
+  },
+  {
+    "category": "The Southern Crossing",
+    "id": "hs_heavy_stone",
+    "name": "Hizard's Heavy Stone",
+    "icon": "🪨",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "hs_smoke_on_water",
+        "status": "done"
+      }
+    ],
+    "description": "Hizard was exiled from the Reedwalker clan nine years ago. He asks {party} to carry his sealed clan-stone to Elder Sesh at Hollowcliff, in the Saltreach, who must judge whether he may ever go home.",
+    "offerText": "\"Sesh is my mother's sister. She will read the stone and say yes or no. I cannot carry it myself. It would be like asking.\" He holds it out. \"It is very heavy. You will see.\"",
+    "completeText": "When {leader} gives Sesh's answer, Hizard sits down very suddenly on his battered chair. \"Home,\" he says. \"With friends who fight.\" He looks at {party} for a long moment. \"Well. I know some.\"",
+    "onAccept": [
+      {
+        "type": "giveItem",
+        "item": "hizard_clan_stone",
+        "count": 1
+      }
+    ],
+    "goals": [
+      {
+        "type": "deliver",
+        "item": "hizard_clan_stone",
+        "location": "hollowcliff",
+        "button": "🪨 Give Elder Sesh the clan-stone",
+        "deliverText": "Elder Sesh takes the stone in both hands.",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "hs_sesh_judgement"
+          }
+        ],
+        "text": "Bring the clan-stone to Elder Sesh at Hollowcliff"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 2
+      },
+      {
+        "type": "reputation",
+        "faction": "encampment",
+        "amount": 150
+      },
+      {
+        "type": "giveItem",
+        "item": "reedwalker_token",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "category": "The Southern Crossing",
+    "id": "hs_charts_and_charms",
+    "name": "Charts and Charms",
+    "icon": "🧭",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "hs_heavy_stone",
+        "status": "done"
+      }
+    ],
+    "description": "Nobody sails south any more. Hizard has heard of three ships at the South Quay, at the end of the Long Pier, that might. Choose one.",
+    "offerText": "\"Three ships. A smuggler, a priest and a basket. Each will get you there. Each will cost you something.\" He shrugs. \"Everything does.\"",
+    "completeText": "\"Good,\" says Hizard, when he hears which. \"Now the ship must be made ready. Fire, on the sea. I have never heard of such a thing.\"",
+    "onAccept": [
+      {
+        "type": "openPath",
+        "from": "docks_long_pier",
+        "to": "docks_south_quay"
+      }
+    ],
+    "goals": [
+      {
+        "type": "encounter",
+        "encounter": "hs_captain_signed",
+        "count": 1,
+        "text": "Sign on with a ship at the South Quay"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 1.5
+      },
+      {
+        "type": "reputation",
+        "faction": "encampment",
+        "amount": 100
+      }
+    ]
+  },
+  {
+    "category": "The Southern Crossing",
+    "id": "hs_fitting_out",
+    "name": "Fitting Out",
+    "icon": "🛠️",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "hs_charts_and_charms",
+        "status": "done"
+      }
+    ],
+    "description": "The ship must be fitted against fire before it sails into the Hellscar's waters: tar, wet sailcloth, pumps and fire-buckets. Ma Pitch, the chandler at the South Quay, can do it for gold, for a favour, or watch {party} do it.",
+    "offerText": "\"Fire on the water,\" Hizard says again, as if it might stop being true. \"Make the ship ready. Ma Pitch at the Quay knows how.\"",
+    "completeText": "Hizard sniffs the tar on {leader}'s sleeve and nods. \"Now we sail. I am coming. This is not a question.\"",
+    "goals": [
+      {
+        "type": "encounter",
+        "encounter": "hs_ship_fitted",
+        "count": 1,
+        "text": "Get the ship fitted at the South Quay"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 2
+      },
+      {
+        "type": "reputation",
+        "faction": "encampment",
+        "amount": 100
+      },
+      {
+        "type": "giveItem",
+        "item": "fire_ward_scroll",
+        "count": 2
+      }
+    ]
+  },
+  {
+    "category": "The Southern Crossing",
+    "id": "hs_southern_crossing",
+    "name": "The Southern Crossing",
+    "icon": "⛵",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "hs_fitting_out",
+        "status": "done"
+      }
+    ],
+    "description": "Sail south across the gulf with Hizard to the Ember Coast and Saltfang Landing, the only port on the coast. Keep him alive on the way: the sea is full of fire now.",
+    "offerText": "\"I have packed.\" Hizard holds up a very small bag. \"Stones, mostly.\"",
+    "completeText": "Hizard steps off the gangplank onto the black sand and stands there with his eyes shut, breathing. \"It smells wrong,\" he says at last. \"It smells of burning. But it is home.\"",
+    "onAccept": [
+      {
+        "type": "setFlag",
+        "flag": "hs_voyage_open"
+      }
+    ],
+    "goals": [
+      {
+        "type": "escort",
+        "npc": "hizard_traveller",
+        "to": "saltfang_landing",
+        "text": "Sail south and bring Hizard safely to Saltfang Landing"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 3
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 120
+      },
+      {
+        "type": "reputation",
+        "faction": "encampment",
+        "amount": 200
+      },
+      {
+        "type": "reputation",
+        "faction": "clan_council",
+        "amount": 250
+      },
+      {
+        "type": "setFlag",
+        "flag": "hs_landfall"
+      },
+      {
+        "type": "setFlag",
+        "flag": "hs_rift_open"
+      },
+      {
+        "type": "factionStat",
+        "faction": "hellscar_front",
+        "stat": "pressure",
+        "set": 30
+      }
+    ]
+  },
+  {
+    "category": "Saltfang Landing",
+    "id": "hs_false_lights",
+    "name": "The False Lights",
+    "icon": "🏴‍☠️",
+    "repeatable": "weekly",
+    "description": "Captain Brann Ashmaw's wreckers show false lights on the Ember Coast and rob the ships that run aground. Dela Crane wants him beaten, and his crew scattered.",
+    "offerText": "\"Brann Ashmaw. Wrecker, thief and murderer, and now he's got imps working for him. His cove is somewhere under the cliffs. Find it. Break him.\"",
+    "completeText": "\"He'll be back. They always are. But not for a while.\" Dela counts out the reward with her three-fingered hand.",
+    "goals": [
+      {
+        "type": "kill",
+        "monster": "brann_ashmaw",
+        "count": 1,
+        "text": "Beat Captain Brann Ashmaw in the Wreckers' Cove"
+      },
+      {
+        "type": "kill",
+        "monster": "wrecker_cutthroat",
+        "count": 3,
+        "text": "Defeat 3 Wrecker Cutthroats"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 3
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 150
+      },
+      {
+        "type": "reputation",
+        "faction": "saltfang_landing",
+        "amount": 250
+      }
+    ]
+  },
+  {
+    "category": "Saltfang Landing",
+    "id": "hs_lighthouse_of_ash",
+    "name": "The Lighthouse of Ash",
+    "icon": "🗼",
+    "description": "The old lighthouse east of Saltfang burns with red demon fire and draws ships onto the reefs. Dela Crane wants it put out.",
+    "offerText": "\"Elves built that lighthouse, back when they traded with us. Now it lures ships to their deaths. Put it out, and I'll find a way to light it right.\"",
+    "completeText": "\"Dark,\" says Dela. \"Better than red. Now: a true flame. And for that, I'm afraid, we need the elves.\"",
+    "goals": [
+      {
+        "type": "encounter",
+        "encounter": "hs_lamp_demon",
+        "count": 1,
+        "text": "Put out the demon fire in the Lighthouse of Ash"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 2
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 80
+      },
+      {
+        "type": "reputation",
+        "faction": "saltfang_landing",
+        "amount": 200
+      }
+    ]
+  },
+  {
+    "category": "Saltfang Landing",
+    "id": "hs_true_flame",
+    "name": "The True Flame",
+    "icon": "✨",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "hs_lighthouse_of_ash",
+        "status": "done"
+      },
+      {
+        "type": "reputation",
+        "faction": "silver_court",
+        "min": 1000
+      }
+    ],
+    "description": "The Lighthouse of Ash needs a true flame. The moon elves can light one from the Moonwell in Moonshadow Wood, if they are asked nicely. Bring a Moonwell Ember to the lamp.",
+    "offerText": "\"The elves built it with Moonwell fire. Ask them for an ember. Bring it to the lamp. And mind you're polite: they hold grudges for centuries.\"",
+    "completeText": "Dela Crane stands on the harbour wall watching the white light sweep the reefs. \"Ships will come now,\" she says quietly. \"Ships, and trade, and everything else. Thank you.\"",
+    "goals": [
+      {
+        "type": "encounter",
+        "encounter": "hs_lamp_lit_check",
+        "count": 1,
+        "text": "Light the true flame in the Lighthouse of Ash"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 3
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 120
+      },
+      {
+        "type": "reputation",
+        "faction": "saltfang_landing",
+        "amount": 300
+      },
+      {
+        "type": "reputation",
+        "faction": "silver_court",
+        "amount": 150
+      },
+      {
+        "type": "setFlag",
+        "flag": "hs_fast_voyage"
+      }
+    ]
+  }
+]

@@ -1180,6 +1180,9 @@ export function validate(db, { onRef = null } = {}) {
         const text = [g.button, g.text, g.deliverText].filter(Boolean).join(' ');
         for (const [id, words] of handles) {
           if (npcHome[id].includes(loc)) continue;
+          const same = db.npcs[id].sameAs; // the same person, met somewhere else (Hizard at home and on the road)
+          if (same && (npcHome[same] ?? []).includes(loc)) continue;
+          if (Object.values(db.npcs).some((o) => o.sameAs === id && (npcHome[o.id] ?? []).includes(loc))) continue;
           const hit = words.find((w) => new RegExp(`\\b${w}\\b`).test(text));
           if (hit) warnings.push(`${where(q)}: goal ${i + 1} is at ${loc} but names ${db.npcs[id].name ?? id}, who is at ${npcHome[id].join(', ')}; move the goal with the NPC?`);
         }

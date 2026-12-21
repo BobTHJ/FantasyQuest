@@ -6,6 +6,9 @@
 //   node scripts/balance-monsters.mjs --fix      pull the far-off ones to ×0.6 / ×1.6 of their target: HP through CON,
 //                                                damage through the basic attack's damage range. Writes the files.
 //   node scripts/balance-monsters.mjs --summary  median and spread of the ratios by rank and role
+//   node scripts/balance-monsters.mjs --fit <file or ids>   set new monsters exactly on the curve (bosses too), e.g.
+//                                                --fit monsters/hellscar.json, or --fit imp_ember imp_ash. A monster's
+//                                                own "curve": { "hp": 1.2, "damage": 0.9 } shifts its target.
 // Pets, and monsters without a role, are skipped. --fix leaves bosses alone: tune them with the fight simulation.
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -32,9 +35,9 @@ for (const m of Object.values(db.monsters)) {
   if (!m.role || /^pet_/.test(m.id)) continue;
   const sheet = creatureSheet(m); const d = derive(sheet);
   const [rh, rd] = RANK[m.rank ?? 'normal'] ?? RANK.normal; const [oh, od] = ROLE[m.role] ?? [1, 1];
-  const L = Math.min(20, Number(m.level ?? 0));
-  const hp = d.maxHp, hpT = curveHp(L) * rh * oh;
-  const dmg = ((m.attack?.damage?.[0] ?? 0) + (m.attack?.damage?.[1] ?? 0)) / 2 * d.damageMultiplier, dmgT = curveDmg(L) * rd * od;
+  const L = Number(m.level ?? 0);
+  const hp = d.maxHp, hpT = curveHp(L) * rh * oh * (m.curve?.hp ?? 1);
+  const dmg = ((m.attack?.damage?.[0] ?? 0) + (m.attack?.damage?.[1] ?? 0)) / 2 * d.damageMultiplier, dmgT = curveDmg(L) * rd * od * (m.curve?.damage ?? 1);
   rows.push({ m, L, baseCon: sheet.attributes.constitution - (sheet.levelGains?.constitution ?? 0), hp, hpT, dmg, dmgT, rh: hp / hpT, rd: dmg / dmgT, mult: sheet.hpMultiplier ?? 1, dm: d.damageMultiplier });
 }
 const soft = (r) => Math.abs(r - 1) > SOFT;
@@ -44,6 +47,21 @@ if (args.includes('--summary')) {
   const groups = {};
   for (const r of rows) for (const k of [r.m.rank ?? 'normal', r.m.role]) (groups[k] ??= []).push(r);
   for (const [k, g] of Object.entries(groups)) console.log(`${k.padEnd(11)} ${String(g.length).padStart(4)}  HP ×${med(g.map((r) => r.rh)).toFixed(2)}  dmg ×${med(g.map((r) => r.rd)).toFixed(2)}  far off: ${g.filter((r) => off(r.rh) || off(r.rd)).length}`);
+  process.exit(0);
+}
+if (args.includes('--fit')) {
+  const what = args.slice(args.indexOf('--fit') + 1).filter((a) => !a.startsWith('--'));
+  const pick = rows.filter((r) => what.some((w) => (w.endsWith('.json') ? r.m._file === w : r.m.id === w)));
+  const byFile = new Map();
+  for (const r of pick) {
+    const f = r.m._file; if (!byFile.has(f)) byFile.set(f, JSON.parse(readFileSync(path.join(root, f), 'utf8')));
+    const e = [byFile.get(f)].flat().find((x) => x.id === r.m.id);
+    const delta = Math.round(r.hpT / r.mult - r.hp / r.mult);
+    e.attributes = { ...(e.attributes ?? {}), constitution: Math.max(4, Math.round(r.baseCon + delta)) };
+    if (e.attack?.damage) { const mid = r.dmgT / r.dm, spread = Math.max(1, Math.round(mid * 0.3)); e.attack = { ...e.attack, damage: [Math.max(1, Math.round(mid - spread)), Math.max(2, Math.round(mid + spread))] }; }
+  }
+  for (const [f, data] of byFile) writeFileSync(path.join(root, f), JSON.stringify(data, null, 2) + '\n');
+  console.log(`Fitted ${pick.length} monsters to the curve.`);
   process.exit(0);
 }
 const show = args.includes('--all') ? rows : rows.filter((r) => off(r.rh) || off(r.rd) || (args.includes('--soft') && (soft(r.rh) || soft(r.rd))));

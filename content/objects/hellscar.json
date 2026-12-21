@@ -1,0 +1,633 @@
+[
+  {
+    "id": "hs_south_berths",
+    "name": "The Southern Berths",
+    "icon": "⛵",
+    "description": "Three ships tied up at the South Quay, each willing to sail south.",
+    "text": "The Gull's Wager rides low and sleek; the Dawnlight flies the Radiant sun; the Patient Reed bobs between them like a woven basket.",
+    "choices": [
+      {
+        "label": "Sign on with Captain Orla Venn (fast, takes a cut)",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "hs_charts_and_charms",
+            "status": "active"
+          },
+          {
+            "type": "notFlag",
+            "flag": "hs_captain_chosen"
+          }
+        ],
+        "text": "\"A third of whatever we find at sea, and you never saw my hold.\" Venn spits on her palm and holds it out.",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "hs_captain_chosen"
+          },
+          {
+            "type": "setFlag",
+            "flag": "hs_captain_venn"
+          },
+          {
+            "type": "reputation",
+            "faction": "nestors_bandits",
+            "amount": 100
+          },
+          {
+            "type": "reputation",
+            "faction": "city_guard",
+            "amount": -100
+          },
+          {
+            "type": "startEncounter",
+            "encounter": "hs_captain_signed"
+          }
+        ]
+      },
+      {
+        "label": "Sign on with Brother Halric (free, sails on set days)",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "hs_charts_and_charms",
+            "status": "active"
+          },
+          {
+            "type": "notFlag",
+            "flag": "hs_captain_chosen"
+          }
+        ],
+        "text": "\"No fee. The temple provides. But we sail on Soldays and Moondays, and we pray at dawn.\" Halric clasps {leader}'s hand like a vice.",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "hs_captain_chosen"
+          },
+          {
+            "type": "setFlag",
+            "flag": "hs_captain_halric"
+          },
+          {
+            "type": "reputation",
+            "faction": "radiant_order",
+            "amount": 150
+          },
+          {
+            "type": "startEncounter",
+            "encounter": "hs_captain_signed"
+          }
+        ]
+      },
+      {
+        "label": "Sign on with Skipper Tessk (slow, trusted by the clans)",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "hs_charts_and_charms",
+            "status": "active"
+          },
+          {
+            "type": "notFlag",
+            "flag": "hs_captain_chosen"
+          }
+        ],
+        "text": "Tessk blinks slowly, which is how lizardfolk smile. \"Twenty gold for the passage. The clans will know who brought you.\"",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 20
+          },
+          {
+            "type": "setFlag",
+            "flag": "hs_captain_chosen"
+          },
+          {
+            "type": "setFlag",
+            "flag": "hs_captain_reed"
+          },
+          {
+            "type": "reputation",
+            "faction": "encampment",
+            "amount": 100
+          },
+          {
+            "type": "startEncounter",
+            "encounter": "hs_captain_signed"
+          }
+        ]
+      },
+      {
+        "label": "Sail south on the Gull's Wager",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "hs_captain_venn"
+          },
+          {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "quest",
+                "quest": "hs_southern_crossing",
+                "status": "active"
+              },
+              {
+                "type": "quest",
+                "quest": "hs_southern_crossing",
+                "status": "done"
+              }
+            ]
+          }
+        ],
+        "text": "Venn casts off before the gangplank is even up.",
+        "effects": [
+          {
+            "type": "travel",
+            "location": "hs_sea_venn"
+          }
+        ]
+      },
+      {
+        "label": "Sail south on the Dawnlight",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "hs_captain_halric"
+          },
+          {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "quest",
+                "quest": "hs_southern_crossing",
+                "status": "active"
+              },
+              {
+                "type": "quest",
+                "quest": "hs_southern_crossing",
+                "status": "done"
+              }
+            ]
+          },
+          {
+            "type": "weekday",
+            "days": [
+              "solday",
+              "moonday"
+            ]
+          }
+        ],
+        "text": "The Dawnlight's bell rings, and the crew sing as they cast off.",
+        "effects": [
+          {
+            "type": "travel",
+            "location": "hs_sea_halric"
+          }
+        ]
+      },
+      {
+        "label": "The Dawnlight is in port (it sails on Soldays and Moondays)",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "hs_captain_halric"
+          },
+          {
+            "type": "not",
+            "conditions": [
+              {
+                "type": "weekday",
+                "days": [
+                  "solday",
+                  "moonday"
+                ]
+              }
+            ]
+          }
+        ],
+        "text": "The Dawnlight's crew are mending sails and praying. Brother Halric shakes his head: \"Solday or Moonday.\""
+      },
+      {
+        "label": "Sail south on the Patient Reed",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "hs_captain_reed"
+          },
+          {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "quest",
+                "quest": "hs_southern_crossing",
+                "status": "active"
+              },
+              {
+                "type": "quest",
+                "quest": "hs_southern_crossing",
+                "status": "done"
+              }
+            ]
+          }
+        ],
+        "text": "Tessk pushes off with a long pole, humming.",
+        "effects": [
+          {
+            "type": "travel",
+            "location": "hs_sea_reed"
+          }
+        ]
+      },
+      {
+        "label": "Change ships (50 gold to settle up)",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "hs_southern_crossing",
+            "status": "done"
+          },
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 50
+          }
+        ],
+        "text": "{Leader} settles up with the old captain. The other two are happy to have the business.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 50
+          },
+          {
+            "type": "clearFlag",
+            "flag": "hs_captain_venn"
+          },
+          {
+            "type": "clearFlag",
+            "flag": "hs_captain_halric"
+          },
+          {
+            "type": "clearFlag",
+            "flag": "hs_captain_reed"
+          },
+          {
+            "type": "startEncounter",
+            "encounter": "hs_choose_new_ship"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hs_chandlers_counter",
+    "name": "The Chandler's Counter",
+    "icon": "🛢️",
+    "description": "Ma Pitch's counter at the South Quay, piled with tar, sailcloth and fire-wards.",
+    "text": "Ma Pitch taps a long list with her pipe-stem. \"Tar for the seams, wet sailcloth against sparks, fire-buckets, and a priest or two. Then she'll float through anything.\"",
+    "choices": [
+      {
+        "label": "Pay for the whole fitting (250 gold)",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "hs_fitting_out",
+            "status": "active"
+          },
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 250
+          },
+          {
+            "type": "notSeen",
+            "encounter": "hs_ship_fitted"
+          }
+        ],
+        "text": "Ma Pitch counts the coins twice and whistles up her boys. By evening the ship stinks of fresh tar.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 250
+          },
+          {
+            "type": "startEncounter",
+            "encounter": "hs_ship_fitted"
+          }
+        ]
+      },
+      {
+        "label": "Do the work ourselves (3 TU)",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "hs_fitting_out",
+            "status": "active"
+          },
+          {
+            "type": "notSeen",
+            "encounter": "hs_ship_fitted"
+          }
+        ],
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 3
+          },
+          {
+            "type": "startEncounter",
+            "encounter": "hs_fitting_work"
+          }
+        ]
+      },
+      {
+        "label": "Call in a favour with the Merchants' Guild",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "hs_fitting_out",
+            "status": "active"
+          },
+          {
+            "type": "reputation",
+            "faction": "merchants_guild",
+            "min": 3000
+          },
+          {
+            "type": "notSeen",
+            "encounter": "hs_ship_fitted"
+          }
+        ],
+        "text": "A note with the Guild seal, and Ma Pitch's eyebrows go up. \"Well. Somebody's important.\" The fitting is done by nightfall, free.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "merchants_guild",
+            "amount": -100
+          },
+          {
+            "type": "startEncounter",
+            "encounter": "hs_ship_fitted"
+          }
+        ]
+      },
+      {
+        "label": "Ask about the southern crossing",
+        "text": "\"Fire on the water, they say. Demons in the sky. Corsairs, because there are always corsairs. And the sea's warm as a bath, which it never was.\"",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hs_ships_north",
+    "name": "The Ships North",
+    "icon": "⛵",
+    "description": "The harbour wall at Saltfang Landing, where ships tie up for the run back north to Isaborne.",
+    "text": "A few ships tied up along the basalt wall, waiting for a wind north.",
+    "choices": [
+      {
+        "label": "Sail north on the Gull's Wager",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "hs_captain_venn"
+          }
+        ],
+        "effects": [
+          {
+            "type": "travel",
+            "location": "hs_sea_venn"
+          }
+        ]
+      },
+      {
+        "label": "Sail north on the Dawnlight",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "hs_captain_halric"
+          },
+          {
+            "type": "weekday",
+            "days": [
+              "solday",
+              "moonday"
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "type": "travel",
+            "location": "hs_sea_halric"
+          }
+        ]
+      },
+      {
+        "label": "The Dawnlight sails on Soldays and Moondays",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "hs_captain_halric"
+          },
+          {
+            "type": "not",
+            "conditions": [
+              {
+                "type": "weekday",
+                "days": [
+                  "solday",
+                  "moonday"
+                ]
+              }
+            ]
+          }
+        ],
+        "text": "The Dawnlight is in port, crew at prayer."
+      },
+      {
+        "label": "Sail north on the Patient Reed",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "hs_captain_reed"
+          }
+        ],
+        "effects": [
+          {
+            "type": "travel",
+            "location": "hs_sea_reed"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hs_saltfang_board",
+    "name": "The Harbour Board",
+    "icon": "📋",
+    "description": "A board on the harbour wall where Saltfang pins up its news, its wants and its dead.",
+    "text": "Notices in four languages and three alphabets, pinned one over another.",
+    "choices": [
+      {
+        "label": "Read the news",
+        "text": "Imps raided the kelp-cutters again. The clans and the elves are both recruiting. A reward for Captain Brann Ashmaw, the wrecker, alive or dead. The lighthouse is burning wrong.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Read the lists of the dead",
+        "text": "Long lists, in many hands. Some names have both a clan-mark and a silver moon beside them. Somebody, at least, is counting both.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          },
+          {
+            "type": "heal",
+            "fraction": 0.05
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hs_wreckers_hulk",
+    "name": "Brann Ashmaw's Hulk",
+    "icon": "🏴‍☠️",
+    "description": "The biggest wreck in the cove, dragged ashore and made into a hall, with a red lantern over the door.",
+    "text": "Lantern-light and laughter inside the old hulk, and the clink of coins.",
+    "choices": [
+      {
+        "label": "Kick the door in",
+        "conditions": [
+          {
+            "type": "notDoneToday",
+            "key": "hs_brann"
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "hs_brann_fight"
+          }
+        ]
+      },
+      {
+        "label": "Brann is gone for now (back tomorrow)",
+        "conditions": [
+          {
+            "type": "doneToday",
+            "key": "hs_brann"
+          }
+        ],
+        "text": "The hulk is empty, but there are fresh footprints. He will be back."
+      }
+    ]
+  },
+  {
+    "id": "hs_lighthouse_lamp",
+    "name": "The Red Lamp",
+    "icon": "🔴",
+    "description": "The lamp at the top of the Lighthouse of Ash, burning with demon fire.",
+    "text": "At the top of the stair, the great lamp burns red and cold, and there is a shape moving in the fire.",
+    "choices": [
+      {
+        "label": "Smother the demon fire",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "hs_lighthouse_of_ash",
+            "status": "active"
+          },
+          {
+            "type": "notSeen",
+            "encounter": "hs_lamp_demon"
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "hs_lamp_demon"
+          }
+        ]
+      },
+      {
+        "label": "Light the true flame",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "hs_true_flame",
+            "status": "active"
+          },
+          {
+            "type": "hasItem",
+            "item": "moonwell_ember",
+            "count": 1
+          },
+          {
+            "type": "notFlag",
+            "flag": "hs_true_flame_lit"
+          }
+        ],
+        "text": "The silver ember goes into the lamp, and it catches with a clean white light that shines out over the reefs. Far out on the sea, a ship's bell answers.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "moonwell_ember",
+            "count": 1
+          },
+          {
+            "type": "setFlag",
+            "flag": "hs_true_flame_lit"
+          },
+          {
+            "type": "giveXp",
+            "scale": 2
+          },
+          {
+            "type": "startEncounter",
+            "encounter": "hs_lamp_lit_check"
+          }
+        ]
+      },
+      {
+        "label": "The lamp burns white",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "hs_true_flame_lit"
+          }
+        ],
+        "text": "The true flame burns clean and steady. Ships make for Saltfang safely now.",
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 0.1
+          }
+        ]
+      },
+      {
+        "label": "Look out from the gallery",
+        "text": "The whole coast, black and red, and far to the south the burning line of the Hellscar.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      }
+    ]
+  }
+]

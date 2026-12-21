@@ -1,0 +1,1129 @@
+[
+  {
+    "id": "hs_choose_new_ship",
+    "type": "story",
+    "icon": "⛵",
+    "text": "Which ship now?",
+    "choices": [
+      {
+        "label": "The Gull's Wager (Captain Venn)",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "hs_captain_venn"
+          }
+        ]
+      },
+      {
+        "label": "The Dawnlight (Brother Halric)",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "hs_captain_halric"
+          }
+        ]
+      },
+      {
+        "label": "The Patient Reed (Skipper Tessk)",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "hs_captain_reed"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hs_captain_signed",
+    "type": "story",
+    "icon": "⛵",
+    "text": "A ship is found. Hizard will want to hear.",
+    "effects": [
+      {
+        "type": "giveXp",
+        "scale": 1
+      }
+    ]
+  },
+  {
+    "id": "hs_fitting_work",
+    "type": "storyChallenge",
+    "name": "Fitting Out",
+    "icon": "🛠️",
+    "text": "Tar pots, a heap of sailcloth to soak and stretch, and a hull that needs every seam paid. Ma Pitch watches with her arms folded.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "hs_fitting_work_1",
+        "name": "Pay the seams with hot tar",
+        "label": "Pay the seams with hot tar",
+        "attribute": "dexterity",
+        "difficulty": 14,
+        "who": "choose",
+        "text": "Hot tar, a ladle and a steady hand.",
+        "onSuccess": {
+          "text": "The seams are sealed neat and black."
+        },
+        "onFailure": {
+          "text": "A splash of hot tar on the wrist. The seam has to be redone."
+        }
+      },
+      {
+        "id": "hs_fitting_work_2",
+        "name": "Haul the wet sailcloth aloft",
+        "label": "Haul the wet sailcloth aloft",
+        "attribute": "strength",
+        "difficulty": 14,
+        "who": "choose",
+        "text": "Soaked sailcloth weighs more than a man.",
+        "onSuccess": {
+          "text": "Up it goes, and it hangs heavy and safe."
+        },
+        "onFailure": {
+          "text": "The rope slips, and the cloth slaps into the harbour."
+        }
+      },
+      {
+        "id": "hs_fitting_work_3",
+        "name": "Check the fire-buckets and pumps",
+        "label": "Check the fire-buckets and pumps",
+        "attribute": "perception",
+        "difficulty": 13,
+        "who": "choose",
+        "text": "Every bucket, every pump, every hose.",
+        "onSuccess": {
+          "text": "A cracked pump, found and fixed. Ma Pitch nods once."
+        },
+        "onFailure": {
+          "text": "A cracked pump, missed. Ma Pitch finds it and tuts."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "text",
+          "text": "\"She'll do,\" says Ma Pitch, which is the most she has ever said of any ship."
+        },
+        {
+          "type": "startEncounter",
+          "encounter": "hs_ship_fitted"
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "text",
+          "text": "By nightfall half of it is undone. Tomorrow, then, or open a purse."
+        },
+        {
+          "type": "hurt",
+          "amount": [
+            2,
+            5
+          ],
+          "damageType": "fire"
+        }
+      ]
+    }
+  },
+  {
+    "id": "hs_ship_fitted",
+    "type": "story",
+    "icon": "⛵",
+    "text": "The ship is fitted for fire, storm and demon. Hizard will be pleased.",
+    "effects": [
+      {
+        "type": "giveXp",
+        "scale": 1
+      }
+    ]
+  },
+  {
+    "id": "hs_burned_ship",
+    "type": "story",
+    "icon": "🔥",
+    "text": "A ship limps in to the Long Pier with its sails burned to rags and its hull black to the waterline. The people on deck are lizardfolk, and they are staring at nothing. One old woman keeps saying the same words: \"It walked out of the ground. The fire walked out of the ground.\"",
+    "choices": [
+      {
+        "label": "Help them ashore and listen (1 TU)",
+        "text": "Bit by bit, the story comes out: a red glow in the south for a month, then fire running through the reeds, and things with horns in it. \"The dead woke first,\" a fisherman says. \"They always know.\"",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "encampment",
+            "amount": 50
+          },
+          {
+            "type": "giveXp",
+            "scale": 1
+          }
+        ]
+      },
+      {
+        "label": "Question the captain sharply",
+        "text": "The captain, a scarred Ironjaw, answers in grunts: the Hellscar, he says. The old barrier. Cracked open like an egg. He will say nothing else, and he will not look {leader} in the eye. The refugees mutter at the rough handling.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 1.5
+          },
+          {
+            "type": "reputation",
+            "faction": "clan_council",
+            "amount": 50
+          },
+          {
+            "type": "reputation",
+            "faction": "encampment",
+            "amount": -25
+          }
+        ]
+      },
+      {
+        "label": "Search the burned hold",
+        "text": "Among the ashes, a scrap of white silk stitched with a silver moon, and a clan-stone, both burned together. {Leader} pockets them for Hizard. The refugees watch, stony-faced: it was their ship.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 1
+          },
+          {
+            "type": "giveItem",
+            "item": "scorched_relic",
+            "count": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "encampment",
+            "amount": -25
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hs_sesh_judgement",
+    "type": "story",
+    "icon": "🦎",
+    "npc": "elder_sesh",
+    "text": "Elder Sesh breaks the wax with one claw and turns the stone over and over. For a long time she says nothing. Then: \"He stole the Speaking Stone of our clan to sell it, nine years ago. Did he tell you why? No. He would not.\" She closes her eyes. \"He bought his sister's eggs out of a debt to bad people. The clan did not know. The clan judged him anyway.\" She presses the stone into {leader}'s hand. \"Tell him: he may come home. If he comes with friends who will fight. The marshes need fighters more than they need judges now.\"",
+    "effects": [
+      {
+        "type": "giveXp",
+        "scale": 1.5
+      },
+      {
+        "type": "reputation",
+        "faction": "encampment",
+        "amount": 100
+      }
+    ]
+  },
+  {
+    "id": "hs_path_wreckers_cove",
+    "type": "path",
+    "to": "hs_wreckers_cove",
+    "text": "Following a line of footprints in the black sand, {party} finds a narrow way down the cliffs into a hidden cove full of wrecks: the Wreckers' Cove."
+  },
+  {
+    "id": "hs_path_lighthouse",
+    "type": "path",
+    "to": "hs_lighthouse_of_ash",
+    "text": "Out on a spur of rock to the east stands a lighthouse, and its lamp burns red: the Lighthouse of Ash."
+  },
+  {
+    "id": "hs_coast_imp_raid",
+    "type": "battle",
+    "icon": "😈",
+    "provoked": true,
+    "text": "A shrieking flock of imps drops out of the red sky onto the beach, pelting everything with cinders.",
+    "mobTable": [
+      "hs_coast_imps"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The last imp flaps off, howling, toward the south."
+      },
+      {
+        "type": "factionStat",
+        "faction": "hellscar_front",
+        "stat": "pressure",
+        "amount": -1
+      }
+    ]
+  },
+  {
+    "id": "hs_coast_shore_beasts",
+    "type": "battle",
+    "icon": "🦀",
+    "provoked": true,
+    "text": "Something in the steaming tidepools does not like being stepped near.",
+    "mobTable": [
+      "hs_coast_shore"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The beach is quiet again, but for the hiss of the surf."
+      }
+    ]
+  },
+  {
+    "id": "hs_coast_wreckers",
+    "type": "battle",
+    "icon": "🏴‍☠️",
+    "provoked": true,
+    "text": "A lantern flashes among the rocks, and Brann Ashmaw's wreckers come out of hiding, knives drawn.",
+    "mobTable": [
+      "hs_wreckers"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The wreckers scatter back toward their cove."
+      },
+      {
+        "type": "rollLoot",
+        "table": "hs_coast_wreckage"
+      }
+    ]
+  },
+  {
+    "id": "hs_coast_hounds",
+    "type": "battle",
+    "icon": "🐕",
+    "provoked": true,
+    "text": "Burning pawprints in the black sand, then a howl. Hellhounds, run loose from the rift.",
+    "mobTable": [
+      "hs_hound_packs"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The last hound bursts into embers."
+      },
+      {
+        "type": "factionStat",
+        "faction": "hellscar_front",
+        "stat": "pressure",
+        "amount": -1
+      }
+    ]
+  },
+  {
+    "id": "hs_coast_tidepools",
+    "type": "story",
+    "icon": "🦀",
+    "text": "A shelf of steaming tidepools, bright with red kelp and crabs.",
+    "gathering": [
+      {
+        "skill": "fishing",
+        "table": "hs_coast_tidepools",
+        "minLevel": 5,
+        "text": "{Leader} picks through the tidepools"
+      }
+    ],
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "hs_coast_wreck_salvage",
+    "type": "story",
+    "icon": "🛳️",
+    "text": "The ribs of a wrecked ship, half buried in the black sand, with timber and cargo still in her.",
+    "gathering": [
+      {
+        "skill": "archaeology",
+        "table": "hs_coast_wreckage",
+        "minLevel": 3,
+        "text": "{Leader} digs through the wreck"
+      }
+    ],
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "hs_coast_obsidian",
+    "type": "story",
+    "icon": "⛏️",
+    "text": "A cliff face of glassy black rock, where old lava met the sea.",
+    "gathering": [
+      {
+        "skill": "mining",
+        "table": "hs_coast_obsidian",
+        "minLevel": 6,
+        "text": "{Leader} chips at the obsidian"
+      }
+    ],
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "hs_coast_sulphur",
+    "type": "story",
+    "icon": "🟡",
+    "text": "Yellow-crusted vents in the rocks, puffing foul steam: brimstone, pushed up from below.",
+    "gathering": [
+      {
+        "skill": "mining",
+        "table": "hs_sulphur_vents",
+        "minLevel": 8,
+        "text": "{Leader} prises brimstone from the vents",
+        "effects": [
+          {
+            "type": "hurt",
+            "amount": [
+              1,
+              3
+            ],
+            "damageType": "poison"
+          }
+        ]
+      }
+    ],
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "hs_coast_steam_field",
+    "type": "storyChallenge",
+    "name": "The Steam Field",
+    "icon": "♨️",
+    "text": "The beach ahead is a field of hissing vents: the ground cracks, steam roars up without warning, and the black sand is hot enough to burn through boots.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "hs_coast_steam_field_1",
+        "name": "Watch the rhythm of the vents",
+        "label": "Watch the rhythm of the vents",
+        "attribute": "perception",
+        "difficulty": 15,
+        "who": "choose",
+        "text": "They go off in turns, if one watches.",
+        "onSuccess": {
+          "text": "A pattern! {Party} dashes through between bursts."
+        },
+        "onFailure": {
+          "text": "A vent roars up right beside {leader}."
+        }
+      },
+      {
+        "id": "hs_coast_steam_field_2",
+        "name": "Run for it",
+        "label": "Run for it",
+        "attribute": "agility",
+        "difficulty": 15,
+        "who": "choose",
+        "text": "Fast and light over the hot sand.",
+        "onSuccess": {
+          "text": "Across, with smoking boots but whole skin."
+        },
+        "onFailure": {
+          "text": "A stumble onto the hottest sand."
+        }
+      },
+      {
+        "id": "hs_coast_steam_field_3",
+        "name": "Pick the cooler stones",
+        "label": "Pick the cooler stones",
+        "attribute": "wisdom",
+        "difficulty": 14,
+        "who": "choose",
+        "text": "The wet stones, the dark ones, are cooler.",
+        "onSuccess": {
+          "text": "Stone to stone, safe across."
+        },
+        "onFailure": {
+          "text": "A dark stone turns out to be a crust over boiling mud."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1.5
+        },
+        {
+          "type": "rollLoot",
+          "table": "hs_sulphur_vents"
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            6,
+            12
+          ],
+          "damageType": "fire"
+        },
+        {
+          "type": "addBuff",
+          "buff": "scorched"
+        }
+      ]
+    }
+  },
+  {
+    "id": "hs_coast_sinking_wreck",
+    "type": "storyChallenge",
+    "name": "The Sinking Wreck",
+    "icon": "⚓",
+    "text": "A freshly wrecked ship is breaking up on the reef, and there is still cargo in her hold, and someone shouting inside.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "hs_coast_sinking_wreck_1",
+        "name": "Wade out through the surf",
+        "label": "Wade out through the surf",
+        "attribute": "strength",
+        "difficulty": 15,
+        "who": "choose",
+        "text": "Warm, heavy surf.",
+        "onSuccess": {
+          "text": "Out to the wreck, soaked but standing."
+        },
+        "onFailure": {
+          "text": "A wave knocks {leader} back onto the sand."
+        }
+      },
+      {
+        "id": "hs_coast_sinking_wreck_2",
+        "name": "Find the voice",
+        "label": "Find the voice",
+        "attribute": "perception",
+        "difficulty": 14,
+        "who": "choose",
+        "text": "Somewhere below decks.",
+        "onSuccess": {
+          "text": "A trapped sailor, pulled out alive."
+        },
+        "onFailure": {
+          "text": "The voice stops before anyone reaches it."
+        }
+      },
+      {
+        "id": "hs_coast_sinking_wreck_3",
+        "name": "Get out before she goes",
+        "label": "Get out before she goes",
+        "attribute": "agility",
+        "difficulty": 14,
+        "who": "choose",
+        "text": "The hull groans.",
+        "onSuccess": {
+          "text": "Clear, with a crate, as the wreck rolls over."
+        },
+        "onFailure": {
+          "text": "Clear, just, and empty-handed."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "reputation",
+          "faction": "saltfang_landing",
+          "amount": 100
+        },
+        {
+          "type": "rollLoot",
+          "table": "hs_wreck_salvage"
+        },
+        {
+          "type": "giveXp",
+          "scale": 1.5
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            5,
+            10
+          ],
+          "damageType": "bludgeoning"
+        },
+        {
+          "type": "addBuff",
+          "buff": "soaked"
+        }
+      ]
+    }
+  },
+  {
+    "id": "hs_coast_ashfall_cliffs",
+    "type": "storyChallenge",
+    "name": "Ashfall on the Cliffs",
+    "icon": "🌋",
+    "text": "The cliff path along the coast is buried in grey ash from the south, soft as flour and full of hidden holes. Then the ground trembles.",
+    "goal": {
+      "successes": 2,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "hs_coast_ashfall_cliffs_1",
+        "name": "Test every step",
+        "label": "Test every step",
+        "attribute": "perception",
+        "difficulty": 14,
+        "who": "choose",
+        "text": "Prodding ahead with a spear-butt.",
+        "onSuccess": {
+          "text": "A hole under the ash, found and avoided."
+        },
+        "onFailure": {
+          "text": "A foot goes through into nothing."
+        }
+      },
+      {
+        "id": "hs_coast_ashfall_cliffs_2",
+        "name": "Brace against the tremor",
+        "label": "Brace against the tremor",
+        "attribute": "constitution",
+        "difficulty": 15,
+        "who": "choose",
+        "text": "Down low and hold on.",
+        "onSuccess": {
+          "text": "The cliff shakes, and nobody falls."
+        },
+        "onFailure": {
+          "text": "A slide of ash and stone carries {leader} down the slope."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            5,
+            9
+          ],
+          "damageType": "bludgeoning"
+        }
+      ]
+    }
+  },
+  {
+    "id": "hs_coast_imp_bargain",
+    "type": "story",
+    "icon": "😈",
+    "text": "A single imp sits on a rock, swinging its feet and grinning. \"Psst. I know where the wreckers buried something shiny. Tell you for ten gold. Or for a nice fat fish.\"",
+    "choices": [
+      {
+        "label": "Pay it ten gold",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 10
+          }
+        ],
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 10
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 2,
+                "text": "It actually tells the truth! A buried purse.",
+                "effects": [
+                  {
+                    "type": "giveItem",
+                    "item": "gold",
+                    "count": 30
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "It cackles and flies off with the gold."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Give it a fish",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "silver_sea_bass",
+            "count": 1
+          }
+        ],
+        "text": "It eats the fish whole and points at a rock. Under it, a little cache.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "silver_sea_bass",
+            "count": 1
+          },
+          {
+            "type": "rollLoot",
+            "table": "hs_coast_cache"
+          }
+        ]
+      },
+      {
+        "label": "Grab it",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 1,
+                "text": "Got it! It squeals and drops something shiny to get free.",
+                "effects": [
+                  {
+                    "type": "giveItem",
+                    "item": "black_pearl",
+                    "count": 1
+                  }
+                ]
+              },
+              {
+                "weight": 2,
+                "text": "It bites, burns, and is gone.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      3,
+                      6
+                    ],
+                    "damageType": "fire"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hs_coast_clan_scout",
+    "type": "story",
+    "icon": "🦎",
+    "text": "A lizardfolk scout rises out of the dune grass where there was no scout a moment ago, spear held loosely. Reedwalker marks on the shaft.",
+    "choices": [
+      {
+        "label": "Greet the scout in the clan way",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "reedwalker_token",
+            "count": 1
+          }
+        ],
+        "text": "The scout sees the token, and blinks slowly. \"Hizard's friends. The marsh is that way. Watch for the dead.\"",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "clan_council",
+            "amount": 50
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Trade news",
+        "text": "News for news: imps on the coast, demons in the Ashfields, and the elves, says the scout, are no help at all. Word of who the party talks to will reach Lunareth.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "clan_council",
+            "amount": 25
+          },
+          {
+            "type": "factionStat",
+            "faction": "silver_court",
+            "stat": "grudge",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Ask the way, and move on"
+      }
+    ]
+  },
+  {
+    "id": "hs_coast_elf_rider",
+    "type": "story",
+    "icon": "🧝",
+    "text": "A moon elf scout on a white horse watches from the top of a dune, a long silver bow across the saddle.",
+    "choices": [
+      {
+        "label": "Hail her",
+        "text": "She rides closer, cool as moonlight. \"Outsiders. The Silver Court will hear you, at Lunareth. If the lizards don't eat you first.\" Somewhere in the dunes, a clan scout sees it all.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "silver_court",
+            "amount": 50
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          },
+          {
+            "type": "factionStat",
+            "faction": "clan_council",
+            "stat": "grudge",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Ignore her",
+        "text": "She watches until {party} is out of sight."
+      }
+    ]
+  },
+  {
+    "id": "hs_coast_castaway_camp",
+    "type": "story",
+    "icon": "🔥",
+    "text": "A ring of castaways around a driftwood fire, cooking crabs. They wave {party} over.",
+    "choices": [
+      {
+        "label": "Share their fire",
+        "text": "Crab, gossip and a warm place to sit. Saltfang folk, burned out of a kelp-cutters' camp.",
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 0.3
+          },
+          {
+            "type": "addBuff",
+            "buff": "well_fed",
+            "party": true
+          }
+        ]
+      },
+      {
+        "label": "Share food with them",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "trail_rations",
+            "count": 1
+          }
+        ],
+        "text": "They are very grateful, and the story gets round Saltfang.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "trail_rations",
+            "count": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "saltfang_landing",
+            "amount": 75
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hs_coast_camp",
+    "type": "story",
+    "icon": "⛺",
+    "text": "A sheltered hollow in the dunes, above the tideline, out of the wind.",
+    "choices": [
+      {
+        "label": "Make camp (2 TU)",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 2
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 4,
+                "text": "{Party} sleeps well and wakes rested.",
+                "effects": [
+                  {
+                    "type": "heal",
+                    "fraction": 0.6
+                  },
+                  {
+                    "type": "addBuff",
+                    "buff": "warmed_up",
+                    "party": true
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "In the night, little burning eyes ring the camp: imps, come to steal.",
+                "effects": [
+                  {
+                    "type": "heal",
+                    "fraction": 0.3
+                  },
+                  {
+                    "type": "startEncounter",
+                    "encounter": "hs_coast_night_imps"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "A short rest",
+        "text": "{Party} sits a while, catches a breath, and moves on.",
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 0.2
+          }
+        ]
+      },
+      {
+        "label": "Keep moving"
+      }
+    ]
+  },
+  {
+    "id": "hs_coast_night_imps",
+    "type": "battle",
+    "icon": "😈",
+    "provoked": true,
+    "text": "Imps tumble into the camp, grabbing at packs!",
+    "mobTable": [
+      "hs_coast_imps"
+    ],
+    "onVictory": []
+  },
+  {
+    "id": "hs_coast_cache",
+    "type": "story",
+    "icon": "🏴‍☠️",
+    "text": "A pile of stones above the tideline, too neat to be natural, with a wrecker's mark scratched on the top one.",
+    "choices": [
+      {
+        "label": "Dig it up (1 TU)",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "hs_coast_cache"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "A wrecker's trap: a spring-loaded hook bites into {leader}'s arm.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      5,
+                      10
+                    ],
+                    "damageType": "piercing"
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "hs_coast_cache"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave it be"
+      }
+    ]
+  },
+  {
+    "id": "hs_coast_dead_ashore",
+    "type": "battle",
+    "icon": "🧟",
+    "provoked": true,
+    "text": "Bodies in the surf, wrapped in funeral reeds. Then they sit up. The marsh dead, washed down to the sea by the warm rivers, and walking.",
+    "mobTable": [
+      "hs_fen_dead"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "They lie down in the surf again."
+      },
+      {
+        "type": "factionStat",
+        "faction": "hellscar_front",
+        "stat": "pressure",
+        "amount": -1
+      }
+    ]
+  },
+  {
+    "id": "hs_coast_burning_raid",
+    "type": "battle",
+    "icon": "🔥",
+    "provoked": true,
+    "text": "The coast is burning, and the legion's raiders are on the beach.",
+    "mobTable": [
+      "hs_legion"
+    ],
+    "onVictory": [
+      {
+        "type": "factionStat",
+        "faction": "hellscar_front",
+        "stat": "pressure",
+        "amount": -2
+      }
+    ]
+  },
+  {
+    "id": "hs_brann_fight",
+    "type": "battle",
+    "icon": "🏴‍☠️",
+    "text": "Brann Ashmaw is waiting, hook in hand, and he laughs. \"Come for the reward? Lads!\"",
+    "first": "brann_ashmaw",
+    "mobTable": [
+      "hs_wreckers"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "Brann Ashmaw goes down among his stolen cargo. His crew drag him out the back, still breathing, swearing revenge."
+      },
+      {
+        "type": "rollLoot",
+        "table": "brann_trophy"
+      },
+      {
+        "type": "setFlag",
+        "flag": "hs_brann_beaten"
+      },
+      {
+        "type": "markToday",
+        "key": "hs_brann"
+      },
+      {
+        "type": "reputation",
+        "faction": "saltfang_landing",
+        "amount": 150
+      },
+      {
+        "type": "factionStat",
+        "faction": "hellscar_front",
+        "stat": "pressure",
+        "amount": -2
+      }
+    ]
+  },
+  {
+    "id": "hs_lamp_demon",
+    "type": "battle",
+    "icon": "🔴",
+    "text": "The fire in the lamp unfolds into a burning imp-thing that shrieks and leaps out, and more come up the stairs behind.",
+    "first": "imp_firestarter",
+    "mobTable": [
+      "hs_coast_imps"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The red fire gutters out. The lamp is dark now, at least. Dark is better than lying."
+      },
+      {
+        "type": "giveXp",
+        "scale": 1
+      }
+    ]
+  },
+  {
+    "id": "hs_lamp_lit_check",
+    "type": "story",
+    "icon": "✨",
+    "text": "The true flame is lit. Dela Crane will want to know."
+  }
+]

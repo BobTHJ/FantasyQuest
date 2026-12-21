@@ -1306,6 +1306,53 @@ Encounters:
 - **Courtly Favors** (room object, Palace District): two of six daily favors (two per faction), turned in to that
   faction's contact: 15 gold, 4 XP, +120 with that faction and +5 Suspicion with the other two.
 
+## The Hellscar (Lv 14–22)
+
+The lizardfolk marshes and the moon elves' silver forest across the sea, and between them the Hellscar, an ancient
+barrier against the infernal realms, torn open. Plan: the "Hellscar buildout plan" doc. Content: `*/hellscar.json`
+(`encounters/hellscar_sea.json` for the voyage), the `hs_` prefix.
+
+**Getting there (the Southern Crossing).** Hizard (Encampment) offers a five-quest chain once the party is Friendly
+with the Encampment and level 12+: *Smoke on the Water* (meet the burned ship at the Long Pier), *Hizard's Heavy
+Stone* (carry his clan-stone to Elder Sesh at Hollowcliff: he was exiled for stealing the clan's Speaking Stone to buy
+his sister's eggs out of a debt), *Charts and Charms* (opens the **South Quay** off the Long Pier; sign on with one of
+three ships), *Fitting Out* (Ma Pitch's counter: 250 gold, a Merchants' Guild favour at Honored, or a STR/DEX/PER
+challenge for 3 TU) and *The Southern Crossing* (escort Hizard to Saltfang Landing; it sets `hs_rift_open`, which
+starts Infernal Pressure rising).
+- **The voyage** is an explorable "At Sea" location per ship (`hs_sea_venn` / `hs_sea_halric` / `hs_sea_reed`), entered
+  from the South Quay's berths (or Saltfang's Ships North) by a `travel` effect. Saltfang and the Quay are 2 / 3 / 4
+  Explores away. Each has 15+ voyage encounters (sea beasts, corsairs, a Covenant fire-ship, a fire-storm, the
+  Burning Reef, becalmed, wrecks, whales, castaways, a 25%-chance recruit) plus two of its captain's own.
+- **The captains:** Orla Venn (Gull's Wager: fast; takes a cut at sea, Nestor's rep up, City Guard down), Brother
+  Halric (Dawnlight: free, Radiant crew and dawn blessings; sails only on Soldays and Moondays), Skipper Tessk
+  (Patient Reed: slow, 20 gold; clan songs raise Clan Council standing). Changing ship later costs 50 gold.
+
+**Saltfang Landing** (hub, non-explorable): Harbourmistress Dela Crane (quests), Mags Varro (general store, Cooling
+Salve, Fire-Ward Scrolls), Ombra Vell (alchemist), the Ships North, the Harbour Board. Hizard turns in the Crossing here.
+
+**The Ember Coast** (explorable, Lv 13–17): black sand, tidepools, wrecks. Fights on four tables (`hs_coast_imps`,
+`hs_coast_shore`, `hs_wreckers`, `hs_hound_packs`), tidepool fishing, wreck archaeology, obsidian and brimstone mining,
+three challenges (Steam Field, Sinking Wreck, Ashfall on the Cliffs), an imp's bargain, clan and elf scouts (each
+raises the other people's Grudge a little), castaways, a camp and a wrecker's cache. Conditional: the marsh dead wash
+ashore (early states), legion raids (the Coast Burns). Discoveries: the **Wreckers' Cove** and the **Lighthouse of Ash**.
+- *The False Lights* (Dela, weekly): beat **Captain Brann Ashmaw** (boss, Lv 15; once a game day) in his hulk at the
+  Wreckers' Cove; he drops his Spyglass or Hook.
+- *The Lighthouse of Ash* (Dela): put out the demon fire in the lamp; then *The True Flame* (Friendly with the Silver
+  Court): bring a Moonwell Ember from the elves and light it.
+
+**Fiends** are a new mob type (50% fire resistance, −25% frost and light; brimstone, horns and ichor when butchered),
+with the Demon and Riftspawn races. New monster families: imps, hellhounds, the Infernal Legion, tempters, brimstone
+elementals, chain fiends, rift horrors, the Ashen Covenant, marsh and Moonwood wildlife, Thornward zealots and the fen
+dead, plus new members of lizardfolk, outlaws, crabs, seabirds, crocodiles, salamanders, serpents, deep things,
+trolls and drakes (102 monsters, 20 `hs_` mob tables, 9 bosses). New buffs: Hellfire (fire damage over time),
+Infernal Heat, Branded, Shackled, Beguiled, Maddened, Infernal Pact, Slippery and others.
+
+**Factions:** the Clan Council and the Silver Court (each with a **Grudge** stat, 0–100, resting at 20; at 60 its next
+story quest waits for amends, at 90 its warriors won't fight beside the other people), the Ashen Covenant (hostile),
+Saltfang Landing, and the hidden Hellscar Front, which holds **Infernal Pressure** (rises 3 a real day while the rift is
+open; 100 burns the coast), **Accord** (trust between the peoples) and the war-band counts. Champion with the Clan
+Council unlocks the Lizardfolk race; with the Silver Court, the new Moon Elf race.
+
 ## Copper smithing and crafting pattern drops
 
 - **Forge** (room object in Dagny's smithy encounter `village_trainer_dagny`; encounters can now list `"objects"`, shown
@@ -1923,8 +1970,8 @@ have no race (and keep their attributes).
 (rank defaults to Champion). Once any of the player's characters reaches that rank with that faction, the race is
 unlocked for every new character of that player (`raceUnlocks.js`; the list is kept in the character index, so it
 follows the account). Characters who already earned it before the rule existed unlock it the next time the game
-loads. Creation lists the races still to earn and what earns them. Unlockable: Goblin (Gnawbone Tribe) and Gnoll
-(Bonegnaw Gnolls).
+loads. Creation lists the races still to earn and what earns them. Unlockable: Goblin (Gnawbone Tribe), Gnoll
+(Bonegnaw Gnolls), Lizardfolk (the Clan Council) and Moon Elf (the Silver Court).
 
 **Several characters.** Each character is its own game with its own save. The ☰ Menu lists them under
 **Characters** (name, level, race, where they are); click one to switch to it (the current one is saved first).

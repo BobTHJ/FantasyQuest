@@ -1,0 +1,921 @@
+[
+  {
+    "id": "hs_sea_beasts_rise",
+    "type": "battle",
+    "icon": "🐍",
+    "provoked": true,
+    "text": "The sea heaves beside the ship, and something comes up out of the warm water.",
+    "mobTable": [
+      "hs_sea_beasts"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The water closes over what is left."
+      }
+    ]
+  },
+  {
+    "id": "hs_sea_corsairs",
+    "type": "battle",
+    "icon": "🏴‍☠️",
+    "provoked": true,
+    "text": "A black-sailed ship runs out of the haze, grapnels swinging. Corsairs!",
+    "mobTable": [
+      "hs_corsairs"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The corsairs cut their lines and flee, leaving their dead."
+      },
+      {
+        "type": "rollLoot",
+        "table": "hs_wreck_salvage"
+      }
+    ]
+  },
+  {
+    "id": "hs_sea_fireship",
+    "type": "battle",
+    "icon": "🔥",
+    "provoked": true,
+    "text": "A burning ship drifts down on the wind, and on its deck men and women in grey with ash on their brows, chanting. The Ashen Covenant, and they mean to ram.",
+    "mobTable": [
+      "hs_covenant"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The fire-ship drifts past, burning, and sinks hissing."
+      },
+      {
+        "type": "factionStat",
+        "faction": "hellscar_front",
+        "stat": "pressure",
+        "amount": -1
+      }
+    ]
+  },
+  {
+    "id": "hs_sea_storm",
+    "type": "storyChallenge",
+    "name": "Fire-Storm at Sea",
+    "icon": "⛈️",
+    "text": "A storm comes up out of the south with red lightning in it. Rain hisses on the deck, and the wind wants the sails.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "hs_sea_storm_1",
+        "name": "Reef the sails",
+        "label": "Reef the sails",
+        "attribute": "strength",
+        "difficulty": 15,
+        "who": "choose",
+        "text": "Up the rigging in the howling wind.",
+        "onSuccess": {
+          "text": "The sail comes in, and the ship steadies."
+        },
+        "onFailure": {
+          "text": "A rope burns through {leader}'s hands."
+        }
+      },
+      {
+        "id": "hs_sea_storm_2",
+        "name": "Keep the ship's head to the waves",
+        "label": "Keep the ship's head to the waves",
+        "attribute": "dexterity",
+        "difficulty": 15,
+        "who": "choose",
+        "text": "Hands on the wheel with the captain.",
+        "onSuccess": {
+          "text": "Wave after wave meets the bow, and none comes over the side."
+        },
+        "onFailure": {
+          "text": "A wave breaks over the deck and knocks everyone flat."
+        }
+      },
+      {
+        "id": "hs_sea_storm_3",
+        "name": "Watch for the lightning-strikes",
+        "label": "Watch for the lightning-strikes",
+        "attribute": "perception",
+        "difficulty": 14,
+        "who": "choose",
+        "text": "Red lightning strikes the sea, again and again.",
+        "onSuccess": {
+          "text": "A shout, and the crew dive clear of a strike on the mast."
+        },
+        "onFailure": {
+          "text": "The mast is struck, and burning splinters rain down."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "text",
+          "text": "The storm blows itself out to the north."
+        },
+        {
+          "type": "giveXp",
+          "scale": 1.5
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "text",
+          "text": "The storm passes, leaving everyone soaked, scorched and bruised."
+        },
+        {
+          "type": "hurt",
+          "amount": [
+            6,
+            12
+          ],
+          "damageType": "shock"
+        },
+        {
+          "type": "addBuff",
+          "buff": "soaked",
+          "party": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "hs_sea_becalmed",
+    "type": "story",
+    "icon": "🌫️",
+    "text": "The wind dies. The sea goes flat and oily, and the heat is terrible. The ship sits still in a haze of smoke.",
+    "choices": [
+      {
+        "label": "Take the oars (2 TU)",
+        "text": "{Party} rows until their hands blister, and the ship creeps out of the calm into a breeze.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 2
+          },
+          {
+            "type": "giveXp",
+            "scale": 1
+          }
+        ]
+      },
+      {
+        "label": "Wait it out",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 2,
+                "text": "A breeze comes up by evening, and the ship moves on.",
+                "effects": [
+                  {
+                    "type": "heal",
+                    "fraction": 0.2
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "Days of heat and thirst. When the wind comes back everyone is parched and weak.",
+                "effects": [
+                  {
+                    "type": "addBuff",
+                    "buff": "parched",
+                    "party": true
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Whistle for the wind, sailor-style",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 1,
+                "text": "Absurdly, a wind comes. The crew cheer.",
+                "effects": [
+                  {
+                    "type": "giveXp",
+                    "scale": 1
+                  }
+                ]
+              },
+              {
+                "weight": 2,
+                "text": "Nothing, except the captain glaring."
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hs_sea_reef",
+    "type": "storyChallenge",
+    "name": "The Burning Reef",
+    "icon": "🪸",
+    "text": "Black reefs under the water, and red-hot vents among them that turn the sea to steam. The ship has to thread through.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "hs_sea_reef_1",
+        "name": "Spot the reef heads",
+        "label": "Spot the reef heads",
+        "attribute": "perception",
+        "difficulty": 15,
+        "who": "choose",
+        "text": "Up in the bow, watching the water.",
+        "onSuccess": {
+          "text": "A shout in time: hard to port!"
+        },
+        "onFailure": {
+          "text": "Rock scrapes along the hull."
+        }
+      },
+      {
+        "id": "hs_sea_reef_2",
+        "name": "Pole the ship off the rocks",
+        "label": "Pole the ship off the rocks",
+        "attribute": "strength",
+        "difficulty": 14,
+        "who": "choose",
+        "text": "A long pole and a lot of shoving.",
+        "onSuccess": {
+          "text": "The ship slides off and on."
+        },
+        "onFailure": {
+          "text": "The pole snaps, and the ship lurches."
+        }
+      },
+      {
+        "id": "hs_sea_reef_3",
+        "name": "Read the steam",
+        "label": "Read the steam",
+        "attribute": "wisdom",
+        "difficulty": 14,
+        "who": "choose",
+        "text": "Where the steam comes up, the vents are.",
+        "onSuccess": {
+          "text": "The ship slides between two vents without a scorch."
+        },
+        "onFailure": {
+          "text": "A vent bursts right under the hull."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1.5
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            5,
+            10
+          ],
+          "damageType": "fire"
+        },
+        {
+          "type": "text",
+          "text": "Through, but scorched and leaking."
+        }
+      ]
+    }
+  },
+  {
+    "id": "hs_sea_wreck",
+    "type": "story",
+    "icon": "🛳️",
+    "text": "A burned wreck drifts by, half under water, its figurehead a silver moon blackened with smoke.",
+    "choices": [
+      {
+        "label": "Board her and salvage (1 TU)",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "text": "Something worth taking, under the ash.",
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "hs_wreck_salvage"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "The wreck rolls, and {leader} goes into the warm sea.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      4,
+                      8
+                    ],
+                    "damageType": "bludgeoning"
+                  },
+                  {
+                    "type": "addBuff",
+                    "buff": "soaked"
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "hs_wreck_salvage"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Say the words for the drowned",
+        "text": "The crew go quiet and bare their heads. It feels right.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          },
+          {
+            "type": "heal",
+            "fraction": 0.15
+          }
+        ]
+      },
+      {
+        "label": "Leave her be"
+      }
+    ]
+  },
+  {
+    "id": "hs_sea_fire_whales",
+    "type": "story",
+    "icon": "🐋",
+    "text": "A pod of great grey whales surfaces beside the ship, steam pouring from their blowholes in the rift-warmed water. They sing, low and enormous.",
+    "choices": [
+      {
+        "label": "Listen to the song",
+        "text": "Something in the song settles in the bones. {Party} feels steadier for it.",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "battle_blessing",
+            "party": true
+          }
+        ]
+      },
+      {
+        "label": "Throw them fish",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "silver_sea_bass",
+            "count": 1
+          }
+        ],
+        "text": "A whale rolls over to show its pale belly, which the crew say is very good luck.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "silver_sea_bass",
+            "count": 1
+          },
+          {
+            "type": "addBuff",
+            "buff": "lucky",
+            "party": true
+          }
+        ]
+      },
+      {
+        "label": "Steer well clear",
+        "text": "Wise, perhaps."
+      }
+    ]
+  },
+  {
+    "id": "hs_sea_bottle",
+    "type": "story",
+    "icon": "🍾",
+    "text": "A bottle bobs past with a paper in it.",
+    "choices": [
+      {
+        "label": "Fish it out and read it",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 2,
+                "text": "\"To whoever finds this: the barrier is breaking. Tell the clans. Tell the elves. Tell anyone.\" No name. Dated a year ago.",
+                "effects": [
+                  {
+                    "type": "giveXp",
+                    "scale": 1
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "A treasure map! Probably fake. There's a coin in the bottle, anyway.",
+                "effects": [
+                  {
+                    "type": "giveItem",
+                    "item": "gold",
+                    "count": 15
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "A love letter, very badly spelled. The crew read it aloud and howl.",
+                "effects": [
+                  {
+                    "type": "heal",
+                    "fraction": 0.1
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Let it float on"
+      }
+    ]
+  },
+  {
+    "id": "hs_sea_fishing",
+    "type": "story",
+    "icon": "🎣",
+    "text": "The ship is moving slowly, and the warm water under it is thick with fish.",
+    "gathering": [
+      {
+        "skill": "fishing",
+        "table": "hs_gulf_fishing",
+        "minLevel": 5,
+        "text": "{Leader} drops a line over the side"
+      }
+    ],
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "hs_sea_lifeboat",
+    "type": "story",
+    "icon": "🚣",
+    "text": "A lifeboat, drifting. Three thin, sunburned people wave weakly from it.",
+    "choices": [
+      {
+        "label": "Haul them aboard and share the water",
+        "text": "Castaways from a Saltfang trader burned by imps. They will not forget this.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "saltfang_landing",
+            "amount": 150
+          },
+          {
+            "type": "giveXp",
+            "scale": 1
+          }
+        ]
+      },
+      {
+        "label": "Throw them a line and tow them",
+        "text": "Slow going, but everyone reaches land.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "saltfang_landing",
+            "amount": 100
+          }
+        ]
+      },
+      {
+        "label": "Leave them (the ship is full)",
+        "text": "Nobody on deck says anything for a long time.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "saltfang_landing",
+            "amount": -50
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hs_sea_castaway_recruit",
+    "type": "story",
+    "icon": "🛟",
+    "text": "Clinging to a spar, alone, a {race} {man} in a sailor's shirt, very much alive and very much annoyed. \"Took you long enough,\" {they} says.",
+    "choices": [
+      {
+        "label": "Pull {them} aboard and offer a place in the party",
+        "text": "{name} shakes the water out of {their} ears. \"I'm a fair hand with a rope and a better one with a knife. Deal.\"",
+        "effects": [
+          {
+            "type": "recruitStranger",
+            "level": 0
+          }
+        ]
+      },
+      {
+        "label": "Pull {them} aboard and set {them} down at the Landing",
+        "text": "\"Much obliged.\" {name} tips an imaginary hat.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "saltfang_landing",
+            "amount": 75
+          }
+        ]
+      }
+    ],
+    "stranger": true
+  },
+  {
+    "id": "hs_sea_night_watch",
+    "type": "story",
+    "icon": "🌙",
+    "text": "Night on deck. The red glow in the south lights the underside of the clouds.",
+    "choices": [
+      {
+        "label": "Take the watch and let the others sleep",
+        "text": "Nothing comes in the night. In the morning the others are rested.",
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Sleep, and trust the crew",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "text": "A quiet night, and a good sleep.",
+                "effects": [
+                  {
+                    "type": "heal",
+                    "fraction": 0.6
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "A thief in the night: someone's purse is lighter.",
+                "effects": [
+                  {
+                    "type": "heal",
+                    "fraction": 0.6
+                  },
+                  {
+                    "type": "takeItem",
+                    "item": "gold",
+                    "count": 15
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hs_sea_flying_fish",
+    "type": "story",
+    "icon": "🐟",
+    "text": "A shoal of flying fish skims over the waves, and a dozen land on the deck, flapping. The cook claps his hands.",
+    "choices": [
+      {
+        "label": "Help cook them",
+        "text": "Grilled on deck, with salt. Everyone eats well.",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "well_fed",
+            "party": true
+          }
+        ]
+      },
+      {
+        "label": "Throw them back",
+        "text": "The cook looks betrayed."
+      }
+    ]
+  },
+  {
+    "id": "hs_venn_cut",
+    "type": "story",
+    "icon": "🪙",
+    "text": "Captain Venn appears at {leader}'s elbow with a ledger. \"The agreement. A third of what we've found at sea.\"",
+    "choices": [
+      {
+        "label": "Pay her cut (40 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 40
+          }
+        ],
+        "text": "\"Pleasure doing business.\" She bites a coin.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 40
+          },
+          {
+            "type": "reputation",
+            "faction": "nestors_bandits",
+            "amount": 50
+          }
+        ]
+      },
+      {
+        "label": "Haggle her down",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 1,
+                "text": "Venn laughs and settles for twenty. \"You'll do.\"",
+                "effects": [
+                  {
+                    "type": "takeItem",
+                    "item": "gold",
+                    "count": 20
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "Venn stops laughing. \"Forty, or swim.\" Forty it is, and she is cold for the rest of the voyage.",
+                "effects": [
+                  {
+                    "type": "takeItem",
+                    "item": "gold",
+                    "count": 40
+                  },
+                  {
+                    "type": "reputation",
+                    "faction": "nestors_bandits",
+                    "amount": -50
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Refuse",
+        "text": "Venn shrugs. The next morning there is a lot less food in the stores.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "nestors_bandits",
+            "amount": -100
+          },
+          {
+            "type": "addBuff",
+            "buff": "exhausted",
+            "party": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hs_venn_rendezvous",
+    "type": "story",
+    "icon": "📦",
+    "text": "In a hidden cove, a rowboat meets the Gull's Wager. Crates go one way, gold the other. Venn winks.",
+    "choices": [
+      {
+        "label": "Help shift the crates for a share",
+        "text": "Heavy, clinking crates. Nobody asks what is in them.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 35
+          },
+          {
+            "type": "reputation",
+            "faction": "nestors_bandits",
+            "amount": 50
+          },
+          {
+            "type": "reputation",
+            "faction": "city_guard",
+            "amount": -25
+          }
+        ]
+      },
+      {
+        "label": "Keep a lookout, and keep out of it",
+        "text": "Nothing comes. Venn tosses {leader} a small coin anyway.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 10
+          }
+        ]
+      },
+      {
+        "label": "Note it down for the Guard",
+        "text": "Quietly, the ship's name and the cove go into a notebook.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "city_guard",
+            "amount": 75
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hs_halric_dawn_prayer",
+    "type": "story",
+    "icon": "☀️",
+    "text": "At dawn the whole crew kneels on the deck facing the sunrise, and Brother Halric prays aloud for the light to go before them.",
+    "choices": [
+      {
+        "label": "Kneel with them",
+        "text": "The sun comes up red through the smoke, and the words feel stronger than they should.",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "blessed",
+            "party": true
+          },
+          {
+            "type": "reputation",
+            "faction": "radiant_order",
+            "amount": 25
+          }
+        ]
+      },
+      {
+        "label": "Keep watch while they pray",
+        "text": "Something circles high above the ship, then thinks better of it.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hs_halric_sermon",
+    "type": "story",
+    "icon": "📖",
+    "text": "Brother Halric preaches to the crew about the demons: they are fire without warmth, he says, and light is what they cannot bear.",
+    "choices": [
+      {
+        "label": "Ask him about fighting them",
+        "text": "\"Steel and silver both, and frost if you have it. Fire is wasted on them.\" Useful.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 1
+          }
+        ]
+      },
+      {
+        "label": "Ask him why the temple cares",
+        "text": "\"Because nobody else does,\" he says simply. \"The clans and the elves will not even speak to each other.\"",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          },
+          {
+            "type": "reputation",
+            "faction": "radiant_order",
+            "amount": 25
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hs_reed_clan_songs",
+    "type": "story",
+    "icon": "🎶",
+    "text": "At dusk the refugees aboard the Patient Reed sing the old clan songs, slow and humming, about rivers and eggs and the dead.",
+    "choices": [
+      {
+        "label": "Learn a verse",
+        "text": "Tessk blinks approvingly at {leader}'s accent. \"The clans will hear you sing it.\"",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "clan_council",
+            "amount": 75
+          }
+        ]
+      },
+      {
+        "label": "Just listen",
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 0.25
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hs_reed_tessk_tales",
+    "type": "story",
+    "icon": "🦎",
+    "text": "Skipper Tessk, pole in hand, talks about the Hellscar: the First Binding, the moon elves, Thornward. \"They say we burned it. We say they lie. Nobody remembers, and everybody knows.\"",
+    "choices": [
+      {
+        "label": "Ask about the First Binding",
+        "text": "\"Clan and elf together, long ago, sang the scar shut. Each with half the words. Then they quarrelled about the words.\" He snorts. \"Like children.\"",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 1
+          }
+        ]
+      },
+      {
+        "label": "Ask about Thornward",
+        "text": "He goes very still. \"Forty years ago. An elf fort burned with everyone inside. The elves killed our Egg-Keeper for it. The clans have never forgiven. Nor have they.\"",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 1
+          }
+        ]
+      }
+    ]
+  }
+]
