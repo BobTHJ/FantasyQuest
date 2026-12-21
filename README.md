@@ -2458,8 +2458,9 @@ plus `"startsQuest": id`. A quest item that no quest uses shows under 📦 Other
   Hold), or the goal says `"keep": true` (the Bone Key still opens the Sealed Door).
 - On the Inventory screen a quest item's card says which quests it is for ("📜 For …"); hover or tap a quest's name for
   the quest: where it stands, its description, its goals with progress, and who takes the turn-in.
-- Tooltips open below their item, or above it when below would run off the bottom of the screen or panel (and line up
-  on the right when they would run off the right edge): `src/ui/tipPlacement.js`.
+- Tooltips open below their item. One that would be cut off (by the window, or by a scrolling panel such as the log or
+  the inventory) is lifted out of the panel and put below or above its item, whichever side of the window has room, and
+  kept inside the window; it is placed again after a redraw or a scroll: `src/ui/tipPlacement.js`.
 - The validator also flags an Other (`misc`) item that a crafting pattern uses: it should be `crafting`.
 - Items that only look like quest items are `misc`: permanent passes (the Trading License, Krunk's VIP card, the Writ of
   Audience, the Undercroft map) and sell-only trophies (Gharrak's Bone Crown, the Drowned Idol).

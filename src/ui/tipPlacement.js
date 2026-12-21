@@ -1,32 +1,62 @@
-// Keeps hover tooltips on screen. Every tooltip (.stat-pop, .item-pop) opens below its owner by default; when that would
-// run past the bottom of the window (or of the scrolling panel it sits in) and there is more room above, it opens above
-// instead ("tip-up"). One that would run past the right edge lines up with its owner's right edge ("tip-left").
+// Keeps hover tooltips on screen. Every tooltip (.stat-pop, .item-pop) opens below its owner by default (CSS).
+// When it is shown this places it:
+//   - it fits below, inside the window and any scrolling panel it sits in (the log, the inventory): left as it is;
+//   - otherwise it is lifted out of the panel's clipping (position: fixed, in window coordinates) and put below or above
+//     its owner, whichever side of the window has room (the roomier one if neither does), and kept inside the window.
+// It is placed again after a redraw (the game re-renders while the mouse rests on a name) and on scroll.
 const OWNERS = '.has-tip, .item-chip, .gear-card';
 const POPS = ':scope > .stat-pop, :scope > .item-pop, :scope > * > .stat-pop';
+const GAP = 4;
+const EDGE = 8;
 
 function clipBox(node) { // the visible area: the window, cut down by any scrolling ancestor
-  let top = 0, bottom = window.innerHeight, right = window.innerWidth;
+  let top = 0, bottom = window.innerHeight, left = 0, right = window.innerWidth;
   for (let p = node.parentElement; p && p !== document.body; p = p.parentElement) {
-    const o = getComputedStyle(p).overflowY;
-    if (o === 'auto' || o === 'scroll' || o === 'hidden') { const r = p.getBoundingClientRect(); top = Math.max(top, r.top); bottom = Math.min(bottom, r.bottom); right = Math.min(right, r.right); }
+    const cs = getComputedStyle(p);
+    if (/(auto|scroll|hidden)/.test(cs.overflowY + cs.overflowX)) {
+      const r = p.getBoundingClientRect();
+      top = Math.max(top, r.top); bottom = Math.min(bottom, r.bottom); left = Math.max(left, r.left); right = Math.min(right, r.right);
+    }
   }
-  return { top, bottom, right };
+  return { top, bottom, left, right };
 }
+
+const RESET = { position: '', top: '', bottom: '', left: '', right: '', width: '', maxHeight: '', overflowY: '' };
 
 function place(owner) {
   for (const pop of owner.querySelectorAll(POPS)) {
-    pop.classList.remove('tip-up', 'tip-left');
-    if (getComputedStyle(pop).display === 'none' || getComputedStyle(pop).position === 'fixed') continue; // phones: pinned to the bottom
+    Object.assign(pop.style, RESET);
+    pop.classList.remove('tip-fixed');
+    if (getComputedStyle(pop).display === 'none' || getComputedStyle(pop).position === 'fixed') continue; // hidden, or pinned (phones)
     const box = clipBox(owner);
     const o = owner.getBoundingClientRect();
     const r = pop.getBoundingClientRect();
-    if (r.bottom > box.bottom - 4 && o.top - box.top > box.bottom - o.bottom) pop.classList.add('tip-up');
-    if (r.right > box.right - 4) pop.classList.add('tip-left');
+    if (r.bottom <= box.bottom - EDGE && r.right <= box.right - EDGE && r.left >= box.left) continue; // fits as it is
+    // Out of the panel: fixed, in window coordinates.
+    const vh = window.innerHeight, vw = window.innerWidth;
+    const width = Math.min(r.width, vw - 2 * EDGE);
+    const below = vh - o.bottom - GAP - EDGE, above = o.top - GAP - EDGE;
+    const down = r.height <= below || below >= above;
+    const room = Math.max(60, down ? below : above);
+    const height = Math.min(r.height, room);
+    const top = down ? o.bottom + GAP : o.top - GAP - height;
+    const left = Math.max(EDGE, Math.min(r.left, vw - width - EDGE));
+    pop.classList.add('tip-fixed');
+    Object.assign(pop.style, { position: 'fixed', top: `${top}px`, bottom: 'auto', left: `${left}px`, right: 'auto', width: `${width}px`,
+      ...(height < r.height ? { maxHeight: `${height}px`, overflowY: 'auto' } : {}) });
   }
 }
+
+/** Owners the pointer is over or that have focus, innermost last. */
+const activeOwners = () => [...document.querySelectorAll(':is(.has-tip, .item-chip, .gear-card):hover, :is(.has-tip, .item-chip, .gear-card):focus-within')];
 
 export function installTipPlacement() {
   const on = (ev) => { const owner = ev.target.closest?.(OWNERS); if (owner) requestAnimationFrame(() => place(owner)); };
   document.addEventListener('mouseover', on);
   document.addEventListener('focusin', on);
+  let queued = false;
+  const again = () => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; for (const o of activeOwners()) place(o); }); };
+  new MutationObserver(again).observe(document.body, { childList: true, subtree: true });
+  document.addEventListener('scroll', again, true); // any scrolling panel
+  window.addEventListener('resize', again);
 }
