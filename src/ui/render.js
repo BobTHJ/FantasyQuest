@@ -2628,6 +2628,7 @@ function inventoryTile(g, id, count, type, edit) {
   pic.addEventListener('click', () => openItemPopup(id));
   const details = type === 'gear' ? item && gearDetails(g.db, item) : item?.pattern ? [patternLine(g.db, item, { chip: false }), resultSummary(g.db, item.pattern.result, item.pattern.enchant)] : item?.gem ? gemLine(g.db, item) : item?.use && el('div', { class: 'use-line' }, describeUse(item, g.db));
   const quick = itemQuickSummary(g.db, item);
+  const forQuests = type === 'quest' ? itemQuests(g.db, id).filter((q) => g.db.quests?.[q]) : [];
   const worth = isSellable(item) && priceTag(g.db, itemValue(item));
   const t = tile({
     pic,
@@ -2635,6 +2636,8 @@ function inventoryTile(g, id, count, type, edit) {
     extra: count > 1 && el('span', { class: 'tile-count' }, `×${count}`),
     lines: [
       quick && el('div', { class: 'small-text tile-summary' }, quick),
+      forQuests.length > 0 && el('div', { class: 'small-text tile-quests' }, '📜 For ',
+        forQuests.map((q, i) => [questChip(g, q), i < forQuests.length - 1 ? (i === forQuests.length - 2 ? ' and ' : ', ') : ''])),
       (worth || broken) && el('div', { class: 'small-text tile-meta' }, worth, broken && brokenBadge()),
       charges && el('div', { class: 'muted small-text' }, charges),
       item?.pattern?.enchant && el('div', { class: 'small-text' }, '🔮 Adds ', g.db.gearModifiers?.[item.pattern.enchant]?.name ?? item.pattern.enchant),
@@ -2656,6 +2659,33 @@ function inventoryTile(g, id, count, type, edit) {
     style: `border-color: ${rarity.color}55`,
   });
   return t;
+}
+
+/** A quest's name on a quest item's card; hovering (or tapping) it shows the quest: where it stands, its story and its goals. */
+function questChip(g, qid) {
+  const { db, state } = g;
+  const quest = db.quests[qid];
+  const st = state.quests?.[qid]?.status;
+  const active = st === 'active';
+  const status = active ? (isReady(db, state, qid) ? '✔ Ready to turn in' : 'In progress')
+    : st === 'done' ? (repeatMode(quest) !== 'never' ? 'Completed · can be done again' : 'Completed')
+      : st === 'failed' ? 'Failed' : 'Not started yet';
+  const progress = active ? goalProgress(db, state, qid) : [];
+  const turnIn = turnInNpcs(db, qid).map((n) => label(db.npcs?.[n], n));
+  const pop = el('div', { class: 'item-pop quest-pop', role: 'tooltip' },
+    el('div', { class: 'tip-title' }, label(quest, qid), repeatBadge(quest)),
+    el('div', { class: 'tip-text muted' }, [quest.category, status].filter(Boolean).join(' · ')),
+    quest.description && el('div', { class: 'tip-text' }, quest.description),
+    (quest.goals ?? []).length > 0 && el('ul', { class: 'goal-list' }, quest.goals.map((goal, i) => {
+      const target = goalTarget(goal);
+      const have = progress[i] ?? 0;
+      const complete = st === 'done' || (active && have >= target);
+      return el('li', { class: complete ? 'complete' : null }, el('span', { class: 'goal-check' }, complete ? '☑' : '☐'), ' ', describeGoal(db, goal),
+        active && goal.type !== 'escort' && el('span', { class: 'muted' }, ` ${have}/${target}`));
+    })),
+    turnIn.length > 0 && el('div', { class: 'tip-text muted' }, `Turn in to: ${turnIn.join(' or ')}`));
+  return el('span', { class: 'item-chip quest-chip wrap', tabindex: '0', 'aria-label': `${label(quest, qid)}: show the quest`, onclick: (ev) => ev.stopPropagation() },
+    label(quest, qid), pop);
 }
 
 /** A price as the number and an inline icon of the game's currency (no "worth … gold"). */
