@@ -2363,6 +2363,9 @@ sub-tables that loop back on themselves.
   - the **zone** of the location where it died (`"zone": "greenwood"` on the location → `content/zones/`),
     whose `"loot"` table is rolled with the zone's `"chance"` (default 0.05). The zones' tables:
     - **Greenwood finds** (5%): herbs, potions, common gear, the Lost Locket.
+      Using the **Lost Locket** starts **The Lost Locket**: a portrait of Jory inside says it's Marta's. Take it to Marta's
+      Cottage (the quest opens the way; Marta is home while it's active), hand it over and turn it in for a roll on
+      **Rare treasures**, Greenwood Village +100 and a little XP. Once it's returned (or while one is carried) no more lockets drop.
     - **Isaborne finds** (5%): gold, potions, common gear and the **City Map Fragment**. Using a fragment discovers one
       basic city location you haven't found (one normally found by exploring, with no reputation, quest or other
       condition), reached from a part of the city you already know. Fragments only drop, and can only be used, while

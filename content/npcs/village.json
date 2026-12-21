@@ -701,13 +701,24 @@
     "description": "A woodcutter's wife from Greenwood Village, worn out with worry.",
     "greeting": "Marta hurries over, wringing her hands. \"Have you seen him? Is Jory all right?\"",
     "completesQuests": [
-      "lost_woodcutter"
+      "lost_woodcutter",
+      "marta_lost_locket"
     ],
     "conditions": [
       {
-        "type": "quest",
-        "quest": "lost_woodcutter",
-        "status": "active"
+        "type": "any",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "lost_woodcutter",
+            "status": "active"
+          },
+          {
+            "type": "quest",
+            "quest": "marta_lost_locket",
+            "status": "active"
+          }
+        ]
       }
     ],
     "behaviors": [
@@ -726,6 +737,28 @@
       {
         "type": "basicAttack",
         "target": "myTarget"
+      }
+    ],
+    "greetings": [
+      {
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "marta_lost_locket",
+            "status": "active"
+          },
+          {
+            "type": "not",
+            "conditions": [
+              {
+                "type": "quest",
+                "quest": "lost_woodcutter",
+                "status": "active"
+              }
+            ]
+          }
+        ],
+        "text": "Marta opens the cottage door, flour on her hands. “Can I help you?”"
       }
     ]
   },

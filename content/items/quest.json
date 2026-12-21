@@ -5,7 +5,44 @@
     "icon": "📿",
     "rarity": "rare",
     "type": "quest",
-    "description": "A tarnished silver locket on a broken chain. Someone must be missing this."
+    "description": "A tarnished silver locket on a broken chain. Inside, a tiny painted portrait of a big, cheerful, bearded man with an axe on his shoulder. Someone must be missing this.",
+    "use": {
+      "when": "outside",
+      "target": "self",
+      "conditions": [
+        {
+          "type": "not",
+          "conditions": [
+            {
+              "type": "any",
+              "conditions": [
+                {
+                  "type": "quest",
+                  "quest": "marta_lost_locket",
+                  "status": "active"
+                },
+                {
+                  "type": "quest",
+                  "quest": "marta_lost_locket",
+                  "status": "done"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "blockedText": "{Party} is already taking the locket back to its owner.",
+      "effects": [
+        {
+          "type": "text",
+          "text": "{Leader} prises the locket open. Inside is a tiny portrait of a big, bearded woodcutter, and scratched on the back: “Jory, from M. Always.” Someone in Greenwood Village will want this back."
+        },
+        {
+          "type": "startQuest",
+          "quest": "marta_lost_locket"
+        }
+      ]
+    }
   },
   {
     "id": "shrine_water",
