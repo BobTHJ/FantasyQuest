@@ -236,6 +236,7 @@ const COMBAT_MODS = [
   { key: 'critDamage', label: 'Crit damage', type: 'number', placeholder: '0', help: '0.25 = crits do 225% instead of 200%.' },
   { key: 'critResist', label: 'Crit resist', type: 'number', placeholder: '0', help: 'Subtracted from attackers\' crit damage (0.5 = their 200% crits do 150%).' },
   { key: 'critAvoidance', label: 'Crit avoidance', type: 'number', placeholder: '0', help: 'Subtracted from attackers\' crit chance (0.03 = −3%).' },
+  { key: 'healing', label: 'Bonus healing', type: 'number', placeholder: '0', help: 'More HP from every heal this character casts or uses (0.1 = +10%).' },
   { key: 'luck', label: 'Luck', type: 'number', placeholder: '0', help: 'Characters: chance of an extra roll on loot (0.05 = 5%).' },
   { key: 'threat', label: 'Threat', type: 'number', placeholder: '0', help: 'Characters: added to every fight\'s threat roll (+1 = more or tougher enemies; a drawback for strong gear). Negative = stealthier.' },
   { key: 'fleeChance', label: 'Flee chance', type: 'number', placeholder: '0', help: 'Added to the chance of fleeing a battle (0.1 = +10%; the base is 70%, −10% per enemy fighting you).' },

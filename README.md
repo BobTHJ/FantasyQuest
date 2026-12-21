@@ -1929,6 +1929,16 @@ Twelve trinkets with effects you won't find on other gear:
 **New mechanics behind them:**
 - **New bonus keys** (any `"bonuses"`): `fleeChance` (added to the flee roll), `handSize` (extra opening cards) and
   `exploreBonus` (chance an Explore counts twice toward travel; the party's best counts).
+- **Bonus healing** (`"healing"` in any `"bonuses"`; 0.1 = +10%): every heal a character gives (heal cards, potions,
+  heal procs and lifesteal) restores that much more HP. It's the healer's stat: a heal cast on someone else uses the
+  caster's, and an item used outside battle uses the leader's. It shows on the character sheet ("Bonus healing", with
+  where it comes from), in bonus lists ("+10% healing"), in the admin bonus editor, and counts 60 gear points per 100%.
+  Sources: class abilities (Cleric: Healer's Calling, +5% at levels 2/4/6/8/10; Paladin: Mercy, +5% at 4 and 8;
+  Lamplighter: Steady Light, +5% at 1/3/5; Bard: Soothing Voice, Potionmaker: Healer's Brew, Spiritbinder: Ancestors'
+  Mercy, Thornwarden: Green Mending and Cleanser: Clean Wounds, +5% at 2 and 4; Beekeeper: Honey for Wounds, +10%;
+  Druid of the Mire: Mire Balm, +5% every 3 levels), gear (Mending Charm, Coral Prayer Beads, Grey Censer, Sunlit Pendant
+  and Moonsilver Band +5%; Emerald Pendant, Sunpriest's Circlet and Silverhorn Mantle +8%) and the gear modifier
+  **of Mending** (+6%, on neck, ring, trinket, weapon, off-hand, head and chest pieces).
 - **`"partyBuffs"` on gear:** ongoing buffs that every pet and companion in the party has while the wearer has it
   on. They show as "from a party member's Shepherd's Bell".
 - **`oneOf` proc effect:** picks one of several outcomes by weight, safely inside battle (the story `random` effect

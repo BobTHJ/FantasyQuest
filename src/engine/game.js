@@ -1081,7 +1081,11 @@ export function createGame(db, initialState, { onChange } = {}) {
       try { applyEffects(ctx, item.use.effects.filter((e) => e?.type === 'revive')); } finally { ctx.reviveTarget = null; }
       const rest = item.use.effects.filter((e) => e?.type !== 'revive');
       if (rest.length && !target.dead) asPc(target, () => onPlayer((me, battle) => applyUseEffects(ctx, battle, me, null, rest), target));
-    } else asPc(target, () => onPlayer((me, battle) => applyUseEffects(ctx, battle, me, null, item.use.effects), target));
+    } else {
+      // Bonus healing belongs to whoever uses the item (the leader), not whoever drinks it
+      ctx.healingBy = Number(derive(playerSheet(db, leaderOf(state))).healing ?? 0);
+      try { asPc(target, () => onPlayer((me, battle) => applyUseEffects(ctx, battle, me, null, item.use.effects), target)); } finally { delete ctx.healingBy; }
+    }
     if (isFood(item)) recordMeal(state, itemId, target); // the Archive's Foods
     useRipe(db, state, itemId);
     recordUse(db, state, itemId);

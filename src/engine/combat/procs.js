@@ -164,7 +164,7 @@ export const PROC_EFFECTS = {
     apply(ctx, battle, owner, other, e) {
       const who = pick(e, owner, other, 'self');
       if (!who || who.hp <= 0) return;
-      const n = Math.min(scaled(e, owner), who.maxHp - who.hp);
+      const n = Math.min(Math.max(0, Math.round(scaled(e, owner) * (1 + Number(ctx.healingBy ?? owner?.derived?.healing ?? 0)))), who.maxHp - who.hp);
       who.hp += n;
       ctx.log(`${TheName(who)} ${verb(who, 'recover', 'recovers')} ${n} HP.`, 'proc');
     },
