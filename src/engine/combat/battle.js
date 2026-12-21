@@ -109,7 +109,54 @@ PROC_EFFECTS.summon = {
   },
 };
 
-export function startBattle(ctx, { monsters = [], foes: extra = [], allies: helpers = [], encounterId, threat = null, challenge = false }) {
+/** A battle's enemy combatants from a list of spawns ([id or { id, level }], { kind, id } foes), uids prefix + index. */
+function makeFoes(db, monsters, extra = [], prefix = 'm') {
+  const list = [...monsters.map((m) => (typeof m === 'string' ? { kind: 'monsters', id: m } : { kind: 'monsters', ...m })), ...extra]
+    .filter((f) => db[f.kind]?.[f.id]);
+  const key = (f) => `${f.kind}:${f.id}`;
+  const totals = {};
+  for (const f of list) totals[key(f)] = (totals[key(f)] ?? 0) + 1;
+  const counts = {};
+  return list.map((f, i) => {
+    const { kind, id, level } = f;
+    const m = db[kind][id];
+    const rank = rankOf(m);
+    counts[key(f)] = (counts[key(f)] ?? 0) + 1;
+    const name = totals[key(f)] > 1 ? `${m.name ?? id} ${String.fromCharCode(64 + counts[key(f)])}` : (m.name ?? id);
+    // Each spawned monster rolls its own random level gains.
+    const foe = combatant(db, `${prefix}${i}`, 'enemy', kind, id, creatureSheet(m, { rng: random, level }), name, grantedBuffs(m, { innate: true }));
+    foe.gearTags = gearTagsOf(db, null, m);
+    if (m.rank && rank !== rankOf(null)) foe.rank = m.rank; // elite / boss
+    if (m.rank === 'boss' || m.unique) foe.properName = true;  // "Old Greymaw attacks", not "The Old Greymaw"
+    dealCards(foe, creatureDeck(m), rank.extraHand);
+    return foe;
+  });
+}
+
+// WAVES (a battle encounter's "waves", encounters.js): when the last enemy falls and waves remain, the next wave joins
+// at once. The party keeps its HP, MP and buffs, and gets a short breather: everyone on its side starts the wave with
+// full AP. Wave foes give XP and loot like the first ones.
+function nextWave(ctx, battle) {
+  const { db } = ctx;
+  const spawns = battle.waves.shift();
+  battle.wave = (battle.wave ?? 1) + 1;
+  const foes = makeFoes(db, spawns, [], `w${battle.wave}m`);
+  for (const c of foes) {
+    const src = stanceSourcesOf(db, ctx.state, c);
+    c.knownStances = src.known;
+    c.startStance = pickStartingStance(src);
+    assignStance(db, c, c.startStance);
+    refreshCombatant(db, c);
+    c.ap = randAp(c.derived.initiative);
+  }
+  for (const c of battle.combatants) if (c.side === 'player' && c.hp > 0 && !c.fled) c.ap = Math.max(c.ap, c.derived.initiative);
+  battle.combatants.push(...foes);
+  ctx.log(`— Wave ${battle.wave} of ${battle.waveCount} —`, 'round');
+  ctx.log(`${foes.map((f) => f.name).join(', ')} ${foes.length > 1 ? 'charge' : 'charges'} in!`, 'special');
+  for (const c of foes) triggerProcs(ctx, battle, c, 'battleStart', null);
+}
+
+export function startBattle(ctx, { monsters = [], foes: extra = [], allies: helpers = [], encounterId, threat = null, challenge = false, waves = [] }) {
   const { state, db } = ctx;
   // A challenge battle (training bouts, arena matches, PvP): when it ends, every character is put back exactly as they
   // were before it started, so record the party now.
@@ -168,26 +215,7 @@ export function startBattle(ctx, { monsters = [], foes: extra = [], allies: help
   });
 
   // Name duplicates "Wolf A", "Wolf B", ...
-  const list = [...monsters.map((m) => (typeof m === 'string' ? { kind: 'monsters', id: m } : { kind: 'monsters', ...m })), ...extra]
-    .filter((f) => db[f.kind]?.[f.id]);
-  const key = (f) => `${f.kind}:${f.id}`;
-  const totals = {};
-  for (const f of list) totals[key(f)] = (totals[key(f)] ?? 0) + 1;
-  const counts = {};
-  const foes = list.map((f, i) => {
-    const { kind, id, level } = f;
-    const m = db[kind][id];
-    const rank = rankOf(m);
-    counts[key(f)] = (counts[key(f)] ?? 0) + 1;
-    const name = totals[key(f)] > 1 ? `${m.name ?? id} ${String.fromCharCode(64 + counts[key(f)])}` : (m.name ?? id);
-    // Each spawned monster rolls its own random level gains.
-    const foe = combatant(db, `m${i}`, 'enemy', kind, id, creatureSheet(m, { rng: random, level }), name, grantedBuffs(m, { innate: true }));
-    foe.gearTags = gearTagsOf(db, null, m);
-    if (m.rank && rank !== rankOf(null)) foe.rank = m.rank; // elite / boss
-    if (m.rank === 'boss' || m.unique) foe.properName = true;  // "Old Greymaw attacks", not "The Old Greymaw"
-    dealCards(foe, creatureDeck(m), rank.extraHand);
-    return foe;
-  });
+  const foes = makeFoes(db, monsters, extra);
 
   // NPCs travelling with the party (escort quests) fight beside you, controlled by the game. HP carries over between fights.
   const allies = (state.party?.followers ?? []).filter((id) => db.npcs?.[id]).map((id, i) => {
@@ -239,6 +267,7 @@ export function startBattle(ctx, { monsters = [], foes: extra = [], allies: help
   noteStances(state, combatants);
   for (const c of combatants) c.ap = randAp(c.derived.initiative);
   state.battle = { round: 1, combatants, engaged: [], encounterId, turn: null, threat };
+  if (waves.length) Object.assign(state.battle, { waves: waves.map((w) => [...w]), wave: 1, waveCount: waves.length + 1 });
   if (snapshot) {
     state.battle.challenge = snapshot;
     ctx.log('⚔️ A challenge match: when it ends, everyone is restored to how they were before it began.', 'system');
@@ -385,6 +414,7 @@ export function run(ctx) {
     const battle = ctx.state.battle;
     if (!battle) return;
     const outcome = outcomeOf(battle);
+    if (outcome === 'victory' && battle.waves?.length) { nextWave(ctx, battle); continue; }
     if (outcome) return finish(ctx, outcome);
 
     const actor = nextActor(battle);

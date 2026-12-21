@@ -65,7 +65,29 @@ export function gameDate(now = Date.now()) {
   const wd = WEEKDAYS[weekdayOf(n)];
   const season = dark ? 'winter' : MONTHS[month - 1].season;
   return { dayNumber: n, year, month, monthName: dark ? null : MONTHS[month - 1].name, monthId: dark ? 'dark_days' : MONTHS[month - 1].id, day, dark, dayOfYear: dayOfYear + 1,
-    hour, minute, weekday: wd.id, weekdayKey: wd.key, weekdayName: wd.name, season, timeOfDay: timeOfDay(hour) };
+    hour, minute, weekday: wd.id, weekdayKey: wd.key, weekdayName: wd.name, season, timeOfDay: timeOfDay(hour), moon: moonPhase(n).id };
+}
+
+// ---------------- The moon ----------------
+// One moon cycle is MOON_CYCLE game days: eight phases of three days each, the same for every player. Game day 0 of
+// the calendar fell on a new moon. Moon elves' magic waxes with it, and some encounters only happen at one phase.
+export const MOON_PHASES = [
+  { id: 'new', name: 'New Moon', icon: '🌑' },
+  { id: 'waxing_crescent', name: 'Waxing Crescent', icon: '🌒' },
+  { id: 'first_quarter', name: 'First Quarter', icon: '🌓' },
+  { id: 'waxing_gibbous', name: 'Waxing Gibbous', icon: '🌔' },
+  { id: 'full', name: 'Full Moon', icon: '🌕' },
+  { id: 'waning_gibbous', name: 'Waning Gibbous', icon: '🌖' },
+  { id: 'last_quarter', name: 'Last Quarter', icon: '🌗' },
+  { id: 'waning_crescent', name: 'Waning Crescent', icon: '🌘' },
+];
+export const MOON_PHASE_DAYS = 3;
+export const MOON_CYCLE = MOON_PHASES.length * MOON_PHASE_DAYS; // 24 game days (4 real days)
+/** The moon on a game day number (default today): { id, name, icon, index 0–7, dayOfPhase 1–3 }. */
+export function moonPhase(dayNumber = gameDayNumber()) {
+  const d = ((dayNumber % MOON_CYCLE) + MOON_CYCLE) % MOON_CYCLE;
+  const index = Math.floor(d / MOON_PHASE_DAYS);
+  return { ...MOON_PHASES[index], index, dayOfPhase: (d % MOON_PHASE_DAYS) + 1 };
 }
 
 /** night (21–4), dawn (5–6), morning (7–11), afternoon (12–16), evening (17–20) */

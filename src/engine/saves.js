@@ -312,3 +312,36 @@ function migrate(state) {
   if (state.version !== SAVE_VERSION) return null;
   return state;
 }
+
+// ---- Races unlocked for this player (all characters) ----
+// A race with "unlock": { faction, rank } becomes playable for every character of a player once one of them reaches
+// that rank with the faction (raceUnlocks.js). The list lives in the index, so it follows the account to any device.
+let memoryUnlocks = []; // no storage at all (Node, tests): kept for this run only
+
+/** Races this player has unlocked: [race id]. */
+export function unlockedRaces() {
+  if (mode === 'local' && !storage()) return [...memoryUnlocks];
+  return [...(readIndex().unlockedRaces ?? [])];
+}
+
+/** Add races to this player's unlocked list. Returns the ones that were new. */
+export function unlockRaces(ids) {
+  const have = new Set(unlockedRaces());
+  const added = ids.filter((id) => !have.has(id));
+  if (!added.length) return [];
+  if (mode === 'local' && !storage()) { memoryUnlocks = [...have, ...added]; return added; }
+  const index = readIndex();
+  index.unlockedRaces = [...have, ...added];
+  writeIndex(index);
+  return added;
+}
+
+/** Every saved character's state except the active one (for unlocks earned before this rule existed). */
+export function otherSavedStates() {
+  try {
+    const index = readIndex();
+    return index.slots.filter((s) => s.id !== index.active && !s.creating).map((s) => readSlot(s.id)).filter(Boolean);
+  } catch {
+    return [];
+  }
+}

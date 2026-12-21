@@ -27,7 +27,7 @@ import { formatDays, freeJoinValue, FAST_TRAVEL_EXPLORES } from '../engine/party
 import { GENDERS, GENDER_LABELS } from '../engine/combat/player.js';
 import { baseTarget, DIFFICULTIES, difficultyName, progressOf } from '../engine/storyChallenge.js';
 import { creatureBreakdown, statBreakdown } from '../engine/statSources.js';
-import { isHostile, rankOf, rankProgress, reputationOf } from '../engine/reputation.js';
+import { isHostile, RANKS, rankOf, rankProgress, reputationOf } from '../engine/reputation.js';
 import { factionStats } from '../engine/factionStats.js';
 import { formatPrice, isCurrency, isSellable, itemValue, mainCurrency } from '../engine/shop.js';
 import { SKILL_TYPES, skillLevel, skillType } from '../engine/skills.js';
@@ -687,12 +687,13 @@ export function mountUI(root, game, { problems = { errors: [], warnings: [] }, a
 function clockBadge(game) {
   const c = game.clock();
   const when = `${c.dateText} · ${c.hourText}`;
-  const tip = `${c.dateText}, ${c.hourText} (${c.timeOfDay}). ${c.monthAbout} Weather: ${c.weather.name}.`;
+  const tip = `${c.dateText}, ${c.hourText} (${c.timeOfDay}). ${c.monthAbout} Weather: ${c.weather.name}. Moon: ${c.moonPhase.name}.`;
   return el('div', { class: 'clock', title: tip },
     el('span', { class: 'clock-full' },
       c.zoneState && el('span', { class: 'clock-state', title: c.zoneState.description ?? '' }, `${c.zoneState.icon ?? '🏛️'} ${c.zoneState.name}`),
       ...(c.events ?? []).map((ev) => el('span', { class: 'clock-state', title: ev.description ?? '' }, `${ev.icon ?? '🎉'} ${ev.name}`)),
       el('span', { class: 'clock-weather' }, `${c.weather.icon} ${c.weather.name}`),
+      el('span', { class: 'clock-moon', title: c.moonPhase.name }, c.moonPhase.icon),
       el('span', { class: 'clock-when' }, `🗓️ ${when}`)),
     el('details', { class: 'clock-mini' },
       el('summary', { 'aria-label': `${when}. ${c.weather.name}` }, `${c.weather.icon} ${c.hourText}`),
@@ -700,6 +701,7 @@ function clockBadge(game) {
         el('div', {}, `🗓️ ${c.dateText}`),
         el('div', {}, `🕰️ ${c.hourText} · ${c.timeOfDay}`),
         el('div', {}, `${c.weather.icon} ${c.weather.name}`),
+        el('div', {}, `${c.moonPhase.icon} ${c.moonPhase.name}`),
         c.zoneState && el('div', {}, `${c.zoneState.icon ?? '🏛️'} ${c.zone?.name ?? ''}: ${c.zoneState.name}`),
         c.zoneState?.description && el('div', { class: 'muted small-text' }, c.zoneState.description),
         ...(c.events ?? []).map((ev) => el('div', {}, `${ev.icon ?? '🎉'} ${ev.name}`)),
@@ -3814,6 +3816,11 @@ function creationView(game, edit, pick) {
             bonus.length > 0 && el('div', {}, el('b', {}, '✨ Bonuses: '), bonus.join(', '))));
       })),
       !races.length && el('p', { class: 'muted' }, 'No playable races yet: add one in admin mode (Content → Races, "Playable").'),
+      (() => { // races still to earn: reach a rank with their people
+        const locked = Object.values(db.races ?? {}).filter((r) => !r.playable && r.unlock?.faction && !races.includes(r));
+        return locked.length > 0 && el('p', { class: 'muted small-text locked-races' }, el('b', {}, '🔒 More races: '),
+          locked.map((r) => `${r.name} (reach ${RANKS.find((k) => k.id === (r.unlock.rank ?? 'champion'))?.label ?? 'Champion'} with ${db.factions?.[r.unlock.faction]?.name ?? r.unlock.faction})`).join(' · '));
+      })(),
       el('div', { class: 'creation-go' }, begin, !ready() && el('span', { class: 'muted small-text' }, ' Choose a name, a gender and a race.'),
         game.characters().slots.some((s) => !s.creating) && el('button', {
           class: 'small cancel-create', onclick: () => { const err = game.cancelCreation(); if (err) alertLine(err); },

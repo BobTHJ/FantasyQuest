@@ -23,7 +23,7 @@ import { recallTarget, waypointBlocker } from './recall.js';
 import { enchant as enchantPiece, enchantInfo, enchantTargets } from './enchanting.js';
 import { runHooks } from './hooks.js';
 import { dayKey } from './time.js';
-import { formatDate, formatHour, gameDate, MONTHS } from './calendar.js';
+import { formatDate, formatHour, gameDate, moonPhase, MONTHS } from './calendar.js';
 import { teacherOf, trainingOf, trainingOptions, trainSkill } from './skillTraining.js';
 import { attemptStep, chooseOption, stepOptions } from './storyChallenge.js';
 import { checkAll, unmetRequirements, weatherHere } from './conditions.js';
@@ -32,6 +32,7 @@ import { isLost, mazeStep } from './maze.js';
 import { hereStateDef, settleZoneStates, stateDescription, stateDistance, stateEncounterRows, stateNpcs, zoneOfLocation, routeClosed } from './zoneStates.js';
 import { activeEvents, eventConnections, eventDescriptions, eventEncounterRows, eventNpcs, tickEvents } from './events.js';
 import { isHostile, RANK_VALUES } from './reputation.js';
+import { checkRaceUnlocks, choosableRaces } from './raceUnlocks.js';
 import { buyItem, junkSales, sellAllJunk, sellItem, shopInfo } from './shop.js';
 import { gemsForSocket, insertGem, normalizeGear, pieceOf, registerAllPieces, removeGem, repairInfo, repairPiece } from './gearInstances.js';
 import { craft as craftItem, craftInfo, learnBlocker, learnRecipe, gather, gatheringOptions, gatherRemains, knownSkills, patternsFor, registerCrafted, remainsOptions, skillLevel, skillUseInfo, useSkill as runSkill } from './skills.js';
@@ -107,7 +108,7 @@ export function createGame(db, initialState, { onChange } = {}) {
     syncParty(db, state);     // Leadership: Disorganized stacks
     clampToMax();             // (which can lower max HP)
     noteProgress(ctx); // "Quest: Defeat Wolf 2/3", "… is ready to turn in"
-    if (!state.creating) { checkAchievements(ctx); syncParty(db, state); } // achievements can unlock talents
+    if (!state.creating) { checkAchievements(ctx); syncParty(db, state); checkRaceUnlocks(ctx); } // achievements can unlock talents
     save(state);
     onChange?.();
   }
@@ -771,7 +772,7 @@ export function createGame(db, initialState, { onChange } = {}) {
   }
 
   /** Races a new character can choose. */
-  const playableRaces = () => Object.values(db.races ?? {}).filter((r) => r.playable).map((r) => r.id);
+  const playableRaces = () => choosableRaces(db);
 
   /** Character creation: { name, gender, race } → begins the game. Returns an error message or null. */
   function createCharacter({ name, gender, race } = {}) {
@@ -1653,7 +1654,7 @@ export function createGame(db, initialState, { onChange } = {}) {
     tickTime,
     // Time units of one character (default: the player).
     /** The game calendar and the weather where the party is (calendar.js). */
-    clock: (now = Date.now()) => { const d = gameDate(now); return { ...d, dateText: formatDate(d), hourText: formatHour(d), monthAbout: d.dark ? 'The five Dark Days between one year and the next, which belong to no month.' : MONTHS[d.month - 1].about, weather: weatherHere(state, db), zone: db.zones?.[zoneOfLocation(db, state.location)] ?? null, zoneState: hereStateDef(db, state), events: activeEvents(db, state, zoneOfLocation(db, state.location)) }; },
+    clock: (now = Date.now()) => { const d = gameDate(now); return { ...d, moonPhase: moonPhase(d.dayNumber), dateText: formatDate(d), hourText: formatHour(d), monthAbout: d.dark ? 'The five Dark Days between one year and the next, which belong to no month.' : MONTHS[d.month - 1].about, weather: weatherHere(state, db), zone: db.zones?.[zoneOfLocation(db, state.location)] ?? null, zoneState: hereStateDef(db, state), events: activeEvents(db, state, zoneOfLocation(db, state.location)) }; },
     timeStatus: (pcArg = null) => { const pc = who(pcArg) ?? leaderOf(state); return { tu: pc.tu ?? 0, max: tuMaxOf(pc), bonus: pc.tuBonus ?? 0, nextIn: pc.isPet ? null : msUntilNextTu(pc) }; },
     addTu: (n = 1, pc = null) => { const p = who(pc); p.tu = Math.min(tuMaxOf(p), p.tu + Number(n)); commit(); }, // admin / console testing
     partyPcs,

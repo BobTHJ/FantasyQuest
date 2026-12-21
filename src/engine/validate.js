@@ -23,7 +23,7 @@ import { HOOK_EVENTS } from './hooks.js';
 import { GOAL_TYPES, TIME_UNITS, turnInNpcs } from './quests.js';
 import { ACH_CATEGORIES, ACH_DIFFICULTIES, ACH_GOAL_TYPES } from './achievements.js';
 import { objectQuestPool } from './roomObjects.js';
-import { isRank, REP_MAX, REP_MIN } from './reputation.js';
+import { isRank, RANK_VALUES, REP_MAX, REP_MIN } from './reputation.js';
 import { SKILL_TYPES } from './skills.js';
 import { GEM_COLORS } from './gearInstances.js';
 import { DAMAGE_KEYS, DAMAGE_STATS, DAMAGE_TYPES } from './combat/damageTypes.js';
@@ -314,6 +314,7 @@ export function validate(db, { onRef = null } = {}) {
       if (hz?.buff) ref(`${where(z)} › hazards`, 'buffs', hz.buff);
       if (hz?.protectedBy) ref(`${where(z)} › hazards`, 'items', hz.protectedBy);
       if (hz?.encounter) ref(`${where(z)} › hazards`, 'encounters', hz.encounter);
+      for (const l of hz?.locations ?? []) ref(`${where(z)} › hazards`, 'locations', l);
       if (hz?.wornTag) ref(`${where(z)} › hazards`, 'tags', hz.wornTag);
     }
     for (const ss of z.seasonalStates ?? []) for (const w of Object.keys(ss?.trigger?.weather ?? {})) if (!Object.keys(WEATHER).filter((x) => x !== 'indoors').includes(w)) errors.push(`${where(z)} › seasonalStates › trigger: unknown weather "${w}"`);
@@ -597,6 +598,11 @@ export function validate(db, { onRef = null } = {}) {
       else if (typeof v !== 'number') errors.push(`${at}: attribute "${k}" should be a number`);
       // A race's attributes are its members' base values (20 = average), not +/- modifiers.
       else if (v < 2) warnings.push(`${at}: attribute "${k}" is ${v}. Race attributes are base values (20 is average), not modifiers`);
+    }
+    if (r.unlock != null) {
+      if (!r.unlock.faction || !db.factions?.[r.unlock.faction]) errors.push(`${at} › unlock: unknown faction "${r.unlock.faction}"`);
+      if (r.unlock.rank != null && typeof r.unlock.rank !== 'number' && RANK_VALUES[r.unlock.rank] == null) errors.push(`${at} › unlock: unknown rank "${r.unlock.rank}"`);
+      if (r.playable) warnings.push(`${at}: playable already, so "unlock" does nothing`);
     }
     checkCards(`${at} › deck`, r.deck);
   }

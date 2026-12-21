@@ -14,7 +14,7 @@ import { averagePartyLevel } from './combat/experience.js';
 import { isDiscovered } from './state.js';
 import { goalProgress, goalTarget, isAvailable, isReady } from './quests.js';
 import { dayKey } from './time.js';
-import { gameDate, MONTHS, WEATHER, WEEKDAYS as WEEKDAY_DEFS, weatherAt, weekKey } from './calendar.js';
+import { gameDate, MONTHS, moonPhase, MOON_PHASES, WEATHER, WEEKDAYS as WEEKDAY_DEFS, weatherAt, weekKey } from './calendar.js';
 import { zoneOfLocation, zoneStateOf } from './zoneStates.js';
 import { eventActive, setEventHooks } from './events.js';
 
@@ -215,6 +215,9 @@ export const conditionTypes = {
   hour: { check: (s, c) => { const h = gameDate().hour; const lo = Number(c.min ?? 0); const hi = Number(c.max ?? 23); return lo <= hi ? h >= lo && h <= hi : h >= lo || h <= hi; } },
   // { "type": "timeOfDay", "times": ["night", "dawn"] }   night (21–4), dawn (5–6), morning (7–11), afternoon (12–16), evening (17–20)
   timeOfDay: { check: (s, c) => (c.times ?? []).includes(gameDate().timeOfDay) },
+  // { "type": "moon", "phases": ["full", "waxing_gibbous"] }  the moon's phase (calendar.js: new, waxing_crescent,
+  // first_quarter, waxing_gibbous, full, waning_gibbous, last_quarter, waning_crescent)
+  moon: { check: (s, c) => (c.phases ?? []).includes(moonPhase().id) },
   // { "type": "darkDays" }  one of the five Dark Days at the end of the year
   darkDays: { check: () => gameDate().dark },
   // Zone states (zoneStates.js): { "type": "zoneState", "states": ["gilded_throne"], "zone"? } (the party's zone if none given)
@@ -258,6 +261,7 @@ export function describeCondition(db, c) {
   if (c?.type === 'month') return `Only in ${(c.months ?? []).map((m) => (m === 'dark_days' ? 'the Dark Days' : MONTHS.find((x) => x.id === m)?.name ?? m)).join(' or ')}`;
   if (c?.type === 'timeOfDay') return `Only at ${(c.times ?? []).join(' or ')}`;
   if (c?.type === 'darkDays') return 'Only on the Dark Days';
+  if (c?.type === 'moon') return `Only at the ${(c.phases ?? []).map((m) => MOON_PHASES.find((x) => x.id === m)?.name ?? m).join(' or ')}`;
   if (c?.type === 'achievement') return `Earn the achievement "${db.achievements?.[c.achievement]?.name ?? c.achievement}"`;
   if (c?.type === 'talent') return `${c.active ? 'Have the talent' : 'Unlock the talent'} "${db.talents?.[c.talent]?.name ?? c.talent}"${c.active ? ' active' : ''}`;
   if (c?.type === 'notDoneToday') return 'Once a day (come back tomorrow)';

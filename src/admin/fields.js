@@ -433,6 +433,9 @@ export const KIND_FIELDS = {
       help: 'Shown in the sidebar while the scene lasts.' },
     ...STORY_CHALLENGE_FIELDS,
     { key: 'to', label: 'Leads to', type: 'ref', kind: 'locations', required: true, showIf: (e) => e.type === 'path' },
+    { key: 'waves', label: 'Waves (more enemies after the first fall)', type: 'json', array: true, showIf: (e) => e.type === 'battle',
+      placeholder: '[{ "monsters": ["legion_thrall", "legion_thrall"] }, { "mobTable": "infernal_legion" }]',
+      help: 'A siege: when the last enemy falls, the next wave joins at once (the party keeps its HP and gets a full turn\'s AP). Each wave is fixed "monsters" or a "mobTable" (rolled with threat, like the first wave).' },
     { key: 'mobTable', label: 'Mob tables (scale with the party)', type: 'refList', kind: 'mobTables', rerender: true, showIf: (e) => e.type === 'battle',
       help: 'The preferred way to build a fight: shared, themed monster tables (5+ monsters across many levels, an elite about one in seven). Pick one, or two for a mix (fey + living plants). Rows below are added to them.' },
     {
@@ -941,6 +944,8 @@ export const KIND_FIELDS = {
   races: [
     ID, NAME, ICON, IMAGE, DESC,
     { key: 'playable', label: 'Playable (choose it for a new character)', type: 'bool' },
+    { key: 'unlock', label: 'Unlocked by reputation', type: 'json', placeholder: '{ "faction": "silver_court", "rank": "champion" }',
+      help: 'For a race that is not playable from the start: once any of the player\'s characters reaches this rank with this faction (default Champion), every new character of that player can choose this race.' },
     { key: 'genderless', label: 'Genderless (no gender to choose)', type: 'bool', help: 'Characters of this race have no gender: character creation skips the choice, and random strangers of this race are "they".' },
     { key: 'mobType', label: 'Mob type', type: 'ref', kind: 'mobTypes', help: 'Creatures of this race have this mob type (loot, damage weaknesses) unless they set their own.' },
     {

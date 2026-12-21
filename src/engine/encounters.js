@@ -99,11 +99,18 @@ export const encounterTypes = {
       ...mobTableIds(enc).map((id) => ['mobTables', id]),
       ...(enc.npcs ?? []).map((id) => ['npcs', id]),
       ...allyList(enc).map((id) => ['monsters', id]),
+      ...(enc.waves ?? []).flatMap((w) => [...monsterList(w).map((id) => ['monsters', id]), ...mobTableIds(w).map((id) => ['mobTables', id])]),
     ],
     start(ctx, enc) {
       const { db } = ctx;
       const gen = usesThreat(db, enc) ? generateMonsters(db, ctx.state, enc) : null;
       const spawns = gen ? gen.monsters : monsterList(enc).map((id) => ({ id, level: null }));
+      // "waves": [{ "monsters": [...] } or { "mobTable": "a_table" }, …]: more enemies after the first ones fall.
+      const waves = (enc.waves ?? []).map((w) => {
+        const e = { ...enc, monster: undefined, monsters: undefined, table: undefined, mobTable: undefined, first: undefined, waves: undefined, ...w };
+        return (usesThreat(db, e) ? generateMonsters(db, ctx.state, e).monsters : monsterList(e).map((id) => ({ id, level: null })))
+          .map((m) => (m.level == null ? m.id : m));
+      }).filter((w) => w.length);
       const ids = spawns.map((m) => m.id);
       const npcs = (enc.npcs ?? []).filter((id) => db.npcs?.[id]);
       // "2 × Grey Wolf, ★ Elite Pack Alpha (Lv 4)"
@@ -116,7 +123,8 @@ export const encounterTypes = {
       });
       names.unshift(...npcs.map((id) => label(db.npcs[id], id)));
       const many = spawns.length + npcs.length > 1;
-      const intro = enc.challenge ? `${names.join(', ')} ${many ? 'square' : 'squares'} off against {party}.` : `${names.join(', ')} ${many ? 'attack' : 'attacks'}!`;
+      const intro = (enc.challenge ? `${names.join(', ')} ${many ? 'square' : 'squares'} off against {party}.` : `${names.join(', ')} ${many ? 'attack' : 'attacks'}!`)
+        + (waves.length ? ` More are coming behind them: ${waves.length + 1} waves in all.` : '');
       const helpers = [...new Set(allyList(enc, ctx.state, db))].filter((id) => db.monsters?.[id]).map((id) => label(db.monsters[id], id));
       const side = helpers.length ? ` ${helpers.join(', ')} ${helpers.length > 1 ? 'fight' : 'fights'} beside {party}.` : '';
       return {
@@ -129,6 +137,7 @@ export const encounterTypes = {
           threat: gen ? { level: gen.threat, party: gen.partyLevel, text: describeThreat(gen.breakdown) } : null,
           challenge: Boolean(enc.challenge),
           allies: allyList(enc, ctx.state, db),
+          waves,
         },
       };
     },

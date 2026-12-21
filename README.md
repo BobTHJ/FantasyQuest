@@ -1919,6 +1919,13 @@ its attributes, cards and bonuses. The character starts with that race's attribu
 to the race, so editing the race updates them. The character page shows race and gender. Saves from before races
 have no race (and keep their attributes).
 
+**Races to earn.** A race that isn't playable can carry `"unlock": { "faction": "gnawbone_tribe", "rank": "champion" }`
+(rank defaults to Champion). Once any of the player's characters reaches that rank with that faction, the race is
+unlocked for every new character of that player (`raceUnlocks.js`; the list is kept in the character index, so it
+follows the account). Characters who already earned it before the rule existed unlock it the next time the game
+loads. Creation lists the races still to earn and what earns them. Unlockable: Goblin (Gnawbone Tribe) and Gnoll
+(Bonegnaw Gnolls).
+
 **Several characters.** Each character is its own game with its own save. The ☰ Menu lists them under
 **Characters** (name, level, race, where they are); click one to switch to it (the current one is saved first).
 **＋ New game** creates another character (character creation) without touching the others; **✕ Cancel** on the
@@ -2669,6 +2676,15 @@ overrides it).
 monsters that fight beside the party for that one battle, using their own behaviors (Mutiny in the Ranks in Thornfang's
 Cave uses it, with whichever lieutenant you back).
 
+**Waves (sieges):** `"waves": [{ "monsters": ["legion_thrall", "legion_thrall"] }, { "mobTable": "infernal_legion" }]`
+adds more enemies after the first ones fall. Each wave is fixed `monsters` or a `mobTable` rolled with threat when the
+encounter starts. When the last enemy falls and a wave remains, it joins at once ("— Wave 2 of 3 —"); the party keeps
+its HP and buffs and starts the wave with full AP. Wave enemies give XP and loot like the first ones.
+
+**The moon:** the calendar has a moon cycle of 24 game days (8 phases of 3 days: new, waxing crescent, first quarter,
+waxing gibbous, full, waning gibbous, last quarter, waning crescent; `calendar.js`). The clock shows the phase. The
+condition `{ "type": "moon", "phases": ["full"] }` is true during those phases.
+
 **Blocking encounters:** `"blocking": true` means the encounter must be answered before the party can Explore or travel
 on. A non-blocking one (`"blocking": false`) shows **🔍 Explore** and the **Travel** menu beside its own choices, so the
 player can walk away in one click (as if they'd picked "Move on"). Left out, an encounter is blocking unless one of the
@@ -3348,6 +3364,8 @@ A warm, dry frontier south of the Kedric Valley, at levels 7–12. The Guard's b
   - Zone climates are now `temperate`, `cold` or `arid`.
 - **Zone hazards** (`zone.hazards`, `hazards.js`): on each Explore outdoors in the listed weather, the party gets a debuff, unless it carries the protecting item (one is used up). In the Saltreach, a Scorching day makes the party **Parched** (−3 CON, −2 AGI, −2 WIS, −4 Max HP for an hour) unless it carries a **Waterskin**.
   - Parched is cured by drinking water, mint tea, a prickly pear, a Cooling Flask, the Great Well or the Shrine's pool.
+  - A hazard can leave out `weather` (any weather), list `locations` (only there) and take `conditions` (only while
+    they pass). The Infernal Depths' heat uses this.
 - **Irresistible debuffs:** `"irresistible": true` on a debuff skips the resist roll.
 - **Travel discounts:** a buff with `"travelDiscount": { "zones": [...], "amount": 1 }` shortens every route in those zones, never below 1 Explore. **Strider rental** at the Strider Pens: 15 gold a game day, or 8 for friends of the Clans.
 - **Item checks and gear pieces:** `hasItem` conditions and `takeItem` effects now count unworn gear pieces of an item ("sunheart#4"). A piece that's taken gives back any gems in it.
