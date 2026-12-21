@@ -359,6 +359,14 @@
       {
         "id": "hs_lighthouse_of_ash",
         "distance": 3
+      },
+      {
+        "id": "hs_reedmire",
+        "distance": 5
+      },
+      {
+        "id": "hs_moonshadow_wood",
+        "distance": 8
       }
     ],
     "encounters": [
@@ -464,6 +472,171 @@
             ]
           }
         ]
+      },
+      {
+        "id": "hs_path_coast_reedmire",
+        "weight": 2
+      },
+      {
+        "id": "hs_path_coast_moonwood",
+        "weight": 2
+      }
+    ],
+    "hooks": [
+      {
+        "id": "hs_burn_start",
+        "on": "enter",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "hs_rift_open"
+          },
+          {
+            "type": "factionStat",
+            "faction": "hellscar_front",
+            "stat": "pressure",
+            "min": 100
+          },
+          {
+            "type": "not",
+            "conditions": [
+              {
+                "type": "zoneState",
+                "zone": "hellscar",
+                "states": [
+                  "coast_burns"
+                ]
+              }
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "type": "setZoneState",
+            "zone": "hellscar",
+            "state": "coast_burns"
+          }
+        ]
+      },
+      {
+        "id": "hs_burn_end",
+        "on": "enter",
+        "conditions": [
+          {
+            "type": "zoneState",
+            "zone": "hellscar",
+            "states": [
+              "coast_burns"
+            ]
+          },
+          {
+            "type": "factionStat",
+            "faction": "hellscar_front",
+            "stat": "pressure",
+            "max": 59
+          }
+        ],
+        "effects": [
+          {
+            "type": "text",
+            "text": "The fires along the coast are dying down. The demons have been pushed back, for now."
+          },
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "flag",
+                "flag": "hs_sealed_now"
+              }
+            ],
+            "then": [
+              {
+                "type": "setZoneState",
+                "zone": "hellscar",
+                "state": "the_sealing"
+              }
+            ],
+            "else": [
+              {
+                "type": "if",
+                "conditions": [
+                  {
+                    "type": "flag",
+                    "flag": "hs_gate_held"
+                  }
+                ],
+                "then": [
+                  {
+                    "type": "setZoneState",
+                    "zone": "hellscar",
+                    "state": "the_descent"
+                  }
+                ],
+                "else": [
+                  {
+                    "type": "if",
+                    "conditions": [
+                      {
+                        "type": "flag",
+                        "flag": "hs_assault_begun"
+                      }
+                    ],
+                    "then": [
+                      {
+                        "type": "setZoneState",
+                        "zone": "hellscar",
+                        "state": "combined_assault"
+                      }
+                    ],
+                    "else": [
+                      {
+                        "type": "if",
+                        "conditions": [
+                          {
+                            "type": "flag",
+                            "flag": "hs_moot_sworn"
+                          }
+                        ],
+                        "then": [
+                          {
+                            "type": "setZoneState",
+                            "zone": "hellscar",
+                            "state": "uneasy_alliance"
+                          }
+                        ],
+                        "else": [
+                          {
+                            "type": "if",
+                            "conditions": [
+                              {
+                                "type": "flag",
+                                "flag": "hs_act1_done"
+                              }
+                            ],
+                            "then": [
+                              {
+                                "type": "setZoneState",
+                                "zone": "hellscar",
+                                "state": "old_grudges"
+                              }
+                            ],
+                            "else": [
+                              {
+                                "type": "setZoneState",
+                                "zone": "hellscar",
+                                "state": "smouldering_coast"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
       }
     ]
   },
@@ -501,6 +674,1822 @@
     ],
     "objects": [
       "hs_lighthouse_lamp"
+    ]
+  },
+  {
+    "zone": "hellscar",
+    "id": "hs_reedmire",
+    "name": "The Reedmire",
+    "icon": "🌾",
+    "description": "The lizardfolk marsh: reed beds taller than a man, warm brown channels, stilt villages on the water and egg-mounds on every island. The water is warmer than it should be, and in places it steams.",
+    "emptyText": "Reeds hiss in the warm wind. Somewhere, a heron, or a lizardfolk sentry pretending to be one.",
+    "connections": [
+      {
+        "id": "hs_ember_coast",
+        "distance": 5
+      },
+      {
+        "id": "hs_blackwater_fens",
+        "distance": 2
+      },
+      {
+        "id": "hs_reedwalker_nesthold",
+        "distance": 1
+      },
+      {
+        "id": "hs_egg_pools",
+        "distance": 2
+      },
+      {
+        "id": "hs_speaking_stones",
+        "distance": 2
+      }
+    ],
+    "encounters": [
+      {
+        "id": "hs_path_nesthold",
+        "weight": 4
+      },
+      {
+        "id": "hs_path_egg_pools",
+        "weight": 2
+      },
+      {
+        "id": "hs_path_speaking_stones",
+        "weight": 2
+      },
+      {
+        "id": "hs_path_fens",
+        "weight": 3
+      },
+      {
+        "id": "hs_path_reed_coast",
+        "weight": 2
+      },
+      {
+        "id": "hs_reed_beasts",
+        "weight": 5
+      },
+      {
+        "id": "hs_reed_imp_raid",
+        "weight": 5
+      },
+      {
+        "id": "hs_reed_renegades",
+        "weight": 3
+      },
+      {
+        "id": "hs_reed_forage",
+        "weight": 5
+      },
+      {
+        "id": "hs_reed_fishing",
+        "weight": 5
+      },
+      {
+        "id": "hs_reed_clay",
+        "weight": 3
+      },
+      {
+        "id": "hs_reed_sinking_channel",
+        "weight": 3
+      },
+      {
+        "id": "hs_reed_steaming_shallows",
+        "weight": 3
+      },
+      {
+        "id": "hs_reed_fisher_family",
+        "weight": 3
+      },
+      {
+        "id": "hs_reed_heron_shrine",
+        "weight": 3
+      },
+      {
+        "id": "hs_reed_dead_child",
+        "weight": 3
+      },
+      {
+        "id": "hs_reed_elf_spy",
+        "weight": 3
+      },
+      {
+        "id": "hs_reed_stilt_trader",
+        "weight": 3
+      },
+      {
+        "id": "hs_reed_camp",
+        "weight": 3
+      },
+      {
+        "id": "hs_reed_cache",
+        "weight": 1
+      },
+      {
+        "id": "hs_reed_dead_walk",
+        "weight": 3,
+        "conditions": [
+          {
+            "type": "zoneState",
+            "zone": "hellscar",
+            "states": [
+              "smouldering_coast",
+              "old_grudges"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "hs_reed_burning",
+        "weight": 4,
+        "conditions": [
+          {
+            "type": "zoneState",
+            "zone": "hellscar",
+            "states": [
+              "coast_burns"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "hs_reed_hatchlings",
+        "weight": 3
+      }
+    ],
+    "hooks": [
+      {
+        "id": "hs_burn_start",
+        "on": "enter",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "hs_rift_open"
+          },
+          {
+            "type": "factionStat",
+            "faction": "hellscar_front",
+            "stat": "pressure",
+            "min": 100
+          },
+          {
+            "type": "not",
+            "conditions": [
+              {
+                "type": "zoneState",
+                "zone": "hellscar",
+                "states": [
+                  "coast_burns"
+                ]
+              }
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "type": "setZoneState",
+            "zone": "hellscar",
+            "state": "coast_burns"
+          }
+        ]
+      },
+      {
+        "id": "hs_burn_end",
+        "on": "enter",
+        "conditions": [
+          {
+            "type": "zoneState",
+            "zone": "hellscar",
+            "states": [
+              "coast_burns"
+            ]
+          },
+          {
+            "type": "factionStat",
+            "faction": "hellscar_front",
+            "stat": "pressure",
+            "max": 59
+          }
+        ],
+        "effects": [
+          {
+            "type": "text",
+            "text": "The fires along the coast are dying down. The demons have been pushed back, for now."
+          },
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "flag",
+                "flag": "hs_sealed_now"
+              }
+            ],
+            "then": [
+              {
+                "type": "setZoneState",
+                "zone": "hellscar",
+                "state": "the_sealing"
+              }
+            ],
+            "else": [
+              {
+                "type": "if",
+                "conditions": [
+                  {
+                    "type": "flag",
+                    "flag": "hs_gate_held"
+                  }
+                ],
+                "then": [
+                  {
+                    "type": "setZoneState",
+                    "zone": "hellscar",
+                    "state": "the_descent"
+                  }
+                ],
+                "else": [
+                  {
+                    "type": "if",
+                    "conditions": [
+                      {
+                        "type": "flag",
+                        "flag": "hs_assault_begun"
+                      }
+                    ],
+                    "then": [
+                      {
+                        "type": "setZoneState",
+                        "zone": "hellscar",
+                        "state": "combined_assault"
+                      }
+                    ],
+                    "else": [
+                      {
+                        "type": "if",
+                        "conditions": [
+                          {
+                            "type": "flag",
+                            "flag": "hs_moot_sworn"
+                          }
+                        ],
+                        "then": [
+                          {
+                            "type": "setZoneState",
+                            "zone": "hellscar",
+                            "state": "uneasy_alliance"
+                          }
+                        ],
+                        "else": [
+                          {
+                            "type": "if",
+                            "conditions": [
+                              {
+                                "type": "flag",
+                                "flag": "hs_act1_done"
+                              }
+                            ],
+                            "then": [
+                              {
+                                "type": "setZoneState",
+                                "zone": "hellscar",
+                                "state": "old_grudges"
+                              }
+                            ],
+                            "else": [
+                              {
+                                "type": "setZoneState",
+                                "zone": "hellscar",
+                                "state": "smouldering_coast"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "zone": "hellscar",
+    "id": "hs_reedwalker_nesthold",
+    "name": "Reedwalker Nesthold",
+    "icon": "🛖",
+    "explorable": false,
+    "sanctuary": true,
+    "description": "The great stilt-village of the Reedwalker clan: domed reed halls on platforms over the water, linked by rope bridges, with the Council House at the centre under a roof of green turtle-shells. Fishing nets dry on every rail.",
+    "connections": [
+      {
+        "id": "hs_reedmire",
+        "distance": 1,
+        "alwaysAvailable": true
+      }
+    ],
+    "npcs": [
+      "elder_mother_hessra",
+      "hizard_home",
+      "smith_kesh",
+      "quartermaster_ulla"
+    ],
+    "objects": [
+      "hs_council_house",
+      "hs_nesthold_hearth"
+    ]
+  },
+  {
+    "zone": "hellscar",
+    "id": "hs_egg_pools",
+    "name": "The Egg Pools",
+    "icon": "🥚",
+    "explorable": false,
+    "description": "Warm, still pools in a ring of standing reeds, where the clans lay their eggs in mounds of grey clay. Egg-wardens sit by every mound. Strangers are not welcome, and lately the pools are too warm.",
+    "connections": [
+      {
+        "id": "hs_reedmire",
+        "distance": 2,
+        "alwaysAvailable": true
+      }
+    ],
+    "npcs": [
+      "egg_warden_tsa"
+    ],
+    "objects": [
+      "hs_egg_mounds"
+    ]
+  },
+  {
+    "zone": "hellscar",
+    "id": "hs_speaking_stones",
+    "name": "The Speaking Stones",
+    "icon": "🗿",
+    "explorable": false,
+    "description": "A ring of tall green stones on an island in the Reedmire, each carved with a clan's laws. Here the clans make oaths, judgements and amends. One plinth stands empty: the Reedwalkers' stone, stolen nine years ago.",
+    "connections": [
+      {
+        "id": "hs_reedmire",
+        "distance": 2,
+        "alwaysAvailable": true
+      }
+    ],
+    "objects": [
+      "hs_speaking_ring"
+    ]
+  },
+  {
+    "zone": "hellscar",
+    "id": "hs_blackwater_fens",
+    "name": "The Blackwater Fens",
+    "icon": "🌫️",
+    "description": "Deep swamp under hanging moss: black water, drowned trees, burial islands with reed coffins on stilts, and mist that never lifts. The marsh dead have been walking here since the rift opened.",
+    "emptyText": "Black water, white mist, and a splash somewhere behind.",
+    "connections": [
+      {
+        "id": "hs_reedmire",
+        "distance": 2
+      },
+      {
+        "id": "hs_basalt_steps",
+        "distance": 5
+      },
+      {
+        "id": "hs_sunken_eye_lodge",
+        "distance": 1
+      },
+      {
+        "id": "hs_drowned_shrine",
+        "distance": 3
+      },
+      {
+        "id": "hs_bone_islands",
+        "distance": 4
+      }
+    ],
+    "encounters": [
+      {
+        "id": "hs_path_lodge",
+        "weight": 4
+      },
+      {
+        "id": "hs_path_shrine",
+        "weight": 2
+      },
+      {
+        "id": "hs_path_bone_islands",
+        "weight": 2
+      },
+      {
+        "id": "hs_path_basalt",
+        "weight": 3
+      },
+      {
+        "id": "hs_fen_dead_rise",
+        "weight": 5
+      },
+      {
+        "id": "hs_fen_beasts",
+        "weight": 3
+      },
+      {
+        "id": "hs_fen_covenant",
+        "weight": 5
+      },
+      {
+        "id": "hs_fen_hounds",
+        "weight": 3
+      },
+      {
+        "id": "hs_fen_bogiron",
+        "weight": 5
+      },
+      {
+        "id": "hs_fen_fishing",
+        "weight": 5
+      },
+      {
+        "id": "hs_fen_herbs",
+        "weight": 5
+      },
+      {
+        "id": "hs_fen_burial_goods",
+        "weight": 3
+      },
+      {
+        "id": "hs_fen_mist",
+        "weight": 3
+      },
+      {
+        "id": "hs_fen_drowned_bridge",
+        "weight": 3
+      },
+      {
+        "id": "hs_fen_wailing",
+        "weight": 3
+      },
+      {
+        "id": "hs_fen_shaman_rite",
+        "weight": 3
+      },
+      {
+        "id": "hs_fen_ash_marks",
+        "weight": 3
+      },
+      {
+        "id": "hs_fen_camp",
+        "weight": 3
+      },
+      {
+        "id": "hs_fen_cache",
+        "weight": 1
+      },
+      {
+        "id": "hs_fen_burning_dead",
+        "weight": 4,
+        "conditions": [
+          {
+            "type": "zoneState",
+            "zone": "hellscar",
+            "states": [
+              "coast_burns"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "hs_fen_ferryman",
+        "weight": 3
+      }
+    ],
+    "hooks": [
+      {
+        "id": "hs_burn_start",
+        "on": "enter",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "hs_rift_open"
+          },
+          {
+            "type": "factionStat",
+            "faction": "hellscar_front",
+            "stat": "pressure",
+            "min": 100
+          },
+          {
+            "type": "not",
+            "conditions": [
+              {
+                "type": "zoneState",
+                "zone": "hellscar",
+                "states": [
+                  "coast_burns"
+                ]
+              }
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "type": "setZoneState",
+            "zone": "hellscar",
+            "state": "coast_burns"
+          }
+        ]
+      },
+      {
+        "id": "hs_burn_end",
+        "on": "enter",
+        "conditions": [
+          {
+            "type": "zoneState",
+            "zone": "hellscar",
+            "states": [
+              "coast_burns"
+            ]
+          },
+          {
+            "type": "factionStat",
+            "faction": "hellscar_front",
+            "stat": "pressure",
+            "max": 59
+          }
+        ],
+        "effects": [
+          {
+            "type": "text",
+            "text": "The fires along the coast are dying down. The demons have been pushed back, for now."
+          },
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "flag",
+                "flag": "hs_sealed_now"
+              }
+            ],
+            "then": [
+              {
+                "type": "setZoneState",
+                "zone": "hellscar",
+                "state": "the_sealing"
+              }
+            ],
+            "else": [
+              {
+                "type": "if",
+                "conditions": [
+                  {
+                    "type": "flag",
+                    "flag": "hs_gate_held"
+                  }
+                ],
+                "then": [
+                  {
+                    "type": "setZoneState",
+                    "zone": "hellscar",
+                    "state": "the_descent"
+                  }
+                ],
+                "else": [
+                  {
+                    "type": "if",
+                    "conditions": [
+                      {
+                        "type": "flag",
+                        "flag": "hs_assault_begun"
+                      }
+                    ],
+                    "then": [
+                      {
+                        "type": "setZoneState",
+                        "zone": "hellscar",
+                        "state": "combined_assault"
+                      }
+                    ],
+                    "else": [
+                      {
+                        "type": "if",
+                        "conditions": [
+                          {
+                            "type": "flag",
+                            "flag": "hs_moot_sworn"
+                          }
+                        ],
+                        "then": [
+                          {
+                            "type": "setZoneState",
+                            "zone": "hellscar",
+                            "state": "uneasy_alliance"
+                          }
+                        ],
+                        "else": [
+                          {
+                            "type": "if",
+                            "conditions": [
+                              {
+                                "type": "flag",
+                                "flag": "hs_act1_done"
+                              }
+                            ],
+                            "then": [
+                              {
+                                "type": "setZoneState",
+                                "zone": "hellscar",
+                                "state": "old_grudges"
+                              }
+                            ],
+                            "else": [
+                              {
+                                "type": "setZoneState",
+                                "zone": "hellscar",
+                                "state": "smouldering_coast"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "zone": "hellscar",
+    "id": "hs_sunken_eye_lodge",
+    "name": "The Sunken Eye Lodge",
+    "icon": "👁️",
+    "explorable": false,
+    "description": "A long hall on stilts over the black water, hung with bone charms and drowned pearls, where the Sunken Eye shamans speak with the dead. A fire burns in the middle that gives no smoke.",
+    "connections": [
+      {
+        "id": "hs_blackwater_fens",
+        "distance": 1,
+        "alwaysAvailable": true
+      }
+    ],
+    "npcs": [
+      "seer_ossk",
+      "bonecarver_vess"
+    ],
+    "objects": [
+      "hs_spirit_fire"
+    ]
+  },
+  {
+    "zone": "hellscar",
+    "id": "hs_drowned_shrine",
+    "name": "The Drowned Shrine",
+    "icon": "⛩️",
+    "explorable": false,
+    "description": "An ancient shrine half sunk in the fen, its carved pillars leaning. The clans say the first Egg-Keeper is buried under it. The water around it is cold, when all the rest is warm.",
+    "connections": [
+      {
+        "id": "hs_blackwater_fens",
+        "distance": 3,
+        "alwaysAvailable": true
+      }
+    ],
+    "objects": [
+      "hs_shrine_altar"
+    ]
+  },
+  {
+    "zone": "hellscar",
+    "id": "hs_bone_islands",
+    "name": "The Bone Islands",
+    "icon": "💀",
+    "explorable": false,
+    "description": "The clans' oldest burial islands, a dozen humps of earth and bone in the deepest part of the fen. Something enormous moves under the water here.",
+    "connections": [
+      {
+        "id": "hs_blackwater_fens",
+        "distance": 4,
+        "alwaysAvailable": true
+      }
+    ],
+    "objects": [
+      "hs_fen_king_pool"
+    ]
+  },
+  {
+    "zone": "hellscar",
+    "id": "hs_basalt_steps",
+    "name": "The Basalt Steps",
+    "icon": "🌋",
+    "description": "Terrace after terrace of cooling black lava climbing toward the red sky, cut by geysers, obsidian ridges and hot springs. From the top step the Hellscar is plain to see. Ironjaw warriors hold every ridge.",
+    "emptyText": "Steam, black rock, and the ground grumbling underfoot.",
+    "connections": [
+      {
+        "id": "hs_blackwater_fens",
+        "distance": 5
+      },
+      {
+        "id": "hs_ironjaw_warcamp",
+        "distance": 1
+      },
+      {
+        "id": "hs_proving_pit",
+        "distance": 2
+      },
+      {
+        "id": "hs_obsidian_quarry",
+        "distance": 3
+      }
+    ],
+    "encounters": [
+      {
+        "id": "hs_path_warcamp",
+        "weight": 4
+      },
+      {
+        "id": "hs_path_proving_pit",
+        "weight": 2
+      },
+      {
+        "id": "hs_path_quarry",
+        "weight": 2
+      },
+      {
+        "id": "hs_path_steps_fens",
+        "weight": 3
+      },
+      {
+        "id": "hs_basalt_beasts",
+        "weight": 5
+      },
+      {
+        "id": "hs_basalt_legion_scouts",
+        "weight": 5
+      },
+      {
+        "id": "hs_basalt_brimstone",
+        "weight": 5
+      },
+      {
+        "id": "hs_basalt_hounds",
+        "weight": 3
+      },
+      {
+        "id": "hs_basalt_mining",
+        "weight": 5
+      },
+      {
+        "id": "hs_basalt_vents",
+        "weight": 5
+      },
+      {
+        "id": "hs_basalt_springs",
+        "weight": 3
+      },
+      {
+        "id": "hs_basalt_climb",
+        "weight": 3
+      },
+      {
+        "id": "hs_basalt_lava_tube",
+        "weight": 3
+      },
+      {
+        "id": "hs_basalt_ironjaw_patrol",
+        "weight": 3
+      },
+      {
+        "id": "hs_basalt_lookout",
+        "weight": 3
+      },
+      {
+        "id": "hs_basalt_hot_spring",
+        "weight": 3
+      },
+      {
+        "id": "hs_basalt_camp",
+        "weight": 3
+      },
+      {
+        "id": "hs_basalt_cache",
+        "weight": 1
+      },
+      {
+        "id": "hs_basalt_legion_push",
+        "weight": 4,
+        "conditions": [
+          {
+            "type": "zoneState",
+            "zone": "hellscar",
+            "states": [
+              "coast_burns",
+              "combined_assault"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "hs_basalt_drake_nest",
+        "weight": 3
+      },
+      {
+        "id": "hs_basalt_ironjaw_hunters",
+        "weight": 3
+      },
+      {
+        "id": "hs_ridge_lookout",
+        "weight": 30,
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "hs_wound_in_world",
+            "status": "active"
+          },
+          {
+            "type": "notSeen",
+            "encounter": "hs_ridge_lookout"
+          }
+        ]
+      }
+    ],
+    "hooks": [
+      {
+        "id": "hs_burn_start",
+        "on": "enter",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "hs_rift_open"
+          },
+          {
+            "type": "factionStat",
+            "faction": "hellscar_front",
+            "stat": "pressure",
+            "min": 100
+          },
+          {
+            "type": "not",
+            "conditions": [
+              {
+                "type": "zoneState",
+                "zone": "hellscar",
+                "states": [
+                  "coast_burns"
+                ]
+              }
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "type": "setZoneState",
+            "zone": "hellscar",
+            "state": "coast_burns"
+          }
+        ]
+      },
+      {
+        "id": "hs_burn_end",
+        "on": "enter",
+        "conditions": [
+          {
+            "type": "zoneState",
+            "zone": "hellscar",
+            "states": [
+              "coast_burns"
+            ]
+          },
+          {
+            "type": "factionStat",
+            "faction": "hellscar_front",
+            "stat": "pressure",
+            "max": 59
+          }
+        ],
+        "effects": [
+          {
+            "type": "text",
+            "text": "The fires along the coast are dying down. The demons have been pushed back, for now."
+          },
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "flag",
+                "flag": "hs_sealed_now"
+              }
+            ],
+            "then": [
+              {
+                "type": "setZoneState",
+                "zone": "hellscar",
+                "state": "the_sealing"
+              }
+            ],
+            "else": [
+              {
+                "type": "if",
+                "conditions": [
+                  {
+                    "type": "flag",
+                    "flag": "hs_gate_held"
+                  }
+                ],
+                "then": [
+                  {
+                    "type": "setZoneState",
+                    "zone": "hellscar",
+                    "state": "the_descent"
+                  }
+                ],
+                "else": [
+                  {
+                    "type": "if",
+                    "conditions": [
+                      {
+                        "type": "flag",
+                        "flag": "hs_assault_begun"
+                      }
+                    ],
+                    "then": [
+                      {
+                        "type": "setZoneState",
+                        "zone": "hellscar",
+                        "state": "combined_assault"
+                      }
+                    ],
+                    "else": [
+                      {
+                        "type": "if",
+                        "conditions": [
+                          {
+                            "type": "flag",
+                            "flag": "hs_moot_sworn"
+                          }
+                        ],
+                        "then": [
+                          {
+                            "type": "setZoneState",
+                            "zone": "hellscar",
+                            "state": "uneasy_alliance"
+                          }
+                        ],
+                        "else": [
+                          {
+                            "type": "if",
+                            "conditions": [
+                              {
+                                "type": "flag",
+                                "flag": "hs_act1_done"
+                              }
+                            ],
+                            "then": [
+                              {
+                                "type": "setZoneState",
+                                "zone": "hellscar",
+                                "state": "old_grudges"
+                              }
+                            ],
+                            "else": [
+                              {
+                                "type": "setZoneState",
+                                "zone": "hellscar",
+                                "state": "smouldering_coast"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "zone": "hellscar",
+    "id": "hs_ironjaw_warcamp",
+    "name": "Ironjaw Warcamp",
+    "icon": "⛺",
+    "explorable": false,
+    "description": "The Ironjaw clan's war camp on a high step: hide tents, weapon racks of obsidian and bone, and warriors sparring in every open space. Warlord Thask's tent flies a banner of a black jawbone.",
+    "connections": [
+      {
+        "id": "hs_basalt_steps",
+        "distance": 1,
+        "alwaysAvailable": true
+      }
+    ],
+    "npcs": [
+      "warlord_thask",
+      "armsmaster_grul"
+    ],
+    "objects": [
+      "hs_war_drums"
+    ]
+  },
+  {
+    "zone": "hellscar",
+    "id": "hs_proving_pit",
+    "name": "The Proving Pit",
+    "icon": "🏟️",
+    "explorable": false,
+    "description": "A round pit cut into the basalt, ringed with stone benches. The Ironjaw prove themselves here, and outsiders who want the clan's respect must do the same.",
+    "connections": [
+      {
+        "id": "hs_basalt_steps",
+        "distance": 2,
+        "alwaysAvailable": true
+      }
+    ],
+    "objects": [
+      "hs_pit_gate"
+    ]
+  },
+  {
+    "zone": "hellscar",
+    "id": "hs_obsidian_quarry",
+    "name": "The Obsidian Quarry",
+    "icon": "⛏️",
+    "explorable": false,
+    "description": "A glittering black quarry where the Ironjaw cut obsidian for blades. Brimstone vents have opened in its floor since the rift.",
+    "connections": [
+      {
+        "id": "hs_basalt_steps",
+        "distance": 3,
+        "alwaysAvailable": true
+      }
+    ],
+    "objects": [
+      "hs_quarry_face"
+    ]
+  },
+  {
+    "zone": "hellscar",
+    "id": "hs_moonshadow_wood",
+    "name": "Moonshadow Wood",
+    "icon": "🌙",
+    "description": "A forest of silver-barked trees that glow softly at night, carpeted with pale ferns. Moon elf waystones mark the paths, and the elves' sentinels watch from the branches. Even here the air smells faintly of smoke.",
+    "emptyText": "Silver bark, pale fern, and a feeling of being watched.",
+    "connections": [
+      {
+        "id": "hs_ember_coast",
+        "distance": 8
+      },
+      {
+        "id": "hs_lunareth",
+        "distance": 2
+      },
+      {
+        "id": "hs_moonwell",
+        "distance": 2
+      },
+      {
+        "id": "hs_thornward_watch",
+        "distance": 3
+      },
+      {
+        "id": "hs_glade_of_pale_moths",
+        "distance": 3
+      }
+    ],
+    "encounters": [
+      {
+        "id": "hs_path_moonwell",
+        "weight": 3
+      },
+      {
+        "id": "hs_path_thornward",
+        "weight": 2
+      },
+      {
+        "id": "hs_path_glade",
+        "weight": 2
+      },
+      {
+        "id": "hs_path_lunareth",
+        "weight": 4
+      },
+      {
+        "id": "hs_path_moon_coast",
+        "weight": 2
+      },
+      {
+        "id": "hs_moon_beasts",
+        "weight": 5
+      },
+      {
+        "id": "hs_moon_imps",
+        "weight": 5
+      },
+      {
+        "id": "hs_moon_zealots",
+        "weight": 3
+      },
+      {
+        "id": "hs_moon_tempters",
+        "weight": 3
+      },
+      {
+        "id": "hs_moon_lumber",
+        "weight": 5
+      },
+      {
+        "id": "hs_moon_forage",
+        "weight": 5
+      },
+      {
+        "id": "hs_moon_herbs",
+        "weight": 3
+      },
+      {
+        "id": "hs_moon_waystones",
+        "weight": 3
+      },
+      {
+        "id": "hs_moon_spider_webs",
+        "weight": 3
+      },
+      {
+        "id": "hs_moon_sentinel",
+        "weight": 3
+      },
+      {
+        "id": "hs_moon_shrine",
+        "weight": 3
+      },
+      {
+        "id": "hs_moon_burned_grove",
+        "weight": 3
+      },
+      {
+        "id": "hs_moon_lizard_raider",
+        "weight": 3
+      },
+      {
+        "id": "hs_moon_camp",
+        "weight": 3
+      },
+      {
+        "id": "hs_moon_cache",
+        "weight": 1
+      },
+      {
+        "id": "hs_moon_burning",
+        "weight": 4,
+        "conditions": [
+          {
+            "type": "zoneState",
+            "zone": "hellscar",
+            "states": [
+              "coast_burns"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "hs_moon_full_moon",
+        "weight": 3,
+        "conditions": [
+          {
+            "type": "moon",
+            "phases": [
+              "full"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "hs_moon_owl",
+        "weight": 3
+      },
+      {
+        "id": "hs_chart_thieves",
+        "weight": 25,
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "hs_lost_chart",
+            "status": "active"
+          },
+          {
+            "type": "lacksItem",
+            "item": "starwright_chart"
+          }
+        ]
+      }
+    ],
+    "hooks": [
+      {
+        "id": "hs_burn_start",
+        "on": "enter",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "hs_rift_open"
+          },
+          {
+            "type": "factionStat",
+            "faction": "hellscar_front",
+            "stat": "pressure",
+            "min": 100
+          },
+          {
+            "type": "not",
+            "conditions": [
+              {
+                "type": "zoneState",
+                "zone": "hellscar",
+                "states": [
+                  "coast_burns"
+                ]
+              }
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "type": "setZoneState",
+            "zone": "hellscar",
+            "state": "coast_burns"
+          }
+        ]
+      },
+      {
+        "id": "hs_burn_end",
+        "on": "enter",
+        "conditions": [
+          {
+            "type": "zoneState",
+            "zone": "hellscar",
+            "states": [
+              "coast_burns"
+            ]
+          },
+          {
+            "type": "factionStat",
+            "faction": "hellscar_front",
+            "stat": "pressure",
+            "max": 59
+          }
+        ],
+        "effects": [
+          {
+            "type": "text",
+            "text": "The fires along the coast are dying down. The demons have been pushed back, for now."
+          },
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "flag",
+                "flag": "hs_sealed_now"
+              }
+            ],
+            "then": [
+              {
+                "type": "setZoneState",
+                "zone": "hellscar",
+                "state": "the_sealing"
+              }
+            ],
+            "else": [
+              {
+                "type": "if",
+                "conditions": [
+                  {
+                    "type": "flag",
+                    "flag": "hs_gate_held"
+                  }
+                ],
+                "then": [
+                  {
+                    "type": "setZoneState",
+                    "zone": "hellscar",
+                    "state": "the_descent"
+                  }
+                ],
+                "else": [
+                  {
+                    "type": "if",
+                    "conditions": [
+                      {
+                        "type": "flag",
+                        "flag": "hs_assault_begun"
+                      }
+                    ],
+                    "then": [
+                      {
+                        "type": "setZoneState",
+                        "zone": "hellscar",
+                        "state": "combined_assault"
+                      }
+                    ],
+                    "else": [
+                      {
+                        "type": "if",
+                        "conditions": [
+                          {
+                            "type": "flag",
+                            "flag": "hs_moot_sworn"
+                          }
+                        ],
+                        "then": [
+                          {
+                            "type": "setZoneState",
+                            "zone": "hellscar",
+                            "state": "uneasy_alliance"
+                          }
+                        ],
+                        "else": [
+                          {
+                            "type": "if",
+                            "conditions": [
+                              {
+                                "type": "flag",
+                                "flag": "hs_act1_done"
+                              }
+                            ],
+                            "then": [
+                              {
+                                "type": "setZoneState",
+                                "zone": "hellscar",
+                                "state": "old_grudges"
+                              }
+                            ],
+                            "else": [
+                              {
+                                "type": "setZoneState",
+                                "zone": "hellscar",
+                                "state": "smouldering_coast"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "zone": "hellscar",
+    "id": "hs_moonwell",
+    "name": "The Moonwell",
+    "icon": "💧",
+    "explorable": false,
+    "sanctuary": true,
+    "description": "A spring in a ring of white stones, so still and clear that the moon lives in it even at noon. The elves come here to pray, to heal and to make amends. Travellers may rest under its protection.",
+    "connections": [
+      {
+        "id": "hs_moonshadow_wood",
+        "distance": 2,
+        "alwaysAvailable": true
+      }
+    ],
+    "npcs": [
+      "wellkeeper_ithiel"
+    ],
+    "objects": [
+      "hs_moonwell_pool"
+    ]
+  },
+  {
+    "zone": "hellscar",
+    "id": "hs_thornward_watch",
+    "name": "The Thornward Watch",
+    "icon": "🏰",
+    "explorable": false,
+    "description": "A new fort of white stone built beside the black ruins of old Thornward, on the border facing the clans. Prince Aelith's war party is quartered here.",
+    "connections": [
+      {
+        "id": "hs_moonshadow_wood",
+        "distance": 3,
+        "alwaysAvailable": true
+      }
+    ],
+    "npcs": [
+      "prince_aelith",
+      "captain_naeryn"
+    ],
+    "objects": [
+      "hs_thornward_ruins"
+    ]
+  },
+  {
+    "zone": "hellscar",
+    "id": "hs_glade_of_pale_moths",
+    "name": "The Glade of Pale Moths",
+    "icon": "🦋",
+    "explorable": false,
+    "description": "A hidden clearing on the border where thousands of pale moths gather on the ferns at dusk. Nobody comes here, which is exactly why some people do.",
+    "connections": [
+      {
+        "id": "hs_moonshadow_wood",
+        "distance": 3,
+        "alwaysAvailable": true
+      }
+    ],
+    "npcs": [
+      "sserin",
+      "lirael"
+    ],
+    "objects": [
+      "hs_moth_glade"
+    ]
+  },
+  {
+    "zone": "hellscar",
+    "id": "hs_lunareth",
+    "name": "Lunareth",
+    "icon": "🏛️",
+    "description": "The moon elves' city of white stone terraces on a cliff over the sea: colonnades, hanging gardens, star-towers, and silver lamps that are never lit by day. It is very quiet, very old, and very watchful.",
+    "emptyText": "White stone, silver lamps, and elves who do not quite look at strangers.",
+    "connections": [
+      {
+        "id": "hs_moonshadow_wood",
+        "distance": 2
+      },
+      {
+        "id": "hs_hall_of_the_silver_moon",
+        "distance": 1
+      },
+      {
+        "id": "hs_starwright_academy",
+        "distance": 1
+      },
+      {
+        "id": "hs_night_market",
+        "distance": 1
+      },
+      {
+        "id": "hs_tomb_of_the_binding",
+        "distance": 3
+      }
+    ],
+    "encounters": [
+      {
+        "id": "hs_path_hall",
+        "weight": 4
+      },
+      {
+        "id": "hs_path_academy",
+        "weight": 3
+      },
+      {
+        "id": "hs_path_night_market",
+        "weight": 3
+      },
+      {
+        "id": "hs_path_tomb",
+        "weight": 2
+      },
+      {
+        "id": "hs_path_lunareth_wood",
+        "weight": 3
+      },
+      {
+        "id": "hs_lun_covenant_cell",
+        "weight": 1
+      },
+      {
+        "id": "hs_lun_cliff_mining",
+        "weight": 3
+      },
+      {
+        "id": "hs_lun_gardens",
+        "weight": 5
+      },
+      {
+        "id": "hs_lun_shore",
+        "weight": 3
+      },
+      {
+        "id": "hs_lun_etiquette",
+        "weight": 3
+      },
+      {
+        "id": "hs_lun_star_puzzle",
+        "weight": 3
+      },
+      {
+        "id": "hs_lun_poet",
+        "weight": 5
+      },
+      {
+        "id": "hs_lun_refugees",
+        "weight": 5
+      },
+      {
+        "id": "hs_lun_guard",
+        "weight": 5
+      },
+      {
+        "id": "hs_lun_moon_gazer",
+        "weight": 5
+      },
+      {
+        "id": "hs_lun_silk_thief",
+        "weight": 3
+      },
+      {
+        "id": "hs_lun_herald_cry",
+        "weight": 5
+      },
+      {
+        "id": "hs_lun_market_crier",
+        "weight": 5
+      },
+      {
+        "id": "hs_lun_starwright_errand",
+        "weight": 3
+      },
+      {
+        "id": "hs_lun_clan_envoy",
+        "weight": 3,
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "hs_two_doors",
+            "status": "done"
+          }
+        ]
+      },
+      {
+        "id": "hs_lun_recruit_exile",
+        "weight": 2,
+        "conditions": [
+          {
+            "type": "chance",
+            "chance": 0.3
+          },
+          {
+            "type": "quest",
+            "quest": "hs_two_doors",
+            "status": "done"
+          }
+        ]
+      },
+      {
+        "id": "hs_lun_library",
+        "weight": 5
+      },
+      {
+        "id": "hs_lun_duel",
+        "weight": 3
+      }
+    ],
+    "hooks": [
+      {
+        "id": "hs_burn_start",
+        "on": "enter",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "hs_rift_open"
+          },
+          {
+            "type": "factionStat",
+            "faction": "hellscar_front",
+            "stat": "pressure",
+            "min": 100
+          },
+          {
+            "type": "not",
+            "conditions": [
+              {
+                "type": "zoneState",
+                "zone": "hellscar",
+                "states": [
+                  "coast_burns"
+                ]
+              }
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "type": "setZoneState",
+            "zone": "hellscar",
+            "state": "coast_burns"
+          }
+        ]
+      },
+      {
+        "id": "hs_burn_end",
+        "on": "enter",
+        "conditions": [
+          {
+            "type": "zoneState",
+            "zone": "hellscar",
+            "states": [
+              "coast_burns"
+            ]
+          },
+          {
+            "type": "factionStat",
+            "faction": "hellscar_front",
+            "stat": "pressure",
+            "max": 59
+          }
+        ],
+        "effects": [
+          {
+            "type": "text",
+            "text": "The fires along the coast are dying down. The demons have been pushed back, for now."
+          },
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "flag",
+                "flag": "hs_sealed_now"
+              }
+            ],
+            "then": [
+              {
+                "type": "setZoneState",
+                "zone": "hellscar",
+                "state": "the_sealing"
+              }
+            ],
+            "else": [
+              {
+                "type": "if",
+                "conditions": [
+                  {
+                    "type": "flag",
+                    "flag": "hs_gate_held"
+                  }
+                ],
+                "then": [
+                  {
+                    "type": "setZoneState",
+                    "zone": "hellscar",
+                    "state": "the_descent"
+                  }
+                ],
+                "else": [
+                  {
+                    "type": "if",
+                    "conditions": [
+                      {
+                        "type": "flag",
+                        "flag": "hs_assault_begun"
+                      }
+                    ],
+                    "then": [
+                      {
+                        "type": "setZoneState",
+                        "zone": "hellscar",
+                        "state": "combined_assault"
+                      }
+                    ],
+                    "else": [
+                      {
+                        "type": "if",
+                        "conditions": [
+                          {
+                            "type": "flag",
+                            "flag": "hs_moot_sworn"
+                          }
+                        ],
+                        "then": [
+                          {
+                            "type": "setZoneState",
+                            "zone": "hellscar",
+                            "state": "uneasy_alliance"
+                          }
+                        ],
+                        "else": [
+                          {
+                            "type": "if",
+                            "conditions": [
+                              {
+                                "type": "flag",
+                                "flag": "hs_act1_done"
+                              }
+                            ],
+                            "then": [
+                              {
+                                "type": "setZoneState",
+                                "zone": "hellscar",
+                                "state": "old_grudges"
+                              }
+                            ],
+                            "else": [
+                              {
+                                "type": "setZoneState",
+                                "zone": "hellscar",
+                                "state": "smouldering_coast"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "zone": "hellscar",
+    "id": "hs_hall_of_the_silver_moon",
+    "name": "Hall of the Silver Moon",
+    "icon": "🌕",
+    "explorable": false,
+    "description": "The Silver Court's throne-hall: a round chamber open to the sky, its floor a great silver mosaic of the moon. The High Moonwarden holds court here at night.",
+    "connections": [
+      {
+        "id": "hs_lunareth",
+        "distance": 1,
+        "alwaysAvailable": true
+      }
+    ],
+    "npcs": [
+      "moonwarden_seravael",
+      "herald_cassiel"
+    ],
+    "objects": [
+      "hs_silver_mosaic"
+    ]
+  },
+  {
+    "zone": "hellscar",
+    "id": "hs_starwright_academy",
+    "name": "The Starwright Academy",
+    "icon": "🔭",
+    "explorable": false,
+    "description": "A white tower of star-maps and brass instruments, where the Starwrights chart the moon, the stars and, lately, the rift.",
+    "connections": [
+      {
+        "id": "hs_lunareth",
+        "distance": 1,
+        "alwaysAvailable": true
+      }
+    ],
+    "npcs": [
+      "starwright_imrael"
+    ],
+    "objects": [
+      "hs_great_orrery"
+    ]
+  },
+  {
+    "zone": "hellscar",
+    "id": "hs_night_market",
+    "name": "The Night Market",
+    "icon": "🏮",
+    "explorable": false,
+    "description": "Lunareth's market, which opens at dusk under silver lamps: jewellers, silk-weavers, bowyers and a single nervous trader from Saltfang.",
+    "connections": [
+      {
+        "id": "hs_lunareth",
+        "distance": 1,
+        "alwaysAvailable": true
+      }
+    ],
+    "npcs": [
+      "jeweller_selenne",
+      "bowyer_thalor",
+      "silkweaver_mira"
+    ]
+  },
+  {
+    "zone": "hellscar",
+    "id": "hs_tomb_of_the_binding",
+    "name": "Tomb of the First Binding",
+    "icon": "⚱️",
+    "explorable": false,
+    "description": "A sealed tomb in the cliffs under Lunareth, where the elves who spoke the First Binding are buried. Its doors are carved with an elf and a lizardfolk holding one stone between them. The elves do not talk about that.",
+    "connections": [
+      {
+        "id": "hs_lunareth",
+        "distance": 3,
+        "alwaysAvailable": true
+      }
+    ],
+    "objects": [
+      "hs_tomb_doors"
     ]
   }
 ]

@@ -371,5 +371,1322 @@
         "flag": "hs_fast_voyage"
       }
     ]
+  },
+  {
+    "category": "The Hellscar",
+    "id": "hs_ashes_on_the_tide",
+    "name": "Ashes on the Tide",
+    "icon": "🔥",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "hs_southern_crossing",
+        "status": "done"
+      }
+    ],
+    "description": "Demons raid Saltfang Landing every few nights now. Dela Crane wants {party} on the harbour wall when the alarm bell next rings.",
+    "offerText": "\"They come over the water at dusk. Imps first, then the dogs, then worse. Stay a night. Ring the bell yourself if you have to.\"",
+    "completeText": "Dela looks at the scorched rooftops, and the dead demons in the harbour, and lets out a long breath. \"Saltfang fights for no one,\" she says. \"But it remembers who fights for it.\"",
+    "goals": [
+      {
+        "type": "win",
+        "encounter": "hs_saltfang_raid",
+        "count": 1,
+        "text": "Defend Saltfang when the alarm bell rings (the Harbour Board)"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 3
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 100
+      },
+      {
+        "type": "reputation",
+        "faction": "saltfang_landing",
+        "amount": 300
+      },
+      {
+        "type": "reputation",
+        "faction": "clan_council",
+        "amount": 50
+      },
+      {
+        "type": "reputation",
+        "faction": "silver_court",
+        "amount": 50
+      }
+    ]
+  },
+  {
+    "category": "The Hellscar",
+    "id": "hs_two_doors",
+    "name": "Two Doors",
+    "icon": "🚪",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "hs_ashes_on_the_tide",
+        "status": "done"
+      }
+    ],
+    "description": "Hizard wants the clans to hear {party} out, and Dela Crane has written to the moon elves asking the same. Carry Hizard's greeting-stone to the Clan Council at the Reedwalker Nesthold, and Dela's letter to the Silver Court in the Hall of the Silver Moon. Whoever is visited first will be pleased; the other will notice.",
+    "offerText": "\"Two doors. The clans in the Reedmire, the elves in Lunareth. Both will say no. Knock anyway.\" He presses a painted pebble into {leader}'s hand. \"This is from me. It says: hear them.\"",
+    "completeText": "It is done: two peoples who have not spoken in forty years have each heard that someone wants to speak for both. Neither is pleased about it.",
+    "onAccept": [
+      {
+        "type": "giveItem",
+        "item": "clan_greeting_stone",
+        "count": 1
+      },
+      {
+        "type": "giveItem",
+        "item": "thornward_letter",
+        "count": 1
+      }
+    ],
+    "goals": [
+      {
+        "type": "deliver",
+        "item": "clan_greeting_stone",
+        "location": "hs_reedwalker_nesthold",
+        "button": "🪨 Give the Council the greeting-stone",
+        "deliverText": "Elder-Mother Hessra turns the pebble over in her claws. \"From that one. Hm. We will listen. Today.\"",
+        "effects": [
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "notFlag",
+                "flag": "hs_first_door"
+              }
+            ],
+            "then": [
+              {
+                "type": "setFlag",
+                "flag": "hs_first_door"
+              },
+              {
+                "type": "factionStat",
+                "faction": "silver_court",
+                "stat": "grudge",
+                "amount": 5
+              },
+              {
+                "type": "text",
+                "text": "Word travels fast: the outsiders went to the clans first."
+              }
+            ]
+          },
+          {
+            "type": "reputation",
+            "faction": "clan_council",
+            "amount": 100
+          }
+        ],
+        "text": "Give the greeting-stone to the elders at the Reedwalker Nesthold"
+      },
+      {
+        "type": "deliver",
+        "item": "thornward_letter",
+        "location": "hs_hall_of_the_silver_moon",
+        "button": "✉️ Present the Saltfang letter",
+        "deliverText": "Herald Cassiel reads the letter aloud. The High Moonwarden says nothing for a long time. Then: \"We will listen. Once.\"",
+        "effects": [
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "notFlag",
+                "flag": "hs_first_door"
+              }
+            ],
+            "then": [
+              {
+                "type": "setFlag",
+                "flag": "hs_first_door"
+              },
+              {
+                "type": "factionStat",
+                "faction": "clan_council",
+                "stat": "grudge",
+                "amount": 5
+              },
+              {
+                "type": "text",
+                "text": "Word travels fast: the outsiders went to the elves first."
+              }
+            ]
+          },
+          {
+            "type": "reputation",
+            "faction": "silver_court",
+            "amount": 100
+          }
+        ],
+        "text": "Present the letter at the Hall of the Silver Moon (Lunareth)"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 3
+      },
+      {
+        "type": "setFlag",
+        "flag": "hs_hizard_home"
+      },
+      {
+        "type": "reputation",
+        "faction": "encampment",
+        "amount": 100
+      }
+    ]
+  },
+  {
+    "category": "The Hellscar",
+    "id": "hs_wound_in_world",
+    "name": "The Wound in the World",
+    "icon": "🔥",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "hs_two_doors",
+        "status": "done"
+      }
+    ],
+    "description": "Both peoples have agreed to listen, and nothing more. First they want {party} to see the enemy: a clan scout and an elf scout will meet {party} on the highest of the Basalt Steps, where the Hellscar can be seen.",
+    "offerText": "\"Go and look at it,\" says the voice. \"Then tell us if you still want to talk about peace.\"",
+    "completeText": "\"Now you have seen it.\" A long silence. \"Very well. Prove you can be trusted, and we will hear what you have to say about the others.\"",
+    "goals": [
+      {
+        "type": "encounter",
+        "encounter": "hs_ridge_lookout",
+        "count": 1,
+        "text": "Meet the two scouts on the Basalt Steps and look at the Hellscar"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 3
+      },
+      {
+        "type": "setFlag",
+        "flag": "hs_act1_done"
+      },
+      {
+        "type": "setZoneState",
+        "zone": "hellscar",
+        "state": "old_grudges"
+      },
+      {
+        "type": "reputation",
+        "faction": "clan_council",
+        "amount": 100
+      },
+      {
+        "type": "reputation",
+        "faction": "silver_court",
+        "amount": 100
+      }
+    ]
+  },
+  {
+    "category": "Old Grudges",
+    "id": "hs_speaking_stones_proof",
+    "name": "The Speaking Stones",
+    "icon": "🗿",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "hs_wound_in_world",
+        "status": "done"
+      },
+      {
+        "type": "factionStat",
+        "faction": "clan_council",
+        "stat": "grudge",
+        "max": 59
+      }
+    ],
+    "description": "The Clan Council will trust outsiders who swear the oath of the Speaking Stones. Hessra will hear it at the Stones, on the island in the Reedmire.",
+    "offerText": "\"An oath. At the Stones. In the old words. The Stones will know if you lie.\"",
+    "completeText": "\"So. You are oath-bound to the marsh now. Do not forget it.\" Hessra's blind eyes find {leader} exactly.",
+    "goals": [
+      {
+        "type": "encounter",
+        "encounter": "hs_stones_oath",
+        "count": 1,
+        "text": "Swear the oath at the Speaking Stones"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 3
+      },
+      {
+        "type": "reputation",
+        "faction": "clan_council",
+        "amount": 150
+      }
+    ]
+  },
+  {
+    "category": "Old Grudges",
+    "id": "hs_ironjaws_due",
+    "name": "Ironjaw's Due",
+    "icon": "🥁",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "hs_wound_in_world",
+        "status": "done"
+      },
+      {
+        "type": "factionStat",
+        "faction": "clan_council",
+        "stat": "grudge",
+        "max": 59
+      }
+    ],
+    "description": "Warlord Thask respects only blood. Kill demons on the Basalt Steps and in the Hellscar's shadow, and lay their trophies before the Ironjaw war drums.",
+    "offerText": "\"Talk is wind. Bring me demon horns. Then talk.\"",
+    "completeText": "\"Hm,\" says Thask, which from Thask is a speech.",
+    "inOrder": true,
+    "goals": [
+      {
+        "type": "kill",
+        "race": "demon",
+        "count": 10,
+        "text": "Kill 10 demons"
+      },
+      {
+        "type": "gather",
+        "item": "fiend_horn",
+        "count": 2,
+        "text": "Bring 2 Fiend Horns"
+      },
+      {
+        "type": "encounter",
+        "encounter": "hs_ironjaw_tally",
+        "count": 1,
+        "text": "Lay the trophies before the war drums at the Ironjaw Warcamp"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 3
+      },
+      {
+        "type": "reputation",
+        "faction": "clan_council",
+        "amount": 150
+      },
+      {
+        "type": "giveItem",
+        "item": "clan_war_paint",
+        "count": 2
+      }
+    ]
+  },
+  {
+    "category": "Old Grudges",
+    "id": "hs_what_the_dead_remember",
+    "name": "What the Dead Remember",
+    "icon": "👁️",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "hs_wound_in_world",
+        "status": "done"
+      },
+      {
+        "type": "factionStat",
+        "faction": "clan_council",
+        "stat": "grudge",
+        "max": 59
+      }
+    ],
+    "description": "The Sunken Eye can raise the spirit of the Egg-Keeper the elves killed after Thornward, but the dead are restless and the rite needs quiet. Put the fen dead back to rest, then attend the rite at the Lodge's spirit fire.",
+    "offerText": "\"She saw something. She always said she saw something. Nobody listened. The dead will listen now, if you quiet them first.\"",
+    "completeText": "Ossk sits very still. \"Not ours,\" he says. \"Forty years we said that. Forty years they said we lied.\"",
+    "inOrder": true,
+    "goals": [
+      {
+        "type": "kill",
+        "mobType": "undead",
+        "count": 8,
+        "text": "Put 8 of the fen dead back to rest"
+      },
+      {
+        "type": "encounter",
+        "encounter": "hs_egg_keeper_rite",
+        "count": 1,
+        "text": "Attend the rite at the spirit fire in the Sunken Eye Lodge"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 3
+      },
+      {
+        "type": "reputation",
+        "faction": "clan_council",
+        "amount": 150
+      }
+    ]
+  },
+  {
+    "category": "Old Grudges",
+    "id": "hs_moonlit_vigil",
+    "name": "Moonlit Vigil",
+    "icon": "🌕",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "hs_wound_in_world",
+        "status": "done"
+      },
+      {
+        "type": "factionStat",
+        "faction": "silver_court",
+        "stat": "grudge",
+        "max": 59
+      }
+    ],
+    "description": "The Silver Court trusts those who have kept vigil at the Moonwell. Keep watch there through one night, when the demons come for its light.",
+    "offerText": "\"One night at the Well, from dusk to dawn. The demons hate its light. They will come.\"",
+    "completeText": "\"You kept the vigil.\" Ithiel touches {leader}'s forehead with cold fingers. \"The Court will know.\"",
+    "goals": [
+      {
+        "type": "encounter",
+        "encounter": "hs_vigil_prayer",
+        "count": 1,
+        "text": "Keep the night vigil at the Moonwell (at night)"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 3
+      },
+      {
+        "type": "reputation",
+        "faction": "silver_court",
+        "amount": 150
+      },
+      {
+        "type": "giveItem",
+        "item": "moonwell_water",
+        "count": 2
+      }
+    ]
+  },
+  {
+    "category": "Old Grudges",
+    "id": "hs_starwrights_ledger",
+    "name": "The Starwright's Ledger",
+    "icon": "🔭",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "hs_wound_in_world",
+        "status": "done"
+      },
+      {
+        "type": "factionStat",
+        "faction": "silver_court",
+        "stat": "grudge",
+        "max": 59
+      }
+    ],
+    "description": "Covenant thieves stole pages of Starwright Imrael's ledger of the rift, and he says the Court will trust whoever brings them back. Take them from the Covenant's acolytes, then bring them to the Academy's great orrery.",
+    "offerText": "\"Grey robes. Ash. They took my pages and laughed. Get them back. Please. They are important. Probably.\"",
+    "completeText": "Imrael hands over a careful drawing of the ash-mark. \"Keep this. You will want it, I think.\"",
+    "inOrder": true,
+    "goals": [
+      {
+        "type": "kill",
+        "monster": "ash_acolyte",
+        "count": 4,
+        "text": "Take the pages from 4 Ash Acolytes"
+      },
+      {
+        "type": "encounter",
+        "encounter": "hs_orrery_reading",
+        "count": 1,
+        "text": "Bring the pages to the great orrery at the Starwright Academy"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 3
+      },
+      {
+        "type": "reputation",
+        "faction": "silver_court",
+        "amount": 150
+      },
+      {
+        "type": "giveItem",
+        "item": "covenant_ash_mark",
+        "count": 1
+      },
+      {
+        "type": "giveItem",
+        "item": "fire_ward_scroll",
+        "count": 2
+      }
+    ]
+  },
+  {
+    "category": "Old Grudges",
+    "id": "hs_ashes_of_thornward",
+    "name": "Ashes of Thornward",
+    "icon": "🏚️",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "hs_wound_in_world",
+        "status": "done"
+      },
+      {
+        "type": "factionStat",
+        "faction": "silver_court",
+        "stat": "grudge",
+        "max": 59
+      }
+    ],
+    "description": "Prince Aelith will trust {party} only if they look at Thornward with their own eyes. Search the ruins beside the Thornward Watch.",
+    "offerText": "\"Walk through Thornward. Then tell me again that the clans are our friends.\"",
+    "completeText": "Aelith says nothing at all when {party} comes back. He just nods, once, and does not look away.",
+    "goals": [
+      {
+        "type": "encounter",
+        "encounter": "hs_thornward_found",
+        "count": 1,
+        "text": "Search the ruins of Thornward"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 3
+      },
+      {
+        "type": "reputation",
+        "faction": "silver_court",
+        "amount": 150
+      }
+    ]
+  },
+  {
+    "category": "The Hellscar",
+    "id": "hs_blood_debt",
+    "name": "The Blood Debt",
+    "icon": "⚖️",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "hs_speaking_stones_proof",
+        "status": "done"
+      },
+      {
+        "type": "quest",
+        "quest": "hs_ironjaws_due",
+        "status": "done"
+      },
+      {
+        "type": "quest",
+        "quest": "hs_what_the_dead_remember",
+        "status": "done"
+      },
+      {
+        "type": "quest",
+        "quest": "hs_moonlit_vigil",
+        "status": "done"
+      },
+      {
+        "type": "quest",
+        "quest": "hs_starwrights_ledger",
+        "status": "done"
+      },
+      {
+        "type": "quest",
+        "quest": "hs_ashes_of_thornward",
+        "status": "done"
+      }
+    ],
+    "description": "Three pieces of the truth about Thornward: the garrison's ledger, the Egg-Keeper's testimony and the Covenant's ash-mark. Lay them before the carved doors of the Tomb of the First Binding, under Lunareth, where an elf and a lizardfolk hold one stone between them.",
+    "offerText": "\"You have been carrying things between us for long enough,\" says the voice. \"Bring them all to one place. The Tomb, where it began.\"",
+    "completeText": "Both peoples have heard it now: Thornward was burned from inside, by the Ashen Covenant, and the revenge that followed was steered by the same hands. Forty years of hatred, planted. Nobody knows what to do with it yet. But both are talking about a Moot.",
+    "goals": [
+      {
+        "type": "deliver",
+        "item": "thornward_ledger",
+        "location": "hs_tomb_of_the_binding",
+        "button": "📕 Lay the Thornward Ledger before the doors",
+        "deliverText": "The ledger, open at the last page.",
+        "text": "Lay the Thornward Ledger at the Tomb of the First Binding"
+      },
+      {
+        "type": "deliver",
+        "item": "egg_keeper_testimony",
+        "location": "hs_tomb_of_the_binding",
+        "button": "🥚 Lay the Egg-Keeper's Testimony before the doors",
+        "deliverText": "The reed scroll, beside the ledger.",
+        "text": "Lay the Egg-Keeper's Testimony at the Tomb"
+      },
+      {
+        "type": "deliver",
+        "item": "covenant_ash_mark",
+        "location": "hs_tomb_of_the_binding",
+        "button": "♨️ Lay the Covenant Ash-Mark before the doors",
+        "deliverText": "The drawing of the ash-mark, between the two. The marks match.",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "hs_blood_debt_truth"
+          }
+        ],
+        "text": "Lay the Covenant Ash-Mark at the Tomb"
+      }
+    ],
+    "inOrder": true,
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 4
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 250
+      },
+      {
+        "type": "setFlag",
+        "flag": "hs_blood_debt_known"
+      },
+      {
+        "type": "factionStat",
+        "faction": "hellscar_front",
+        "stat": "accord",
+        "amount": 20
+      },
+      {
+        "type": "factionStat",
+        "faction": "clan_council",
+        "stat": "grudge",
+        "amount": -20
+      },
+      {
+        "type": "factionStat",
+        "faction": "silver_court",
+        "stat": "grudge",
+        "amount": -20
+      },
+      {
+        "type": "reputation",
+        "faction": "clan_council",
+        "amount": 200
+      },
+      {
+        "type": "reputation",
+        "faction": "silver_court",
+        "amount": 200
+      }
+    ]
+  },
+  {
+    "category": "Hizard's Homecoming",
+    "id": "hs_hizards_homecoming",
+    "name": "Hizard's Homecoming",
+    "icon": "🏠",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "hs_two_doors",
+        "status": "done"
+      }
+    ],
+    "description": "Hizard is home, but the Council has not forgiven the theft of the Reedwalkers' Speaking-Stone. Speak for him at the Council House.",
+    "offerText": "\"They let me sit by the water. They do not let me sit by the fire.\" He shrugs. \"In my country we say: the fire is warmer. Speak for me?\"",
+    "completeText": "Hizard is laughing and crying at once, which on a lizardfolk is mostly hissing. \"Now,\" he says, \"I must find the stone.\"",
+    "goals": [
+      {
+        "type": "encounter",
+        "encounter": "hs_council_judges_hizard",
+        "count": 1,
+        "text": "Speak for Hizard before the Council"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 2
+      },
+      {
+        "type": "reputation",
+        "faction": "clan_council",
+        "amount": 150
+      },
+      {
+        "type": "reputation",
+        "faction": "encampment",
+        "amount": 100
+      }
+    ]
+  },
+  {
+    "category": "Hizard's Homecoming",
+    "id": "hs_the_stolen_stone",
+    "name": "The Stolen Stone",
+    "icon": "🗿",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "hs_hizards_homecoming",
+        "status": "done"
+      }
+    ],
+    "description": "Hizard sold the Reedwalker Speaking-Stone to a wrecker captain on the Ember Coast nine years ago: Brann Ashmaw. Take it back from his hulk in the Wreckers' Cove and set it on its plinth at the Speaking Stones.",
+    "offerText": "\"I sold it to a man with a hook and a red lantern. I was young and frightened. He will still have it. He keeps everything.\"",
+    "completeText": "The stone is home. Hizard sits by it all evening, not saying anything, with one claw on it.",
+    "inOrder": true,
+    "goals": [
+      {
+        "type": "encounter",
+        "encounter": "hs_stone_in_the_hulk",
+        "count": 1,
+        "text": "Take the Speaking-Stone from Brann Ashmaw's hulk (beat him first)"
+      },
+      {
+        "type": "encounter",
+        "encounter": "hs_stone_restored",
+        "count": 1,
+        "text": "Set it on its plinth at the Speaking Stones"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 3
+      },
+      {
+        "type": "reputation",
+        "faction": "clan_council",
+        "amount": 300
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 100
+      }
+    ]
+  },
+  {
+    "category": "Hizard's Homecoming",
+    "id": "hs_brother_and_sister",
+    "name": "Brother and Sister",
+    "icon": "🥚",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "hs_the_stolen_stone",
+        "status": "done"
+      }
+    ],
+    "description": "Hizard's sister Ysska wants to meet the people who brought her brother home. She is waiting at the Egg Pools.",
+    "offerText": "\"My sister. She has not spoken to me in nine years. She wants to meet you. Not me. You.\" He looks pleased and terrified.",
+    "completeText": "Ysska shoulders her spear. \"I owe my brother a debt, and he owes you one. So: I will pay his. I go with you.\"",
+    "goals": [
+      {
+        "type": "win",
+        "encounter": "hs_egg_mound_defence",
+        "count": 1,
+        "text": "Meet Ysska at the Egg Pools"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 3
+      },
+      {
+        "type": "gainCompanion",
+        "companion": "ysska"
+      },
+      {
+        "type": "reputation",
+        "faction": "clan_council",
+        "amount": 200
+      }
+    ]
+  },
+  {
+    "category": "The Reedmire",
+    "id": "hs_too_warm",
+    "name": "Too Warm",
+    "icon": "🌡️",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "hs_two_doors",
+        "status": "done"
+      }
+    ],
+    "description": "The Egg Pools are getting warmer every day: brimstone seeping up from below, and sulphur spawn crawling in the mud. Egg-Warden Tsa needs the spawn killed and Cooling Salve to pour in the hottest pools.",
+    "offerText": "\"The eggs are cooking. Slowly. Kill the yellow things. Bring salve. Three pots. Please.\"",
+    "completeText": "Tsa pours the salve into the pools and dips a claw in. \"Cooler,\" she breathes. \"Cooler.\" Behind her, a young egg-warden is staring at {party} with shining eyes.",
+    "goals": [
+      {
+        "type": "kill",
+        "monster": "sulphur_spawn",
+        "count": 4,
+        "text": "Kill 4 Sulphur Spawn"
+      },
+      {
+        "type": "gather",
+        "item": "cooling_salve",
+        "count": 3,
+        "text": "Bring 3 Cooling Salves"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 3
+      },
+      {
+        "type": "reputation",
+        "faction": "clan_council",
+        "amount": 200
+      },
+      {
+        "type": "startEncounter",
+        "encounter": "hs_egg_warden_recruit"
+      }
+    ]
+  },
+  {
+    "category": "What Rises in the Fens",
+    "id": "hs_what_rises_in_the_fens",
+    "name": "What Rises in the Fens",
+    "icon": "🧟",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "hs_two_doors",
+        "status": "done"
+      }
+    ],
+    "description": "The Sunken Eye cannot keep the marsh dead asleep: the rift's heat wakes them faster than the shamans can sing. Seer Ossk wants them put down while he finds out why.",
+    "offerText": "\"They wake. We sing them down. They wake again. Something under the fen is calling them. Thin them, while I listen.\"",
+    "completeText": "\"Under the Drowned Shrine,\" says Ossk. \"Something old. Something that should be sleeping.\"",
+    "goals": [
+      {
+        "type": "kill",
+        "mobType": "undead",
+        "count": 12,
+        "text": "Put down 12 of the risen dead"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 3
+      },
+      {
+        "type": "reputation",
+        "faction": "clan_council",
+        "amount": 150
+      },
+      {
+        "type": "factionStat",
+        "faction": "hellscar_front",
+        "stat": "pressure",
+        "amount": -3
+      }
+    ]
+  },
+  {
+    "category": "What Rises in the Fens",
+    "id": "hs_the_drowned_shrine",
+    "name": "The Drowned Shrine",
+    "icon": "⛩️",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "hs_what_rises_in_the_fens",
+        "status": "done"
+      }
+    ],
+    "description": "Seer Ossk thinks something under the Drowned Shrine is calling the dead. Perform the rite of the drowned at its altar and listen.",
+    "offerText": "\"Go to the Shrine. Sing. Listen. Come back and tell me who.\"",
+    "completeText": "\"The Fen-King.\" Ossk covers his good eye. \"Our first king. He will not lie down for singing.\"",
+    "goals": [
+      {
+        "type": "encounter",
+        "encounter": "hs_shrine_rite",
+        "count": 1,
+        "text": "Perform the rite at the Drowned Altar"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 3
+      },
+      {
+        "type": "reputation",
+        "faction": "clan_council",
+        "amount": 150
+      }
+    ]
+  },
+  {
+    "category": "What Rises in the Fens",
+    "id": "hs_fen_king",
+    "name": "The Fen-King Below",
+    "icon": "👑",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "hs_the_drowned_shrine",
+        "status": "done"
+      }
+    ],
+    "repeatable": "weekly",
+    "description": "The Fen-King Below, first king of the clans, has woken in his pool at the Bone Islands and calls the dead up after him. Put him back down. (He will rise again; the rift sees to that.)",
+    "offerText": "\"With honour,\" says Ossk. \"He was a great king. Put him down with honour.\"",
+    "completeText": "Ossk sings a long, slow song for the Fen-King, and the shamans join in. The fen is quieter, for a while.",
+    "goals": [
+      {
+        "type": "kill",
+        "monster": "fen_king_below",
+        "count": 1,
+        "text": "Defeat the Fen-King Below at the Bone Islands"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 4
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 150
+      },
+      {
+        "type": "reputation",
+        "faction": "clan_council",
+        "amount": 250
+      },
+      {
+        "type": "factionStat",
+        "faction": "hellscar_front",
+        "stat": "pressure",
+        "amount": -5
+      }
+    ]
+  },
+  {
+    "category": "The Reed and the Moon",
+    "id": "hs_reed_and_moon",
+    "name": "The Reed and the Moon",
+    "icon": "🦋",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "hs_two_doors",
+        "status": "done"
+      }
+    ],
+    "description": "A Reedwalker hunter and a moon elf scout meet in secret at the Glade of Pale Moths. Both peoples would call it treason. Sserin asks {party} to keep watch while they meet, just once.",
+    "offerText": "\"Once,\" says Sserin. \"Just once, with someone watching the trees. Please. They are hunting us.\"",
+    "completeText": "Whatever {party} decided, the Glade is quiet now.",
+    "goals": [
+      {
+        "type": "encounter",
+        "encounter": "hs_lovers_choice",
+        "count": 1,
+        "text": "Keep watch at the Glade of Pale Moths while Sserin and Lirael meet"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 3
+      }
+    ]
+  },
+  {
+    "category": "The Reed and the Moon",
+    "id": "hs_two_courts",
+    "name": "Before Both Courts",
+    "icon": "⚖️",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "hs_reed_and_moon",
+        "status": "done"
+      },
+      {
+        "type": "flag",
+        "flag": "hs_lovers_secret"
+      },
+      {
+        "type": "factionStat",
+        "faction": "hellscar_front",
+        "stat": "accord",
+        "min": 25
+      }
+    ],
+    "description": "Lirael is tired of hiding. She wants to stand with Sserin before the Clan Council and the Silver Court, and ask both to accept them. It will take everything {party} has to keep both from refusing.",
+    "offerText": "\"No more moths,\" says Lirael. \"No more hiding. Both courts, in daylight. Will you speak for us?\"",
+    "completeText": "Two peoples have seen a clan hunter and an elf scout hold hands in their halls, and neither has drawn a blade. Sserin and Lirael are going to live at the Glade, they say, as the first of something.",
+    "goals": [
+      {
+        "type": "encounter",
+        "encounter": "hs_lovers_before_council",
+        "count": 1,
+        "text": "Bring them before the Clan Council"
+      },
+      {
+        "type": "encounter",
+        "encounter": "hs_lovers_before_court",
+        "count": 1,
+        "text": "Bring them before the Silver Court"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 4
+      },
+      {
+        "type": "factionStat",
+        "faction": "hellscar_front",
+        "stat": "accord",
+        "amount": 10
+      },
+      {
+        "type": "reputation",
+        "faction": "clan_council",
+        "amount": 150
+      },
+      {
+        "type": "reputation",
+        "faction": "silver_court",
+        "amount": 150
+      },
+      {
+        "type": "setFlag",
+        "flag": "hs_lovers_blessed"
+      }
+    ]
+  },
+  {
+    "category": "The Starwright's Chart",
+    "id": "hs_lost_chart",
+    "name": "The Starwright's Lost Chart",
+    "icon": "🗺️",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "hs_starwrights_ledger",
+        "status": "done"
+      }
+    ],
+    "description": "Starwright Imrael's greatest chart, which shows when the barrier at the Hellscar is weakest, was stolen too. He thinks the thieves are camped in Moonshadow Wood.",
+    "offerText": "\"The chart. The big one. It shows when the scar is thinnest. If the Covenant knows that, they know when to push. If we know it...\" His eyes shine.",
+    "completeText": "\"The full moon,\" says Imrael, tracing the chart. \"The barrier is thinnest at the full moon. For them. And for us.\"",
+    "goals": [
+      {
+        "type": "gather",
+        "item": "starwright_chart",
+        "count": 1,
+        "text": "Take the chart back from the Covenant in Moonshadow Wood"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 3
+      },
+      {
+        "type": "reputation",
+        "faction": "silver_court",
+        "amount": 200
+      },
+      {
+        "type": "setFlag",
+        "flag": "hs_chart_bonus"
+      }
+    ]
+  },
+  {
+    "category": "The Hellscar",
+    "id": "hs_prisoners_of_the_feud",
+    "name": "Prisoners of the Feud",
+    "icon": "⛓️",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "hs_wound_in_world",
+        "status": "done"
+      },
+      {
+        "type": "factionStat",
+        "faction": "hellscar_front",
+        "stat": "accord",
+        "min": 5
+      }
+    ],
+    "description": "Both peoples hold prisoners from the old border skirmishes. Captain Naeryn has agreed to an exchange at the ruins of Thornward, if someone will keep the hotheads on both sides from wrecking it.",
+    "offerText": "\"Six for six, at Thornward, at dawn. Both sides have people who would rather see them all dead than home. Keep them away.\"",
+    "completeText": "Naeryn shakes her head in wonder. \"Six home. Six home. Forty years, and that is the first exchange.\" She grins suddenly. \"Some of them want to fight the demons together now. Imagine.\"",
+    "goals": [
+      {
+        "type": "win",
+        "encounter": "hs_prisoner_fight",
+        "count": 1,
+        "text": "Guard the prisoner exchange at the ruins of Thornward"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 4
+      },
+      {
+        "type": "reputation",
+        "faction": "silver_court",
+        "amount": 150
+      },
+      {
+        "type": "reputation",
+        "faction": "clan_council",
+        "amount": 150
+      }
+    ]
+  },
+  {
+    "category": "Saltfang Landing",
+    "id": "hs_moonwell_ember",
+    "name": "The Moonwell Ember",
+    "icon": "✨",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "hs_lighthouse_of_ash",
+        "status": "done"
+      },
+      {
+        "type": "reputation",
+        "faction": "silver_court",
+        "min": 1000
+      }
+    ],
+    "description": "Dela Crane needs a true flame for the Lighthouse of Ash. Wellkeeper Ithiel can lift one from the Moonwell.",
+    "offerText": "\"An ember for the lighthouse? It has been dark a long time.\" He smiles. \"Ask at the Well.\"",
+    "completeText": "Ithiel watches the ember in its globe. \"Take it to the lamp. Light it well.\"",
+    "goals": [
+      {
+        "type": "encounter",
+        "encounter": "hs_ember_rite",
+        "count": 1,
+        "text": "Ask for a Moonwell ember at the Moonwell"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 2
+      },
+      {
+        "type": "reputation",
+        "faction": "silver_court",
+        "amount": 100
+      }
+    ]
+  },
+  {
+    "category": "The Hellscar",
+    "id": "hs_supply_run",
+    "name": "Supply Run",
+    "icon": "🧺",
+    "repeatable": "daily",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "hs_blood_debt",
+        "status": "done"
+      }
+    ],
+    "description": "Elder-Mother Hessra, quietly, has started sending supplies to the elves' wounded at the Thornward Watch. Carry today's basket.",
+    "offerText": "\"Do not tell the Ironjaw,\" says Hessra. \"Just carry it.\"",
+    "completeText": "\"They took it?\" Hessra hisses softly. \"Good. Good.\"",
+    "onAccept": [
+      {
+        "type": "giveItem",
+        "item": "clan_supply_basket",
+        "count": 1
+      }
+    ],
+    "goals": [
+      {
+        "type": "deliver",
+        "item": "clan_supply_basket",
+        "location": "hs_thornward_watch",
+        "button": "🧺 Hand over the clan supply basket",
+        "deliverText": "Captain Naeryn opens the basket, smells smoked fish, and looks at {leader} for a long moment. \"Tell them... thank you.\"",
+        "text": "Carry the basket to the Thornward Watch"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 1
+      },
+      {
+        "type": "reputation",
+        "faction": "clan_council",
+        "amount": 50
+      },
+      {
+        "type": "reputation",
+        "faction": "silver_court",
+        "amount": 50
+      },
+      {
+        "type": "factionStat",
+        "faction": "hellscar_front",
+        "stat": "accord",
+        "amount": 1
+      }
+    ]
+  },
+  {
+    "category": "The Hellscar",
+    "id": "hs_ember_hunt",
+    "name": "Ember Hunt",
+    "icon": "🔥",
+    "repeatable": "daily",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "hs_wound_in_world",
+        "status": "done"
+      }
+    ],
+    "description": "Captain Naeryn pays a bounty on demons killed anywhere along the coast and the border.",
+    "offerText": "\"Six demons. Any kind. Bring me their teeth.\"",
+    "completeText": "\"Six less,\" says Naeryn, counting teeth. \"Only eleven thousand to go.\"",
+    "goals": [
+      {
+        "type": "kill",
+        "race": "demon",
+        "count": 6,
+        "text": "Kill 6 demons"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 1.5
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 60
+      },
+      {
+        "type": "reputation",
+        "faction": "silver_court",
+        "amount": 75
+      },
+      {
+        "type": "factionStat",
+        "faction": "hellscar_front",
+        "stat": "pressure",
+        "amount": -2
+      }
+    ]
+  },
+  {
+    "category": "The Ironjaw Trials",
+    "id": "hs_ironjaw_trials",
+    "name": "The Ironjaw Trials",
+    "icon": "🏟️",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "hs_two_doors",
+        "status": "done"
+      }
+    ],
+    "description": "The Ironjaw respect only those who have fought in the Proving Pit: three bouts, then the clan champion, Grask the Jaw. Nobody dies. Usually.",
+    "offerText": "\"Three bouts. Then Grask. Win, and the Ironjaw will follow you into the Hellscar. Lose, and we laugh. Either is good.\"",
+    "completeText": "\"Grask is on his back,\" says Thask, \"and laughing. Good. The Ironjaw will fight beside you. And Grul will sell you a real maul.\"",
+    "inOrder": true,
+    "goals": [
+      {
+        "type": "win",
+        "encounter": "hs_pit_bout_1",
+        "count": 1,
+        "text": "Win the first bout in the Proving Pit"
+      },
+      {
+        "type": "win",
+        "encounter": "hs_pit_bout_2",
+        "count": 1,
+        "text": "Win the second bout"
+      },
+      {
+        "type": "win",
+        "encounter": "hs_pit_bout_3",
+        "count": 1,
+        "text": "Win the third bout"
+      },
+      {
+        "type": "win",
+        "encounter": "hs_pit_grask",
+        "count": 1,
+        "text": "Beat Grask the Jaw"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 4
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 150
+      },
+      {
+        "type": "reputation",
+        "faction": "clan_council",
+        "amount": 300
+      },
+      {
+        "type": "factionStat",
+        "faction": "hellscar_front",
+        "stat": "clan_bands",
+        "amount": 1
+      }
+    ]
   }
 ]

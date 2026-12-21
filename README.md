@@ -1340,6 +1340,47 @@ ashore (early states), legion raids (the Coast Burns). Discoveries: the **Wrecke
 - *The Lighthouse of Ash* (Dela): put out the demon fire in the lamp; then *The True Flame* (Friendly with the Silver
   Court): bring a Moonwell Ember from the elves and light it.
 
+**The two peoples** (stage 3). Explorable: **the Reedmire** (lizardfolk marsh; Reedwalker Nesthold *sanctuary*, the
+Egg Pools, the Speaking Stones), **the Blackwater Fens** (the marsh dead; Sunken Eye Lodge, the Drowned Shrine, the
+Bone Islands), **the Basalt Steps** (Ironjaw; Ironjaw Warcamp, the Proving Pit, the Obsidian Quarry), **Moonshadow
+Wood** (moon elves; the Moonwell *sanctuary*, the Thornward Watch, the Glade of Pale Moths) and **Lunareth** (the elf
+city, civilized; Hall of the Silver Moon, Starwright Academy, Night Market, Tomb of the First Binding). The Ember Coast
+links to the Reedmire (5) and Moonshadow Wood (8). Each area has 15+ always-on encounters on its own mob tables;
+favouring one people in an encounter often nudges the other's Grudge up, helping both nudges Accord.
+- **Act 1:** *Ashes on the Tide* (Dela: defend Saltfang from a three-wave raid, from the Harbour Board), *Two Doors*
+  (Hizard: deliver his greeting-stone to the Nesthold and Dela's letter to the Hall; whoever is visited first, the
+  other's Grudge +5), *The Wound in the World* (meet a clan and an elf scout on the Basalt Steps; count the legion
+  together for Accord +5, or side with one). Ends in the **Old Grudges** state.
+- **Act 2, six proofs** (each needs its own people's Grudge under 60): *The Speaking Stones* (Hessra: an oath at the
+  Stones), *Ironjaw's Due* (Thask: 10 demons, 2 Fiend Horns, the war drums), *What the Dead Remember* (Ossk: 8 undead,
+  then the Egg-Keeper's rite), *Moonlit Vigil* (Ithiel: a three-wave night at the Moonwell, at dusk or night),
+  *The Starwright's Ledger* (Imrael: 4 Ash Acolytes, then the orrery), *Ashes of Thornward* (Aelith: search the ruins).
+  Each ends with a choice: its own people's way (+200 rep, the other people's Grudge +8) or a joint way (+100 rep, own
+  Grudge +3, **Accord +5**). Then *The Blood Debt*: lay the Thornward Ledger, the Egg-Keeper's Testimony and the
+  Covenant Ash-Mark at the Tomb (Accord +20, both Grudges −20): the Covenant burned Thornward.
+- **Grudge amends:** at the Speaking Stones (clans) or the Moonwell (elves), at Grudge 30+: 100 gold and 2 TU, −30.
+- **Side lines:** *Hizard's Homecoming* (speak for him before the Council; *The Stolen Stone*: take the Reedwalker
+  Speaking-Stone from Brann's hulk and set it on its plinth; *Brother and Sister*: defend the Egg Pools with his sister
+  **Ysska**, who joins as a companion), *Too Warm* (Egg-Warden Tsa: 4 Sulphur Spawn and 3 Cooling Salves; a young
+  lizardfolk recruit), *What Rises in the Fens* (Ossk: 12 undead, the rite at the Drowned Altar, then **the Fen-King
+  Below**, boss Lv 16, once a game day at the King's Pool, weekly quest), *The Reed and the Moon* (keep watch at the
+  Glade for Sserin and Lirael; keep their secret or expose them to either people; then *Before Both Courts* at Accord
+  25+, Accord +10 and +16 from the hearings), *The Starwright's Lost Chart* (take it back from the Covenant in
+  Moonshadow Wood; sets `hs_chart_bonus` for the siege), *The Ironjaw Trials* (three challenge bouts in the Proving
+  Pit, then **Grask the Jaw**, boss; +1 clan war band; Armsmaster Grul sells the Ironjaw Maul), *Prisoners of the Feud*
+  (Naeryn, Accord 5+: guard the exchange at Thornward from renegades and zealots; Accord +8, +1 war band each), *The
+  Moonwell Ember* (for Dela's True Flame). Daily: *Supply Run* (Hessra → the Thornward Watch, Accord +1) and *Ember
+  Hunt* (Naeryn: 6 demons).
+- **Classes:** **Fenwarden** (Seer Ossk; Friendly with the Clan Council and *What the Dead Remember*) and **Moonblade**
+  (Prince Aelith; Friendly with the Silver Court and *Moonlit Vigil*), 5 levels each.
+- **Pets:** Silver Moonmoth (the Glade), Ember Salamander Hatchling (the Obsidian Quarry); Fen Frogling comes later.
+  **Recruits:** a castaway at sea, a young egg-warden (*Too Warm*), an exiled moon elf on Lunareth's steps.
+- **Shops:** Smith Kesh and Armsmaster Grul (clan gear), Quartermaster Ulla, Bonecarver Vess, Wellkeeper Ithiel, and in
+  the Night Market Jeweller Selenne, Bowyer Thalor and Silkweaver Mira (Silver Court gear). Consumables: Cooling Salve,
+  Moonwell Water, Clan War-Paint, Moonsilk Bandage, Fire-Ward Scroll.
+- **The Coast Burns:** entering any Hellscar area with Infernal Pressure at 100 sets the zone to the Coast Burns
+  (fires, legion raids, prices ×1.4); once it is pushed under 60, the zone returns to the state its story has reached.
+
 **Fiends** are a new mob type (50% fire resistance, −25% frost and light; brimstone, horns and ichor when butchered),
 with the Demon and Riftspawn races. New monster families: imps, hellhounds, the Infernal Legion, tempters, brimstone
 elementals, chain fiends, rift horrors, the Ashen Covenant, marsh and Moonwood wildlife, Thornward zealots and the fen
