@@ -1422,6 +1422,12 @@ Unbound Throne**.
   Grudge and Accord carry over, so each cycle's mode depends on how they were kept.
 - **Gear:** Alliance Plate (Smith Kesh, after the Gate, 3000 standing with both peoples), Heat-Proof Wraps, the Unbound Remnants
   (Crown, Mantle, Grips), the three anchor trophies, rift iron and Hellforged gear from the Siege.
+- **Conditional encounters:** every Hellscar area has 30+ encounters in all: extra ones by time of day, weather, the
+  moon (full and new), the zone state (the Coast Burns, the alliance, the Sealing, the Scar Reopens), high Pressure, and
+  high or low Accord.
+- **Keepsakes:** 30 Hellscar monsters drop a keepsake of their own (sell-only, 20% for normals, 50% for elites).
+- **Balance:** all 108 Hellscar monsters sit on the stat curve; the Legion, Covenant and brimstone elites and the
+  stage 4–6 bosses carry `curve` overrides (bosses stay tough, about 20–60% for the unaided reference party).
 
 **Fiends** are a new mob type (50% fire resistance, −25% frost and light; brimstone, horns and ichor when butchered),
 with the Demon and Riftspawn races. New monster families: imps, hellhounds, the Infernal Legion, tempters, brimstone
