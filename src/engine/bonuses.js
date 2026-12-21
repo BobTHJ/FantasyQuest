@@ -18,9 +18,11 @@ import { addDamageMods, describeDamageMods } from './combat/damageTypes.js';
 //   handSize       extra cards in the opening hand of every battle
 //   exploreBonus   chance an Explore counts twice toward travel distances (the party's best)
 //   healing        bonus healing: more HP from every heal this creature casts or uses (0.1 = +10%)
+//   healingAbsorption  healing received: more (or, negative, less) HP from every heal this creature gets, and from
+//                  natural recovery (0.1 = +10%; −1 = no healing at all). Lingering diseases lower it.
 //   damageTypes  per damage type: { "fire": { "bonus", "multiplier", "resistance", "reduction" } } (see combat/damageTypes.js)
 
-export const MOD_KEYS = ['accuracy', 'dodge', 'damage', 'critChance', 'critDamage', 'critResist', 'critAvoidance', 'luck', 'xpGain', 'threat', 'fleeChance', 'handSize', 'exploreBonus', 'healing'];
+export const MOD_KEYS = ['accuracy', 'dodge', 'damage', 'critChance', 'critDamage', 'critResist', 'critAvoidance', 'luck', 'xpGain', 'threat', 'fleeChance', 'handSize', 'exploreBonus', 'healing', 'healingAbsorption'];
 
 export const emptyMods = () => Object.fromEntries(MOD_KEYS.map((k) => [k, 0]));
 
@@ -57,6 +59,7 @@ export function describeBonusParts(b = {}, times = 1, shortNames = {}) {
   if (b.fleeChance) parts.push(`${pct(b.fleeChance * times)} chance to flee`);
   if (b.handSize) parts.push(`${sign(b.handSize * times)} card${Math.abs(b.handSize * times) === 1 ? '' : 's'} in the opening hand`);
   if (b.healing) parts.push(`${pct(b.healing * times)} healing`);
+  if (b.healingAbsorption) parts.push(`${pct(b.healingAbsorption * times)} healing received`);
   if (b.exploreBonus) parts.push(`${pct(b.exploreBonus * times)} chance an Explore counts twice toward travel`);
   if (b.threat) parts.push(`${b.threat * times > 0 ? '+' : '−'}${Math.abs(b.threat * times)} Threat (${b.threat > 0 ? 'more' : 'fewer'} enemies)`);
   parts.push(...describeDamageMods(b.damageTypes, times));

@@ -53,6 +53,7 @@ export const POINTS = {
   luck:          { points: 100 },
   xpGain:        { points: 50 },
   healing:       { points: 60,  magic: true },
+  healingAbsorption: { points: 50, defense: true },
   threat:        { points: -3 }, // a drawback
 };
 export const ATTRIBUTE_POINTS = 2;

@@ -49,6 +49,6 @@ export function newPlayer(db, choices = {}) {
 /** Out-of-combat recovery (called on Explore and travel). */
 export function regenerate(player, db) {
   const d = derive(db ? playerSheet(db, player) : player.stats);
-  player.hp = Math.min(d.maxHp, player.hp + d.hpRegen);
+  player.hp = Math.min(d.maxHp, player.hp + Math.round(d.hpRegen * Math.max(0, 1 + Number(d.healingAbsorption ?? 0))));
   player.mp = Math.min(d.maxMp, player.mp + d.mpRegen);
 }

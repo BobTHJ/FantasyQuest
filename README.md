@@ -1939,6 +1939,17 @@ Twelve trinkets with effects you won't find on other gear:
   Druid of the Mire: Mire Balm, +5% every 3 levels), gear (Mending Charm, Coral Prayer Beads, Grey Censer, Sunlit Pendant
   and Moonsilver Band +5%; Emerald Pendant, Sunpriest's Circlet and Silverhorn Mantle +8%) and the gear modifier
   **of Mending** (+6%, on neck, ring, trinket, weapon, off-hand, head and chest pieces).
+- **Healing absorption** (`"healingAbsorption"` in any `"bonuses"`; 0.1 = +10%, negative to lower it, −1 = no healing):
+  the healing a character RECEIVES. Every heal on them (from anyone: cards, potions, procs, lifesteal) and their natural
+  recovery on Explore and travel are × (1 + it), on top of the healer's bonus healing (a +50% healer and a +20% target:
+  a heal of 10 restores 18). Full rests and story heals are not affected. Shown on the character sheet ("Healing
+  absorption", with sources), in bonus lists ("−15% healing received") and in the admin bonus editor; 50 gear points per 100%.
+  - **Lowered by lingering diseases and wounds:** Rat Fever (−15% a stack, up to 3), Root-Sick (−15% a stack, up to 2),
+    Mire Rot (−25%), the new **Fen Fever** (−1 CON and −20% a stack, up to 2, for 3 battles; 15% of hits from bog
+    corpses, fen risen and mire wights), Withered (−10%) and Poisoned (−5% a stack).
+  - **Raised by gear:** Grimbark's Heart (+10%), Oakheart Bark Shield and Alliance Breastplate (+8%), Rootwarden Pauldrons,
+    Heartwood Legguards and Gravelmaw's Knuckles (+6%), Bog-Troll Waders and Steamback Jerkin (+5%); the new gear modifier
+    **Hale** (+8%, on chest, legs, shoulders, head, neck and ring pieces); and **of Regeneration** now adds +5% too.
 - **`"partyBuffs"` on gear:** ongoing buffs that every pet and companion in the party has while the wearer has it
   on. They show as "from a party member's Shepherd's Bell".
 - **`oneOf` proc effect:** picks one of several outcomes by weight, safely inside battle (the story `random` effect

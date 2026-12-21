@@ -101,6 +101,7 @@ export function statBreakdown(db, who) {
   out.luck.note = 'Never below 0%.';
   out.xpGain = mod('xpGain');
   out.healing = mod('healing');
+  out.healingAbsorption = mod('healingAbsorption');
   out.threat = mod('threat');
   out.damageTypes = damageBreakdown(db, who, d, sources);
   out.attributeValues = a;
@@ -201,6 +202,7 @@ export function creatureBreakdown(db, entry, { fighter = null, buffs = [] } = {}
   out.luck.note = 'Never below 0%.';
   out.xpGain = mod('xpGain');
   out.healing = mod('healing');
+  out.healingAbsorption = mod('healingAbsorption');
   out.threat = mod('threat');
   // Damage types: its mob type's, its own, then bonuses, then Wisdom's magical resistance.
   const named = [];

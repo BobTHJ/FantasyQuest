@@ -173,7 +173,8 @@ export function derive(sheet) {
     threat: Number(mods.threat ?? 0),
     fleeChance: Number(mods.fleeChance ?? 0),                    // added to the Flee roll (actions.js)
     handSize: Math.max(0, Math.floor(Number(mods.handSize ?? 0))), // extra cards in the opening hand
-    healing: Number(mods.healing ?? 0),                          // bonus healing: heals this creature gives are × (1 + this)
+    healing: Number(mods.healing ?? 0),
+    healingAbsorption: Math.max(-1, Number(mods.healingAbsorption ?? 0)), // healing received: heals on this creature × (1 + this)                          // bonus healing: heals this creature gives are × (1 + this)
     exploreBonus: Number(mods.exploreBonus ?? 0),                // chance an Explore counts twice toward travel                            // added to encounter threat rolls (threat.js)
     // Per damage type: bonus, multiplier, resistance, reduction. Wisdom adds magical resistance:
     // +0.1% per point above 20 (−0.1% per point below).
