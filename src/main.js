@@ -5,6 +5,7 @@ import { checkSync, flushAll, initSaves, loadSave, resync, saveMode, watchConfli
 import { askImport, checkAccount, showAuthScreen, showResetScreen } from './ui/account.js';
 import { createGame } from './engine/game.js';
 import { mountUI } from './ui/render.js';
+import { installTipPlacement } from './ui/tipPlacement.js';
 import { createAdminSession } from './admin/session.js';
 
 // Saves live on the game server when there is one (see engine/saves.js); a warning shows if sending fails.
@@ -124,3 +125,4 @@ function keepInSync(game) {
   };
   document.addEventListener('click', gate, true);
 }
+installTipPlacement();
