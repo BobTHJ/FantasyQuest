@@ -1478,6 +1478,8 @@ Unbound Throne**.
   The event bosses' materials are optional extras in the Hellscar patterns (Moonless Pelt: Shadowstalker Cloak; Black Coral: Leviathan-Bone Bow, Moonsilver Band; Serpent Queen Scale: Serpentskin Boots, Steamback Jerkin; Grey Tongue Ash: Wight-Lantern Focus, Ash-Warded Robe).
 - **Balance:** all 108 Hellscar monsters sit on the stat curve; the Legion, Covenant and brimstone elites and the
   stage 4–6 bosses carry `curve` overrides (bosses stay tough, about 20–60% for the unaided reference party).
+  Hellhounds: Death Ember goes off on 40% of deaths (1–2 +0.12/level fire to the party), Hellfire Breath is lighter, and
+  the family sits at `curve` 0.8/0.75 (elites 0.5/0.45), so a pack fight lands near the targets (party hard ≈ 80%).
 
 **Fiends** are a new mob type (50% fire resistance, −25% frost and light; brimstone, horns and ichor when butchered),
 with the Demon and Riftspawn races. New monster families: imps, hellhounds, the Infernal Legion, tempters, brimstone
