@@ -2391,7 +2391,7 @@ function statSheet({ portrait, name, derived: d, hp, mp, attack, extraMeters, ba
       ...B.critAvoidance.lines.map((l) => [l.label, `${pctOf(l.amount)} to attackers' crit chance`]),
       ...B.critResist.lines.map((l) => [l.label, `${pctOf(l.amount)} to their crit damage`])]),
     'XP gained': statTip('XP gained', B.xpGain.lines.map((l) => [l.label, pctSigned(l.amount)]), pctSigned(B.xpGain.total)),
-    'Healing absorption': statTip('Healing absorption', [...B.healingAbsorption.lines.map((l) => [l.label, pctSigned(l.amount)]), 'Every heal on this character (from anyone) and natural recovery restore this much more, or less; it adds to the healer's bonus healing. Diseases lower it.'], pctSigned(B.healingAbsorption.total)),
+    'Healing absorption': statTip('Healing absorption', [...B.healingAbsorption.lines.map((l) => [l.label, pctSigned(l.amount)]), 'Every heal on this character (from anyone) and natural recovery restore this much more, or less; it adds to the healer’s bonus healing. Diseases lower it.'], pctSigned(B.healingAbsorption.total)),
     'Bonus healing': statTip('Bonus healing', [...B.healing.lines.map((l) => [l.label, pctSigned(l.amount)]), 'Every heal this character casts or uses (cards, potions, procs) restores this much more HP.'], pctSigned(B.healing.total)),
     Threat: statTip('Threat', [...B.threat.lines.map((l) => [l.label, signed(l.amount)]), 'Added to every fight\'s threat roll, for the whole party: more (or tougher) enemies.'], signed(B.threat.total)),
     'Physical action cost': statTip('Physical action cost', [`From ${S('dexterity')} ${A.dexterity}: higher DEX makes Attack, Advance, Flee and physical cards cheaper`]),
