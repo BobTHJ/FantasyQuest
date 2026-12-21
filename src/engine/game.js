@@ -1051,6 +1051,17 @@ export function createGame(db, initialState, { onChange } = {}) {
   const revivable = (item) => deadMembers(state).filter((m) => !(item?.use?.effects ?? []).some((e) => e?.type === 'revive' && e.pets) || m.isPet);
 
   /** Who an inventory item can be used on: [{ key, name }] (party members; the Dead for revive items). */
+  // Effects that land on one chosen party member (unless they say "party" or name their own target).
+  const TARGETED = new Set(['heal', 'restoreMp', 'addBuff', 'removeBuff', 'dispel', 'learnSpell', 'revive', 'restoreHp', 'cleanse', 'setStance']);
+  const targeted = (effects) => (effects ?? []).some((e) => e && ((TARGETED.has(e.type) && !e.party && !e.target)
+    || targeted(e.then) || targeted(e.else) || (e.options ?? []).some((o) => targeted(o?.effects)) || targeted(e.effects)));
+  /** Does using this item outside battle ask whom to use it on? (Not for things like a map, a quest item or a recall stone.) */
+  function useNeedsTarget(itemId) {
+    const item = db.items?.[itemId];
+    if (!item?.use) return false;
+    return revives(item) || targeted(item.use.effects);
+  }
+
   function useTargets(itemId) {
     const item = db.items?.[itemId];
     if (revives(item)) return revivable(item).map((m) => ({ key: keyOf(state, m), name: m.name }));
@@ -1535,6 +1546,7 @@ export function createGame(db, initialState, { onChange } = {}) {
     fastTravelOptions: () => fastTravelOptions(db, state),
     fastTravel,
     useTargets,
+    useNeedsTarget,
     deadMembers: () => deadMembers(state),
     pcKeyOf: (m) => keyOf(state, m),
     currentLocation,

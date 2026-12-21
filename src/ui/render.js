@@ -21,6 +21,7 @@ import { describeBonusParts } from '../engine/bonuses.js';
 import { BUFF_KINDS, buffKind, describeBonuses, describeDuration, stackLimitOf } from '../engine/buffs.js';
 import { isSellOnly } from '../engine/shop.js';
 import { bonusSummary, fits, heldTwoHanded, ITEM_TYPES, itemType, slotLayout, slotTypeName } from '../engine/gear.js';
+import { isFood } from '../engine/foods.js';
 import { describeAttuned, describeProc } from '../engine/combat/procs.js';
 import { formatWait } from '../engine/time.js';
 import { formatDays, freeJoinValue, FAST_TRAVEL_EXPLORES } from '../engine/party.js';
@@ -2309,6 +2310,8 @@ function learnControl(g, id) {
 
 /** Inventory: Use (on yourself), or a picker of who to use it on when there's a choice. */
 function useControl(g, id) {
+  // Items that don't act on one party member (a map, a quest item, a recall stone, a party-wide scroll) just get Use.
+  if (!g.useNeedsTarget(id)) return el('button', { class: 'small primary', onclick: () => { const err = g.useItem(id, null); if (err) alertLine(err); else showStory(); } }, 'Use');
   const targets = g.useTargets(id);
   // On success, back to the story so the log shows what the item did.
   const use = (key) => { const err = g.useItem(id, key); if (err) alertLine(err); else showStory(); };
@@ -2593,8 +2596,10 @@ function inventoryPanel(g, edit, nav) {
   const owned = Object.entries(g.state.inventory).filter(([id, n]) => n > 0 && g.db.items[id]);
   if (!owned.length) return el('p', { class: 'muted' }, 'The party\'s pack is empty. (Equipped gear is on the Character screen.)');
   // Sections: the item types, then 🗑️ Junk for items only good for selling (shop.js isSellOnly; shops sell them all at once).
-  const groups = { ...ITEM_TYPES, junk: { label: 'Junk', icon: '🗑️' } };
-  const groupOf = (item) => (isSellOnly(item) ? 'junk' : itemType(item));
+  // Food sits right after Consumables; 🗑️ Junk last.
+  const groups = Object.fromEntries(Object.entries({ ...ITEM_TYPES, junk: { label: 'Junk', icon: '🗑️' } })
+    .flatMap(([k, v]) => (k === 'consumable' ? [[k, v], ['food', { label: 'Food', icon: '🍲' }]] : [[k, v]])));
+  const groupOf = (item) => (isSellOnly(item) ? 'junk' : isFood(item) && itemType(item) !== 'gear' ? 'food' : itemType(item));
   const types = Object.entries(groups).filter(([type]) => owned.some(([id]) => groupOf(g.db.items[id]) === type));
   const want = filterOf('inventory');
   const sections = types.filter(([type]) => want === 'all' || want === type).map(([type, info]) => {
@@ -2621,13 +2626,15 @@ function inventoryTile(g, id, count, type, edit) {
   pic.classList.add('clickable');
   pic.addEventListener('click', () => openItemPopup(id));
   const details = type === 'gear' ? item && gearDetails(g.db, item) : item?.pattern ? [patternLine(g.db, item, { chip: false }), resultSummary(g.db, item.pattern.result, item.pattern.enchant)] : item?.gem ? gemLine(g.db, item) : item?.use && el('div', { class: 'use-line' }, describeUse(item, g.db));
+  const quick = itemQuickSummary(g.db, item);
+  const worth = isSellable(item) && priceTag(g.db, itemValue(item));
   const t = tile({
     pic,
     name: el('button', { class: 'link-btn', onclick: () => openItemPopup(id) }, label(item, id)),
     extra: count > 1 && el('span', { class: 'tile-count' }, `×${count}`),
     lines: [
-      el('div', { class: 'small-text tile-meta' }, el('span', { style: `color: ${rarity.color}` }, rarity.label),
-        isSellable(item) && el('span', { class: 'muted' }, ` · worth ${formatPrice(g.db, itemValue(item), mainCurrency(g.db))}`), broken && brokenBadge()),
+      quick && el('div', { class: 'small-text tile-summary' }, quick),
+      (worth || broken) && el('div', { class: 'small-text tile-meta' }, worth, broken && brokenBadge()),
       charges && el('div', { class: 'muted small-text' }, charges),
       item?.pattern?.enchant && el('div', { class: 'small-text' }, '🔮 Adds ', g.db.gearModifiers?.[item.pattern.enchant]?.name ?? item.pattern.enchant),
       item?.pattern && g.db.items?.[item.pattern.result] && el('div', { class: 'small-text' }, '📐 Makes ',
@@ -2641,11 +2648,60 @@ function inventoryTile(g, id, count, type, edit) {
       type === 'gear' && !g.state.battle && el('button', { class: 'small', onclick: () => { const err = g.equipItem(id); if (err) alertLine(err); } }, 'Equip'),
       edit && editButton(() => edit('items', id)),
     ],
-    tip: [el('div', { class: 'tip-title' }, label(item, id)), item?.description && el('div', { class: 'tip-text' }, item.description), details],
-    cls: broken ? 'broken-gear' : '',
+    tip: [el('div', { class: 'tip-title', style: `color: ${rarity.color}` }, label(item, id)),
+      el('div', { class: 'tip-text muted' }, [rarity.label, item?.slot && slotTypeName(item.slot), worth && 'sells for'].filter(Boolean).join(' · '), worth && [' ', priceTag(g.db, itemValue(item))]),
+      item?.description && el('div', { class: 'tip-text' }, item.description), details],
+    cls: `inv-tile${broken ? ' broken-gear' : ''}`,
     style: `border-color: ${rarity.color}55`,
   });
   return t;
+}
+
+/** A price as the number and an inline icon of the game's currency (no "worth … gold"). */
+function priceTag(db, amount, currency = mainCurrency(db)) {
+  const coin = icon(db, { kind: 'items', id: currency });
+  coin.classList.add('inline-icon');
+  return el('span', { class: 'price-tag', title: formatPrice(db, amount, currency) }, String(amount), coin);
+}
+
+/**
+ * The quick summary on an inventory card: what the item does in a line. Gear: its slot, attack and stats; usable
+ * items: their effects (not when, cost or charges: those are in the tooltip); patterns: what they make; gems: their bonus.
+ */
+function itemQuickSummary(db, item) {
+  if (!item) return '';
+  if (item.type === 'gear') return [slotTypeName(item.slot), item.twoHanded && 'two-handed', bonusSummary(item, SHORT, db)].filter(Boolean).join(' · ');
+  if (item.pattern) return `${db.skills?.[item.pattern.skill]?.name ?? item.pattern.skill} pattern · level ${item.pattern.level ?? 1}`;
+  if (item.gem) return describeGem(db, item.gem, gemBonusParts);
+  if (item.type === 'crafting') {
+    // What it goes into: the patterns that take it, needed or as an optional extra
+    const uses = [];
+    for (const p of Object.values(db.items ?? {})) {
+      if (!p?.pattern) continue;
+      const made = db.items?.[p.pattern.result]?.name ?? db.gearModifiers?.[p.pattern.enchant]?.name;
+      if (!made) continue;
+      if ((p.pattern.components ?? []).some((c) => c.item === item.id)) uses.push(made);
+      else if ((p.pattern.optional ?? []).some((c) => c.item === item.id)) uses.push(`${made} (optional)`);
+    }
+    const list = [...new Set(uses)];
+    return list.length ? `Used in ${list.slice(0, 3).join(', ')}${list.length > 3 ? ` and ${list.length - 3} more` : ''}` : '';
+  }
+  if (item.use) {
+    const effects = item.use.effects ?? [];
+    const fx = describeAction({ effects }, db).split(' · Tags:')[0].replace(/^Tags:.*$/, '');
+    const more = effects.map((e) => (e.type === 'giveItem' ? `gives ${db.items?.[e.item]?.name ?? e.item}`
+      : e.type === 'startQuest' ? `starts “${db.quests?.[e.quest]?.name ?? 'a quest'}”`
+      : e.type === 'learnSkill' ? `teaches ${db.skills?.[e.skill]?.name ?? e.skill}`
+      : e.type === 'learnSpell' ? `teaches ${db.actions?.[e.spell ?? e.action]?.name ?? 'a spell'}`
+      : e.type === 'recall' ? `returns the party to ${e.to === 'bound' ? 'its bound place' : db.locations?.[e.to]?.name ?? 'a safe place'}`
+      : e.type === 'gainPet' ? `a new pet: ${db.pets?.[e.pet]?.name ?? e.pet}`
+      : e.type === 'revive' ? 'revives a Dead party member'
+      : e.type === 'openPath' ? `opens the way to ${db.locations?.[e.to]?.name ?? 'somewhere new'}`
+      : e.type === 'setWaypoint' ? 'marks a waypoint' : e.type === 'rollLoot' ? 'a random find' : null)).filter(Boolean);
+    const fromAction = fx && !/^(heal|gain|remove|inflict|\+|\d)/.test(fx) && more.length ? '' : fx; // a bare description isn't a summary
+    return [fromAction, ...more].filter(Boolean).join(', ');
+  }
+  return '';
 }
 
 function questsPanel(game, edit, nav) {
