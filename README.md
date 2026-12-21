@@ -2530,7 +2530,7 @@ a **🎓 Train** button appears. The trainer screen shows each class with your l
 
 **Perks** (`"perks"` on an ability, `classPerks()` in `src/engine/classes.js`) improve skills and gear outside battle. Numbers add up
 per time received:
-- `"craft": { "alchemy": { "success": 0.1, "masterwork": 0.1, "loss": -0.03, "extra": 0.25 } }`: craft success, masterwork
+- `"craft": { "alchemy": { "success": 0.1, "masterwork": 0.02, "loss": -0.03, "extra": 0.25 } }`: craft success, masterwork
   (or extra-charge) chance and the chance of losing the components on a failure, and a chance of one extra item from the
   same materials, per crafting skill (or `"all"`). Gear can carry the same `"craft"` block (while worn).
 - `"gather": { "archaeology": { "extraRoll": 0.2 } }`: a chance of a second find when gathering with that skill.
@@ -2544,8 +2544,8 @@ they are an alternative to a trainer: no skill is needed to start them.
 
 | Class | Trainer and unlock | Skills (level 5) | Highlights |
 |---|---|---|---|
-| 🧪 Potionmaker | Mistress Aurelie Vance, the Crooked Alembic (Trade District, found by exploring); quest **A Clean Distillate** (gather glowcap lichen in the Sewers, sea lavender on the Shoreline and gravebloom in the Plague Pits, each an encounter found by exploring) | Alchemy 5, Herbalism 2 | +10% Alchemy success, 25% extra brews, +10% masterwork; potions 50% stronger in battle; Volatile Flask cards; a Field Draught in hand each battle; poison resistance |
-| 🛡️ Master Armorsmith | Master-Armourer Ulrike Stahl, City Garrison; Friendly with the City Guard | Blacksmithing 5, Leatherworking 2 | +15% repairs that never destroy; party gear breaks half as often; +10% masterwork; Shore Up and Sunder cards; damage reduction; no Taint on their own breaks |
+| 🧪 Potionmaker | Mistress Aurelie Vance, the Crooked Alembic (Trade District, found by exploring); quest **A Clean Distillate** (gather glowcap lichen in the Sewers, sea lavender on the Shoreline and gravebloom in the Plague Pits, each an encounter found by exploring) | Alchemy 5, Herbalism 2 | +10% Alchemy success, 25% extra brews, +2% extra-charge chance; potions 50% stronger in battle; Volatile Flask cards; a Field Draught in hand each battle; poison resistance |
+| 🛡️ Master Armorsmith | Master-Armourer Ulrike Stahl, City Garrison; Friendly with the City Guard | Blacksmithing 5, Leatherworking 2 | +15% repairs that never destroy; party gear breaks half as often; +2% masterwork; Shore Up and Sunder cards; damage reduction; no Taint on their own breaks |
 | 📜 Mystic Historian | Ottoline Marsh, Antiquarian, the Auction House; quest **Provenance** (take a sun-disc from the wall niches in the Saltreach's Sun Vaults) | Archaeology 5, Scribing 2 | 20% second finds digging; 25% extra scrolls; Echo of the Fallen and Call the Honoured Dead (a Spectral Guardian) cards; +1–3 force damage against undead, spirits and constructs (the `creatureRace` condition); enemies start Read |
 
 **Support classes:**
@@ -3834,11 +3834,11 @@ gives **Into the Teeth** (after The Defence of Derrick's Mill).
 | Event | How it starts | What happens | How it ends |
 |---|---|---|---|
 | 🏔️ **The Thunder of the Peaks** | Thawmonth–Seedtide, after a snowy stretch (snowing 1, squall 2, blizzard 3; 30 in a 3-day window). About two springs in three | A buried Legion sledge-train on the Tusk Road (dig out the drivers for the Legion, or loot it for the Hollow Eye); Greyhelm miners trapped in an adit on the ridges; starving yeti; more avalanches. **The Avalanche Scar** opens off the High Snows: Old Kingdom terraces (archaeology), fresh ore (starsteel), snow lotus, a frozen Old Kingdom warden, sliding snow | 6 game days |
-| 🔨 **The Kindling of the Deep Forge** | Every Highsun, while the party is Friendly with the Greyhelm. Not during the Dead March or the Iron Tusk Ascendant | The Kindling Games in the Hearth Hall (anvil STR, stone-throw DEX, riddles INT, a cook-off: once a day each; a win gives the **Kindling Champion** buff); tribal traders under the forge-truce (Silent Nesh, Old Gristle, Wick) with wares sold nowhere else; the Kindled Forge (**Forge-Kindled**: +10% success, +5% masterwork at blacksmithing, leatherworking and jewelcrafting); Durgan's **Masterwork Commission** (once a Kindling: 3 Frostsilver Bars, 1 Starsteel Ore, 100 gold → a masterwork frostsilver piece). Prices ×0.9 | The end of Highsun |
+| 🔨 **The Kindling of the Deep Forge** | Every Highsun, while the party is Friendly with the Greyhelm. Not during the Dead March or the Iron Tusk Ascendant | The Kindling Games in the Hearth Hall (anvil STR, stone-throw DEX, riddles INT, a cook-off: once a day each; a win gives the **Kindling Champion** buff); tribal traders under the forge-truce (Silent Nesh, Old Gristle, Wick) with wares sold nowhere else; the Kindled Forge (**Forge-Kindled**: +10% success, +1% masterwork at blacksmithing, leatherworking and jewelcrafting); Durgan's **Masterwork Commission** (once a Kindling: 3 Frostsilver Bars, 1 Starsteel Ore, 100 gold → a masterwork frostsilver piece). Prices ×0.9 | The end of Highsun |
 | 🔔 **The Culling Bell** | 6% a game day while the Hollow King's Hunger is 50+ (×2 at 75+). Not during the Dead March. 15-day cooldown | Culling raids on the Hush Pines, Gnawbone Scree and Lantern Steps (defend each once a day with the tribe's fighters: rep, Hunger −3); Bone Columns on the roads (free captives: rep with every tribe; Snikk asks to be escorted home, **Snikk's Way Home**, daily); culling marks in the Undercroft leading to a phylactery shard. Hunger +2 a day | Beat Bonewing at the Bell Aerie (rep with the tribes, Hunger −10), or after 5 game days, when the King feeds (Hunger +10) |
 
 ### Engine features added for it
-- **Crafting buffs:** a buff with `"craft": { "<skill>": { "success": 0.1, "masterwork": 0.05 } }` adds to the crafting odds
+- **Crafting buffs:** a buff with `"craft": { "<skill>": { "success": 0.1, "masterwork": 0.01 } }` adds to the crafting odds
   (on top of class perks).
 - **`giveMasterwork` effect** (`{ "item" }`): gives the masterwork version of an item, as if crafted (next rarity, the
   masterwork rules above).
