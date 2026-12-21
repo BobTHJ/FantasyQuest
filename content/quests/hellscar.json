@@ -2169,5 +2169,493 @@
         ]
       }
     ]
+  },
+  {
+    "category": "The Combined Assault",
+    "id": "hs_raise_the_host",
+    "name": "Raise the Host",
+    "icon": "🚩",
+    "conditions": [
+      {
+        "type": "flag",
+        "flag": "hs_moot_sworn"
+      }
+    ],
+    "description": "The assault on the Rift Gate needs war bands from both peoples. Recruit them at the Muster Ground by the Allied Camp (each costs supplies), and earn them by deeds: the Ironjaw Trials, the prisoner exchange, the Chained Spire. The more war bands, the more allies at the Gate.",
+    "offerText": "\"Bands. War bands. As many as the clans and the elves will give. Two, to start. More is better.\"",
+    "completeText": "\"A host,\" says Ssetha, looking at the muster. \"An actual host.\" She sounds as though she does not believe it.",
+    "goals": [
+      {
+        "type": "encounter",
+        "encounter": "hs_band_sworn",
+        "count": 2,
+        "text": "Recruit 2 war bands at the Muster Ground"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 4
+      },
+      {
+        "type": "factionStat",
+        "faction": "hellscar_front",
+        "stat": "accord",
+        "amount": 3
+      }
+    ]
+  },
+  {
+    "category": "The Combined Assault",
+    "id": "hs_c_break_the_lines",
+    "name": "Break the Siege Lines",
+    "icon": "🪖",
+    "conditions": [
+      {
+        "type": "any",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "hs_raise_the_host",
+            "status": "done"
+          },
+          {
+            "type": "flag",
+            "flag": "hs_reopened"
+          }
+        ]
+      }
+    ],
+    "description": "Between the allied trenches and the Rift Gate stand the legion's forward lines. Break them, from the trench line at the Siege Lines on the canyon rim.",
+    "offerText": "\"Their lines first. Then the Gate. Go over the top with the first wave.\"",
+    "completeText": "\"Broken,\" says Ssetha. \"Now. The Gate.\"",
+    "goals": [
+      {
+        "type": "kill",
+        "race": "demon",
+        "count": 12,
+        "text": "Kill 12 demons in the Hellscar"
+      },
+      {
+        "type": "encounter",
+        "encounter": "hs_lines_broken",
+        "count": 1,
+        "text": "Lead the charge from the trench line at the Siege Lines"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 5
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 200
+      },
+      {
+        "type": "factionStat",
+        "faction": "hellscar_front",
+        "stat": "pressure",
+        "amount": -5
+      }
+    ]
+  },
+  {
+    "category": "The Combined Assault",
+    "id": "hs_c_the_gate",
+    "name": "The Gate",
+    "icon": "🌀",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "hs_c_break_the_lines",
+        "status": "done"
+      }
+    ],
+    "description": "The assault on the Rift Gate. With both armies (Accord 70, and both peoples' Grudge under 90) the war bands fight beside {party}. Once the Hellscar has been sealed before, a party can try it with only one people, or alone, for greater rewards. Gate-Lord Vharzul holds the Gate.",
+    "offerText": "\"The Gate,\" says Ssetha. \"Everything we have. Go.\"",
+    "completeText": "The Rift Gate is held. Below it, the stair goes down into the infernal realms, and somewhere down there, the anchors that hold the rift open.",
+    "goals": [
+      {
+        "type": "kill",
+        "monster": "gate_lord_vharzul",
+        "count": 1,
+        "text": "Storm the Rift Gate and defeat Gate-Lord Vharzul"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 5
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 300
+      },
+      {
+        "type": "reputation",
+        "faction": "clan_council",
+        "amount": 300
+      },
+      {
+        "type": "reputation",
+        "faction": "silver_court",
+        "amount": 300
+      }
+    ]
+  },
+  {
+    "category": "The Combined Assault",
+    "id": "hs_chained_spire",
+    "name": "The Chained Spire",
+    "icon": "⛓️",
+    "conditions": [
+      {
+        "type": "flag",
+        "flag": "hs_moot_sworn"
+      }
+    ],
+    "description": "The legion hangs captured clan and elf soldiers in cages off the Chained Spire on the Hellscar's rim. Vaelis wants them freed.",
+    "offerText": "\"Ours and theirs, in the same cages. Get them out.\"",
+    "completeText": "\"Free,\" says Vaelis. \"And half of them have already asked to join a mixed company.\"",
+    "goals": [
+      {
+        "type": "encounter",
+        "encounter": "hs_spire_freed",
+        "count": 1,
+        "text": "Free the prisoners of the Chained Spire"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 4
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 150
+      },
+      {
+        "type": "reputation",
+        "faction": "silver_court",
+        "amount": 200
+      },
+      {
+        "type": "reputation",
+        "faction": "clan_council",
+        "amount": 200
+      }
+    ]
+  },
+  {
+    "category": "The Descent",
+    "id": "hs_c_anchor_chains",
+    "name": "The Anchor of Chains",
+    "icon": "⛓️",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "hs_c_the_gate",
+        "status": "done"
+      }
+    ],
+    "description": "The Anchor of Chains, guarded by the Chain-Mother, holds the rift open from the Brimstone Galleries. Find it by exploring the Brimstone Galleries, then destroy it (a boss fight) or unmake it with both peoples' binding rites (three waves and a long rite; no boss loot, but Pressure falls twice as far and Accord rises).",
+    "offerText": "\"Three anchors hold the rift open. Break them, any order. We hold the Gate behind you.\"",
+    "completeText": "\"One less,\" says Ssetha. \"The rift is weaker already. I can feel it in my teeth.\"",
+    "goals": [
+      {
+        "type": "encounter",
+        "encounter": "hs_anchor_chains_site",
+        "count": 1,
+        "text": "Find the anchor in the Brimstone Galleries"
+      },
+      {
+        "type": "progress",
+        "count": 1,
+        "text": "Break it"
+      }
+    ],
+    "inOrder": true,
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 5
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 300
+      },
+      {
+        "type": "reputation",
+        "faction": "clan_council",
+        "amount": 250
+      },
+      {
+        "type": "reputation",
+        "faction": "silver_court",
+        "amount": 250
+      }
+    ]
+  },
+  {
+    "category": "The Descent",
+    "id": "hs_c_anchor_flame",
+    "name": "The Anchor of Flame",
+    "icon": "🔥",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "hs_c_the_gate",
+        "status": "done"
+      }
+    ],
+    "description": "The Anchor of Flame, guarded by Pyrrhax the Kindling, burns on an island in the Sea of Cinders. Find it by exploring the Sea of Cinders, then destroy it (a boss fight) or unmake it with both peoples' binding rites (three waves and a long rite; no boss loot, but Pressure falls twice as far and Accord rises).",
+    "offerText": "\"Three anchors hold the rift open. Break them, any order. We hold the Gate behind you.\"",
+    "completeText": "\"One less,\" says Ssetha. \"The rift is weaker already. I can feel it in my teeth.\"",
+    "goals": [
+      {
+        "type": "encounter",
+        "encounter": "hs_anchor_flame_site",
+        "count": 1,
+        "text": "Find the anchor in the Sea of Cinders"
+      },
+      {
+        "type": "progress",
+        "count": 1,
+        "text": "Break it"
+      }
+    ],
+    "inOrder": true,
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 5
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 300
+      },
+      {
+        "type": "reputation",
+        "faction": "clan_council",
+        "amount": 250
+      },
+      {
+        "type": "reputation",
+        "faction": "silver_court",
+        "amount": 250
+      }
+    ]
+  },
+  {
+    "category": "The Descent",
+    "id": "hs_c_anchor_hunger",
+    "name": "The Anchor of Hunger",
+    "icon": "👄",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "hs_c_the_gate",
+        "status": "done"
+      }
+    ],
+    "description": "The Anchor of Hunger, guarded by the Unending Mouth, sits in a cave-mouth at the edge of the Sea of Cinders. Find it by exploring the Sea of Cinders, then destroy it (a boss fight) or unmake it with both peoples' binding rites (three waves and a long rite; no boss loot, but Pressure falls twice as far and Accord rises).",
+    "offerText": "\"Three anchors hold the rift open. Break them, any order. We hold the Gate behind you.\"",
+    "completeText": "\"One less,\" says Ssetha. \"The rift is weaker already. I can feel it in my teeth.\"",
+    "goals": [
+      {
+        "type": "encounter",
+        "encounter": "hs_anchor_hunger_site",
+        "count": 1,
+        "text": "Find the anchor in the Sea of Cinders"
+      },
+      {
+        "type": "progress",
+        "count": 1,
+        "text": "Break it"
+      }
+    ],
+    "inOrder": true,
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 5
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 300
+      },
+      {
+        "type": "reputation",
+        "faction": "clan_council",
+        "amount": 250
+      },
+      {
+        "type": "reputation",
+        "faction": "silver_court",
+        "amount": 250
+      }
+    ]
+  },
+  {
+    "category": "The Sealing",
+    "id": "hs_c_second_binding",
+    "name": "The Second Binding",
+    "icon": "🌅",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "hs_c_anchor_chains",
+        "status": "done"
+      },
+      {
+        "type": "quest",
+        "quest": "hs_c_anchor_flame",
+        "status": "done"
+      },
+      {
+        "type": "quest",
+        "quest": "hs_c_anchor_hunger",
+        "status": "done"
+      }
+    ],
+    "description": "The anchors are broken. Carry the two halves of the Binding to the Unbound Throne at the bottom of the Sea of Cinders, and speak the Second Binding over the rift's root. The clans give the Reedwalker Egg-Stone, the Silver Court the Moonstone, to those who fight with them; a people who did not fight gives nothing, and the missing half must be forged from five rift shards at the Forge of Torments.",
+    "offerText": "\"Take the stones,\" says the voice. \"Speak the words. End it.\"",
+    "completeText": "The Hellscar is sealed. For now. It always tears open again, the old stories say; but not for a while.",
+    "onAccept": [
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "hs_c_mode_allied"
+          }
+        ],
+        "then": [
+          {
+            "type": "giveItem",
+            "item": "reedwalker_egg_stone",
+            "count": 1
+          },
+          {
+            "type": "giveItem",
+            "item": "silver_moonstone",
+            "count": 1
+          }
+        ],
+        "else": [
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "flag",
+                "flag": "hs_c_mode_clans"
+              }
+            ],
+            "then": [
+              {
+                "type": "giveItem",
+                "item": "reedwalker_egg_stone",
+                "count": 1
+              }
+            ],
+            "else": [
+              {
+                "type": "if",
+                "conditions": [
+                  {
+                    "type": "flag",
+                    "flag": "hs_c_mode_elves"
+                  }
+                ],
+                "then": [
+                  {
+                    "type": "giveItem",
+                    "item": "silver_moonstone",
+                    "count": 1
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "goals": [
+      {
+        "type": "encounter",
+        "encounter": "hs_the_sealing",
+        "count": 1,
+        "text": "Speak the Second Binding at the Unbound Throne"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 5
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 600
+      },
+      {
+        "type": "reputation",
+        "faction": "clan_council",
+        "amount": 400
+      },
+      {
+        "type": "reputation",
+        "faction": "silver_court",
+        "amount": 400
+      },
+      {
+        "type": "reputation",
+        "faction": "saltfang_landing",
+        "amount": 300
+      },
+      {
+        "type": "takeItemOfType",
+        "tag": "binding_half",
+        "count": 9
+      }
+    ]
+  },
+  {
+    "category": "The Combined Assault",
+    "id": "hs_scar_reopens",
+    "name": "The Scar Reopens",
+    "icon": "🔥",
+    "repeatable": "flag",
+    "repeatFlag": "hs_reopen_answered",
+    "conditions": [
+      {
+        "type": "flag",
+        "flag": "hs_reopened"
+      }
+    ],
+    "description": "The Hellscar has torn open again, as the old stories said it would. The legion holds the Gate, the anchors are reforming, and Infernal Pressure is rising. Ssetha is mustering the armies at the Allied Camp, if both peoples will still march together.",
+    "offerText": "\"Again,\" says Ssetha, very tired. \"Of course again. The Siege Lines, then the Gate. You know the way.\"",
+    "completeText": "\"Good. The lines first.\"",
+    "goals": [
+      {
+        "type": "encounter",
+        "encounter": "hs_lines_broken",
+        "count": 1,
+        "text": "Break the siege lines again (the Siege Lines)"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 3
+      }
+    ]
   }
 ]

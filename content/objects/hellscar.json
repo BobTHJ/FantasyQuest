@@ -2030,6 +2030,96 @@
     "text": "War bands drilling: clan spears in one corner, elf bows in another, and a mixed company in the middle getting in each other's way.",
     "choices": [
       {
+        "label": "Recruit a clan war band (150 gold of supplies)",
+        "conditions": [
+          {
+            "type": "reputation",
+            "faction": "clan_council",
+            "min": 1000
+          },
+          {
+            "type": "factionStat",
+            "faction": "clan_council",
+            "stat": "grudge",
+            "max": 89
+          },
+          {
+            "type": "factionStat",
+            "faction": "hellscar_front",
+            "stat": "clan_bands",
+            "max": 5
+          },
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 150
+          }
+        ],
+        "text": "A clan war band swears on the Broken Stone and joins the muster, painted for war.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 150
+          },
+          {
+            "type": "factionStat",
+            "faction": "hellscar_front",
+            "stat": "clan_bands",
+            "amount": 1
+          },
+          {
+            "type": "startEncounter",
+            "encounter": "hs_band_sworn"
+          }
+        ]
+      },
+      {
+        "label": "Recruit a Silver Court war band (150 gold of supplies)",
+        "conditions": [
+          {
+            "type": "reputation",
+            "faction": "silver_court",
+            "min": 1000
+          },
+          {
+            "type": "factionStat",
+            "faction": "silver_court",
+            "stat": "grudge",
+            "max": 89
+          },
+          {
+            "type": "factionStat",
+            "faction": "hellscar_front",
+            "stat": "elf_bands",
+            "max": 5
+          },
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 150
+          }
+        ],
+        "text": "A company of the Silver Court salutes the stone and joins the muster.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 150
+          },
+          {
+            "type": "factionStat",
+            "faction": "hellscar_front",
+            "stat": "elf_bands",
+            "amount": 1
+          },
+          {
+            "type": "startEncounter",
+            "encounter": "hs_band_sworn"
+          }
+        ]
+      },
+      {
         "label": "Count the war bands",
         "text": "Clan war bands and Silver Court war bands, sworn to the assault: see the Factions screen (the Hellscar Front).",
         "effects": [
@@ -2125,6 +2215,688 @@
             "stat": "accord",
             "amount": 1
           },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hs_trench_line",
+    "name": "The Trench Line",
+    "icon": "🪖",
+    "description": "The front trench of the allied siege lines, facing the legion across burning ash.",
+    "text": "Clan spears and elf bows behind a wall of glassy rock. Across the ash, the legion's black iron.",
+    "choices": [
+      {
+        "label": "Lead the charge on the legion's lines",
+        "conditions": [
+          {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "quest",
+                "quest": "hs_c_break_the_lines",
+                "status": "active"
+              },
+              {
+                "type": "quest",
+                "quest": "hs_scar_reopens",
+                "status": "active"
+              }
+            ]
+          },
+          {
+            "type": "notFlag",
+            "flag": "hs_c_lines_broken"
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "hs_lines_assault"
+          }
+        ]
+      },
+      {
+        "label": "Hold the trench for a while (1 TU)",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 2,
+                "text": "A probing attack, beaten off.",
+                "effects": [
+                  {
+                    "type": "factionStat",
+                    "faction": "hellscar_front",
+                    "stat": "pressure",
+                    "amount": -2
+                  },
+                  {
+                    "type": "giveXp",
+                    "scale": 1
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "A real attack!",
+                "effects": [
+                  {
+                    "type": "startEncounter",
+                    "encounter": "hs_scar_legion"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Look across no-man's-land",
+        "text": "The legion's lines, the Rift Gate behind them, and the white fire behind that.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hs_spire_cages",
+    "name": "The Prisoners' Cages",
+    "icon": "⛓️",
+    "description": "Iron cages hung on chains off the Chained Spire, over the fire.",
+    "text": "Clan warriors and elf scouts in the cages, too weak to shout. Chain fiends guard the winches.",
+    "choices": [
+      {
+        "label": "Free the prisoners",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "hs_chained_spire",
+            "status": "active"
+          },
+          {
+            "type": "notSeen",
+            "encounter": "hs_spire_freed"
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "hs_spire_fight"
+          }
+        ]
+      },
+      {
+        "label": "The cages are empty",
+        "conditions": [
+          {
+            "type": "seen",
+            "encounter": "hs_spire_freed"
+          }
+        ],
+        "text": "The cages swing empty, chains cut.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hs_gate_assault",
+    "name": "The Assault on the Gate",
+    "icon": "🌀",
+    "description": "The black iron Rift Gate, and the legion massed before it.",
+    "text": "The Rift Gate towers over the canyon floor, white fire behind black iron. The legion is drawn up before it in a hundred ranks.",
+    "choices": [
+      {
+        "label": "Begin the assault with both armies",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "hs_c_the_gate",
+            "status": "active"
+          },
+          {
+            "type": "notFlag",
+            "flag": "hs_c_assault_begun"
+          },
+          {
+            "type": "factionStat",
+            "faction": "hellscar_front",
+            "stat": "accord",
+            "min": 70
+          },
+          {
+            "type": "factionStat",
+            "faction": "clan_council",
+            "stat": "grudge",
+            "max": 89
+          },
+          {
+            "type": "factionStat",
+            "faction": "silver_court",
+            "stat": "grudge",
+            "max": 89
+          }
+        ],
+        "text": "The war horns of the clans and the silver trumpets of Lunareth sound together.",
+        "effects": [
+          {
+            "type": "setZoneState",
+            "zone": "hellscar",
+            "state": "combined_assault"
+          },
+          {
+            "type": "setFlag",
+            "flag": "hs_c_assault_begun"
+          },
+          {
+            "type": "setFlag",
+            "flag": "hs_c_mode_allied"
+          }
+        ]
+      },
+      {
+        "label": "Both armies will not march together yet (Accord 70, and both peoples' Grudge under 90)",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "hs_c_the_gate",
+            "status": "active"
+          },
+          {
+            "type": "notFlag",
+            "flag": "hs_c_assault_begun"
+          },
+          {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "factionStat",
+                "faction": "hellscar_front",
+                "stat": "accord",
+                "max": 69
+              },
+              {
+                "type": "factionStat",
+                "faction": "clan_council",
+                "stat": "grudge",
+                "min": 90
+              },
+              {
+                "type": "factionStat",
+                "faction": "silver_court",
+                "stat": "grudge",
+                "min": 90
+              }
+            ]
+          }
+        ],
+        "text": "The war leaders argue in the trenches. Not yet."
+      },
+      {
+        "label": "Hard: assault with the clans alone",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "hs_c_the_gate",
+            "status": "active"
+          },
+          {
+            "type": "notFlag",
+            "flag": "hs_c_assault_begun"
+          },
+          {
+            "type": "factionStat",
+            "faction": "hellscar_front",
+            "stat": "sealings",
+            "min": 1
+          },
+          {
+            "type": "factionStat",
+            "faction": "clan_council",
+            "stat": "grudge",
+            "max": 89
+          }
+        ],
+        "text": "Only the clan horns sound. The elves watch from the rim.",
+        "effects": [
+          {
+            "type": "setZoneState",
+            "zone": "hellscar",
+            "state": "combined_assault"
+          },
+          {
+            "type": "setFlag",
+            "flag": "hs_c_assault_begun"
+          },
+          {
+            "type": "setFlag",
+            "flag": "hs_c_mode_clans"
+          }
+        ]
+      },
+      {
+        "label": "Hard: assault with the Silver Court alone",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "hs_c_the_gate",
+            "status": "active"
+          },
+          {
+            "type": "notFlag",
+            "flag": "hs_c_assault_begun"
+          },
+          {
+            "type": "factionStat",
+            "faction": "hellscar_front",
+            "stat": "sealings",
+            "min": 1
+          },
+          {
+            "type": "factionStat",
+            "faction": "silver_court",
+            "stat": "grudge",
+            "max": 89
+          }
+        ],
+        "text": "Only the silver trumpets sound. The clans watch from the rim.",
+        "effects": [
+          {
+            "type": "setZoneState",
+            "zone": "hellscar",
+            "state": "combined_assault"
+          },
+          {
+            "type": "setFlag",
+            "flag": "hs_c_assault_begun"
+          },
+          {
+            "type": "setFlag",
+            "flag": "hs_c_mode_elves"
+          }
+        ]
+      },
+      {
+        "label": "Hardest: assault alone",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "hs_c_the_gate",
+            "status": "active"
+          },
+          {
+            "type": "notFlag",
+            "flag": "hs_c_assault_begun"
+          },
+          {
+            "type": "factionStat",
+            "faction": "hellscar_front",
+            "stat": "sealings",
+            "min": 1
+          }
+        ],
+        "text": "No horns at all. Just {party}, walking down into the canyon.",
+        "effects": [
+          {
+            "type": "setZoneState",
+            "zone": "hellscar",
+            "state": "combined_assault"
+          },
+          {
+            "type": "setFlag",
+            "flag": "hs_c_assault_begun"
+          },
+          {
+            "type": "setFlag",
+            "flag": "hs_c_mode_alone"
+          }
+        ]
+      },
+      {
+        "label": "Storm the Gate",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "hs_c_the_gate",
+            "status": "active"
+          },
+          {
+            "type": "flag",
+            "flag": "hs_c_assault_begun"
+          },
+          {
+            "type": "notFlag",
+            "flag": "hs_c_gate_held"
+          }
+        ],
+        "effects": [
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "flag",
+                "flag": "hs_c_mode_allied"
+              }
+            ],
+            "then": [
+              {
+                "type": "startEncounter",
+                "encounter": "hs_gate_siege_allied"
+              }
+            ],
+            "else": [
+              {
+                "type": "if",
+                "conditions": [
+                  {
+                    "type": "flag",
+                    "flag": "hs_c_mode_alone"
+                  }
+                ],
+                "then": [
+                  {
+                    "type": "startEncounter",
+                    "encounter": "hs_gate_siege_alone"
+                  }
+                ],
+                "else": [
+                  {
+                    "type": "startEncounter",
+                    "encounter": "hs_gate_siege_one"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "The Gate is held",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "hs_c_gate_held"
+          }
+        ],
+        "text": "Allied banners on the black iron. Below, the stair down into the Depths.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hs_forward_camp",
+    "name": "The Forward Camp",
+    "icon": "⛺",
+    "description": "An allied camp in the lee of the held Rift Gate, the last safe place before the Depths.",
+    "text": "Tents in the shadow of the Gate, a surgeon's table, and buckets of Moonwell water.",
+    "choices": [
+      {
+        "label": "Rest and cool down (1 TU)",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "hs_c_gate_held"
+          }
+        ],
+        "text": "Moonwell water, marsh salve, and a few hours' sleep. The heat goes out of everyone.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "removeBuff",
+            "buff": "infernal_heat",
+            "party": true
+          },
+          {
+            "type": "removeBuff",
+            "buff": "hellfire",
+            "party": true
+          },
+          {
+            "type": "heal",
+            "fraction": 0.6
+          }
+        ]
+      },
+      {
+        "label": "The camp will go up once the Gate is held",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "hs_c_gate_held"
+          }
+        ],
+        "text": "For now, only the legion camps here."
+      }
+    ]
+  },
+  {
+    "id": "hs_great_forge",
+    "name": "The Great Forge",
+    "icon": "⚒️",
+    "description": "The legion's great forge in the Depths.",
+    "text": "An anvil the size of a cart, a furnace like a sun, and grey souls on the bellows.",
+    "choices": [
+      {
+        "label": "Free the souls on the bellows",
+        "conditions": [
+          {
+            "type": "notSeen",
+            "encounter": "hs_forge_freed"
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "hs_forge_battle"
+          }
+        ]
+      },
+      {
+        "label": "Fuse rift shards into a binding-half (5 rift shards)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "rift_shard",
+            "count": 5
+          },
+          {
+            "type": "notFlag",
+            "flag": "hs_c_mode_allied"
+          },
+          {
+            "type": "flag",
+            "flag": "hs_c_assault_begun"
+          }
+        ],
+        "text": "Five shards into the great furnace, and hammered on the anvil of torments into one cold, ugly stone. It hums with half of something.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "rift_shard",
+            "count": 5
+          },
+          {
+            "type": "giveItem",
+            "item": "forged_binding_half",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "label": "Smash the anvil",
+        "effects": [
+          {
+            "type": "factionStat",
+            "faction": "hellscar_front",
+            "stat": "pressure",
+            "amount": -2
+          }
+        ],
+        "text": "It cracks. It will be mended. It will be cracked again."
+      }
+    ]
+  },
+  {
+    "id": "hs_drifting_souls",
+    "name": "The Drifting Souls",
+    "icon": "👻",
+    "description": "The grey souls on the Isle of Sorrows.",
+    "text": "They drift, and turn, and look at the living with longing.",
+    "choices": [
+      {
+        "label": "Sing the clan death-song and the elf prayer together",
+        "conditions": [
+          {
+            "type": "notSeen",
+            "encounter": "hs_souls_rest"
+          }
+        ],
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 2
+          },
+          {
+            "type": "startEncounter",
+            "encounter": "hs_souls_rest"
+          }
+        ]
+      },
+      {
+        "label": "Look for a familiar face",
+        "text": "There are so many.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hs_the_throne",
+    "name": "The Unbound Throne",
+    "icon": "👿",
+    "description": "The throne of melted iron at the bottom of the Hellscar.",
+    "text": "White fire, a throne of melted iron, and on it something vast that has been waiting a thousand years. It looks at {party}, and smiles.",
+    "choices": [
+      {
+        "label": "Speak the Second Binding",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "hs_c_second_binding",
+            "status": "active"
+          },
+          {
+            "type": "notFlag",
+            "flag": "hs_c_unbound_beaten"
+          },
+          {
+            "type": "hasItemOfType",
+            "tag": "binding_half",
+            "count": 2
+          }
+        ],
+        "effects": [
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "flag",
+                "flag": "hs_c_mode_allied"
+              }
+            ],
+            "then": [
+              {
+                "type": "startEncounter",
+                "encounter": "hs_unbound_allied"
+              }
+            ],
+            "else": [
+              {
+                "type": "if",
+                "conditions": [
+                  {
+                    "type": "flag",
+                    "flag": "hs_c_mode_alone"
+                  }
+                ],
+                "then": [
+                  {
+                    "type": "startEncounter",
+                    "encounter": "hs_unbound_alone"
+                  }
+                ],
+                "else": [
+                  {
+                    "type": "startEncounter",
+                    "encounter": "hs_unbound_one"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Both halves of the Binding are needed",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "hs_c_second_binding",
+            "status": "active"
+          },
+          {
+            "type": "not",
+            "conditions": [
+              {
+                "type": "hasItemOfType",
+                "tag": "binding_half",
+                "count": 2
+              }
+            ]
+          }
+        ],
+        "text": "The clan's egg-stone and the elves' moonstone, or a forged half from the Forge of Torments for a people who will not help."
+      },
+      {
+        "label": "The throne is empty",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "hs_c_unbound_beaten"
+          }
+        ],
+        "text": "Melted iron, cooling. The rift's root is closed.",
+        "effects": [
           {
             "type": "giveXp",
             "scale": 0.5

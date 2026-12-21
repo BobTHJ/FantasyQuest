@@ -8401,5 +8401,3766 @@
     "type": "path",
     "to": "hs_ashfields",
     "text": "From the lowest step, a plain of grey ash runs north-east: the Ashfields."
+  },
+  {
+    "id": "hs_path_siege_lines",
+    "type": "path",
+    "to": "hs_siege_lines",
+    "text": "Along the canyon rim, trenches and banners: the allied siege lines."
+  },
+  {
+    "id": "hs_path_rift_gate",
+    "type": "path",
+    "to": "hs_rift_gate",
+    "text": "Down in the canyon's heart, black iron and white fire: the Rift Gate."
+  },
+  {
+    "id": "hs_path_chained_spire",
+    "type": "path",
+    "to": "hs_chained_spire",
+    "text": "A needle of black rock wrapped in chains, with cages hanging off it over the fire: the Chained Spire."
+  },
+  {
+    "id": "hs_path_scar_ashfields",
+    "type": "path",
+    "to": "hs_ashfields",
+    "text": "North, out of the canyon, the grey ash of the old battlefield."
+  },
+  {
+    "id": "hs_path_scar_basalt",
+    "type": "path",
+    "to": "hs_basalt_steps",
+    "text": "West along the rim, the black terraces of the Basalt Steps."
+  },
+  {
+    "id": "hs_scar_legion",
+    "type": "battle",
+    "icon": "👿",
+    "provoked": true,
+    "text": "A legion company holding a stretch of the rim, shields locked.",
+    "mobTable": [
+      "hs_legion"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The company breaks."
+      },
+      {
+        "type": "factionStat",
+        "faction": "hellscar_front",
+        "stat": "pressure",
+        "amount": -2
+      }
+    ]
+  },
+  {
+    "id": "hs_scar_chains",
+    "type": "battle",
+    "icon": "⛓️",
+    "provoked": true,
+    "text": "Chain fiends on the canyon wall, hooks swinging, hunting for prisoners.",
+    "mobTable": [
+      "hs_chain_fiends"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "Their chains go slack."
+      },
+      {
+        "type": "factionStat",
+        "faction": "hellscar_front",
+        "stat": "pressure",
+        "amount": -2
+      }
+    ]
+  },
+  {
+    "id": "hs_scar_tempters",
+    "type": "battle",
+    "icon": "🎭",
+    "provoked": true,
+    "text": "White masks rising out of the smoke, and soft voices suggesting surrender.",
+    "mobTable": [
+      "hs_tempters"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The masks fall."
+      },
+      {
+        "type": "factionStat",
+        "faction": "hellscar_front",
+        "stat": "pressure",
+        "amount": -2
+      }
+    ]
+  },
+  {
+    "id": "hs_scar_brimstone",
+    "type": "battle",
+    "icon": "🌋",
+    "provoked": true,
+    "text": "The river of fire heaves, and living magma crawls up the bank.",
+    "mobTable": [
+      "hs_brimstone"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The elementals cool and crack."
+      },
+      {
+        "type": "rollLoot",
+        "table": "hs_rift_crystals"
+      },
+      {
+        "type": "factionStat",
+        "faction": "hellscar_front",
+        "stat": "pressure",
+        "amount": -1
+      }
+    ]
+  },
+  {
+    "id": "hs_scar_horrors",
+    "type": "battle",
+    "icon": "🌀",
+    "provoked": true,
+    "text": "Something comes out of a small crack in the canyon wall that should not have a body.",
+    "mobTable": [
+      "hs_rift_horrors"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "It folds away into nothing."
+      },
+      {
+        "type": "factionStat",
+        "faction": "hellscar_front",
+        "stat": "pressure",
+        "amount": -2
+      }
+    ]
+  },
+  {
+    "id": "hs_scar_salvage",
+    "type": "story",
+    "icon": "⚔️",
+    "text": "A trench overrun last week: dead of every side, and their gear.",
+    "gathering": [
+      {
+        "skill": "archaeology",
+        "table": "hs_scar_salvage",
+        "minLevel": 8,
+        "text": "{Leader} salvages the trench"
+      }
+    ],
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "hs_scar_crystals",
+    "type": "story",
+    "icon": "🔮",
+    "text": "The canyon wall here has been split by the rift, and crystals of wrong-coloured light grow in the crack.",
+    "gathering": [
+      {
+        "skill": "mining",
+        "table": "hs_rift_crystals",
+        "minLevel": 10,
+        "text": "{Leader} prises crystals from the crack",
+        "effects": [
+          {
+            "type": "hurt",
+            "amount": [
+              2,
+              4
+            ],
+            "damageType": "dark"
+          }
+        ]
+      }
+    ],
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "hs_scar_fire_river",
+    "type": "storyChallenge",
+    "name": "The River of Fire",
+    "icon": "🌋",
+    "text": "The only way along the canyon is across a river of slow fire, on stepping stones of black glass that crack in the heat.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "hs_scar_fire_river_1",
+        "name": "Jump from stone to stone",
+        "label": "Jump from stone to stone",
+        "attribute": "agility",
+        "difficulty": 17,
+        "who": "choose",
+        "text": "Light and quick.",
+        "onSuccess": {
+          "text": "Across!"
+        },
+        "onFailure": {
+          "text": "A stone cracks."
+        }
+      },
+      {
+        "id": "hs_scar_fire_river_2",
+        "name": "Pick the coolest stones",
+        "label": "Pick the coolest stones",
+        "attribute": "perception",
+        "difficulty": 16,
+        "who": "choose",
+        "text": "The dark ones, the thick ones.",
+        "onSuccess": {
+          "text": "Safe ones, every time."
+        },
+        "onFailure": {
+          "text": "A thin one, glowing underneath."
+        }
+      },
+      {
+        "id": "hs_scar_fire_river_3",
+        "name": "Endure the heat",
+        "label": "Endure the heat",
+        "attribute": "constitution",
+        "difficulty": 16,
+        "who": "choose",
+        "text": "It is like walking through an oven.",
+        "onSuccess": {
+          "text": "Through, red-faced."
+        },
+        "onFailure": {
+          "text": "Dizzy, nearly falling."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 2
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            8,
+            14
+          ],
+          "damageType": "fire"
+        },
+        {
+          "type": "addBuff",
+          "buff": "hellfire"
+        }
+      ]
+    }
+  },
+  {
+    "id": "hs_scar_rim_collapse",
+    "type": "storyChallenge",
+    "name": "The Crumbling Rim",
+    "icon": "🧗",
+    "text": "The canyon rim is cracking under the legion's siege engines, and a whole slab starts to slide.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "hs_scar_rim_collapse_1",
+        "name": "Run for solid ground",
+        "label": "Run for solid ground",
+        "attribute": "agility",
+        "difficulty": 16,
+        "who": "choose",
+        "text": "Go!",
+        "onSuccess": {
+          "text": "Clear, as the slab goes over."
+        },
+        "onFailure": {
+          "text": "Too slow."
+        }
+      },
+      {
+        "id": "hs_scar_rim_collapse_2",
+        "name": "Grab the chains in the rock",
+        "label": "Grab the chains in the rock",
+        "attribute": "strength",
+        "difficulty": 16,
+        "who": "choose",
+        "text": "Legion chains pinned in the rim.",
+        "onSuccess": {
+          "text": "Hanging on as the slab falls away below."
+        },
+        "onFailure": {
+          "text": "The chain pulls loose."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1.5
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            8,
+            14
+          ],
+          "damageType": "bludgeoning"
+        }
+      ]
+    }
+  },
+  {
+    "id": "hs_scar_fire_rain",
+    "type": "storyChallenge",
+    "name": "Rain of Fire",
+    "icon": "☄️",
+    "text": "The rift flares, and burning stones fall out of the red sky all along the canyon.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "hs_scar_fire_rain_1",
+        "name": "Find cover",
+        "label": "Find cover",
+        "attribute": "perception",
+        "difficulty": 16,
+        "who": "choose",
+        "text": "An overhang, a trench, anything.",
+        "onSuccess": {
+          "text": "Under cover as the stones hit."
+        },
+        "onFailure": {
+          "text": "No cover."
+        }
+      },
+      {
+        "id": "hs_scar_fire_rain_2",
+        "name": "Shield the party",
+        "label": "Shield the party",
+        "attribute": "strength",
+        "difficulty": 16,
+        "who": "choose",
+        "text": "Shields up, everyone under.",
+        "onSuccess": {
+          "text": "The stones bounce off."
+        },
+        "onFailure": {
+          "text": "A shield breaks."
+        }
+      },
+      {
+        "id": "hs_scar_fire_rain_3",
+        "name": "Ward against it",
+        "label": "Ward against it",
+        "attribute": "wisdom",
+        "difficulty": 16,
+        "who": "choose",
+        "text": "A Starwright's words, or a clan charm.",
+        "onSuccess": {
+          "text": "The stones swerve."
+        },
+        "onFailure": {
+          "text": "The words fail."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1.5
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            8,
+            14
+          ],
+          "damageType": "fire"
+        }
+      ]
+    }
+  },
+  {
+    "id": "hs_scar_heat_haze",
+    "type": "storyChallenge",
+    "name": "The Heat Haze",
+    "icon": "🥵",
+    "text": "The air in the canyon's depths shimmers so hard that up and down swap places, and the heat is like a hand on the chest.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "hs_scar_heat_haze_1",
+        "name": "Keep walking",
+        "label": "Keep walking",
+        "attribute": "constitution",
+        "difficulty": 17,
+        "who": "choose",
+        "text": "One foot, then the other.",
+        "onSuccess": {
+          "text": "Out of the worst of it."
+        },
+        "onFailure": {
+          "text": "Collapsing in the heat."
+        }
+      },
+      {
+        "id": "hs_scar_heat_haze_2",
+        "name": "Follow the trench-markers",
+        "label": "Follow the trench-markers",
+        "attribute": "wisdom",
+        "difficulty": 15,
+        "who": "choose",
+        "text": "Allied flags, planted for this.",
+        "onSuccess": {
+          "text": "Flag to flag, and out."
+        },
+        "onFailure": {
+          "text": "The flags are burned away."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "addBuff",
+          "buff": "infernal_heat"
+        },
+        {
+          "type": "hurt",
+          "amount": [
+            5,
+            9
+          ],
+          "damageType": "fire"
+        }
+      ]
+    }
+  },
+  {
+    "id": "hs_scar_wounded",
+    "type": "story",
+    "icon": "🩸",
+    "text": "A wounded clan warrior and a wounded elf archer lie in the same shell-hole, each binding the other's wounds badly.",
+    "choices": [
+      {
+        "label": "Patch them both up with a healing draught",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "healing_draught",
+            "count": 1
+          }
+        ],
+        "text": "Both on their feet, and back to the line together.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "healing_draught",
+            "count": 1
+          },
+          {
+            "type": "factionStat",
+            "faction": "hellscar_front",
+            "stat": "accord",
+            "amount": 1
+          },
+          {
+            "type": "giveXp",
+            "scale": 1
+          }
+        ]
+      },
+      {
+        "label": "Carry them to the siege lines (1 TU)",
+        "text": "A long, hot carry. War-Surgeon Mael takes them both.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "factionStat",
+            "faction": "hellscar_front",
+            "stat": "accord",
+            "amount": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "silver_court",
+            "amount": 25
+          },
+          {
+            "type": "reputation",
+            "faction": "clan_council",
+            "amount": 25
+          }
+        ]
+      },
+      {
+        "label": "Point them to the lines"
+      }
+    ]
+  },
+  {
+    "id": "hs_scar_deserter_demon",
+    "type": "story",
+    "icon": "😈",
+    "text": "A small demon in a broken legion collar sits on a rock, weeping smoke. \"I did not want to come,\" it says. \"Nobody asked.\"",
+    "choices": [
+      {
+        "label": "Let it go",
+        "text": "It flits away, back toward the rift. Probably a mistake. Probably not.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 1
+          }
+        ]
+      },
+      {
+        "label": "Ask it about the anchors",
+        "text": "\"Three,\" it whispers. \"Chains, flame, hunger. They hold the door. Below.\" Then it is gone.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 1.5
+          }
+        ]
+      },
+      {
+        "label": "Kill it",
+        "effects": [
+          {
+            "type": "factionStat",
+            "faction": "hellscar_front",
+            "stat": "pressure",
+            "amount": -1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hs_scar_camp",
+    "type": "story",
+    "icon": "⛺",
+    "text": "A shell-hole in the canyon rim, deep enough to hide a small fire.",
+    "choices": [
+      {
+        "label": "Make camp (2 TU)",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 2
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 4,
+                "text": "{Party} sleeps well and wakes rested.",
+                "effects": [
+                  {
+                    "type": "heal",
+                    "fraction": 0.6
+                  },
+                  {
+                    "type": "addBuff",
+                    "buff": "warmed_up",
+                    "party": true
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "In the night, a legion patrol stumbles into the camp.",
+                "effects": [
+                  {
+                    "type": "heal",
+                    "fraction": 0.3
+                  },
+                  {
+                    "type": "startEncounter",
+                    "encounter": "hs_scar_legion"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "A short rest",
+        "text": "{Party} sits a while, catches a breath, and moves on.",
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 0.2
+          }
+        ]
+      },
+      {
+        "label": "Keep moving"
+      }
+    ]
+  },
+  {
+    "id": "hs_scar_cache",
+    "type": "story",
+    "icon": "🎒",
+    "text": "A fallen soldier's kit, half buried in the ash at the bottom of a trench.",
+    "choices": [
+      {
+        "label": "Take it (1 TU)",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "hs_scar_cache"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "The trench collapses on {leader}.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      6,
+                      12
+                    ],
+                    "damageType": "bludgeoning"
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "hs_scar_cache"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave it be"
+      }
+    ]
+  },
+  {
+    "id": "hs_scar_siege_wave",
+    "type": "battle",
+    "icon": "⚔️",
+    "provoked": true,
+    "text": "A legion assault on the allied lines, and {party} is in the way.",
+    "mobTable": [
+      "hs_legion"
+    ],
+    "waves": [
+      {
+        "mobTable": [
+          "hs_legion"
+        ]
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "factionStat",
+        "faction": "hellscar_front",
+        "stat": "pressure",
+        "amount": -4
+      },
+      {
+        "type": "factionStat",
+        "faction": "hellscar_front",
+        "stat": "accord",
+        "amount": 1
+      }
+    ]
+  },
+  {
+    "id": "hs_scar_quiet",
+    "type": "story",
+    "icon": "🌅",
+    "text": "The Hellscar is quiet. The fire in the canyon is dying down to embers, and on the rim, clan and elf soldiers are planting something green.",
+    "choices": [
+      {
+        "label": "Help them plant",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "factionStat",
+            "faction": "hellscar_front",
+            "stat": "accord",
+            "amount": 1
+          },
+          {
+            "type": "heal",
+            "fraction": 0.3
+          }
+        ]
+      },
+      {
+        "label": "Walk on"
+      }
+    ]
+  },
+  {
+    "id": "hs_band_sworn",
+    "type": "story",
+    "icon": "🚩",
+    "text": "Another war band sworn to the assault. The muster grows.",
+    "effects": [
+      {
+        "type": "giveXp",
+        "scale": 0.5
+      }
+    ]
+  },
+  {
+    "id": "hs_spire_fight",
+    "type": "battle",
+    "icon": "⛓️",
+    "text": "The chain fiends turn from the winches, hooks swinging.",
+    "first": "torment_keeper",
+    "mobTable": [
+      "hs_chain_fiends"
+    ],
+    "onVictory": [
+      {
+        "type": "startEncounter",
+        "encounter": "hs_spire_freed"
+      }
+    ]
+  },
+  {
+    "id": "hs_spire_freed",
+    "type": "story",
+    "icon": "⛓️",
+    "text": "The winches turn, the cages come down, and clan and elf prisoners stumble out together, leaning on each other. Many of them want to fight again, right away.",
+    "effects": [
+      {
+        "type": "factionStat",
+        "faction": "hellscar_front",
+        "stat": "clan_bands",
+        "amount": 1
+      },
+      {
+        "type": "factionStat",
+        "faction": "hellscar_front",
+        "stat": "elf_bands",
+        "amount": 1
+      },
+      {
+        "type": "factionStat",
+        "faction": "hellscar_front",
+        "stat": "accord",
+        "amount": 5
+      },
+      {
+        "type": "giveXp",
+        "scale": 2
+      }
+    ]
+  },
+  {
+    "id": "hs_gate_siege_allied",
+    "type": "battle",
+    "icon": "🌀",
+    "text": "The combined armies charge the Rift Gate under both banners.",
+    "mobTable": [
+      "hs_legion"
+    ],
+    "allies": [
+      {
+        "id": "ironjaw_warband",
+        "count": 1,
+        "conditions": [
+          {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "flag",
+                "flag": "hs_c_mode_allied"
+              },
+              {
+                "type": "flag",
+                "flag": "hs_c_mode_clans"
+              }
+            ]
+          },
+          {
+            "type": "factionStat",
+            "faction": "hellscar_front",
+            "stat": "clan_bands",
+            "min": 1
+          }
+        ]
+      },
+      {
+        "id": "reedwalker_spears",
+        "count": 1,
+        "conditions": [
+          {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "flag",
+                "flag": "hs_c_mode_allied"
+              },
+              {
+                "type": "flag",
+                "flag": "hs_c_mode_clans"
+              }
+            ]
+          },
+          {
+            "type": "factionStat",
+            "faction": "hellscar_front",
+            "stat": "clan_bands",
+            "min": 3
+          }
+        ]
+      },
+      {
+        "id": "sunken_eye_chanters",
+        "count": 1,
+        "conditions": [
+          {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "flag",
+                "flag": "hs_c_mode_allied"
+              },
+              {
+                "type": "flag",
+                "flag": "hs_c_mode_clans"
+              }
+            ]
+          },
+          {
+            "type": "factionStat",
+            "faction": "hellscar_front",
+            "stat": "clan_bands",
+            "min": 5
+          }
+        ]
+      },
+      {
+        "id": "silver_court_archers",
+        "count": 1,
+        "conditions": [
+          {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "flag",
+                "flag": "hs_c_mode_allied"
+              },
+              {
+                "type": "flag",
+                "flag": "hs_c_mode_elves"
+              }
+            ]
+          },
+          {
+            "type": "factionStat",
+            "faction": "hellscar_front",
+            "stat": "elf_bands",
+            "min": 1
+          }
+        ]
+      },
+      {
+        "id": "moonblade_guard",
+        "count": 1,
+        "conditions": [
+          {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "flag",
+                "flag": "hs_c_mode_allied"
+              },
+              {
+                "type": "flag",
+                "flag": "hs_c_mode_elves"
+              }
+            ]
+          },
+          {
+            "type": "factionStat",
+            "faction": "hellscar_front",
+            "stat": "elf_bands",
+            "min": 3
+          }
+        ]
+      },
+      {
+        "id": "starwright_battlemages",
+        "count": 1,
+        "conditions": [
+          {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "flag",
+                "flag": "hs_c_mode_allied"
+              },
+              {
+                "type": "flag",
+                "flag": "hs_c_mode_elves"
+              }
+            ]
+          },
+          {
+            "type": "factionStat",
+            "faction": "hellscar_front",
+            "stat": "elf_bands",
+            "min": 5
+          }
+        ]
+      }
+    ],
+    "waves": [
+      {
+        "mobTable": [
+          "hs_legion",
+          "hs_hound_packs"
+        ]
+      },
+      {
+        "mobTable": [
+          "hs_legion"
+        ],
+        "first": "gate_lord_vharzul"
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "Gate-Lord Vharzul falls, burning, from the top of his own gate, and the legion breaks and runs down the stair into the Depths. The Rift Gate is held."
+      },
+      {
+        "type": "setFlag",
+        "flag": "hs_c_gate_held"
+      },
+      {
+        "type": "setZoneState",
+        "zone": "hellscar",
+        "state": "the_descent"
+      },
+      {
+        "type": "openPath",
+        "from": "hs_rift_gate",
+        "to": "hs_brimstone_galleries"
+      },
+      {
+        "type": "factionStat",
+        "faction": "hellscar_front",
+        "stat": "pressure",
+        "amount": -20
+      },
+      {
+        "type": "rollLoot",
+        "table": "vharzul_trophy"
+      }
+    ]
+  },
+  {
+    "id": "hs_gate_siege_one",
+    "type": "battle",
+    "icon": "🌀",
+    "text": "One people's army charges the Rift Gate. It will be a long, hard day.",
+    "mobTable": [
+      "hs_legion"
+    ],
+    "allies": [
+      {
+        "id": "ironjaw_warband",
+        "count": 1,
+        "conditions": [
+          {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "flag",
+                "flag": "hs_c_mode_clans"
+              }
+            ]
+          },
+          {
+            "type": "factionStat",
+            "faction": "hellscar_front",
+            "stat": "clan_bands",
+            "min": 1
+          }
+        ]
+      },
+      {
+        "id": "reedwalker_spears",
+        "count": 1,
+        "conditions": [
+          {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "flag",
+                "flag": "hs_c_mode_clans"
+              }
+            ]
+          },
+          {
+            "type": "factionStat",
+            "faction": "hellscar_front",
+            "stat": "clan_bands",
+            "min": 3
+          }
+        ]
+      },
+      {
+        "id": "sunken_eye_chanters",
+        "count": 1,
+        "conditions": [
+          {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "flag",
+                "flag": "hs_c_mode_clans"
+              }
+            ]
+          },
+          {
+            "type": "factionStat",
+            "faction": "hellscar_front",
+            "stat": "clan_bands",
+            "min": 5
+          }
+        ]
+      },
+      {
+        "id": "silver_court_archers",
+        "count": 1,
+        "conditions": [
+          {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "flag",
+                "flag": "hs_c_mode_elves"
+              }
+            ]
+          },
+          {
+            "type": "factionStat",
+            "faction": "hellscar_front",
+            "stat": "elf_bands",
+            "min": 1
+          }
+        ]
+      },
+      {
+        "id": "moonblade_guard",
+        "count": 1,
+        "conditions": [
+          {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "flag",
+                "flag": "hs_c_mode_elves"
+              }
+            ]
+          },
+          {
+            "type": "factionStat",
+            "faction": "hellscar_front",
+            "stat": "elf_bands",
+            "min": 3
+          }
+        ]
+      },
+      {
+        "id": "starwright_battlemages",
+        "count": 1,
+        "conditions": [
+          {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "flag",
+                "flag": "hs_c_mode_elves"
+              }
+            ]
+          },
+          {
+            "type": "factionStat",
+            "faction": "hellscar_front",
+            "stat": "elf_bands",
+            "min": 5
+          }
+        ]
+      }
+    ],
+    "waves": [
+      {
+        "mobTable": [
+          "hs_legion",
+          "hs_hound_packs"
+        ]
+      },
+      {
+        "mobTable": [
+          "hs_brimstone"
+        ]
+      },
+      {
+        "mobTable": [
+          "hs_legion"
+        ],
+        "first": "gate_lord_vharzul"
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "Gate-Lord Vharzul falls, burning, from the top of his own gate, and the legion breaks and runs down the stair into the Depths. The Rift Gate is held."
+      },
+      {
+        "type": "setFlag",
+        "flag": "hs_c_gate_held"
+      },
+      {
+        "type": "setZoneState",
+        "zone": "hellscar",
+        "state": "the_descent"
+      },
+      {
+        "type": "openPath",
+        "from": "hs_rift_gate",
+        "to": "hs_brimstone_galleries"
+      },
+      {
+        "type": "factionStat",
+        "faction": "hellscar_front",
+        "stat": "pressure",
+        "amount": -20
+      },
+      {
+        "type": "rollLoot",
+        "table": "vharzul_trophy"
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 250
+      },
+      {
+        "type": "giveXp",
+        "scale": 3
+      }
+    ]
+  },
+  {
+    "id": "hs_gate_siege_alone",
+    "type": "battle",
+    "icon": "🌀",
+    "text": "{Party} walks down the canyon to the Rift Gate alone. The legion cannot believe it.",
+    "mobTable": [
+      "hs_legion"
+    ],
+    "waves": [
+      {
+        "mobTable": [
+          "hs_legion",
+          "hs_hound_packs"
+        ]
+      },
+      {
+        "mobTable": [
+          "hs_brimstone"
+        ]
+      },
+      {
+        "mobTable": [
+          "hs_chain_fiends"
+        ]
+      },
+      {
+        "mobTable": [
+          "hs_legion"
+        ],
+        "first": "gate_lord_vharzul"
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "Gate-Lord Vharzul falls, burning, from the top of his own gate, and the legion breaks and runs down the stair into the Depths. The Rift Gate is held."
+      },
+      {
+        "type": "setFlag",
+        "flag": "hs_c_gate_held"
+      },
+      {
+        "type": "setZoneState",
+        "zone": "hellscar",
+        "state": "the_descent"
+      },
+      {
+        "type": "openPath",
+        "from": "hs_rift_gate",
+        "to": "hs_brimstone_galleries"
+      },
+      {
+        "type": "factionStat",
+        "faction": "hellscar_front",
+        "stat": "pressure",
+        "amount": -20
+      },
+      {
+        "type": "rollLoot",
+        "table": "vharzul_trophy"
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 500
+      },
+      {
+        "type": "giveXp",
+        "scale": 3
+      }
+    ]
+  },
+  {
+    "id": "hs_lines_assault",
+    "type": "battle",
+    "icon": "🪖",
+    "text": "Over the trench wall and across the burning ash, into the legion's lines.",
+    "mobTable": [
+      "hs_legion"
+    ],
+    "waves": [
+      {
+        "mobTable": [
+          "hs_legion"
+        ],
+        "first": "legion_captain"
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "startEncounter",
+        "encounter": "hs_lines_broken"
+      }
+    ]
+  },
+  {
+    "id": "hs_lines_broken",
+    "type": "story",
+    "icon": "🪖",
+    "text": "The legion's forward lines are broken. Between the allied trenches and the Rift Gate, nothing now but burning ash.",
+    "effects": [
+      {
+        "type": "factionStat",
+        "faction": "hellscar_front",
+        "stat": "pressure",
+        "amount": -5
+      },
+      {
+        "type": "giveXp",
+        "scale": 2
+      },
+      {
+        "type": "setFlag",
+        "flag": "hs_c_lines_broken"
+      }
+    ]
+  },
+  {
+    "id": "hs_path_forge",
+    "type": "path",
+    "to": "hs_forge_of_torments",
+    "text": "The hammering gets louder, the heat worse, and a red glow fills a great cave ahead: the Forge of Torments."
+  },
+  {
+    "id": "hs_path_cinders",
+    "type": "path",
+    "to": "hs_sea_of_cinders",
+    "text": "A long chain bridge over a chasm of fire leads down, and down, to a burning lake under a red sky: the Sea of Cinders."
+  },
+  {
+    "id": "hs_gal_chains",
+    "type": "battle",
+    "icon": "⛓️",
+    "provoked": true,
+    "text": "Chain fiends drop from the gallery roof on hooked chains.",
+    "mobTable": [
+      "hs_chain_fiends"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "Their chains go slack."
+      },
+      {
+        "type": "factionStat",
+        "faction": "hellscar_front",
+        "stat": "pressure",
+        "amount": -2
+      }
+    ]
+  },
+  {
+    "id": "hs_gal_brimstone",
+    "type": "battle",
+    "icon": "🌋",
+    "provoked": true,
+    "text": "The sulphur walls heave, and come alive.",
+    "mobTable": [
+      "hs_brimstone"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "They cool and crack."
+      },
+      {
+        "type": "rollLoot",
+        "table": "hs_depth_mining"
+      }
+    ]
+  },
+  {
+    "id": "hs_gal_legion",
+    "type": "battle",
+    "icon": "👿",
+    "provoked": true,
+    "text": "A legion company marching up from the forges, fresh-armoured.",
+    "mobTable": [
+      "hs_legion"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The company breaks."
+      },
+      {
+        "type": "factionStat",
+        "faction": "hellscar_front",
+        "stat": "pressure",
+        "amount": -2
+      }
+    ]
+  },
+  {
+    "id": "hs_gal_hounds",
+    "type": "battle",
+    "icon": "🐕",
+    "provoked": true,
+    "text": "A pack of pit hounds, following the smell of the living.",
+    "mobTable": [
+      "hs_depth_hounds"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The pack is gone."
+      },
+      {
+        "type": "factionStat",
+        "faction": "hellscar_front",
+        "stat": "pressure",
+        "amount": -1
+      }
+    ]
+  },
+  {
+    "id": "hs_gal_horrors",
+    "type": "battle",
+    "icon": "🌀",
+    "provoked": true,
+    "text": "A crack in the gallery wall that should not be there, and things coming out of it.",
+    "mobTable": [
+      "hs_rift_horrors"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The crack closes behind them."
+      },
+      {
+        "type": "rollLoot",
+        "table": "rift_drop"
+      },
+      {
+        "type": "factionStat",
+        "faction": "hellscar_front",
+        "stat": "pressure",
+        "amount": -2
+      }
+    ]
+  },
+  {
+    "id": "hs_gal_veins",
+    "type": "story",
+    "icon": "⛏️",
+    "text": "A vein of black rift iron in the sulphur wall.",
+    "gathering": [
+      {
+        "skill": "mining",
+        "table": "hs_depth_mining",
+        "minLevel": 10,
+        "text": "{Leader} mines the vein",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "infernal_heat"
+          }
+        ]
+      }
+    ],
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "hs_gal_salvage",
+    "type": "story",
+    "icon": "⚔️",
+    "text": "A collapsed armoury, black blades and chains in the rubble.",
+    "gathering": [
+      {
+        "skill": "archaeology",
+        "table": "hs_scar_salvage",
+        "minLevel": 9,
+        "text": "{Leader} digs through the armoury"
+      }
+    ],
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "hs_gal_chain_bridge",
+    "type": "storyChallenge",
+    "name": "The Chain Bridge",
+    "icon": "🌉",
+    "text": "A bridge of hanging chains over a chasm of fire, swaying, with no handrail.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "hs_gal_chain_bridge_1",
+        "name": "Walk it",
+        "label": "Walk it",
+        "attribute": "agility",
+        "difficulty": 17,
+        "who": "choose",
+        "text": "Arms out, eyes ahead.",
+        "onSuccess": {
+          "text": "Across!"
+        },
+        "onFailure": {
+          "text": "A slip."
+        }
+      },
+      {
+        "id": "hs_gal_chain_bridge_2",
+        "name": "Hold on to the chains",
+        "label": "Hold on to the chains",
+        "attribute": "strength",
+        "difficulty": 16,
+        "who": "choose",
+        "text": "Hand over hand.",
+        "onSuccess": {
+          "text": "Across, arms burning."
+        },
+        "onFailure": {
+          "text": "The chains are too hot to hold."
+        }
+      },
+      {
+        "id": "hs_gal_chain_bridge_3",
+        "name": "Don't look down",
+        "label": "Don't look down",
+        "attribute": "wisdom",
+        "difficulty": 16,
+        "who": "choose",
+        "text": "The fire calls.",
+        "onSuccess": {
+          "text": "Never once looked."
+        },
+        "onFailure": {
+          "text": "Looked."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 2
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            9,
+            15
+          ],
+          "damageType": "fire"
+        },
+        {
+          "type": "addBuff",
+          "buff": "hellfire"
+        }
+      ]
+    }
+  },
+  {
+    "id": "hs_gal_gas",
+    "type": "storyChallenge",
+    "name": "The Sulphur Gas",
+    "icon": "💨",
+    "text": "A gallery full of yellow gas, thick enough to see, sweet enough to be dangerous.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "hs_gal_gas_1",
+        "name": "Hold breath and run",
+        "label": "Hold breath and run",
+        "attribute": "constitution",
+        "difficulty": 17,
+        "who": "choose",
+        "text": "Deep breath, go.",
+        "onSuccess": {
+          "text": "Through."
+        },
+        "onFailure": {
+          "text": "Breathing it in."
+        }
+      },
+      {
+        "id": "hs_gal_gas_2",
+        "name": "Find the clean air",
+        "label": "Find the clean air",
+        "attribute": "perception",
+        "difficulty": 16,
+        "who": "choose",
+        "text": "There is always a draught.",
+        "onSuccess": {
+          "text": "A draught, followed."
+        },
+        "onFailure": {
+          "text": "No draught."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1.5
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            6,
+            12
+          ],
+          "damageType": "poison"
+        },
+        {
+          "type": "addBuff",
+          "buff": "poisoned"
+        }
+      ]
+    }
+  },
+  {
+    "id": "hs_gal_collapse",
+    "type": "storyChallenge",
+    "name": "The Collapsing Gallery",
+    "icon": "🪨",
+    "text": "The roof groans. Sulphur dust falls. Then it all comes down.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "hs_gal_collapse_1",
+        "name": "Run",
+        "label": "Run",
+        "attribute": "agility",
+        "difficulty": 16,
+        "who": "choose",
+        "text": "Go!",
+        "onSuccess": {
+          "text": "Out, as the roof falls."
+        },
+        "onFailure": {
+          "text": "Caught by the edge of it."
+        }
+      },
+      {
+        "id": "hs_gal_collapse_2",
+        "name": "Brace the beam",
+        "label": "Brace the beam",
+        "attribute": "strength",
+        "difficulty": 17,
+        "who": "choose",
+        "text": "A legion beam, holding the roof.",
+        "onSuccess": {
+          "text": "Held, long enough."
+        },
+        "onFailure": {
+          "text": "It gives."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1.5
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            10,
+            16
+          ],
+          "damageType": "bludgeoning"
+        }
+      ]
+    }
+  },
+  {
+    "id": "hs_gal_forge_heat",
+    "type": "storyChallenge",
+    "name": "The Forge Corridors",
+    "icon": "⚒️",
+    "text": "The corridors around the forges are so hot the air itself burns.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "hs_gal_forge_heat_1",
+        "name": "Keep moving",
+        "label": "Keep moving",
+        "attribute": "constitution",
+        "difficulty": 17,
+        "who": "choose",
+        "text": "Fast, without stopping.",
+        "onSuccess": {
+          "text": "Through."
+        },
+        "onFailure": {
+          "text": "Too slow."
+        }
+      },
+      {
+        "id": "hs_gal_forge_heat_2",
+        "name": "Use the water channels",
+        "label": "Use the water channels",
+        "attribute": "perception",
+        "difficulty": 16,
+        "who": "choose",
+        "text": "The quench-water runs somewhere.",
+        "onSuccess": {
+          "text": "Along the cool channels."
+        },
+        "onFailure": {
+          "text": "The channels are dry."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1.5
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "addBuff",
+          "buff": "infernal_heat"
+        },
+        {
+          "type": "hurt",
+          "amount": [
+            6,
+            10
+          ],
+          "damageType": "fire"
+        }
+      ]
+    }
+  },
+  {
+    "id": "hs_gal_caged_souls",
+    "type": "story",
+    "icon": "⛓️",
+    "text": "Cages of black iron along the gallery wall, and in them, the grey shapes of souls the rift has taken: clan, elf and human.",
+    "choices": [
+      {
+        "label": "Break the cages (1 TU)",
+        "text": "The souls drift up and away, toward the surface, thanking nobody, smiling.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "factionStat",
+            "faction": "hellscar_front",
+            "stat": "accord",
+            "amount": 1
+          },
+          {
+            "type": "factionStat",
+            "faction": "hellscar_front",
+            "stat": "pressure",
+            "amount": -2
+          },
+          {
+            "type": "giveXp",
+            "scale": 1
+          }
+        ]
+      },
+      {
+        "label": "Ask who they were",
+        "text": "A clan fisher, an elf poet, a Saltfang sailor. They do not remember much else.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hs_gal_forge_sabotage",
+    "type": "story",
+    "icon": "🔧",
+    "text": "A legion forge left unattended for a moment, a half-made chain on the anvil.",
+    "choices": [
+      {
+        "label": "Sabotage it",
+        "text": "A cracked anvil, a jammed bellows. Fewer chains tomorrow.",
+        "effects": [
+          {
+            "type": "factionStat",
+            "faction": "hellscar_front",
+            "stat": "pressure",
+            "amount": -3
+          },
+          {
+            "type": "giveXp",
+            "scale": 1
+          }
+        ]
+      },
+      {
+        "label": "Take the rift iron",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "rift_iron",
+            "count": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hs_gal_covenant_deserter",
+    "type": "story",
+    "icon": "🥻",
+    "text": "A grey-robed figure huddled in a side passage, shaking. \"I wanted fire,\" she says. \"I did not know what fire was.\"",
+    "choices": [
+      {
+        "label": "Lead her to the Gate",
+        "text": "She will be judged, up there. Better than down here.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "factionStat",
+            "faction": "hellscar_front",
+            "stat": "accord",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Ask about the anchors",
+        "text": "\"Chains in the Galleries. Flame and Hunger on the Sea. Break all three, and he will have to fight you himself.\"",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 1.5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hs_gal_shrine",
+    "type": "story",
+    "icon": "🕯️",
+    "text": "A Covenant shrine in a side cave: a black altar, and a bowl of something that glows. It offers rest, of a kind.",
+    "choices": [
+      {
+        "label": "Drink from the bowl",
+        "text": "Every wound closes. Something else opens, somewhere inside.",
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 0.8
+          },
+          {
+            "type": "addBuff",
+            "buff": "infernal_pact"
+          },
+          {
+            "type": "addBuff",
+            "buff": "maddened"
+          },
+          {
+            "type": "factionStat",
+            "faction": "hellscar_front",
+            "stat": "pressure",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Smash the altar",
+        "text": "The bowl spills, hissing.",
+        "effects": [
+          {
+            "type": "factionStat",
+            "faction": "hellscar_front",
+            "stat": "pressure",
+            "amount": -2
+          },
+          {
+            "type": "giveXp",
+            "scale": 1
+          }
+        ]
+      },
+      {
+        "label": "Leave it"
+      }
+    ]
+  },
+  {
+    "id": "hs_gal_cache",
+    "type": "story",
+    "icon": "💀",
+    "text": "A skeleton in old clan armour, clutching a pack, at the end of a dead-end gallery.",
+    "choices": [
+      {
+        "label": "Take the pack (1 TU)",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "hs_depth_cache"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "The skeleton grabs back.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      6,
+                      12
+                    ],
+                    "damageType": "dark"
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "hs_depth_cache"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave it be"
+      }
+    ]
+  },
+  {
+    "id": "hs_path_isle",
+    "type": "path",
+    "to": "hs_isle_of_sorrows",
+    "text": "Out in the burning lake, an island of grey ash, and grey shapes drifting on it: the Isle of Sorrows."
+  },
+  {
+    "id": "hs_path_throne",
+    "type": "path",
+    "to": "hs_unbound_throne",
+    "text": "At the far end of the lake, the white glow of the rift's root, and something enormous sitting before it: the Unbound Throne."
+  },
+  {
+    "id": "hs_path_cinders_galleries",
+    "type": "path",
+    "to": "hs_brimstone_galleries",
+    "text": "Back up the long chain bridge, toward the hammering of the Galleries."
+  },
+  {
+    "id": "hs_cin_brimstone",
+    "type": "battle",
+    "icon": "🌋",
+    "provoked": true,
+    "text": "The burning lake heaves, and magma things climb onto the rocks.",
+    "mobTable": [
+      "hs_brimstone"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "They sink back."
+      },
+      {
+        "type": "factionStat",
+        "faction": "hellscar_front",
+        "stat": "pressure",
+        "amount": -1
+      }
+    ]
+  },
+  {
+    "id": "hs_cin_horrors",
+    "type": "battle",
+    "icon": "👁️",
+    "provoked": true,
+    "text": "Eyes open in the fire, and things with too many of them come out.",
+    "mobTable": [
+      "hs_rift_horrors"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "They fold away."
+      },
+      {
+        "type": "rollLoot",
+        "table": "rift_drop"
+      },
+      {
+        "type": "factionStat",
+        "faction": "hellscar_front",
+        "stat": "pressure",
+        "amount": -2
+      }
+    ]
+  },
+  {
+    "id": "hs_cin_tempters",
+    "type": "battle",
+    "icon": "🎭",
+    "provoked": true,
+    "text": "White masks on the black rocks, and soft voices: why fight, so far from home?",
+    "mobTable": [
+      "hs_tempters"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The masks fall into the fire."
+      },
+      {
+        "type": "factionStat",
+        "faction": "hellscar_front",
+        "stat": "pressure",
+        "amount": -2
+      }
+    ]
+  },
+  {
+    "id": "hs_cin_legion",
+    "type": "battle",
+    "icon": "👿",
+    "provoked": true,
+    "text": "Legion tormentors on a chain bridge, driving thralls ahead of them.",
+    "mobTable": [
+      "hs_legion"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The bridge is clear."
+      },
+      {
+        "type": "factionStat",
+        "faction": "hellscar_front",
+        "stat": "pressure",
+        "amount": -2
+      }
+    ]
+  },
+  {
+    "id": "hs_cin_hounds",
+    "type": "battle",
+    "icon": "🐕",
+    "provoked": true,
+    "text": "Pit hounds swimming through the fire like dogs through water.",
+    "mobTable": [
+      "hs_depth_hounds"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The lake takes them back."
+      },
+      {
+        "type": "factionStat",
+        "faction": "hellscar_front",
+        "stat": "pressure",
+        "amount": -1
+      }
+    ]
+  },
+  {
+    "id": "hs_cin_pearls",
+    "type": "story",
+    "icon": "⚫",
+    "text": "A ledge where the burning lake laps at black rock, crusted with shining things.",
+    "gathering": [
+      {
+        "skill": "fishing",
+        "table": "hs_cinder_pearls",
+        "minLevel": 10,
+        "text": "{Leader} fishes at the edge of the fire",
+        "effects": [
+          {
+            "type": "hurt",
+            "amount": [
+              2,
+              5
+            ],
+            "damageType": "fire"
+          }
+        ]
+      }
+    ],
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "hs_cin_crystals",
+    "type": "story",
+    "icon": "🔮",
+    "text": "A spire of rift crystal growing out of the lake.",
+    "gathering": [
+      {
+        "skill": "mining",
+        "table": "hs_rift_crystals",
+        "minLevel": 11,
+        "text": "{Leader} breaks off crystals",
+        "effects": [
+          {
+            "type": "hurt",
+            "amount": [
+              2,
+              4
+            ],
+            "damageType": "dark"
+          }
+        ]
+      }
+    ],
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "hs_cin_island_hop",
+    "type": "storyChallenge",
+    "name": "Island to Island",
+    "icon": "🏝️",
+    "text": "The only way across this part of the lake is to jump from one black island to the next, over open fire.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "hs_cin_island_hop_1",
+        "name": "Jump",
+        "label": "Jump",
+        "attribute": "agility",
+        "difficulty": 18,
+        "who": "choose",
+        "text": "A long jump.",
+        "onSuccess": {
+          "text": "Landed."
+        },
+        "onFailure": {
+          "text": "Short, and scrambling."
+        }
+      },
+      {
+        "id": "hs_cin_island_hop_2",
+        "name": "Judge the distance",
+        "label": "Judge the distance",
+        "attribute": "perception",
+        "difficulty": 16,
+        "who": "choose",
+        "text": "Which islands are closest?",
+        "onSuccess": {
+          "text": "The shortest way across."
+        },
+        "onFailure": {
+          "text": "A long way, after all."
+        }
+      },
+      {
+        "id": "hs_cin_island_hop_3",
+        "name": "Keep going",
+        "label": "Keep going",
+        "attribute": "constitution",
+        "difficulty": 17,
+        "who": "choose",
+        "text": "Island after island.",
+        "onSuccess": {
+          "text": "The last one."
+        },
+        "onFailure": {
+          "text": "Exhausted."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 2
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            10,
+            16
+          ],
+          "damageType": "fire"
+        },
+        {
+          "type": "addBuff",
+          "buff": "hellfire"
+        }
+      ]
+    }
+  },
+  {
+    "id": "hs_cin_fire_rain",
+    "type": "storyChallenge",
+    "name": "The Sky Burns",
+    "icon": "☄️",
+    "text": "The red sky that is not a sky opens, and fire falls like rain.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "hs_cin_fire_rain_1",
+        "name": "Cover",
+        "label": "Cover",
+        "attribute": "perception",
+        "difficulty": 17,
+        "who": "choose",
+        "text": "Under a rock.",
+        "onSuccess": {
+          "text": "Under, in time."
+        },
+        "onFailure": {
+          "text": "No rock."
+        }
+      },
+      {
+        "id": "hs_cin_fire_rain_2",
+        "name": "Ward",
+        "label": "Ward",
+        "attribute": "wisdom",
+        "difficulty": 17,
+        "who": "choose",
+        "text": "Words against fire.",
+        "onSuccess": {
+          "text": "The fire bends."
+        },
+        "onFailure": {
+          "text": "The words burn."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1.5
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            9,
+            15
+          ],
+          "damageType": "fire"
+        }
+      ]
+    }
+  },
+  {
+    "id": "hs_cin_whispers",
+    "type": "storyChallenge",
+    "name": "The Whispers of the Lake",
+    "icon": "🌀",
+    "text": "The fire talks. It knows names: everyone {party} has ever lost. It says they are here, just under the surface.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "hs_cin_whispers_1",
+        "name": "Refuse to listen",
+        "label": "Refuse to listen",
+        "attribute": "wisdom",
+        "difficulty": 18,
+        "who": "choose",
+        "text": "They are not here.",
+        "onSuccess": {
+          "text": "Walking on."
+        },
+        "onFailure": {
+          "text": "Kneeling at the edge."
+        }
+      },
+      {
+        "id": "hs_cin_whispers_2",
+        "name": "Hold each other back",
+        "label": "Hold each other back",
+        "attribute": "charisma",
+        "difficulty": 16,
+        "who": "choose",
+        "text": "A hand on a shoulder.",
+        "onSuccess": {
+          "text": "Nobody goes in."
+        },
+        "onFailure": {
+          "text": "Someone nearly does."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 2
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "addBuff",
+          "buff": "maddened"
+        },
+        {
+          "type": "hurt",
+          "amount": [
+            6,
+            10
+          ],
+          "damageType": "dark"
+        }
+      ]
+    }
+  },
+  {
+    "id": "hs_cin_bridge",
+    "type": "storyChallenge",
+    "name": "The Long Chain",
+    "icon": "🌉",
+    "text": "The longest chain bridge in the Depths, sagging into the fire in the middle.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "hs_cin_bridge_1",
+        "name": "Cross quickly",
+        "label": "Cross quickly",
+        "attribute": "agility",
+        "difficulty": 17,
+        "who": "choose",
+        "text": "The middle is the worst.",
+        "onSuccess": {
+          "text": "Through the middle, fast."
+        },
+        "onFailure": {
+          "text": "Fire licks the chains."
+        }
+      },
+      {
+        "id": "hs_cin_bridge_2",
+        "name": "Cross carefully",
+        "label": "Cross carefully",
+        "attribute": "dexterity",
+        "difficulty": 16,
+        "who": "choose",
+        "text": "One link at a time.",
+        "onSuccess": {
+          "text": "Across."
+        },
+        "onFailure": {
+          "text": "A link breaks."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1.5
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            8,
+            14
+          ],
+          "damageType": "fire"
+        }
+      ]
+    }
+  },
+  {
+    "id": "hs_cin_lost_soldier",
+    "type": "story",
+    "icon": "👻",
+    "text": "A ghost in allied armour stands on a rock in the fire, looking up at a sky it cannot see. \"Did we win?\" it asks.",
+    "choices": [
+      {
+        "label": "\"Not yet. Soon.\"",
+        "text": "It nods, and fades.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 1
+          }
+        ]
+      },
+      {
+        "label": "\"Yes.\"",
+        "text": "It smiles, and is gone, and the lake is a little quieter.",
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 0.1
+          },
+          {
+            "type": "giveXp",
+            "scale": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hs_cin_bargain",
+    "type": "story",
+    "icon": "🎭",
+    "text": "A tempter in a golden mask sits on a throne of rock in the fire. \"A bargain,\" it says. \"Turn back, and I will give you everything you have ever lost.\"",
+    "choices": [
+      {
+        "label": "Refuse",
+        "text": "It laughs, and sinks into the fire.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 1
+          }
+        ]
+      },
+      {
+        "label": "Listen to the offer",
+        "text": "It is a very good offer. Terribly good. It takes a long time to walk away.",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "beguiled"
+          },
+          {
+            "type": "giveXp",
+            "scale": 1.5
+          }
+        ]
+      },
+      {
+        "label": "Attack it",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "hs_cin_tempters"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hs_cin_soul_raft",
+    "type": "story",
+    "icon": "🛶",
+    "text": "A raft of black glass drifts past, crowded with grey souls, a demon poling it toward the Throne.",
+    "choices": [
+      {
+        "label": "Board it and free them",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "hs_cin_legion"
+          },
+          {
+            "type": "factionStat",
+            "faction": "hellscar_front",
+            "stat": "accord",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Let it go",
+        "text": "The souls watch {party} go by."
+      }
+    ]
+  },
+  {
+    "id": "hs_cin_cache",
+    "type": "story",
+    "icon": "💎",
+    "text": "A heap of offerings at the foot of a demon idol: gold, pearls, and a little of everything the rift has taken.",
+    "choices": [
+      {
+        "label": "Take the offerings (1 TU)",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "hs_depth_cache"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "The idol's eyes open.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      8,
+                      14
+                    ],
+                    "damageType": "fire"
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "hs_depth_cache"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave it be"
+      }
+    ]
+  },
+  {
+    "id": "hs_forge_battle",
+    "type": "battle",
+    "icon": "⚒️",
+    "text": "The forge-masters turn from the anvil, hammers glowing.",
+    "first": "legion_tormentor",
+    "mobTable": [
+      "hs_legion",
+      "hs_brimstone"
+    ],
+    "onVictory": [
+      {
+        "type": "startEncounter",
+        "encounter": "hs_forge_freed"
+      }
+    ]
+  },
+  {
+    "id": "hs_forge_freed",
+    "type": "story",
+    "icon": "👻",
+    "text": "The bellows stop. The grey souls drift up out of the forge, up through the rock, toward the surface.",
+    "effects": [
+      {
+        "type": "factionStat",
+        "faction": "hellscar_front",
+        "stat": "accord",
+        "amount": 2
+      },
+      {
+        "type": "factionStat",
+        "faction": "hellscar_front",
+        "stat": "pressure",
+        "amount": -5
+      },
+      {
+        "type": "giveXp",
+        "scale": 2
+      }
+    ]
+  },
+  {
+    "id": "hs_souls_rest",
+    "type": "story",
+    "icon": "👻",
+    "text": "Clan song and elf prayer over the Isle of Sorrows. One by one, the souls stop drifting, and rise, and are gone.",
+    "effects": [
+      {
+        "type": "factionStat",
+        "faction": "hellscar_front",
+        "stat": "accord",
+        "amount": 5
+      },
+      {
+        "type": "giveXp",
+        "scale": 3
+      },
+      {
+        "type": "reputation",
+        "faction": "clan_council",
+        "amount": 100
+      },
+      {
+        "type": "reputation",
+        "faction": "silver_court",
+        "amount": 100
+      }
+    ]
+  },
+  {
+    "id": "hs_anchor_chains_site",
+    "type": "story",
+    "icon": "⛓️",
+    "text": "Deep in the Galleries, a cavern hung with a thousand chains, all of them running to a pillar of black iron that pulses like a heart: the Anchor of Chains. Above it, in her own chains, hangs the Chain-Mother.",
+    "choices": [
+      {
+        "label": "Destroy the anchor (fight The Chain-Mother)",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "hs_anchor_chains_fight"
+          }
+        ]
+      },
+      {
+        "label": "Unmake it with the binding rites (long; no boss loot, but much safer for the surface)",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "hs_anchor_chains_waves"
+          }
+        ]
+      },
+      {
+        "label": "Not yet"
+      }
+    ]
+  },
+  {
+    "id": "hs_anchor_chains_fight",
+    "type": "battle",
+    "icon": "⛓️",
+    "text": "The Chain-Mother rises to guard the anchor.",
+    "first": "the_chain_mother",
+    "mobTable": [
+      "hs_chain_fiends"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The Anchor of Chains breaks with a sound like every prison door in the world opening at once."
+      },
+      {
+        "type": "setFlag",
+        "flag": "hs_c_anchor_chains"
+      },
+      {
+        "type": "factionStat",
+        "faction": "hellscar_front",
+        "stat": "pressure",
+        "amount": -20
+      },
+      {
+        "type": "rollLoot",
+        "table": "chain_mother_trophy"
+      },
+      {
+        "type": "questProgress",
+        "quest": "hs_c_anchor_chains"
+      }
+    ]
+  },
+  {
+    "id": "hs_anchor_chains_waves",
+    "type": "battle",
+    "icon": "⛓️",
+    "text": "The rite begins, and the anchor's guards come to stop it, wave after wave.",
+    "mobTable": [
+      "hs_chain_fiends"
+    ],
+    "waves": [
+      {
+        "mobTable": [
+          "hs_chain_fiends"
+        ]
+      },
+      {
+        "mobTable": [
+          "hs_chain_fiends"
+        ]
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "startEncounter",
+        "encounter": "hs_anchor_chains_rite"
+      }
+    ]
+  },
+  {
+    "id": "hs_anchor_chains_rite",
+    "type": "storyChallenge",
+    "name": "Unmaking the Chain-Mother's Anchor",
+    "icon": "⛓️",
+    "text": "Clan words and elf words together, over a pillar of chains that does not want to be unmade.",
+    "goal": {
+      "successes": 4,
+      "failures": 3,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "hs_anchor_chains_rite_1",
+        "name": "Speak the clan words",
+        "label": "Speak the clan words",
+        "attribute": "wisdom",
+        "difficulty": 18,
+        "who": "choose",
+        "text": "Ossk's words, hiss and hum.",
+        "onSuccess": {
+          "text": "The anchor shudders."
+        },
+        "onFailure": {
+          "text": "A word wrong. The anchor flares."
+        }
+      },
+      {
+        "id": "hs_anchor_chains_rite_2",
+        "name": "Speak the elf words",
+        "label": "Speak the elf words",
+        "attribute": "intelligence",
+        "difficulty": 18,
+        "who": "choose",
+        "text": "Imrael's runes, in light.",
+        "onSuccess": {
+          "text": "Cracks run through it."
+        },
+        "onFailure": {
+          "text": "The light gutters."
+        }
+      },
+      {
+        "id": "hs_anchor_chains_rite_3",
+        "name": "Hold the anchor still",
+        "label": "Hold the anchor still",
+        "attribute": "strength",
+        "difficulty": 17,
+        "who": "choose",
+        "text": "Hands on burning stone.",
+        "onSuccess": {
+          "text": "Held."
+        },
+        "onFailure": {
+          "text": "It throws {leader} off."
+        }
+      },
+      {
+        "id": "hs_anchor_chains_rite_4",
+        "name": "Keep faith",
+        "label": "Keep faith",
+        "attribute": "charisma",
+        "difficulty": 16,
+        "who": "choose",
+        "text": "Both peoples, one rite.",
+        "onSuccess": {
+          "text": "It holds together."
+        },
+        "onFailure": {
+          "text": "Doubt."
+        }
+      },
+      {
+        "id": "hs_anchor_chains_rite_5",
+        "name": "Endure",
+        "label": "Endure",
+        "attribute": "constitution",
+        "difficulty": 18,
+        "who": "choose",
+        "text": "The heat. The noise.",
+        "onSuccess": {
+          "text": "Still standing."
+        },
+        "onFailure": {
+          "text": "Down on one knee."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "text",
+          "text": "The Anchor of Chains breaks with a sound like every prison door in the world opening at once. No guardian fell, but no fire burst out either."
+        },
+        {
+          "type": "setFlag",
+          "flag": "hs_c_anchor_chains"
+        },
+        {
+          "type": "setFlag",
+          "flag": "hs_c_unmade_chains"
+        },
+        {
+          "type": "factionStat",
+          "faction": "hellscar_front",
+          "stat": "pressure",
+          "amount": -40
+        },
+        {
+          "type": "factionStat",
+          "faction": "hellscar_front",
+          "stat": "accord",
+          "amount": 5
+        },
+        {
+          "type": "questProgress",
+          "quest": "hs_c_anchor_chains"
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "text",
+          "text": "The rite breaks. The anchor still stands."
+        },
+        {
+          "type": "hurt",
+          "amount": [
+            10,
+            18
+          ],
+          "damageType": "fire"
+        }
+      ]
+    }
+  },
+  {
+    "id": "hs_anchor_flame_site",
+    "type": "story",
+    "icon": "🔥",
+    "text": "On an island in the burning lake, a pillar of white fire as tall as a tower, feeding the lake: the Anchor of Flame. Pyrrhax the Kindling walks round it on the fire, a bonfire the size of a house.",
+    "choices": [
+      {
+        "label": "Destroy the anchor (fight Pyrrhax the Kindling)",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "hs_anchor_flame_fight"
+          }
+        ]
+      },
+      {
+        "label": "Unmake it with the binding rites (long; no boss loot, but much safer for the surface)",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "hs_anchor_flame_waves"
+          }
+        ]
+      },
+      {
+        "label": "Not yet"
+      }
+    ]
+  },
+  {
+    "id": "hs_anchor_flame_fight",
+    "type": "battle",
+    "icon": "🔥",
+    "text": "Pyrrhax the Kindling rises to guard the anchor.",
+    "first": "pyrrhax_the_kindling",
+    "mobTable": [
+      "hs_brimstone"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The Anchor of Flame gutters and goes out, and the lake around it cools to black glass."
+      },
+      {
+        "type": "setFlag",
+        "flag": "hs_c_anchor_flame"
+      },
+      {
+        "type": "factionStat",
+        "faction": "hellscar_front",
+        "stat": "pressure",
+        "amount": -20
+      },
+      {
+        "type": "rollLoot",
+        "table": "pyrrhax_trophy"
+      },
+      {
+        "type": "questProgress",
+        "quest": "hs_c_anchor_flame"
+      }
+    ]
+  },
+  {
+    "id": "hs_anchor_flame_waves",
+    "type": "battle",
+    "icon": "🔥",
+    "text": "The rite begins, and the anchor's guards come to stop it, wave after wave.",
+    "mobTable": [
+      "hs_brimstone"
+    ],
+    "waves": [
+      {
+        "mobTable": [
+          "hs_brimstone"
+        ]
+      },
+      {
+        "mobTable": [
+          "hs_brimstone"
+        ]
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "startEncounter",
+        "encounter": "hs_anchor_flame_rite"
+      }
+    ]
+  },
+  {
+    "id": "hs_anchor_flame_rite",
+    "type": "storyChallenge",
+    "name": "Unmaking the Pyrrhax the Kindling's Anchor",
+    "icon": "🔥",
+    "text": "Clan words and elf words together, over a pillar of fire that does not want to go out.",
+    "goal": {
+      "successes": 4,
+      "failures": 3,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "hs_anchor_flame_rite_1",
+        "name": "Speak the clan words",
+        "label": "Speak the clan words",
+        "attribute": "wisdom",
+        "difficulty": 18,
+        "who": "choose",
+        "text": "Ossk's words, hiss and hum.",
+        "onSuccess": {
+          "text": "The anchor shudders."
+        },
+        "onFailure": {
+          "text": "A word wrong. The anchor flares."
+        }
+      },
+      {
+        "id": "hs_anchor_flame_rite_2",
+        "name": "Speak the elf words",
+        "label": "Speak the elf words",
+        "attribute": "intelligence",
+        "difficulty": 18,
+        "who": "choose",
+        "text": "Imrael's runes, in light.",
+        "onSuccess": {
+          "text": "Cracks run through it."
+        },
+        "onFailure": {
+          "text": "The light gutters."
+        }
+      },
+      {
+        "id": "hs_anchor_flame_rite_3",
+        "name": "Hold the anchor still",
+        "label": "Hold the anchor still",
+        "attribute": "strength",
+        "difficulty": 17,
+        "who": "choose",
+        "text": "Hands on burning stone.",
+        "onSuccess": {
+          "text": "Held."
+        },
+        "onFailure": {
+          "text": "It throws {leader} off."
+        }
+      },
+      {
+        "id": "hs_anchor_flame_rite_4",
+        "name": "Keep faith",
+        "label": "Keep faith",
+        "attribute": "charisma",
+        "difficulty": 16,
+        "who": "choose",
+        "text": "Both peoples, one rite.",
+        "onSuccess": {
+          "text": "It holds together."
+        },
+        "onFailure": {
+          "text": "Doubt."
+        }
+      },
+      {
+        "id": "hs_anchor_flame_rite_5",
+        "name": "Endure",
+        "label": "Endure",
+        "attribute": "constitution",
+        "difficulty": 18,
+        "who": "choose",
+        "text": "The heat. The noise.",
+        "onSuccess": {
+          "text": "Still standing."
+        },
+        "onFailure": {
+          "text": "Down on one knee."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "text",
+          "text": "The Anchor of Flame gutters and goes out, and the lake around it cools to black glass. No guardian fell, but no fire burst out either."
+        },
+        {
+          "type": "setFlag",
+          "flag": "hs_c_anchor_flame"
+        },
+        {
+          "type": "setFlag",
+          "flag": "hs_c_unmade_flame"
+        },
+        {
+          "type": "factionStat",
+          "faction": "hellscar_front",
+          "stat": "pressure",
+          "amount": -40
+        },
+        {
+          "type": "factionStat",
+          "faction": "hellscar_front",
+          "stat": "accord",
+          "amount": 5
+        },
+        {
+          "type": "questProgress",
+          "quest": "hs_c_anchor_flame"
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "text",
+          "text": "The rite breaks. The anchor still stands."
+        },
+        {
+          "type": "hurt",
+          "amount": [
+            10,
+            18
+          ],
+          "damageType": "fire"
+        }
+      ]
+    }
+  },
+  {
+    "id": "hs_anchor_hunger_site",
+    "type": "story",
+    "icon": "👄",
+    "text": "At the edge of the lake, a cave that is a mouth, and in its throat a black stone that drinks the light: the Anchor of Hunger. The Unending Mouth is awake.",
+    "choices": [
+      {
+        "label": "Destroy the anchor (fight The Unending Mouth)",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "hs_anchor_hunger_fight"
+          }
+        ]
+      },
+      {
+        "label": "Unmake it with the binding rites (long; no boss loot, but much safer for the surface)",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "hs_anchor_hunger_waves"
+          }
+        ]
+      },
+      {
+        "label": "Not yet"
+      }
+    ]
+  },
+  {
+    "id": "hs_anchor_hunger_fight",
+    "type": "battle",
+    "icon": "👄",
+    "text": "The Unending Mouth rises to guard the anchor.",
+    "first": "the_unending_mouth",
+    "mobTable": [
+      "hs_rift_horrors"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The Anchor of Hunger cracks, and the Mouth's throat closes on nothing."
+      },
+      {
+        "type": "setFlag",
+        "flag": "hs_c_anchor_hunger"
+      },
+      {
+        "type": "factionStat",
+        "faction": "hellscar_front",
+        "stat": "pressure",
+        "amount": -20
+      },
+      {
+        "type": "rollLoot",
+        "table": "mouth_trophy"
+      },
+      {
+        "type": "questProgress",
+        "quest": "hs_c_anchor_hunger"
+      }
+    ]
+  },
+  {
+    "id": "hs_anchor_hunger_waves",
+    "type": "battle",
+    "icon": "👄",
+    "text": "The rite begins, and the anchor's guards come to stop it, wave after wave.",
+    "mobTable": [
+      "hs_rift_horrors"
+    ],
+    "waves": [
+      {
+        "mobTable": [
+          "hs_rift_horrors"
+        ]
+      },
+      {
+        "mobTable": [
+          "hs_rift_horrors"
+        ]
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "startEncounter",
+        "encounter": "hs_anchor_hunger_rite"
+      }
+    ]
+  },
+  {
+    "id": "hs_anchor_hunger_rite",
+    "type": "storyChallenge",
+    "name": "Unmaking the Unending Mouth's Anchor",
+    "icon": "👄",
+    "text": "Clan words and elf words together, shouted into a mouth that eats sound.",
+    "goal": {
+      "successes": 4,
+      "failures": 3,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "hs_anchor_hunger_rite_1",
+        "name": "Speak the clan words",
+        "label": "Speak the clan words",
+        "attribute": "wisdom",
+        "difficulty": 18,
+        "who": "choose",
+        "text": "Ossk's words, hiss and hum.",
+        "onSuccess": {
+          "text": "The anchor shudders."
+        },
+        "onFailure": {
+          "text": "A word wrong. The anchor flares."
+        }
+      },
+      {
+        "id": "hs_anchor_hunger_rite_2",
+        "name": "Speak the elf words",
+        "label": "Speak the elf words",
+        "attribute": "intelligence",
+        "difficulty": 18,
+        "who": "choose",
+        "text": "Imrael's runes, in light.",
+        "onSuccess": {
+          "text": "Cracks run through it."
+        },
+        "onFailure": {
+          "text": "The light gutters."
+        }
+      },
+      {
+        "id": "hs_anchor_hunger_rite_3",
+        "name": "Hold the anchor still",
+        "label": "Hold the anchor still",
+        "attribute": "strength",
+        "difficulty": 17,
+        "who": "choose",
+        "text": "Hands on burning stone.",
+        "onSuccess": {
+          "text": "Held."
+        },
+        "onFailure": {
+          "text": "It throws {leader} off."
+        }
+      },
+      {
+        "id": "hs_anchor_hunger_rite_4",
+        "name": "Keep faith",
+        "label": "Keep faith",
+        "attribute": "charisma",
+        "difficulty": 16,
+        "who": "choose",
+        "text": "Both peoples, one rite.",
+        "onSuccess": {
+          "text": "It holds together."
+        },
+        "onFailure": {
+          "text": "Doubt."
+        }
+      },
+      {
+        "id": "hs_anchor_hunger_rite_5",
+        "name": "Endure",
+        "label": "Endure",
+        "attribute": "constitution",
+        "difficulty": 18,
+        "who": "choose",
+        "text": "The heat. The noise.",
+        "onSuccess": {
+          "text": "Still standing."
+        },
+        "onFailure": {
+          "text": "Down on one knee."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "text",
+          "text": "The Anchor of Hunger cracks, and the Mouth's throat closes on nothing. No guardian fell, but no fire burst out either."
+        },
+        {
+          "type": "setFlag",
+          "flag": "hs_c_anchor_hunger"
+        },
+        {
+          "type": "setFlag",
+          "flag": "hs_c_unmade_hunger"
+        },
+        {
+          "type": "factionStat",
+          "faction": "hellscar_front",
+          "stat": "pressure",
+          "amount": -40
+        },
+        {
+          "type": "factionStat",
+          "faction": "hellscar_front",
+          "stat": "accord",
+          "amount": 5
+        },
+        {
+          "type": "questProgress",
+          "quest": "hs_c_anchor_hunger"
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "text",
+          "text": "The rite breaks. The anchor still stands."
+        },
+        {
+          "type": "hurt",
+          "amount": [
+            10,
+            18
+          ],
+          "damageType": "fire"
+        }
+      ]
+    }
+  },
+  {
+    "id": "hs_unbound_allied",
+    "type": "battle",
+    "icon": "👿",
+    "text": "The binding words begin, in two tongues at once, and the Unbound rises from his throne to stop them. Behind {party}, the war bands of both peoples pour into the cavern.",
+    "allies": [
+      {
+        "id": "ironjaw_warband",
+        "count": 1
+      },
+      {
+        "id": "silver_court_archers",
+        "count": 1
+      }
+    ],
+    "monsters": [
+      {
+        "id": "legion_hellknight",
+        "count": 1
+      },
+      {
+        "id": "void_crawler",
+        "count": 1
+      }
+    ],
+    "waves": [
+      {
+        "monsters": [
+          {
+            "id": "the_unbound",
+            "count": 1
+          }
+        ]
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "startEncounter",
+        "encounter": "hs_who_speaks"
+      },
+      {
+        "type": "rollLoot",
+        "table": "unbound_trophy"
+      }
+    ]
+  },
+  {
+    "id": "hs_unbound_one",
+    "type": "battle",
+    "icon": "👿",
+    "text": "The binding words begin, one true half and one forged, and the Unbound rises from his throne, laughing at the forged half.",
+    "allies": [
+      {
+        "id": "ironjaw_warband",
+        "count": 1,
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "hs_c_mode_clans"
+          }
+        ]
+      },
+      {
+        "id": "silver_court_archers",
+        "count": 1,
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "hs_c_mode_elves"
+          }
+        ]
+      }
+    ],
+    "monsters": [
+      {
+        "id": "legion_hellknight",
+        "count": 1
+      },
+      {
+        "id": "void_crawler",
+        "count": 1
+      }
+    ],
+    "waves": [
+      {
+        "mobTable": [
+          "hs_legion",
+          "hs_rift_horrors"
+        ]
+      },
+      {
+        "monsters": [
+          {
+            "id": "the_unbound",
+            "count": 1
+          }
+        ]
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "startEncounter",
+        "encounter": "hs_who_speaks"
+      },
+      {
+        "type": "rollLoot",
+        "table": "unbound_trophy"
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 400
+      },
+      {
+        "type": "giveXp",
+        "scale": 3
+      }
+    ]
+  },
+  {
+    "id": "hs_unbound_alone",
+    "type": "battle",
+    "icon": "👿",
+    "text": "Two forged halves, and no army. The Unbound does not even stand at first. Then the words start to work, and he does.",
+    "monsters": [
+      {
+        "id": "legion_tormentor",
+        "count": 1
+      },
+      {
+        "id": "void_crawler",
+        "count": 1
+      }
+    ],
+    "waves": [
+      {
+        "mobTable": [
+          "hs_legion",
+          "hs_rift_horrors"
+        ]
+      },
+      {
+        "mobTable": [
+          "hs_chain_fiends",
+          "hs_brimstone"
+        ]
+      },
+      {
+        "monsters": [
+          {
+            "id": "the_unbound",
+            "count": 1
+          }
+        ]
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "startEncounter",
+        "encounter": "hs_who_speaks"
+      },
+      {
+        "type": "rollLoot",
+        "table": "unbound_trophy"
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 800
+      },
+      {
+        "type": "giveXp",
+        "scale": 3
+      },
+      {
+        "type": "record",
+        "record": "hs_sealed_alone",
+        "value": 1
+      }
+    ]
+  },
+  {
+    "id": "hs_who_speaks",
+    "type": "story",
+    "icon": "🌅",
+    "text": "The Unbound is down, but the Binding is not finished: the last words must be spoken over the rift's root, by someone. The rift is closing. There is time for one voice. Or two.",
+    "choices": [
+      {
+        "label": "A clan elder speaks the last words",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "hs_c_mode_elves"
+          },
+          {
+            "type": "notFlag",
+            "flag": "hs_c_mode_alone"
+          }
+        ],
+        "text": "Hessra's voice, ancient and steady, and the rift closes like a held breath let go. The clans will sing of it.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "clan_council",
+            "amount": 500
+          },
+          {
+            "type": "factionStat",
+            "faction": "silver_court",
+            "stat": "grudge",
+            "amount": 10
+          },
+          {
+            "type": "startEncounter",
+            "encounter": "hs_the_sealing"
+          }
+        ]
+      },
+      {
+        "label": "An elf speaks the last words",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "hs_c_mode_clans"
+          },
+          {
+            "type": "notFlag",
+            "flag": "hs_c_mode_alone"
+          }
+        ],
+        "text": "Seravael's voice, clear as moonlight, and the rift closes. The Court will remember it for a thousand years.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "silver_court",
+            "amount": 500
+          },
+          {
+            "type": "factionStat",
+            "faction": "clan_council",
+            "stat": "grudge",
+            "amount": 10
+          },
+          {
+            "type": "startEncounter",
+            "encounter": "hs_the_sealing"
+          }
+        ]
+      },
+      {
+        "label": "Both, together (Accord 90)",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "hs_c_mode_allied"
+          },
+          {
+            "type": "factionStat",
+            "faction": "hellscar_front",
+            "stat": "accord",
+            "min": 90
+          }
+        ],
+        "text": "Hessra and Seravael, side by side, one hand each on the egg-stone and the moonstone, speak the last words together, as their peoples did a thousand years ago. The rift does not just close. It heals.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "clan_council",
+            "amount": 400
+          },
+          {
+            "type": "reputation",
+            "faction": "silver_court",
+            "amount": 400
+          },
+          {
+            "type": "factionStat",
+            "faction": "hellscar_front",
+            "stat": "accord",
+            "amount": 10
+          },
+          {
+            "type": "startEncounter",
+            "encounter": "hs_the_sealing"
+          },
+          {
+            "type": "giveItem",
+            "item": "alliance_helm",
+            "count": 1
+          },
+          {
+            "type": "record",
+            "record": "hs_sealed_together",
+            "value": 1
+          }
+        ]
+      },
+      {
+        "label": "{Party} speaks the last words",
+        "text": "Clan words and elf words, in an outsider's mouth, badly pronounced. It is enough. Barely.",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "hs_the_sealing"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hs_the_sealing",
+    "type": "story",
+    "icon": "🌅",
+    "text": "Silence. Then, far above, rain falls on the Ashfields for the first time in a year.",
+    "effects": [
+      {
+        "type": "setFlag",
+        "flag": "hs_c_unbound_beaten"
+      },
+      {
+        "type": "setFlag",
+        "flag": "hs_c_sealed_now"
+      },
+      {
+        "type": "clearFlag",
+        "flag": "hs_rift_open"
+      },
+      {
+        "type": "clearFlag",
+        "flag": "hs_reopened"
+      },
+      {
+        "type": "factionStat",
+        "faction": "hellscar_front",
+        "stat": "pressure",
+        "set": 0
+      },
+      {
+        "type": "factionStat",
+        "faction": "hellscar_front",
+        "stat": "sealings",
+        "amount": 1
+      },
+      {
+        "type": "setZoneState",
+        "zone": "hellscar",
+        "state": "the_sealing",
+        "then": "scar_reopens",
+        "days": 60
+      }
+    ]
   }
 ]

@@ -1400,6 +1400,29 @@ Muster Ground, shared camp fires that give *Under Both Banners*).
   daily: close 2 small rifts, Pressure −10 or so), *Mixed Watch* (Vaelis, daily: 5 demons; Accord +1, up to 4 a week).
 - **Pets:** Reformed Imp (spare a snared imp on the Ashfields), Fen Frogling (the Reedmire).
 
+**The Assault and the Depths** (stages 5–6, Lv 18–22). **The Hellscar** itself (explorable, 18 encounters), with **the
+Siege Lines** (War-Surgeon Mael, the trench line), **the Rift Gate** (the assault, the forward camp) and **the Chained
+Spire**. Below the Gate: **the Brimstone Galleries** and **the Sea of Cinders** (explorable, 15+ always-on each, Infernal
+Heat while there unless wearing fire-proofed gear), with **the Forge of Torments**, **the Isle of Sorrows** and **the
+Unbound Throne**.
+- *Raise the Host* (Ssetha: buy war bands at the Muster Ground, 150 gold each), *Break the Lines*, then *The Gate*:
+  choose how to assault. **Allied** (Accord 70, both Grudges under 90) brings both peoples' war bands as allies;
+  **one people** or **alone** (after the first sealing) add waves (alone: five) and pay more. Holding the Gate moves the
+  zone to **the Descent** and opens the way down (Pressure −20).
+- **The anchors** (*The Anchor of Chains / Flame / Hunger*, any order): find each by exploring the Depths, then either
+  **destroy** it (boss: the Chain-Mother, Pyrrhax the Kindling, the Unending Mouth; Pressure −20, boss trophy) or
+  **unmake** it (three waves plus a five-step rite; Pressure −40, Accord +5, no trophy).
+- *The Second Binding* (Hessra or Seravael): carry two binding-halves to the Throne. Each people that fought with the
+  party gives its half (Reedwalker Egg-Stone, Silver Moonstone); a missing half is forged from 5 rift shards at the
+  Forge of Torments. The **Unbound** fight grows by mode (allied: one wave; one people: two; alone: three). Then
+  choose who speaks the last words: a clan elder, an elf, **both together** (Accord 90: Alliance Helm and +400 with
+  each), or the party. The zone goes to **the Sealing** (Pressure 0, `sealings` +1).
+- **The cycle:** 60 game days later the zone moves to **the Scar Reopens**: every `hs_c_` quest and flag resets,
+  Pressure goes to 30, the rift is open again, and Ssetha offers *The Scar Reopens* (break the lines again).
+  Grudge and Accord carry over, so each cycle's mode depends on how they were kept.
+- **Gear:** Alliance Plate (Smith Kesh, after the Gate, 3000 standing with both peoples), Heat-Proof Wraps, the Unbound Remnants
+  (Crown, Mantle, Grips), the three anchor trophies, rift iron and Hellforged gear from the Siege.
+
 **Fiends** are a new mob type (50% fire resistance, −25% frost and light; brimstone, horns and ichor when butchered),
 with the Demon and Riftspawn races. New monster families: imps, hellhounds, the Infernal Legion, tempters, brimstone
 elementals, chain fiends, rift horrors, the Ashen Covenant, marsh and Moonwood wildlife, Thornward zealots and the fen

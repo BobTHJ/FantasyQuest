@@ -2449,7 +2449,7 @@
         "id": "the_sealing",
         "name": "The Sealing",
         "icon": "🌅",
-        "description": "The Hellscar is sealed. The Ashfields are greening, and both peoples are celebrating together, for now.",
+        "description": "The Hellscar is sealed. The Ashfields are greening, and both peoples are celebrating together, for now. In 60 game days the scar will tear open again.",
         "enterText": "The rift closes with a sound like a held breath let go. Rain falls on the Ashfields for the first time in a year."
       },
       {
@@ -2459,8 +2459,61 @@
         "description": "Infernal Pressure reached 100: demon fire in the Reedmire and Moonshadow Wood, shops shut, and demons everywhere. It passes once the Pressure is pushed back under 60.",
         "enterText": "Fire runs through the reeds and the silver trees alike. The coast is burning.",
         "priceFactor": 1.4
+      },
+      {
+        "id": "scar_reopens",
+        "name": "The Scar Reopens",
+        "icon": "🔥",
+        "description": "The Hellscar has torn open again, as it always will. The anchors are reforming below, the legion holds the Gate, and the allied armies are mustering for another assault.",
+        "enterText": "A sound like a mountain breaking, far to the south. The Hellscar has torn open again.",
+        "onEnter": [
+          {
+            "type": "resetStoryline",
+            "questPrefixes": [
+              "hs_c_"
+            ],
+            "flagPrefixes": [
+              "hs_c_"
+            ],
+            "paths": [
+              {
+                "from": "hs_rift_gate",
+                "to": "hs_brimstone_galleries"
+              }
+            ]
+          },
+          {
+            "type": "setFlag",
+            "flag": "hs_reopened"
+          },
+          {
+            "type": "setFlag",
+            "flag": "hs_rift_open"
+          },
+          {
+            "type": "factionStat",
+            "faction": "hellscar_front",
+            "stat": "pressure",
+            "set": 30
+          },
+          {
+            "type": "clearFlag",
+            "flag": "hs_reopen_answered"
+          }
+        ]
       }
     ],
-    "hazards": []
+    "hazards": [
+      {
+        "locations": [
+          "hs_brimstone_galleries",
+          "hs_sea_of_cinders"
+        ],
+        "buff": "infernal_heat",
+        "wornTag": "fireproof",
+        "text": "The heat of the infernal realms presses in. (Infernal Heat: Cooling Salve, Moonwell Water or a rest at the Rift Gate's forward camp clears it.)",
+        "protectedText": "{Party}'s fire-proofed gear keeps off the worst of the heat."
+      }
+    ]
   }
 ]
