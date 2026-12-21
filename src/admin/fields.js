@@ -552,8 +552,9 @@ export const KIND_FIELDS = {
       help: 'Fits sockets of its color; primary colors (red, yellow, blue) also fit the secondary colors they make; white fits any but black; only black fits black.',
       fields: [
         { key: 'color', label: 'Color', type: 'select', options: Object.keys(GEM_COLORS), required: true },
-        { key: 'cutsInto', label: 'Uncut: cuts into', type: 'ref', kind: 'items', help: 'Makes this an uncut gem that Jewelcrafting can cut into the chosen gem.' },
-        { key: 'cutLevel', label: 'Jewelcrafting level to cut', type: 'number', placeholder: '1' },
+        { key: 'tier', label: 'Uncut: tier', type: 'number', placeholder: '1', help: '1–3: which cut patterns cut it (Apprentice level 1, Journeyman 4, Master 7).' },
+        { key: 'cuts', label: 'Uncut: cuts into', type: 'json', rows: 2, placeholder: '{ "brilliant": "ruby", "cabochon": "cabochon_ruby", "step": "step_ruby", "rose": "rose_ruby", "trillion": "trillion_ruby" }',
+          help: 'Makes this an uncut stone: the gem each cut (brilliant, cabochon, step, rose, trillion) makes of it.' },
         { key: 'weaponDamage', label: '+ Weapon damage', type: 'number', placeholder: '0', help: 'Added to the attack damage of a weapon it is socketed in.' },
         { key: 'procChance', label: '+ Proc chance', type: 'number', placeholder: '0', help: '0–1, added to every proc of the item it is in (0.05 = +5%).' },
         { key: 'taintReduction', label: 'Taint reduction', type: 'number', placeholder: '0', help: 'Lowers the gear\'s Taint for repairs.' },
@@ -566,9 +567,12 @@ export const KIND_FIELDS = {
       fields: [
         { key: 'skill', label: 'Crafting skill', type: 'ref', kind: 'skills', required: true },
         { key: 'level', label: 'Skill level needed', type: 'number', placeholder: '1' },
-        { key: 'result', label: 'Makes', type: 'ref', kind: 'items', required: true },
+        { key: 'result', label: 'Makes', type: 'ref', kind: 'items', required: false, help: 'Blank for an enchantment or a gem-cut pattern.' },
         { key: 'count', label: 'How many', type: 'number', placeholder: '1' },
         { key: 'successChance', label: 'Success chance', type: 'number', placeholder: '0.7' },
+        { key: 'cut', label: 'Gem cut (instead of "Makes")', type: 'select', options: ['', 'brilliant', 'cabochon', 'step', 'rose', 'trillion'],
+          help: 'A Jewelcrafting cut pattern: cuts any uncut stone of its tier this way (the stone is the component). Leave "Makes" blank.' },
+        { key: 'tier', label: 'Cut: stone tier', type: 'number', placeholder: '1' },
         {
           key: 'components', label: 'Components', type: 'list', itemLabel: 'Component',
           newItem: () => ({ item: '', count: 1 }),

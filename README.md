@@ -2114,7 +2114,44 @@ A crafting skill whose patterns add a gear modifier to a piece of gear the party
 
 Insert, swap and remove gems from the item popup (not during battle). Selling a piece returns its gems.
 
-**Cutting.** Uncut gems (found as loot in the `gem_finds` table and sold by Mara) have weaker bonuses and `"cutsInto": "<gem id>"`. Jewelcrafting lists a "Cut a gem" recipe for each uncut gem you own, with no pattern needed (`"cutLevel"` sets the level, default 1).
+**Stones.** 24 uncut stones, three tiers of each socket colour (the bold ones are the old ones, ids kept):
+
+| Colour (theme) | Tier 1 | Tier 2 | Tier 3 |
+|---|---|---|---|
+| 🔴 Red (STR) | Garnet | **Ruby** | Star Ruby |
+| 🟡 Yellow (PER) | Citrine | **Topaz** | Heliodor |
+| 🔵 Blue (INT) | Aquamarine | **Sapphire** | Star Sapphire |
+| 🟠 Orange (crit) | Amber | **Carnelian** | Fire Opal |
+| 🟢 Green (CON, HP) | Peridot | **Emerald** | Tsavorite |
+| 🟣 Purple (magic resistance) | **Amethyst** | Tanzanite | Void Amethyst |
+| ⚪ White (luck) | **Quartz** | Moonstone | Diamond |
+| ⚫ Black (damage per hit) | Obsidian | **Onyx** | Black Diamond |
+
+An uncut stone is weak in a socket (half its theme) and has `"gem": { "color", "tier", "bonuses", "cuts": { "brilliant": "<gem id>", … } }`.
+
+**Cutting** needs a **cut pattern**: `"pattern": { "skill": "jewelcrafting", "level": 4, "cut": "brilliant", "tier": 2, "components": [] }`.
+One learned pattern cuts every stone of its tier that way (15 patterns: 5 cuts × Apprentice tier 1 / level 1, Journeyman
+tier 2 / level 4, Master tier 3 / level 7). The crafting page shows one row per stone of that tier in the pack (recipe id
+`cut:<pattern>:<stone>`; the stone is the component), or "no stones to cut". The usual crafting odds apply, and a
+**masterwork** gem has every socket stat ×1.5, rounded up ("Masterwork Brilliant Ruby", one rarity up).
+
+The five cuts, each the stone's theme plus a package:
+- **Brilliant** (offence): +weapon damage, +crit damage.
+- **Cabochon** (defence): +Max HP, + resistance to the colour's element (red fire, yellow shock, blue frost, orange
+  earth, green poison, purple magical, white light, black dark).
+- **Step** (precision): +hit chance, +dodge.
+- **Rose** (magic): +Max MP, +bonus healing, +proc chance.
+- **Trillion** (fortune): half the theme, +Luck, −Taint.
+
+The numbers come from one formula (power = tier 1 / 2 / 3.5 × colour: white 0.75, primary 1, secondary 1.25, black
+1.6); the generator is kept outside the repo, and every gem can be edited in the editor. The old cut gems are now cuts:
+`ruby` Brilliant, `topaz` Step, `sapphire` Rose, `carnelian` Brilliant, `emerald` Cabochon, `amethyst` Rose,
+`clear_quartz` Trillion, `onyx` Brilliant.
+
+**Where they come from:** `gem_finds` (tier 1, a little tier 2; the early zones), `gem_finds_t2` (Kedric Valley, the
+Saltreach), `gem_finds_t3` (the Boar's Teeth, the Elderwild finds, the Hellscar caches and hoards). Cut patterns: tier 1
+from Mara and Odile Vantreux (who also has tier 2 and a few tier-1 stones), and all tiers in the pattern drop tables by
+rarity (`patterns_common` / `uncommon` / `rare`, `patterns_jewelcrafting`).
 
 The code is in `src/engine/gearInstances.js`.
 

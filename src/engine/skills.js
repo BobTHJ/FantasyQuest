@@ -25,7 +25,7 @@
 // CRAFTING: pattern items ("type": "pattern") hold a recipe. A PC USES one from the pack to LEARN it (learnRecipe): only a
 //   PC (not a companion or pet) with the pattern's skill at its level or higher, who doesn't know it yet; the pattern is
 //   used up and the recipe is that PC's for good (pc.recipes = [pattern ids]). A PC can only craft recipes they know
-//   (gem cutting, below, needs no recipe).
+//   (gem cutting, below, needs a cut pattern: one recipe covers every stone of its tier).
 //   "pattern": { "skill": "alchemy", "level": 1, "result": "healing_draught", "count": 1,
 //                "components": [{ "item": "herb", "count": 3 }],
 //                "optional":   [{ "item": "honeycomb", "count": 1, "name": "Honeyed", "charges": 1, "bonuses": { … } }],
@@ -37,7 +37,7 @@
 //   (to 0%). The rest of the 100% is "fail, keep the components". Class perks, buffs and worn gear add to these:
 //   "craft": { "<skill>" or "all": { "success": 0.05, "masterwork": 0.02, "loss": -0.03, "extra": 0.25 } }
 //   ("extra": after a success, a chance of one more from the same materials).
-//   MASTERWORK only applies to GEAR: every positive stat ×1.5, rounded up (bonuses, attack damage, proc chances,
+//   MASTERWORK applies to GEAR and cut GEMS (a gem's socket stats ×1.5 the same way): every positive stat ×1.5, rounded up (bonuses, attack damage, proc chances,
 //   skill bonuses), one rarity step up, "Masterwork …". USABLE items get +1 charge instead ("… (+1 charge)").
 //   Anything else has no masterwork (that share is a plain success), unless the pattern has a "masterwork" block,
 //   which then replaces the default for any item: its bonuses/charges are added. Optional components the player
@@ -291,24 +291,39 @@ function mergeDrops(drops) {
 
 // ---- Crafting ----
 
-// Gem cutting: every uncut gem ("gem": { …, "cutsInto": "ruby", "cutLevel": 1 }) the party has is a Jewelcrafting
-// recipe of its own, with no pattern item needed. Its id is "cut:<uncut gem id>".
+// Gem cutting: uncut stones ("gem": { "color", "tier": 1–3, "bonuses", "cuts": { "brilliant": "<cut gem id>", … } })
+// are cut with a CUT PATTERN ("pattern": { "skill": "jewelcrafting", "level": 4, "cut": "brilliant", "tier": 2,
+// "components": [] }): one learned pattern cuts every stone of its tier that way. Each (pattern, stone) pair the party
+// can make is a recipe of its own, id "cut:<pattern id>:<uncut stone id>": the stone is its first component.
 export const CUT_SKILL = 'jewelcrafting';
 export const CUT_PREFIX = 'cut:';
+export const GEM_CUTS = ['brilliant', 'cabochon', 'step', 'rose', 'trillion'];
 
-/** The recipe behind a pattern id: a pattern item's "pattern", or a gem-cutting recipe. */
+/** The cut pattern and stone behind a "cut:" id: { patternId, stoneId } or null. */
+export function cutParts(id) {
+  if (!String(id).startsWith(CUT_PREFIX)) return null;
+  const [patternId, stoneId] = id.slice(CUT_PREFIX.length).split(':');
+  return stoneId ? { patternId, stoneId } : null;
+}
+
+/** Stones a cut pattern can cut: uncut gems of its tier with that cut. */
+export const stonesFor = (db, cutPattern) => Object.values(db.items ?? {})
+  .filter((i) => i?.gem?.cuts?.[cutPattern?.cut] && Number(i.gem.tier ?? 1) === Number(cutPattern.tier ?? 1)).map((i) => i.id);
+
+/** The recipe behind a pattern id: a pattern item's "pattern", or a gem-cutting recipe ("cut:<pattern>:<stone>"). */
 export function patternOf(db, id) {
-  if (String(id).startsWith(CUT_PREFIX)) {
-    const uncutId = id.slice(CUT_PREFIX.length);
-    const gem = db.items?.[uncutId]?.gem;
-    if (!gem?.cutsInto || !db.items?.[gem.cutsInto]) return null;
-    return { skill: CUT_SKILL, level: gem.cutLevel ?? 1, result: gem.cutsInto, components: [{ item: uncutId, count: 1 }], cutting: true };
+  const parts = cutParts(id);
+  if (parts) {
+    const cp = db.items?.[parts.patternId]?.pattern;
+    const result = db.items?.[parts.stoneId]?.gem?.cuts?.[cp?.cut];
+    if (!cp?.cut || !result || !db.items?.[result] || Number(db.items[parts.stoneId].gem.tier ?? 1) !== Number(cp.tier ?? 1)) return null;
+    return { ...cp, result, components: [{ item: parts.stoneId, count: 1 }, ...(cp.components ?? [])], cutting: true, cutPattern: parts.patternId, stone: parts.stoneId };
   }
   return db.items?.[id]?.pattern ?? null;
 }
 
-/** Does this character know a recipe? (Gem cutting needs none.) */
-export const knowsRecipe = (pc, id) => String(id).startsWith(CUT_PREFIX) || (pc?.recipes ?? []).includes(id);
+/** Does this character know a recipe? (A gem cut: its cut pattern.) */
+export const knowsRecipe = (pc, id) => (pc?.recipes ?? []).includes(cutParts(id)?.patternId ?? id);
 
 /** Why this character can't learn this pattern now, or null. */
 export function learnBlocker(db, pc, itemId) {
@@ -334,18 +349,26 @@ export function learnRecipe(ctx, pc, itemId) {
   state.inventory[itemId] -= 1;
   if (state.inventory[itemId] <= 0) delete state.inventory[itemId];
   const p = db.items[itemId].pattern;
-  const what = p.enchant ? (db.gearModifiers?.[p.enchant]?.name ?? p.enchant) : label(db.items?.[p.result], p.result);
+  const what = p.enchant ? (db.gearModifiers?.[p.enchant]?.name ?? p.enchant)
+    : p.cut ? `the ${p.cut} cut for tier-${p.tier ?? 1} stones` : label(db.items?.[p.result], p.result);
   ctx.log(`📖 ${pc.name} studies the ${label(db.items[itemId], itemId)} and learns to make ${what}. (The recipe is used up.)`, 'reward', { kind: 'items', id: itemId });
   return null;
 }
 
-/** Recipes a character knows for a crafting skill (plus gem cutting for Jewelcrafting, from uncut gems in the pack). */
+/**
+ * Recipes a character knows for a crafting skill. A cut pattern becomes one "cut:<pattern>:<stone>" recipe per stone of
+ * its tier in the pack; with none in the pack, the cut pattern's own id (shown as "no stones to cut").
+ */
 export function patternsFor(db, state, skillId, pc = null) {
-  const own = (pc?.recipes ?? []).filter((id) => db.items?.[id]?.pattern?.skill === skillId);
-  const cuts = skillId === CUT_SKILL
-    ? Object.keys(state.inventory).filter((id) => state.inventory[id] > 0 && db.items?.[id]?.gem?.cutsInto).map((id) => `${CUT_PREFIX}${id}`)
-    : [];
-  return [...own, ...cuts];
+  const out = [];
+  for (const id of (pc?.recipes ?? []).filter((r) => db.items?.[r]?.pattern?.skill === skillId)) {
+    const p = db.items[id].pattern;
+    if (!p.cut) { out.push(id); continue; }
+    const held = stonesFor(db, p).filter((s) => (state.inventory?.[s] ?? 0) > 0);
+    if (held.length) out.push(...held.map((s) => `${CUT_PREFIX}${id}:${s}`));
+    else out.push(id);
+  }
+  return out;
 }
 
 /** Crafting perks for a skill: class perks (Potionmaker…), buffs (Forge-Kindled…) and worn gear, each
@@ -366,6 +389,7 @@ export function masterworkKind(db, pattern) {
   if (pattern?.enchant) return 'gear';
   const result = db.items?.[pattern?.result];
   if (result?.type === 'gear') return 'gear';
+  if (result?.gem) return 'gem'; // a cut gem: its socket stats ×1.5
   if (result?.use) return 'charge';
   return null;
 }
@@ -444,6 +468,15 @@ const scaleTree = (o) => (typeof o === 'number' ? masterworkStat(o)
   : Array.isArray(o) ? o.map(scaleTree)
     : o && typeof o === 'object' ? Object.fromEntries(Object.entries(o).map(([k, v]) => [k, scaleTree(v)])) : o);
 
+/** A masterwork gem: its socket bonuses, weapon damage, proc chance and Taint reduction ×1.5, rounded up. */
+export function masterworkGem(gem = {}) {
+  const out = { ...gem };
+  if (gem.bonuses) out.bonuses = scaleTree(gem.bonuses);
+  for (const k of ['weaponDamage', 'taintReduction']) if (gem[k] > 0) out[k] = masterworkStat(gem[k]);
+  if (gem.procChance > 0) out.procChance = Math.min(1, masterworkStat(gem.procChance));
+  return out;
+}
+
 /** A masterwork of gear or a gear modifier: every positive stat ×1.5 (bonuses, attack damage, proc chances, skill bonuses). */
 export function masterworkStats(def) {
   const out = { ...def };
@@ -479,7 +512,7 @@ export function craftedVariant(db, state, baseId, extras, masterwork, pattern) {
     if (pattern.masterwork.bonuses) bonuses = mergeBonuses(bonuses, pattern.masterwork.bonuses);
     if (pattern.masterwork.charges) charges += Number(pattern.masterwork.charges);
   } else if (kind === 'charge') charges += 1;
-  const named = kind === 'custom' || kind === 'gear'; // a "Masterwork …", one rarity step up
+  const named = kind === 'custom' || kind === 'gear' || kind === 'gem'; // a "Masterwork …", one rarity step up
   if (named) rarity = nextRarity(rarity);
   let def = {
     ...base, id,
@@ -492,6 +525,7 @@ export function craftedVariant(db, state, baseId, extras, masterwork, pattern) {
     crafted: { base: baseId, extras: extras.map((o) => o.item), masterwork: Boolean(masterwork) },
   };
   if (kind === 'gear') def = masterworkStats(def); // after the optional components, so they're improved too
+  if (kind === 'gem') def.gem = masterworkGem(def.gem);
   delete def._file;
   delete def._changed;
   (state.craftedItems ??= {})[id] = def;

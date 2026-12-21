@@ -32,7 +32,7 @@ import { creatureBreakdown, statBreakdown } from '../engine/statSources.js';
 import { isHostile, RANKS, rankOf, rankProgress, reputationOf } from '../engine/reputation.js';
 import { factionStats } from '../engine/factionStats.js';
 import { formatPrice, isCurrency, isSellable, itemValue, mainCurrency } from '../engine/shop.js';
-import { SKILL_TYPES, skillLevel, skillType } from '../engine/skills.js';
+import { SKILL_TYPES, skillLevel, skillType, stonesFor } from '../engine/skills.js';
 import { trainingTu, TU_PER_LEVEL } from '../engine/skillTraining.js';
 import { describeGem, effectiveTaint, GEM_COLORS, gemFits, repairSkillOf, SOCKETS_BY_RARITY } from '../engine/gearInstances.js';
 import { DAMAGE_KEYS, DAMAGE_STATS, DAMAGE_TYPES, damageLabel, damageRows, modsFor, UNARMED_DAMAGE_TYPE } from '../engine/combat/damageTypes.js';
@@ -3334,6 +3334,12 @@ function craftingList(game, skillId, view) {
   view.craft ??= {};
   return el('div', { class: 'pattern-list' }, patterns.map((pid) => {
     if (db.items[pid]?.pattern?.enchant) return enchantRow(game, pid, view);
+    if (db.items[pid]?.pattern?.cut) { // a cut pattern with no stone of its tier in the pack
+      const p = db.items[pid].pattern;
+      return el('div', { class: 'pattern-row' }, el('div', { class: 'class-head' }, icon(db, { kind: 'items', id: pid }),
+        el('div', { class: 'grow' }, el('div', { class: 'entry-name' }, db.items[pid].name, el('span', { class: 'muted small-text' }, ` · needs level ${p.level ?? 1}`)),
+          el('div', { class: 'muted small-text' }, `✂️ No tier-${p.tier ?? 1} stones to cut in the pack (${stonesFor(db, p).map((sid) => db.items[sid]?.name ?? sid).join(', ')}).`))));
+    }
     const chosen = view.craft[pid] ?? [];
     const info = game.craftInfo(pid, chosen);
     const result = db.items[info.pattern.result];
@@ -3345,7 +3351,7 @@ function craftingList(game, skillId, view) {
         icon(db, { kind: 'items', id: info.pattern.result }),
         el('div', { class: 'grow' },
           el('div', { class: 'entry-name' }, result ? itemChip(db, info.pattern.result, { wrap: true }) : info.pattern.result, (info.pattern.count ?? 1) > 1 ? ` ×${info.pattern.count}` : '',
-            el('span', { class: 'muted small-text' }, ` · ${info.pattern.cutting ? '✂️ Cut a gem' : db.items[pid]?.name ?? pid} · needs level ${info.need}`)),
+            el('span', { class: 'muted small-text' }, ` · ${info.pattern.cutting ? `✂️ ${db.items[info.pattern.cutPattern]?.name?.replace(/^Pattern: /, '') ?? 'Cut a gem'}` : db.items[pid]?.name ?? pid} · needs level ${info.need}`)),
           el('div', { class: 'small-text' }, 'Components: ', (info.pattern.components ?? []).map((c, i) => [i ? ', ' : '', have(c.item, (c.count ?? 1))])),
           info.optional.length > 0 && el('div', { class: 'small-text optional-list' }, 'Optional: ', info.optional.map((o) => el('label', { class: 'optional' },
             el('input', { type: 'checkbox', checked: o.on, disabled: !o.on && o.have < (o.count ?? 1), onchange: () => toggle(o.index) }),
@@ -3436,6 +3442,10 @@ function patternLine(db, item, { chip = true } = {}) {
   if (!p) return null;
   const comps = (p.components ?? []).map((c) => `${db.items?.[c.item]?.name ?? c.item} ×${c.count ?? 1}`).join(', ');
   const opt = (p.optional ?? []).length ? ` · optional: ${(p.optional ?? []).map((o) => db.items?.[o.item]?.name ?? o.item).join(', ')}` : '';
+  if (p.cut) {
+    const stones = stonesFor(db, p).map((sid) => db.items[sid]?.name?.replace(/^Uncut /, '') ?? sid);
+    return [el('div', { class: 'use-line' }, `✂️ ${skillName(db, p.skill)} ${p.level ?? 1}: the ${p.cut} cut for tier-${p.tier ?? 1} stones (${stones.join(', ')})`), recipeKnownBy(item)];
+  }
   if (p.enchant) {
     const m = db.gearModifiers?.[p.enchant];
     return [el('div', { class: 'use-line' }, `🔮 ${skillName(db, p.skill)} ${p.level ?? 1}: adds ${m?.icon ?? ''} ${m?.name ?? p.enchant} to ${m?.slots?.length ? m.slots.map((x) => x.replace('_', ' ')).join(', ') + ' gear' : 'any gear'}, from ${comps}`), recipeKnownBy(item)];
@@ -3734,7 +3744,8 @@ function itemDetails(game, id) {
       el('h3', {}, 'Gemstone'),
       el('p', {}, colorChip(gem.color), ' ', describeGem(db, gem, gemBonusParts) || 'No bonuses.'),
       el('p', { class: 'small-text muted' }, 'Fits sockets: ', fitsList.map((c) => colorChip(c))),
-      gem.cutsInto && el('p', { class: 'small-text' }, `✂️ Uncut: cut it with Jewelcrafting into a ${db.items[gem.cutsInto]?.name ?? gem.cutsInto} (${describeGem(db, db.items[gem.cutsInto]?.gem ?? {}, gemBonusParts)}).`)));
+      gem.cuts && el('div', { class: 'small-text' }, el('p', {}, `✂️ Uncut (tier ${gem.tier ?? 1}): Jewelcrafting with a tier-${gem.tier ?? 1} cut pattern cuts it into:`),
+        el('ul', {}, Object.values(gem.cuts).filter((cid) => db.items[cid]).map((cid) => el('li', {}, itemChip(db, cid, { wrap: true }), ` (${describeGem(db, db.items[cid].gem ?? {}, gemBonusParts) || 'no bonuses'})`))))));
   }
   return el('div', { class: 'sheet item-details' },
     el('div', { class: 'class-head' },
@@ -4075,11 +4086,11 @@ function talentsPanel(game, edit, nav) {
 /** Inventory line for a gemstone: what it gives once socketed into gear (and what it cuts into, if uncut). */
 function gemLine(db, item) {
   const gem = item.gem ?? {};
-  const cut = gem.cutsInto && db.items[gem.cutsInto];
+  const cuts = Object.values(gem.cuts ?? {}).filter((cid) => db.items[cid]);
   return el('div', { class: 'use-line gem-line' },
     `💎 Socketed: ${describeGem(db, gem, gemBonusParts) || 'no bonuses'}`,
     gem.color && el('span', { class: 'muted small-text' }, ` · fits ${gem.color} sockets`),
-    cut && el('div', { class: 'muted small-text' }, `✂️ Uncut: Jewelcrafting turns it into a ${cut.name ?? gem.cutsInto} (${describeGem(db, cut.gem ?? {}, gemBonusParts) || 'no bonuses'})`));
+    cuts.length > 0 && el('div', { class: 'muted small-text' }, `✂️ Uncut (tier ${gem.tier ?? 1}): a tier-${gem.tier ?? 1} cut pattern makes it ${cuts.map((cid) => db.items[cid].name).join(', ')}`));
 }
 
 /** A gem's stat bonuses as phrases ("+2 STR"), for describeGem. */

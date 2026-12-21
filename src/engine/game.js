@@ -1618,9 +1618,9 @@ export function createGame(db, initialState, { onChange } = {}) {
     /** Recipe counts for a character's crafting skill: { known, ready } (ready: all components in the pack). */
     recipeCounts: (skillId, pc = null) => {
       const p = who(pc);
-      const ids = patternsFor(db, state, skillId, p).filter((id) => !String(id).startsWith('cut:'));
-      const ready = ids.filter((id) => { const i = craftInfo(db, state, p, id); return i && !i.missing.length && (!i.pattern.enchant || enchantTargets(db, state, id).length); }).length;
-      return { known: ids.length, ready };
+      const known = (p?.recipes ?? []).filter((id) => db.items?.[id]?.pattern?.skill === skillId).length;
+      const ready = patternsFor(db, state, skillId, p).filter((id) => { const i = craftInfo(db, state, p, id); return i?.pattern?.result || i?.pattern?.enchant ? !i.missing.length && (!i.pattern.enchant || enchantTargets(db, state, id).length) : false; }).length;
+      return { known, ready };
     },
     /** Who in the party could learn this recipe item: [{ key, name, reason }] (reason null = can learn now). */
     recipeLearners: (itemId) => partyPcs().filter((pc) => !pc.dead).map((pc) => ({ key: keyOf(state, pc), name: pc.name, reason: learnBlocker(db, pc, itemId) })),

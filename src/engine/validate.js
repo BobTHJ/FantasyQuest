@@ -25,7 +25,7 @@ import { GOAL_TYPES, TIME_UNITS, turnInNpcs } from './quests.js';
 import { ACH_CATEGORIES, ACH_DIFFICULTIES, ACH_GOAL_TYPES } from './achievements.js';
 import { objectQuestPool } from './roomObjects.js';
 import { isRank, RANK_VALUES, REP_MAX, REP_MIN } from './reputation.js';
-import { SKILL_TYPES } from './skills.js';
+import { GEM_CUTS, SKILL_TYPES, stonesFor } from './skills.js';
 import { GEM_COLORS } from './gearInstances.js';
 import { DAMAGE_KEYS, DAMAGE_STATS, DAMAGE_TYPES } from './combat/damageTypes.js';
 import { MATERIALS } from './gearLevel.js';
@@ -556,8 +556,12 @@ export function validate(db, { onRef = null } = {}) {
     if (item.type !== 'pattern') warnings.push(`${where(item)}: has a "pattern" but its type isn't "pattern"`);
     skillOfType(at, p.skill, 'crafting');
     if (p.enchant) { if (!db.gearModifiers?.[p.enchant]) errors.push(`${at} › enchant: no gear modifier "${p.enchant}"`); } // an enchanting pattern
-    else ref(`${at} › result`, 'items', p.result);
-    if (!(p.components ?? []).length) errors.push(`${at}: needs at least one component`);
+    else if (p.cut !== undefined) { // a gem-cut pattern: the stone is the component
+      if (!GEM_CUTS.includes(p.cut)) errors.push(`${at} › cut: "${p.cut}" isn't a cut (${GEM_CUTS.join(', ')})`);
+      if (![1, 2, 3].includes(Number(p.tier ?? 1))) errors.push(`${at} › tier: should be 1, 2 or 3`);
+      if (!stonesFor(db, p).length) warnings.push(`${at}: no tier-${p.tier ?? 1} stone has a "${p.cut}" cut`);
+    } else ref(`${at} › result`, 'items', p.result);
+    if (!(p.components ?? []).length && p.cut === undefined) errors.push(`${at}: needs at least one component`);
     for (const c of [...(p.components ?? []), ...(p.optional ?? [])]) {
       ref(`${at} › components`, 'items', c?.item);
       if (c?.count !== undefined && !(Number.isInteger(c.count) && c.count >= 1)) errors.push(`${at}: component counts should be whole numbers, 1 or more`);
@@ -592,9 +596,12 @@ export function validate(db, { onRef = null } = {}) {
       if (!g) { errors.push(`${at}: a gem needs "gem": { "color": … }`); continue; }
       if (item.type !== 'gem') warnings.push(`${at}: has "gem" but its type isn't "gem"`);
       if (!GEM_COLORS[g.color]) errors.push(`${at}: unknown gem color "${g.color}" (use: ${colorList})`);
-      if (g.cutsInto !== undefined) {
-        ref(`${at} › cutsInto`, 'items', g.cutsInto);
-        if (db.items?.[g.cutsInto] && !db.items[g.cutsInto].gem) errors.push(`${at}: cutsInto "${g.cutsInto}" isn't a gem`);
+      if (g.cutsInto !== undefined) errors.push(`${at}: "cutsInto" is the old form: give an uncut stone "tier" and "cuts": { "brilliant": "<cut gem>", … }`);
+      for (const [cut, gid] of Object.entries(g.cuts ?? {})) {
+        if (!GEM_CUTS.includes(cut)) errors.push(`${at} › cuts: "${cut}" isn't a cut (${GEM_CUTS.join(', ')})`);
+        ref(`${at} › cuts › ${cut}`, 'items', gid);
+        if (db.items?.[gid] && !db.items[gid].gem) errors.push(`${at} › cuts › ${cut}: "${gid}" isn't a gem`);
+        if (!Object.values(db.items).some((i) => i?.pattern?.cut === cut && Number(i.pattern.tier ?? 1) === Number(g.tier ?? 1))) warnings.push(`${at}: no pattern teaches the tier-${g.tier ?? 1} ${cut} cut`);
       }
       for (const k of ['weaponDamage', 'procChance', 'taintReduction']) if (g[k] !== undefined && typeof g[k] !== 'number') errors.push(`${at}: gem "${k}" should be a number`);
     }

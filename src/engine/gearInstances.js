@@ -11,7 +11,7 @@
 // SOCKETS: items of rarity Uncommon or better roll sockets when they become a piece (SOCKETS_BY_RARITY), with random
 // colors (SOCKET_COLOR_WEIGHTS). Content can fix them instead: "sockets": ["red", "black"].
 // GEMS: items of type "gem" with "gem": { "color": "red", "bonuses": { … }, "weaponDamage": 1, "procChance": 0.03,
-//   "taintReduction": 1 }. Uncut gems ("cutsInto": "ruby") are cut with Jewelcrafting (no pattern needed).
+//   "taintReduction": 1 }. Uncut stones ("tier", "cuts") are cut with Jewelcrafting cut patterns (skills.js).
 //   Fit rules: a gem goes in a socket of its color; a primary gem also fits the secondary colors made from it
 //   (red → orange, purple); white gems fit any socket except black; black sockets only take black gems.
 // MODIFIERS: gear that drops may roll prefixes/suffixes ("Flaming …", "… of the Wolf"): see gearModifiers.js.
