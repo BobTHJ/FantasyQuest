@@ -30,9 +30,19 @@
 //                "components": [{ "item": "herb", "count": 3 }],
 //                "optional":   [{ "item": "honeycomb", "count": 1, "name": "Honeyed", "charges": 1, "bonuses": { … } }],
 //                "successChance": 0.7, "masterwork": { "bonuses": { … }, "charges": 1 } }
-//   A failed craft wastes the TU but keeps the components. A success uses them up. Optional components the player
-//   includes add their bonuses/charges; a masterwork (small chance) adds more and raises the rarity. Such improved
-//   results are new item variants, saved with the game (state.craftedItems) and registered in db.items.
+//   ONE ROLL, four outcomes (craftOdds). At the pattern's level, with the default "successChance" 0.7:
+//     5% fail and LOSE the components · 25% fail and KEEP them · 69% success · 1% masterwork (part of the 70% success)
+//   Each skill level ABOVE the pattern: −1% lose, +5% success, +1% masterwork.
+//   Each level BELOW it (a PC may learn and try patterns above their skill): +5% lose, −10% success, −1% masterwork
+//   (to 0%). The rest of the 100% is "fail, keep the components". Class perks, buffs and worn gear add to these:
+//   "craft": { "<skill>" or "all": { "success": 0.05, "masterwork": 0.02, "loss": -0.03, "extra": 0.25 } }
+//   ("extra": after a success, a chance of one more from the same materials).
+//   MASTERWORK only applies to GEAR: every positive stat ×1.5, rounded up (bonuses, attack damage, proc chances,
+//   skill bonuses), one rarity step up, "Masterwork …". USABLE items get +1 charge instead ("… (+1 charge)").
+//   Anything else has no masterwork (that share is a plain success), unless the pattern has a "masterwork" block,
+//   which then replaces the default for any item: its bonuses/charges are added. Optional components the player
+//   includes add their bonuses/charges. Improved results are new item variants, saved with the game
+//   (state.craftedItems) and registered in db.items.
 //
 // OTHER: skills with "use": { "mp": 5, "chance": 0.5, "chancePerLevel": 0.1, "effects": [...], "failText": "…" }
 //   used from the character's Skills tab. Effects are battle-style effects on the user (heal, addBuff…) or story
@@ -66,12 +76,13 @@ export const skillTu = (skill) => Math.max(0, Number(skill?.tu ?? 1));
 export const GATHER_EXTRA_PER_LEVEL = 0.1;
 export const GATHER_ROLL_EVERY = 3;
 // Crafting
-export const CRAFT_BASE_CHANCE = 0.7;          // at exactly the pattern's level
-export const CRAFT_CHANCE_PER_LEVEL = 0.1;     // per skill level above it
-export const CRAFT_MAX_CHANCE = 0.98;
-export const MASTERWORK_BASE_CHANCE = 0.03;
-export const MASTERWORK_PER_LEVEL = 0.02;
-export const MASTERWORK_MAX_CHANCE = 0.25;
+// Crafting odds (craftOdds): at the pattern's level, then per skill level above it and per level below it.
+export const CRAFT_BASE_CHANCE = 0.7;          // success at exactly the pattern's level (a pattern's "successChance")
+export const CRAFT_LOSS_CHANCE = 0.05;         // fail and lose the components
+export const MASTERWORK_BASE_CHANCE = 0.01;    // a masterwork (part of the success chance)
+export const CRAFT_ABOVE = { loss: -0.01, success: 0.05, masterwork: 0.01 };
+export const CRAFT_BELOW = { loss: 0.05, success: -0.10, masterwork: -0.01 };
+export const MASTERWORK_SCALE = 1.5;           // a masterwork's stats (and a masterwork enchantment's)
 // Companions
 export const COMPANION_BATTLES = 3;
 
@@ -308,8 +319,8 @@ export function learnBlocker(db, pc, itemId) {
   if (pc.dead) return `${pc.name} is Dead.`;
   if ((pc.recipes ?? []).includes(itemId)) return `${pc.name} already knows it.`;
   const skill = db.skills?.[pattern.skill];
-  const need = Math.max(1, Math.floor(Number(pattern.level ?? 1)));
-  if (skillLevel(db, pc, pattern.skill).total < need) return `Needs ${label(skill, pattern.skill)} level ${need}.`;
+  // A pattern above the PC's skill can be learned (and tried, at worse odds: craftOdds); the skill itself is needed.
+  if (skillLevel(db, pc, pattern.skill).total <= 0) return `${pc.name} doesn't know ${label(skill, pattern.skill)}.`;
   return null;
 }
 
@@ -337,9 +348,45 @@ export function patternsFor(db, state, skillId, pc = null) {
   return [...own, ...cuts];
 }
 
+/** Crafting perks for a skill: class perks (Potionmaker…), buffs (Forge-Kindled…) and worn gear, each
+ *  "craft": { "<skill>" or "all": { success, masterwork, loss, extra } }, added together. */
+export function craftPerks(db, pc, skillId) {
+  const perk = {};
+  const add = (block) => { for (const key of [skillId, 'all']) for (const [k, v] of Object.entries(block?.[key] ?? {})) perk[k] = Number(perk[k] ?? 0) + Number(v); };
+  add(classPerks(db, pc).craft);
+  for (const b of pc?.buffs ?? []) add(db.buffs?.[b.id]?.craft);
+  for (const id of new Set(Object.values(pc?.equipment ?? {}))) if (id) add(db.items?.[id]?.craft);
+  return perk;
+}
+
+/** What a masterwork of this pattern's result is: 'custom' (the pattern's own block), 'gear' (stats ×1.5),
+ *  'charge' (a usable item: +1 charge) or null (no masterwork: other items, enchantments handled in enchanting.js). */
+export function masterworkKind(db, pattern) {
+  if (pattern?.masterwork) return 'custom';
+  if (pattern?.enchant) return 'gear';
+  const result = db.items?.[pattern?.result];
+  if (result?.type === 'gear') return 'gear';
+  if (result?.use) return 'charge';
+  return null;
+}
+
+/**
+ * The odds of one craft roll: { loss, keep, success, masterwork, plain } (loss + keep + success = 1; masterwork is the
+ * part of success that comes out as a masterwork; plain = success − masterwork). above = skill level − pattern level.
+ */
+export function craftOdds(pattern, above, perk = {}, mwKind = 'gear') {
+  const step = above >= 0 ? CRAFT_ABOVE : CRAFT_BELOW;
+  const n = Math.abs(above);
+  const success = clamp(Number(pattern?.successChance ?? CRAFT_BASE_CHANCE) + step.success * n + Number(perk.success ?? 0), 0, 1);
+  const loss = clamp(CRAFT_LOSS_CHANCE + step.loss * n + Number(perk.loss ?? 0), 0, 1 - success); // success comes first
+  const masterwork = mwKind ? clamp(MASTERWORK_BASE_CHANCE + step.masterwork * n + Number(perk.masterwork ?? 0), 0, success) : 0;
+  const r = (x) => Math.round(x * 1e6) / 1e6;
+  return { loss: r(loss), keep: r(1 - success - loss), success: r(success), masterwork: r(masterwork), plain: r(success - masterwork) };
+}
+
 /**
  * Everything the crafting screen needs for one pattern, with the chosen optional components (indexes):
- * { pattern, level, chance, masterworkChance, missing: [{ item, need, have }], optional: [{ …, have, ok }], tu, reason }
+ * { pattern, level, need, odds (craftOdds), mwKind, chance (= odds.success), masterworkChance, missing: [{ item, need, have }], optional: [{ …, have, ok }], tu, reason }
  */
 export function craftInfo(db, state, pc, patternId, chosen = []) {
   const pattern = patternOf(db, patternId);
@@ -348,12 +395,11 @@ export function craftInfo(db, state, pc, patternId, chosen = []) {
   const level = skillLevel(db, pc, pattern.skill).total;
   const need = Math.max(1, Math.floor(Number(pattern.level ?? 1)));
   const above = level - need;
-  const perk = { ...(classPerks(db, pc).craft?.[pattern.skill] ?? {}) }; // class perks (Potionmaker…)
-  for (const b of pc?.buffs ?? []) { // buffs with "craft": { skill: { success, masterwork } } (the Forge-Kindled buff…)
-    for (const [k, v] of Object.entries(db.buffs?.[b.id]?.craft?.[pattern.skill] ?? {})) perk[k] = Number(perk[k] ?? 0) + Number(v);
-  }
-  const chance = clamp(Number(pattern.successChance ?? CRAFT_BASE_CHANCE) + CRAFT_CHANCE_PER_LEVEL * above + Number(perk.success ?? 0), 0.05, Math.max(CRAFT_MAX_CHANCE, Math.min(1, CRAFT_MAX_CHANCE + Number(perk.success ?? 0))));
-  const masterworkChance = clamp(MASTERWORK_BASE_CHANCE + MASTERWORK_PER_LEVEL * above + Number(perk.masterwork ?? 0), 0, MASTERWORK_MAX_CHANCE + Number(perk.masterwork ?? 0));
+  const perk = craftPerks(db, pc, pattern.skill);
+  const mwKind = masterworkKind(db, pattern);
+  const odds = craftOdds(pattern, above, perk, mwKind);
+  const chance = odds.success;
+  const masterworkChance = odds.masterwork;
   const extraChance = clamp(Number(perk.extra ?? 0), 0, 1);
   // Components, counting chosen optional ones too (an item can be both).
   const needs = new Map();
@@ -368,9 +414,9 @@ export function craftInfo(db, state, pc, patternId, chosen = []) {
   let reason = costBlocker(state, pc, tu);
   if (!skill) reason = 'Unknown skill.';
   else if (!knowsRecipe(pc, patternId)) reason = `${pc?.name ?? 'They'} hasn't learned this recipe.`;
-  else if (level < need) reason = `Needs ${label(skill)} level ${need}.`;
+  else if (level <= 0) reason = `${pc?.name ?? 'They'} doesn't know ${label(skill)}.`;
   else if (missing.length) reason = 'Missing components.';
-  return { pattern, skill, level, need, chance, masterworkChance, extraChance, needs: [...needs].map(([item, n]) => ({ item, need: n, have: state.inventory[item] ?? 0 })), optional, missing, tu, reason };
+  return { pattern, skill, level, need, odds, mwKind, lossChance: odds.loss, keepChance: odds.keep, chance, masterworkChance, extraChance, needs: [...needs].map(([item, n]) => ({ item, need: n, have: state.inventory[item] ?? 0 })), optional, missing, tu, reason };
 }
 
 const RARITY_ORDER = Object.keys(RARITIES);
@@ -388,13 +434,25 @@ export function mergeBonuses(a = {}, b = {}) {
   return out;
 }
 
-/** The default masterwork improvement when a pattern doesn't set one. */
-function defaultMasterwork(base) {
-  if (base.type === 'gear') {
-    const attributes = Object.fromEntries(Object.keys(base.bonuses?.attributes ?? {}).map((k) => [k, 1]));
-    return { bonuses: { hp: 2, ...(Object.keys(attributes).length ? { attributes } : {}) } };
-  }
-  return base.use ? { charges: 1 } : {};
+/** A stat ×1.5, rounded up: whole numbers to whole numbers, fractions (0.05) to the hundredth. Penalties stay. */
+export function masterworkStat(v) {
+  const x = Number(v);
+  if (!(x > 0)) return v;
+  return Number.isInteger(x) ? Math.ceil(x * MASTERWORK_SCALE - 1e-9) : Math.ceil(x * MASTERWORK_SCALE * 100 - 1e-6) / 100;
+}
+const scaleTree = (o) => (typeof o === 'number' ? masterworkStat(o)
+  : Array.isArray(o) ? o.map(scaleTree)
+    : o && typeof o === 'object' ? Object.fromEntries(Object.entries(o).map(([k, v]) => [k, scaleTree(v)])) : o);
+
+/** A masterwork of gear or a gear modifier: every positive stat ×1.5 (bonuses, attack damage, proc chances, skill bonuses). */
+export function masterworkStats(def) {
+  const out = { ...def };
+  if (def.bonuses) out.bonuses = scaleTree(def.bonuses);
+  if (def.skillBonuses) out.skillBonuses = scaleTree(def.skillBonuses);
+  if (Array.isArray(def.attack?.damage)) out.attack = { ...def.attack, damage: scaleTree(def.attack.damage) };
+  else if (typeof def.attack?.damage === 'number') out.attack = { ...def.attack, damage: masterworkStat(def.attack.damage) };
+  if (def.procs?.length) out.procs = def.procs.map((p) => (p?.chance > 0 ? { ...p, chance: Math.min(1, masterworkStat(p.chance)) } : p));
+  return out;
 }
 
 /**
@@ -415,21 +473,25 @@ export function craftedVariant(db, state, baseId, extras, masterwork, pattern) {
     if (o.name) parts.push(o.name);
   }
   let rarity = base.rarity ?? 'common';
-  if (masterwork) {
-    const mw = pattern.masterwork ?? defaultMasterwork(base);
-    if (mw.bonuses) bonuses = mergeBonuses(bonuses, mw.bonuses);
-    if (mw.charges) charges += Number(mw.charges);
-    rarity = nextRarity(rarity);
-  }
-  const def = {
+  const kind = masterwork ? masterworkKind(db, { ...pattern, result: baseId }) : null;
+  const baseCharges = charges;
+  if (kind === 'custom') {
+    if (pattern.masterwork.bonuses) bonuses = mergeBonuses(bonuses, pattern.masterwork.bonuses);
+    if (pattern.masterwork.charges) charges += Number(pattern.masterwork.charges);
+  } else if (kind === 'charge') charges += 1;
+  const named = kind === 'custom' || kind === 'gear'; // a "Masterwork …", one rarity step up
+  if (named) rarity = nextRarity(rarity);
+  let def = {
     ...base, id,
-    name: `${masterwork ? 'Masterwork ' : ''}${parts.length ? `${parts.join(' ')} ` : ''}${base.name ?? baseId}`,
+    name: `${named ? 'Masterwork ' : ''}${parts.length ? `${parts.join(' ')} ` : ''}${base.name ?? baseId}${kind === 'charge' ? ' (+1 charge)' : ''}`,
     rarity,
     ...(bonuses ? { bonuses } : {}),
     ...(base.use || base.charges ? { charges } : {}),
-    value: Math.round(Number(base.value ?? 0) * (masterwork ? 1.5 : 1) + extras.reduce((s, o) => s + Number(db.items?.[o.item]?.value ?? 0) * Number(o.count ?? 1), 0)),
+    value: Math.round(Number(base.value ?? 0) * (named ? MASTERWORK_SCALE : kind === 'charge' ? charges / Math.max(1, baseCharges) : 1)
+      + extras.reduce((s, o) => s + Number(db.items?.[o.item]?.value ?? 0) * Number(o.count ?? 1), 0)),
     crafted: { base: baseId, extras: extras.map((o) => o.item), masterwork: Boolean(masterwork) },
   };
+  if (kind === 'gear') def = masterworkStats(def); // after the optional components, so they're improved too
   delete def._file;
   delete def._changed;
   (state.craftedItems ??= {})[id] = def;
@@ -448,6 +510,16 @@ export function registerCrafted(db, items = {}) {
   for (const [id, def] of Object.entries(items ?? {})) db.items[id] = { ...def, id, _file: '(crafted)', _crafted: true };
 }
 
+/** A craft's components leave the pack. */
+export function useComponents(state, needs) {
+  for (const n of needs) {
+    const left = (state.inventory[n.item] ?? 0) - n.need;
+    if (left > 0) state.inventory[n.item] = left;
+    else delete state.inventory[n.item];
+    trimCharges(state, n.item);
+  }
+}
+
 export function craft(ctx, pc, patternId, chosen = [], rng = random) {
   const { db, state } = ctx;
   const info = craftInfo(db, state, pc, patternId, chosen);
@@ -457,17 +529,20 @@ export function craft(ctx, pc, patternId, chosen = [], rng = random) {
   pay(pc, info.tu);
   const result = db.items[info.pattern.result];
   const name = label(result, info.pattern.result);
-  if (rng() >= info.chance) {
+  // One roll: [masterwork | plain success | fail, keep the components | fail, lose them]
+  const roll = rng();
+  const { odds } = info;
+  if (roll >= odds.success + odds.keep) {
+    useComponents(state, info.needs);
+    ctx.log(`${pc.name} tries to make ${name}, but it is ruined. (${costText(info.tu)}; the materials are lost.)`, 'hurt', { kind: 'skills', id: info.pattern.skill });
+    return null;
+  }
+  if (roll >= odds.success) {
     ctx.log(`${pc.name} tries to make ${name}, but it doesn't come out right. (${costText(info.tu)}; the materials are safe.)`, 'hurt', { kind: 'skills', id: info.pattern.skill });
     return null;
   }
-  for (const n of info.needs) {
-    const left = (state.inventory[n.item] ?? 0) - n.need;
-    if (left > 0) state.inventory[n.item] = left;
-    else delete state.inventory[n.item];
-    trimCharges(state, n.item);
-  }
-  const masterwork = rng() < info.masterworkChance;
+  useComponents(state, info.needs);
+  const masterwork = roll < odds.masterwork;
   const used = info.optional.filter((o) => o.on);
   const id = craftedVariant(db, state, info.pattern.result, used, masterwork, info.pattern);
   const extra = info.extraChance > 0 && rng() < info.extraChance; // a class perk: one more from the same materials
@@ -478,7 +553,7 @@ export function craft(ctx, pc, patternId, chosen = [], rng = random) {
   queueModifiers(state, id, mods, count);
   discover(ctx, 'items', id, { quiet: true });
   const made = mods.length ? modifiedName(db, label(db.items[id], id), mods) : label(db.items[id], id);
-  ctx.log(`${masterwork ? 'A masterwork! ' : ''}${pc.name} crafts ${made}${count > 1 ? ` ×${count}` : ''} (${costText(info.tu)}).`, masterwork ? 'levelup' : 'reward', { kind: 'items', id });
+  ctx.log(`${masterwork ? (info.mwKind === 'charge' ? '✨ Well made: one more charge! ' : 'A masterwork! ') : ''}${pc.name} crafts ${made}${count > 1 ? ` ×${count}` : ''} (${costText(info.tu)}).`, masterwork ? 'levelup' : 'reward', { kind: 'items', id });
   if (extra) ctx.log(`✨ ${pc.name} gets one more out of the same materials.`, 'reward', { kind: 'items', id });
   return null;
 }

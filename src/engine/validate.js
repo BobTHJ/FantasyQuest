@@ -201,6 +201,10 @@ export function validate(db, { onRef = null } = {}) {
   // Items
   // Quest items belong to a quest (questItems.js): "startsQuest", "quests", or a quest that mentions them
   for (const item of Object.values(db.items)) {
+    for (const [skill, odds] of Object.entries(item.craft ?? {})) {
+      if (skill !== 'all' && !db.skills?.[skill]) errors.push(`${where(item)} › craft: unknown skill "${skill}" (a crafting skill's id, or "all")`);
+      for (const k of Object.keys(odds ?? {})) if (!['success', 'masterwork', 'loss', 'extra'].includes(k)) errors.push(`${where(item)} › craft › ${skill}: unknown "${k}" (success, masterwork, loss or extra)`);
+    }
     if (item.startsQuest) ref(`${where(item)} › startsQuest`, 'quests', item.startsQuest);
     for (const q of item.quests ?? []) ref(`${where(item)} › quests`, 'quests', q);
     if ((item.type ?? 'misc') === 'misc' && !item.use && Object.values(db.items).some((p) => [...(p.pattern?.components ?? []), ...(p.pattern?.optional ?? [])].some((c) => c.item === item.id)))

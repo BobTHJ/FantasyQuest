@@ -537,6 +537,8 @@ export const KIND_FIELDS = {
     ...ITEM_FIELDS,
     { key: 'skillBonuses', label: 'Skill bonuses', type: 'json', rows: 1, placeholder: '{ "foraging": 1 }', showIf: (i) => i.type === 'gear',
       help: 'Extra skill levels while equipped (only for skills the character knows).' },
+    { key: 'craft', label: 'Crafting odds while worn', type: 'json', rows: 1, placeholder: '{ "blacksmithing": { "masterwork": 0.02, "loss": -0.03 } }', showIf: (i) => i.type === 'gear',
+      help: 'Per crafting skill (or "all"): "success", "masterwork", "loss" (lose the components on a failure) and "extra" (one more from the same materials), added while the wearer crafts. 0.02 = +2%.' },
     { key: 'twoHanded', label: 'Two-handed', type: 'bool', showIf: (i) => i.type === 'gear' && i.slot === 'main_hand',
       help: 'Needs both hands: equipping it takes the off-hand item off (and equipping an off-hand item takes it off).' },
     { key: 'repairSkill', label: 'Repaired with', type: 'ref', kind: 'skills', showIf: (i) => i.type === 'gear',
@@ -560,7 +562,7 @@ export const KIND_FIELDS = {
     },
     {
       key: 'pattern', label: 'Pattern (recipe)', type: 'group', columns: 2, showIf: (i) => i.type === 'pattern',
-      help: 'Crafting with this pattern costs the skill\'s TU. Patterns are kept. Failures keep the components. Chance: 70% (or "success chance") +10% per level above the pattern\'s; masterwork 3% +2% per level.',
+      help: 'Crafting costs the skill\'s TU. One roll: at the pattern\'s level 5% fail and lose the components, 25% fail and keep them, 70% success (or "success chance"), of which 1% is a masterwork. Per skill level above: −1% lose, +5% success, +1% masterwork. Per level below (patterns can be learned early): +5% lose, −10% success, −1% masterwork.',
       fields: [
         { key: 'skill', label: 'Crafting skill', type: 'ref', kind: 'skills', required: true },
         { key: 'level', label: 'Skill level needed', type: 'number', placeholder: '1' },
@@ -588,8 +590,8 @@ export const KIND_FIELDS = {
             { key: 'modifier', label: 'Gives gear modifier', type: 'ref', kind: 'gearModifiers', help: 'The finished gear gets this modifier (e.g. "of the Wolf" → "Leather Cap of the Wolf"). Leave the name prefix blank then.' },
           ],
         },
-        { key: 'masterwork', label: 'Masterwork adds', type: 'json', rows: 1, placeholder: '{ "bonuses": { "hp": 2 }, "charges": 1 }',
-          help: 'Blank = gear: +2 Max HP and +1 to each attribute it boosts; usable items: +1 charge. Masterworks are also one rarity higher.' },
+        { key: 'masterwork', label: 'Custom masterwork', type: 'json', rows: 1, placeholder: '{ "bonuses": { "hp": 2 }, "charges": 1 }',
+          help: 'Blank = gear: every stat ×1.5, rounded up (proc chances too), one rarity higher; usable items: +1 charge instead; anything else: no masterwork. Set this to replace that (for any item): these bonuses/charges are added, and it is one rarity higher.' },
       ],
     },
     { key: 'value', label: 'Value', type: 'number', placeholder: '0', showIf: (i) => i.type !== 'currency',

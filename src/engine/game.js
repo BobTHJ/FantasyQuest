@@ -21,7 +21,7 @@ import { connectionOpen, connectionsOf } from './travel.js';
 import { accrueTime, msUntilNextTu, newParty, newTu, REST_COST, spendTu, TU_MAX, tuMaxOf } from './time.js';
 import { applyEffects, discover, label } from './effects.js';
 import { recallTarget, waypointBlocker } from './recall.js';
-import { enchant as enchantPiece, enchantInfo, enchantTargets } from './enchanting.js';
+import { enchant as enchantPiece, enchantInfo, enchantTargets, registerCraftedModifiers } from './enchanting.js';
 import { runHooks } from './hooks.js';
 import { dayKey } from './time.js';
 import { formatDate, formatHour, gameDate, moonPhase, MONTHS } from './calendar.js';
@@ -1426,6 +1426,7 @@ export function createGame(db, initialState, { onChange } = {}) {
     delete state.party.tuUpdatedAt;
     state.player.skills ??= {};
     registerCrafted(db, state.craftedItems); // crafted item variants (masterworks, optional components)
+    registerCraftedModifiers(db, state.craftedModifiers); // masterwork enchantments ("Flaming+")
     state.gear ??= {};
     registerAllPieces(db, state);            // unique gear pieces (sockets, gems, taint, broken)
     normalizeGear(db, state);                // gear from older saves becomes pieces

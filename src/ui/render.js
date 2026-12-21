@@ -3350,10 +3350,25 @@ function craftingList(game, skillId, view) {
           info.optional.length > 0 && el('div', { class: 'small-text optional-list' }, 'Optional: ', info.optional.map((o) => el('label', { class: 'optional' },
             el('input', { type: 'checkbox', checked: o.on, disabled: !o.on && o.have < (o.count ?? 1), onchange: () => toggle(o.index) }),
             ` ${db.items[o.item]?.name ?? o.item} ×${o.count ?? 1} (${o.have}) → ${optionalEffect(db, o)}`))),
-          el('div', { class: 'muted small-text' }, `${Math.round(info.chance * 100)}% success · ${Math.round(info.masterworkChance * 100)}% masterwork · a failure keeps the components`)),
+          craftOddsLine(info)),
         el('button', { class: 'primary', disabled: Boolean(info.reason), title: info.reason ?? `Spend ${info.tu} TU`, onclick: () => { const err = game.craft(pid, chosen); if (err) alertLine(err); else showStory(); } }, // back to the log to see what was made
           'Craft', el('span', { class: 'cost' }, `${info.tu} TU`))));
   }));
+}
+
+/** A craft's odds (craftOdds): success (masterwork / extra charge), fail keeping or losing the components, and a
+ *  warning when the pattern is above the crafter's skill. */
+function craftOddsLine(info, note = null) {
+  const o = info.odds;
+  const pc = (x) => `${Math.round(x * 1000) / 10}%`;
+  const mw = info.mwKind === 'charge' ? 'extra charge' : info.pattern?.enchant ? 'masterwork (×1.5)' : 'masterwork';
+  return el('div', { class: 'small-text craft-odds' },
+    el('span', { class: 'odds-good' }, `${pc(o.success)} success`),
+    info.mwKind && el('span', { class: 'muted' }, ` (${pc(o.masterwork)} ${mw})`),
+    el('span', { class: 'muted' }, ` · ${pc(o.keep)} fail, components kept`),
+    o.loss > 0 && el('span', { class: 'odds-bad' }, ` · ${pc(o.loss)} fail, components lost`),
+    info.level < info.need && el('div', { class: 'odds-bad' }, `⚠ Above ${info.level > 0 ? 'their' : 'the'} skill (level ${info.level} of ${info.need}): every level short costs 10% success and risks the components.`),
+    note && el('div', { class: 'muted' }, note));
 }
 
 /** An enchanting pattern: pick a piece of gear, see the odds (lower for every modifier it already has), Enchant. */
@@ -3369,7 +3384,7 @@ function enchantRow(game, pid, view) {
   const have = (item, need) => el('span', { class: (state.inventory[item] ?? 0) >= need ? 'have-ok' : 'have-missing' },
     `${db.items[item]?.name ?? item} ${state.inventory[item] ?? 0}/${need}`);
   const where = mod?.slots?.length ? mod.slots.map((x) => x.replace('_', ' ')).join(', ') : 'any gear';
-  const odds = info ? `${Math.round(info.chance * 100)}% success${info.existing ? ` (it already has ${info.existing} modifier${info.existing === 1 ? '' : 's'}: ${Math.round(info.baseChance * 100)}% × ${info.existing === 1 ? '0.4' : info.existing === 2 ? '0.1' : '0.04'})` : ''} · a failure uses up the components, never the piece` : '';
+  const odds = info ? craftOddsLine(info, info.existing ? `it already has ${info.existing} modifier${info.existing === 1 ? '' : 's'}: success ×${info.penalty}` : null) : '';
   return el('div', { class: 'pattern-row' },
     el('div', { class: 'class-head' },
       icon(db, { kind: 'items', id: pid }),

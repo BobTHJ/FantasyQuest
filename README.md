@@ -1738,23 +1738,38 @@ These rolls use the same level scaling as gathering.
 "pattern": { "skill": "leatherworking", "level": 1, "result": "leather_cap",
   "components": [{ "item": "wolf_pelt", "count": 2 }],
   "optional":   [{ "item": "wolf_fang", "count": 2, "name": "Fanged", "bonuses": { "attributes": { "strength": 1 } } }],
-  "masterwork": { "bonuses": { "hp": 2, "attributes": { "constitution": 1 } } } }
+  "successChance": 0.7 }
 ```
 - **Learning:** a pattern in the pack is a recipe to learn. Its **📖 Learn** button (a picker when several can) teaches it to
-  one PC and **uses it up**. Only a PC (not a companion or pet) with the pattern's skill at its level or higher, who
-  doesn't know it yet, can learn it. Each PC keeps their own recipes (`pc.recipes`), and can only craft what they know.
+  one PC and **uses it up**. Any PC (not a companion or pet) who knows the pattern's skill (level 1+) and doesn't know
+  the recipe yet can learn it, even a pattern above their level: they can try it, at worse odds (below). Each PC keeps their own recipes (`pc.recipes`), and can only craft what they know.
   Gem cutting needs no recipe. Patterns in an older save's pack are still there: learn them.
   A pattern's tooltip and details say who already knows it ("📖 Known by: …", every PC of the party's, in it or
   waiting), or "Nobody knows it yet."
 - **Skills tab:** a crafting skill shows how many recipes that PC knows and how many could be made with what's in the
   pack. Clicking it (or **🔨 Craft**) opens its **crafting page**: every known recipe with its components, optional extras,
   odds and a Craft button (hover, focus or tap the result to see its full stats), then broken gear the skill repairs.
-- **Success** is 70% (or the pattern's `successChance`) +10% per skill level above the pattern's level, up to 98%.
-  A failure wastes the TU but keeps the components. A success uses them up.
+- **One roll, four outcomes** (`craftOdds` in `src/engine/skills.js`). At the pattern's level, with the default
+  `successChance` 0.7:
+
+  | Fail, components **lost** | Fail, components kept | Success | Masterwork (part of the success) |
+  |---|---|---|---|
+  | 5% | 25% | 69% | 1% |
+
+  Per skill level **above** the pattern: −1% lost, +5% success, +1% masterwork (6 levels above: 100% success, 7% of it
+  masterwork). Per level **below** it: +5% lost, −10% success, −1% masterwork (to 0%). The rest is "fail, components
+  kept". The TU is spent whatever happens; the crafting page shows all four odds, and a warning on a pattern above the skill.
+- **Perks:** class abilities (`perks`), buffs and **worn gear** add to the odds:
+  `"craft": { "<skill>" or "all": { "success": 0.05, "masterwork": 0.02, "loss": -0.03, "extra": 0.25 } }`
+  (`loss` = the lose-the-components chance; `extra` = one more from the same materials after a success).
 - **Optional components** are ticked on the pattern's row and add their `bonuses` and/or `charges` (e.g. a *Honeyed Healing Draught* with 2 charges).
-- **Masterwork** has a 3% chance, +2% per level above the pattern's (up to 25%). It adds the pattern's `masterwork` bonuses
-  (default: gear +2 Max HP and +1 to each attribute it boosts; usable items +1 charge), raises the rarity one step,
-  and is worth 1.5× the value.
+- **Masterwork** only applies to **gear**: every positive stat ×1.5, rounded up (whole numbers to whole numbers, fractions
+  to the hundredth): bonuses (attributes, HP, resistances, crit…), attack damage, proc chances and skill bonuses; penalties
+  stay as they are. "Masterwork …", one rarity step up, 1.5× the value. Optional components are improved too.
+  **Usable items** get **+1 charge** instead ("Healing Draught (+1 charge)", same rarity): the masterwork chance is the
+  extra-charge chance. **Other items** have no masterwork (that share is a plain success). A pattern's own
+  `"masterwork": { "bonuses": …, "charges": … }` block replaces the default for any item (added, one rarity up); none of the
+  current patterns needs one.
 - Improved results are **new item variants** (e.g. "Masterwork Fanged Leather Cap"). They're saved with the game, identical
   ones stack, and they work like any item: they can be equipped, sold and so on.
 
@@ -2056,9 +2071,13 @@ A crafting skill whose patterns add a gear modifier to a piece of gear the party
 `"pattern": { "skill": "enchanting", "level": 2, "enchant": "of_warding", "components": [ … ] }` (no `"result"`).
 - **Skills tab → Enchanting:** each enchantment pattern lists the pieces it fits (the modifier's `slots`, and not already
   on the piece), the components and the odds, with an **Enchant** button.
-- **Odds:** the usual crafting chance (70% at the pattern's level, +10% a level above it, max 98%) × a penalty for the
-  modifiers already on the piece: none ×1, one ×0.4 (a second modifier fails more often than not), two ×0.1, three or
-  more ×0.04. TU is paid and the components are used up either way; a fizzle never harms the piece.
+- **Odds:** the usual crafting odds (lose / keep / success / masterwork, above), with success and masterwork × a penalty
+  for the modifiers already on the piece: none ×1, one ×0.4 (a second modifier fails more often than not), two ×0.1,
+  three or more ×0.04. The success the penalty takes away becomes "fizzles, the components are used up". A failure never
+  harms the piece.
+- **Masterwork enchantment:** the modifier goes on with every positive stat ×1.5, rounded up (bonuses, proc chances,
+  skill bonuses, value): a variant modifier `<id>~mw` named with a "+" ("Flaming+ Iron Warhammer"), saved with the game
+  (`state.craftedModifiers`). It still counts as that modifier (no second Flaming).
 - **Trainers** (`teachesSkills` can now have `"conditions"` and `"lockedText"`):
   - **Enchantress Viveka Lorne**, Magisterium Tower (Isaborne), to level 3, after **The Guttering Wards** (bring 4 Ley
     Motes, then re-ink a ward-circle: an easy-to-average Story Challenge; reward: Enchantment: Sturdy).
@@ -2511,8 +2530,9 @@ a **🎓 Train** button appears. The trainer screen shows each class with your l
 
 **Perks** (`"perks"` on an ability, `classPerks()` in `src/engine/classes.js`) improve skills and gear outside battle. Numbers add up
 per time received:
-- `"craft": { "alchemy": { "success": 0.1, "masterwork": 0.1, "extra": 0.25 } }`: craft success and masterwork chance, and a
-  chance of one extra item from the same materials, per crafting skill.
+- `"craft": { "alchemy": { "success": 0.1, "masterwork": 0.1, "loss": -0.03, "extra": 0.25 } }`: craft success, masterwork
+  (or extra-charge) chance and the chance of losing the components on a failure, and a chance of one extra item from the
+  same materials, per crafting skill (or `"all"`). Gear can carry the same `"craft"` block (while worn).
 - `"gather": { "archaeology": { "extraRoll": 0.2 } }`: a chance of a second find when gathering with that skill.
 - `"repair": { "chance": 0.15, "noDestroy": true }`: this character's repairs.
 - `"partyBreakFactor": 0.5`: the whole party's gear breaks this much as often (the lowest in the party counts).
@@ -3821,7 +3841,7 @@ gives **Into the Teeth** (after The Defence of Derrick's Mill).
 - **Crafting buffs:** a buff with `"craft": { "<skill>": { "success": 0.1, "masterwork": 0.05 } }` adds to the crafting odds
   (on top of class perks).
 - **`giveMasterwork` effect** (`{ "item" }`): gives the masterwork version of an item, as if crafted (next rarity, the
-  pattern's masterwork bonuses).
+  masterwork rules above).
 - **Alpine climate** (`"climate": "alpine"`): weather changes every game hour; snow most of the year; sudden **squalls**.
 - **Hazards:** `"wornTag": "warm"` (party members wearing gear with that tag are safe) and `"encounter": "…"` (a choice that
   comes up instead of an ordinary encounter when the hazard strikes, e.g. "Seek shelter!").
