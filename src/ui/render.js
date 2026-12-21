@@ -3433,6 +3433,11 @@ function repairList(game, skillId) {
 function optionalEffect(db, o) {
   const parts = describeBonusParts(o.bonuses, 1, SHORT);
   if (o.charges) parts.push(`+${o.charges} charge${o.charges === 1 ? '' : 's'}`);
+  const pct = (x) => `${x > 0 ? '+' : '−'}${Math.round(Math.abs(x) * 1000) / 10}%`;
+  if (o.success) parts.push(`${pct(o.success)} success`);
+  if (o.masterwork) parts.push(`${pct(o.masterwork)} masterwork`);
+  if (o.loss) parts.push(`${pct(o.loss)} chance to lose the components`);
+  if (o.extra) parts.push(`${pct(o.extra)} chance of one more`);
   return `${o.name ? `"${o.name}" ` : ''}${parts.join(', ') || 'a better result'}`;
 }
 

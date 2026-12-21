@@ -583,7 +583,7 @@ export const KIND_FIELDS = {
         },
         {
           key: 'optional', label: 'Optional components', type: 'list', itemLabel: 'Optional',
-          help: 'The player can add these for a better result: extra bonuses (gear), charges, or a gear modifier ("of the Wolf").',
+          help: 'The player can add these for a better result: extra bonuses (gear), charges, a gear modifier ("of the Wolf"), or better odds (success, masterwork, less loss).',
           newItem: () => ({ item: '', count: 1, name: '' }),
           fields: [
             { key: 'item', label: 'Item', type: 'ref', kind: 'items', required: true },
@@ -591,6 +591,9 @@ export const KIND_FIELDS = {
             { key: 'name', label: 'Name prefix', type: 'text', placeholder: 'Fanged', help: 'Added to the result\'s name.' },
             { key: 'charges', label: '+ charges', type: 'number', placeholder: '0' },
             { key: 'bonuses', label: '+ bonuses', type: 'json', rows: 1, placeholder: '{ "attributes": { "strength": 1 } }' },
+            { key: 'success', label: '+ success chance', type: 'number', placeholder: '0', help: '0.1 = +10% to succeed (better odds only: with no name, bonuses or charges, the plain item is made).' },
+            { key: 'masterwork', label: '+ masterwork chance', type: 'number', placeholder: '0' },
+            { key: 'loss', label: '± lose-components chance', type: 'number', placeholder: '0', help: '−0.02 = 2% less likely to lose the components on a failure.' },
             { key: 'modifier', label: 'Gives gear modifier', type: 'ref', kind: 'gearModifiers', help: 'The finished gear gets this modifier (e.g. "of the Wolf" → "Leather Cap of the Wolf"). Leave the name prefix blank then.' },
           ],
         },

@@ -28,7 +28,8 @@
 //   (gem cutting, below, needs a cut pattern: one recipe covers every stone of its tier).
 //   "pattern": { "skill": "alchemy", "level": 1, "result": "healing_draught", "count": 1,
 //                "components": [{ "item": "herb", "count": 3 }],
-//                "optional":   [{ "item": "honeycomb", "count": 1, "name": "Honeyed", "charges": 1, "bonuses": { … } }],
+//                "optional":   [{ "item": "honeycomb", "count": 1, "name": "Honeyed", "charges": 1, "bonuses": { … } },
+//                               { "item": "fine_whetstone", "count": 1, "success": 0.1, "loss": -0.02 }],  (odds only)
 //                "successChance": 0.7, "masterwork": { "bonuses": { … }, "charges": 1 } }
 //   ONE ROLL, four outcomes (craftOdds). At the pattern's level, with the default "successChance" 0.7:
 //     5% fail and LOSE the components · 25% fail and KEEP them · 69% success · 1% masterwork (part of the 70% success)
@@ -371,6 +372,11 @@ export function patternsFor(db, state, skillId, pc = null) {
   return out;
 }
 
+/** Odds keys that perks, worn gear and optional components can add to (craftOdds, plus "extra"). */
+export const ODDS_KEYS = ['success', 'masterwork', 'loss', 'extra'];
+/** Does an optional component change the item made (a variant), or only the odds? */
+export const changesResult = (o) => Boolean(o?.name || o?.bonuses || o?.charges || o?.modifier);
+
 /** Crafting perks for a skill: class perks (Potionmaker…), buffs (Forge-Kindled…) and worn gear, each
  *  "craft": { "<skill>" or "all": { success, masterwork, loss, extra } }, added together. */
 export function craftPerks(db, pc, skillId) {
@@ -420,19 +426,22 @@ export function craftInfo(db, state, pc, patternId, chosen = []) {
   const need = Math.max(1, Math.floor(Number(pattern.level ?? 1)));
   const above = level - need;
   const perk = craftPerks(db, pc, pattern.skill);
-  const mwKind = masterworkKind(db, pattern);
-  const odds = craftOdds(pattern, above, perk, mwKind);
-  const chance = odds.success;
-  const masterworkChance = odds.masterwork;
-  const extraChance = clamp(Number(perk.extra ?? 0), 0, 1);
   // Components, counting chosen optional ones too (an item can be both).
   const needs = new Map();
   for (const c of pattern.components ?? []) needs.set(c.item, (needs.get(c.item) ?? 0) + Math.max(1, Number(c.count ?? 1)));
   const optional = (pattern.optional ?? []).map((o, i) => {
     const on = chosen.includes(i);
-    if (on) needs.set(o.item, (needs.get(o.item) ?? 0) + Math.max(1, Number(o.count ?? 1)));
+    if (on) {
+      needs.set(o.item, (needs.get(o.item) ?? 0) + Math.max(1, Number(o.count ?? 1)));
+      for (const k of ODDS_KEYS) if (o[k]) perk[k] = Number(perk[k] ?? 0) + Number(o[k]); // an optional that helps the odds
+    }
     return { ...o, index: i, on, have: state.inventory[o.item] ?? 0 };
   });
+  const mwKind = masterworkKind(db, pattern);
+  const odds = craftOdds(pattern, above, perk, mwKind);
+  const chance = odds.success;
+  const masterworkChance = odds.masterwork;
+  const extraChance = clamp(Number(perk.extra ?? 0), 0, 1);
   const missing = [...needs].map(([item, n]) => ({ item, need: n, have: state.inventory[item] ?? 0 })).filter((m) => m.have < m.need);
   const tu = skillTu(skill);
   let reason = costBlocker(state, pc, tu);
@@ -578,7 +587,7 @@ export function craft(ctx, pc, patternId, chosen = [], rng = random) {
   useComponents(state, info.needs);
   const masterwork = roll < odds.masterwork;
   const used = info.optional.filter((o) => o.on);
-  const id = craftedVariant(db, state, info.pattern.result, used, masterwork, info.pattern);
+  const id = craftedVariant(db, state, info.pattern.result, used.filter(changesResult), masterwork, info.pattern); // odds-only extras make the plain item
   const extra = info.extraChance > 0 && rng() < info.extraChance; // a class perk: one more from the same materials
   const count = Math.max(1, Math.floor(Number(info.pattern.count ?? 1))) + (extra ? 1 : 0);
   state.inventory[id] = (state.inventory[id] ?? 0) + count;

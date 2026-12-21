@@ -567,6 +567,8 @@ export function validate(db, { onRef = null } = {}) {
       if (c?.count !== undefined && !(Number.isInteger(c.count) && c.count >= 1)) errors.push(`${at}: component counts should be whole numbers, 1 or more`);
     }
     for (const o of p.optional ?? []) {
+      for (const k of ['success', 'masterwork', 'loss', 'extra']) if (o?.[k] !== undefined && !(typeof o[k] === 'number' && Math.abs(o[k]) <= 1)) errors.push(`${at} › optional "${o.item}": "${k}" should be a number from −1 to 1 (0.1 = 10%)`);
+      if (!o?.name && !o?.bonuses && !o?.charges && !o?.modifier && !['success', 'masterwork', 'loss', 'extra'].some((k) => o?.[k])) warnings.push(`${at} › optional "${o?.item}": it does nothing (give it bonuses, charges, a modifier or better odds)`);
       if (!o?.modifier) continue;
       ref(`${at} › optional › modifier`, 'gearModifiers', o.modifier);
       if (db.items?.[p.result] && db.items[p.result].type !== 'gear') warnings.push(`${at}: optional "${o.item}" gives a gear modifier, but the result isn't gear`);

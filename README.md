@@ -1763,6 +1763,11 @@ These rolls use the same level scaling as gathering.
   `"craft": { "<skill>" or "all": { "success": 0.05, "masterwork": 0.02, "loss": -0.03, "extra": 0.25 } }`
   (`loss` = the lose-the-components chance; `extra` = one more from the same materials after a success).
 - **Optional components** are ticked on the pattern's row and add their `bonuses` and/or `charges` (e.g. a *Honeyed Healing Draught* with 2 charges).
+  An optional can instead (or as well) **help the odds**: `"success": 0.1` (+10%), `"masterwork"`, `"loss": -0.02` (less
+  likely to lose the components), `"extra"`. One with only odds makes the plain item, no variant. It is used up with the
+  rest, and the row shows its effect ("+10% success").
+- **Turnips** (from the harvest encounter in the village): food (heal 2–4), or 2 of them in Hunter's Stew or
+  Bone-and-Gristle Broth for a "Country" stew with one more serving.
 - **Masterwork** only applies to **gear**: every positive stat ×1.5, rounded up (whole numbers to whole numbers, fractions
   to the hundredth): bonuses (attributes, HP, resistances, crit…), attack damage, proc chances and skill bonuses; penalties
   stay as they are. "Masterwork …", one rarity step up, 1.5× the value. Optional components are improved too.
@@ -3825,7 +3830,7 @@ An event's start and end notices only reach a party inside one of its `zones` (n
 | 🗡️ **Thornfang Rule** | **Dominion** (Thornfang stat: +2 a game day once the party has crossed them; Bounties −30, the cave captain −40, patrols −3 to −5) reaches 100, or Vane's **Gilded Throne** in Isaborne | **The Long Knives** (the guild captain): rescue kidnapped villagers, burn 2 tribute wagons, kill the Thornfang captain. Fezzin (if beaten before) turns up to help. Isaborne's Restoration also ends it | Checkpoints, daily tribute wagons, kidnappings; Marta's cottage shuttered, no village feast. Prices ×1.3 |
 | 🌫️ **The Grey Blight** | The Necromancer's Dread reaches 40 (with the cemetery found), or the Siege of Isaborne | **The Grey Blight** (Father Komen): cleanse 3 blighted groves (Blessed Water, which Komen sells in this state, or a prayer), then lay the Bone Shepherd to rest at **the Blight's Heart** in the cemetery, any night. Morcant's defeat or a Restoration also ends it | Corpse wolves and bone owls, the Body Road, barred doors; no herbs, Ring or spirits. Prices ×1.15 |
 
-**The Greenwood Logging Company (GLC)** is Jacari's company, the faction behind the Clear-Cut and the main power in the Elderwild. In the Greenwood a Company crew (`forest_glc_crew`) pays for a shift hauling logs (1 TU: Felling +3, a few coins, a little GLC standing, a little less with the village) or can be talked away from the old trees (a challenge: Felling −2). Its reputation has **home zones**: `"homeZones": ["elderwild"], "awayCap": 999` on the faction lets gains outside the Elderwild take the party only to the top of Neutral (losses always count).
+**The Greenwood Logging Company (GLC)** is Jacari's company, the faction behind the Clear-Cut and the main power in the Elderwild. In the Greenwood a Company crew (`forest_glc_crew`) pays for a shift hauling logs (1 TU: Felling +3, a few coins, a little GLC standing; the village doesn't mind) or can be talked away from the old trees (a challenge: Felling −2). Its reputation has **home zones**: `"homeZones": ["elderwild"], "awayCap": 999` on the faction lets gains outside the Elderwild take the party only to the top of Neutral (losses always count).
 
 | Event | When | What happens |
 |---|---|---|
