@@ -212,7 +212,9 @@ export function createGame(db, initialState, { onChange } = {}) {
       return;
     }
     ctx.log(`» Talk to ${label(npc, npcId)}`, 'choice');
-    ctx.log(npc.greeting ?? `${label(npc, npcId)} turns to {leader}.`, 'narration', { kind: 'npcs', id: npcId });
+    // "greetings": [{ "conditions": [...], "text": "…" }] — the first whose conditions pass; else "greeting"
+    const greet = (npc.greetings ?? []).find((g) => checkAll(state, g.conditions ?? [], { db }))?.text ?? npc.greeting;
+    ctx.log(greet ?? `${label(npc, npcId)} turns to {leader}.`, 'narration', { kind: 'npcs', id: npcId });
     openNpcScene(npcId);
     commit();
   }

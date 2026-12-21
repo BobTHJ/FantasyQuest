@@ -811,7 +811,7 @@ distances only count Explores, which you can't do there).
 
 Any location can list **`"npcs": ["id", …]`**: NPCs who are always there. They appear in the sidebar with a **💬 Talk**
 button (shown as "💬 Talking" while you're with them), which opens a scene with them (their quests, class training and shop) without exploring. An NPC's **`"greeting"`** is shown when you talk
-to them; a hostile NPC attacks instead. A location can reveal another with `"onEnter": [{ "type": "discover", "kind":
+to them; `"greetings": [{ "conditions": [...], "text": "…" }]` gives other greetings for other situations (the first whose conditions pass wins; e.g. Clerk Pemberton says Jacari is in until he leaves for the Verge). A hostile NPC attacks instead. A location can reveal another with `"onEnter": [{ "type": "discover", "kind":
 "locations", "id": "…" }]`. Loading a save re-applies these, so older saves find new places too.
 
 **Example: the Guild Hall** (`content/locations/guild_hall.json`). It's next to the Training Ground (both ways, distance 0, so

@@ -674,6 +674,12 @@ export const KIND_FIELDS = {
     { key: 'trains', label: 'Trains classes', type: 'refList', kind: 'classes', help: 'Talking to this NPC in a story encounter shows a 🎓 Train button.' },
     conditions('trainsConditions', 'Trains only once', 'Optional: the Train button only shows once these pass, e.g. { "type": "quest", "quest": "…", "status": "done" }.'),
     { key: 'greeting', label: 'Greeting', type: 'textarea', rows: 2, help: 'Shown when the party talks to this NPC at a location (see the location\'s "NPCs here").' },
+    {
+      key: 'greetings', label: 'Greetings by situation', type: 'list', itemLabel: 'Greeting',
+      help: 'Optional: other greetings for other situations. The first whose conditions pass is used instead of the Greeting above.',
+      newItem: () => ({ conditions: [], text: '' }),
+      fields: [conditions('conditions', 'When'), { key: 'text', label: 'Greeting', type: 'textarea', rows: 2, required: true }],
+    },
     { key: 'hostileEncounter', label: 'When hostile, start', type: 'ref', kind: 'encounters',
       help: 'A battle encounter to start when this NPC\'s faction hates the party (e.g. the NPC plus allies rolled from a table). Blank = they fight alone.' },
     {
