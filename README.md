@@ -1012,8 +1012,10 @@ Nestor's people (`content/monsters/nestors_bandits.json`): Enforcer, Knife-Artis
 - **Merchant's Guild**: Guildmistress Odile sells the **Trading License** (60 gold). **Hannelore the Provisioner** (a
   Trade District stall) uses `priceFactions: ["merchants_guild"]` so Guild reputation lowers her prices, sells better
   stock at Friendly/Honored, and buys at 65% instead of 50% from a party holding the licence (`licensedSellRate`).
-  - **Black Market Business**: deal with **Silk** in the Slums (a black-market shop). Shut her down (she's gone,
-    +75 Nestor) or persuade her to buy a licence (a challenge; she stays, −75 Nestor).
+  - **Black Market Business**: deal with **Silk** in the Slums, in an encounter there while the quest is active. Shut
+    her down (she's gone, +75 Nestor) or persuade her to buy a licence (a challenge; one try: if she refuses, shutting
+    her down is what's left). Licensed, she stays (−75 Nestor) and her back room (a black-market shop) opens; it can't
+    be found or visited until then.
   - **Stolen Trade Goods**: while it's active, Thornfang have a 50% chance to drop a crate (a loot entry with a quest
     condition). Battle and gathering loot now check entry `conditions` against the party.
 - **City Garrison**: the `isaborne` zone has `killReputation`: killing humanoids in the city costs −60 City Guard,
@@ -3250,7 +3252,7 @@ The Dead don't count. Every random battle opens with its calculation, e.g. "⚖�
 **Placement rule:** NPCs and room objects live at non-explorable locations (venues), not at explorable ones, unless they belong to a specific encounter there. The validator warns about any explorable location (other than Endless Dungeon floors, whose stairs are functional) that lists NPCs or objects, and about a location-based quest goal (a deliver button) whose text names an NPC who lives somewhere else. Venues (connected both ways, distance 0 and always available unless noted):
 - Isaborne Docks → the Shoreline (then Wren's Driftwood Hut, Gull Point Light, Smuggler's Cove).
 - Isaborne Palace District → Palace Gates (Courtly Favors board), Fencing Salle (Maestro Ilario; opens after Fezzin is first defeated).
-- Isaborne Slums → the Rusty Crow (Rocco), Silk's Back Room (Silk; found by a Slums discovery, or by confronting her for the Guild, distance 1).
+- Isaborne Slums → the Rusty Crow (Rocco), Silk's Back Room (Silk; opens once she is licensed for the Guild, distance 1).
 - Isaborne Trade District → Market Square (Hannelore), City Garrison (Wanted Posters); the Guild Hall → the Sword & Stein (Big Mags, Guild Register, Kestrel, Brother Anselm).
 - Isaborne Docks → Bait Shack (Barnaby Hook), Warehouse Nine Door.
 - Sea Caves → Tunnel Mouth (Smugglers' Tunnel), Weed Curtain (Drowned Grotto gate).
