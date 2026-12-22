@@ -992,9 +992,9 @@
     "id": "kv_cartographer_notes",
     "name": "The Lost Cartographer's Notes",
     "category": "Kedric Valley",
-    "description": "A Guild cartographer died in the valley last winter, and his notebook pages are scattered across the Kedric Valley. Bring Lieutenant Corra four pages: with them, the Guard can map every way in and out of the valley.",
+    "description": "A Guild cartographer died in the valley last winter, and his notebook pages are scattered across the Kedric Valley. Bring Lieutenant Corra four pages: with them, the Guard can fill in at least one more route on its map.",
     "offerText": "\"Old Tamsin was mapping the valley for the Guard when the cold took him. His notes blew all over the valley. Find four pages and we'll have the whole map.\"",
-    "completeText": "Corra spreads the pages out and copies the routes onto the Guard's map. \"There. Every way in and out of the valley, for the Guard, and for you.\"",
+    "completeText": "Corra spreads the pages out and copies what she can onto the Guard's map. Most of old Tamsin's routes are smudged past reading, but one is clear.",
     "goals": [
       {
         "type": "gather",
@@ -1019,39 +1019,105 @@
         "scale": 0.5
       },
       {
-        "type": "openPath",
-        "from": "kedric_kings_road",
-        "to": "kings_guard_waypost"
-      },
-      {
-        "type": "openPath",
-        "from": "kedric_kings_road",
-        "to": "kedric_caravanserai"
-      },
-      {
-        "type": "openPath",
-        "from": "kedric_kings_road",
-        "to": "goblin_lookout_rock"
-      },
-      {
-        "type": "openPath",
-        "from": "blackroot_mire",
-        "to": "blackroot_sunken_ruins"
-      },
-      {
-        "type": "openPath",
-        "from": "blackroot_mire",
-        "to": "blackroot_dragon_cave"
-      },
-      {
-        "type": "openPath",
-        "from": "scalding_basin",
-        "to": "basin_parley_stone"
-      },
-      {
-        "type": "openPath",
-        "from": "derricks_mill",
-        "to": "old_toll_bridge"
+        "type": "random",
+        "outcomes": [
+          {
+            "conditions": [
+              {
+                "type": "notDiscovered",
+                "kind": "locations",
+                "id": "kings_guard_waypost"
+              }
+            ],
+            "effects": [
+              {
+                "type": "openPath",
+                "from": "kedric_kings_road",
+                "to": "kings_guard_waypost"
+              }
+            ]
+          },
+          {
+            "conditions": [
+              {
+                "type": "notDiscovered",
+                "kind": "locations",
+                "id": "kedric_caravanserai"
+              }
+            ],
+            "effects": [
+              {
+                "type": "openPath",
+                "from": "kedric_kings_road",
+                "to": "kedric_caravanserai"
+              }
+            ]
+          },
+          {
+            "conditions": [
+              {
+                "type": "notDiscovered",
+                "kind": "locations",
+                "id": "goblin_lookout_rock"
+              }
+            ],
+            "effects": [
+              {
+                "type": "openPath",
+                "from": "kedric_kings_road",
+                "to": "goblin_lookout_rock"
+              }
+            ]
+          },
+          {
+            "conditions": [
+              {
+                "type": "notDiscovered",
+                "kind": "locations",
+                "id": "blackroot_sunken_ruins"
+              }
+            ],
+            "effects": [
+              {
+                "type": "openPath",
+                "from": "blackroot_mire",
+                "to": "blackroot_sunken_ruins"
+              }
+            ]
+          },
+          {
+            "conditions": [
+              {
+                "type": "notDiscovered",
+                "kind": "locations",
+                "id": "basin_parley_stone"
+              }
+            ],
+            "effects": [
+              {
+                "type": "openPath",
+                "from": "scalding_basin",
+                "to": "basin_parley_stone"
+              }
+            ]
+          },
+          {
+            "conditions": [
+              {
+                "type": "notDiscovered",
+                "kind": "locations",
+                "id": "old_toll_bridge"
+              }
+            ],
+            "effects": [
+              {
+                "type": "openPath",
+                "from": "derricks_mill",
+                "to": "old_toll_bridge"
+              }
+            ]
+          }
+        ]
       }
     ]
   },
@@ -1756,6 +1822,68 @@
         "type": "setZoneState",
         "zone": "kedric_valley",
         "state": "kings_peace"
+      }
+    ]
+  },
+  {
+    "icon": "🐲",
+    "id": "kv_dragon_signs",
+    "name": "Here Be Dragons",
+    "category": "Kedric Valley",
+    "description": "A green dragon flew over the Blackroot Mire. Nobody at Derrick's Mill will believe it without proof. Gather six Dragon Signs (from the caravan wreck, from following the dragon's kobold cultists, or from cultists who fall in a fight) and take them to Sergeant Aldric at the Millwheel Inn.",
+    "offerText": "That shadow was no cloud. Someone at Derrick's Mill should know.",
+    "completeText": "Aldric turns a green scale over in his fingers, very quietly. \"Six signs. All right. I believe you. Now I need to know where she sleeps.\"",
+    "goals": [
+      {
+        "type": "gather",
+        "item": "dragon_sign",
+        "count": 6,
+        "text": "Gather 6 Dragon Signs (the Blackroot Mire)"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "reputation",
+        "faction": "kings_guard",
+        "amount": 100
+      },
+      {
+        "type": "giveXp",
+        "scale": 1
+      }
+    ]
+  },
+  {
+    "icon": "🐉",
+    "id": "kv_find_the_cave",
+    "name": "Where the Dragon Sleeps",
+    "category": "Kedric Valley",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "kv_dragon_signs",
+        "status": "done"
+      }
+    ],
+    "description": "Sergeant Aldric believes it now: a green dragon is nesting somewhere in the Blackroot Mire. Track her to her lair, then come back and tell him where it is.",
+    "offerText": "\"Find me the hole she crawls into. Don't wake her. Just find it.\"",
+    "completeText": "Aldric marks the cave on his map with a small, careful cross. \"Verdigrax. The kobolds' name for her. Well. Now we know.\"",
+    "goals": [
+      {
+        "type": "progress",
+        "count": 1,
+        "text": "Track the dragon to her lair (exploring the Blackroot Mire)"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "reputation",
+        "faction": "kings_guard",
+        "amount": 150
+      },
+      {
+        "type": "giveXp",
+        "scale": 1.5
       }
     ]
   }

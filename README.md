@@ -126,6 +126,8 @@ without them (pets aside).
   quests). `npm run validate` notes how many areas fall short; **`node scripts/audit-variety.mjs [--all]`** lists them,
   and `--types` breaks each area's always-on encounters down by kind (challenge, fight, gathering, quick interaction,
   NPC, recruit; a follow-on step isn't counted, only the encounter in the area's table).
+- **One path at a time:** rarely, if ever, should one reward open several paths at once (only where the story needs
+  it). A map or a reward opens one route, e.g. a `random` effect over the routes not yet found.
 - **Story encounters are twice as common:** encounters conditional on quests or story progress (quests, flags, records,
   items, reputation, faction and zone states, pets, followers…) should on average have **about 2× the weight** of the
   area's always-available ones. The validator warns outside 1.5–2.5× (`src/engine/encounterKinds.js`). Left out of the
@@ -3157,8 +3159,16 @@ essences, give a daily quest and train the elemental classes).
 - **The basin war:** fight for one side (skirmishes, the captive, the champion trials, daily quests) to unlock its class at
   Friendly: **Tidecaller** (Hissing Tide; Scalding Mist, Cleansing Steam, Steam Veil) or **Cinderborn** (Cinder Court; Cinder
   Lash, Flame Ward, Kindling). Killing one side's elementals raises the other.
-- **The green dragon:** **The Lost Silk Caravan** (Odalys): find the wreck in the mire, follow the trail, defeat Verdigrax
-  (kobold cultists can also lead you to her).
+- **The green dragon** (slow on purpose): the cave can only be found on Aldric's follow-up quest.
+  1. **The Dragon's Shadow** (a mire encounter) starts **Here Be Dragons**: gather **6 Dragon Signs** (a quest item) and
+     take them to **Sergeant Aldric** (the Millwheel Inn, Derrick's Mill). Signs: **following the kobold cultists**
+     (repeatable; a Sneak check), **cultists killed in a fight** (8% each: kobold cultists, dragon-priests, trappers,
+     dragonguard, wyrmpriests, drake-riders; attacking them gives nothing else), and **the Silk Caravan's wreck** (once,
+     on The Lost Silk Caravan).
+  2. Aldric then offers **Where the Dragon Sleeps**: only now can **Track the Dragon** turn up in the mire (weight 5): a
+     hard challenge (3 successes before 2 setbacks, difficult PER / CON / AGI / WIS checks). Success opens the Dragon's
+     Cave; turn the quest in to Aldric.
+  3. **The Lost Silk Caravan** (Odalys): find the wreck (a sign), then defeat Verdigrax once the cave is found.
 - **Ithnar's secret:** study the door, then Sister Anwen's **Ithnar's Secret**: a rubbing of the runes, a seal fragment from
   the Drowned Hall, and the Parley Stone. The fragment then opens the door a crack (a second seal waits: a future dungeon).
 - **The goblin threat:** catch the goblin spy at the mill, then Aldric's **Smoke on the Mountain** (storm Lookout Rock) and
@@ -3339,7 +3349,7 @@ What each class gets:
 | The Forger's Crate | Odalys | Expose Farid, or take a cut |
 | The Kobold Who Wanted to Leave | Sergeant Aldric | Recruit |
 | The Troll Toll | Tolly Brask | Defeat Brokkar |
-| The Lost Cartographer's Notes | Lieutenant Corra | 4 pages found exploring; the reward opens most of the valley's sub-location paths |
+| The Lost Cartographer's Notes | Lieutenant Corra | 4 pages found exploring; the reward opens **one** route you haven't found yet (at random; never the Dragon's Cave) |
 | Honey Moon | Gammer Rue | Bugbears at the hive |
 | The Last Wagon of Winter | Lieutenant Corra | A road challenge |
 

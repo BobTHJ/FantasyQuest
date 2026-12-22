@@ -2594,6 +2594,37 @@
         {
           "type": "giveXp",
           "scale": 0.5
+        },
+        {
+          "type": "if",
+          "conditions": [
+            {
+              "type": "not",
+              "conditions": [
+                {
+                  "type": "any",
+                  "conditions": [
+                    {
+                      "type": "quest",
+                      "quest": "kv_dragon_signs",
+                      "status": "active"
+                    },
+                    {
+                      "type": "quest",
+                      "quest": "kv_dragon_signs",
+                      "status": "done"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "then": [
+            {
+              "type": "startQuest",
+              "quest": "kv_dragon_signs"
+            }
+          ]
         }
       ]
     },
@@ -2628,6 +2659,37 @@
                 6
               ],
               "damageType": "slashing"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "conditions": [
+            {
+              "type": "not",
+              "conditions": [
+                {
+                  "type": "any",
+                  "conditions": [
+                    {
+                      "type": "quest",
+                      "quest": "kv_dragon_signs",
+                      "status": "active"
+                    },
+                    {
+                      "type": "quest",
+                      "quest": "kv_dragon_signs",
+                      "status": "done"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "then": [
+            {
+              "type": "startQuest",
+              "quest": "kv_dragon_signs"
             }
           ]
         }
@@ -2803,7 +2865,7 @@
         "who": "choose",
         "text": "From tussock to tussock, out of sight.",
         "onSuccess": {
-          "text": "The kobolds lead {party} to a dark cave at the mire's edge, wreathed in green fumes."
+          "text": "The kobolds pile their tribute at the foot of a great dead tree, chanting, and scatter. Among the offerings: a shed green scale the size of a shield."
         },
         "onFailure": {
           "text": "A kobold turns, and shrieks."
@@ -2811,16 +2873,12 @@
       }
     ],
     "onSuccess": {
-      "text": "The Dragon's Cave: now {party} knows the way.",
+      "text": "A Dragon Sign. The kobolds' trail goes cold in the reeds beyond the tree.",
       "effects": [
         {
-          "type": "openPath",
-          "from": "blackroot_mire",
-          "to": "blackroot_dragon_cave"
-        },
-        {
-          "type": "setFlag",
-          "flag": "kv_dragon_seen"
+          "type": "giveItem",
+          "item": "dragon_sign",
+          "count": 1
         },
         {
           "type": "giveXp",
@@ -3566,16 +3624,16 @@
     "choices": [
       {
         "label": "Follow the trail",
-        "text": "The trail leads to a cave mouth wreathed in green fumes: the dragon's lair.",
+        "text": "The trail of green slime runs out in deep water. But in the wreckage is a claw-scored wagon board: a Dragon Sign.",
         "effects": [
           {
             "type": "questProgress",
             "quest": "kv_lost_caravan"
           },
           {
-            "type": "openPath",
-            "from": "blackroot_mire",
-            "to": "blackroot_dragon_cave"
+            "type": "giveItem",
+            "item": "dragon_sign",
+            "count": 1
           },
           {
             "type": "setFlag",
@@ -6010,21 +6068,7 @@
     "icon": "🦎",
     "provoked": true,
     "text": "The kobolds shriek and charge, their priest calling on the dragon.",
-    "onVictory": [
-      {
-        "type": "text",
-        "text": "Among the tribute baskets is a crude map scratched on bark: a cave at the mire's edge, marked with a dragon."
-      },
-      {
-        "type": "openPath",
-        "from": "blackroot_mire",
-        "to": "blackroot_dragon_cave"
-      },
-      {
-        "type": "setFlag",
-        "flag": "kv_dragon_seen"
-      }
-    ],
+    "onVictory": [],
     "mobTable": [
       "verdigrax_brood"
     ]
@@ -8320,5 +8364,112 @@
         "label": "Keep moving"
       }
     ]
+  },
+  {
+    "id": "bm_track_dragon",
+    "type": "storyChallenge",
+    "name": "Track the Dragon",
+    "icon": "🐉",
+    "conditions": [
+      {
+        "type": "questGoal",
+        "quest": "kv_find_the_cave"
+      }
+    ],
+    "text": "Fresh sign: reeds crushed flat in a swathe twenty feet wide, a smell of acid and old coins. Somewhere ahead is the lair.",
+    "goal": {
+      "successes": 3,
+      "failures": 2,
+      "successLabel": "Closer",
+      "failureLabel": "Lost the trail",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s0",
+        "name": "Read the Trail",
+        "label": "Read the trail",
+        "attribute": "perception",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Which crushed reeds are hers, and which are a boar's?",
+        "onSuccess": {
+          "text": "Talon prints, deep in the mud, heading toward the mire's edge."
+        },
+        "onFailure": {
+          "text": "The prints vanish into standing water."
+        }
+      },
+      {
+        "id": "s1",
+        "name": "Wade the Deep Water",
+        "label": "Wade through",
+        "attribute": "constitution",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "The trail runs straight through chest-deep black water.",
+        "onSuccess": {
+          "text": "Cold, stinking, but through."
+        },
+        "onFailure": {
+          "text": "The mud takes a boot and nearly takes a leg."
+        }
+      },
+      {
+        "id": "s2",
+        "name": "Pass the Kobold Watch",
+        "label": "Slip past",
+        "attribute": "agility",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Kobold sentries squat on a tussock, watching the water.",
+        "onSuccess": {
+          "text": "Past them without a ripple."
+        },
+        "onFailure": {
+          "text": "A sentry squeaks an alarm. Time to back off."
+        }
+      },
+      {
+        "id": "s3",
+        "name": "Follow the Fumes",
+        "label": "Follow the smell",
+        "attribute": "wisdom",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Green fumes drift through the trees. Upwind, or down?",
+        "onSuccess": {
+          "text": "The fumes thicken: a cave mouth, black against the dusk."
+        },
+        "onFailure": {
+          "text": "The wind turns, and the smell is everywhere and nowhere."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "A cave at the mire's edge, wreathed in green fumes, and from inside, slow breathing like a forge's bellows. The Dragon's Cave. Aldric will want to know.",
+      "effects": [
+        {
+          "type": "openPath",
+          "from": "blackroot_mire",
+          "to": "blackroot_dragon_cave"
+        },
+        {
+          "type": "setFlag",
+          "flag": "kv_dragon_seen"
+        },
+        {
+          "type": "questProgress",
+          "quest": "kv_find_the_cave"
+        },
+        {
+          "type": "giveXp",
+          "scale": 1
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "The trail is lost. The dragon's sign will turn up again another day."
+    }
   }
 ]
