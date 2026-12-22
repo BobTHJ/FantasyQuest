@@ -454,6 +454,8 @@ export const KIND_FIELDS = {
       help: 'This monster always starts the fight (e.g. the boss of a lair); it still uses up threat, and the rest is rolled from the table.' },
     { key: 'stranger', label: 'Random stranger', type: 'json', rows: 1, placeholder: 'true, or { "races": ["human", "elf"] }', showIf: (e) => e.type === 'story',
       help: 'Rolls a random playable race, gender (male or female, none for a genderless race) and name when the encounter starts. Text and choices can use {name}, {race}, {Race}, {they}, {them}, {their}, {They}, {Their}, {man}. A choice with the effect { "type": "recruitStranger", "level": 0 } makes them a new party member.' },
+    { key: 'pacing', label: 'Pacing', type: 'select', options: ['', 'immediate'], placeholder: 'normal',
+      help: 'Immediate: a zone-wide story beat meant to fire as soon as its conditions are met (like a zone-state change), left out of the rule that story encounters average about twice the weight of a location\'s always-available ones.' },
     { key: 'provoked', label: 'Provoked (fights even friends)', type: 'bool', showIf: (e) => e.type === 'battle',
       help: 'This battle happens because the party did something (caught stealing, an insult), so it comes up even if the monsters\' faction is set to not attack them at the party\'s standing.' },
     { key: 'threatBonus', label: 'Threat bonus', type: 'number', placeholder: '0', showIf: (e) => e.type === 'battle' && (e.table?.length || e.mobTable?.length),

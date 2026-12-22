@@ -26,6 +26,7 @@ import { ACH_CATEGORIES, ACH_DIFFICULTIES, ACH_GOAL_TYPES } from './achievements
 import { objectQuestPool } from './roomObjects.js';
 import { isRank, RANK_VALUES, REP_MAX, REP_MIN } from './reputation.js';
 import { GEM_CUTS, SKILL_TYPES, stonesFor } from './skills.js';
+import { STORY_RATIO, STORY_RATIO_MAX, STORY_RATIO_MIN, storyWeighting } from './encounterKinds.js';
 import { GEM_COLORS } from './gearInstances.js';
 import { DAMAGE_KEYS, DAMAGE_STATS, DAMAGE_TYPES } from './combat/damageTypes.js';
 import { MATERIALS } from './gearLevel.js';
@@ -1058,6 +1059,11 @@ export function validate(db, { onRef = null } = {}) {
 
   // Locations
   const usedEncounters = new Set();
+  // Encounter weighting: story encounters average about STORY_RATIO × the always-available ones (encounterKinds.js).
+  for (const loc of Object.values(db.locations)) {
+    const w = storyWeighting(db, loc);
+    if (w && (w.ratio < STORY_RATIO_MIN || w.ratio > STORY_RATIO_MAX)) warnings.push(`${where(loc)}: its story encounters average ${w.story.toFixed(1)} weight, ${w.ratio.toFixed(1)}× its always-available ones (${w.always.toFixed(1)}); aim for about ${STORY_RATIO}× (${STORY_RATIO_MIN}–${STORY_RATIO_MAX}×)`);
+  }
   for (const loc of Object.values(db.locations)) {
     const at = where(loc);
     if (loc.zone) ref(at, 'zones', loc.zone);

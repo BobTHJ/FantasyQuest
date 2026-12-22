@@ -126,6 +126,12 @@ without them (pets aside).
   quests). `npm run validate` notes how many areas fall short; **`node scripts/audit-variety.mjs [--all]`** lists them,
   and `--types` breaks each area's always-on encounters down by kind (challenge, fight, gathering, quick interaction,
   NPC, recruit; a follow-on step isn't counted, only the encounter in the area's table).
+- **Story encounters are twice as common:** encounters conditional on quests or story progress (quests, flags, records,
+  items, reputation, faction and zone states, pets, followers…) should on average have **about 2× the weight** of the
+  area's always-available ones. The validator warns outside 1.5–2.5× (`src/engine/encounterKinds.js`). Left out of the
+  rule: encounters that change a zone's state (`setZoneState`) or are marked `"pacing": "immediate"` (a zone-wide
+  story beat, e.g. the Elderwild's broken truce), which fire almost as soon as they can; and ones conditional only on
+  time, weather, moon, season or day.
 - **The mix of encounter types** (by weight, relative to the area's usual row; *common* ≈ that weight, *uncommon* ≈
   0.6×, *rare* ≈ 0.3×):
   - **Monster fights** (on the area's mob tables): common in wild areas, rare in civilized ones (towns, city districts).
