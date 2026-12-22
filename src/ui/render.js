@@ -802,7 +802,7 @@ function actionButtons(game, open) {
     ];
   }
   if (state.scene?.challenge) return [storyChallengeView(game)];
-  if (state.scene?.hire) return hireOffer(game);
+  if (state.scene?.hire) return hireOffer(game, open);
   if (state.scene) {
     const trainer = game.currentTrainer();
     const points = game.partyPcs().reduce((n, pc) => n + (pc.levelPoints ?? 0), 0);
@@ -1712,8 +1712,8 @@ function skillTrainerView(gameIn, view, close) {
       npc && icon(db, { kind: 'npcs', id: npc.id }),
       el('h2', {}, `${npc?.name ?? 'Trainer'}: lessons`),
       el('button', { class: 'small', onclick: close }, '✕ Close')),
-    el('p', { class: 'muted small-text' }, `Each level costs gold (paid when it's started) and time. Level 1 takes ${trainingTu(1)} TU, later levels ${TU_PER_LEVEL} TU × the level. `
-      + `Each visit puts in as much TU as the character has, and training picks up where it left off with any trainer of that skill. ${npc?.name ?? 'They'} can teach up to level ${t?.maxLevel ?? 5}.`),
+    el('p', { class: 'muted small-text' }, `Each level costs gold (paid when it's started) and time: ${TU_PER_LEVEL} TU × the level (level 1 = ${trainingTu(1)} TU, level 2 = ${trainingTu(2)}…). `
+      + `Only trained levels count: levels from classes, gear and potions are bonuses on top. Each visit puts in as much TU as the character has, and training picks up where it left off with any trainer of that skill.`),
     picker,
     pcTimeLine(game, game.pc),
     !opts.length ? el('p', { class: 'muted' }, 'Nothing to learn here right now.') : opts.map((o) => {
@@ -3768,7 +3768,7 @@ function itemDetails(game, id) {
 // ---- Party: companions, pets, taverns, fast travel ----
 
 /** Talking to a companion for hire: who they are, their terms, and Hire (or Join) / Leave. */
-function hireOffer(game) {
+function hireOffer(game, open = {}) {
   const { db } = game;
   const o = game.hireTalk();
   if (!o) return [el('button', { onclick: () => game.choose(0) }, 'Back')];
@@ -3788,12 +3788,23 @@ function hireOffer(game) {
         ? el('b', {}, `Joins for free (the party is friends with ${faction?.name ?? t.faction}) and stays while that lasts.`)
         : `Contract: ${formatPrice(db, o.price, o.currency)} for ${formatDays(o.days)}. Companions fight beside the party but choose their own gear and tactics. If they fall they come back here to recover and can rejoin while the contract lasts; when it ends they come back for good.`),
       faction && !o.free && el('div', { class: 'muted small-text' }, `Joins for free at ${rankOf(o.freeAt).label} with ${faction.name}.`),
+      t.freeHint && !o.free && el('div', { class: 'muted small-text' }, `🤝 ${t.freeHint}`),
       leadershipLine(game, null),
       o.reason && el('p', { class: 'field-help' }, o.reason)),
     el('button', { class: 'primary', disabled: Boolean(o.reason), title: o.reason ?? '', onclick: act },
       o.free ? '🤝 Join' : '🤝 Hire', el('span', { class: 'cost' }, o.free ? 'free' : formatPrice(db, o.price, o.currency))),
+    questButton(game, open),
     el('button', { onclick: () => game.choose(0) }, 'Back'),
   ];
+}
+
+/** The 📜 Quests button for whoever the party is talking to (null if they have none). */
+function questButton(game, open) {
+  const q = game.questsHere();
+  if (!(q.offers.length || q.turnIns.length || q.given.length)) return null;
+  const ready = q.turnIns.filter((id) => isReady(game.db, game.state, id)).length;
+  const note = ready ? `✔ ${ready} ready` : q.offers.length ? `${q.offers.length} new` : 'in progress';
+  return el('button', { class: ready ? 'quest-btn ready' : 'quest-btn', onclick: open.quests }, '📜 Quests', el('span', { class: 'cost' }, note));
 }
 
 /** One party member row: portrait, name, level, HP, status, and controls. */

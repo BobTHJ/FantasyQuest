@@ -704,12 +704,11 @@ export const KIND_FIELDS = {
     { key: 'hostileEncounter', label: 'When hostile, start', type: 'ref', kind: 'encounters',
       help: 'A battle encounter to start when this NPC\'s faction hates the party (e.g. the NPC plus allies rolled from a table). Blank = they fight alone.' },
     {
-      key: 'teachesSkills', label: 'Teaches skills', type: 'group', columns: 3,
-      help: 'A skill trainer: talking to them shows 📚 Learn Skills. Each level costs gold (goldPerLevel × the level, paid when started) and TU (level 1 = 50, then 5 × the level), paid over as many visits as it takes.',
+      key: 'teachesSkills', label: 'Teaches skills', type: 'group', columns: 2,
+      help: 'A skill trainer: talking to them shows 📚 Learn Skills. Each level costs gold (goldPerLevel × the level, paid when started) and TU (10 × the level), paid over as many visits as it takes. No level cap: levels from classes, gear and potions are bonuses on top and do not change the cost.',
       fields: [
         { key: 'skills', label: 'Skills', type: 'refList', kind: 'skills' },
         { key: 'goldPerLevel', label: 'Gold per level', type: 'number', placeholder: '15' },
-        { key: 'maxLevel', label: 'Teaches up to level', type: 'number', placeholder: '5' },
       ],
     },
     FACTION, KILL_REP,
@@ -914,7 +913,6 @@ export const KIND_FIELDS = {
       help: Object.entries(SKILL_TYPES).map(([k, v]) => `${k}: ${v.about}`).join(' · ') },
     DESC,
     { key: 'tu', label: 'TU per use', type: 'number', placeholder: '1' },
-    { key: 'maxLevel', label: 'Max level', type: 'number', placeholder: '0 = unlimited' },
     { key: 'verb', label: 'Doing-word', type: 'text', placeholder: 'foraging', help: 'For log lines like "You spend some time foraging".', showIf: (s) => s.type === 'gathering' || s.type === 'combatGathering' },
     {
       key: 'use', label: 'When used', type: 'group', columns: 2, showIf: (s) => (s.type ?? 'other') === 'other',
@@ -956,6 +954,7 @@ export const KIND_FIELDS = {
     { key: 'outlaw', label: 'Outlaw', type: 'bool', help: 'Killing it never breaks a zone\'s law (e.g. the City Guard\'s kill-reputation rule): smugglers, cultists, pirates.' },
     { key: 'faction', label: 'Faction', type: 'ref', kind: 'factions', help: 'With enough reputation they join for free, and stay while it lasts.' },
     { key: 'freeAt', label: 'Joins free at', type: 'select', options: ['friendly', 'honored', 'close_ally', 'champion'], placeholder: 'honored (default)' },
+    { key: 'freeHint', label: 'How to get them for good', type: 'textarea', help: 'Shown on the hire screen until they join for free: a hint at the (hard) way to win them over for good, e.g. their quest line. Give the companion an NPC of the same id with "offersQuests" so they can hand out those quests while you talk to them at the tavern.' },
   ],
   pets: [
     ID, NAME, ICON, IMAGE, DESC,

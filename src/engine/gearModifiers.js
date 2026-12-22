@@ -11,7 +11,7 @@
 //     "bonuses": { … },                          like gear bonuses (attributes, hp, accuracy, damageTypes…)
 //     "procs": [ … ],                            like gear procs (e.g. fire damage on hit)
 //     "buffs": ["keen_eyes"],                    ongoing buffs while equipped
-//     "skillBonuses": { "alchemy": 1 },          skill levels while equipped (only skills the wearer knows)
+//     "skillBonuses": { "alchemy": 1 },          skill levels while equipped (any skill: a bonus level lets them use it)
 //     "tags": ["warm"],                           tags the piece gains (e.g. warm against mountain storms)
 //     "value": 15 }                              extra gold the piece is worth
 // "position": "prefix" goes before the gear's name, "suffix" after it ("name": "of the Wolf").

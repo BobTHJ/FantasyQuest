@@ -193,7 +193,8 @@ export function createGame(db, initialState, { onChange } = {}) {
     discover(ctx, 'companions', id, { quiet: true });
     ctx.log(`» Talk to ${label(tpl, id)}`, 'choice');
     ctx.log(tpl.greeting ?? `${label(tpl, id)} looks up as {leader} comes over. "Looking for help? I'm for hire."`, 'narration', { kind: 'companions', id });
-    state.scene = { encounterId: null, hire: id, choices: [{ label: 'Back', echo: false }] };
+    // A companion with an NPC record of the same id ("Companions are NPCs") can offer and take quests while you talk.
+    state.scene = { encounterId: null, hire: id, ...(db.npcs?.[id] ? { npc: id } : {}), choices: [{ label: 'Back', echo: false }] };
     commit();
   }
 

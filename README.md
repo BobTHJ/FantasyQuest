@@ -262,17 +262,22 @@ millions of requests.
 
 An NPC with **`"teachesSkills"`** (`src/engine/skillTraining.js`; NPC editor → **Teaches skills**) teaches skills:
 ```json
-"teachesSkills": { "skills": ["skinning", "butchering"], "goldPerLevel": 15, "maxLevel": 5 }
+"teachesSkills": { "skills": ["skinning", "butchering"], "goldPerLevel": 15 }
 ```
 - Talking to them shows **📚 Learn Skills**: each skill they teach, the next level and its cost, with buttons to put in
   **1 TU**, **5 TU** or **All** the character's TU (never more than the level still needs), and a picker for who trains
   when you have companions.
 - **Gold:** `goldPerLevel` × the level being learned (default 15: level 1 = 15, level 3 = 45), paid once when a level is started.
-- **TU:** level 1 = **50 TU**; each later level = **5 × the level** (level 2 = 10, level 5 = 25). A character holds at most 24 TU,
-  so each session puts in as much TU as they have, and the first level takes several visits.
+- **TU:** **10 × the level** being learned (level 1 = 10, level 2 = 20, level 5 = 50). A character holds only so much TU,
+  so each session puts in as much TU as they have, and higher levels take several visits.
+- **Only trained levels count.** The level being learned is the one after the character's *trained* level. Levels from
+  classes, gear, party talents and potions are **bonus levels** stacked on top: they don't change what training costs
+  (a Warrior with Butchering 1 from Field Dressing still learns trained level 1 for 10 TU).
+- **No cap:** skills have no maximum level, and any trainer can teach every level.
 - **Progress** is saved per character and skill. Any trainer of that skill can carry it on, and it shows on the
-  character's **Skills** tab with a progress bar ("Training level 1: 24/50 TU"), even before level 1.
-- `maxLevel` (default 5) is the highest level that trainer can teach. A skill's own `maxLevel` still applies.
+  character's **Skills** tab with a progress bar ("Training level 2: 12/20 TU"), even before level 1.
+- **Using a skill:** any level, trained or bonus, lets a character use it. A Fishhook Ring alone (Fishing +1) lets
+  someone fish.
 
 **Greenwood Village's trainers** each have their own encounter (weight 1 each, so one turns up now and then):
 
@@ -2292,6 +2297,18 @@ in `src/engine/party.js` and `src/engine/companions.js`.
 - **Free:** with a `faction`, once the party is `freeAt` (default Honored) or better with it, the companion joins for
   free and stays while that lasts (a contract that runs out while you're that friendly turns into this).
 - **Permanent:** the effect `{ "type": "gainCompanion", "companion": "bram" }` (e.g. the end of a quest chain).
+- **Every hireable companion has a (very hard) way to join for good** (design rule: Bram is the easy starter, the rest
+  take a long grind). Give the companion an **NPC of the same id** with `"offersQuests"`: talking to them at the
+  tavern then also shows **📜 Quests**. `"freeHint"` on the template is shown on the hire screen until they join.
+  Each chain is three quests: the first needs **Honored** with a faction, the last **Close Ally**, and the last one
+  completes by itself (`autoComplete`) when its boss falls, so it works even with them along on a contract.
+
+  | Companion | Faction | 1 (Honored) | 2 | 3 (Close Ally) → joins for good |
+  |---|---|---|---|---|
+  | Wren (Rusty Flagon) | Greenwood Village | Pale Tracks: the Pale Hart ×3 | The Wolf-King's Pelt: Bloodmane, Hungry Alpha ×5 (Wolf Winter) | The Stag Who Watches: the Grey Stag (Deepwood, dawn, Rootbound stirring) |
+  | Kestrel (Sword & Stein) | Adventurers' Guild | Good Company: Black Lantern Hesper, the Brood Mother | Below the Crown: the Pale King of the Sewers ×3 | A Shot Worth Taking: the Glass Wyrm |
+  | Brother Anselm (Sword & Stein) | Radiant Order | Alms for the Order: 1,000 gold | The Drowned Bell: the Drowned Bell-Ringer ×2 | The Last Hymn: the Choir's First Voice (Hollow Crown) |
+  | Bosun Tarry (the Barnacle) | Merchant's Guild | Settling the Tab: 1,500 gold | Saltbones' Colours: Captain Saltbones ×3 | What Took the Mary Anne: the Abyssal Child (sea caves) |
 - **Falling:** a companion who falls is never Dead: it is carried back to its **home** (`"home"`, else its tavern, else
   where it joined), healed, and waits there. At that place it shows in the sidebar (⏳ Waiting to rejoin) with a
   **🤝 Rejoin** button, free (a hired one while its contract runs; the contract keeps ticking). Menu → 👥 Party lists
@@ -3458,7 +3475,7 @@ Moon Dust); new races **cat** (Pounce) and **boar** (Tusk Charge). Pet monsters:
 **Timebending** (`skills/core.json`) is a passive skill. Each level gives the character who has it +1 TU a day and +1 to their TU cap.
 - How it works: `syncParty` stores the level on the character as `tuBonus`. `time.js` uses `tuMaxOf(pc)` (30 + bonus) and `msPerTuOf(pc)` (a game day ÷ (6 + bonus)), so a game day earns 6 + bonus TU.
 - The skill can't be taught by trainers. It comes only from the class and from gear.
-- **`"gearGrants": true`** on a skill means gear `skillBonuses` count even for a character who has never learned it. Without it, gear bonuses only apply to known skills.
+- Gear `skillBonuses` always count, for every skill, even for a character who has never trained it.
 
 **Items** (Timebending +1 each, in different slots, so they stack):
 | Item | Slot | Other bonuses | Source |

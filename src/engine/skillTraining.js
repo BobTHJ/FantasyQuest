@@ -1,16 +1,16 @@
 // Skill trainers: NPCs who teach skills for gold and the character's time (TU).
 //
-// On an NPC: "teachesSkills": { "skills": ["skinning", "butchering"], "goldPerLevel": 15, "maxLevel": 5,
+// On an NPC: "teachesSkills": { "skills": ["skinning", "butchering"], "goldPerLevel": 15,
 //   "conditions": [ … ], "lockedText": "…" }   optional: they only teach once the conditions hold (e.g. a quest is done)
 //   skills        what they teach
 //   goldPerLevel  gold for each level = goldPerLevel × the level being learned (default 15: level 1 = 15, level 3 = 45)
-//   The level being learned is the one after the character's current level, counting levels from classes too
-//   (a Warrior with Butchering 1 from Field Dressing learns level 2); each finished level adds 1 trained level.
-//   maxLevel      the highest level they can teach (default 5; a master could teach more)
+//   The level being learned is the one after the character's TRAINED level. Levels from classes, gear, potions and
+//   buffs are bonus levels stacked on top: they don't change what training costs (a Warrior with Butchering 1 from
+//   Field Dressing still learns trained level 1 first). Training has no cap: any trainer teaches every level.
 //
-// Learning a level costs TU too: level 1 = 50 TU, after that 5 × the level (level 2 = 10, level 5 = 25). A character
-// holds at most 24 TU, so the first level takes several sessions: each session puts in as much TU as the character has,
-// up to what's still needed. The gold is paid once, when a level is started. Progress is kept per character and skill
+// Learning a level costs TU too: 10 × the level (level 1 = 10, level 2 = 20, level 5 = 50). A character holds only so
+// much TU, so higher levels take several sessions: each session puts in as much TU as the character has, up to what's
+// still needed. The gold is paid once, when a level is started. Progress is kept per character and skill
 // (pc.skillTraining = { skillId: { level, paid } }), so any trainer of that skill can carry on where another left off.
 // When the TU is all paid, the character learns the level.
 
@@ -20,13 +20,11 @@ import { skillLevel } from './skills.js';
 import { accrueTime, spendTu } from './time.js';
 import { mainCurrency, formatPrice } from './shop.js';
 
-export const FIRST_LEVEL_TU = 50;
-export const TU_PER_LEVEL = 5;
+export const TU_PER_LEVEL = 10;
 export const DEFAULT_GOLD_PER_LEVEL = 15;
-export const DEFAULT_TRAINER_MAX = 5;
 
-/** TU needed to learn `level` (level 1 = 50, then 5 × level). */
-export const trainingTu = (level) => (level <= 1 ? FIRST_LEVEL_TU : TU_PER_LEVEL * level);
+/** TU needed to learn trained level `level`: 10 × the level. */
+export const trainingTu = (level) => TU_PER_LEVEL * Math.max(1, level);
 
 /** The skill-teaching settings of an NPC, or null. */
 export function teacherOf(db, npcId) {
@@ -47,27 +45,21 @@ export function trainingOptions(db, state, pc, npcId) {
   const currency = mainCurrency(db);
   const have = state.inventory?.[currency] ?? 0;
   const perLevel = Number(t.goldPerLevel ?? DEFAULT_GOLD_PER_LEVEL);
-  const cap = Number(t.maxLevel ?? DEFAULT_TRAINER_MAX);
   accrueTime(pc);
   return t.skills.filter((id) => db.skills?.[id]).map((id) => {
     const sl = skillLevel(db, pc, id);
     const learned = sl.learned;
-    const skillMax = Math.floor(Number(db.skills[id].maxLevel ?? 0));
-    // Levels the character already has from training AND classes (e.g. a Warrior's Field Dressing gives Butchering 1),
-    // so a trainer teaches the next level up, not one they already have. Gear bonuses don't count: they come and go.
-    const current = skillMax > 0 ? Math.min(skillMax, sl.learned + sl.classes) : sl.learned + sl.classes;
+    // Only trained levels count: class, gear and potion levels are bonuses on top.
     const prog = trainingOf(pc)[id];
-    // Training started before a class gave levels (or under the old rule) carries on toward the next level up.
-    const level = prog ? Math.max(prog.level, current + 1) : current + 1;
+    const level = learned + 1;
     const tu = trainingTu(level);
-    const paid = prog?.paid ?? 0;
+    // Training started under an older rule carries its TU over (never past what this level needs).
+    const paid = Math.min(prog?.paid ?? 0, tu);
     const goldPaid = Boolean(prog);
     const gold = perLevel * level;
     let reason = null;
     if (t.conditions?.length && !checkAll(state, t.conditions, { db })) reason = t.lockedText ?? `${label(db.npcs[npcId], npcId)} won't teach this yet.`;
     else if (pc.dead) reason = `${pc.name ?? 'They'} can't train while Dead.`;
-    else if (!prog && level > cap) reason = `${label(db.npcs[npcId], npcId)} can't teach beyond level ${cap}.`;
-    else if (!prog && skillMax > 0 && level > skillMax) reason = 'Already mastered.';
     else if (!goldPaid && have < gold) reason = `Not enough ${label(db.items?.[currency], currency)} (${formatPrice(db, gold, currency)}).`;
     else if (Math.floor(pc.tu ?? 0) < 1) reason = 'No TU left. TU come back over time (1 per hour).';
     return { skill: id, learned, level, tu, paid, gold, goldPaid, currency, reason };
@@ -92,6 +84,7 @@ export function trainSkill(ctx, pc, npcId, skillId, amount = null) {
     ctx.log(`${who} pays ${formatPrice(db, opt.gold, opt.currency)} to start learning ${name} level ${opt.level}.`, 'system', { kind: 'items', id: opt.currency });
   }
   const prog = pc.skillTraining[skillId];
+  prog.level = opt.level; prog.paid = opt.paid;
   const need = opt.tu - prog.paid;
   const want = amount == null ? Infinity : Math.max(1, Math.floor(Number(amount) || 1));
   const pay = Math.min(Math.floor(pc.tu ?? 0), need, want);
@@ -99,7 +92,7 @@ export function trainSkill(ctx, pc, npcId, skillId, amount = null) {
   prog.paid += pay;
   discover(ctx, 'skills', skillId, { quiet: true });
   if (prog.paid >= opt.tu) {
-    (pc.skills ??= {})[skillId] = skillLevel(db, pc, skillId).learned + 1; // one more trained level on top of class levels
+    (pc.skills ??= {})[skillId] = opt.level; // one more trained level (bonus levels stack on top)
     delete pc.skillTraining[skillId];
     if (!Object.keys(pc.skillTraining).length) delete pc.skillTraining;
     const lv = skillLevel(db, pc, skillId).total;

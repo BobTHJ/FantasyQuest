@@ -515,7 +515,7 @@ export function validate(db, { onRef = null } = {}) {
     const at = where(s);
     if (s.type !== undefined && !SKILL_TYPES[s.type]) errors.push(`${at}: unknown skill type "${s.type}" (use: ${Object.keys(SKILL_TYPES).join(', ')})`);
     if (s.tu !== undefined && !(typeof s.tu === 'number' && s.tu >= 0)) errors.push(`${at}: "tu" should be a number, 0 or more`);
-    if (s.maxLevel !== undefined && !(Number.isInteger(s.maxLevel) && s.maxLevel >= 0)) errors.push(`${at}: "maxLevel" should be a whole number (0 = unlimited)`);
+    if (s.maxLevel) warnings.push(`${at}: "maxLevel" is no longer used (skills have no level cap)`);
     if ((s.type ?? 'other') === 'other') {
       if (!s.use?.effects?.length) warnings.push(`${at}: an "other" skill needs "use": { "effects": [...] } to do anything`);
       for (const e of s.use?.effects ?? []) {
@@ -752,7 +752,7 @@ export function validate(db, { onRef = null } = {}) {
       const tat = `${where(npc)} › teachesSkills`;
       if (!Array.isArray(t?.skills) || !t.skills.length) errors.push(`${tat}: needs a list of "skills"`);
       for (const id of Array.isArray(t?.skills) ? t.skills : []) ref(tat, 'skills', id);
-      for (const k of ['goldPerLevel', 'maxLevel']) if (t?.[k] !== undefined && !(typeof t[k] === 'number' && t[k] >= 0)) errors.push(`${tat}: "${k}" should be a number`);
+      for (const k of ['goldPerLevel']) if (t?.[k] !== undefined && !(typeof t[k] === 'number' && t[k] >= 0)) errors.push(`${tat}: "${k}" should be a number`);
     }
     const shop = npc.shop;
     if (shop === undefined) continue;

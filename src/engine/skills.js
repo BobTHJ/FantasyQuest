@@ -3,14 +3,14 @@
 // ============================================================================
 //
 // A skill (content/skills/):
-//   { "id": "foraging", "name": "Foraging", "icon": "🌿", "type": "gathering", "tu": 1, "maxLevel": 0 }
-//   type: gathering | combatGathering | crafting | other | passive (always on, e.g. Leadership; see party.js).  tu = TU per use (default 1). maxLevel 0 = unlimited.
+//   { "id": "foraging", "name": "Foraging", "icon": "🌿", "type": "gathering", "tu": 1 }
+//   type: gathering | combatGathering | crafting | other | passive (always on, e.g. Leadership; see party.js).  tu = TU per use (default 1). No level cap.
 //
 // Skill level = levels learned (skill potions: effect { "type": "learnSkill", "skill": "alchemy" }; learning a
 // skill again raises its level) + levels from class abilities ("skills": [{ "skill": "foraging", "levels": 1 }],
-// × times received) + gear bonuses ("skillBonuses": { "foraging": 1 }; only for skills the character knows, unless the
-// skill has "gearGrants": true) + buffs ("skillBonuses" on a buff definition, e.g. a skill potion's 24-hour +1: these
-// count even for a skill the character doesn't know, so they can use it while the buff lasts).
+// × times received) + gear and party-talent bonuses ("skillBonuses": { "foraging": 1 }) + buffs ("skillBonuses" on a
+// buff definition, e.g. a skill potion's 24-hour +1). Any level, trained or bonus, lets a character use the skill.
+// Only trained levels count toward training costs (skillTraining.js).
 //
 // GATHERING: locations and story encounters can be gathering points:
 //   "gathering": [{ "skill": "foraging", "table": "forest_forage", "rolls": 1, "extraRollChance": 0.1, "tu": 1, "minLevel": 1,
@@ -101,8 +101,7 @@ export function skillLevel(db, pc, skillId) {
       for (const s of ability.skills ?? []) if (s.skill === skillId) classes += Number(s.levels ?? 1) * times;
     }
   }
-  const max = Math.floor(Number(db.skills?.[skillId]?.maxLevel ?? 0));
-  const base = max > 0 ? Math.min(max, learned + classes) : learned + classes;
+  const base = learned + classes; // skills have no level cap
   // Buffs with "skillBonuses" (skill potions): always count, known skill or not, until they run out.
   let buff = 0;
   const now = Date.now();
@@ -111,9 +110,8 @@ export function skillLevel(db, pc, skillId) {
     buff += Number(db.buffs?.[b?.id]?.skillBonuses?.[skillId] ?? 0) * Math.max(1, Number(b?.stacks ?? 1));
   }
   let gear = 0;
-  // Gear bonuses count only for skills the character knows (a buff counts), unless the skill says gear can grant it
-  // ("gearGrants": true).
-  if (base > 0 || buff > 0 || db.skills?.[skillId]?.gearGrants) {
+  // Gear and party talents always count: any level in a skill, trained or bonus, lets a character use it.
+  {
     for (const id of Object.values(pc?.equipment ?? {})) gear += Number(db.items?.[id]?.skillBonuses?.[skillId] ?? 0);
     for (const t of pc?.talents ?? []) gear += Number(db.talents?.[t]?.skillBonuses?.[skillId] ?? 0); // party talents
   }
@@ -129,12 +127,9 @@ export function knownSkills(db, pc) {
 export function learnSkill(ctx, pc, skillId, levels = 1) {
   const skill = ctx.db.skills?.[skillId];
   if (!skill) return;
-  const max = Math.floor(Number(skill.maxLevel ?? 0));
   const before = skillLevel(ctx.db, pc, skillId);
-  let n = Math.max(1, Math.floor(Number(levels) || 1));
-  if (max > 0) n = Math.min(n, max - (before.learned + before.classes));
+  const n = Math.max(1, Math.floor(Number(levels) || 1));
   const name = label(skill, skillId);
-  if (n <= 0) { ctx.log(`${pc.name} has already mastered ${name}.`, 'system', { kind: 'skills', id: skillId }); return; }
   (pc.skills ??= {})[skillId] = before.learned + n;
   discover(ctx, 'skills', skillId, { quiet: true });
   const now = skillLevel(ctx.db, pc, skillId).total;
