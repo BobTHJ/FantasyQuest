@@ -3265,15 +3265,17 @@ the party) with **no outside healing** (`"noOutsideHealing": true`: no healing i
   Harbour Hold, Slowed), Quillon the Quick (elf boxer: Hummingbird Jabs), Mother Ogg (huge: Hammer-Fist, Sundered),
   Tobias the Rat (dirty: Gutter Knee, Off Balance), Brother Halvard (dwarf monk: Stone Breath heals and Stone Skin).
   Simulated, a level-5 fighter beats them 48–68% of the time.
-- Once all five are beaten, **Iron-Jaw Hesk** joins the pool (one day in six): a level-8 **boss** (Hesk's Haymaker:
-  heavy, Dazed and Prone; Iron Jaw; Roar…) with `"hpMultiplier": 2` (a one-on-one boss: a creature's own
-  `hpMultiplier` replaces its rank's ×5). Pays 300. Simulated: level 7 28%, level 8 ~53%, level 9 75%.
-- After the first win over Hesk, a **challenge bout** against him each day (50 → 300, +150), with the day's rule
-  (`dailyPick` of 6): **Bad Water** (no healing works on the fighter), **Chained** (−10 AGI), **Toe to Toe** (no ranged
-  attacks), **Silence** (no spells), **Blindfolded** (−15% hit, −6 PER), **Hesk's Crowd** (Hesk +2 damage, +5% crit).
-  Battle rules: `"startBuffs": [{ "buff", "side": "player" | "enemy" }]` and `"bannedTags": ["Ranged", "Spell"]` (the
-  party's cards and items with those tags; "Ranged" also stops a ranged weapon's basic attack). Winning under all six:
-  the **Undisputed** achievement (500 gold).
+- Once all five are beaten, **Iron-Jaw Hesk** joins the pool (one day in six): a level-8 **boss** with the full ×5 boss
+  HP (Hesk's Haymaker: heavy, Dazed and Prone; Iron Jaw; Roar…). Pays 300. A long-term goal: simulated one on one, a
+  level-8 fighter never wins, level 10 about 10%, level 12 about 27%, level 14 about 63%. (A creature may set its own
+  `"hpMultiplier"` to replace its rank's; Hesk doesn't.)
+- After Hesk's first fall, a **house rule** applies to **every bout** each day (`"dailyRules"` on each bout, key
+  `pit_challenge`, picked by the day; the board shows it): **Bad Water** (no healing works on the fighter), **Chained**
+  (−10 AGI), **Toe to Toe** (no ranged attacks), **Silence** (no spells), **Blindfolded** (−15% hit, −6 PER), **The
+  Crowd's Pick** (the house fighter +2 damage, +5% crit). Battle rules: `"startBuffs": [{ "buff", "side": "player" |
+  "enemy" }]` and `"bannedTags": ["Ranged", "Spell"]` (the party's cards and items with those tags; "Ranged" also stops a
+  ranged weapon's basic attack); a daily rule can carry its own `"onVictory"`. Beating Hesk under each of the six (he
+  must be the day's champion on a day with that rule) earns **Undisputed** (500 gold): a very long grind by design.
 - Isaborne Trade District → Market Square (Hannelore), City Garrison (Wanted Posters); the Guild Hall → the Sword & Stein (Big Mags, Guild Register, Kestrel, Brother Anselm).
 - Isaborne Docks → Bait Shack (Barnaby Hook), Warehouse Nine Door.
 - Sea Caves → Tunnel Mouth (Smugglers' Tunnel), Weed Curtain (Drowned Grotto gate).

@@ -481,6 +481,8 @@ export const KIND_FIELDS = {
       help: 'Buffs or debuffs everyone on a side ("player" or "enemy") starts the fight with: a rule of the fight (chained, blindfolded, the crowd behind the enemy).' },
     { key: 'bannedTags', label: 'Banned card tags', type: 'json', rows: 1, placeholder: '["Ranged", "Spell"]', showIf: (e) => e.type === 'battle',
       help: 'The party can\'t use cards or items with these tags (Ranged, Spell, Heal, Area…). "Ranged" also stops a ranged weapon\'s basic attack.' },
+    { key: 'dailyRules', label: 'Daily rules', type: 'json', rows: 3, placeholder: '{ "key": "pit_challenge", "conditions": [], "options": [{ "name": "Chained", "about": "−10 AGI", "startBuffs": [{ "buff": "pit_chained", "side": "player" }], "bannedTags": [], "onVictory": [] }] }', showIf: (e) => e.type === 'battle',
+      help: 'While the conditions hold, one option is the rule of the day (the same all day for every encounter with the same key): its start buffs, banned tags and extra on-victory effects apply.' },
     { key: 'challenge', label: 'Challenge battle', type: 'bool', showIf: (e) => e.type === 'battle',
       help: 'Training bouts, arena matches, PvP: when it ends everyone is restored to how they were before (HP, MP, buffs, nobody Dead). XP and On victory / On defeat still apply; no loot, kills, reputation or gear wear, and losing doesn\'t send the party Home.' },
     effects('onVictory', 'On victory', 'Applied when the player wins (monster rewards are given separately). ', (e) => e.type === 'battle'),

@@ -22,7 +22,7 @@ import { discover, label } from './effects.js';
 import { newChallenge, statDifficulty } from './storyChallenge.js';
 import { describeThreat, generateMonsters } from './threat.js';
 import { rankOf } from './combat/rules.js';
-import { checkAll } from './conditions.js';
+import { checkAll, dailyPickOf } from './conditions.js';
 
 const hasArt = (entry) => Boolean(entry?.image || entry?.icon);
 
@@ -129,10 +129,14 @@ export const encounterTypes = {
       const many = spawns.length + npcs.length > 1;
       const intro = (enc.challenge ? `${names.join(', ')} ${many ? 'square' : 'squares'} off against {party}.` : `${names.join(', ')} ${many ? 'attack' : 'attacks'}!`)
         + (waves.length ? ` More are coming behind them: ${waves.length + 1} waves in all.` : '');
+      // "dailyRules": { "key", "conditions"?, "options": [{ "name", "about", "startBuffs"?, "bannedTags"?, "onVictory"? }] }:
+      // while the conditions hold, one option is the rule of the day (the same all day for every encounter sharing the key).
+      const rule = enc.dailyRules?.options?.length && checkAll(ctx.state, enc.dailyRules.conditions ?? [], { db })
+        ? enc.dailyRules.options[dailyPickOf(ctx.state, enc.dailyRules.key ?? enc.id, enc.dailyRules.options.length)] : null;
       const helpers = [...new Set(allyList(enc, ctx.state, db))].filter((id) => db.monsters?.[id]).map((id) => label(db.monsters[id], id));
       const side = helpers.length ? ` ${helpers.join(', ')} ${helpers.length > 1 ? 'fight' : 'fights'} beside {party}.` : '';
       return {
-        text: (enc.text ? `${enc.text}\n${intro}` : intro) + side,
+        text: (enc.text ? `${enc.text}\n${intro}` : intro) + side + (rule ? `\n📋 Today's rule: ${rule.name}${rule.about ? ` (${rule.about})` : ''}.` : ''),
         icon: npcs.length ? { kind: 'npcs', id: npcs[0] } : { kind: 'monsters', id: ids[0] },
         effects: [...new Set(ids)].map((id) => ({ type: 'discover', kind: 'monsters', id })),
         battle: {
@@ -142,8 +146,9 @@ export const encounterTypes = {
           challenge: Boolean(enc.challenge),
           ...(enc.duel ? { duel: true } : {}), // one on one: the player picks the fighter (game.js)
           ...(enc.noOutsideHealing ? { noOutsideHealing: true } : {}),
-          ...(enc.startBuffs?.length ? { startBuffs: enc.startBuffs } : {}), // [{ buff, side: player | enemy }]
-          ...(enc.bannedTags?.length ? { bannedTags: enc.bannedTags } : {}), // e.g. ["Ranged", "Spell"]
+          ...(enc.startBuffs?.length || rule?.startBuffs?.length ? { startBuffs: [...(enc.startBuffs ?? []), ...(rule?.startBuffs ?? [])] } : {}), // [{ buff, side: player | enemy }]
+          ...(enc.bannedTags?.length || rule?.bannedTags?.length ? { bannedTags: [...(enc.bannedTags ?? []), ...(rule?.bannedTags ?? [])] } : {}), // e.g. ["Ranged", "Spell"]
+          ...(rule?.onVictory?.length ? { ruleOnVictory: rule.onVictory } : {}),
           allies: allyList(enc, ctx.state, db),
           waves,
         },

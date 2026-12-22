@@ -172,7 +172,7 @@ export function itemHeals(item) {
  * "bannedTags": ["Ranged", "Spell"]: the party can't use cards or items with these tags (actionTags.js); "Ranged" also
  * stops a ranged weapon's basic attack.
  */
-export function startBattle(ctx, { monsters = [], foes: extra = [], allies: helpers = [], encounterId, threat = null, challenge = false, waves = [], duel = null, noOutsideHealing = false, startBuffs = [], bannedTags = [] }) {
+export function startBattle(ctx, { monsters = [], foes: extra = [], allies: helpers = [], encounterId, threat = null, challenge = false, waves = [], duel = null, noOutsideHealing = false, startBuffs = [], bannedTags = [], ruleOnVictory = null }) {
   const { state, db } = ctx;
   // A challenge battle (training bouts, arena matches, PvP): when it ends, every character is put back exactly as they
   // were before it started, so record the party now.
@@ -283,7 +283,7 @@ export function startBattle(ctx, { monsters = [], foes: extra = [], allies: help
   noteStances(state, combatants);
   for (const c of combatants) c.ap = randAp(c.derived.initiative);
   state.battle = { round: 1, combatants, engaged: [], encounterId, turn: null, threat, ...(duel ? { duel } : {}), ...(noOutsideHealing ? { noOutsideHealing: true } : {}),
-    ...(bannedTags.length ? { bannedTags: [...bannedTags] } : {}) };
+    ...(bannedTags.length ? { bannedTags: [...bannedTags] } : {}), ...(ruleOnVictory?.length ? { ruleOnVictory } : {}) };
   for (const sb of startBuffs ?? []) for (const c of combatants) {
     if ((sb.side ?? 'player') !== c.side || !db.buffs?.[sb.buff]) continue;
     addBuff(db, c.buffs, sb.buff, 1);
@@ -702,6 +702,7 @@ function finish(ctx, outcome) {
     }
     recordWin(db, state, battle.encounterId); // quest "win" goals
     applyEffects(ctx, db.encounters[battle.encounterId]?.onVictory);
+    applyEffects(ctx, battle.ruleOnVictory); // the day's rule's own reward (encounters.js "dailyRules")
     companionBattleSpoils(ctx, fought.filter((x) => x.c.hp > 0).map((x) => x.who)); // companions may find gear (companions.js)
   } else if (outcome === 'escape') {
     ctx.log(partySize(state) > 1 ? 'The party gets away.' : `${leaderOf(state).name} gets away.`, 'system');
