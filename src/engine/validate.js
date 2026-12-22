@@ -229,6 +229,7 @@ export function validate(db, { onRef = null } = {}) {
       }
       const dmg = c.attack?.damage;
       if (dmg && !(Array.isArray(dmg) && dmg.length === 2 && dmg[0] <= dmg[1])) errors.push(`${where(c)}: attack damage should be [min, max]`);
+      if (c.hpMultiplier !== undefined && !(Number(c.hpMultiplier) > 0)) errors.push(`${where(c)}: "hpMultiplier" should be a number above 0 (it replaces the rank's ×1 / ×2 / ×5 HP)`);
       if (c.rank !== undefined && !MONSTER_RANKS[c.rank]) errors.push(`${where(c)}: unknown rank "${c.rank}" (use: ${Object.keys(MONSTER_RANKS).join(', ')})`);
       if (c.hp !== undefined) warnings.push(`${where(c)}: "hp" is no longer used (Max HP = Constitution); set "constitution" instead`);
     }

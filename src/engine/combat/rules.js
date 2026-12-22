@@ -243,6 +243,9 @@ export function creatureSheet(entry, { rng, level } = {}) {
   if (entry._raceBonuses) addBonuses(sheet, entry._raceBonuses); // its race's bonuses
   if (entry.bonuses) addBonuses(sheet, entry.bonuses); // a monster's/NPC's own combat bonuses (crit chance, dodge…)
   if (rank.multiplier !== 1) { sheet.hpMultiplier = rank.multiplier; sheet.mpMultiplier = rank.multiplier; }
+  // A creature's own "hpMultiplier" replaces its rank's (a one-on-one boss, like the Pit's champion, needs far less
+  // than a boss built for a whole party).
+  if (Number(entry.hpMultiplier) > 0) sheet.hpMultiplier = Number(entry.hpMultiplier);
   return sheet;
 }
 

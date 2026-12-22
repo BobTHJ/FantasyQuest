@@ -14,6 +14,7 @@ import { monsterLootCalls } from '../loot.js';
 import { homecomingBlocker } from './homecoming.js';
 import { activeBuffs, gearSheet, playerSheet } from '../gear.js';
 import { addBuff, grantedBuffs, isGranted, tickBuffs } from '../buffs.js';
+import { actionTags, itemTags } from './actionTags.js';
 import { refreshCombatant } from './combatant.js';
 import { ACTIONS, isActive, isEngaged, performSpecial, specialTargets, whyUnavailable } from './actions.js';
 import { behaviorsOf, chooseByBehaviors, companionBehaviorsOf, DEFAULT_BEHAVIORS } from './behaviors.js';
@@ -29,7 +30,7 @@ import { applyUseEffects } from './useItem.js';
 import { actionCost, creatureSheet, derive, rankOf, COMBAT_MP_REGEN_SHARE, DEFAULT_ATTACK, DEFEAT_HP_FRACTION, randAp } from './rules.js';
 import { random } from '../rng.js';
 import { awardBattleXp, characterOf } from './experience.js';
-import { companionFalls, leaderOf, livingPcs, petIdsOf, memberByKey, mountOf, partyCompanions, partyPcs, partySize, petMonster, reviveAll, homeLocation } from '../party.js';
+import { companionFalls, leaderOf, livingPcs, petIdsOf, memberByKey, mountOf, partyCompanions, partyPcs, partySize, pcKey, petMonster, reviveAll, homeLocation } from '../party.js';
 import { companionBattleSpoils } from '../companions.js';
 import { dismount, syncMounts } from './actions.js';
 import { PROC_EFFECTS, triggerProcs } from './procs.js';
@@ -156,7 +157,22 @@ function nextWave(ctx, battle) {
   for (const c of foes) triggerProcs(ctx, battle, c, 'battleStart', null);
 }
 
-export function startBattle(ctx, { monsters = [], foes: extra = [], allies: helpers = [], encounterId, threat = null, challenge = false, waves = [] }) {
+/** Does an item heal (or revive)? Such items are "outside healing", banned in a fight with "noOutsideHealing". */
+export function itemHeals(item) {
+  const walk = (n) => (Array.isArray(n) ? n.some(walk) : n && typeof n === 'object'
+    ? ['heal', 'restoreHp', 'revive', 'regen'].includes(n.type) || Object.values(n).some(walk) : false);
+  return walk(item?.use?.effects ?? []);
+}
+
+/**
+ * Start a battle. "duel": a party key ('p' or 'pc:<id>'): a one-on-one fight: only that PC fights (no pets, NPC
+ * companions, escorts, summoned or helping creatures); losing knocks them out (1 HP) instead of felling the party.
+ * "noOutsideHealing": items that heal can't be used (the fighter's own abilities and gear still work).
+ * "startBuffs": [{ "buff": "pit_chained", "side": "player" | "enemy" }]: buffs everyone on that side starts with.
+ * "bannedTags": ["Ranged", "Spell"]: the party can't use cards or items with these tags (actionTags.js); "Ranged" also
+ * stops a ranged weapon's basic attack.
+ */
+export function startBattle(ctx, { monsters = [], foes: extra = [], allies: helpers = [], encounterId, threat = null, challenge = false, waves = [], duel = null, noOutsideHealing = false, startBuffs = [], bannedTags = [] }) {
   const { state, db } = ctx;
   // A challenge battle (training bouts, arena matches, PvP): when it ends, every character is put back exactly as they
   // were before it started, so record the party now.
@@ -171,7 +187,7 @@ export function startBattle(ctx, { monsters = [], foes: extra = [], allies: help
     }
   }
   // The party: every living PC, then the pets of the party's PCs (a dead PC's pet still fights).
-  const pcs = livingPcs(state).map((pc) => {
+  const pcs = livingPcs(state).filter((pc) => !duel || pcKey(pc) === duel).map((pc) => {
     const main = pc === state.player;
     const c = combatant(db, main ? 'p' : `pc:${pc.id}`, 'player', 'player', main ? 'player' : pc.id, gearSheet(db, pc), pc.name, activeBuffs(db, pc));
     c.controlled = true;
@@ -183,7 +199,7 @@ export function startBattle(ctx, { monsters = [], foes: extra = [], allies: help
     c.mp = Math.min(pc.mp, c.maxMp);
     return c;
   });
-  const pets = partyPcs(state).flatMap((pc) => petIdsOf(pc).map((id) => [pc, state.pets?.[id]])).flatMap(([pc, pet]) => {
+  const pets = duel ? [] : partyPcs(state).flatMap((pc) => petIdsOf(pc).map((id) => [pc, state.pets?.[id]])).flatMap(([pc, pet]) => {
     const m = pet && !pet.dead && petMonster(db, pet);
     if (!m) return [];
     const c = combatant(db, `pet:${pet.id}`, 'player', 'monsters', m.id, gearSheet(db, pet), pet.name, activeBuffs(db, pet));
@@ -202,7 +218,7 @@ export function startBattle(ctx, { monsters = [], foes: extra = [], allies: help
   });
 
   // NPC companions (party.js): party characters the game runs, on their own behaviors (the player can't change them).
-  const npcCompanions = partyCompanions(state).filter((pc) => !pc.dead).map((pc) => {
+  const npcCompanions = partyCompanions(state).filter((pc) => !pc.dead && !duel).map((pc) => {
     const c = combatant(db, `pc:${pc.id}`, 'player', 'player', pc.id, gearSheet(db, pc), pc.name, activeBuffs(db, pc));
     c.npcCompanion = true;
     c.behaviors = companionBehaviorsOf(pc, db.companions?.[pc.template]);
@@ -218,7 +234,7 @@ export function startBattle(ctx, { monsters = [], foes: extra = [], allies: help
   const foes = makeFoes(db, monsters, extra);
 
   // NPCs travelling with the party (escort quests) fight beside you, controlled by the game. HP carries over between fights.
-  const allies = (state.party?.followers ?? []).filter((id) => db.npcs?.[id]).map((id, i) => {
+  const allies = (duel ? [] : state.party?.followers ?? []).filter((id) => db.npcs?.[id]).map((id, i) => {
     const npc = db.npcs[id];
     const ally = combatant(db, `a${i}`, 'player', 'npcs', id, creatureSheet(npc), npc.name ?? id, grantedBuffs(npc, { innate: true }));
     ally.gearTags = gearTagsOf(db, null, npc);
@@ -233,7 +249,7 @@ export function startBattle(ctx, { monsters = [], foes: extra = [], allies: help
   });
 
   // Called companions (the Call Companion skill): monsters fighting for the party for a few battles.
-  const companions = (state.party?.companions ?? []).filter((c) => db.monsters?.[c.id]).map((c, i) => {
+  const companions = (duel ? [] : state.party?.companions ?? []).filter((c) => db.monsters?.[c.id]).map((c, i) => {
     const m = db.monsters[c.id];
     const ally = combatant(db, `c${i}`, 'player', 'monsters', c.id, creatureSheet(m, { level: c.level }), `${m.name ?? c.id} (summoned)`, grantedBuffs(m, { innate: true }));
     ally.companion = true;
@@ -243,7 +259,7 @@ export function startBattle(ctx, { monsters = [], foes: extra = [], allies: help
   });
 
   // Monsters that fight beside the party in this one battle (a battle encounter's "allies"): the game controls them.
-  const helping = helpers.filter((id) => db.monsters?.[id]).map((id, i) => {
+  const helping = (duel ? [] : helpers).filter((id) => db.monsters?.[id]).map((id, i) => {
     const m = db.monsters[id];
     const ally = combatant(db, `h${i}`, 'player', 'monsters', id, creatureSheet(m), `${m.name ?? id} (ally)`, grantedBuffs(m, { innate: true }));
     ally.gearTags = gearTagsOf(db, null, m);
@@ -266,7 +282,15 @@ export function startBattle(ctx, { monsters = [], foes: extra = [], allies: help
   }
   noteStances(state, combatants);
   for (const c of combatants) c.ap = randAp(c.derived.initiative);
-  state.battle = { round: 1, combatants, engaged: [], encounterId, turn: null, threat };
+  state.battle = { round: 1, combatants, engaged: [], encounterId, turn: null, threat, ...(duel ? { duel } : {}), ...(noOutsideHealing ? { noOutsideHealing: true } : {}),
+    ...(bannedTags.length ? { bannedTags: [...bannedTags] } : {}) };
+  for (const sb of startBuffs ?? []) for (const c of combatants) {
+    if ((sb.side ?? 'player') !== c.side || !db.buffs?.[sb.buff]) continue;
+    addBuff(db, c.buffs, sb.buff, 1);
+    refreshCombatant(db, c);
+  }
+  if (duel) ctx.log(`🥊 One on one: ${pcs[0]?.name ?? 'the fighter'} fights alone${noOutsideHealing ? ', with no outside healing (no healing items)' : ''}.`, 'system');
+  else if (noOutsideHealing) ctx.log("No outside healing: healing items can't be used in this fight.", 'system');
   if (waves.length) Object.assign(state.battle, { waves: waves.map((w) => [...w]), wave: 1, waveCount: waves.length + 1 });
   if (snapshot) {
     state.battle.challenge = snapshot;
@@ -315,6 +339,8 @@ export function playerOptions(battle, db, state = null, who = null) {
     for (const id of Object.keys(state.inventory ?? {})) {
       const item = db.items?.[id];
       if (!usableIn(item, true) || item.type === 'gear' || inventoryCharges(db, state, id).usable <= 0) continue;
+      if (battle.noOutsideHealing && itemHeals(item)) continue; // no outside healing
+      if (battle.bannedTags?.length && itemTags(db, item).some((t) => battle.bannedTags.includes(t))) continue;
       for (const t of itemTargets(item)) out.push({ action: `item:inv:${id}`, target: t?.uid ?? null, label: `${item.name ?? id}${t ? ` → ${t.name}` : ''}`, cost: item.use.cost ?? USE_COST, item: id, name: item.name ?? id, targetName: t?.name ?? null });
     }
     for (const [slotId, id] of Object.entries(pc.equipment ?? {})) {
@@ -324,9 +350,11 @@ export function playerOptions(battle, db, state = null, who = null) {
     }
   }
   const seen = new Set();
+  const banned = actor.side === 'player' ? battle.bannedTags ?? [] : [];
   (actor.hand ?? []).forEach((id, i) => {
     const def = db?.actions?.[id];
     if (!def || seen.has(id)) return;
+    if (banned.length && actionTags(db, def).some((t) => banned.includes(t))) return; // a rule of this fight
     seen.add(id);
     const cost = actionCost({ cost: def.cost ?? 5, physical: def.physical }, actor.derived);
     for (const t of specialTargets(battle, actor, def)) {
@@ -336,6 +364,7 @@ export function playerOptions(battle, db, state = null, who = null) {
   for (const action of Object.values(ACTIONS)) {
     const cost = actionCost(action, actor.derived);
     if (action.available && !action.available(battle, actor)) continue;
+    if (action.id === 'attack' && banned.includes('Ranged') && actor.attack?.ranged) continue; // no ranged attacks
     if (action.choices) {
       // Shift: one option per stance it can change into.
       for (const id of action.choices(battle, actor, db)) {
@@ -603,6 +632,14 @@ function finish(ctx, outcome) {
 
   // Wear and tear: each piece of gear the party wore may break.
   rollBreakage(ctx, fought.map((x) => x.who));
+
+  // A lost one-on-one bout: the fighter is knocked out and carried off (1 HP), not killed; the party isn't beaten.
+  if (battle.duel && outcome === 'defeat') {
+    for (const { who } of fought) if (!who.isPet) { who.hp = Math.max(1, who.hp); delete who.dead; ctx.log(`${who.name} is knocked out and carried off, battered but alive.`, 'hurt'); }
+    awardBattleXp(ctx, battle);
+    applyEffects(ctx, db.encounters[battle.encounterId]?.onDefeat);
+    return;
+  }
 
   // Surviving allies keep their HP for the next fight.
   for (const ally of alliesOf(battle)) if (ally.hp > 0) (state.party.followerHp ??= {})[ally.id] = ally.hp;

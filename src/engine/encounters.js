@@ -93,6 +93,10 @@ export const encounterTypes = {
   //   "npcs": ["drill_instructor"]                    — NPC opponents (alone or alongside monsters).
   // Each defeated monster gives its "rewards"; winning also applies the encounter's "onVictory", losing its "onDefeat".
   // "challenge": true makes it a challenge battle: afterwards everyone is restored to how they were before (see battle.js).
+  // "duel": true: one on one: the player picks one PC to fight alone (no pets, companions or helpers); losing knocks them
+  // out (1 HP) rather than felling the party. "noOutsideHealing": true: no healing items in the fight.
+  // "startBuffs": [{ "buff": "pit_chained", "side": "player" }]: buffs a side starts with. "bannedTags": ["Spell"]: the
+  // party can't use cards or items with these tags (actionTags.js; "Ranged" also stops a ranged weapon's attack).
   battle: {
     refs: (enc) => [
       ...[...new Set([...monsterList(enc), ...(Array.isArray(enc.table) ? enc.table : []).map((r) => r.id), ...(enc.first ? [enc.first] : [])])].map((id) => ['monsters', id]),
@@ -136,6 +140,10 @@ export const encounterTypes = {
           foes: npcs.map((id) => ({ kind: 'npcs', id })),
           threat: gen ? { level: gen.threat, party: gen.partyLevel, text: describeThreat(gen.breakdown) } : null,
           challenge: Boolean(enc.challenge),
+          ...(enc.duel ? { duel: true } : {}), // one on one: the player picks the fighter (game.js)
+          ...(enc.noOutsideHealing ? { noOutsideHealing: true } : {}),
+          ...(enc.startBuffs?.length ? { startBuffs: enc.startBuffs } : {}), // [{ buff, side: player | enemy }]
+          ...(enc.bannedTags?.length ? { bannedTags: enc.bannedTags } : {}), // e.g. ["Ranged", "Spell"]
           allies: allyList(enc, ctx.state, db),
           waves,
         },

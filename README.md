@@ -3256,6 +3256,24 @@ The Dead don't count. Every random battle opens with its calculation, e.g. "⚖�
 - Isaborne Docks → the Shoreline (then Wren's Driftwood Hut, Gull Point Light, Smuggler's Cove).
 - Isaborne Palace District → Palace Gates (Courtly Favors board), Fencing Salle (Maestro Ilario; opens after Fezzin is first defeated).
 - Isaborne Slums → the Rusty Crow (Rocco), Silk's Back Room (Silk; a Slums discovery, distance 1; empty while she lies low).
+
+**The Pit** (the Slums, `slums_the_pit`; Knuckles Mallory runs it for Nestor). Bouts are **one on one** (`"duel": true`:
+the player picks which PC fights; no pets, companions or helpers; a loss knocks the fighter out at 1 HP instead of felling
+the party) with **no outside healing** (`"noOutsideHealing": true`: no healing items). One bout of each a day:
+- **Novice** (5 → 15 gold, +25 Nestor) and **Bruiser** (20 → 50, +50).
+- **Today's champion** (50 → 150, +100), one of five elites picked by the day (`dailyPick`): Brenna Saltjaw (grappler:
+  Harbour Hold, Slowed), Quillon the Quick (elf boxer: Hummingbird Jabs), Mother Ogg (huge: Hammer-Fist, Sundered),
+  Tobias the Rat (dirty: Gutter Knee, Off Balance), Brother Halvard (dwarf monk: Stone Breath heals and Stone Skin).
+  Simulated, a level-5 fighter beats them 48–68% of the time.
+- Once all five are beaten, **Iron-Jaw Hesk** joins the pool (one day in six): a level-8 **boss** (Hesk's Haymaker:
+  heavy, Dazed and Prone; Iron Jaw; Roar…) with `"hpMultiplier": 2` (a one-on-one boss: a creature's own
+  `hpMultiplier` replaces its rank's ×5). Pays 300. Simulated: level 7 28%, level 8 ~53%, level 9 75%.
+- After the first win over Hesk, a **challenge bout** against him each day (50 → 300, +150), with the day's rule
+  (`dailyPick` of 6): **Bad Water** (no healing works on the fighter), **Chained** (−10 AGI), **Toe to Toe** (no ranged
+  attacks), **Silence** (no spells), **Blindfolded** (−15% hit, −6 PER), **Hesk's Crowd** (Hesk +2 damage, +5% crit).
+  Battle rules: `"startBuffs": [{ "buff", "side": "player" | "enemy" }]` and `"bannedTags": ["Ranged", "Spell"]` (the
+  party's cards and items with those tags; "Ranged" also stops a ranged weapon's basic attack). Winning under all six:
+  the **Undisputed** achievement (500 gold).
 - Isaborne Trade District → Market Square (Hannelore), City Garrison (Wanted Posters); the Guild Hall → the Sword & Stein (Big Mags, Guild Register, Kestrel, Brother Anselm).
 - Isaborne Docks → Bait Shack (Barnaby Hook), Warehouse Nine Door.
 - Sea Caves → Tunnel Mouth (Smugglers' Tunnel), Weed Curtain (Drowned Grotto gate).

@@ -407,6 +407,18 @@ export function createGame(db, initialState, { onChange } = {}) {
 
     if (scene.battle) {
       state.scene = null;
+      // One on one: the player picks who fights (a single living PC just goes in).
+      if (scene.battle.duel) {
+        const fighters = livingPcs(state);
+        if (fighters.length > 1) {
+          state.scene = { encounterId: id, blocking: true, pendingDuel: scene.battle,
+            choices: fighters.map((pc) => ({ label: `${pc.name} fights`, duelist: pcKey(pc), echo: false })) };
+          ctx.log('Who steps in to fight, alone?', 'system');
+          return;
+        }
+        startBattle(ctx, { ...scene.battle, encounterId: id, duel: fighters[0] ? pcKey(fighters[0]) : 'p' });
+        return;
+      }
       startBattle(ctx, { ...scene.battle, encounterId: id });
       return;
     }
@@ -466,6 +478,13 @@ export function createGame(db, initialState, { onChange } = {}) {
       spendTu(payer, tu);
     }
     state.scene = null;
+    if (choice.duelist && scene.pendingDuel) { // the fighter for a one-on-one bout
+      const pc = memberByKey(state, choice.duelist)?.who;
+      ctx.log(`» ${pc?.name ?? 'The fighter'} steps in.`, 'choice');
+      startBattle(ctx, { ...scene.pendingDuel, encounterId: scene.encounterId, duel: choice.duelist });
+      commit();
+      return;
+    }
     if (choice.echo !== false) ctx.log(`» ${choice.label}`, 'choice');
     ctx.log(choice.text);
     applyEffects(ctx, choice.effects);
