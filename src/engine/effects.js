@@ -45,11 +45,17 @@ export const effectTypes = {
   text: {
     apply: (ctx, e) => ctx.log(e.text, e.style ?? 'narration'),
   },
+  // { "type": "setFlag", "flag": "x", "value"?: …, "days"?: 60 }: with "days", the flag clears itself after that many
+  // game days (state.flagExpiry; flagOn in conditions.js treats it as unset from then).
   setFlag: {
-    apply: (ctx, e) => { ctx.state.flags[e.flag] = e.value ?? true; },
+    apply: (ctx, e) => {
+      ctx.state.flags[e.flag] = e.value ?? true;
+      if (e.days != null) (ctx.state.flagExpiry ??= {})[e.flag] = Date.now() + Number(e.days) * GAME_DAY_MS;
+      else if (ctx.state.flagExpiry) delete ctx.state.flagExpiry[e.flag];
+    },
   },
   clearFlag: {
-    apply: (ctx, e) => { delete ctx.state.flags[e.flag]; },
+    apply: (ctx, e) => { delete ctx.state.flags[e.flag]; if (ctx.state.flagExpiry) delete ctx.state.flagExpiry[e.flag]; },
   },
   // Change a zone's state (zoneStates.js): { "zone": "isaborne", "state": "restoration", "then"?: "fragile_peace", "days"?: 3 }
   setZoneState: {

@@ -573,13 +573,13 @@
     "name": "Black Market Business",
     "category": "Isaborne",
     "icon": "🕸️",
-    "description": "Guildmistress Odile wants the unlicensed black market in the Slums dealt with. A dealer called Silk runs it from a back room. Shut her down, or talk her into buying a licence.",
+    "description": "Guildmistress Odile wants the unlicensed black market in the Slums dealt with. A dealer called Silk runs it from a back room behind a laundry on Soapwater Lane. Find her there and shut her down, or talk her into buying a licence.",
     "offerText": "\"There's a woman called Silk selling stolen goods out of a back room in the Slums: no licence, no tariffs, no shame. Shut her down. Or, if you can manage it, get her to buy a licence like an honest trader. Either way, I want it settled.\"",
     "completeText": "\"Settled. Good.\" Odile makes a note. \"The Guild remembers its friends.\"",
     "goals": [
       {
         "type": "progress",
-        "text": "Deal with Silk in the Slums",
+        "text": "Deal with Silk in her back room (behind a laundry in the Slums)",
         "count": 1
       }
     ],
@@ -597,6 +597,23 @@
         "type": "reputation",
         "faction": "merchants_guild",
         "amount": 250
+      }
+    ],
+    "repeatable": "immediately",
+    "conditions": [
+      {
+        "type": "notFlag",
+        "flag": "silk_lying_low"
+      },
+      {
+        "type": "notFlag",
+        "flag": "silk_licensed"
+      }
+    ],
+    "onAccept": [
+      {
+        "type": "clearFlag",
+        "flag": "silk_refused_licence"
       }
     ]
   },

@@ -51,10 +51,10 @@ const pcsIn = (s) => { const comps = (s.party?.members ?? []).map((id) => s.comp
 const leaderIn = (s) => { const pcs = pcsIn(s); const id = s.party?.leader; const pc = id === 'player' ? s.player : id ? s.companions?.[id] : null; return pc && pcs.includes(pc) && !pc.dead ? pc : pcs.includes(s.player) && !s.player.dead ? s.player : pcs.find((p) => !p.dead) ?? pcs[0]; };
 
 export const conditionTypes = {
-  flag:          { check: (s, c) => Boolean(s.flags[c.flag]) },
+  flag:          { check: (s, c) => flagOn(s, c.flag) },
   // The party is at its Home (state.home, else game.json's respawn/start location): { "type": "atHome" }
   atHome: { check: (s, c, env) => Boolean(env?.db) && s.location === (s.home && env.db.locations?.[s.home] ? s.home : env.db.config?.respawnLocation ?? env.db.config?.startLocation) },
-  notFlag:       { check: (s, c) => !s.flags[c.flag] },
+  notFlag:       { check: (s, c) => !flagOn(s, c.flag) },
 
   discovered:    { check: (s, c) => isDiscovered(s, c.kind, c.id), refs: (c) => [[c.kind, c.id]] },
   notDiscovered: { check: (s, c) => !isDiscovered(s, c.kind, c.id), refs: (c) => [[c.kind, c.id]] },
@@ -275,6 +275,18 @@ export function describeCondition(db, c) {
 /** Requirement texts for the conditions that fail right now. */
 export function unmetRequirements(state, conditions = [], env = {}) {
   return (conditions ?? []).filter((c) => !checkCondition(state, c, env)).map((c) => describeCondition(env.db, c) ?? 'Requirements not met');
+}
+
+/** Is a flag set? A flag set with "days" (setFlag) is unset once its time is up. */
+export function flagOn(state, flag) {
+  if (!state.flags?.[flag]) return false;
+  const until = state.flagExpiry?.[flag];
+  return !(until != null && until <= Date.now());
+}
+
+/** Forget flags whose time is up (commit calls this). */
+export function expireFlags(state) {
+  for (const [f, until] of Object.entries(state.flagExpiry ?? {})) if (until <= Date.now()) { delete state.flags?.[f]; delete state.flagExpiry[f]; }
 }
 
 export function checkCondition(state, condition, env = {}) {

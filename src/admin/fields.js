@@ -859,6 +859,7 @@ export const KIND_FIELDS = {
         { key: 'table', label: 'Loot table', type: 'ref', kind: 'lootTables', showIf: (r) => r.type === 'rollLoot' },
         { key: 'rolls', label: 'Rolls', type: 'number', placeholder: '1', showIf: (r) => r.type === 'rollLoot' },
         { key: 'flag', label: 'Flag', type: 'text', showIf: (r) => r.type === 'setFlag' || r.type === 'clearFlag' },
+        { key: 'days', label: 'Clears itself after (game days)', type: 'number', placeholder: 'never', showIf: (r) => r.type === 'setFlag', help: 'Blank: the flag stays set. A number: it unsets itself after that many game days (e.g. a shop that comes back).' },
         { key: 'text', label: 'Text', type: 'textarea', rows: 2, showIf: (r) => r.type === 'text' },
         { key: 'faction', label: 'Faction', type: 'ref', kind: 'factions', showIf: (r) => r.type === 'reputation' },
         { key: 'amount', label: 'Reputation (+/−)', type: 'number', showIf: (r) => r.type === 'reputation' },

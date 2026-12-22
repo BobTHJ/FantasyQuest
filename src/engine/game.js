@@ -27,7 +27,7 @@ import { dayKey } from './time.js';
 import { formatDate, formatHour, gameDate, moonPhase, MONTHS } from './calendar.js';
 import { teacherOf, trainingOf, trainingOptions, trainSkill } from './skillTraining.js';
 import { attemptStep, chooseOption, stepOptions } from './storyChallenge.js';
-import { checkAll, unmetRequirements, weatherHere } from './conditions.js';
+import { checkAll, expireFlags, unmetRequirements, weatherHere } from './conditions.js';
 import { applyHazards } from './hazards.js';
 import { isLost, mazeStep } from './maze.js';
 import { hereStateDef, settleZoneStates, stateDescription, stateDistance, stateEncounterRows, stateNpcs, zoneOfLocation, routeClosed } from './zoneStates.js';
@@ -108,6 +108,7 @@ export function createGame(db, initialState, { onChange } = {}) {
     checkContracts(ctx);      // hired companions whose contract ran out go home (not mid-battle)
     syncParty(db, state);     // Leadership: Disorganized stacks
     clampToMax();             // (which can lower max HP)
+    expireFlags(state); // timed flags (setFlag "days") whose time is up
     if (!state.creating && !state.battle) checkQuestItems(ctx, { acceptQuest, completeQuest, isReady }); // items that start quests; quests that complete by themselves
     noteProgress(ctx); // "Quest: Defeat Wolf 2/3", "… is ready to turn in"
     if (!state.creating) { checkAchievements(ctx); syncParty(db, state); checkRaceUnlocks(ctx); } // achievements can unlock talents

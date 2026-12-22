@@ -884,7 +884,7 @@
     "conditions": [
       {
         "type": "notFlag",
-        "flag": "silk_shut_down"
+        "flag": "silk_lying_low"
       }
     ],
     "shop": {
@@ -912,6 +912,49 @@
       {
         "type": "basicAttack",
         "target": "myTarget"
+      }
+    ],
+    "choices": [
+      {
+        "label": "Shut her down (for the Guild)",
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "guild_black_market"
+          }
+        ],
+        "text": "{Party} reports the back room to the Guild. Inspectors and watchmen arrive within the hour and cart everything away. Silk is gone by nightfall, though nobody in the Slums believes she's gone for good. Somewhere, Nestor is pleased: one fewer competitor.",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "silk_lying_low",
+            "days": 60
+          },
+          {
+            "type": "questProgress",
+            "quest": "guild_black_market"
+          },
+          {
+            "type": "reputation",
+            "faction": "nestors_bandits",
+            "amount": 75
+          }
+        ]
+      },
+      {
+        "label": "Persuade her to buy a Guild licence",
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "guild_black_market"
+          },
+          {
+            "type": "notFlag",
+            "flag": "silk_refused_licence"
+          }
+        ],
+        "text": "{Leader} makes the case.",
+        "next": "silk_persuade"
       }
     ]
   },
