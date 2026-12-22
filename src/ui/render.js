@@ -3946,9 +3946,30 @@ function errandForm(g, pc, key, f) {
         ` ${o.name} (${Math.round(o.chance * 100)}%) `))) : el('p', { class: 'muted small-text' }, `No broken gear in the inventory that ${pc.name} can repair.`));
       spec = { type: 'repair', pieces: f.pieces };
       counted = false; break;
+    case 'pets':
+      parts.push(el('p', { class: 'small-text' }, ch.pets.length ? `At Home: ${ch.pets.map((x) => `${x.name} (Lv ${x.level})`).join(', ')}.` : 'No pets are at Home.'));
+      break;
+    case 'study': break;
+    case 'sell':
+      f.items ??= [];
+      parts.push(sel('pick', ch.shops.map((o, i) => ({ value: i, text: `${label(db.npcs[o.npc], o.npc)} · ${place(o.location)} · pays ${Math.round(o.rate * 100)}%` })), ch.shops.length ? 'Choose a shop' : 'No shops found yet'));
+      parts.push(ch.sell.length ? el('div', { class: 'small-text errand-pick-list' }, ch.sell.map((o) => el('label', { class: 'errand-check' },
+        el('input', { type: 'checkbox', checked: f.items.includes(o.item) || null, onchange: (ev) => { f.items = ev.target.checked ? [...f.items, o.item] : f.items.filter((x) => x !== o.item); g.refresh(); } }),
+        ` ${o.name}${o.count > 1 ? ` ×${o.count}` : ''}${o.inStash ? ' 📦' : ''} `))) : el('p', { class: 'muted small-text' }, 'Nothing to sell.'));
+      if (f.pick !== undefined && ch.shops[f.pick]) spec = { type: 'sell', npc: ch.shops[f.pick].npc, items: f.items };
+      else spec = { type: 'sell', items: f.items };
+      counted = false; break;
+    case 'courier':
+      parts.push(sel('pick', ch.courier.map((o, i) => ({ value: i, text: place(o.location) })), ch.courier.length ? 'Choose a market town' : "No market towns found yet (or the Merchant's Guild won't hire)"));
+      if (f.pick !== undefined && ch.courier[f.pick]) spec = { type: 'courier', location: ch.courier[f.pick].location };
+      counted = false; break;
+    case 'scout':
+      parts.push(sel('pick', ch.zones.map((o, i) => ({ value: i, text: `${o.name} (Lv ${db.zones[o.zone]?.level ?? 0})` })), 'Choose a zone'));
+      if (f.pick !== undefined && ch.zones[f.pick]) spec = { type: 'scout', zone: ch.zones[f.pick].zone };
+      counted = false; break;
     default: break;
   }
-  if (counted) parts.push(el('label', {}, f.type === 'work' || f.type === 'reputation' ? 'TU of work: ' : 'How many: ',
+  if (counted) parts.push(el('label', {}, ['work', 'reputation', 'pets', 'study'].includes(f.type) ? 'TU of work: ' : 'How many: ',
     el('input', { type: 'number', min: 1, max: 30, value: f.count ?? 10, class: 'short-num', onchange: (ev) => set('count', Math.max(1, Math.floor(Number(ev.target.value) || 1))) })));
   const plan = g.planErrand(key, spec);
   const cur = label(db.items?.gold, 'gold');
@@ -3956,7 +3977,9 @@ function errandForm(g, pc, key, f) {
     `${plan.travel ? `${plan.travel} TU to get there + ` : ''}${plan.work} TU of work = ${plan.total} TU`,
     `back in ${formatWait(plan.ms)}`,
     plan.location ? `${Math.round(plan.fail * 100)}% chance of turning back on the road` : 'at Home, no risk',
-    plan.gold ? `${plan.gold} ${cur} up front` : null,
+    plan.gold && plan.type === 'train' ? `${plan.gold} ${cur} up front` : null,
+    plan.type === 'courier' ? `pays ${plan.gold} ${cur} and ${plan.rep} Merchant's Guild reputation` : null,
+    plan.type === 'sell' && plan.estimate ? `about ${plan.estimate} ${cur}` : null,
   ].filter(Boolean).join(' · ')));
   parts.push(el('button', { class: 'primary', disabled: Boolean(plan.reason), onclick: () => { const err = g.startErrand(key, spec); if (err) alertLine(err); else { f.open = false; g.refresh(); } } }, `Send ${pc.name}`));
   return el('div', { class: 'errand-form' }, parts);

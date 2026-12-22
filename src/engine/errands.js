@@ -28,6 +28,14 @@
 //                                         REP_PER_TU reputation a TU
 //   craft       { pattern, count }        at Home: count crafts (the pattern's TU each), materials set aside now
 //   repair      { pieces: [ids] }         at Home: broken gear from the inventory (the skill's TU each)
+//   pets        { count }                 at Home: the pets not with the party get PET_XP a TU each
+//   sell        { npc, items: [ids] }     a shop the party has found: sells those items (all of each, from the stash
+//                                         first, then the inventory) at the shop's normal rate; 1 TU per kind of item
+//   courier     { location }              a market town the party has found (not Home): a Merchant's Guild delivery,
+//                                         there and back (2 × travel + 2 TU of work): COURIER_GOLD gold and
+//                                         COURIER_REP Guild reputation a TU of work
+//   study       { count }                 at Home: STUDY_XP(level) XP a TU (slow)
+//   scout       { zone }                  a zone the party has been to: 1 TU there; reports its weather, state and events
 
 import { GAME_DAY_MS } from './calendar.js';
 import { accrueTime, msPerTuOf, spendTu, tuMaxOf, TU_MAX } from './time.js';
@@ -44,6 +52,14 @@ import { repairInfo, repairPiece } from './gearInstances.js';
 import { mainCurrency } from './shop.js';
 import { mobTableIds } from './mobTables.js';
 import { random } from './rng.js';
+import { partyPcs, petIdsOf, homeLocation } from './party.js';
+import { gainXp } from './combat/experience.js';
+import { isSellable, itemValue, sellRateOf, sellItem, shopInfo } from './shop.js';
+import { reputationOf } from './reputation.js';
+import { trimCharges } from './itemUse.js';
+import { weatherAt } from './calendar.js';
+import { zoneStateDef } from './zoneStates.js';
+import { eventNotices } from './events.js';
 
 function pickWeighted(rows, rng) {
   const total = rows.reduce((n, r) => n + Math.max(0, Number(r.weight ?? 1)), 0);
@@ -56,6 +72,11 @@ export const ERRAND_LOG_SIZE = 12;
 export const REP_PER_TU = 10;
 export const WORK_GOLD = (level) => 1 + Math.floor(Math.max(0, level) / 2);
 export const travelTu = (level) => 1 + Math.floor(Math.max(0, level) / 4);
+export const PET_XP = (petLevel) => 0.1 * Math.max(1, petLevel);
+export const STUDY_XP = (level) => 0.1 * Math.max(1, level);
+export const COURIER_GOLD = (areaLvl) => 2 + Math.max(0, areaLvl);
+export const COURIER_REP = 15;
+export const COURIER_FACTION = 'merchants_guild';
 export const failChance = (pcLevel, areaLevel) => Math.max(0.02, Math.min(0.9, 0.05 + 0.10 * (areaLevel - pcLevel)));
 
 export const ERRAND_TYPES = {
@@ -67,6 +88,11 @@ export const ERRAND_TYPES = {
   reputation:   { icon: '🤝', name: 'Work for reputation',  about: 'Daily work for a faction that offers it.' },
   craft:        { icon: '🔨', name: 'Craft',                about: 'Craft at Home from materials in the inventory (set aside now).' },
   repair:       { icon: '🔧', name: 'Repair',               about: 'Repair broken gear from the inventory at Home.' },
+  pets:         { icon: '🐾', name: 'Tend the pets',        about: 'Look after the pets left at Home: each gains a little XP.' },
+  sell:         { icon: '🏷️', name: 'Sell at market',       about: "Sell chosen items (from the stash first, then the inventory) at a shop the party has found, for that shop's prices." },
+  courier:      { icon: '📦', name: 'Courier run',          about: "Carry goods to a market town for the Merchant's Guild: gold and Guild reputation, more for farther towns." },
+  study:        { icon: '📖', name: 'Study',                about: 'Read and practise at Home: a little XP, very slowly.' },
+  scout:        { icon: '🔭', name: 'Scout a zone',         about: "Check a zone's weather, state and events without the party going there. Reveals nothing new." },
 };
 
 const pcLevel = (pc) => Math.max(0, Number(pc?.stats?.level ?? 0));
@@ -199,7 +225,27 @@ export function errandChoices(db, state, pc) {
   const repair = Object.keys(state.inventory ?? {}).filter((id) => state.gear?.[id]?.broken && (state.inventory[id] ?? 0) > 0)
     .map((id) => ({ piece: id, ...withTime(pc, () => repairInfo(db, state, pc, id)) }))
     .filter((r) => !r.reason).map((r) => ({ piece: r.piece, skill: r.skill, chance: r.chance, tu: r.tu, name: label(db.items?.[r.piece], r.piece) }));
-  return { level: lvl, train, gather, combatGather, loot, reputation, craft: craftList, repair };
+  // Pets not with the party.
+  const withParty = new Set(partyPcs(state).flatMap((p) => petIdsOf(p)));
+  const pets = Object.values(state.pets ?? {}).filter((pet) => pet && !withParty.has(pet.id) && !pet.dead).map((pet) => ({ pet: pet.id, name: pet.name, level: Number(pet.stats?.level ?? 0) }));
+  // Shops the party has found that buy things, and what could be sold (stash and inventory).
+  const shops = Object.values(db.npcs ?? {}).filter((n) => n.shop && n.shop.buys !== false && isDiscovered(state, 'npcs', n.id))
+    .map((n) => ({ npc: n.id, location: npcLocations(db, n.id)[0] ?? null, rate: sellRateOf(state, n.shop) }));
+  const stash = Object.fromEntries(stashList(state).map((x) => [x.item, x.count]));
+  const sellable = {};
+  for (const src of [stash, state.inventory ?? {}]) for (const [id, n] of Object.entries(src)) {
+    if (n > 0 && isSellable(db.items?.[id]) && !Object.values(state.player?.equipment ?? {}).includes(id)) sellable[id] = (sellable[id] ?? 0) + n;
+  }
+  const sell = Object.entries(sellable).map(([item, count]) => ({ item, count, value: itemValue(db.items[item]), name: label(db.items[item], item), inStash: stash[item] ?? 0 }));
+  // Market towns found for courier runs: non-explorable places with a shop, other than Home.
+  const homeId = homeLocation(db, state);
+  const courier = (db.factions?.[COURIER_FACTION] && reputationOf(db, state, COURIER_FACTION) >= 0)
+    ? Object.values(db.locations ?? {}).filter((l) => l.explorable === false && l.id !== homeId && visited(state, l.id)
+      && Object.values(db.npcs ?? {}).some((n) => n.shop && npcLocations(db, n.id).includes(l.id))).map((l) => ({ location: l.id }))
+    : [];
+  // Zones the party has been to.
+  const zones = Object.values(db.zones ?? {}).filter((z) => Object.values(db.locations ?? {}).some((l) => l.zone === z.id && visited(state, l.id))).map((z) => ({ zone: z.id, name: label(z, z.id) }));
+  return { level: lvl, train, gather, combatGather, loot, reputation, craft: craftList, repair, pets, sell, shops, courier, zones };
 }
 
 const maxCrafts = (state, info) => Math.min(...info.needs.map((n) => Math.floor((state.inventory[n.item] ?? 0) / Math.max(1, n.need))), 999);
@@ -268,6 +314,38 @@ export function planErrand(db, state, pc, spec) {
       break;
     }
     case 'work': work = count; title = `Odd jobs at Home (${count} TU)`; break;
+    case 'study': work = count; title = `Study at Home (${count} TU)`; break;
+    case 'pets':
+      if (!ch.pets.length) { reason = 'No pets are at Home.'; break; }
+      work = count; title = `Tend ${ch.pets.length} pet${ch.pets.length === 1 ? '' : 's'} (${count} TU)`;
+      break;
+    case 'sell': {
+      const shop = ch.shops.find((x) => x.npc === spec.npc);
+      const items = [...new Set(spec.items ?? [])];
+      if (!shop) { reason = 'Pick a shop the party has found.'; break; }
+      if (!items.length || items.some((id) => !ch.sell.some((x) => x.item === id))) { reason = 'Pick what to sell.'; break; }
+      location = shop.location; work = items.length;
+      extra.estimate = items.reduce((n, id) => { const o = ch.sell.find((x) => x.item === id); return n + o.count * Math.max(1, Math.floor(o.value * shop.rate)); }, 0);
+      title = `Sell ${items.length} kind${items.length === 1 ? '' : 's'} of goods to ${label(db.npcs[spec.npc], spec.npc)}`;
+      break;
+    }
+    case 'courier': {
+      const o = ch.courier.find((x) => x.location === spec.location);
+      if (!o) { reason = "Pick a market town the party has found (and not be hated by the Merchant's Guild)."; break; }
+      location = o.location;
+      work = travelTu(areaLevel(db, location)) + 2; // the trip back, and the handover
+      extra.gold = COURIER_GOLD(areaLevel(db, location)) * work; extra.rep = COURIER_REP * work;
+      title = `Courier run to ${label(db.locations[location], location)}`;
+      break;
+    }
+    case 'scout': {
+      const z = ch.zones.find((x) => x.zone === spec.zone);
+      if (!z) { reason = 'Pick a zone the party has been to.'; break; }
+      const lid = Object.values(db.locations).find((l) => l.zone === z.zone && visited(state, l.id))?.id;
+      location = lid; work = 1; extra.zone = z.zone;
+      title = `Scout ${z.name}`;
+      break;
+    }
     case 'reputation': {
       const o = ch.reputation.find((x) => x.faction === spec.faction);
       if (!o) { reason = 'Pick a faction that offers daily work.'; break; }
@@ -341,9 +419,16 @@ export function startErrand(ctx, pc, spec) {
     for (const n of info.needs) { take(state, n.item, n.need * count); held[n.item] = (held[n.item] ?? 0) + n.need * count; }
   } else if (plan.type === 'repair') {
     for (const id of spec.pieces) { take(state, id, 1); held[id] = 1; }
+  } else if (plan.type === 'sell') {
+    // The goods go with them: from the stash first, then the inventory.
+    const st = (state.errandStash ??= { items: {}, dropped: {} });
+    for (const id of new Set(spec.items)) for (const block of [st.items, st.dropped, state.inventory]) {
+      const n = block?.[id] ?? 0;
+      if (n > 0) { held[id] = (held[id] ?? 0) + n; delete block[id]; if (block === state.inventory) trimCharges(state, id); }
+    }
   }
   const t = now();
-  pc.errand = { ...spec, type: plan.type, title: plan.title, location: plan.location, travel: plan.travel, work: plan.work, fail: plan.fail, level: plan.level, gold: plan.gold, held, startedAt: t, endsAt: t + plan.ms };
+  pc.errand = { ...spec, zone: plan.zone ?? spec.zone, type: plan.type, title: plan.title, location: plan.location, travel: plan.travel, work: plan.work, fail: plan.fail, level: plan.level, gold: plan.gold, held, startedAt: t, endsAt: t + plan.ms };
   accrueTime(pc, t);
   ctx.log(`${ERRAND_TYPES[plan.type].icon} ${pc.name} sets off: ${plan.title}.`, 'system');
   return null;
@@ -444,6 +529,59 @@ function finishErrand(ctx, pc, e, rng) {
       items[mainCurrency(db)] = g;
       text = `earned ${g} ${label(db.items?.[mainCurrency(db)], 'gold')}.`;
       break;
+    }
+    case 'study': {
+      const xp = Math.round(STUDY_XP(pcLevel(pc)) * e.work * 10) / 10;
+      gainXp(quiet, xp, '', pc.name, pc);
+      text = `+${xp} XP from study (now level ${pcLevel(pc)}).`;
+      break;
+    }
+    case 'pets': {
+      const withParty = new Set(partyPcs(state).flatMap((p) => petIdsOf(p)));
+      const tended = Object.values(state.pets ?? {}).filter((pet) => pet && !withParty.has(pet.id) && !pet.dead);
+      const bits = tended.map((pet) => { const xp = Math.round(PET_XP(Number(pet.stats?.level ?? 0)) * e.work * 10) / 10; gainXp(quiet, xp, '', pet.name, pet); return `${pet.name} +${xp} XP`; });
+      text = bits.length ? `${bits.join(', ')}.` : 'no pets were left to tend.';
+      break;
+    }
+    case 'courier': {
+      const gold = COURIER_GOLD(e.level) * e.work;
+      items[mainCurrency(db)] = gold;
+      applyEffects(ctx, [{ type: 'reputation', faction: COURIER_FACTION, amount: COURIER_REP * e.work }]);
+      text = `delivered to ${label(db.locations?.[e.location], e.location)}: ${gold} ${label(db.items?.[mainCurrency(db)], 'gold')} (waits in the stash) and +${COURIER_REP * e.work} reputation with ${label(db.factions?.[COURIER_FACTION], COURIER_FACTION)}.`;
+      toStash(state, items);
+      report(ctx, pc, e, { text, items });
+      return;
+    }
+    case 'scout': {
+      const zone = db.zones?.[e.zone];
+      const w = weatherAt(zone);
+      const st = zoneStateDef(db, state, e.zone);
+      const evs = eventNotices(db, state, [e.zone]);
+      text = `${label(zone, e.zone)}: ${w.icon ?? ''} ${w.name}${st ? `; ${st.icon ?? ''} ${st.name ?? st.id}` : ''}.${evs.length ? ` ${evs.join(' ')}` : ' No events running or due soon.'}`;
+      break;
+    }
+    case 'sell': {
+      const real = state.inventory;
+      state.inventory = { ...e.held };
+      const lic = db.npcs?.[e.npc]?.shop?.licensedSellRate?.item;
+      if (lic && (real[lic] ?? 0) > 0 && !state.inventory[lic]) state.inventory[lic] = 1; // the licence travels too
+      const cur = shopInfo(db, state, e.npc)?.currency ?? mainCurrency(db);
+      let earned = 0; let sold = 0;
+      try {
+        for (const id of Object.keys(e.held)) while ((state.inventory[id] ?? 0) > 0) {
+          const before = state.inventory[cur] ?? 0;
+          if (sellItem(quiet, e.npc, id)) break;
+          earned += (state.inventory[cur] ?? 0) - before; sold += 1;
+        }
+      } finally {
+        if (lic && !(e.held[lic] > 0)) delete state.inventory[lic];
+        Object.assign(items, state.inventory);
+        state.inventory = real;
+      }
+      text = `sold ${sold} item${sold === 1 ? '' : 's'} to ${label(db.npcs?.[e.npc], e.npc)} for ${earned} ${label(db.items?.[cur], cur)}${Object.keys(items).some((id) => id !== cur) ? '; the rest came back' : ''}.`;
+      toStash(state, items);
+      report(ctx, pc, e, { text: `${text} It waits in the stash at Home.`, items });
+      return;
     }
     case 'reputation': {
       const amount = REP_PER_TU * e.work;

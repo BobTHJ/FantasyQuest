@@ -2388,6 +2388,11 @@ party only at a **Sanctuary** (or Home).
 | 🤝 Work for reputation | a faction with a repeatable **daily** quest that gives reputation (its giver met) | 10 reputation a TU |
 | 🔨 Craft | Home | the pattern's TU a craft, normal odds; the materials are set aside when sent |
 | 🔧 Repair | Home | broken gear from the inventory (set aside), the normal repair rolls |
+| 🐾 Tend the pets | Home | every pet not with the party: 0.1 × its level (at least 1) XP a TU |
+| 🏷️ Sell at market | a shop the party has found that buys | the chosen items (all of each; 📦 = from the stash first, then the inventory) at that shop's normal rate; 1 TU per kind of item. The gold goes to the stash |
+| 📦 Courier run | a market town found (a non-explorable place with a shop, not Home); the Merchant's Guild must not hate the party | travel back + 2 TU of work: (2 + the area's level) gold and 15 Guild reputation a TU of work |
+| 📖 Study | Home | 0.1 × the PC's level (at least 1) XP a TU: very slow |
+| 🔭 Scout a zone | a zone the party has been to | 1 TU: reports the zone's weather, state and events running or due. Reveals nothing new |
 
 ## Travel distances
 
