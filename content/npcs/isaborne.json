@@ -913,6 +913,48 @@
         "type": "basicAttack",
         "target": "myTarget"
       }
+    ],
+    "choices": [
+      {
+        "label": "Shut her down (the Guild's job)",
+        "text": "{Party} reports the back room to the Guild. Inspectors and watchmen arrive within the hour and cart everything away. Silk is gone by nightfall. Somewhere, Nestor is pleased: one fewer competitor.",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "silk_shut_down"
+          },
+          {
+            "type": "questProgress",
+            "quest": "guild_black_market"
+          },
+          {
+            "type": "reputation",
+            "faction": "nestors_bandits",
+            "amount": 75
+          }
+        ],
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "guild_black_market"
+          }
+        ]
+      },
+      {
+        "label": "Persuade her to buy a Guild licence",
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "guild_black_market"
+          },
+          {
+            "type": "notFlag",
+            "flag": "silk_refused_licence"
+          }
+        ],
+        "text": "{Leader} makes the case.",
+        "next": "silk_persuade"
+      }
     ]
   },
   {
