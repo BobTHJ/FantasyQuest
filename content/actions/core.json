@@ -1658,27 +1658,28 @@
     "id": "meteor",
     "name": "Meteor",
     "icon": "☄️",
-    "image": "images/actions/meteor.svg",
     "type": "attack",
-    "cost": 14,
-    "mp": 22,
+    "cost": 12,
+    "mp": 24,
     "target": "enemy",
     "effects": [
       {
         "type": "damage",
         "amount": [
           8,
-          12
+          14
         ],
-        "damageType": "fire"
+        "perLevel": 0.5,
+        "damageType": "fire",
+        "target": "enemies"
       },
       {
         "type": "addBuff",
         "buff": "scorched",
-        "target": "other"
+        "target": "enemies"
       }
     ],
-    "description": "A spell: calls a burning stone down from the sky onto one enemy: 8–12 fire damage, and Scorched."
+    "description": "A spell: a ball of falling fire strikes every enemy for 8–14 (more with the Mage's level) and leaves them Scorched."
   },
   {
     "id": "healing_light",
@@ -3286,5 +3287,130 @@
       }
     ],
     "description": "A wave of clean light over the whole enemy side: strips one buff from each enemy, and 1–3 light damage to each."
+  },
+  {
+    "id": "deadeye_shot",
+    "name": "Deadeye Shot",
+    "icon": "🎯",
+    "type": "attack",
+    "cost": 12,
+    "physical": true,
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "strike",
+        "multiplier": 2,
+        "accuracy": 0.3
+      },
+      {
+        "type": "addBuff",
+        "buff": "hunted",
+        "target": "other"
+      }
+    ],
+    "description": "The Scout's master shot: double damage at any enemy, very hard to miss, and the target is Hunted."
+  },
+  {
+    "id": "miracle",
+    "name": "Miracle",
+    "icon": "✨",
+    "type": "defense",
+    "cost": 12,
+    "mp": 30,
+    "target": "ally",
+    "effects": [
+      {
+        "type": "heal",
+        "amount": [
+          8,
+          12
+        ],
+        "perLevel": 0.5,
+        "target": "allies"
+      },
+      {
+        "type": "dispel",
+        "kind": "debuff",
+        "count": "all",
+        "target": "allies"
+      }
+    ],
+    "description": "A spell: the gods answer. The Cleric's whole side heals 8–12 (more with the Cleric's level) and is cleansed of every debuff."
+  },
+  {
+    "id": "full_moon_dance",
+    "name": "Full Moon Dance",
+    "icon": "🌕",
+    "type": "attack",
+    "cost": 11,
+    "mp": 6,
+    "physical": true,
+    "target": "engaged",
+    "effects": [
+      {
+        "type": "strike",
+        "multiplier": 1.2
+      },
+      {
+        "type": "damage",
+        "amount": [
+          2,
+          4
+        ],
+        "perLevel": 0.25,
+        "damageType": "frost",
+        "target": "enemies"
+      },
+      {
+        "type": "addBuff",
+        "buff": "braced",
+        "target": "self"
+      }
+    ],
+    "description": "The Silver Court's last dance: a silver cut, cold moonlight across every enemy, and the dancer ends Braced."
+  },
+  {
+    "id": "sneak_attack",
+    "name": "Sneak Attack",
+    "icon": "🗡️",
+    "type": "attack",
+    "cost": 7,
+    "physical": true,
+    "target": "engaged",
+    "effects": [
+      {
+        "type": "strike",
+        "accuracy": 0.1,
+        "flanked": {
+          "multiplier": 1.8,
+          "accuracy": 0.1
+        }
+      }
+    ],
+    "description": "A quick, low blow: accurate, and much harder against a foe already fighting two or more melee opponents."
+  },
+  {
+    "id": "vanishing_act",
+    "name": "Vanishing Act",
+    "icon": "🎩",
+    "type": "defense",
+    "cost": 8,
+    "target": "self",
+    "effects": [
+      {
+        "type": "withdraw"
+      },
+      {
+        "type": "addBuff",
+        "buff": "vanished",
+        "target": "self"
+      },
+      {
+        "type": "addBuff",
+        "buff": "rogues_edge",
+        "target": "self"
+      }
+    ],
+    "description": "The Rogue's master trick: gone in a puff of smoke, back out of nowhere. Out of melee and out of sight (the next blow is a sure critical hit), then +6 AGI and +10% crit for 3 rounds."
   }
 ]

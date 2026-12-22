@@ -3054,5 +3054,121 @@
         "label": "Leave it be"
       }
     ]
+  },
+  {
+    "id": "forest_thornfang_tollmen",
+    "type": "storyChallenge",
+    "name": "Lift a Purse",
+    "icon": "👛",
+    "conditions": [
+      {
+        "type": "questGoal",
+        "quest": "rogue_light_touch"
+      },
+      {
+        "type": "not",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "rogue_light_touch",
+            "status": "ready"
+          }
+        ]
+      }
+    ],
+    "text": "Two Thornfang toll-takers lounge across the forest path, a fat purse on one hip, taking a 'toll' from a frightened woodcutter. Vessa's purse is right there.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Clean",
+      "failureLabel": "Noticed",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s0",
+        "name": "Blend In",
+        "label": "Blend in",
+        "attribute": "charisma",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Just another traveller waiting to pay.",
+        "onSuccess": {
+          "text": "Nobody looks twice."
+        },
+        "onFailure": {
+          "text": "One of them squints. \"Don't I know you?\""
+        }
+      },
+      {
+        "id": "s1",
+        "name": "Lift the Purse",
+        "label": "Lift the purse",
+        "attribute": "dexterity",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Two fingers, a soft tug, and walk on.",
+        "onSuccess": {
+          "text": "The purse is gone and he never felt it."
+        },
+        "onFailure": {
+          "text": "The drawstring catches."
+        }
+      },
+      {
+        "id": "s2",
+        "name": "Slip Away",
+        "label": "Slip away",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Into the trees, before anyone counts their money.",
+        "onSuccess": {
+          "text": "Gone between one heartbeat and the next."
+        },
+        "onFailure": {
+          "text": "A twig snaps underfoot."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "Clean. A purse heavier than it looks, and nobody the wiser.",
+      "effects": [
+        {
+          "type": "questProgress",
+          "quest": "rogue_light_touch"
+        },
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": 8
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "\"Thief!\" The toll-takers draw their knives.",
+      "next": "forest_tollmen_fight"
+    }
+  },
+  {
+    "id": "forest_tollmen_fight",
+    "type": "battle",
+    "icon": "🗡️",
+    "provoked": true,
+    "text": "Caught red-handed: the Thornfang toll-takers come at {party} with knives.",
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "Their purse is {party}'s now, but Vessa wanted it lifted, not won. It doesn't count."
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 8
+      }
+    ],
+    "mobTable": [
+      "thornfang_gang"
+    ]
   }
 ]

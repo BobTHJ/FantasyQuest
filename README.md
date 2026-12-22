@@ -2567,7 +2567,7 @@ them at **trainer NPCs**: give an NPC `"trains": ["warrior", "scout"]`, and when
 a **🎓 Train** button appears. The trainer screen shows each class with your level, a summary, a **level-by-level** table
 (what each level gives and when abilities arrive), and a **Train** button (1 level point per class level).
 ```json
-{ "id": "warrior", "name": "Warrior", "icon": "⚔️", "maxLevel": 10,
+{ "id": "warrior", "name": "Warrior", "icon": "⚔️", "maxLevel": 0,
   "attributePoints": [{ "attribute": "strength" }, { "from": ["constitution", "strength", "agility"] }],
   "abilities": [
     { "name": "Toughness", "level": 1, "every": 3, "bonuses": { "hp": 2 } },
@@ -2576,6 +2576,26 @@ a **🎓 Train** button appears. The trainer screen shows each class with your l
   ] }
 ```
 - **maxLevel:** 0 (or blank) = unlimited.
+- **How many levels (design rule):** the more specialized a class, the fewer levels. **Basic** classes are unlimited
+  (Warrior, Scout, Mage, Cleric, Rogue): a **signature** ability at level 10, and their "every X levels" abilities
+  together give something at **every** level after that. **Light specialization: 7–15 levels** (Paladin and Wizard 9,
+  Houndmaster 8, Gravecaller, Shadow and Druid of the Mire 7). **Heavier specialization: 4–8** (the faction and
+  regional classes: Duelist, Bard, Wind Rider, Sunblade… 5; Iron Petal, Tidecaller, Cinderborn, Wayfarer 4).
+  **Splash** classes (one theme, e.g. the Cleanser's cleansing): **2–5**. Any class of **5+ levels** has a signature
+  ability at its **top level**, a reason to take it all the way. New signatures: Warrior **Unbreakable** (at half HP,
+  once a battle: a heal, Braced ×2, Battle Fury), Scout **Deadeye Shot**, Mage **Meteor**, Cleric **Miracle**, Shadow
+  **Death's Shadow** (crits deal dark damage and Bleed), Druid of the Mire **Heart of the Mire** (enemies Entangled,
+  the side Regenerating), Glamourweaver **The Dusk Glamour** (enemies Dusk-Glamoured), Moonblade **Full Moon Dance**.
+- **Trainers show only what's unlocked:** an NPC counts as a class trainer (the 🎓 marker, the Train button, the
+  people list) only once one of their classes is unlocked (its `"conditions"`, and their `"trainsConditions"`), and
+  the trainer screen lists only unlocked classes. A skill teacher shows only once their `"teachesSkills"` conditions
+  hold, and a shop only while it has something for sale (`npcServices` in game.js).
+- **Rogue** (`rogue`, unlimited): taught by **Vessa Crane**, a former Thornfang turned village bookkeeper (her own
+  encounter in Greenwood Village). Her quest **A Light Touch** (after Wolf Cull): while it's active, Thornfang
+  toll-takers turn up in the Greenwood Forest; lift 3 purses (a CHA / DEX / AGI challenge; getting caught means a fight
+  that doesn't count). Sneak Attack, Nimble Fingers (+1 DEX every 2 levels), Light on Their Feet (+1 AGI and +1% dodge
+  every 2), Dirty Fighting, Evasion, Lucky Break (every 4), Cut and Run (Vanish), Opportunist, Ghost in the Crowd, and
+  the signature **Vanishing Act** at 10.
 - **attributePoints:** what *every* level gives (usually 2 points total). Each grant is a specific `"attribute"`, a random one `"from"`
   a list, or `"random": true` (any), with optional `"points"` (default 1). Random points are rolled when you train and saved.
   Blank = 2 random points.

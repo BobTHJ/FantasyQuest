@@ -159,7 +159,7 @@ const ARCHIVE_TABS = [
       ...zonesOf(g, discoveredIds(g.state, 'npcs').flatMap((id) => npcPlaces(g, id).map((p) => p.zone)))],
     filter: (g, id, f) => {
       const n = g.db.npcs[id];
-      if (f === 'services') return Boolean(n.shop || n.trains?.length || n.teachesSkills || n.auction || n.hire);
+      if (f === 'services') { const sv = g.npcServices(id); return Boolean(sv.sells || sv.trains.length || sv.teaches || n.auction || n.hire); }
       if (f === 'quests') return Boolean(n.offersQuests?.length || n.dailyQuests);
       return npcPlaces(g, id).some((p) => p.zone === f);
     },
@@ -169,8 +169,9 @@ const ARCHIVE_TABS = [
       const known = places.filter((p) => p.known);
       const where = known.length ? known.map((p) => `${p.name}${p.wandering ? ' (met while exploring)' : ''}`).join(', ')
         : places.length ? 'somewhere the party hasn\'t found yet' : 'no fixed place';
-      const offers = [n.shop && '🛒 Shop', n.trains?.length && `🎓 Trains ${n.trains.map((c) => label(g.db.classes?.[c], c)).join(', ')}`,
-        n.teachesSkills?.skills?.length && `📚 Teaches ${n.teachesSkills.skills.map((k) => label(g.db.skills?.[k], k)).join(', ')}`,
+      const sv = g.npcServices(id); // only what's unlocked and in stock
+      const offers = [sv.sells && '🛒 Shop', sv.trains.length && `🎓 Trains ${sv.trains.map((c) => label(g.db.classes?.[c], c)).join(', ')}`,
+        sv.teaches && `📚 Teaches ${n.teachesSkills.skills.map((k) => label(g.db.skills?.[k], k)).join(', ')}`,
         (n.offersQuests?.length || n.dailyQuests) && '📜 Quests', n.auction && '🔨 Auctions'].filter(Boolean);
       return entryRow(g, 'npcs', id, edit, null, [
         el('div', { class: 'archive-stat' }, `📍 ${where}`),
@@ -1776,7 +1777,7 @@ function trainerView(gameIn, view, close) {
       picker,
       el('div', { class: points ? 'level-points' : 'muted small-text' },
         points ? `⭐ ${game.pc.name} has ${points} level point${points === 1 ? '' : 's'} to spend.` : `${game.pc.name} has no level points. Gain levels with experience to earn them.`),
-      (npc?.trains ?? []).map((classId) => classCard(game, classId)),
+      (npc ? game.npcServices(npc.id).trains : []).map((classId) => classCard(game, classId)), // unlocked classes only
     ));
 }
 

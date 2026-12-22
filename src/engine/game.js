@@ -583,14 +583,29 @@ export function createGame(db, initialState, { onChange } = {}) {
    * Sidebar markers for an NPC or room object: quests to offer, quests ready to finish, and training.
    * { offers, finish, trains: [class names], teaches: true/false, sells: true/false (a shop with wares today) }
    */
+  /**
+   * What an NPC offers the party right now: { trains: [class ids], teaches, sells }. A class shows only once it is
+   * unlocked (its "conditions", and the trainer's "trainsConditions"); skills only once the teacher's "teachesSkills"
+   * conditions hold; a shop only while it has something for sale. Locked or empty services aren't shown at all.
+   */
+  function npcServices(id) {
+    const npc = db.npcs?.[id];
+    if (!npc) return { trains: [], teaches: false, sells: false };
+    const trains = npc.trains?.length && checkAll(state, npc.trainsConditions, { db })
+      ? npc.trains.filter((c) => db.classes?.[c] && checkAll(state, db.classes[c].conditions, { db })) : [];
+    const t = teacherOf(db, id);
+    const teaches = Boolean(t) && checkAll(state, t.conditions, { db });
+    const sells = Boolean(npc.shop) && (shopInfo(db, state, id)?.offers?.length ?? 0) > 0;
+    return { trains, teaches, sells };
+  }
+
   function serviceMarks(kind, id) {
     if (kind === 'objects') return { offers: objectQuests(db, state, id).offers.length, finish: 0, trains: [], teaches: false, sells: false };
     const npc = db.npcs?.[id];
     if (!npc || isHostile(db, state, npc)) return null;
     const q = npcQuests(db, state, id);
-    const trains = npc.trains?.length && checkAll(state, npc.trainsConditions, { db }) ? npc.trains.filter((c) => db.classes?.[c]).map((c) => label(db.classes[c], c)) : [];
-    const sells = Boolean(npc.shop) && (shopInfo(db, state, id)?.offers?.length ?? 0) > 0;
-    return { offers: q.offers.length, finish: q.turnIns.filter((qid) => isReady(db, state, qid)).length, trains, teaches: Boolean(teacherOf(db, id)), sells };
+    const sv = npcServices(id);
+    return { offers: q.offers.length, finish: q.turnIns.filter((qid) => isReady(db, state, qid)).length, trains: sv.trains.map((c) => label(db.classes[c], c)), teaches: sv.teaches, sells: sv.sells };
   }
 
   /** Everyone "in the room", for the sidebar: the battle's combatants, or you (and an NPC you're talking to). */
@@ -962,7 +977,7 @@ export function createGame(db, initialState, { onChange } = {}) {
   /** The shop of the NPC you're talking to, or null: { npc, currency, have, offers, sales, … } (see shop.js). */
   function currentShop() {
     const npc = currentNpc();
-    return npc?.shop ? shopInfo(db, state, npc.id) : null;
+    return npc?.shop && npcServices(npc.id).sells ? shopInfo(db, state, npc.id) : null; // no shop with nothing for sale
   }
   function shopAction(fn) {
     if (state.battle || !currentShop()) return 'Talk to a shopkeeper first.';
@@ -1010,7 +1025,7 @@ export function createGame(db, initialState, { onChange } = {}) {
   function currentTrainer() {
     const npc = state.scene?.npc && db.npcs?.[state.scene.npc];
     if (!npc?.trains?.length) return null;
-    return checkAll(state, npc.trainsConditions, { db }) ? npc : null;
+    return npcServices(npc.id).trains.length ? npc : null; // only once one of their classes is unlocked
   }
 
   /** Why training this class here is impossible right now, or null. */
@@ -1622,7 +1637,8 @@ export function createGame(db, initialState, { onChange } = {}) {
     skillLevel: (id, pc = null) => skillLevel(db, who(pc), id),
     knownSkills: (pc = null) => knownSkills(db, who(pc)),
     // Skill trainers (skillTraining.js): the NPC being talked to, if they teach skills.
-    skillTeacher: () => (state.scene?.npc && !state.battle && teacherOf(db, state.scene.npc) ? state.scene.npc : null),
+    skillTeacher: () => (state.scene?.npc && !state.battle && npcServices(state.scene.npc).teaches ? state.scene.npc : null),
+    npcServices,
     skillTrainingOptions: (pc = null) => (state.scene?.npc ? trainingOptions(db, state, who(pc), state.scene.npc) : []),
     trainSkill: (skillId, pc = null, amount = null) => {
       if (companionLock(who(pc))) return companionLock(who(pc));

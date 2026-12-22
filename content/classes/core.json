@@ -4,7 +4,7 @@
     "name": "Warrior",
     "icon": "⚔️",
     "description": "A sturdy front-line fighter.",
-    "maxLevel": 10,
+    "maxLevel": 0,
     "attributePoints": [
       {
         "attribute": "strength",
@@ -122,6 +122,50 @@
           }
         ],
         "description": "Adds Taunt to the deck: draws an enemy's attacks onto the user."
+      },
+      {
+        "name": "Battle-Hardened",
+        "level": 2,
+        "every": 3,
+        "bonuses": {
+          "attributes": {
+            "strength": 1
+          }
+        },
+        "description": "+1 STR at level 2, and every 3 levels after."
+      },
+      {
+        "name": "Unbreakable",
+        "level": 10,
+        "procs": [
+          {
+            "name": "Unbreakable",
+            "on": "bloodied",
+            "effects": [
+              {
+                "type": "heal",
+                "amount": [
+                  4,
+                  8
+                ],
+                "perLevel": 0.5,
+                "target": "self"
+              },
+              {
+                "type": "addBuff",
+                "buff": "braced",
+                "stacks": 2,
+                "target": "self"
+              },
+              {
+                "type": "addBuff",
+                "buff": "battle_fury",
+                "target": "self"
+              }
+            ]
+          }
+        ],
+        "description": "The Warrior's signature: the first time they drop to half HP in a battle, they shrug it off: heal 4–8 (more with level), two stacks of Braced, and Battle Fury (+3 damage, +10% crit for 3 rounds)."
       }
     ]
   },
@@ -236,6 +280,17 @@
           }
         ],
         "description": "30% chance when an attack is dodged: the attacker is left Overextended."
+      },
+      {
+        "name": "Deadeye",
+        "level": 10,
+        "actions": [
+          {
+            "action": "deadeye_shot",
+            "count": 1
+          }
+        ],
+        "description": "The Scout's signature: a Deadeye Shot card (double damage at any enemy, +30% hit chance, the target Hunted)."
       }
     ],
     "conditions": [
@@ -250,7 +305,7 @@
     "id": "mage",
     "name": "Mage",
     "icon": "🔮",
-    "maxLevel": 10,
+    "maxLevel": 0,
     "description": "A student of the arcane: commands fire and frost, at the cost of mana. Trained by the wizard Ezroth once the party has earned his trust.",
     "conditions": [
       {
@@ -380,6 +435,17 @@
           }
         ],
         "description": "At the start of every battle, gain a stack of Fire Attunement and a stack of Frost Attunement."
+      },
+      {
+        "name": "Meteor",
+        "level": 10,
+        "actions": [
+          {
+            "action": "meteor",
+            "count": 1
+          }
+        ],
+        "description": "The Mage's signature: a Meteor card (fire on every enemy, 8–14 and more with level, all Scorched)."
       }
     ]
   },
@@ -387,7 +453,7 @@
     "id": "cleric",
     "name": "Cleric",
     "icon": "⛑️",
-    "maxLevel": 10,
+    "maxLevel": 0,
     "description": "A servant of the gods who mends wounds, blesses allies and smites foes with holy light, at the cost of mana. Trained by Father Komen once the party has helped him cleanse the Greenwood.",
     "conditions": [
       {
@@ -532,6 +598,17 @@
           "healing": 0.05
         },
         "description": "+5% bonus healing at levels 2, 4, 6, 8 and 10 (+25% at level 10): every heal the character gives restores more."
+      },
+      {
+        "name": "Miracle",
+        "level": 10,
+        "actions": [
+          {
+            "action": "miracle",
+            "count": 1
+          }
+        ],
+        "description": "The Cleric's signature: a Miracle card (heals the whole side 8–12 and more with level, and cleanses every debuff)."
       }
     ]
   },
@@ -885,7 +962,7 @@
     "id": "gravecaller",
     "name": "Gravecaller",
     "icon": "🧟",
-    "maxLevel": 0,
+    "maxLevel": 7,
     "description": "A forbidden art: draining the warmth from the living and raising the dead to fight. Taught in secret by a disgraced magister hiding in a forgotten ossuary off the Plague Pits, who will speak to those who have learned enough about the risen dead. The Radiant Order frowns on every lesson.",
     "conditions": [
       {
@@ -1031,15 +1108,14 @@
       },
       {
         "name": "Grave Touch",
-        "level": 6,
-        "every": 6,
+        "level": 7,
         "actions": [
           {
             "action": "grave_touch",
             "count": 1
           }
         ],
-        "description": "A Grave Touch card at level 6, and another every 6 levels."
+        "description": "The Gravecaller's signature: a Grave Touch card."
       }
     ]
   },
@@ -1047,7 +1123,7 @@
     "id": "shadow",
     "name": "Shadow",
     "icon": "🌑",
-    "maxLevel": 0,
+    "maxLevel": 7,
     "description": "One of Nestor's quiet people: knives in the back, poison on the blade and a hand in every purse. Taught by a hooded tutor in the Rusty Crow's back room to those the Dice Man trusts. The City Guard thinks less of the party with every lesson.",
     "conditions": [
       {
@@ -1174,6 +1250,35 @@
           }
         ],
         "description": "A second Backstab card."
+      },
+      {
+        "name": "Death's Shadow",
+        "level": 7,
+        "procs": [
+          {
+            "name": "Death's Shadow",
+            "on": "crit",
+            "effects": [
+              {
+                "type": "damage",
+                "amount": [
+                  4,
+                  8
+                ],
+                "perLevel": 0.3,
+                "damageType": "dark",
+                "target": "other"
+              },
+              {
+                "type": "addBuff",
+                "buff": "bleeding",
+                "stacks": 2,
+                "target": "other"
+              }
+            ]
+          }
+        ],
+        "description": "The Shadow's signature: every critical hit also deals 4–8 dark damage (more with level) and leaves the target Bleeding (2 stacks)."
       }
     ]
   },
@@ -1556,7 +1661,7 @@
     "id": "druid_of_the_mire",
     "name": "Druid of the Mire",
     "icon": "🌿",
-    "maxLevel": 0,
+    "maxLevel": 7,
     "description": "The old rites of the Mire Circle, who kept the hags penned in the Blackroot for a thousand years: the bite of the bog, the mending of moss, and the shapes of bear and heron. Old Moss teaches it at the Mire Circle to those who have beaten Mother Gloam and passed the Circle's trial. The Radiant Order calls it heathen magic.",
     "conditions": [
       {
@@ -1701,6 +1806,29 @@
           "healing": 0.05
         },
         "description": "+5% bonus healing at levels 3, 6, 9…"
+      },
+      {
+        "name": "Heart of the Mire",
+        "level": 7,
+        "procs": [
+          {
+            "name": "Heart of the Mire",
+            "on": "battleStart",
+            "effects": [
+              {
+                "type": "addBuff",
+                "buff": "entangled",
+                "target": "enemies"
+              },
+              {
+                "type": "addBuff",
+                "buff": "regenerating",
+                "target": "allies"
+              }
+            ]
+          }
+        ],
+        "description": "The Druid of the Mire's signature: every battle starts with the enemy side Entangled and the Druid's whole side Regenerating."
       }
     ]
   },
@@ -3169,7 +3297,7 @@
     "id": "paladin",
     "name": "Paladin",
     "icon": "⚜️",
-    "maxLevel": 10,
+    "maxLevel": 9,
     "description": "A holy warrior of the Radiant Order: armour, a heavy weapon and the light of the sun. Smites the wicked, shields the weak and heals the wounded. Trained by the Order's war-priests for its friends.",
     "conditions": [
       {
@@ -3323,7 +3451,7 @@
     "id": "wizard",
     "name": "Wizard",
     "icon": "🪄",
-    "maxLevel": 10,
+    "maxLevel": 9,
     "description": "The Magisterium's school of the arcane: raw force, lightning and wards, and in time a little power over time itself. Less fire than a mage, more control. Taught by Magister Hart to friends of the Azure Conclave.",
     "conditions": [
       {
@@ -3721,7 +3849,7 @@
         "description": "When hit, 15% of the time the attacker is Dazed."
       },
       {
-        "name": "Never Quite There",
+        "name": "The Dusk Glamour",
         "level": 5,
         "actions": [
           {
@@ -3732,7 +3860,20 @@
         "bonuses": {
           "dodge": 0.04
         },
-        "description": "A Vanish card; +4% dodge."
+        "description": "The Glamourweaver's signature: a Vanish card, +4% dodge, and every battle starts with every enemy Dusk-Glamoured (−10% hit, −5% dodge for 3 rounds).",
+        "procs": [
+          {
+            "name": "The Dusk Glamour",
+            "on": "battleStart",
+            "effects": [
+              {
+                "type": "addBuff",
+                "buff": "dusk_glamoured",
+                "target": "enemies"
+              }
+            ]
+          }
+        ]
       }
     ]
   },
@@ -4211,7 +4352,7 @@
         "level": 5,
         "actions": [
           {
-            "action": "feint",
+            "action": "full_moon_dance",
             "count": 1
           }
         ],
@@ -4219,7 +4360,160 @@
           "accuracy": 0.04,
           "dodge": 0.03
         },
-        "description": "A Feint card; +4% hit and +3% dodge."
+        "description": "The Moonblade's signature: a Full Moon Dance card (a silver cut, cold moonlight across every enemy, Braced); +4% hit and +3% dodge."
+      }
+    ]
+  },
+  {
+    "id": "rogue",
+    "name": "Rogue",
+    "icon": "🗝️",
+    "maxLevel": 0,
+    "description": "Quick hands, quicker feet and no fair fights: the Rogue strikes where it hurts, slips out of trouble and makes their own luck. Taught by Vessa Crane in Greenwood Village, once she has seen what {party} can do.",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "rogue_light_touch",
+        "status": "done"
+      }
+    ],
+    "attributePoints": [
+      {
+        "attribute": "dexterity",
+        "points": 1
+      },
+      {
+        "from": [
+          "dexterity",
+          "agility",
+          "charisma"
+        ],
+        "points": 1
+      }
+    ],
+    "abilities": [
+      {
+        "name": "Sneak Attack",
+        "level": 1,
+        "actions": [
+          {
+            "action": "sneak_attack",
+            "count": 1
+          }
+        ],
+        "description": "A Sneak Attack card: accurate, and much harder against a foe already fighting two or more."
+      },
+      {
+        "name": "Nimble Fingers",
+        "level": 1,
+        "every": 2,
+        "bonuses": {
+          "attributes": {
+            "dexterity": 1
+          }
+        },
+        "description": "+1 DEX at level 1, and every 2 levels after."
+      },
+      {
+        "name": "Light on Their Feet",
+        "level": 2,
+        "every": 2,
+        "bonuses": {
+          "attributes": {
+            "agility": 1
+          },
+          "dodge": 0.01
+        },
+        "description": "+1 AGI and +1% dodge at level 2, and every 2 levels after."
+      },
+      {
+        "name": "Dirty Fighting",
+        "level": 2,
+        "actions": [
+          {
+            "action": "dirty_trick",
+            "count": 1
+          }
+        ],
+        "description": "A Dirty Trick card: sand in the eyes, a knee where it hurts (Dazed)."
+      },
+      {
+        "name": "Evasion",
+        "level": 3,
+        "procs": [
+          {
+            "name": "Evasion",
+            "on": "dodge",
+            "chance": 0.3,
+            "effects": [
+              {
+                "type": "addBuff",
+                "buff": "braced",
+                "target": "self"
+              }
+            ]
+          }
+        ],
+        "description": "When an attack misses the Rogue: 30% chance to be Braced."
+      },
+      {
+        "name": "Lucky Break",
+        "level": 4,
+        "every": 4,
+        "bonuses": {
+          "luck": 0.01,
+          "critChance": 0.01
+        },
+        "description": "+1% luck and +1% crit chance at level 4, and every 4 levels after."
+      },
+      {
+        "name": "Cut and Run",
+        "level": 5,
+        "actions": [
+          {
+            "action": "vanish",
+            "count": 1
+          }
+        ],
+        "description": "A Vanish card: out of melee and out of sight; the next blow is a sure critical hit."
+      },
+      {
+        "name": "Opportunist",
+        "level": 6,
+        "procs": [
+          {
+            "name": "Opportunist",
+            "on": "crit",
+            "chance": 0.4,
+            "effects": [
+              {
+                "type": "addBuff",
+                "buff": "off_balance",
+                "target": "other"
+              }
+            ]
+          }
+        ],
+        "description": "Critical hits leave the target Off Balance 40% of the time."
+      },
+      {
+        "name": "Ghost in the Crowd",
+        "level": 8,
+        "bonuses": {
+          "fleeChance": 0.15
+        },
+        "description": "+15% chance to get away when fleeing."
+      },
+      {
+        "name": "Vanishing Act",
+        "level": 10,
+        "actions": [
+          {
+            "action": "vanishing_act",
+            "count": 1
+          }
+        ],
+        "description": "The Rogue's signature: a Vanishing Act card (gone in a puff of smoke: a sure critical hit next, then +6 AGI and +10% crit for 3 rounds)."
       }
     ]
   }
