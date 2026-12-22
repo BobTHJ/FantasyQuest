@@ -3278,6 +3278,8 @@ Every boss can be fought again, win or lose.
 
 How each fight works:
 - **Ithnar** heals every round unless light damage made him Hallowed that round, and calls a drowned knight at half HP.
+  (Hallowed is only for him. The funeral in the refugee camp, the plague saint's shrine in the Pits and the frozen
+  bellringer in the Hollow Citadel give **Holy Ward** instead: 15% dark resistance and +1 light damage for 2 battles.)
 - **Gloam** hexes with Curse cards, and summons wisps and Vanishes at half HP.
 - **Brokkar** regenerates unless fire or poison damage Scorched him that round.
 - **The Ashen Matriarch**'s eggs hatch salamanders as the fight goes on.
