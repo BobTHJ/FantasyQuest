@@ -278,6 +278,10 @@ An NPC with **`"teachesSkills"`** (`src/engine/skillTraining.js`; NPC editor →
   character's **Skills** tab with a progress bar ("Training level 2: 12/20 TU"), even before level 1.
 - **Using a skill:** any level, trained or bonus, lets a character use it. A Fishhook Ring alone (Fishing +1) lets
   someone fish.
+- **Broad pieces** that add +1 to a whole type of skill use **`"trainedSkillBonuses"`** instead of `"skillBonuses"`
+  (on gear, gear modifiers and party talents): those levels count only for skills the character has **trained** at
+  least one level in (class levels don't count as trained). The Prospector's Pebble, "of the Craftsman", Master
+  Crafters and Bountiful Harvest work this way.
 
 **Greenwood Village's trainers** each have their own encounter (weight 1 each, so one turns up now and then):
 
@@ -3475,7 +3479,7 @@ Moon Dust); new races **cat** (Pounce) and **boar** (Tusk Charge). Pet monsters:
 **Timebending** (`skills/core.json`) is a passive skill. Each level gives the character who has it +1 TU a day and +1 to their TU cap.
 - How it works: `syncParty` stores the level on the character as `tuBonus`. `time.js` uses `tuMaxOf(pc)` (30 + bonus) and `msPerTuOf(pc)` (a game day ÷ (6 + bonus)), so a game day earns 6 + bonus TU.
 - The skill can't be taught by trainers. It comes only from the class and from gear.
-- Gear `skillBonuses` always count, for every skill, even for a character who has never trained it.
+- Gear `skillBonuses` always count, for every skill, even for a character who has never trained it (`trainedSkillBonuses` only for trained skills).
 
 **Items** (Timebending +1 each, in different slots, so they stack):
 | Item | Slot | Other bonuses | Source |

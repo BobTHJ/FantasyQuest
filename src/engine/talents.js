@@ -4,7 +4,8 @@
 //   { "id": "seasoned_travellers", "name": "Seasoned Travellers", "icon": "🥾", "rarity": "uncommon",
 //     "description": "…",
 //     "bonuses": { "exploreBonus": 0.05, "hp": 2 },     standard stat bonuses (bonuses.js), for every party member
-//     "skillBonuses": { "fishing": 1 },                 +levels to skills each member already knows
+//     "skillBonuses": { "fishing": 1 },                 +levels to a skill for each member (any level lets them use it)
+//     "trainedSkillBonuses": { "fishing": 1 },          the same, only for members who have trained a level in it
 //     "procs": [ … ] }                                  procs every party member gets (like gear procs)
 //
 // Every member of the party (the main character, companions in the party, their pets) gets each active talent.

@@ -12,6 +12,7 @@
 //     "procs": [ … ],                            like gear procs (e.g. fire damage on hit)
 //     "buffs": ["keen_eyes"],                    ongoing buffs while equipped
 //     "skillBonuses": { "alchemy": 1 },          skill levels while equipped (any skill: a bonus level lets them use it)
+//     "trainedSkillBonuses": { … },               the same, but only for skills the wearer has trained a level in
 //     "tags": ["warm"],                           tags the piece gains (e.g. warm against mountain storms)
 //     "value": 15 }                              extra gold the piece is worth
 // "position": "prefix" goes before the gear's name, "suffix" after it ("name": "of the Wolf").
@@ -105,6 +106,7 @@ export function applyModifiers(db, def, mods = []) {
     if (m.procs?.length) def.procs = [...(def.procs ?? []), ...m.procs];
     if (m.buffs?.length) def.buffs = [...(def.buffs ?? []), ...m.buffs];
     if (m.skillBonuses) { def.skillBonuses = { ...(def.skillBonuses ?? {}) }; for (const [k, v] of Object.entries(m.skillBonuses)) def.skillBonuses[k] = Number(def.skillBonuses[k] ?? 0) + Number(v); }
+    if (m.trainedSkillBonuses) { def.trainedSkillBonuses = { ...(def.trainedSkillBonuses ?? {}) }; for (const [k, v] of Object.entries(m.trainedSkillBonuses)) def.trainedSkillBonuses[k] = Number(def.trainedSkillBonuses[k] ?? 0) + Number(v); }
     if (m.value) def.value = Number(def.value ?? 0) + Number(m.value);
     if (m.tags?.length) def.tags = [...new Set([...(def.tags ?? []), ...m.tags])]; // e.g. "warm" (Fur-Lined)
   }

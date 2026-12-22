@@ -8,7 +8,8 @@
 //
 // Skill level = levels learned (skill potions: effect { "type": "learnSkill", "skill": "alchemy" }; learning a
 // skill again raises its level) + levels from class abilities ("skills": [{ "skill": "foraging", "levels": 1 }],
-// × times received) + gear and party-talent bonuses ("skillBonuses": { "foraging": 1 }) + buffs ("skillBonuses" on a
+// × times received) + gear and party-talent bonuses ("skillBonuses": { "foraging": 1 }; "trainedSkillBonuses" count only
+// for skills the character has trained at least one level in) + buffs ("skillBonuses" on a
 // buff definition, e.g. a skill potion's 24-hour +1). Any level, trained or bonus, lets a character use the skill.
 // Only trained levels count toward training costs (skillTraining.js).
 //
@@ -110,11 +111,12 @@ export function skillLevel(db, pc, skillId) {
     buff += Number(db.buffs?.[b?.id]?.skillBonuses?.[skillId] ?? 0) * Math.max(1, Number(b?.stacks ?? 1));
   }
   let gear = 0;
-  // Gear and party talents always count: any level in a skill, trained or bonus, lets a character use it.
-  {
-    for (const id of Object.values(pc?.equipment ?? {})) gear += Number(db.items?.[id]?.skillBonuses?.[skillId] ?? 0);
-    for (const t of pc?.talents ?? []) gear += Number(db.talents?.[t]?.skillBonuses?.[skillId] ?? 0); // party talents
-  }
+  // Gear and party talents: "skillBonuses" always count (any level, trained or bonus, lets a character use a skill);
+  // "trainedSkillBonuses" (the broad +1-to-every-skill pieces) only for skills the character has trained a level in.
+  const trained = learned > 0;
+  const add = (src) => Number(src?.skillBonuses?.[skillId] ?? 0) + (trained ? Number(src?.trainedSkillBonuses?.[skillId] ?? 0) : 0);
+  for (const id of Object.values(pc?.equipment ?? {})) gear += add(db.items?.[id]);
+  for (const t of pc?.talents ?? []) gear += add(db.talents?.[t]); // party talents
   return { learned, classes, gear, buff, total: Math.max(0, base + gear + buff) };
 }
 

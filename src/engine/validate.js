@@ -548,9 +548,9 @@ export function validate(db, { onRef = null } = {}) {
     }
   }
   for (const item of Object.values(db.items ?? {})) {
-    for (const [skill, n] of Object.entries(item.skillBonuses ?? {})) {
-      skillOfType(`${where(item)} › skillBonuses`, skill);
-      if (typeof n !== 'number') errors.push(`${where(item)} › skillBonuses: "${skill}" should be a number`);
+    for (const [key, block] of [['skillBonuses', item.skillBonuses], ['trainedSkillBonuses', item.trainedSkillBonuses]]) for (const [skill, n] of Object.entries(block ?? {})) {
+      skillOfType(`${where(item)} › ${key}`, skill);
+      if (typeof n !== 'number') errors.push(`${where(item)} › ${key}: "${skill}" should be a number`);
     }
     const p = item.pattern;
     if (p === undefined) continue;
@@ -843,8 +843,8 @@ export function validate(db, { onRef = null } = {}) {
       if (!MATERIALS[mat]) errors.push(`${at}: material "${mat}" doesn't exist (${Object.keys(MATERIALS).join(', ')})`);
       if (!(typeof w === 'number' && w >= 0)) errors.push(`${at}: material weights should be numbers, 0 or more`);
     }
-    if (!m.bonuses && !m.procs?.length && !m.buffs?.length && !m.skillBonuses) warnings.push(`${at}: has no bonuses, procs, buffs or skill bonuses, so it does nothing`);
-    if (m.skillBonuses) for (const k of Object.keys(m.skillBonuses)) if (!db.skills?.[k]) errors.push(`${at}: skill bonus for unknown skill "${k}"`);
+    if (!m.bonuses && !m.procs?.length && !m.buffs?.length && !m.skillBonuses && !m.trainedSkillBonuses) warnings.push(`${at}: has no bonuses, procs, buffs or skill bonuses, so it does nothing`);
+    for (const k of Object.keys({ ...(m.skillBonuses ?? {}), ...(m.trainedSkillBonuses ?? {}) })) if (!db.skills?.[k]) errors.push(`${at}: skill bonus for unknown skill "${k}"`);
     if (m.position === 'suffix' && m.name && !/^of\b/i.test(m.name)) warnings.push(`${at}: suffix names usually start with "of" ("of the Wolf")`);
   }
 
@@ -1250,7 +1250,7 @@ export function validate(db, { onRef = null } = {}) {
   }
   for (const t of Object.values(db.talents ?? {})) {
     const at = where(t);
-    if (!t.bonuses && !t.skillBonuses && !(t.procs ?? []).length) warnings.push(`${at}: gives nothing (add "bonuses", "skillBonuses" or "procs")`);
+    if (!t.bonuses && !t.skillBonuses && !t.trainedSkillBonuses && !(t.procs ?? []).length) warnings.push(`${at}: gives nothing (add "bonuses", "skillBonuses" or "procs")`);
     for (const sk of Object.keys(t.skillBonuses ?? {})) ref(`${at} › skillBonuses`, 'skills', sk);
     if (!dbText().includes(`"type":"unlockTalent","talent":"${t.id}"`)) warnings.push(`${at}: nothing unlocks this talent (an "unlockTalent" effect, e.g. in an achievement's rewards)`);
   }

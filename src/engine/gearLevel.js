@@ -121,6 +121,7 @@ export function gearStats(db, item) {
     if (isMagicKey(item.attack.damageType)) magic += p;
   }
   for (const n of Object.values(item.skillBonuses ?? {})) other += Number(n) * SKILL_POINTS;
+  for (const n of Object.values(item.trainedSkillBonuses ?? {})) other += Number(n) * SKILL_POINTS;
   for (const proc of item.procs ?? []) { const r = scoreProc(proc); other += r.points; magic += r.magic; }
   for (const a of item.actions ?? []) {
     const id = typeof a === 'string' ? a : a?.action;

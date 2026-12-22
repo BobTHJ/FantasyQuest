@@ -548,7 +548,8 @@ export const KIND_FIELDS = {
     { key: 'rarity', label: 'Rarity', type: 'select', options: Object.keys(RARITIES), placeholder: 'common (default)' },
     ...ITEM_FIELDS,
     { key: 'skillBonuses', label: 'Skill bonuses', type: 'json', rows: 1, placeholder: '{ "foraging": 1 }', showIf: (i) => i.type === 'gear',
-      help: 'Extra skill levels while equipped (only for skills the character knows).' },
+      help: 'Extra skill levels while equipped (any skill: a bonus level lets them use it).' },
+    { key: 'trainedSkillBonuses', label: 'Trained-skill bonuses', type: 'json', rows: 1, placeholder: '{ "mining": 1, "fishing": 1 }', showIf: (i) => i.type === 'gear', help: 'Like Skill bonuses, but only for skills the wearer has trained at least one level in (for broad +1-to-every-skill pieces).' },
     { key: 'craft', label: 'Crafting odds while worn', type: 'json', rows: 1, placeholder: '{ "blacksmithing": { "masterwork": 0.02, "loss": -0.03 } }', showIf: (i) => i.type === 'gear',
       help: 'Per crafting skill (or "all"): "success", "masterwork", "loss" (lose the components on a failure) and "extra" (one more from the same materials), added while the wearer crafts. 0.02 = +2%.' },
     { key: 'twoHanded', label: 'Two-handed', type: 'bool', showIf: (i) => i.type === 'gear' && i.slot === 'main_hand',
@@ -1040,7 +1041,8 @@ export const KIND_FIELDS = {
     },
     procsField('Added to the gear\'s procs, e.g. a chance of fire damage on hit.'),
     { key: 'buffs', label: 'Grants buffs', type: 'refList', kind: 'buffs', help: 'Ongoing buffs while the gear is equipped.' },
-    { key: 'skillBonuses', label: 'Skill bonuses', type: 'json', rows: 1, placeholder: '{ "alchemy": 1 }', help: 'Added to the gear\'s skill bonuses (only for skills the wearer knows).' },
+    { key: 'skillBonuses', label: 'Skill bonuses', type: 'json', rows: 1, placeholder: '{ "alchemy": 1 }', help: 'Added to the gear\'s skill bonuses (any skill: a bonus level lets them use it).' },
+    { key: 'trainedSkillBonuses', label: 'Trained-skill bonuses', type: 'json', rows: 1, placeholder: '{ "alchemy": 1 }', help: 'Only for skills the wearer has trained at least one level in.' },
     { key: 'value', label: 'Extra value (gold)', type: 'number', placeholder: '0', help: 'Added to what the piece sells for.' },
   ],
   bodyTypes: [
@@ -1130,7 +1132,8 @@ KIND_FIELDS.talents = [
       { key: 'attributes', label: 'Attributes', type: 'group', columns: 4, fields: Object.entries(ATTRIBUTES).map(([key, info]) => ({ key, label: info.short, type: 'number', placeholder: '0', title: key })) },
     ],
   },
-  { key: 'skillBonuses', label: 'Skill bonuses', type: 'json', rows: 1, placeholder: '{ "fishing": 1 }', help: 'Added for every member who already knows the skill.' },
+  { key: 'skillBonuses', label: 'Skill bonuses', type: 'json', rows: 1, placeholder: '{ "fishing": 1 }', help: 'Added for every member (any level lets them use the skill).' },
+  { key: 'trainedSkillBonuses', label: 'Trained-skill bonuses', type: 'json', rows: 1, placeholder: '{ "cooking": 1 }', help: 'Added for every member who has trained at least one level in the skill.' },
   procsField('Procs every party member gets, like gear procs.'),
 ];
 

@@ -4047,6 +4047,7 @@ function talentSummary(db, id) {
   if (t.description) return t.description;
   const parts = describeBonusParts(t.bonuses ?? {}, 1, SHORT);
   for (const [sk, n] of Object.entries(t.skillBonuses ?? {})) parts.push(`+${n} ${label(db.skills?.[sk], sk)}`);
+  for (const [sk, n] of Object.entries(t.trainedSkillBonuses ?? {})) parts.push(`+${n} ${label(db.skills?.[sk], sk)} (if trained)`);
   for (const p of t.procs ?? []) parts.push(describeProc(db, p));
   return parts.join(', ');
 }
