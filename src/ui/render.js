@@ -1203,7 +1203,7 @@ function explorationButtons(game, open = {}) {
   const { db, state } = game;
   const rest = game.restInfo();
   const mounts = game.mountCapacity();
-  const atHome = game.isHome() && Object.keys(state.companions ?? {}).length > 0;
+  const atHome = game.canChangeParty() && Object.keys(state.companions ?? {}).length > 0;
   const travel = game.travelOptions();
   return [
     // Quest deliveries for this place come first, so arriving with the satchel is all it takes.
@@ -3823,7 +3823,8 @@ function memberRow(g, m, controls, note = null) {
 /** Menu → Party: who is in the party, who waits at Home, Leadership. At Home, companions can join or leave. */
 function partyPanel(g, edit, nav) {
   const { db, state } = g;
-  const home = g.isHome();
+  const home = g.canChangeParty();
+  const errandPcs = g.errandPcs(); // (finishes any errands that are done)
   const act = (fn) => { const err = fn(); if (err) alertLine(err); };
   const d = g.disorganization();
   const leader = g.leader();
@@ -3838,23 +3839,27 @@ function partyPanel(g, edit, nav) {
       `🧭 ${d.pcs} character${d.pcs === 1 ? '' : 's'}${d.companions ? ` + ${d.companions} companion${d.companions === 1 ? '' : 's'} (half each)` : ''} in the party · best Leadership ${d.leadership}`,
       d.stacks ? ` · everyone is Disorganized ×${d.stacks} (−${d.stacks} to all attributes). Raise Leadership or leave someone at Home.` : ' · no penalty'),
     el('p', { class: 'field-help' }, home
-      ? 'The party is at Home: choose its leader here, and which companions (with their pets) come along. Those left behind wait here.'
-      : `The leader can be changed, and companions can join or leave the party, at Home (${label(db.locations?.[g.homeLocation()], g.homeLocation())}).`),
+      ? 'The party is at a Sanctuary: choose its leader here, and which characters and companions (with their pets) come along. Those left behind wait at Home, where PCs can run errands.'
+      : 'The leader can be changed, and characters can join or leave the party, at any Sanctuary. Errands can be given from anywhere.'),
     el('p', { class: 'muted small-text' }, `👑 ${leader.name} leads the party: the story follows ${leader.name}, and checks that don't say who use ${leader.name}.`),
     el('h3', {}, 'In the party'),
     el('ul', { class: 'entries members' }, pcs.map((pc) => memberRow(g, pc, [
       pc === leader && el('span', { class: 'leader-badge', title: 'Party leader' }, '👑 Leader'),
       el('button', { class: 'small', onclick: () => nav.openCharacter(g.pcKeyOf(pc)) }, 'Open'),
       pc !== leader && !pc.dead && !pc.npc && el('button', { class: 'small', disabled: !home || busy, title: home ? `Make ${pc.name} the party leader` : 'Only at Home', onclick: () => act(() => g.setLeader(pc === state.player ? null : pc.id)) }, '👑 Make leader'),
-      home && pcs.length > 1 && el('button', { class: 'small', disabled: busy, onclick: () => act(() => g.removeFromParty(pc === state.player ? 'player' : pc.id)) }, 'Leave at Home'),
+      home && pcs.length > 1 && el('button', { class: 'small', disabled: busy, onclick: () => act(() => g.removeFromParty(pc === state.player ? 'player' : pc.id)) }, 'Leave behind'),
     ], note(pc)))),
     waiting.length > 0 && [
       el('h3', {}, 'Waiting at Home'),
-      el('ul', { class: 'entries members' }, waiting.map((pc) => memberRow(g, pc, [
-        el('button', { class: 'small', onclick: () => nav.openCharacter(g.pcKeyOf(pc)) }, 'Open'),
-        el('button', { class: 'small primary', disabled: !home || Boolean(state.scene || state.battle), title: home ? '' : 'Only at Home', onclick: () => act(() => g.addToParty(pc === state.player ? 'player' : pc.id)) }, 'Add to party'),
-      ], note(pc)))),
+      el('ul', { class: 'entries members' }, waiting.map((pc) => [
+        memberRow(g, pc, [
+          el('button', { class: 'small', onclick: () => nav.openCharacter(g.pcKeyOf(pc)) }, 'Open'),
+          el('button', { class: 'small primary', disabled: !home || Boolean(state.scene || state.battle) || Boolean(pc.errand), title: pc.errand ? 'On an errand: recall them first' : home ? '' : 'Only at a Sanctuary', onclick: () => act(() => g.addToParty(pc === state.player ? 'player' : pc.id)) }, 'Add to party'),
+        ], note(pc)),
+        errandPcs.includes(pc) && errandBlock(g, pc),
+      ])),
     ],
+    (errandPcs.length > 0 || g.errandStash().length > 0) && stashBlock(g),
     away.length > 0 && [
       el('h3', {}, 'Waiting elsewhere'),
       el('p', { class: 'field-help' }, 'Companions who fell went back to their own home to recover. Go there to pick them up again.'),
@@ -3862,6 +3867,112 @@ function partyPanel(g, edit, nav) {
         el('button', { class: 'small', onclick: () => nav.openCharacter(g.pcKeyOf(pc)) }, 'Open'),
         el('button', { class: 'small primary', disabled: state.location !== pc.waitAt || busy, title: state.location === pc.waitAt ? '' : `At ${db.locations?.[pc.waitAt]?.name ?? pc.waitAt}`, onclick: () => act(() => g.rejoin(pc.id)) }, 'Rejoin'),
       ], [`⏳ at ${db.locations?.[pc.waitAt]?.name ?? pc.waitAt}`, g.contractLine(pc)].filter(Boolean).join(' · ')))),
+    ],
+  ];
+}
+
+// ---- Errands (engine/errands.js): PCs at Home working while the party is away ----
+
+const errandForms = {}; // pc key → the errand being set up ({ open, type, …spec })
+
+/** One PC's errand line under their row: status, Recall / Assign, the set-up form and recent reports. */
+function errandBlock(g, pc) {
+  const { db } = g;
+  const key = g.pcKeyOf(pc);
+  const st = g.errandStatus(key);
+  const f = (errandForms[key] ??= { open: false, type: 'work', count: 10 });
+  const act = (fn) => { const err = fn(); if (err) alertLine(err); else g.refresh(); };
+  const e = pc.errand;
+  const status = st.state === 'errand'
+    ? el('span', {}, `${g.errandTypes[e.type]?.icon ?? '📦'} ${e.title} · back in ${formatWait(st.msLeft)}`)
+    : st.state === 'resting'
+      ? el('span', { class: 'muted' }, `💤 Resting: ${Math.floor(pc.tu ?? 0)}/30 TU · ready in ${formatWait(Math.max(0, st.msLeft))}`)
+      : el('span', {}, `✅ Ready for an errand (${Math.floor(pc.tu ?? 0)} TU to spend)`);
+  const log = pc.errandLog ?? [];
+  return el('li', { class: 'errand-block' },
+    el('div', { class: 'row-tools' }, status,
+      st.state === 'errand' && el('button', { class: 'small', title: `Costs ${Math.max(1, e.travel ?? 0)} of ${pc.name}'s TU; the errand ends with no effect`, onclick: () => act(() => g.recallErrand(key)) }, `↩ Recall (−${Math.max(1, e.travel ?? 0)} TU)`),
+      st.state === 'ready' && el('button', { class: 'small primary', onclick: () => { f.open = !f.open; g.refresh(); } }, f.open ? 'Cancel' : '🧭 Assign an errand')),
+    st.state === 'ready' && f.open && errandForm(g, pc, key, f),
+    log.length > 0 && el('details', { class: 'errand-log' },
+      el('summary', { class: 'small-text' }, `📜 Errand reports (${log.length})`),
+      el('ul', { class: 'small-text' }, log.map((r) => el('li', { class: r.failed ? 'muted' : '' },
+        el('b', {}, r.title), ` · ${new Date(r.at).toLocaleString()}: ${r.text}`)))));
+}
+
+function errandForm(g, pc, key, f) {
+  const { db } = g;
+  const ch = g.errandChoices(key);
+  const set = (k, v) => { f[k] = v; g.refresh(); };
+  const sel = (k, options, placeholder) => el('select', { onchange: (ev) => set(k, ev.target.value) },
+    el('option', { value: '', selected: !f[k] }, placeholder),
+    options.map((o) => el('option', { value: o.value, selected: String(f[k]) === String(o.value) }, o.text)));
+  const place = (lid) => (lid ? `${label(db.locations?.[lid], lid)} (Lv ${g.areaLevel(lid)})` : 'Home');
+  const parts = [];
+  parts.push(el('label', {}, 'Errand: ', el('select', { onchange: (ev) => { for (const k of Object.keys(f)) if (!['open', 'type', 'count'].includes(k)) delete f[k]; set('type', ev.target.value); } },
+    Object.entries(g.errandTypes).map(([id, t]) => el('option', { value: id, selected: f.type === id }, `${t.icon} ${t.name}`)))));
+  parts.push(el('div', { class: 'muted small-text' }, g.errandTypes[f.type]?.about));
+  let spec = { type: f.type, count: Number(f.count) || 1 };
+  let counted = true;
+  switch (f.type) {
+    case 'train':
+      parts.push(sel('pick', ch.train.map((o, i) => ({ value: i, text: `${label(db.skills[o.skill], o.skill)} with ${label(db.npcs[o.npc], o.npc)} · ${place(o.location)}` })), ch.train.length ? 'Choose a trainer and skill' : 'No skill trainers met yet'));
+      if (f.pick !== undefined && ch.train[f.pick]) spec = { type: 'train', npc: ch.train[f.pick].npc, skill: ch.train[f.pick].skill };
+      counted = false; break;
+    case 'gather':
+      parts.push(sel('pick', ch.gather.map((o, i) => ({ value: i, text: `${label(db.skills[o.skill], o.skill)}: ${o.name} (Lv ${g.areaLevel(o.location)})` })), ch.gather.length ? 'Choose a gathering point' : 'No gathering points found yet'));
+      if (f.pick !== undefined && ch.gather[f.pick]) spec = { ...spec, place: ch.gather[f.pick].place, point: ch.gather[f.pick].point };
+      break;
+    case 'combatGather':
+      parts.push(sel('pick', ch.combatGather.map((o, i) => ({ value: i, text: `${label(db.skills[o.skill], o.skill)} · ${place(o.location)}` })), ch.combatGather.length ? 'Choose a place and skill' : 'No combat-gathering skill, or no places yet'));
+      if (f.pick !== undefined && ch.combatGather[f.pick]) spec = { ...spec, location: ch.combatGather[f.pick].location, skill: ch.combatGather[f.pick].skill };
+      break;
+    case 'loot':
+      parts.push(sel('pick', ch.loot.map((o, i) => ({ value: i, text: place(o.location) })), 'Choose an explorable place'));
+      if (f.pick !== undefined && ch.loot[f.pick]) spec = { ...spec, location: ch.loot[f.pick].location };
+      break;
+    case 'reputation':
+      parts.push(sel('pick', ch.reputation.map((o, i) => ({ value: i, text: `${label(db.factions[o.faction], o.faction)} · ${place(o.location)}` })), ch.reputation.length ? 'Choose a faction' : 'No factions with daily work known yet'));
+      if (f.pick !== undefined && ch.reputation[f.pick]) spec = { ...spec, faction: ch.reputation[f.pick].faction };
+      break;
+    case 'craft':
+      parts.push(sel('pick', ch.craft.map((o, i) => ({ value: i, text: `${o.name} (${label(db.skills[o.skill], o.skill)}) · materials for ${o.max}` })), ch.craft.length ? 'Choose a pattern' : 'No patterns known'));
+      if (f.pick !== undefined && ch.craft[f.pick]) spec = { ...spec, pattern: ch.craft[f.pick].pattern };
+      break;
+    case 'repair':
+      f.pieces ??= [];
+      parts.push(ch.repair.length ? el('div', { class: 'small-text' }, ch.repair.map((o) => el('label', { class: 'errand-check' },
+        el('input', { type: 'checkbox', checked: f.pieces.includes(o.piece) || null, onchange: (ev) => { f.pieces = ev.target.checked ? [...f.pieces, o.piece] : f.pieces.filter((x) => x !== o.piece); g.refresh(); } }),
+        ` ${o.name} (${Math.round(o.chance * 100)}%) `))) : el('p', { class: 'muted small-text' }, `No broken gear in the inventory that ${pc.name} can repair.`));
+      spec = { type: 'repair', pieces: f.pieces };
+      counted = false; break;
+    default: break;
+  }
+  if (counted) parts.push(el('label', {}, f.type === 'work' || f.type === 'reputation' ? 'TU of work: ' : 'How many: ',
+    el('input', { type: 'number', min: 1, max: 30, value: f.count ?? 10, class: 'short-num', onchange: (ev) => set('count', Math.max(1, Math.floor(Number(ev.target.value) || 1))) })));
+  const plan = g.planErrand(key, spec);
+  const cur = label(db.items?.gold, 'gold');
+  parts.push(el('p', { class: plan.reason ? 'field-help' : 'small-text' }, plan.reason ?? [
+    `${plan.travel ? `${plan.travel} TU to get there + ` : ''}${plan.work} TU of work = ${plan.total} TU`,
+    `back in ${formatWait(plan.ms)}`,
+    plan.location ? `${Math.round(plan.fail * 100)}% chance of turning back on the road` : 'at Home, no risk',
+    plan.gold ? `${plan.gold} ${cur} up front` : null,
+  ].filter(Boolean).join(' · ')));
+  parts.push(el('button', { class: 'primary', disabled: Boolean(plan.reason), onclick: () => { const err = g.startErrand(key, spec); if (err) alertLine(err); else { f.open = false; g.refresh(); } } }, `Send ${pc.name}`));
+  return el('div', { class: 'errand-form' }, parts);
+}
+
+/** The stash at Home: what errands brought back, collected at any Sanctuary. */
+function stashBlock(g) {
+  const { db, state } = g;
+  const list = g.errandStash();
+  const here = Boolean(db.locations?.[state.location]?.sanctuary);
+  return [
+    el('h3', {}, '📦 Stash at Home'),
+    el('p', { class: 'field-help' }, 'What errands bring back waits here until the party collects it at any Sanctuary. Errands are given from anywhere; characters join or leave the party only at a Sanctuary.'),
+    !list.length ? el('p', { class: 'muted small-text' }, 'Empty.') : [
+      el('p', { class: 'small-text' }, list.map((x) => `${label(db.items?.[x.item], x.item)}${x.count > 1 ? ` ×${x.count}` : ''}`).join(', ')),
+      el('button', { class: 'primary', disabled: !here || Boolean(state.scene || state.battle), title: here ? '' : 'Only at a Sanctuary', onclick: () => { const err = g.collectStash(); if (err) alertLine(err); } }, '📦 Collect'),
     ],
   ];
 }

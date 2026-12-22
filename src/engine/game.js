@@ -26,6 +26,7 @@ import { runHooks } from './hooks.js';
 import { dayKey } from './time.js';
 import { formatDate, formatHour, gameDate, moonPhase, MONTHS } from './calendar.js';
 import { teacherOf, trainingOf, trainingOptions, trainSkill } from './skillTraining.js';
+import { ERRAND_TYPES, checkErrands, collectStash, errandChoices, errandPcs, errandStatus, planErrand, recallErrand, startErrand, stashList, areaLevel, travelTu } from './errands.js';
 import { attemptStep, chooseOption, stepOptions } from './storyChallenge.js';
 import { checkAll, expireFlags, unmetRequirements, weatherHere } from './conditions.js';
 import { applyHazards } from './hazards.js';
@@ -54,7 +55,7 @@ import { activateTalent, deactivateTalent, swapTalent } from './talents.js';
 import { objectQuests, objectsHere as objectsAt, sceneEncounter } from './roomObjects.js';
 import {
   addToParty, assignPet, checkContracts, companionsAtHome, contractLine, deadMembers, disorganization, fastTravelOptions,
-  hireCompanion, hireInfo, homeLocation, isHome, keyOf, livingPcs, memberByKey, mountCapacity, partyMembers,
+  hireCompanion, hireInfo, homeLocation, isHome, canChangeParty, keyOf, livingPcs, memberByKey, mountCapacity, partyMembers,
   partyPcs as pcsOf, partyPets, payFastTravel, pcKey, petKey, removeFromParty, reviveAll, syncParty, tavernHere,
   companionLeaves, companionFalls, MAIN_ID, leaderOf, setLeader, petIdsOf, petSlotsOf,
   companionsAway, companionsWaitingHere, partyCompanions, partySize, isCompanionNpc,
@@ -106,6 +107,7 @@ export function createGame(db, initialState, { onChange } = {}) {
     tickEvents(ctx);           // world events that start, end or tick (events.js)
     normalizeGear(db, state); // new gear becomes unique pieces (sockets, taint…)
     checkContracts(ctx);      // hired companions whose contract ran out go home (not mid-battle)
+    if (!state.creating) checkErrands(ctx); // PCs at Home back from errands (errands.js)
     syncParty(db, state);     // Leadership: Disorganized stacks
     clampToMax();             // (which can lower max HP)
     expireFlags(state); // timed flags (setFlag "days") whose time is up
@@ -1557,6 +1559,19 @@ export function createGame(db, initialState, { onChange } = {}) {
     talkToHire,
     hireTalk,
     isHome: () => isHome(db, state),
+    canChangeParty: () => canChangeParty(db, state),
+    // Errands (errands.js): PCs at Home working while the party is away. Usable from anywhere.
+    errandTypes: ERRAND_TYPES,
+    errandPcs: () => { if (checkErrands(ctx)) commit(); return errandPcs(state); },
+    errandStatus: (key) => { const pc = who(key); return pc ? errandStatus(pc) : null; },
+    errandChoices: (key) => { const pc = who(key); return pc ? errandChoices(db, state, pc) : null; },
+    planErrand: (key, spec) => { const pc = who(key); return pc ? planErrand(db, state, pc, spec) : null; },
+    startErrand: (key, spec) => partyAction(() => { const pc = who(key); return pc ? startErrand(ctx, pc, spec) : 'Nobody.'; }),
+    recallErrand: (key) => partyAction(() => { const pc = who(key); return pc ? recallErrand(ctx, pc) : 'Nobody.'; }),
+    errandStash: () => stashList(state),
+    collectStash: () => partyAction(() => collectStash(ctx)),
+    areaLevel: (id) => areaLevel(db, id),
+    errandTravelTu: (id) => travelTu(areaLevel(db, id)),
     homeLocation: () => homeLocation(db, state),
     companionsAtHome: () => companionsAtHome(state),
     companionsAway: () => companionsAway(state),

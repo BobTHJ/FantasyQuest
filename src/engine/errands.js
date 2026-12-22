@@ -1,0 +1,522 @@
+// ============================================================================
+//  ERRANDS — PCs left at Home put their spare time to work (Menu → 👥 Party, from anywhere).
+// ============================================================================
+//
+// WHO: player characters (the main character or recruited PCs, never NPC companions or pets) who are not in the party.
+// RESTING: a PC below TU_MAX (30) TU is Resting until they are back to 30. Then they can take an errand.
+// TIME, NOT TU: an errand doesn't spend the PC's TU. It takes as long as that PC would need to earn its TU cost
+//   (travel + work) × msPerTuOf(pc): 40 minutes a TU normally, faster with Timebending. One errand's whole cost can be
+//   at most the PC's TU cap (their "spare" day's worth).
+// TRAVEL: errands away from Home first cost travelTu(level) TU of time to get there: 1 TU for beginner areas, +1 per
+//   4 levels (zones have a "level"; a location can override it). They can fail on the road: failChance(pc level, area
+//   level) = 5% + 10% per level the area is above the PC (at least 2%, at most 90%). A failed errand brings nothing back.
+// THE STASH: everything an errand brings back (items, gold, returned materials) waits at Home in state.errandStash
+//   until the party collects it at any Sanctuary. Reputation and skill training count at once.
+// RECALL: calls a PC back early, for their own TU (the trip back: the errand's travel TU, at least 1). The errand ends
+//   with no effect: anything set aside for it (gold for a lesson, materials, broken gear) goes to the stash.
+// RESULTS: each PC keeps their last ERRAND_LOG_SIZE reports (pc.errandLog); they also go in the game log.
+//
+// Errand types (spec.type):
+//   train       { npc, skill }            a discovered skill trainer: puts TU into that skill's next level (gold up front)
+//   gather      { place, point, count }   a gathering point (a discovered location, or a story encounter seen before):
+//                                         count rolls with the normal gathering rules (point TU each, usually 1)
+//   combatGather{ location, skill, count } an explorable place: count rolls of that combat-gathering skill (1 TU each)
+//                                         on monsters that live there
+//   loot        { location, count }       an explorable place: count monsters' worth of loot (1 TU each)
+//   work        { count }                 odd jobs at Home: WORK_GOLD(level) gold a TU
+//   reputation  { faction, count }        repeatable daily work for a faction (one whose daily quest the party knows):
+//                                         REP_PER_TU reputation a TU
+//   craft       { pattern, count }        at Home: count crafts (the pattern's TU each), materials set aside now
+//   repair      { pieces: [ids] }         at Home: broken gear from the inventory (the skill's TU each)
+
+import { GAME_DAY_MS } from './calendar.js';
+import { accrueTime, msPerTuOf, spendTu, tuMaxOf, TU_MAX } from './time.js';
+import { label, applyEffects, giveDrops, discover } from './effects.js';
+import { checkAll } from './conditions.js';
+import { isDiscovered } from './state.js';
+import { companionsAtHome } from './party.js';
+import { rollLucky, luckOf } from './luck.js';
+import { classPerks } from './classes.js';
+import { monsterLootCalls } from './loot.js';
+import { skillLevel, scaledCall, skillLootFor, skillTu, skillType, craftInfo, craft, patternsFor } from './skills.js';
+import { teacherOf, trainingOf, trainingTu, DEFAULT_GOLD_PER_LEVEL } from './skillTraining.js';
+import { repairInfo, repairPiece } from './gearInstances.js';
+import { mainCurrency } from './shop.js';
+import { mobTableIds } from './mobTables.js';
+import { random } from './rng.js';
+
+function pickWeighted(rows, rng) {
+  const total = rows.reduce((n, r) => n + Math.max(0, Number(r.weight ?? 1)), 0);
+  let x = rng() * total;
+  for (const r of rows) { x -= Math.max(0, Number(r.weight ?? 1)); if (x < 0) return r; }
+  return rows[rows.length - 1] ?? null;
+}
+
+export const ERRAND_LOG_SIZE = 12;
+export const REP_PER_TU = 10;
+export const WORK_GOLD = (level) => 1 + Math.floor(Math.max(0, level) / 2);
+export const travelTu = (level) => 1 + Math.floor(Math.max(0, level) / 4);
+export const failChance = (pcLevel, areaLevel) => Math.max(0.02, Math.min(0.9, 0.05 + 0.10 * (areaLevel - pcLevel)));
+
+export const ERRAND_TYPES = {
+  train:        { icon: '📚', name: 'Train a skill',        about: 'Put time into a skill with a trainer the party has met (normal gold and TU costs).' },
+  gather:       { icon: '⛏️', name: 'Gather',               about: 'Work a gathering point the party has found, with the normal gathering rolls.' },
+  combatGather: { icon: '🔪', name: 'Hunt for materials',   about: 'Combat-gather from the monsters of an explorable place.' },
+  loot:         { icon: '💰', name: 'Hunt for loot',        about: "Bring back what the monsters of an explorable place drop." },
+  work:         { icon: '🪙', name: 'Work for gold',        about: 'Odd jobs at Home.' },
+  reputation:   { icon: '🤝', name: 'Work for reputation',  about: 'Daily work for a faction that offers it.' },
+  craft:        { icon: '🔨', name: 'Craft',                about: 'Craft at Home from materials in the inventory (set aside now).' },
+  repair:       { icon: '🔧', name: 'Repair',               about: 'Repair broken gear from the inventory at Home.' },
+};
+
+const pcLevel = (pc) => Math.max(0, Number(pc?.stats?.level ?? 0));
+const now = () => Date.now();
+
+// ---- Where things are ----
+
+const indexCache = new WeakMap();
+/** encounter id → [location ids] (directly listed, or reached from an encounter that is), and npc id → [location ids]. */
+function placeIndex(db) {
+  let idx = indexCache.get(db);
+  if (idx) return idx;
+  const encLocs = new Map();
+  const add = (map, k, v) => { if (!map.has(k)) map.set(k, new Set()); map.get(k).add(v); };
+  const children = new Map(); // encounter → encounters it leads to
+  const ids = new Set(Object.keys(db.encounters ?? {}));
+  for (const e of Object.values(db.encounters ?? {})) {
+    const out = new Set();
+    JSON.stringify(e, (k, v) => { if (typeof v === 'string' && v !== e.id && ids.has(v)) out.add(v); return v; });
+    children.set(e.id, out);
+  }
+  for (const l of Object.values(db.locations ?? {})) {
+    const stack = (l.encounters ?? []).map((r) => r?.id ?? r?.encounter ?? r).filter((x) => typeof x === 'string');
+    const seen = new Set();
+    while (stack.length) {
+      const id = stack.pop();
+      if (seen.has(id)) continue;
+      seen.add(id); add(encLocs, id, l.id);
+      for (const c of children.get(id) ?? []) stack.push(c);
+    }
+  }
+  const npcLocs = new Map();
+  for (const l of Object.values(db.locations ?? {})) for (const n of l.npcs ?? []) add(npcLocs, n?.id ?? n?.npc ?? n, l.id);
+  for (const e of Object.values(db.encounters ?? {})) if (e.npc) for (const lid of encLocs.get(e.id) ?? []) add(npcLocs, e.npc, lid);
+  idx = { encLocs, npcLocs };
+  indexCache.set(db, idx);
+  return idx;
+}
+export const encounterLocations = (db, id) => [...(placeIndex(db).encLocs.get(id) ?? [])];
+export const npcLocations = (db, id) => [...(placeIndex(db).npcLocs.get(id) ?? [])];
+
+/** An area's level: the location's own "level", else its zone's (0 when neither says). */
+export function areaLevel(db, locationId) {
+  const loc = db.locations?.[locationId];
+  if (loc?.level != null) return Number(loc.level);
+  return Number(db.zones?.[loc?.zone]?.level ?? 0);
+}
+
+const visited = (state, lid) => isDiscovered(state, 'locations', lid) || (state.visits?.[lid] ?? 0) > 0;
+
+// ---- Who can go ----
+
+/** PCs at Home who can run errands (not companions or pets). */
+export function errandPcs(state) {
+  return companionsAtHome(state).filter((pc) => pc && !pc.npc && !pc.isPet);
+}
+
+/** { state: 'errand' | 'resting' | 'ready', msLeft } for a PC at Home. */
+export function errandStatus(pc, t = now()) {
+  if (pc.errand) return { state: pc.errand.endsAt <= t ? 'done' : 'errand', msLeft: Math.max(0, pc.errand.endsAt - t) };
+  accrueTime(pc, t);
+  if ((pc.tu ?? 0) < TU_MAX) return { state: 'resting', msLeft: (TU_MAX - pc.tu) * msPerTuOf(pc) - (t - pc.tuUpdatedAt) };
+  return { state: 'ready', msLeft: 0 };
+}
+
+// ---- What they could do ----
+
+/** Monsters that live in an explorable place: [{ id, weight }] (no bosses), near the area's level. */
+export function areaMonsters(db, locationId) {
+  const loc = db.locations?.[locationId];
+  const lvl = areaLevel(db, locationId);
+  const rows = [];
+  for (const r of loc?.encounters ?? []) {
+    const e = db.encounters?.[r?.id ?? r?.encounter ?? r];
+    if (e?.type !== 'battle' || e.conditions?.length) continue;
+    for (const t of mobTableIds(e)) for (const en of db.mobTables?.[t]?.entries ?? []) rows.push({ id: en.id, weight: Number(en.weight ?? 1) });
+    for (const en of Array.isArray(e.table) ? e.table : []) if (en?.id) rows.push({ id: en.id, weight: Number(en.weight ?? 1) });
+    for (const m of e.monsters ?? []) { const id = m?.id ?? m; if (typeof id === 'string') rows.push({ id, weight: Number(m?.count ?? 1) }); }
+  }
+  const real = rows.filter((x) => db.monsters?.[x.id] && db.monsters[x.id].rank !== 'boss');
+  const near = real.filter((x) => Math.abs(Number(db.monsters[x.id].level ?? 0) - lvl) <= 3);
+  return near.length ? near : real;
+}
+
+/** Everything a PC could be sent to do: { train, gather, combatGather, loot, reputation, craft, repair } option lists. */
+export function errandChoices(db, state, pc) {
+  const lvl = pcLevel(pc);
+  // Skill trainers the party has met (and who will teach now).
+  const train = [];
+  for (const npcId of Object.keys(state.discovered?.npcs ?? {})) {
+    const t = teacherOf(db, npcId);
+    if (!t || (t.conditions?.length && !checkAll(state, t.conditions, { db }))) continue;
+    const loc = npcLocations(db, npcId)[0];
+    for (const skill of t.skills) if (db.skills?.[skill]) train.push({ npc: npcId, skill, location: loc ?? null });
+  }
+  // Gathering points: discovered locations with "gathering", and story encounters seen before.
+  const gather = [];
+  for (const l of Object.values(db.locations ?? {})) if (l.gathering?.length && visited(state, l.id)) {
+    l.gathering.forEach((p, i) => db.skills?.[p.skill] && gather.push({ place: `location:${l.id}`, point: i, skill: p.skill, location: l.id, name: label(l, l.id), minLevel: Number(p.minLevel ?? 1) }));
+  }
+  for (const e of Object.values(db.encounters ?? {})) if (e.gathering?.length && (state.seen?.[e.id] ?? 0) > 0) {
+    const loc = encounterLocations(db, e.id)[0] ?? null;
+    e.gathering.forEach((p, i) => db.skills?.[p.skill] && gather.push({ place: `encounter:${e.id}`, point: i, skill: p.skill, location: loc, name: `${label(db.locations?.[loc], loc ?? '?')}: ${e.name ?? e.id.replace(/_/g, ' ')}`, minLevel: Number(p.minLevel ?? 1) }));
+  }
+  // Explorable places the party has been, with monsters.
+  const explorable = Object.values(db.locations ?? {}).filter((l) => l.explorable !== false && visited(state, l.id) && areaMonsters(db, l.id).length);
+  const cgSkills = Object.keys(db.skills ?? {}).filter((id) => skillType(db.skills[id]) === 'combatGathering' && skillLevel(db, pc, id).total > 0);
+  const combatGather = explorable.flatMap((l) => cgSkills.filter((s) => areaMonsters(db, l.id).some((m) => skillLootFor(db, db.monsters[m.id], s))).map((s) => ({ location: l.id, skill: s })));
+  const loot = explorable.map((l) => ({ location: l.id }));
+  // Factions with a repeatable daily quest that raises reputation (its giver met).
+  const reputation = [];
+  for (const q of Object.values(db.quests ?? {})) {
+    if (q.repeatable !== 'daily') continue;
+    const givers = Object.values(db.npcs ?? {}).filter((n) => (n.offersQuests ?? []).includes(q.id) && isDiscovered(state, 'npcs', n.id));
+    if (!givers.length) continue;
+    for (const r of q.rewards ?? []) if (r?.type === 'reputation' && Number(r.amount) > 0 && db.factions?.[r.faction] && !reputation.some((x) => x.faction === r.faction)) {
+      reputation.push({ faction: r.faction, npc: givers[0].id, location: npcLocations(db, givers[0].id)[0] ?? null, quest: q.id });
+    }
+  }
+  // Patterns the PC knows with materials in the inventory.
+  const craftList = [];
+  for (const skill of Object.keys(db.skills ?? {}).filter((id) => skillType(db.skills[id]) === 'crafting')) {
+    for (const id of patternsFor(db, state, skill, pc)) {
+      const info = withTime(pc, () => craftInfo(db, state, pc, id));
+      if (!info || info.pattern.enchant || !info.level) continue;
+      craftList.push({ pattern: id, skill, name: label(db.items?.[info.pattern.result], info.pattern.result), max: maxCrafts(state, info), reason: info.reason });
+    }
+  }
+  // Broken gear in the inventory that this PC could repair.
+  const repair = Object.keys(state.inventory ?? {}).filter((id) => state.gear?.[id]?.broken && (state.inventory[id] ?? 0) > 0)
+    .map((id) => ({ piece: id, ...withTime(pc, () => repairInfo(db, state, pc, id)) }))
+    .filter((r) => !r.reason).map((r) => ({ piece: r.piece, skill: r.skill, chance: r.chance, tu: r.tu, name: label(db.items?.[r.piece], r.piece) }));
+  return { level: lvl, train, gather, combatGather, loot, reputation, craft: craftList, repair };
+}
+
+const maxCrafts = (state, info) => Math.min(...info.needs.map((n) => Math.floor((state.inventory[n.item] ?? 0) / Math.max(1, n.need))), 999);
+
+/** Run fn with the PC's TU topped up (costs are paid in time, not TU). */
+function withTime(pc, fn) {
+  const keep = { tu: pc.tu, tuUpdatedAt: pc.tuUpdatedAt };
+  pc.tu = 9999; pc.tuUpdatedAt = Date.now();
+  try { return fn(); } finally { pc.tu = keep.tu; pc.tuUpdatedAt = keep.tuUpdatedAt; }
+}
+
+// ---- Planning one ----
+
+/**
+ * What an errand would cost and risk: { location, level, travel, work, total, ms, fail, gold, reason, title }.
+ * spec as in the header. reason = why it can't start.
+ */
+export function planErrand(db, state, pc, spec) {
+  const type = spec?.type;
+  const ch = errandChoices(db, state, pc);
+  const count = Math.max(1, Math.floor(Number(spec?.count ?? 1)));
+  const cap = tuMaxOf(pc);
+  let location = null; let work = 0; let reason = null; let title = ERRAND_TYPES[type]?.name ?? 'Errand'; let gold = 0;
+  const extra = {};
+  switch (type) {
+    case 'train': {
+      const o = ch.train.find((x) => x.npc === spec.npc && x.skill === spec.skill);
+      if (!o) { reason = "That trainer can't teach them that."; break; }
+      location = o.location;
+      const learned = skillLevel(db, pc, spec.skill).learned;
+      const level = learned + 1;
+      const prog = trainingOf(pc)[spec.skill];
+      const paid = Math.min(prog?.paid ?? 0, trainingTu(level));
+      work = trainingTu(level) - paid;
+      gold = prog ? 0 : Number(teacherOf(db, spec.npc).goldPerLevel ?? DEFAULT_GOLD_PER_LEVEL) * level;
+      extra.level = level;
+      title = `Train ${label(db.skills[spec.skill], spec.skill)} ${level} with ${label(db.npcs[spec.npc], spec.npc)}`;
+      const travel = location ? travelTu(areaLevel(db, location)) : 0;
+      work = Math.min(work, cap - travel); // as much as fits: the rest on another errand
+      if (gold > (state.inventory?.[mainCurrency(db)] ?? 0)) reason = `Not enough ${label(db.items?.[mainCurrency(db)], 'gold')} (${gold}).`;
+      break;
+    }
+    case 'gather': {
+      const o = ch.gather.find((x) => x.place === spec.place && x.point === Number(spec.point));
+      if (!o) { reason = 'Pick a gathering point the party has found.'; break; }
+      location = o.location;
+      const lv = skillLevel(db, pc, o.skill).total;
+      if (lv < o.minLevel) reason = `Needs ${label(db.skills[o.skill], o.skill)} level ${o.minLevel}.`;
+      const point = gatherPoint(db, spec);
+      work = count * Number(point?.tu ?? skillTu(db.skills[o.skill]));
+      title = `${label(db.skills[o.skill], o.skill)} at ${o.name} ×${count}`;
+      break;
+    }
+    case 'combatGather': {
+      const o = ch.combatGather.find((x) => x.location === spec.location && x.skill === spec.skill);
+      if (!o) { reason = 'Pick a place and a skill this PC knows.'; break; }
+      location = o.location; work = count;
+      title = `${label(db.skills[o.skill], o.skill)} in ${label(db.locations[o.location], o.location)} ×${count}`;
+      break;
+    }
+    case 'loot': {
+      const o = ch.loot.find((x) => x.location === spec.location);
+      if (!o) { reason = 'Pick an explorable place the party has been.'; break; }
+      location = o.location; work = count;
+      title = `Hunt in ${label(db.locations[o.location], o.location)} ×${count}`;
+      break;
+    }
+    case 'work': work = count; title = `Odd jobs at Home (${count} TU)`; break;
+    case 'reputation': {
+      const o = ch.reputation.find((x) => x.faction === spec.faction);
+      if (!o) { reason = 'Pick a faction that offers daily work.'; break; }
+      location = o.location; work = count;
+      title = `Work for ${label(db.factions[o.faction], o.faction)} (${count} TU)`;
+      break;
+    }
+    case 'craft': {
+      const o = ch.craft.find((x) => x.pattern === spec.pattern);
+      if (!o) { reason = 'Pick a pattern this PC knows.'; break; }
+      const info = withTime(pc, () => craftInfo(db, state, pc, spec.pattern));
+      if (count > o.max) reason = `Materials for only ${o.max}.`;
+      work = count * info.tu;
+      title = `Craft ${o.name} ×${count}`;
+      break;
+    }
+    case 'repair': {
+      const pieces = [...new Set(spec.pieces ?? [])];
+      const opts = pieces.map((id) => ch.repair.find((r) => r.piece === id));
+      if (!pieces.length || opts.some((o) => !o)) { reason = 'Pick broken gear this PC can repair.'; break; }
+      work = opts.reduce((n, o) => n + o.tu, 0);
+      title = `Repair ${pieces.length} piece${pieces.length === 1 ? '' : 's'}`;
+      break;
+    }
+    default: reason = 'Pick an errand.';
+  }
+  const level = location ? areaLevel(db, location) : 0;
+  const travel = location ? travelTu(level) : 0;
+  const total = travel + work;
+  const fail = location ? failChance(pcLevel(pc), level) : 0;
+  const st = errandStatus(pc);
+  if (!reason) {
+    if (st.state === 'errand' || st.state === 'done') reason = `${pc.name} is already on an errand.`;
+    else if (st.state === 'resting') reason = `${pc.name} is Resting until they have ${TU_MAX} TU.`;
+    else if (work < 1) reason = 'Nothing to do.';
+    else if (total > cap) reason = `Too long: ${total} TU (at most ${cap}, ${travel} of it travel).`;
+    else if (state.battle) reason = 'Not during a battle.';
+  }
+  return { type, title, location, level, travel, work, total, ms: total * msPerTuOf(pc), fail, gold, reason, ...extra };
+}
+
+function gatherPoint(db, spec) {
+  const [kind, id] = String(spec.place ?? '').split(':');
+  const src = kind === 'location' ? db.locations?.[id] : db.encounters?.[id];
+  return src?.gathering?.[Number(spec.point)] ?? null;
+}
+
+// ---- Starting, recalling, finishing ----
+
+const toStash = (state, items, dropped = false) => {
+  const key = dropped ? 'dropped' : 'items';
+  const s = (state.errandStash ??= { items: {}, dropped: {} });
+  s[key] ??= {};
+  for (const [id, n] of Object.entries(items ?? {})) if (n > 0) s[key][id] = (s[key][id] ?? 0) + n;
+};
+const take = (state, id, n) => { const left = (state.inventory[id] ?? 0) - n; if (left > 0) state.inventory[id] = left; else delete state.inventory[id]; };
+
+/** Send a PC off. Returns an error message or null. */
+export function startErrand(ctx, pc, spec) {
+  const { db, state } = ctx;
+  if (!errandPcs(state).includes(pc)) return `${pc?.name ?? 'They'} isn't at Home.`;
+  const plan = planErrand(db, state, pc, spec);
+  if (plan.reason) return plan.reason;
+  const held = {}; // set aside now, given back (to the stash) on a recall
+  if (plan.type === 'train') {
+    const cur = mainCurrency(db);
+    if (plan.gold) { take(state, cur, plan.gold); held[cur] = plan.gold; }
+  } else if (plan.type === 'craft') {
+    const info = withTime(pc, () => craftInfo(db, state, pc, spec.pattern));
+    const count = Math.max(1, Math.floor(Number(spec.count)));
+    for (const n of info.needs) { take(state, n.item, n.need * count); held[n.item] = (held[n.item] ?? 0) + n.need * count; }
+  } else if (plan.type === 'repair') {
+    for (const id of spec.pieces) { take(state, id, 1); held[id] = 1; }
+  }
+  const t = now();
+  pc.errand = { ...spec, type: plan.type, title: plan.title, location: plan.location, travel: plan.travel, work: plan.work, fail: plan.fail, level: plan.level, gold: plan.gold, held, startedAt: t, endsAt: t + plan.ms };
+  accrueTime(pc, t);
+  ctx.log(`${ERRAND_TYPES[plan.type].icon} ${pc.name} sets off: ${plan.title}.`, 'system');
+  return null;
+}
+
+/** Call a PC back. Costs their TU (the trip home); the errand ends with no effect. */
+export function recallErrand(ctx, pc) {
+  const { state } = ctx;
+  const e = pc?.errand;
+  if (!e) return `${pc?.name ?? 'They'} isn't on an errand.`;
+  if (e.endsAt <= now()) return null; // already done: it finishes instead
+  const cost = Math.max(1, e.travel ?? 0);
+  spendTu(pc, cost);
+  toStash(state, e.held);
+  delete pc.errand;
+  report(ctx, pc, e, { text: `Recalled (−${cost} TU).${Object.keys(e.held ?? {}).length ? ' What was set aside waits in the stash at Home.' : ''}`, items: e.held, failed: true });
+  return null;
+}
+
+function report(ctx, pc, e, r) {
+  const entry = { at: now(), title: e.title, type: e.type, text: r.text, items: r.items ?? {}, failed: Boolean(r.failed) };
+  (pc.errandLog ??= []).unshift(entry);
+  pc.errandLog.length = Math.min(pc.errandLog.length, ERRAND_LOG_SIZE);
+  ctx.log(`${ERRAND_TYPES[e.type]?.icon ?? '📦'} ${pc.name}, back from "${e.title}": ${r.text}`, r.failed ? 'system' : 'reward');
+}
+
+const addAll = (into, drops) => { for (const d of drops) into[d.item] = (into[d.item] ?? 0) + d.count; return into; };
+
+/** Finish any errands whose time is up (not mid-battle). Returns how many finished. */
+export function checkErrands(ctx, rng = random) {
+  const { state } = ctx;
+  if (state.battle) return 0;
+  let n = 0;
+  for (const pc of [state.player, ...Object.values(state.companions ?? {})]) {
+    if (!pc?.errand || pc.errand.endsAt > now()) continue;
+    const e = pc.errand;
+    delete pc.errand;
+    finishErrand(ctx, pc, e, rng);
+    n += 1;
+  }
+  return n;
+}
+
+function finishErrand(ctx, pc, e, rng) {
+  const { db, state } = ctx;
+  if (e.location && rng() < e.fail) {
+    toStash(state, e.held);
+    report(ctx, pc, e, { text: `turned back on the road to ${label(db.locations?.[e.location], e.location)}: nothing gained.${Object.keys(e.held ?? {}).length ? ' What was set aside waits in the stash.' : ''}`, items: e.held, failed: true });
+    return;
+  }
+  const quiet = { ...ctx, log: () => {} };
+  const items = {};
+  let text = '';
+  switch (e.type) {
+    case 'train': {
+      const prog = (pc.skillTraining ??= {})[e.skill] ?? { level: skillLevel(db, pc, e.skill).learned + 1, paid: 0 };
+      pc.skillTraining[e.skill] = prog;
+      prog.paid += e.work;
+      discover(quiet, 'skills', e.skill, { quiet: true });
+      const name = label(db.skills[e.skill], e.skill);
+      if (prog.paid >= trainingTu(prog.level)) {
+        (pc.skills ??= {})[e.skill] = prog.level;
+        delete pc.skillTraining[e.skill];
+        if (!Object.keys(pc.skillTraining).length) delete pc.skillTraining;
+        text = `learned ${name} level ${prog.level} (now ${skillLevel(db, pc, e.skill).total}).`;
+      } else text = `trained ${name}: ${prog.paid}/${trainingTu(prog.level)} TU toward level ${prog.level}.`;
+      break;
+    }
+    case 'gather': {
+      const point = gatherPoint(db, e);
+      const lv = skillLevel(db, pc, point?.skill).total;
+      const rolls = Math.max(1, Math.round(e.work / Math.max(1, Number(point?.tu ?? skillTu(db.skills[point?.skill])))));
+      const luck = luckOf(db, pc);
+      const extraRoll = Number(classPerks(db, pc).gather?.[point?.skill]?.extraRoll ?? 0);
+      for (let i = 0; i < rolls && point; i++) {
+        addAll(items, rollLucky(db, scaledCall(point, lv), luck, state));
+        if (extraRoll > 0 && rng() < extraRoll) addAll(items, rollLucky(db, scaledCall(point, lv), luck, state));
+      }
+      text = describeHaul(db, items);
+      break;
+    }
+    case 'combatGather':
+    case 'loot': {
+      const mons = areaMonsters(db, e.location);
+      const loc = db.locations?.[e.location];
+      const lv = e.type === 'combatGather' ? skillLevel(db, pc, e.skill).total : 0;
+      const luck = luckOf(db, pc);
+      for (let i = 0; i < e.work && mons.length; i++) {
+        const m = db.monsters[(pickWeighted(mons, rng) ?? mons[0]).id];
+        if (e.type === 'loot') for (const call of monsterLootCalls(db, m, loc, state)) addAll(items, rollLucky(db, call, luck, state));
+        else { const call = skillLootFor(db, m, e.skill); if (call) addAll(items, rollLucky(db, scaledCall(call, lv), luck, state)); }
+      }
+      text = describeHaul(db, items);
+      break;
+    }
+    case 'work': {
+      const g = WORK_GOLD(pcLevel(pc)) * e.work;
+      items[mainCurrency(db)] = g;
+      text = `earned ${g} ${label(db.items?.[mainCurrency(db)], 'gold')}.`;
+      break;
+    }
+    case 'reputation': {
+      const amount = REP_PER_TU * e.work;
+      applyEffects(ctx, [{ type: 'reputation', faction: e.faction, amount }]);
+      text = `+${amount} reputation with ${label(db.factions?.[e.faction], e.faction)}.`;
+      break;
+    }
+    case 'craft':
+    case 'repair': {
+      // Work on the set-aside materials or pieces alone: whatever comes out (and anything left) goes to the stash.
+      const real = state.inventory;
+      state.inventory = { ...e.held };
+      const lines = [];
+      const lctx = { ...ctx, log: (msg) => lines.push(msg) };
+      try {
+        withTime(pc, () => {
+          if (e.type === 'craft') for (let i = 0; i < Math.max(1, Math.floor(Number(e.count))); i++) { if (craft(lctx, pc, e.pattern, [], rng)) break; }
+          else for (const id of e.pieces ?? []) repairPiece(lctx, pc, id, rng);
+        });
+      } finally {
+        Object.assign(items, state.inventory);
+        state.inventory = real;
+      }
+      if (e.type === 'craft') {
+        const made = Object.entries(items).filter(([id]) => !(id in e.held)).reduce((n, [, c]) => n + c, 0);
+        text = `${made ? `made ${describeHaul(db, Object.fromEntries(Object.entries(items).filter(([id]) => !(id in e.held))))}` : 'made nothing usable.'}`;
+      } else {
+        const fixed = (e.pieces ?? []).filter((id) => state.gear?.[id] && !state.gear[id].broken).length;
+        const lost = (e.pieces ?? []).filter((id) => !state.gear?.[id]).length;
+        text = `repaired ${fixed} of ${(e.pieces ?? []).length}${lost ? `; ${lost} fell apart` : ''}.`;
+      }
+      toStash(state, items);
+      report(ctx, pc, e, { text: `${text} It waits in the stash at Home.`, items });
+      return;
+    }
+    default: text = 'nothing happened.';
+  }
+  const dropped = e.type === 'loot' || e.type === 'combatGather' || e.type === 'gather';
+  toStash(state, items, dropped);
+  report(ctx, pc, e, { text: Object.keys(items).length && e.type !== 'work' ? `${text} It waits in the stash at Home.` : text + (e.type === 'work' ? ' It waits in the stash at Home.' : ''), items });
+}
+
+function describeHaul(db, items) {
+  const parts = Object.entries(items).filter(([, n]) => n > 0).map(([id, n]) => `${label(db.items?.[id], id)}${n > 1 ? ` ×${n}` : ''}`);
+  return parts.length ? `${parts.join(', ')}.` : 'nothing worth keeping.';
+}
+
+// ---- The stash ----
+
+/** Everything waiting at Home: [{ item, count }]. */
+export function stashList(state) {
+  const s = state.errandStash ?? {};
+  const all = {};
+  for (const block of [s.items, s.dropped]) for (const [id, n] of Object.entries(block ?? {})) all[id] = (all[id] ?? 0) + n;
+  return Object.entries(all).filter(([, n]) => n > 0).map(([item, count]) => ({ item, count }));
+}
+
+/** Bring the stash into the party's inventory. Only at a Sanctuary. */
+export function collectStash(ctx) {
+  const { db, state } = ctx;
+  if (state.battle || state.scene) return 'Finish the current encounter first.';
+  if (!db.locations?.[state.location]?.sanctuary) return 'The stash can only be collected at a Sanctuary.';
+  const s = state.errandStash;
+  if (!stashList(state).length) return 'The stash is empty.';
+  // Found loot rolls gear modifiers like any drop; crafted and returned things come in as they are.
+  giveDrops(ctx, Object.entries(s.dropped ?? {}).map(([item, count]) => ({ item, count })));
+  for (const [id, n] of Object.entries(s.items ?? {})) {
+    state.inventory[id] = (state.inventory[id] ?? 0) + n;
+    if (db.items?.[id] && !state.gear?.[id]) discover(ctx, 'items', id, { quiet: true });
+  }
+  ctx.log(`📦 The party collects the stash from Home: ${describeHaul(db, Object.fromEntries(stashList(state).map((x) => [x.item, x.count])))}`, 'reward');
+  delete state.errandStash;
+  return null;
+}
+
+export const ERRAND_DAY_MS = GAME_DAY_MS;

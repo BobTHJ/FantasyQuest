@@ -2357,6 +2357,38 @@ Save data: `state.companions` (companions, `npc: true`, and recruited PCs), `sta
 party), `state.pets`, and each character's `petId`, `dead` and (a companion away from the party) `waitAt`. Older saves'
 companions become NPCs on load: they lose their pets and the lead, and a Dead one is healed.
 
+## Errands: PCs at Home put their time to work
+
+PCs (the main character or recruited PCs; never NPC companions or pets) who aren't in the party wait at Home and can
+run **errands** (`src/engine/errands.js`). Menu → 👥 Party, from **anywhere**: each PC at Home has an errand line with
+their status, **🧭 Assign an errand**, **↩ Recall**, and their last 12 **errand reports**. Characters join or leave the
+party only at a **Sanctuary** (or Home).
+
+- **Resting:** a PC below 30 TU is Resting until they're back to 30. Then they can be sent off.
+- **Time, not TU:** an errand doesn't spend TU. It takes as long as the PC would need to earn its cost (travel + work):
+  40 minutes a TU, faster with Timebending. One errand costs at most the PC's TU cap (30, plus Timebending).
+- **Travel:** errands away from Home cost **1 TU + 1 per 4 levels** of the area to get there. Zones have a **`level`**
+  (Greenwood 1, Isaborne 3, Kedric Valley and the Endless Dungeon 6, the Saltreach 9, the Elderwild 12, the Boar's
+  Teeth 14, the Hellscar 17); a location's own `level` overrides it (both in the editor).
+- **Turning back:** an errand away from Home fails with a chance of 5% + 10% per level the area is above the PC
+  (at least 2%, at most 90%). A failed errand brings nothing back.
+- **The stash:** everything an errand brings back (items, gold, materials returned from a recall or a failed trip)
+  waits at Home in the stash (bottom of the Party page) until the party presses **📦 Collect** at any Sanctuary.
+  Found loot rolls gear modifiers when collected, like any drop. Reputation and training count at once.
+- **Recall:** brings a PC back early for their TU (the errand's travel TU, at least 1). The errand ends with no
+  effect; anything set aside for it goes to the stash. While on an errand a PC can't join the party.
+
+| Errand | Where | Work |
+|---|---|---|
+| 📚 Train a skill | a skill trainer the party has met (and who teaches now) | TU toward the next trained level (normal cost: 10 × the level), gold paid when sent |
+| ⛏️ Gather | a gathering point found (a location, or a story encounter seen before) | one roll per point TU (usually 1), with the normal gathering rules (level, Luck, class perks) |
+| 🔪 Hunt for materials | an explorable place the party has been | 1 TU a roll of a combat-gathering skill on a monster that lives there (near the area's level; no bosses) |
+| 💰 Hunt for loot | an explorable place the party has been | 1 TU a monster's loot (its own, type, race, zone and global drops) |
+| 🪙 Work for gold | Home | 1 gold + 1 per 2 levels, a TU |
+| 🤝 Work for reputation | a faction with a repeatable **daily** quest that gives reputation (its giver met) | 10 reputation a TU |
+| 🔨 Craft | Home | the pattern's TU a craft, normal odds; the materials are set aside when sent |
+| 🔧 Repair | Home | broken gear from the inventory (set aside), the normal repair rolls |
+
 ## Travel distances
 
 Connections between locations have a **distance**: how many times the player must **Explore** at the current
@@ -3128,11 +3160,11 @@ The starting set has 64 achievements (15 character, 14 story, 21 exploration, 14
 
 ## Third-person narration and the party leader
 
-The game never says "you". Story text is about the **party leader**: the main character, or any PC in the party chosen with **👑 Make leader** on the Party page at Home (`party.js`: `leaderOf`, `setLeader`). The leader is always first in the sidebar.
+The game never says "you". Story text is about the **party leader**: the main character, or any PC in the party chosen with **👑 Make leader** on the Party page at Home or any Sanctuary (`party.js`: `leaderOf`, `setLeader`). The leader is always first in the sidebar.
 - Story checks with no `who` (Story Challenge steps default to `"leader"`) are made by the leader.
 - Story effects on "the hero" (`ctx.pc`, else the leader) land on the leader.
 - Conditions such as `hasBuff` and `equippedTag` look at the leader.
-- **The player is the party, not a character.** At Home any PC can be left behind or added back, the original character included (`state.party.mainAtHome`), as long as at least one PC goes. If the leader stays home, the original character leads (when along), else the first PC in the party. If the last companion leaves while the original character is at Home (a contract ends), the original character takes over the party again.
+- **The player is the party, not a character.** At Home or any Sanctuary (`canChangeParty`) any PC can be left behind or added back, the original character included (`state.party.mainAtHome`), as long as at least one PC goes. If the leader stays home, the original character leads (when along), else the first PC in the party. If the last companion leaves while the original character is at Home (a contract ends), the original character takes over the party again.
 
 **Narration tokens** (`narration.js`) are filled in for the current leader in every log line (`ctx.log`) and in every text node and tooltip the UI draws (`dom.js` → `setNarrator`). Editable fields and code views keep the raw tokens, so the editor never saves names into content.
 

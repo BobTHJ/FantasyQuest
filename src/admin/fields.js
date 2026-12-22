@@ -410,7 +410,8 @@ export const KIND_FIELDS = {
         conditions(),
       ],
     },
-    { key: 'sanctuary', label: 'Sanctuary', type: 'bool', help: 'Resting here is free (no time units).' },
+    { key: 'sanctuary', label: 'Sanctuary', type: 'bool', help: 'Resting here is free (no time units). The party can be changed here, and the errand stash collected.' },
+    { key: 'level', label: 'Level (errands)', type: 'number', placeholder: 'the zone\'s', help: 'Overrides the zone\'s level for errands sent here.' },
     { key: 'lawless', label: 'Lawless', type: 'bool', help: 'The zone\'s kill-reputation rules (e.g. the City Guard\'s) don\'t apply here: a fighting pit, a thieves\' den.' },
     { key: 'dungeon', label: 'Endless Dungeon floor', type: 'bool', help: 'One of the Endless Dungeon\'s random floors: runs descend into these (see dungeon.js). Fights here get harder the deeper the run.' },
     {
@@ -686,6 +687,7 @@ export const KIND_FIELDS = {
 
   zones: [
     ID, NAME, DESC,
+    { key: 'level', label: 'Level', type: 'number', placeholder: '0', help: 'The zone\'s intended level. Errands use it: travel there costs 1 TU + 1 per 4 levels, and a PC below this level may turn back on the road (5% + 10% per level short).' },
     lootCall('Zone loot', DEFAULT_ZONE_LOOT_CHANCE, 'Every monster killed in this zone rolls on this table (usually a small chance).'),
     { key: 'killReputation', label: 'Kill reputation (law)', type: 'json', array: true, rows: 3,
       placeholder: '[{ "faction": "city_guard", "amount": -60, "mobTypes": ["humanoid"], "exceptFactions": ["nestors_bandits"] }]',

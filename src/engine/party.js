@@ -132,7 +132,7 @@ export function leaderOf(state) {
 export function setLeader(ctx, id) {
   const { db, state } = ctx;
   if (state.battle || state.scene) return 'Finish the current encounter first.';
-  if (!isHome(db, state)) return 'The party leader can only be changed at Home.';
+  if (!canChangeParty(db, state)) return 'The party leader can only be changed at a Sanctuary.';
   const pc = !id || id === MAIN_ID ? state.player : state.companions?.[id];
   if (!pc || !partyPcs(state).includes(pc)) return 'Only a character in the party can lead it.';
   if (pc.dead) return `${pc.name} is Dead.`;
@@ -224,6 +224,8 @@ export function companionFalls(ctx, pc) {
 // A character can make another place Home with the effect { "type": "setHome" } (e.g. signing a guild register): state.home.
 export const homeLocation = (db, state = null) => (state?.home && db.locations?.[state.home] ? state.home : db.config.respawnLocation ?? db.config.startLocation);
 export const isHome = (db, state) => state.location === homeLocation(db, state);
+/** The party can be changed (who comes along, who leads) at Home or any Sanctuary. */
+export const canChangeParty = (db, state) => isHome(db, state) || Boolean(db.locations?.[state.location]?.sanctuary);
 
 // ---- Pets ----
 
@@ -532,7 +534,9 @@ export function addToParty(ctx, id) {
     ctx.log(`${npc.name} rejoins the party.`, 'system', { kind: 'companions', id: npc.template ?? id });
     return null;
   }
-  if (!isHome(db, state)) return 'The party can only be changed at Home.';
+  if (!canChangeParty(db, state)) return 'The party can only be changed at a Sanctuary.';
+  const who = id === MAIN_ID || id === 'p' ? state.player : state.companions?.[id];
+  if (who?.errand) return `${who.name} is out on an errand: recall them first.`;
   if (id === MAIN_ID || id === 'p') {
     if (mainInParty(state) || partyPcs(state).includes(state.player)) return 'Already in the party.';
     delete state.party.mainAtHome;
@@ -550,7 +554,7 @@ export function addToParty(ctx, id) {
 export function removeFromParty(ctx, id) {
   const { db, state } = ctx;
   if (state.battle || state.scene) return 'Finish the current encounter first.';
-  if (!isHome(db, state)) return 'The party can only be changed at Home.';
+  if (!canChangeParty(db, state)) return 'The party can only be changed at a Sanctuary.';
   if (id === MAIN_ID || id === 'p') {
     if (!partyPcs(state).includes(state.player)) return 'Not in the party.';
     if (partyPcs(state).length <= 1) return 'Someone has to go adventuring: the party needs at least one character.';

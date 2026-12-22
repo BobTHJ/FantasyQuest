@@ -973,6 +973,10 @@ export function validate(db, { onRef = null } = {}) {
     if (!o.text && !o.description) warnings.push(`${at}: has no "text" or "description" to show when interacting`);
   }
 
+  // ---- Levels (errands) ----
+  for (const z of Object.values(db.zones ?? {})) if (z.level !== undefined && !(typeof z.level === 'number' && z.level >= 0)) errors.push(`${where(z)}: "level" should be a number, 0 or more`);
+  for (const l of Object.values(db.locations ?? {})) if (l.level !== undefined && !(typeof l.level === 'number' && l.level >= 0)) errors.push(`${where(l)}: "level" should be a number, 0 or more`);
+
   // ---- Buffs ----
   for (const b of Object.values(db.buffs ?? {})) {
     const at = where(b);
