@@ -904,6 +904,8 @@ piece of uncommon gear (the `uncommon_gear` loot table) and XP.
   from the Uncommon gear / Rare treasures tables. Three failures and the **Rocs** (new race, flying beasts) dive to attack.
 - **Roc Egg** → **Recipe: Roc Omelette** (cooking 2, sold by Mara sometimes): one egg + 2 herbs makes two omelettes (food:
   heal and Well Fed).
+- **The Old Watchman's Cache** (Watch Tower, `watch_tower_cache`): a starter find for new players. Opening it rolls
+  `common_gear` three times and sets the flag `watch_tower_cache_opened`, which hides it for good (once per save).
 - **Gorgoroth's Egg** only works at the Watch Tower (`"use": { "conditions": [{ "type": "atLocation", "location": "watch_tower" }],
   "blockedText": "…" }`). Breaking it there starts `watch_tower_gorgoroth` (a `startEncounter` effect), then the boss fight with
   **Gorgoroth the Cloud-Terror** (boss, flying; drops two rolls of Rare treasures and a 25% chance of a Rocking Egg).
