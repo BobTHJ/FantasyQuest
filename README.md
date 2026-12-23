@@ -483,6 +483,10 @@ Each defeated monster gives its `"rewards"`. The battle is lost only when every 
 the player controls is down; then the whole party (the Dead too) wakes up at Home (`respawnLocation`,
 default: the start) with half HP. Out of combat you recover HP (and MP) on every Explore or journey.
 
+**Raising the Dead at a Sanctuary:** at any Sanctuary, while a party member or any pet is Dead, a **🕯️ Raise the Dead**
+button brings them all back at full health for an offering of **10 gold × level** a character (at least 1) and **5 × level** a pet
+(`SANCTUARY_REVIVE_GOLD` in game.js). PCs left at Home aren't included.
+
 **The sidebar** shows HP/MP of everyone in the room: you, the monsters in a fight
 (with their AP, melee target ⚔→ and who targets them ⚔←), or the NPC you're talking to.
 

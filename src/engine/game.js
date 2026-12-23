@@ -35,7 +35,7 @@ import { hereStateDef, settleZoneStates, stateDescription, stateDistance, stateE
 import { activeEvents, eventConnections, eventDescriptions, eventEncounterRows, eventNpcs, tickEvents } from './events.js';
 import { isHostile, RANK_VALUES } from './reputation.js';
 import { checkRaceUnlocks, choosableRaces } from './raceUnlocks.js';
-import { buyItem, junkSales, sellAllJunk, sellItem, shopInfo } from './shop.js';
+import { buyItem, junkSales, mainCurrency, sellAllJunk, sellItem, shopInfo } from './shop.js';
 import { gemsForSocket, insertGem, normalizeGear, pieceOf, registerAllPieces, removeGem, repairInfo, repairPiece } from './gearInstances.js';
 import { craft as craftItem, craftInfo, learnBlocker, learnRecipe, gather, gatheringOptions, gatherRemains, knownSkills, patternsFor, registerCrafted, remainsOptions, skillLevel, skillUseInfo, useSkill as runSkill } from './skills.js';
 import { encounterTypes } from './encounters.js';
@@ -58,8 +58,10 @@ import {
   hireCompanion, hireInfo, homeLocation, isHome, canChangeParty, keyOf, livingPcs, memberByKey, mountCapacity, partyMembers,
   partyPcs as pcsOf, partyPets, payFastTravel, pcKey, petKey, removeFromParty, reviveAll, syncParty, tavernHere,
   companionLeaves, companionFalls, MAIN_ID, leaderOf, setLeader, petIdsOf, petSlotsOf,
-  companionsAway, companionsWaitingHere, partyCompanions, partySize, isCompanionNpc,
+  companionsAway, companionsWaitingHere, partyCompanions, partySize, isCompanionNpc, reviveMember,
 } from './party.js';
+
+export const SANCTUARY_REVIVE_GOLD = 10; // a sanctuary's offering to raise the Dead: × level a character, half for a pet
 import { companionGearScore, companionLock, companionsVisitTrainers, primaryAttributes } from './companions.js';
 
 /** Basic discoveries: chance per Explore = Explores here since the last discovery ÷ this (398 ≈ 25 Explores on average). */
@@ -942,6 +944,36 @@ export function createGame(db, initialState, { onChange } = {}) {
     return null;
   }
 
+  /**
+   * At a Sanctuary the party can bring back its Dead (party members, and any pet) for an offering:
+   * SANCTUARY_REVIVE_GOLD × level (at least 1) a character, half that a pet. They come back at full health.
+   * { dead: [{ who, cost }], cost, currency, reason } (reason = why it can't be done; null with nobody Dead too).
+   */
+  function sanctuaryReviveInfo() {
+    if (!currentLocation()?.sanctuary) return { dead: [], cost: 0, reason: 'Only at a Sanctuary.' };
+    const inParty = new Set(partyMembers(state));
+    const dead = [...partyMembers(state), ...Object.values(state.pets ?? {}).filter((p) => p && !inParty.has(p))].filter((m) => m?.dead);
+    const priced = dead.map((m) => ({ who: m, cost: Math.ceil(SANCTUARY_REVIVE_GOLD * Math.max(1, Number(m.stats?.level ?? 0)) * (m.isPet ? 0.5 : 1)) }));
+    const cost = priced.reduce((n, x) => n + x.cost, 0);
+    const currency = mainCurrency(db);
+    let reason = null;
+    if (!priced.length) reason = 'No one is Dead.';
+    else if (state.battle || state.scene) reason = 'Finish the current encounter first.';
+    else if ((state.inventory?.[currency] ?? 0) < cost) reason = `The offering is ${cost} ${label(db.items?.[currency], currency)}.`;
+    return { dead: priced, cost, currency, reason };
+  }
+
+  function sanctuaryRevive() {
+    const info = sanctuaryReviveInfo();
+    if (info.reason) return info.reason;
+    const left = (state.inventory[info.currency] ?? 0) - info.cost;
+    if (left > 0) state.inventory[info.currency] = left; else delete state.inventory[info.currency];
+    for (const { who: m } of info.dead) reviveMember(ctx, m, 1);
+    ctx.log(`🕯️ {Party} leaves an offering of ${info.cost} ${label(db.items?.[info.currency], info.currency)} at the sanctuary, and the Dead rise again.`, 'levelup');
+    commit();
+    return null;
+  }
+
   // ---- Quests ----
 
   /** The NPC you're talking to (in a conversation scene), or null. */
@@ -1724,6 +1756,8 @@ export function createGame(db, initialState, { onChange } = {}) {
     playerSheet: (pc = null) => playerSheet(db, who(pc)),
     addBuff: (id, stacks = 1) => { applyEffects(ctx, [{ type: 'addBuff', buff: id, stacks }]); clampToMax(); commit(); }, // admin / console testing
     rest,
+    sanctuaryReviveInfo,
+    sanctuaryRevive,
     tickTime,
     // Time units of one character (default: the player).
     /** The game calendar and the weather where the party is (calendar.js). */

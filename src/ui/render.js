@@ -1218,6 +1218,8 @@ function explorationButtons(game, open = {}) {
       disabled: !rest.ok,
       title: rest.reason ?? (rest.sanctuary ? 'Free at a Sanctuary: fully heals the party' : `Costs ${rest.cost} TU: fully heals the party`),
     }, '💤 Rest', el('span', { class: 'cost' }, rest.sanctuary ? 'free' : `${rest.cost} TU`)),
+    // At a Sanctuary: raise the Dead (party members and any pet) for an offering.
+    reviveBtn(game),
     ...skillButtons(game),
 
     // Home: change who is in the party. Mounts: ride anywhere you've been. (Companions for hire are in the sidebar.)
@@ -2590,6 +2592,18 @@ function questGiverView(game, view, edit, close) {
       section('In progress', pending),
       !ready.length && !q.offers.length && !pending.length && el('p', { class: 'muted' }, 'Nothing for the party right now.'),
     ));
+}
+
+/** The Sanctuary's 🕯️ Raise the Dead button (only at a Sanctuary, only while someone is Dead). */
+function reviveBtn(game) {
+  const r = game.sanctuaryReviveInfo();
+  if (!r.dead.length) return null;
+  const cur = label(game.db.items?.[r.currency], r.currency);
+  const who = r.dead.map((x) => `${x.who.name} (${x.cost})`).join(', ');
+  return el('button', {
+    class: 'primary', disabled: Boolean(r.reason), onclick: () => { const err = game.sanctuaryRevive(); if (err) alertLine(err); },
+    title: `${r.reason ? `${r.reason} ` : ''}Brings back ${who} at full health. The offering: ${r.cost} ${cur} (10 a level for a character, 5 for a pet).`,
+  }, '🕯️ Raise the Dead', el('span', { class: 'cost' }, `${r.cost} ${cur}`));
 }
 
 /** Menu → Quests: the party's active quests (with Abandon) and completed ones. */
