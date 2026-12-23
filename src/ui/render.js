@@ -3199,7 +3199,7 @@ function skillButtons(game, only = null) {
   };
   // On a character's own page: that character does it.
   if (game.pc) return [
-    ...game.gatheringOptions().filter((o) => !only || o.skill === only).map((o) => btn(o.skill, o.point.label ?? skillName(db, o.skill), o.tu, o.reason, () => act(() => game.gather(o.key)))),
+    ...game.gatheringOptions().filter((o) => !only || o.skill === only).map((o) => { const b = btn(o.skill, `${o.point.label ?? skillName(db, o.skill)} · ${pct(o.odds)}`, o.tu, o.reason, () => act(() => game.gather(o.key))); if (!o.reason) b.title = oddsTip(o); return b; }),
     ...game.remainsOptions().filter((o) => !only || o.skill === only).map((o) => btn(o.skill, `${skillName(db, o.skill)} (${o.count})`, o.tu, o.reason, () => act(() => game.gatherRemains(o.skill)))),
   ];
   // In the story: any PC in the party who can do it (and has the TU) may; with several, the player picks who.
@@ -3209,8 +3209,8 @@ function skillButtons(game, only = null) {
     const g = game.as(game.pcKeyOf(pc));
     for (const o of g.gatheringOptions()) {
       if (only && o.skill !== only) continue;
-      const r = rows.get(`g:${o.key}`) ?? { skill: o.skill, label: o.point.label ?? skillName(db, o.skill), tu: o.tu, who: [], reasons: [], run: (p) => game.as(game.pcKeyOf(p)).gather(o.key) };
-      if (o.reason) r.reasons.push(`${pc.name}: ${o.reason}`); else r.who.push(pc);
+      const r = rows.get(`g:${o.key}`) ?? { skill: o.skill, label: o.point.label ?? skillName(db, o.skill), tu: o.tu, who: [], reasons: [], odds: new Map(), spot: o.spot, run: (p) => game.as(game.pcKeyOf(p)).gather(o.key) };
+      if (o.reason) r.reasons.push(`${pc.name}: ${o.reason}`); else { r.who.push(pc); r.odds.set(pc, o.odds); }
       rows.set(`g:${o.key}`, r);
     }
     for (const o of g.remainsOptions()) {
@@ -3222,16 +3222,20 @@ function skillButtons(game, only = null) {
   }
   return [...rows.values()].map((r) => {
     if (r.who.length <= 1) {
-      const b = btn(r.skill, r.who.length ? `${r.label} · ${r.who[0].name}` : r.label, r.tu, r.who.length ? null : r.reasons.join(' · '), () => act(() => r.run(r.who[0])));
-      if (r.who.length) b.title = `${r.who[0].name} does it (${r.tu} TU from ${r.who[0].name})`;
+      const o = r.odds?.get(r.who[0]);
+      const b = btn(r.skill, r.who.length ? `${r.label} · ${r.who[0].name}${o != null ? ` · ${pct(o)}` : ''}` : r.label, r.tu, r.who.length ? null : r.reasons.join(' · '), () => act(() => r.run(r.who[0])));
+      if (r.who.length) b.title = `${r.who[0].name} does it (${r.tu} TU from ${r.who[0].name})${o != null ? `. Spot level ${r.spot}: each find roll succeeds ${pct(o)} of the time.` : ''}`;
       return b;
     }
     // Several can: a button per character.
     return el('span', { class: 'skill-choice' },
       btn(r.skill, r.label, r.tu, 'Pick who does it →', () => {}),
-      r.who.map((pc) => el('button', { class: 'small', title: `${pc.name} does it (${r.tu} TU from ${pc.name}'s time)`, onclick: () => act(() => r.run(pc)) }, pc.name)));
+      r.who.map((pc) => el('button', { class: 'small', title: `${pc.name} does it (${r.tu} TU from ${pc.name}'s time)${r.odds?.has(pc) ? `. Spot level ${r.spot}: ${pct(r.odds.get(pc))} a find roll.` : ''}`, onclick: () => act(() => r.run(pc)) }, r.odds?.has(pc) ? `${pc.name} ${pct(r.odds.get(pc))}` : pc.name)));
   });
 }
+
+/** Tooltip for a gathering button: the spot's level and the odds of each find roll. */
+const oddsTip = (o) => `Spot level ${o.spot}, ${o.level >= o.spot ? `skill ${o.level}` : `skill ${o.level} (below the spot)`}: each find roll succeeds ${pct(o.odds)} of the time (70% at the spot's level, −20% per level below, +5% per level above).`;
 
 /** Character page → Skills: every skill the character knows, by type, with what can be done with it now. */
 function skillsTab(game, edit, view) {
@@ -3980,6 +3984,7 @@ function errandForm(g, pc, key, f) {
     plan.gold && plan.type === 'train' ? `${plan.gold} ${cur} up front` : null,
     plan.type === 'courier' ? `pays ${plan.gold} ${cur} and ${plan.rep} Merchant's Guild reputation` : null,
     plan.type === 'sell' && plan.estimate ? `about ${plan.estimate} ${cur}` : null,
+    plan.odds != null ? `each find roll ${pct(plan.odds)}` : null,
   ].filter(Boolean).join(' · ')));
   parts.push(el('button', { class: 'primary', disabled: Boolean(plan.reason), onclick: () => { const err = g.startErrand(key, spec); if (err) alertLine(err); else { f.open = false; g.refresh(); } } }, `Send ${pc.name}`));
   return el('div', { class: 'errand-form' }, parts);

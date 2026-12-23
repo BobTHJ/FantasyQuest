@@ -46,7 +46,7 @@ import { companionsAtHome } from './party.js';
 import { rollLucky, luckOf } from './luck.js';
 import { classPerks } from './classes.js';
 import { monsterLootCalls } from './loot.js';
-import { skillLevel, scaledCall, skillLootFor, skillTu, skillType, craftInfo, craft, patternsFor } from './skills.js';
+import { gatherOdds, skillLevel, scaledCall, skillLootFor, skillTu, skillType, craftInfo, craft, patternsFor } from './skills.js';
 import { teacherOf, trainingOf, trainingTu, DEFAULT_GOLD_PER_LEVEL } from './skillTraining.js';
 import { repairInfo, repairPiece } from './gearInstances.js';
 import { mainCurrency } from './shop.js';
@@ -191,11 +191,11 @@ export function errandChoices(db, state, pc) {
   // Gathering points: discovered locations with "gathering", and story encounters seen before.
   const gather = [];
   for (const l of Object.values(db.locations ?? {})) if (l.gathering?.length && visited(state, l.id)) {
-    l.gathering.forEach((p, i) => db.skills?.[p.skill] && gather.push({ place: `location:${l.id}`, point: i, skill: p.skill, location: l.id, name: label(l, l.id), minLevel: Number(p.minLevel ?? 1) }));
+    l.gathering.forEach((p, i) => db.skills?.[p.skill] && gather.push({ place: `location:${l.id}`, point: i, skill: p.skill, location: l.id, name: label(l, l.id), spot: Number(p.level ?? p.minLevel ?? 1) }));
   }
   for (const e of Object.values(db.encounters ?? {})) if (e.gathering?.length && (state.seen?.[e.id] ?? 0) > 0) {
     const loc = encounterLocations(db, e.id)[0] ?? null;
-    e.gathering.forEach((p, i) => db.skills?.[p.skill] && gather.push({ place: `encounter:${e.id}`, point: i, skill: p.skill, location: loc, name: `${label(db.locations?.[loc], loc ?? '?')}: ${e.name ?? e.id.replace(/_/g, ' ')}`, minLevel: Number(p.minLevel ?? 1) }));
+    e.gathering.forEach((p, i) => db.skills?.[p.skill] && gather.push({ place: `encounter:${e.id}`, point: i, skill: p.skill, location: loc, name: `${label(db.locations?.[loc], loc ?? '?')}: ${e.name ?? e.id.replace(/_/g, ' ')}`, spot: Number(p.level ?? p.minLevel ?? 1) }));
   }
   // Explorable places the party has been, with monsters.
   const explorable = Object.values(db.locations ?? {}).filter((l) => l.explorable !== false && visited(state, l.id) && areaMonsters(db, l.id).length);
@@ -292,8 +292,7 @@ export function planErrand(db, state, pc, spec) {
       const o = ch.gather.find((x) => x.place === spec.place && x.point === Number(spec.point));
       if (!o) { reason = 'Pick a gathering point the party has found.'; break; }
       location = o.location;
-      const lv = skillLevel(db, pc, o.skill).total;
-      if (lv < o.minLevel) reason = `Needs ${label(db.skills[o.skill], o.skill)} level ${o.minLevel}.`;
+      extra.odds = gatherOdds(skillLevel(db, pc, o.skill).total, o.spot);
       const point = gatherPoint(db, spec);
       work = count * Number(point?.tu ?? skillTu(db.skills[o.skill]));
       title = `${label(db.skills[o.skill], o.skill)} at ${o.name} ×${count}`;

@@ -14,9 +14,11 @@
 // Only trained levels count toward training costs (skillTraining.js).
 //
 // GATHERING: locations and story encounters can be gathering points:
-//   "gathering": [{ "skill": "foraging", "table": "forest_forage", "rolls": 1, "extraRollChance": 0.1, "tu": 1, "minLevel": 1,
+//   "gathering": [{ "skill": "foraging", "table": "forest_forage", "rolls": 1, "extraRollChance": 0.1, "tu": 1, "level": 1,
 //                   "effects": [...] }]   (optional: story effects after each use, e.g. a record that wakes a boss)
 //   Each use rolls the loot table, with more rolls / better odds at higher skill levels (see scaledCall).
+//   "level" is the spot's level (default 1). There's no minimum skill level: each loot roll succeeds with
+//   gatherOdds(skill level, spot level) = 70% at the spot's level, −20% per level below it, +5% per level above (0–100%).
 //   A location's points can be used whenever the party is there (not mid-encounter); an encounter's once per visit.
 //
 // COMBAT GATHERING: after winning a battle, the remains can be gathered from (until the next Explore, travel or
@@ -162,10 +164,22 @@ export const costText = (tu, mp = 0) => [tu && `−${tu} TU`, mp && `−${mp} MP
 // ---- Gathering ----
 
 /** A gathering point's loot call, improved for the skill level. */
+export const GATHER_BASE_ODDS = 0.7;
+export const GATHER_ODDS_BELOW = 0.2;  // lost per skill level below the spot
+export const GATHER_ODDS_ABOVE = 0.05; // gained per skill level above it
+/** A gathering spot's level ("level", or the old "minLevel"; default 1). */
+export const spotLevel = (point) => Math.max(0, Number(point?.level ?? point?.minLevel ?? 1));
+/** Chance each loot roll at a spot finds something. */
+export function gatherOdds(level, spot) {
+  const d = level - spot;
+  return clamp(GATHER_BASE_ODDS + (d >= 0 ? GATHER_ODDS_ABOVE * d : GATHER_ODDS_BELOW * d), 0, 1);
+}
+
 export function scaledCall(point, level) {
   const above = Math.max(0, level - 1);
   return {
     ...(point.table ? { table: point.table } : { entries: point.entries ?? [] }),
+    rollChance: gatherOdds(level, spotLevel(point)), // each roll finds something only this often
     rolls: Math.max(1, Math.floor(Number(point.rolls ?? 1))) + Math.floor(above / GATHER_ROLL_EVERY),
     extraRollChance: clamp(Number(point.extraRollChance ?? 0) + GATHER_EXTRA_PER_LEVEL * above, 0, 1),
   };
@@ -173,7 +187,8 @@ export function scaledCall(point, level) {
 
 /**
  * Gathering points the party can use here and now:
- * [{ key, source: 'location' | 'encounter', point, skill, level, tu, reason }] (reason = why it can't be used).
+ * [{ key, source: 'location' | 'encounter', point, skill, level, spot, odds, tu, reason }] (reason = why it can't be used;
+ * odds = the chance each loot roll finds something).
  * Only skills the character knows are listed.
  */
 export function gatheringOptions(db, state, pc) {
@@ -186,9 +201,8 @@ export function gatheringOptions(db, state, pc) {
     const tu = Number(point.tu ?? skillTu(skill));
     const key = `${source}:${i}`;
     let reason = costBlocker(state, pc, tu);
-    if (level < Number(point.minLevel ?? 1)) reason = `Needs ${label(skill)} level ${point.minLevel}.`;
     if (used[key]) reason = 'Already gathered here.';
-    out.push({ key, source, point, skill: point.skill, level, tu, reason });
+    out.push({ key, source, point, skill: point.skill, level, spot: spotLevel(point), odds: gatherOdds(level, spotLevel(point)), tu, reason });
   });
   if (state.scene) add('encounter', db.encounters?.[state.scene.encounterId]?.gathering, state.scene.gathered ?? {});
   else if (!state.battle) add('location', db.locations?.[state.location]?.gathering);

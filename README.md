@@ -1749,7 +1749,11 @@ Skills are content (`content/skills/`, **Content → Skills**). They're used **o
 - **Location points** can be used any time the party is there (not mid-encounter). **Encounter points** can be used once per visit.
 - Higher levels do better: each level above 1 adds +10% extra-roll chance, and every 3 levels adds a whole roll.
   (In tests, Foraging 4 found about 2.5× what Foraging 1 did.)
-- Optional per point: `rolls`, `extraRollChance`, `minLevel`, `tu`, `label` and `text`.
+- **No minimum skill level.** Each point has a **`level`** (the spot's level, default 1). Each loot roll succeeds
+  **70%** of the time at the spot's level, **−20%** per skill level below it and **+5%** per level above (0–100%;
+  `gatherOdds` in skills.js). A Fishing 1 character at a level-2 spot finds something on half the rolls; 4 levels
+  below, never. The gathering button shows the odds, and so does the errand form.
+- Optional per point: `rolls`, `extraRollChance`, `level`, `tu`, `label` and `text`.
 
 **Combat-gathering details:** mob types, races and individual monsters say what each skill finds per creature,
 for example `"skillLoot": { "skinning": { "table": "wolf_hides" }, "butchering": { "table": "beast_meat" } }`.

@@ -107,7 +107,7 @@ const GATHERING = {
     { key: 'table', label: 'Loot table', type: 'ref', kind: 'lootTables', required: true },
     { key: 'rolls', label: 'Rolls', type: 'number', placeholder: '1' },
     { key: 'extraRollChance', label: 'Extra roll chance', type: 'number', placeholder: '0', help: '+10% per skill level above 1; +1 roll every 3 levels.' },
-    { key: 'minLevel', label: 'Minimum skill level', type: 'number', placeholder: '1' },
+    { key: 'level', label: 'Spot level', type: 'number', placeholder: '1', help: 'No minimum skill: each loot roll succeeds 70% of the time at this level, −20% per skill level below it, +5% per level above.' },
     { key: 'tu', label: 'TU cost', type: 'number', placeholder: "skill's (1)" },
     { key: 'label', label: 'Button label', type: 'text', placeholder: 'skill name' },
     { key: 'text', label: 'Text when used', type: 'text', placeholder: 'You spend some time foraging' },

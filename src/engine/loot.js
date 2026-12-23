@@ -16,7 +16,8 @@
 //   { "table": "wolf_parts",       which table (or "entries": [...] for an inline table)
 //     "rolls": 1,                  how many rolls (default 1)
 //     "extraRollChance": 0.25,     chance of one additional roll (default 0)
-//     "chance": 0.5 }              chance the call happens at all (default 1)
+//     "chance": 0.5,               chance the call happens at all (default 1)
+//     "rollChance": 0.7 }          chance each roll finds anything (default 1; gathering odds, skills.js)
 //
 // WHERE LOOT COMES FROM
 //   - A monster's built-in table: its "loot" (a loot call, usually with inline "entries").
@@ -56,7 +57,10 @@ export function rollLootCall(db, call, rng = random, luck = 0, state = null) {
   const lucky = luck > 0 && rolls > 0 && rng() < luck;
   if (lucky) rolls += 1;
   const drops = [];
-  for (let i = 0; i < rolls; i++) drops.push(...rollTable(db, table, rng, 0, state)); // state: entries with conditions
+  for (let i = 0; i < rolls; i++) {
+    if (call.rollChance != null && rng() >= call.rollChance) continue; // this roll finds nothing
+    drops.push(...rollTable(db, table, rng, 0, state)); // state: entries with conditions
+  }
   const out = merge(drops);
   if (lucky) out.lucky = true; // callers can say so in the log
   return out;
