@@ -670,7 +670,9 @@ export function syncParty(db, state) {
 
 /** Capacity of the party's (living) mounts, and how many need carrying (PCs + escorted NPCs). */
 export function mountCapacity(db, state) {
-  const capacity = partyPets(state).filter((p) => !p.dead).reduce((s, p) => s + Math.max(0, Number(mountOf(db, p)?.capacity ?? 0)), 0);
+  // A saddle's "mountCapacity" adds (or takes away) seats on its mount.
+  const seats = (p) => (mountOf(db, p) ? Math.max(0, Number(mountOf(db, p)?.capacity ?? 0) + Number(db.items?.[p.equipment?.saddle]?.mountCapacity ?? 0)) : 0);
+  const capacity = partyPets(state).filter((p) => !p.dead).reduce((s, p) => s + seats(p), 0);
   const riders = partySize(state) + (state.party?.followers ?? []).filter((id) => db.npcs?.[id]).length;
   return { capacity, riders, ok: capacity > 0 && capacity >= riders };
 }

@@ -122,6 +122,8 @@ export function gearStats(db, item) {
   }
   for (const n of Object.values(item.skillBonuses ?? {})) other += Number(n) * SKILL_POINTS;
   for (const n of Object.values(item.trainedSkillBonuses ?? {})) other += Number(n) * SKILL_POINTS;
+  if (item.riderBonuses) { const r = scoreBonuses(item.riderBonuses); other += r.other; defense += r.defense; magic += r.magic; } // saddles
+  other += Math.max(0, Number(item.mountCapacity ?? 0)) * 40; // a saddle's extra seat
   for (const proc of item.procs ?? []) { const r = scoreProc(proc); other += r.points; magic += r.magic; }
   for (const a of item.actions ?? []) {
     const id = typeof a === 'string' ? a : a?.action;

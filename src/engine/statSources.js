@@ -171,6 +171,7 @@ export function creatureBreakdown(db, entry, { fighter = null, buffs = [] } = {}
   const stance = fighter?.stance ? db.stances?.[fighter.stance] : null;
   if (stance?.bonuses) sources.push({ label: `${stance.name ?? stance.id} stance`, bonuses: stance.bonuses, times: 1 });
   if (fighter?.stanceRules?.mounted && fighter.mountBonuses) sources.push({ label: 'Mount', bonuses: fighter.mountBonuses, times: 1 });
+  if (fighter?.stanceRules?.mounted && fighter.saddleBonuses) sources.push({ label: 'Saddle', bonuses: fighter.saddleBonuses, times: 1 });
 
   const rank = rankOf(entry);
   const baseAttrs = attributesOf({ attributes: { ...(entry?._raceAttributes ?? {}), ...(entry?.attributes ?? {}) } });

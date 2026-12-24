@@ -212,6 +212,7 @@ export function startBattle(ctx, { monsters = [], foes: extra = [], allies: help
     if (rider && !rider.mountUid && mountOf(db, pet) && db.stances?.mounted) { // (one mount per rider: the first)
       rider.mountUid = c.uid;
       rider.mountBonuses = mountOf(db, pet).bonuses ?? null;
+      rider.saddleBonuses = db.items?.[pet.equipment?.saddle]?.riderBonuses ?? null; // the saddle's bonuses for its rider
       c.riderUid = rider.uid;
     }
     return [c];

@@ -2358,6 +2358,11 @@ a **body type** (`content/bodyTypes/`: `{ "id": "quadruped", "slots": ["head", "
   Flee of their own, they take the mount's melee target and leave when it flees. **Dismount** (5 AP) or a card that
   moves them (Lunge…) puts them in Balanced first. A mount that falls throws its rider. Its `bonuses` apply to the
   rider while mounted.
+- **Saddles:** every mount has a **Saddle** slot (gear with `"slot": "saddle"`). A saddle's `bonuses` go to the mount;
+  its **`riderBonuses`** go to the rider while Mounted; **`mountCapacity`** adds seats for fast travel. Repaired with
+  Leatherworking. Riding Saddle and Pack Saddle (Tolly Brask, Derrick's Mill; the Caravanserai's wares), Cavalry Saddle
+  (Lieutenant Corra Vane, King's Guard), Strider Saddle (Rakim, Halward's Well), Elven Riding Saddle (Lithiel, Alithar),
+  Lancer's Saddle (rare, in Thornfang stashes).
 - **Fast travel** (🐎 button): when the mounts' total capacity covers every PC and escorted NPC, the party can ride
   straight to any discovered place it can reach, for **1 TU from each PC per 5 Explores** the trip would normally take
   (shortest route, rounded up; Explores already made here count).
@@ -3100,7 +3105,7 @@ caches, trainers and rumours are non-blocking, while traps, ambushes and "pay or
 An encounter with `"oncePerDay": true` can only come up once per real-world day (local time), e.g. a shrine or a camp you can raid daily.
 
 ### Conditions (all must be true)
-`flag`, `notFlag`, `discovered`, `notDiscovered`, `hasItem`, `lacksItem`, `seen`, `notSeen`, `hasFollower` (`npc`: an NPC travelling with the party, e.g. an escort), `partyLevel` (`min`/`max`: the living PCs' average level, at least 1),
+`flag`, `notFlag`, `discovered`, `notDiscovered`, `hasItem`, `lacksItem`, `seen`, `notSeen`, `hasFollower` (`npc`: an NPC travelling with the party, e.g. an escort), `partyLevel` (`min`/`max`: the living PCs' average level, at least 1; **not used to gate content**: design rule, quest chains do the gating; the validator warns),
 `chance` (`0.25` = 25%), `quest` (`quest`, `status`: done | active | ready | failed | none | available — available means it could be started now), `hasItemOfType` (`itemType` and/or `tag`, `count`), `notSeenToday` (`encounter`), `reputation` (`faction`, `min`/`max`), `any` (at least one of a list), `not`
 
 ## Extending the engine
@@ -4173,7 +4178,7 @@ The old-growth forest beyond the Greenwood (levels ~8–14, a step above the Ked
 druid confusion magic. The design (factions, states, storylines, the Sleeper Under the Roots) is in the Elderwild zone
 proposal doc; it was built in five phases.
 
-**The way in (phase 1).** At **Friendly with the Merchants' Guild** and an **average party level of 8** (`partyLevel`),
+**The way in (phase 1).** At **Friendly with the Merchants' Guild**,
 Jacari of the Greenwood Logging Company stops the party in the Trade District (`trade_meet_jacari`) and opens his office
 (the GLC Office). His chain:
 1. **Rumours of Heartwood:** three Heartwood Splinters from rare Greenwood encounters (a lightning-split oak, Old Hob the

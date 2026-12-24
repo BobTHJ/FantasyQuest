@@ -11,6 +11,7 @@ export function refreshCombatant(db, c) {
   const stance = c.stance ? db.stances?.[c.stance] : null;
   if (stance?.bonuses) addBonuses(sheet, stance.bonuses);
   if (c.stanceRules?.mounted && c.mountBonuses) addBonuses(sheet, c.mountBonuses); // the mount's bonuses for its rider
+  if (c.stanceRules?.mounted && c.saddleBonuses) addBonuses(sheet, c.saddleBonuses); // and its saddle's
   if (stance?.procs?.length) sheet.procs = [...(sheet.procs ?? []), ...stance.procs.map((p) => ({ ...p, source: stance.name ?? stance.id }))];
   const d = derive(sheet);
   if (c.maxHp != null && d.maxHp > c.maxHp && c.hp > 0) c.hp += d.maxHp - c.maxHp;

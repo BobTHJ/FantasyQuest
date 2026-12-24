@@ -55,7 +55,7 @@ export const SOCKET_COLOR_WEIGHTS = { red: 5, yellow: 5, blue: 5, orange: 3, gre
 export const REPAIR_SKILL_BY_SLOT = {
   main_hand: 'blacksmithing', off_hand: 'blacksmithing',
   head: 'leatherworking', shoulders: 'leatherworking', chest: 'leatherworking', arms: 'leatherworking', legs: 'leatherworking', feet: 'leatherworking',
-  back: 'tailoring', neck: 'jewelcrafting', ring: 'jewelcrafting',
+  back: 'tailoring', neck: 'jewelcrafting', ring: 'jewelcrafting', saddle: 'leatherworking',
 };
 
 export const isPiece = (state, id) => Boolean(state.gear?.[id]);

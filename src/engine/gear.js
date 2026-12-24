@@ -51,6 +51,7 @@ export const SLOT_TYPES = {
   trinket:   'Trinket',
   feet:      'Feet',
   back:      'Back',
+  saddle:    'Saddle', // mounts only (a pet with "mount"): see slotLayout
 };
 
 /** Default layout. A string is one slot; { type, count } makes several (ring1…ring8). */
@@ -73,6 +74,9 @@ export function slotLayout(db, player) {
       out.push({ id: count > 1 ? `${type}${i}` : type, type, name: count > 1 ? `${slotTypeName(type)} ${i}` : slotTypeName(type) });
     }
   }
+  // Every mount gets a Saddle slot: the saddle's own bonuses go to the mount; its "riderBonuses" to whoever rides it,
+  // and "mountCapacity" adds seats for fast travel (party.js).
+  if (player?.isPet && db.pets?.[player.template]?.mount && !out.some((s) => s.type === 'saddle')) out.push({ id: 'saddle', type: 'saddle', name: slotTypeName('saddle') });
   for (const extra of player?.extraSlots ?? []) out.push({ ...extra, name: extra.name ?? slotTypeName(extra.type) });
   return out;
 }
@@ -269,6 +273,9 @@ export function bonusSummary(item, shortNames = {}, db = null) {
   if (trained.length) parts.push(`${trained.map(([skill, n]) => `${n > 0 ? '+' : '−'}${Math.abs(n)} ${db?.skills?.[skill]?.name ?? skill}`).join(', ')} (trained skills only)`);
   if (item.attack?.damage) parts.push(`${item.attack.name ?? 'Attack'} ${item.attack.damage.join('–')} ${damageLabel(item.attack.damageType ?? UNARMED_DAMAGE_TYPE).toLowerCase()}${item.attack.ranged ? ' (ranged)' : ''}`);
   for (const proc of item.procs ?? []) parts.push(describeProc(proc, db));
+  const rider = describeBonusParts(item.riderBonuses, 1, shortNames);
+  if (rider.length) parts.push(`rider: ${rider.join(', ')}`);
+  if (item.mountCapacity) parts.push(`${item.mountCapacity > 0 ? '+' : '−'}${Math.abs(item.mountCapacity)} seat${Math.abs(item.mountCapacity) === 1 ? '' : 's'}`);
   return parts.join(', ');
 }
 

@@ -315,6 +315,8 @@ const procsField = (help, showIf) => ({
 const ITEM_FIELDS = [
   { key: 'type', label: 'Item type', type: 'select', options: Object.keys(ITEM_TYPES), placeholder: 'misc (default)', rerender: true, help: 'Sets the Inventory section.' },
   { key: 'slot', label: 'Gear slot', type: 'select', options: Object.keys(SLOT_TYPES), required: true, showIf: (i) => i.type === 'gear' },
+  { key: 'riderBonuses', label: 'Rider bonuses', type: 'json', rows: 2, placeholder: '{ "accuracy": 0.03, "attributes": { "strength": 1 } }', showIf: (i) => i.slot === 'saddle', help: 'A saddle: bonuses for whoever rides the mount, while Mounted. Its normal Bonuses go to the mount itself.' },
+  { key: 'mountCapacity', label: 'Extra seats', type: 'number', placeholder: '0', showIf: (i) => i.slot === 'saddle', help: 'Seats this saddle adds to its mount for fast travel (negative takes seats away).' },
   { key: 'material', label: 'Material', type: 'select', placeholder: 'None (jewelry, trinkets)', showIf: (i) => i.type === 'gear',
     options: Object.entries(MATERIALS).filter(([k]) => k !== 'none').map(([value, m]) => ({ value, label: `${m.label}: ${m.about}` })),
     help: "Sets encumbrance (level × weight: metal heavy, leather/wood/bone medium, cloth light) and how stats count toward the gear's level: on metal, defensive stats count less and others more; on cloth the reverse. Level, encumbrance and arcana are worked out from the stats and shown in game." },

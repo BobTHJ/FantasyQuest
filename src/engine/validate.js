@@ -973,6 +973,12 @@ export function validate(db, { onRef = null } = {}) {
     if (!o.text && !o.description) warnings.push(`${at}: has no "text" or "description" to show when interacting`);
   }
 
+  // ---- Design rule: no party-level gating (quest chains gate content instead) ----
+  JSON.stringify(Object.values(db.encounters ?? {}).concat(Object.values(db.locations ?? {}), Object.values(db.quests ?? {}), Object.values(db.objects ?? {})), (k, v) => {
+    if (v && typeof v === 'object' && v.type === 'partyLevel') warnings.push(`a "partyLevel" condition gates content (design rule: gate with quest chains instead): ${JSON.stringify(v)}`);
+    return v;
+  });
+
   // ---- Levels (errands) ----
   for (const z of Object.values(db.zones ?? {})) if (z.level !== undefined && !(typeof z.level === 'number' && z.level >= 0)) errors.push(`${where(z)}: "level" should be a number, 0 or more`);
   for (const l of Object.values(db.locations ?? {})) if (l.level !== undefined && !(typeof l.level === 'number' && l.level >= 0)) errors.push(`${where(l)}: "level" should be a number, 0 or more`);
