@@ -65,6 +65,7 @@ import { monsterList } from './encounters.js';
 import { random } from './rng.js';
 import { deadMembers } from './party.js';
 import { modifiedName, queueModifiers } from './gearModifiers.js';
+import { activeSetTiers } from './itemSets.js';
 
 export const SKILL_TYPES = {
   gathering:       { label: 'Gathering',        icon: '⛏️', about: 'Find items at gathering points (some locations and encounters).' },
@@ -119,6 +120,7 @@ export function skillLevel(db, pc, skillId) {
   const add = (src) => Number(src?.skillBonuses?.[skillId] ?? 0) + (trained ? Number(src?.trainedSkillBonuses?.[skillId] ?? 0) : 0);
   for (const id of Object.values(pc?.equipment ?? {})) gear += add(db.items?.[id]);
   for (const t of pc?.talents ?? []) gear += add(db.talents?.[t]); // party talents
+  for (const { tier } of activeSetTiers(db, pc)) gear += add(tier); // gear sets
   return { learned, classes, gear, buff, total: Math.max(0, base + gear + buff) };
 }
 

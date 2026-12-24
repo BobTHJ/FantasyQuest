@@ -2210,6 +2210,38 @@ A crafting skill whose patterns add a gear modifier to a piece of gear the party
 - **Names with several suffixes** share one "of": "Heavy Axe of Warding and Vigilance", "Lucent Ring of Fortune, the Magi
   and the Wolf".
 
+## Gear sets
+
+Wearing several different pieces of a matching set gives extra bonuses (`src/engine/itemSets.js`).
+- **Sets** live in `content/itemSets/*.json` (editor: Content → Gear sets): `{ id, name, icon, description, tiers }`. Each tier is
+  `{ "pieces": 2, "bonuses": {…}, "procs": [...], "skillBonuses": {…}, "trainedSkillBonuses": {…}, "actions": [...] }`.
+- **Pieces** name their set with the item field `"set"` (editor: the item's **Gear set**).
+- **How tiers count:** the different pieces a character wears (two copies of a ring count once; a broken piece doesn't
+  count). Every tier reached applies, the lower ones too.
+- **Where the tiers apply:** wherever gear bonuses go, that is the character sheet (`gearSheet`), the stat breakdowns (a line
+  like "Copper Harness (4) set"), skill levels and the deck. The Swap screen's comparison includes them.
+- **In the game:** a piece's details say "Part of a set". Its info popup shows the whole set (tiers and pieces). The
+  Equipment tab ends with a **Gear sets** box for each set the character wears, with the tiers they've reached lit up.
+- **Checks:** a set needs at least 2 pieces, and no tier can need more pieces than can be worn at once (one per slot type,
+  two for rings). The validator checks both, plus the tiers' attributes, skills, cards and procs.
+- **24 existing matching groups** became sets: Tanner's Leathers, Copper Harness, Iron Harness, Nettle-Cloth Garb,
+  Fur-Lined Winter Gear, Chitin Plating, Boarhide Kit, Fisher's Oilskins, Hunter's Kit, Snow-Wolf Pelts, Pack Leader's Pelts,
+  Dire Wolf Hides, Mithril Mail, Iron Tusk Legion Kit, Company Colours, Thornfang Regalia, Wyvernscale, Whitemane Trophies,
+  Fenscale, Greyhelm Frostsilver, Heartwood Grove-Guard, Skystone Panoply, Alliance Plate and Remnants of the Unbound.
+  - Small sets give one modest tier. The big ones get a second (and Heartwood a third) with a proc: Chitin's Bristling
+    Shell, the Iron Tusk Shield Wall (Braced at the start of a battle), Frostsilver Rime, Heartwood's Living Wood, Skystone's
+    Skyward Pull, the Alliance Banner and Unbound Flame.
+  - **Trade-offs:** some tiers cost something. Copper draws lightning (−10% shock resistance), and the Iron and Frostsilver
+    suits weigh on dodge. The Unbound remnants shun the light (−10% light resistance).
+- **4 new sets** whose pieces drop only from global tables (`content/items/sets.json`, `content/lootTables/sets.json`):
+
+| Set | Rarity | Pieces | Drops from | Tiers |
+|---|---|---|---|---|
+| Wayfarer's Kit | uncommon | hood, coat, boots, pack | any monster, 0.6% per kill | (2) +1 PER, +3% explore bonus · (4) +1 AGI, +3% luck, +1 Foraging |
+| Gravewarden's Vestments | rare | cowl, robe, gloves, mantle | monsters level 6+, 0.5% (shared) | (2) +4 MP, 10% dark resistance · (4) +2 WIS, +8% healing, Grave Light (15% on hit: 2–3 light), **−4 Max HP** |
+| Nightstalker's Garb | rare | mask, jerkin, wraps, soft boots, stiletto | monsters level 6+, 0.5% (shared) | (2) +3% dodge · (3) +2 DEX, +4% crit · (5) +20% crit damage, Open Vein (30% on crit: Bleeding), **−3 Max HP** |
+| Stormforged Plate | epic | helm, cuirass, gauntlets, greaves, sabatons | monsters level 14+, 0.3% | (2) +8 Max HP, 15% shock resistance · (3) +2 STR, +2 CON · (5) 1 less physical damage, Storm Answer (20% when hit: 3–5 shock), **−2 AGI, −3% dodge** |
+
 ## Gear wear, repair, sockets and gems
 
 **Every piece of gear is unique.** When the party gets a piece of gear it becomes its own piece (id like `ember_blade#3`) with its own sockets, Taint and condition, so gear no longer stacks in the Inventory. Click any item's icon or name (Inventory, Equipment, shops, Skills) to open its info popup.
@@ -2605,6 +2637,8 @@ sub-tables that loop back on themselves.
       the stairs are already found; it isn't used up when it can't unfold.
   - every **global** loot table: any table with `"global": { "chance": 0.01 }` (optional `"rolls"`, `"extraRollChance"`)
     is rolled for every monster killed anywhere in the game. In the loot table editor, fill in **Global drop → Chance per kill**.
+    `"minLevel"` / `"maxLevel"` limit it to monsters of those levels (the monster's own level, never the party's), as the
+    gear-set tables do.
   - its **extra loot**: `"extraLoot": [{ "table": "pristine_wolf_pelt", "chance": 0.5 }]`, further loot calls each rolled on its own
     (Old Greymaw: a guaranteed trophy in `"loot"` plus a chance at a Pristine Wolf Pelt)
   - Per-monster overrides: `"typeLootChance"`, `"raceLootChance"`, `"zoneLootChance"`, `"globalLootChance"` (0 = never).

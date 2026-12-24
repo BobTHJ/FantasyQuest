@@ -33,6 +33,7 @@
 //     Rolled with the zone's "chance" (default DEFAULT_ZONE_LOOT_CHANCE); override with "zoneLootChance".
 //   - GLOBAL tables: any loot table with "global": { "chance": 0.01 } (optional "rolls", "extraRollChance", "conditions")
 //     is rolled for every monster killed anywhere in the game. A monster can override with "globalLootChance".
+//     "minLevel" / "maxLevel" limit it to monsters of those levels (the monster's level, not the party's).
 //   - Any encounter or choice: the effect { "type": "rollLoot", "table": "...", "rolls": 1, ... }.
 // Monster loot drops when the player wins; monsters that fled drop nothing.
 
@@ -83,7 +84,7 @@ export function rollTable(db, table, rng = random, depth = 0, state = null) {
 }
 
 /** The loot calls for one defeated monster, fought at `location`. */
-export function monsterLootCalls(db, monster, location, state = null) {
+export function monsterLootCalls(db, monster, location, state = null, level = monster?.level) {
   if (!monster) return [];
   const calls = [];
   if (monster.loot && (monster.loot.entries?.length || monster.loot.table)) calls.push(monster.loot);
@@ -100,6 +101,8 @@ export function monsterLootCalls(db, monster, location, state = null) {
   for (const table of globalTables(db)) {
     const g = table.global;
     if (g.conditions?.length && !(state && checkAll(state, g.conditions, { db }))) continue; // e.g. only while wearing a Wayfinding Compass
+    const lvl = Number(level ?? 0);
+    if ((g.minLevel != null && lvl < g.minLevel) || (g.maxLevel != null && lvl > g.maxLevel)) continue; // the monster's level, e.g. sets of tougher gear
     calls.push({ table: table.id, rolls: g.rolls, extraRollChance: g.extraRollChance, chance: monster.globalLootChance ?? g.chance ?? DEFAULT_GLOBAL_LOOT_CHANCE });
   }
   return calls;

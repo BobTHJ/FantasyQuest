@@ -18,6 +18,7 @@ import { availableActions } from '../engine/combat/deck.js';
 import { stanceSources } from '../engine/combat/stances.js';
 import { abilitiesGainedAt, classLevel, describeGrants, describeSchedule, maxLevelOf, timesReceived } from '../engine/classes.js';
 import { describeBonusParts } from '../engine/bonuses.js';
+import { itemSetOf, setPieces, setPieceSlots, setTiers, wornSets } from '../engine/itemSets.js';
 import { BUFF_KINDS, buffKind, describeBonuses, describeDuration, stackLimitOf } from '../engine/buffs.js';
 import { isSellOnly } from '../engine/shop.js';
 import { bonusSummary, fits, heldTwoHanded, ITEM_TYPES, itemType, slotLayout, slotTypeName } from '../engine/gear.js';
@@ -2004,6 +2005,30 @@ function procList(procs, db) {
   return [el('h3', {}, 'Special abilities'), el('ul', { class: 'proc-list' }, procs.map((p) => el('li', {}, describeProc(p, db))))];
 }
 
+/** What one set tier gives, in a line: "+4 Max HP, +2 CON; 10% on hit: …; 🃏 Shield Bash". */
+function setTierText(db, tier) {
+  const parts = describeBonusParts(tier.bonuses ?? {}, 1, SHORT);
+  for (const [sk, n] of Object.entries(tier.skillBonuses ?? {})) parts.push(`+${n} ${label(db.skills?.[sk], sk)}`);
+  for (const [sk, n] of Object.entries(tier.trainedSkillBonuses ?? {})) parts.push(`+${n} ${label(db.skills?.[sk], sk)} (if trained)`);
+  for (const p of tier.procs ?? []) parts.push(describeProc(p, db));
+  for (const [id, n] of Object.entries(countList(tier.actions))) parts.push(`🃏 ${n > 1 ? `${n}× ` : ''}${label(db.actions?.[id], id)}`);
+  return parts.join(', ') || tier.text || '';
+}
+
+/**
+ * A gear set's box: its name, how many pieces (worn / wearable), each tier (reached ones lit), and optionally its pieces.
+ * count: how many the wearer has on (null: not worn by anyone in view).
+ */
+function setBox(db, set, { count = null, pieces = false } = {}) {
+  const total = setPieceSlots(db, set.id);
+  return el('div', { class: 'set-box' },
+    el('div', { class: 'set-name' }, `${set.icon ?? '🛡️'} ${set.name ?? set.id}`, el('span', { class: 'muted small-text' }, count != null ? ` · ${count}/${total} worn` : ` · set of ${total}`)),
+    set.description && el('div', { class: 'small-text muted' }, set.description),
+    el('ul', { class: 'set-tiers' }, setTiers(set).map((t) => el('li', { class: count != null && count >= t.pieces ? 'set-tier on' : 'set-tier' },
+      el('b', {}, `(${t.pieces}) `), setTierText(db, t)))),
+    pieces && el('div', { class: 'set-pieces small-text' }, 'Pieces: ', setPieces(db, set.id).map((p) => itemChip(db, p.id, { wrap: true }))));
+}
+
 /**
  * Details for a gear item: "Main Hand · Slash 2–4, +2 STR, 15% on hit: …", buffs it grants,
  * and the special action cards it adds to the wearer's deck.
@@ -2024,6 +2049,7 @@ function gearDetails(db, item, piece = null) {
     buffs.length > 0 && el('div', { class: 'gear-summary' }, `Grants: ${buffs.join(', ')} (while equipped)`),
     item.use && el('div', { class: 'use-line' }, `${describeUse(item, db)}${item.type === 'gear' ? ' · only while equipped' : ''}`),
     cards.length > 0 && el('div', { class: 'gear-cards' }, '🃏 Adds to the deck: ', ...cardChips(db, item.actions)),
+    itemSetOf(db, item) && el('div', { class: 'gear-set-line small-text' }, `${itemSetOf(db, item).icon ?? '🛡️'} Part of a set: ${itemSetOf(db, item).name ?? item.set} (${setTiers(itemSetOf(db, item)).map((t) => t.pieces).join(' / ')} pieces)`),
     piece?.sockets?.length > 0
       // A piece of gear (the Equipment tab): one line per socket, with its gem and what the gem gives, or (empty).
       ? el('div', { class: 'gear-sockets small-text' }, piece.sockets.map((s) => {
@@ -2078,6 +2104,7 @@ function equipmentSection(game) {
             itemId && state.gear?.[itemId]?.broken && repairButton(game, itemId),
             itemId && !inBattle && el('button', { class: 'small', onclick: () => { const err = game.unequipSlot(slot.id); if (err) alertLine(err); } }, 'Unequip')));
       })),
+    wornSets(db, p).length > 0 && el('div', { class: 'worn-sets' }, el('h4', {}, 'Gear sets'), wornSets(db, p).map((w) => setBox(db, w.set, { count: w.count, pieces: true }))),
   ];
 }
 
@@ -3780,6 +3807,7 @@ function itemDetails(game, id) {
         item.description && el('div', { class: 'entry-desc' }, item.description))),
     item.type === 'gear' ? gearDetails(db, item) : item.pattern ? patternLine(db, item) : item.use && el('div', { class: 'use-line' }, describeUse(item, db)),
     isSellable(item) && el('p', { class: 'small-text muted' }, `Worth ${formatPrice(db, itemValue(item), mainCurrency(db))}.`),
+    itemSetOf(db, item) && el('section', {}, el('h3', {}, 'Gear set'), setBox(db, itemSetOf(db, item), { pieces: true })),
     sections);
 }
 
@@ -4207,7 +4235,7 @@ function talentSummary(db, id) {
   const parts = describeBonusParts(t.bonuses ?? {}, 1, SHORT);
   for (const [sk, n] of Object.entries(t.skillBonuses ?? {})) parts.push(`+${n} ${label(db.skills?.[sk], sk)}`);
   for (const [sk, n] of Object.entries(t.trainedSkillBonuses ?? {})) parts.push(`+${n} ${label(db.skills?.[sk], sk)} (if trained)`);
-  for (const p of t.procs ?? []) parts.push(describeProc(db, p));
+  for (const p of t.procs ?? []) parts.push(describeProc(p, db));
   return parts.join(', ');
 }
 

@@ -316,6 +316,7 @@ const procsField = (help, showIf) => ({
 const ITEM_FIELDS = [
   { key: 'type', label: 'Item type', type: 'select', options: Object.keys(ITEM_TYPES), placeholder: 'misc (default)', rerender: true, help: 'Sets the Inventory section.' },
   { key: 'slot', label: 'Gear slot', type: 'select', options: Object.keys(SLOT_TYPES), required: true, showIf: (i) => i.type === 'gear' },
+  { key: 'set', label: 'Gear set', type: 'ref', kind: 'itemSets', showIf: (i) => i.type === 'gear', help: 'The matching set this piece belongs to (Content → Gear sets). Wearing several different pieces of a set gives its tier bonuses.' },
   { key: 'riderBonuses', label: 'Rider bonuses', type: 'json', rows: 2, placeholder: '{ "accuracy": 0.03, "attributes": { "strength": 1 } }', showIf: (i) => i.slot === 'saddle', help: 'A saddle: bonuses for whoever rides the mount, while Mounted. Its normal Bonuses go to the mount itself.' },
   { key: 'mountCapacity', label: 'Extra seats', type: 'number', placeholder: '0', showIf: (i) => i.slot === 'saddle', help: 'Seats this saddle adds to its mount for fast travel (negative takes seats away).' },
   { key: 'material', label: 'Material', type: 'select', placeholder: 'None (jewelry, trinkets)', showIf: (i) => i.type === 'gear',
@@ -680,6 +681,8 @@ export const KIND_FIELDS = {
       fields: [
         { key: 'chance', label: 'Chance per kill', type: 'number', placeholder: 'not global' },
         ROLLS, EXTRA_ROLL,
+        { key: 'minLevel', label: 'Monster level from', type: 'number', placeholder: 'any', help: "Only monsters of at least this level roll it (the monster's level, not the party's)." },
+        { key: 'maxLevel', label: 'Monster level up to', type: 'number', placeholder: 'any' },
       ],
     },
   ],
@@ -1155,6 +1158,32 @@ KIND_FIELDS.talents = [
   procsField('Procs every party member gets, like gear procs.'),
 ];
 
+// Gear sets (itemSets.js): pieces name the set with their "set"; tiers give bonuses by how many different pieces are worn.
+KIND_FIELDS.itemSets = [
+  ID, NAME, ICON, DESC,
+  {
+    key: 'tiers', label: 'Tiers', type: 'list', itemLabel: 'Tier',
+    help: 'Each tier applies once the wearer has that many different pieces of the set on (the lower tiers too).',
+    newItem: () => ({ pieces: 2, bonuses: {} }),
+    fields: [
+      { key: 'pieces', label: 'Pieces worn', type: 'number', required: true, placeholder: '2' },
+      {
+        key: 'bonuses', label: 'Bonuses', type: 'group', columns: 2,
+        fields: [
+          { key: 'hp', label: 'Max HP', type: 'number', placeholder: '0' },
+          { key: 'mp', label: 'Bonus MP', type: 'number', placeholder: '0' },
+          ...COMBAT_MODS,
+          { key: 'attributes', label: 'Attributes', type: 'group', columns: 4, fields: Object.entries(ATTRIBUTES).map(([key, info]) => ({ key, label: info.short, type: 'number', placeholder: '0', title: key })) },
+        ],
+      },
+      { key: 'skillBonuses', label: 'Skill bonuses', type: 'json', rows: 1, placeholder: '{ "fishing": 1 }' },
+      { key: 'trainedSkillBonuses', label: 'Trained-skill bonuses', type: 'json', rows: 1, placeholder: '{ "cooking": 1 }' },
+      { key: 'actions', label: 'Cards added to the deck', type: 'json', rows: 1, placeholder: '["shield_bash"]' },
+      procsField('Procs, like gear procs.'),
+    ],
+  },
+];
+
 const DEFAULT_FIELDS = [ID, NAME, ICON, IMAGE, DESC];
 
 // Every kind gets a Tags picker at the end (tags themselves are content: Content → Tags).
@@ -1170,6 +1199,7 @@ const TEMPLATES = {
   objects: () => ({ id: '', name: '', icon: '🪧', description: '', choices: [] }),
   achievements: () => ({ id: '', name: '', icon: '🏆', category: 'exploration', difficulty: 'uncommon', description: '', goals: [{ type: 'kill', count: 10 }], rewards: [] }),
   talents: () => ({ id: '', name: '', icon: '✨', rarity: 'uncommon', description: '', bonuses: {} }),
+  itemSets: () => ({ id: '', name: '', icon: '🛡️', description: '', tiers: [{ pieces: 2, bonuses: {} }] }),
   locations: () => ({ id: '', name: '', icon: '', description: '', connections: [], encounters: [] }),
   encounters: () => ({ id: '', type: 'story', text: '' }),
   items: () => ({ id: '', name: '', icon: '', rarity: 'common', type: 'misc', description: '' }),
@@ -1196,7 +1226,7 @@ export function templateFor(kind) {
   return TEMPLATES[kind]?.() ?? { id: '', name: '', icon: '', description: '' };
 }
 
-const SINGULAR = { locations: 'Location', encounters: 'Encounter', monsters: 'Monster', items: 'Item', npcs: 'NPC', lootTables: 'Loot table', mobTables: 'Mob table', mobTypes: 'Mob type', zones: 'Zone', buffs: 'Buff', tags: 'Tag', classes: 'Class', actions: 'Special action', quests: 'Quest', factions: 'Faction', skills: 'Skill', stances: 'Stance', companions: 'Companion', pets: 'Pet', bodyTypes: 'Body type', races: 'Race', gearModifiers: 'Gear modifier', objects: 'Room object', achievements: 'Achievement', talents: 'Talent' };
+const SINGULAR = { locations: 'Location', encounters: 'Encounter', monsters: 'Monster', items: 'Item', npcs: 'NPC', lootTables: 'Loot table', mobTables: 'Mob table', mobTypes: 'Mob type', zones: 'Zone', buffs: 'Buff', tags: 'Tag', classes: 'Class', actions: 'Special action', quests: 'Quest', factions: 'Faction', skills: 'Skill', stances: 'Stance', companions: 'Companion', pets: 'Pet', bodyTypes: 'Body type', races: 'Race', gearModifiers: 'Gear modifier', objects: 'Room object', achievements: 'Achievement', talents: 'Talent', itemSets: 'Gear set' };
 
 export function kindLabel(kind) {
   return SINGULAR[kind] ?? kind.charAt(0).toUpperCase() + kind.slice(1).replace(/s$/, '');

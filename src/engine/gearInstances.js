@@ -177,7 +177,7 @@ export function registerPiece(db, state, id) {
   if (piece.mods?.length) def.modifiers = [...piece.mods];
   if (piece.broken) {
     // Broken: still worn, but nothing works until it's repaired.
-    for (const k of ['bonuses', 'actions', 'procs', 'buffs', 'attack', 'use', 'stances', 'startingStance', 'skillBonuses', 'trainedSkillBonuses']) delete def[k];
+    for (const k of ['bonuses', 'actions', 'procs', 'buffs', 'attack', 'use', 'stances', 'startingStance', 'skillBonuses', 'trainedSkillBonuses', 'set']) delete def[k];
     def.name = `${name} (broken)`;
   } else {
     applyModifiers(db, def, piece.mods); // before gems, so gems boost modifier procs too

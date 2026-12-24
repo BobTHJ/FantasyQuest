@@ -13,6 +13,7 @@
 // (e.g. for a non-humanoid race), and the addGearSlot effect gives a player extra slots.
 
 import { memberTalents } from './talents.js';
+import { activeSetTiers } from './itemSets.js';
 import { copyDamageMods, damageLabel, UNARMED_DAMAGE_TYPE } from './combat/damageTypes.js';
 import { describeProc } from './combat/procs.js';
 import { applyBuffs, grantedBuffs, isGranted, stackLimitOf } from './buffs.js';
@@ -260,6 +261,11 @@ export function gearSheet(db, player) {
       const rank = type === 'main_hand' ? 0 : type === 'off_hand' ? 1 : 2;
       if (rank < weaponSlotRank) { attack = { ...(base.attack ?? {}), ...item.attack }; weaponSlotRank = rank; }
     }
+  }
+  // Gear sets (itemSets.js): each tier reached adds its bonuses and procs.
+  for (const { tier, label } of activeSetTiers(db, player)) {
+    addBonuses(out, tier.bonuses);
+    for (const proc of tier.procs ?? []) procs.push({ ...proc, source: label });
   }
   return { ...base, ...out, attack, procs };
 }

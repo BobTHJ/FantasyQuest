@@ -27,6 +27,7 @@
 
 import { random } from '../rng.js';
 import { timesReceived } from '../classes.js';
+import { activeSetTiers } from '../itemSets.js';
 
 export const ACTION_TYPES = {
   attack:  { label: 'Attack',  color: '#e04444' },
@@ -74,6 +75,7 @@ export function availableActions(db, player) {
     }
   }
   for (const itemId of Object.values(player?.equipment ?? {})) addCounts(out, countList(db.items?.[itemId]?.actions));
+  for (const { tier } of activeSetTiers(db, player)) addCounts(out, countList(tier.actions)); // gear sets
   if (!player?.isPet) addCounts(out, player?.spells ?? {}); // spells learned from scrolls
   if (player?.isPet) addCounts(out, creatureDeck(db.monsters?.[db.pets?.[player.template]?.monster])); // a pet's own cards
   else if (player?.race) addCounts(out, countList(db.races?.[player.race]?.deck)); // a PC's race cards
@@ -100,6 +102,7 @@ export function actionSources(db, player) {
   for (const itemId of Object.values(player?.equipment ?? {})) {
     for (const [id, n] of Object.entries(countList(db.items?.[itemId]?.actions))) add(id, 'gear', db.items[itemId].name ?? itemId, n);
   }
+  for (const { tier, label } of activeSetTiers(db, player)) for (const [id, n] of Object.entries(countList(tier.actions))) add(id, 'gear', `${label} set`, n);
   if (player?.isPet) {
     const pet = db.pets?.[player.template];
     for (const [id, n] of Object.entries(creatureDeck(db.monsters?.[pet?.monster]))) add(id, 'pet', `${pet?.name ?? 'Its'} nature`, n);

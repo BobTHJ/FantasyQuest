@@ -704,7 +704,7 @@ function finish(ctx, outcome) {
       const monster = db[c.kind]?.[c.id];
       applyEffects(ctx, monster?.rewards);
       // Loot: its own table, its mob type's table, and the zone's table (each with its own chance).
-      for (const call of monsterLootCalls(db, monster, location, state)) {
+      for (const call of monsterLootCalls(db, monster, location, state, c.baseSheet?.level ?? monster?.level)) {
         const drops = rollLucky(db, call, luck, state); // the party's best Luck
         noteLuck(ctx, drops.lucky);
         giveDrops(ctx, drops);

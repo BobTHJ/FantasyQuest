@@ -12,6 +12,7 @@ import { checkAll } from './conditions.js';
 import { DAMAGE_KEYS, DAMAGE_STATS, addDamageMods } from './combat/damageTypes.js';
 import { addBonuses } from './bonuses.js';
 import { memberTalents } from './talents.js';
+import { activeSetTiers } from './itemSets.js';
 
 const AVERAGE = 20;
 
@@ -39,6 +40,7 @@ export function bonusSources(db, who) {
     out.push({ label: item.name ?? itemId, bonuses: item._ownBonuses, times: 1 });
     for (const g of item._gemBonuses) out.push({ label: `${db.items?.[g.gem]?.name ?? g.gem} (in ${item.name ?? itemId})`, bonuses: g.bonuses, times: 1 });
   }
+  for (const { tier, label } of activeSetTiers(db, who)) if (tier.bonuses) out.push({ label: `${label} set`, bonuses: tier.bonuses, times: 1 });
   for (const b of who?.ownerBonuses ?? []) out.push({ label: b.label, bonuses: b.bonuses, times: b.times });
   for (const t of memberTalents(db, who)) if (t.bonuses) out.push({ label: `${t.name ?? t.id} (talent)`, bonuses: t.bonuses, times: 1 });
   for (const b of activeBuffs(db, who)) {

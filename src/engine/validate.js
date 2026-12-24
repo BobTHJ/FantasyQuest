@@ -31,6 +31,7 @@ import { STORY_RATIO, STORY_RATIO_MAX, STORY_RATIO_MIN, storyWeighting } from '.
 import { GEM_COLORS } from './gearInstances.js';
 import { DAMAGE_KEYS, DAMAGE_STATS, DAMAGE_TYPES } from './combat/damageTypes.js';
 import { MATERIALS } from './gearLevel.js';
+import { setPieceSlots } from './itemSets.js';
 
 // Any field with one of these names, anywhere in an entry, is treated as an effect list.
 const EFFECT_KEYS = new Set(['effects', 'onEnter', 'onGain', 'rewards', 'onVictory', 'onDefeat', 'onAccept']);
@@ -356,8 +357,9 @@ export function validate(db, { onRef = null } = {}) {
   const amountOk = (a) => a === undefined || (typeof a === 'number' && a >= 0) || (Array.isArray(a) && a.length === 2 && a.every((n) => typeof n === 'number') && a[0] <= a[1]);
   // Class abilities' procs are checked like any other procs (as pseudo-entries).
   const abilityHolders = Object.values(db.classes ?? {}).flatMap((cls) => (cls.abilities ?? []).map((a, i) => ({ ...a, _file: cls._file, id: `${cls.id} › ability ${i + 1}` })));
-  for (const kind of ['items', 'monsters', 'npcs', 'buffs', 'gearModifiers', '_abilities']) {
-    for (const x of kind === '_abilities' ? abilityHolders : Object.values(db[kind] ?? {})) {
+  const setTierHolders = Object.values(db.itemSets ?? {}).flatMap((st) => (Array.isArray(st.tiers) ? st.tiers : []).map((t, i) => ({ ...t, _file: st._file, id: `${st.id} › tier ${i + 1}` })));
+  for (const kind of ['items', 'monsters', 'npcs', 'buffs', 'gearModifiers', '_abilities', '_setTiers']) {
+    for (const x of kind === '_abilities' ? abilityHolders : kind === '_setTiers' ? setTierHolders : Object.values(db[kind] ?? {})) {
       if (x.procs === undefined) continue;
       const at = where(x);
       if (!Array.isArray(x.procs)) { errors.push(`${at}: "procs" should be a list`); continue; }
@@ -387,6 +389,7 @@ export function validate(db, { onRef = null } = {}) {
       if (!chanceOk(t.global.chance)) errors.push(`${where(t)}: global "chance" should be between 0 and 1`);
       if (t.global.chance == null) warnings.push(`${where(t)}: "global" has no "chance", so it isn't rolled`);
       if (!chanceOk(t.global.extraRollChance)) errors.push(`${where(t)}: global "extraRollChance" should be between 0 and 1`);
+      for (const k of ['minLevel', 'maxLevel']) if (t.global[k] != null && !(Number.isFinite(t.global[k]) && t.global[k] >= 0)) errors.push(`${where(t)}: global "${k}" should be a level, 0 or more`);
     }
   }
 
@@ -1260,6 +1263,32 @@ export function validate(db, { onRef = null } = {}) {
       }
     });
     if (!(a.rewards ?? []).length) warnings.push(`${at}: has no rewards`);
+  }
+  // ---- Gear sets (itemSets.js): pieces name their set with "set"; each set has tiers by piece count. ----
+  for (const it of Object.values(db.items ?? {})) {
+    if (it.set === undefined) continue;
+    if (!db.itemSets?.[it.set]) errors.push(`${where(it)}: "set" names an unknown gear set "${it.set}" (content/itemSets/)`);
+    else if (it.type !== 'gear') errors.push(`${where(it)}: only gear can belong to a set`);
+  }
+  for (const st of Object.values(db.itemSets ?? {})) {
+    const at = where(st);
+    const pieces = Object.values(db.items ?? {}).filter((i) => i.set === st.id);
+    const slots = setPieceSlots(db, st.id);
+    if (pieces.length < 2) errors.push(`${at}: a set needs at least 2 pieces (items with "set": "${st.id}"); it has ${pieces.length}`);
+    if (!Array.isArray(st.tiers) || !st.tiers.length) { errors.push(`${at}: needs a list of "tiers" ({ "pieces": 2, "bonuses": … })`); continue; }
+    const seen = new Set();
+    st.tiers.forEach((t, i) => {
+      const tat = `${at} › tier ${i + 1}`;
+      const n = t?.pieces;
+      if (!Number.isInteger(n) || n < 2) errors.push(`${tat}: "pieces" should be a whole number, 2 or more`);
+      else if (n > slots) errors.push(`${tat}: needs ${n} pieces, but only ${slots} can be worn at once`);
+      if (seen.has(n)) errors.push(`${tat}: two tiers for ${n} pieces`);
+      seen.add(n);
+      if (!t?.bonuses && !t?.skillBonuses && !t?.trainedSkillBonuses && !(t?.procs ?? []).length && !(t?.actions ?? []).length) warnings.push(`${tat}: gives nothing`);
+      for (const k of Object.keys(t?.bonuses?.attributes ?? {})) if (!ATTRIBUTES[k]) errors.push(`${tat}: unknown attribute "${k}"`);
+      for (const sk of Object.keys({ ...(t?.skillBonuses ?? {}), ...(t?.trainedSkillBonuses ?? {}) })) ref(`${tat} › skillBonuses`, 'skills', sk);
+      checkCards(`${tat} › actions`, t?.actions);
+    });
   }
   for (const t of Object.values(db.talents ?? {})) {
     const at = where(t);
