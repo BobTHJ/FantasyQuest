@@ -2010,6 +2010,7 @@ function setTierText(db, tier) {
   const parts = describeBonusParts(tier.bonuses ?? {}, 1, SHORT);
   for (const [sk, n] of Object.entries(tier.skillBonuses ?? {})) parts.push(`+${n} ${label(db.skills?.[sk], sk)}`);
   for (const [sk, n] of Object.entries(tier.trainedSkillBonuses ?? {})) parts.push(`+${n} ${label(db.skills?.[sk], sk)} (if trained)`);
+  for (const [sk, n] of Object.entries(tier.freeSkillUses ?? {})) parts.push(`🎁 ${n} free ${label(db.skills?.[sk], sk)} use${n === 1 ? '' : 's'} a day`);
   for (const p of tier.procs ?? []) parts.push(describeProc(p, db));
   for (const [id, n] of Object.entries(countList(tier.actions))) parts.push(`🃏 ${n > 1 ? `${n}× ` : ''}${label(db.actions?.[id], id)}`);
   return parts.join(', ') || tier.text || '';
@@ -3239,21 +3240,24 @@ function pcTimeLine(game, pc) {
 }
 
 const skillName = (db, id) => db.skills?.[id]?.name ?? id;
+/** A skill use's cost on a button: "2 TU", or "🎁 Free (2 today)" when a free use (freeUses.js) covers it. */
+const tuLabel = (o) => (o?.free ? `🎁 Free (${o.freeLeft} today)` : `${o?.tu ?? 0} TU`);
+const tuPhrase = (o, who = null) => (o?.free ? `a free use${who ? ` of ${who}'s` : ''}, ${o.freeLeft} left today; no TU` : `${o?.tu ?? 0} TU${who ? ` from ${who}` : ''}`);
 
 /** Gathering here (location or encounter) and gathering from the last battle's remains (optionally for one skill). */
 function skillButtons(game, only = null) {
   const { db } = game;
   const act = (fn) => { const err = fn(); if (err) alertLine(err); };
-  const btn = (skillId, label, tu, reason, onclick) => {
-    const b = el('button', { class: 'skill-btn', disabled: Boolean(reason), title: reason ?? `${skillName(db, skillId)} (level ${game.skillLevel(skillId).total})`, onclick },
-      icon(db, { kind: 'skills', id: skillId }), label, el('span', { class: 'cost' }, `${tu} TU`));
+  const btn = (skillId, label, o, reason, onclick) => {
+    const b = el('button', { class: `skill-btn${o?.free ? ' free-use' : ''}`, disabled: Boolean(reason), title: reason ?? `${skillName(db, skillId)} (level ${game.skillLevel(skillId).total})`, onclick },
+      icon(db, { kind: 'skills', id: skillId }), label, el('span', { class: 'cost' }, tuLabel(o)));
     b.querySelector('.icon')?.classList.add('half');
     return b;
   };
   // On a character's own page: that character does it.
   if (game.pc) return [
-    ...game.gatheringOptions().filter((o) => !only || o.skill === only).map((o) => { const b = btn(o.skill, `${o.point.label ?? skillName(db, o.skill)} · ${pct(o.odds)}`, o.tu, o.reason, () => act(() => game.gather(o.key))); if (!o.reason) b.title = oddsTip(o); return b; }),
-    ...game.remainsOptions().filter((o) => !only || o.skill === only).map((o) => btn(o.skill, `${skillName(db, o.skill)} (${o.count})`, o.tu, o.reason, () => act(() => game.gatherRemains(o.skill)))),
+    ...game.gatheringOptions().filter((o) => !only || o.skill === only).map((o) => { const b = btn(o.skill, `${o.point.label ?? skillName(db, o.skill)} · ${pct(o.odds)}`, o, o.reason, () => act(() => game.gather(o.key))); if (!o.reason) b.title = oddsTip(o); return b; }),
+    ...game.remainsOptions().filter((o) => !only || o.skill === only).map((o) => btn(o.skill, `${skillName(db, o.skill)} (${o.count})`, o, o.reason, () => act(() => game.gatherRemains(o.skill)))),
   ];
   // In the story: any PC in the party who can do it (and has the TU) may; with several, the player picks who.
   const pcs = game.partyPcList();
@@ -3262,13 +3266,15 @@ function skillButtons(game, only = null) {
     const g = game.as(game.pcKeyOf(pc));
     for (const o of g.gatheringOptions()) {
       if (only && o.skill !== only) continue;
-      const r = rows.get(`g:${o.key}`) ?? { skill: o.skill, label: o.point.label ?? skillName(db, o.skill), tu: o.tu, who: [], reasons: [], odds: new Map(), spot: o.spot, run: (p) => game.as(game.pcKeyOf(p)).gather(o.key) };
+      const r = rows.get(`g:${o.key}`) ?? { skill: o.skill, label: o.point.label ?? skillName(db, o.skill), opt: new Map(), who: [], reasons: [], odds: new Map(), spot: o.spot, run: (p) => game.as(game.pcKeyOf(p)).gather(o.key) };
+      r.opt.set(pc, o);
       if (o.reason) r.reasons.push(`${pc.name}: ${o.reason}`); else { r.who.push(pc); r.odds.set(pc, o.odds); }
       rows.set(`g:${o.key}`, r);
     }
     for (const o of g.remainsOptions()) {
       if (only && o.skill !== only) continue;
-      const r = rows.get(`r:${o.skill}`) ?? { skill: o.skill, label: `${skillName(db, o.skill)} (${o.count})`, tu: o.tu, who: [], reasons: [], run: (p) => game.as(game.pcKeyOf(p)).gatherRemains(o.skill) };
+      const r = rows.get(`r:${o.skill}`) ?? { skill: o.skill, label: `${skillName(db, o.skill)} (${o.count})`, opt: new Map(), who: [], reasons: [], run: (p) => game.as(game.pcKeyOf(p)).gatherRemains(o.skill) };
+      r.opt.set(pc, o);
       if (o.reason) r.reasons.push(`${pc.name}: ${o.reason}`); else r.who.push(pc);
       rows.set(`r:${o.skill}`, r);
     }
@@ -3276,14 +3282,15 @@ function skillButtons(game, only = null) {
   return [...rows.values()].map((r) => {
     if (r.who.length <= 1) {
       const o = r.odds?.get(r.who[0]);
-      const b = btn(r.skill, r.who.length ? `${r.label} · ${r.who[0].name}${o != null ? ` · ${pct(o)}` : ''}` : r.label, r.tu, r.who.length ? null : r.reasons.join(' · '), () => act(() => r.run(r.who[0])));
-      if (r.who.length) b.title = `${r.who[0].name} does it (${r.tu} TU from ${r.who[0].name})${o != null ? `. Spot level ${r.spot}: each find roll succeeds ${pct(o)} of the time.` : ''}`;
+      const first = r.opt.get(r.who[0]) ?? [...r.opt.values()][0];
+      const b = btn(r.skill, r.who.length ? `${r.label} · ${r.who[0].name}${o != null ? ` · ${pct(o)}` : ''}` : r.label, first, r.who.length ? null : r.reasons.join(' · '), () => act(() => r.run(r.who[0])));
+      if (r.who.length) b.title = `${r.who[0].name} does it (${tuPhrase(first, r.who[0].name)})${o != null ? `. Spot level ${r.spot}: each find roll succeeds ${pct(o)} of the time.` : ''}`;
       return b;
     }
     // Several can: a button per character.
     return el('span', { class: 'skill-choice' },
-      btn(r.skill, r.label, r.tu, 'Pick who does it →', () => {}),
-      r.who.map((pc) => el('button', { class: 'small', title: `${pc.name} does it (${r.tu} TU from ${pc.name}'s time)${r.odds?.has(pc) ? `. Spot level ${r.spot}: ${pct(r.odds.get(pc))} a find roll.` : ''}`, onclick: () => act(() => r.run(pc)) }, r.odds?.has(pc) ? `${pc.name} ${pct(r.odds.get(pc))}` : pc.name)));
+      btn(r.skill, r.label, null, 'Pick who does it →', () => {}),
+      r.who.map((pc) => el('button', { class: `small${r.opt.get(pc)?.free ? ' free-use' : ''}`, title: `${pc.name} does it (${tuPhrase(r.opt.get(pc), pc.name)})${r.odds?.has(pc) ? `. Spot level ${r.spot}: ${pct(r.odds.get(pc))} a find roll.` : ''}`, onclick: () => act(() => r.run(pc)) }, `${r.odds?.has(pc) ? `${pc.name} ${pct(r.odds.get(pc))}` : pc.name}${r.opt.get(pc)?.free ? ' 🎁' : ''}`)));
   });
 }
 
@@ -3329,7 +3336,7 @@ function skillCard(game, id, edit, view) {
     body = here.length ? el('div', { class: 'row-tools' }, here) : el('p', { class: 'muted small-text' }, 'No gathering point for this skill here. Look for one at locations and encounters.');
   } else if (type === 'combatGathering') {
     const r = game.remainsOptions().find((o) => o.skill === id);
-    body = r ? el('button', { class: 'small primary', disabled: Boolean(r.reason), title: r.reason, onclick: () => act(() => game.gatherRemains(id)) }, `Gather from ${r.count} (${r.tu} TU)`)
+    body = r ? el('button', { class: 'small primary', disabled: Boolean(r.reason), title: r.reason, onclick: () => act(() => game.gatherRemains(id)) }, `Gather from ${r.count} (${tuLabel(r)})`)
       : el('p', { class: 'muted small-text' }, 'Use it right after winning a battle against suitable creatures.');
   } else if (type === 'crafting') {
     const n = game.recipeCounts(id);
@@ -3341,7 +3348,7 @@ function skillCard(game, id, edit, view) {
   } else {
     const u = game.skillUseInfo(id);
     body = el('div', { class: 'row-tools' },
-      el('span', { class: 'muted small-text' }, `${Math.round(u.chance * 100)}% chance · ${u.tu} TU${u.mp ? ` · ${u.mp} MP` : ''}`),
+      el('span', { class: 'muted small-text' }, `${Math.round(u.chance * 100)}% chance · ${tuLabel(u)}${u.mp ? ` · ${u.mp} MP` : ''}`),
       el('button', { class: 'small primary', disabled: Boolean(u.reason), title: u.reason, onclick: () => act(() => game.useSkill(id)) }, 'Use'));
   }
   const openCraft = type === 'crafting' && lv.total > 0 ? () => { view.crafting = id; game.refresh(); } : null;
@@ -3354,7 +3361,16 @@ function skillCard(game, id, edit, view) {
         skill.description && el('div', { class: 'entry-desc' }, skill.description)),
       edit && editButton(() => edit('skills', id))),
     bar,
-    body);
+    body,
+    freeUsesLine(game, id));
+}
+
+/** "🎁 2 of 3 free uses left today (Harefoot Anklet 1, Class abilities 2)", for skills with free uses (freeUses.js). */
+function freeUsesLine(game, id) {
+  const f = game.freeUses?.(id);
+  if (!f?.max) return null;
+  return el('div', { class: 'free-uses small-text', title: 'Free uses cost no TU. They come back each game day.' },
+    `🎁 ${f.left} of ${f.max} free use${f.max === 1 ? '' : 's'} left today (${f.sources.map((s) => `${s.label} ${s.n}`).join(', ')})`);
 }
 
 /** A broken piece someone in the party can repair: 🔧 Repair, by the PC with the best chance (works on companions' gear too). */
@@ -3415,8 +3431,8 @@ function craftingList(game, skillId, view) {
             el('input', { type: 'checkbox', checked: o.on, disabled: !o.on && o.have < (o.count ?? 1), onchange: () => toggle(o.index) }),
             ` ${db.items[o.item]?.name ?? o.item} ×${o.count ?? 1} (${o.have}) → ${optionalEffect(db, o)}`))),
           craftOddsLine(info)),
-        el('button', { class: 'primary', disabled: Boolean(info.reason), title: info.reason ?? `Spend ${info.tu} TU`, onclick: () => { const err = game.craft(pid, chosen); if (err) alertLine(err); else showStory(); } }, // back to the log to see what was made
-          'Craft', el('span', { class: 'cost' }, `${info.tu} TU`))));
+        el('button', { class: 'primary', disabled: Boolean(info.reason), title: info.reason ?? (info.free ? `A free use: no TU (${info.freeLeft} left today)` : `Spend ${info.tu} TU`), onclick: () => { const err = game.craft(pid, chosen); if (err) alertLine(err); else showStory(); } }, // back to the log to see what was made
+          'Craft', el('span', { class: 'cost' }, tuLabel(info)))));
   }));
 }
 
@@ -3464,7 +3480,7 @@ function enchantRow(game, pid, view) {
         targets.length > 0 && el('div', { class: 'muted small-text' }, odds)),
       el('button', { class: 'primary', disabled: !info || Boolean(info.reason), title: info?.reason ?? `Spend ${info?.tu} TU`,
         onclick: () => { const err = game.enchant(pid, piece); if (err) alertLine(err); else showStory(); } },
-        'Enchant', el('span', { class: 'cost' }, `${info?.tu ?? 1} TU`))));
+        'Enchant', el('span', { class: 'cost' }, info ? tuLabel(info) : '1 TU'))));
 }
 
 /** Broken gear the party owns that this crafting skill repairs, each with its odds and a Repair button. */
@@ -4253,6 +4269,7 @@ function talentSummary(db, id) {
   if (t.description) return t.description;
   const parts = describeBonusParts(t.bonuses ?? {}, 1, SHORT);
   for (const [sk, n] of Object.entries(t.skillBonuses ?? {})) parts.push(`+${n} ${label(db.skills?.[sk], sk)}`);
+  for (const [sk, n] of Object.entries(t.freeSkillUses ?? {})) parts.push(`🎁 ${n} free ${label(db.skills?.[sk], sk)} use${n === 1 ? '' : 's'} a day`);
   for (const [sk, n] of Object.entries(t.trainedSkillBonuses ?? {})) parts.push(`+${n} ${label(db.skills?.[sk], sk)} (if trained)`);
   for (const p of t.procs ?? []) parts.push(describeProc(p, db));
   return parts.join(', ');

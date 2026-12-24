@@ -59,6 +59,7 @@ import { applyEffects, discover, giveDrops, label } from './effects.js';
 import { noteLuck, luckOf, rollLucky } from './luck.js';
 import { RARITIES } from './rarity.js';
 import { accrueTime, spendTu } from './time.js';
+import { freeText, skillTuCost, spendFreeUse } from './freeUses.js';
 import { trimCharges } from './itemUse.js';
 import { creatureSheet, derive, rankOf } from './combat/rules.js';
 import { monsterList } from './encounters.js';
@@ -161,7 +162,14 @@ export function pay(pc, tu, mp = 0) {
   if (mp > 0) pc.mp -= mp;
 }
 
-export const costText = (tu, mp = 0) => [tu && `−${tu} TU`, mp && `−${mp} MP`].filter(Boolean).join(', ');
+/** "−2 TU, −3 MP"; with free (the free uses left before this one), "free use, 1 more today" instead of the TU. */
+export const costText = (tu, mp = 0, free = null) => [free ? freeText(free) : tu && `−${tu} TU`, mp && `−${mp} MP`].filter(Boolean).join(', ');
+
+/** Pay a skill's cost, spending a free use if this one is free. */
+export function payFor(pc, info, skillId) {
+  pay(pc, info.tu, info.mp ?? 0);
+  if (info.free) spendFreeUse(pc, skillId);
+}
 
 // ---- Gathering ----
 
@@ -200,11 +208,12 @@ export function gatheringOptions(db, state, pc) {
     if (!skill) return;
     const level = skillLevel(db, pc, point.skill).total;
     if (level <= 0) return;
-    const tu = Number(point.tu ?? skillTu(skill));
+    const cost = skillTuCost(db, pc, point.skill, Number(point.tu ?? skillTu(skill)));
+    const tu = cost.tu;
     const key = `${source}:${i}`;
     let reason = costBlocker(state, pc, tu);
     if (used[key]) reason = 'Already gathered here.';
-    out.push({ key, source, point, skill: point.skill, level, spot: spotLevel(point), odds: gatherOdds(level, spotLevel(point)), tu, reason });
+    out.push({ key, source, point, skill: point.skill, level, spot: spotLevel(point), odds: gatherOdds(level, spotLevel(point)), tu, free: cost.free, freeLeft: cost.left, baseTu: cost.baseTu, reason });
   });
   if (state.scene) add('encounter', db.encounters?.[state.scene.encounterId]?.gathering, state.scene.gathered ?? {});
   else if (!state.battle) add('location', db.locations?.[state.location]?.gathering);
@@ -216,10 +225,10 @@ export function gather(ctx, pc, key) {
   const option = gatheringOptions(db, state, pc).find((o) => o.key === key);
   if (!option) return 'Nothing to gather here.';
   if (option.reason) return option.reason;
-  pay(pc, option.tu);
+  payFor(pc, option, option.skill);
   if (option.source === 'encounter') (state.scene.gathered ??= {})[key] = true;
   const skill = db.skills[option.skill];
-  ctx.log(`${option.point.text ? option.point.text.replace(/\{leader\}/gi, pc.name) : `${pc.name} spends some time ${verbing(skill)}`} (${costText(option.tu)}).`, 'skill', { kind: 'skills', id: option.skill });
+  ctx.log(`${option.point.text ? option.point.text.replace(/\{leader\}/gi, pc.name) : `${pc.name} spends some time ${verbing(skill)}`} (${costText(option.tu, 0, option.free && option.freeLeft)}).`, 'skill', { kind: 'skills', id: option.skill });
   const drops = rollLucky(db, scaledCall(option.point, option.level), luckOf(db, pc), state); // the gatherer's own Luck
   const extraRoll = Number(classPerks(db, pc).gather?.[option.skill]?.extraRoll ?? 0); // a class perk: a second find
   if (extraRoll > 0 && random() < extraRoll) {
@@ -265,9 +274,10 @@ export function remainsOptions(db, state, pc) {
     .filter((id) => skillType(db.skills[id]) === 'combatGathering')
     .map((id) => {
       const count = r.kills.filter((m) => skillLootFor(db, db.monsters?.[m], id)).length;
-      const tu = skillTu(db.skills[id]);
+      const cost = skillTuCost(db, pc, id, skillTu(db.skills[id]));
+      const tu = cost.tu;
       const reason = r.used?.[id] ? 'Already done.' : costBlocker(state, pc, tu);
-      return { skill: id, level: skillLevel(db, pc, id).total, tu, count, reason };
+      return { skill: id, level: skillLevel(db, pc, id).total, tu, free: cost.free, freeLeft: cost.left, baseTu: cost.baseTu, count, reason };
     })
     .filter((o) => o.count > 0);
 }
@@ -277,10 +287,10 @@ export function gatherRemains(ctx, pc, skillId) {
   const option = remainsOptions(db, state, pc).find((o) => o.skill === skillId);
   if (!option) return 'There is nothing here for that skill.';
   if (option.reason) return option.reason;
-  pay(pc, option.tu);
+  payFor(pc, option, skillId);
   state.remains.used[skillId] = true;
   const skill = db.skills[skillId];
-  ctx.log(`${pc.name} spends some time ${verbing(skill)} the fallen (${costText(option.tu)}).`, 'skill', { kind: 'skills', id: skillId });
+  ctx.log(`${pc.name} spends some time ${verbing(skill)} the fallen (${costText(option.tu, 0, option.free && option.freeLeft)}).`, 'skill', { kind: 'skills', id: skillId });
   const drops = [];
   const luck = luckOf(db, pc); // the gatherer's own Luck
   let lucky = 0;
@@ -456,13 +466,14 @@ export function craftInfo(db, state, pc, patternId, chosen = []) {
   const masterworkChance = odds.masterwork;
   const extraChance = clamp(Number(perk.extra ?? 0), 0, 1);
   const missing = [...needs].map(([item, n]) => ({ item, need: n, have: state.inventory[item] ?? 0 })).filter((m) => m.have < m.need);
-  const tu = skillTu(skill);
+  const cost = skillTuCost(db, pc, pattern.skill, skillTu(skill));
+  const tu = cost.tu;
   let reason = costBlocker(state, pc, tu);
   if (!skill) reason = 'Unknown skill.';
   else if (!knowsRecipe(pc, patternId)) reason = `${pc?.name ?? 'They'} hasn't learned this recipe.`;
   else if (level <= 0) reason = `${pc?.name ?? 'They'} doesn't know ${label(skill)}.`;
   else if (missing.length) reason = 'Missing components.';
-  return { pattern, skill, level, need, odds, mwKind, lossChance: odds.loss, keepChance: odds.keep, chance, masterworkChance, extraChance, needs: [...needs].map(([item, n]) => ({ item, need: n, have: state.inventory[item] ?? 0 })), optional, missing, tu, reason };
+  return { pattern, skill, level, need, odds, mwKind, lossChance: odds.loss, keepChance: odds.keep, chance, masterworkChance, extraChance, needs: [...needs].map(([item, n]) => ({ item, need: n, have: state.inventory[item] ?? 0 })), optional, missing, tu, free: cost.free, freeLeft: cost.left, baseTu: cost.baseTu, reason };
 }
 
 const RARITY_ORDER = Object.keys(RARITIES);
@@ -582,7 +593,7 @@ export function craft(ctx, pc, patternId, chosen = [], rng = random) {
   if (!info) return "That isn't a pattern.";
   if (info.pattern.enchant) return 'Choose a piece of gear to enchant.';
   if (info.reason) return info.reason;
-  pay(pc, info.tu);
+  payFor(pc, info, info.pattern.skill);
   const result = db.items[info.pattern.result];
   const name = label(result, info.pattern.result);
   // One roll: [masterwork | plain success | fail, keep the components | fail, lose them]
@@ -590,11 +601,11 @@ export function craft(ctx, pc, patternId, chosen = [], rng = random) {
   const { odds } = info;
   if (roll >= odds.success + odds.keep) {
     useComponents(state, info.needs);
-    ctx.log(`${pc.name} tries to make ${name}, but it is ruined. (${costText(info.tu)}; the materials are lost.)`, 'hurt', { kind: 'skills', id: info.pattern.skill });
+    ctx.log(`${pc.name} tries to make ${name}, but it is ruined. (${costText(info.tu, 0, info.free && info.freeLeft)}; the materials are lost.)`, 'hurt', { kind: 'skills', id: info.pattern.skill });
     return null;
   }
   if (roll >= odds.success) {
-    ctx.log(`${pc.name} tries to make ${name}, but it doesn't come out right. (${costText(info.tu)}; the materials are safe.)`, 'hurt', { kind: 'skills', id: info.pattern.skill });
+    ctx.log(`${pc.name} tries to make ${name}, but it doesn't come out right. (${costText(info.tu, 0, info.free && info.freeLeft)}; the materials are safe.)`, 'hurt', { kind: 'skills', id: info.pattern.skill });
     return null;
   }
   useComponents(state, info.needs);
@@ -609,7 +620,7 @@ export function craft(ctx, pc, patternId, chosen = [], rng = random) {
   queueModifiers(state, id, mods, count);
   discover(ctx, 'items', id, { quiet: true });
   const made = mods.length ? modifiedName(db, label(db.items[id], id), mods) : label(db.items[id], id);
-  ctx.log(`${masterwork ? (info.mwKind === 'charge' ? '✨ Well made: one more charge! ' : 'A masterwork! ') : ''}${pc.name} crafts ${made}${count > 1 ? ` ×${count}` : ''} (${costText(info.tu)}).`, masterwork ? 'levelup' : 'reward', { kind: 'items', id });
+  ctx.log(`${masterwork ? (info.mwKind === 'charge' ? '✨ Well made: one more charge! ' : 'A masterwork! ') : ''}${pc.name} crafts ${made}${count > 1 ? ` ×${count}` : ''} (${costText(info.tu, 0, info.free && info.freeLeft)}).`, masterwork ? 'levelup' : 'reward', { kind: 'items', id });
   if (extra) ctx.log(`✨ ${pc.name} gets one more out of the same materials.`, 'reward', { kind: 'items', id });
   return null;
 }
@@ -621,27 +632,28 @@ export function skillUseInfo(db, state, pc, skillId) {
   const skill = db.skills?.[skillId];
   const level = skillLevel(db, pc, skillId).total;
   const use = skill?.use ?? {};
-  const tu = skillTu(skill);
+  const cost = skillTuCost(db, pc, skillId, skillTu(skill));
+  const tu = cost.tu;
   const mp = Math.max(0, Number(use.mp ?? 0));
   const chance = clamp(Number(use.chance ?? 1) + Number(use.chancePerLevel ?? 0) * Math.max(0, level - 1), 0, 1);
   let reason = costBlocker(state, pc, tu, mp);
   if (!skill || skillType(skill) !== 'other' || !use.effects?.length) reason = 'This skill is used elsewhere.';
   else if (level <= 0) reason = `${pc?.name ?? 'This character'} doesn't know this skill.`;
   else if (use.effects.some((e) => e?.type === 'revive') && !deadMembers(state).length) reason = 'No one in the party is Dead.';
-  return { skill, tu, mp, chance, level, reason };
+  return { skill, tu, mp, chance, level, free: cost.free, freeLeft: cost.left, baseTu: cost.baseTu, reason };
 }
 
 /** Use an "other" skill. runOnPc(effects) applies battle-style effects to the character (see game.js onPlayer). */
 export function useSkill(ctx, pc, skillId, runOnPc, rng = random) {
   const info = skillUseInfo(ctx.db, ctx.state, pc, skillId);
   if (info.reason) return info.reason;
-  pay(pc, info.tu, info.mp);
+  payFor(pc, info, skillId);
   const name = label(info.skill, skillId);
   if (rng() >= info.chance) {
-    ctx.log(info.skill.use.failText ?? `${pc.name} attempts ${name}, but it fails (${costText(info.tu, info.mp)}).`, 'hurt', { kind: 'skills', id: skillId });
+    ctx.log(info.skill.use.failText ?? `${pc.name} attempts ${name}, but it fails (${costText(info.tu, info.mp, info.free && info.freeLeft)}).`, 'hurt', { kind: 'skills', id: skillId });
     return null;
   }
-  ctx.log(`${info.skill.use.text ?? `${pc.name} uses ${name}.`} (${costText(info.tu, info.mp)})`, 'skill', { kind: 'skills', id: skillId });
+  ctx.log(`${info.skill.use.text ?? `${pc.name} uses ${name}.`} (${costText(info.tu, info.mp, info.free && info.freeLeft)})`, 'skill', { kind: 'skills', id: skillId });
   ctx.skillLevel = info.level; // for effects that scale with the skill (summonCompanion)
   try { runOnPc(info.skill.use.effects); } finally { ctx.skillLevel = null; }
   return null;

@@ -568,6 +568,7 @@ export const KIND_FIELDS = {
     ...ITEM_FIELDS,
     { key: 'skillBonuses', label: 'Skill bonuses', type: 'json', rows: 1, placeholder: '{ "foraging": 1 }', showIf: (i) => i.type === 'gear',
       help: 'Extra skill levels while equipped (any skill: a bonus level lets them use it).' },
+    { key: 'freeSkillUses', label: 'Free skill uses a day', type: 'json', rows: 1, placeholder: '{ "foraging": 1 }', showIf: (i) => i.type === 'gear', help: 'Uses of each skill per game day that cost no TU while this is worn (gathering, combat gathering, crafting, Call Companion, Resurrection…).' },
     { key: 'trainedSkillBonuses', label: 'Trained-skill bonuses', type: 'json', rows: 1, placeholder: '{ "mining": 1, "fishing": 1 }', showIf: (i) => i.type === 'gear', help: 'Like Skill bonuses, but only for skills the wearer has trained at least one level in (for broad +1-to-every-skill pieces).' },
     { key: 'craft', label: 'Crafting odds while worn', type: 'json', rows: 1, placeholder: '{ "blacksmithing": { "masterwork": 0.02, "loss": -0.03 } }', showIf: (i) => i.type === 'gear',
       help: 'Per crafting skill (or "all"): "success", "masterwork", "loss" (lose the components on a failure) and "extra" (one more from the same materials), added while the wearer crafts. 0.02 = +2%.' },
@@ -1164,6 +1165,7 @@ KIND_FIELDS.talents = [
   },
   { key: 'skillBonuses', label: 'Skill bonuses', type: 'json', rows: 1, placeholder: '{ "fishing": 1 }', help: 'Added for every member (any level lets them use the skill).' },
   { key: 'trainedSkillBonuses', label: 'Trained-skill bonuses', type: 'json', rows: 1, placeholder: '{ "cooking": 1 }', help: 'Added for every member who has trained at least one level in the skill.' },
+  { key: 'freeSkillUses', label: 'Free skill uses a day', type: 'json', rows: 1, placeholder: '{ "fishing": 1 }', help: 'Uses of each skill per game day that cost no TU, for every member.' },
   procsField('Procs every party member gets, like gear procs.'),
 ];
 
@@ -1187,6 +1189,7 @@ KIND_FIELDS.itemSets = [
       },
       { key: 'skillBonuses', label: 'Skill bonuses', type: 'json', rows: 1, placeholder: '{ "fishing": 1 }' },
       { key: 'trainedSkillBonuses', label: 'Trained-skill bonuses', type: 'json', rows: 1, placeholder: '{ "cooking": 1 }' },
+      { key: 'freeSkillUses', label: 'Free skill uses a day', type: 'json', rows: 1, placeholder: '{ "skinning": 1 }' },
       { key: 'actions', label: 'Cards added to the deck', type: 'json', rows: 1, placeholder: '["shield_bash"]' },
       procsField('Procs, like gear procs.'),
     ],

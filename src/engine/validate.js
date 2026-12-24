@@ -1266,6 +1266,20 @@ export function validate(db, { onRef = null } = {}) {
     });
     if (!(a.rewards ?? []).length) warnings.push(`${at}: has no rewards`);
   }
+  // ---- Free skill uses (freeUses.js): { skill: n } on gear, set tiers, talents and class perks ----
+  const checkFree = (at, block) => {
+    if (block === undefined) return;
+    if (!block || typeof block !== 'object' || Array.isArray(block)) { errors.push(`${at}: "freeSkillUses" should be { "skill": uses a day }`); return; }
+    for (const [sk, n] of Object.entries(block)) {
+      ref(`${at} › freeSkillUses`, 'skills', sk);
+      if (!Number.isInteger(n) || n < 1) errors.push(`${at}: free uses of "${sk}" should be a whole number, 1 or more`);
+      else if (db.skills?.[sk] && !['gathering', 'combatGathering', 'crafting', 'other'].includes(db.skills[sk].type ?? db.skills[sk].category)) warnings.push(`${at}: "${sk}" is a passive skill; free uses do nothing for it`);
+    }
+  };
+  for (const it of Object.values(db.items ?? {})) checkFree(where(it), it.freeSkillUses);
+  for (const t of Object.values(db.talents ?? {})) checkFree(where(t), t.freeSkillUses);
+  for (const st of Object.values(db.itemSets ?? {})) (st.tiers ?? []).forEach((t, i) => checkFree(`${where(st)} › tier ${i + 1}`, t?.freeSkillUses));
+  for (const c of Object.values(db.classes ?? {})) (c.abilities ?? []).forEach((a, i) => { if (a?.perks?.freeUses !== undefined) checkFree(`${where(c)} › ability ${i + 1} (perks.freeUses)`, a.perks.freeUses); });
   // ---- Gear sets (itemSets.js): pieces name their set with "set"; each set has tiers by piece count. ----
   for (const it of Object.values(db.items ?? {})) {
     if (it.set === undefined) continue;
@@ -1286,7 +1300,7 @@ export function validate(db, { onRef = null } = {}) {
       else if (n > slots) errors.push(`${tat}: needs ${n} pieces, but only ${slots} can be worn at once`);
       if (seen.has(n)) errors.push(`${tat}: two tiers for ${n} pieces`);
       seen.add(n);
-      if (!t?.bonuses && !t?.skillBonuses && !t?.trainedSkillBonuses && !(t?.procs ?? []).length && !(t?.actions ?? []).length) warnings.push(`${tat}: gives nothing`);
+      if (!t?.bonuses && !t?.skillBonuses && !t?.trainedSkillBonuses && !t?.freeSkillUses && !(t?.procs ?? []).length && !(t?.actions ?? []).length) warnings.push(`${tat}: gives nothing`);
       for (const k of Object.keys(t?.bonuses?.attributes ?? {})) if (!ATTRIBUTES[k]) errors.push(`${tat}: unknown attribute "${k}"`);
       for (const sk of Object.keys({ ...(t?.skillBonuses ?? {}), ...(t?.trainedSkillBonuses ?? {}) })) ref(`${tat} › skillBonuses`, 'skills', sk);
       checkCards(`${tat} › actions`, t?.actions);
@@ -1296,7 +1310,7 @@ export function validate(db, { onRef = null } = {}) {
     const at = where(t);
     if (t.shape !== undefined && !SHAPES[t.shape]) errors.push(`${at}: "shape" should be one of ${Object.keys(SHAPES).join(', ')}`);
     else if (t.shape && SHAPES[t.shape].length !== (RARITY_SIZE[t.rarity ?? 'common'] ?? 1)) errors.push(`${at}: a ${t.rarity ?? 'common'} talent is ${RARITY_SIZE[t.rarity ?? 'common']} block(s); the "${t.shape}" shape has ${SHAPES[t.shape].length}`);
-    if (!t.bonuses && !t.skillBonuses && !t.trainedSkillBonuses && !(t.procs ?? []).length) warnings.push(`${at}: gives nothing (add "bonuses", "skillBonuses" or "procs")`);
+    if (!t.bonuses && !t.skillBonuses && !t.trainedSkillBonuses && !t.freeSkillUses && !(t.procs ?? []).length) warnings.push(`${at}: gives nothing (add "bonuses", "skillBonuses" or "procs")`);
     for (const sk of Object.keys(t.skillBonuses ?? {})) ref(`${at} › skillBonuses`, 'skills', sk);
     if (!dbText().includes(`"type":"unlockTalent","talent":"${t.id}"`)) warnings.push(`${at}: nothing unlocks this talent (an "unlockTalent" effect, e.g. in an achievement's rewards)`);
   }

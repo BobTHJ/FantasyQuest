@@ -76,6 +76,8 @@ export const POINTS = {
 };
 export const ATTRIBUTE_POINTS = 2;
 export const SKILL_POINTS = 3;
+/** Points per free skill use a day (freeUses.js): a use is worth a few TU. */
+export const FREE_USE_POINTS = 4;
 export const CARD_POINTS = 3;
 export const STANCE_POINTS = 4;
 export const ATTACK_POINTS = 2;   // per point of the attack's average damage
@@ -140,6 +142,7 @@ export function gearStats(db, item) {
   }
   for (const n of Object.values(item.skillBonuses ?? {})) other += Number(n) * SKILL_POINTS;
   for (const n of Object.values(item.trainedSkillBonuses ?? {})) other += Number(n) * SKILL_POINTS;
+  for (const n of Object.values(item.freeSkillUses ?? {})) other += Number(n) * FREE_USE_POINTS;
   if (item.riderBonuses) { const r = scoreBonuses(item.riderBonuses); other += r.other; defense += r.defense; magic += r.magic; } // saddles
   other += Math.max(0, Number(item.mountCapacity ?? 0)) * 40; // a saddle's extra seat
   for (const proc of item.procs ?? []) { const r = scoreProc(proc); other += r.points; magic += r.magic; }

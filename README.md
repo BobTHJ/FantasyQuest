@@ -2213,6 +2213,39 @@ A crafting skill whose patterns add a gear modifier to a piece of gear the party
 - **Names with several suffixes** share one "of": "Heavy Axe of Warding and Vigilance", "Lucent Ring of Fortune, the Magi
   and the Wolf".
 
+## Free skill uses
+
+Gear, gear sets, talents and class abilities can give a character free uses of a skill every game day: those uses cost
+no TU (MP and components are still paid). It's in `src/engine/freeUses.js`.
+- **Content:** gear, set tiers and talents take `"freeSkillUses": { "foraging": 1 }`; class abilities take
+  `"perks": { "freeUses": { "foraging": 1 } }` (multiplied like other perks when the ability has `"every"`).
+- **Which skills:** any skill that costs TU: gathering, combat gathering, crafting (enchanting too) and the "other" skills
+  (Call Companion, Resurrection). Errands don't use them.
+- **A game day** is the calendar's day (4 real hours). Each character keeps `pc.freeUses = { day, used: { skill: n } }`, reset when the day changes.
+- **Using them:** a use is free while any are left. Buttons then show "🎁 Free (N today)" instead of the TU, and the log
+  says "free use, N more today". The Skills tab shows "🎁 2 of 3 free uses left today (…)" with the sources.
+- **Gear level:** each free use a day is worth 4 points (`FREE_USE_POINTS`).
+- **22 pieces of gear**, one per TU-using skill, in the zones' finds tables (`content/items/free_uses.json`; weights 0.4 uncommon / 0.3 rare / 0.15 epic):
+  - Greenwood: Forager's Satchel (Foraging), Feller's Gloves (Lumberjacking), Tanner's Thimble Ring (Leatherworking).
+  - Isaborne: Lucky Fishing Hat (Fishing), Alembic Goggles (Alchemy), Seamstress's Silver Thimble (Tailoring).
+  - Kedric: Herb-Wife's Apron (Herbalism), Butcher's Gauntlets (Butchering), Joiner's Folding Rule (Carpentry).
+  - Saltreach: Delver's Trowel Charm (Archaeology), Gemcutter's Loupe (Jewelcrafting), Glassblower's Mask (Glassblowing).
+  - Boar's Teeth: Prospector's Headlamp (Mining), Forgehand Gauntlets (Blacksmithing).
+  - Elderwild: Ley-Reader's Pendulum (Ley Draining), Scribe's Ink-Stained Cuffs (Scribing), Beastcaller's Bone Whistle (Call Companion).
+  - Steppe: Skinner's Hooked Knife (Skinning), Camp Cook's Ladle (Cooking), Reliquary of the Last Breath (Resurrection, epic).
+  - Hellscar: Soul-Glass Locket (Essence Collecting), Enchanter's Focus Circlet (Enchanting, epic).
+- **4 classes** (5 levels each, signature at level 5; `content/classes/free_uses.json`), each behind a three-goal quest
+  from its trainer (`content/quests/free_uses.json`):
+
+| Class | Trainer | Quest | Free uses (by level 5) |
+|---|---|---|---|
+| 🌿 Wildcrafter | Foreman Ashgrove (woodcutters' camp) | The Wildcrafter's Proof: 6 oak logs, 6 herbs, 5 wolves | Foraging 3, Lumberjacking 3, Herbalism 2 |
+| 🔪 Field Dresser | Ilse the Clothier (Greenwood Village) | Ilse's Winter Order: 4 wolf pelts, 4 raw meat, 3 wild boars | Skinning 3, Butchering 3, Essence Collecting 2 |
+| 🛠️ Guild Artisan | Guildmistress Odile (Merchant's Guild) | Proof-Pieces for the Guild: copper bracers, oak buckler, padded tunic | Blacksmithing 2, Leatherworking 2, Tailoring 2, Carpentry 2, 1 each of Cooking, Jewelcrafting, Alchemy, Glassblowing, Scribing, Enchanting |
+| 🕯️ Wayside Healer | War-Surgeon Mael (Hellscar siege lines) | Wayside Mercy: 4 healing draughts, 6 herbs, 6 ash imps | Resurrection 3, Call Companion 3, Herbalism 1, Alchemy 1 |
+
+  They also train their skills, and add perks (second finds, craft odds) and small bonuses.
+
 ## Bonuses to secondary stats
 
 Gear, buffs and abilities can add straight to the stats that are otherwise worked out from attributes (bonus keys in

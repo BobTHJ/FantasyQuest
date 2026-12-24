@@ -15,7 +15,7 @@
 // bonuses, value): a variant modifier "<id>~mw" named "<name>+" ("Flaming+ Rusty Sword"), saved with the game
 // (state.craftedModifiers) and registered in db.gearModifiers.
 
-import { craftInfo, costText, pay, masterworkStats, masterworkStat, useComponents } from './skills.js';
+import { craftInfo, costText, pay, payFor, masterworkStats, masterworkStat, useComponents } from './skills.js';
 import { registerPiece } from './gearInstances.js';
 import { label } from './effects.js';
 import { random } from './rng.js';
@@ -94,23 +94,23 @@ export function enchant(ctx, pc, patternId, pieceId, rng = random) {
   const info = enchantInfo(db, state, pc, patternId, pieceId);
   if (!info) return "That isn't an enchanting pattern.";
   if (info.reason) return info.reason;
-  pay(pc, info.tu);
+  payFor(pc, info, info.pattern.skill);
   const before = label(db.items[pieceId], pieceId);
   const { odds } = info;
   const roll = rng(); // one roll: [masterwork | success | fizzle, components kept | fizzle, components used up]
   if (roll >= odds.success + odds.keep) {
     useComponents(state, info.needs);
-    ctx.log(`✨ ${pc.name} works ${info.mod.name} into the ${before}, but the magic fizzles out. (${costText(info.tu)}; the components are used up, the piece is unharmed.)`, 'hurt', { kind: 'skills', id: 'enchanting' });
+    ctx.log(`✨ ${pc.name} works ${info.mod.name} into the ${before}, but the magic fizzles out. (${costText(info.tu, 0, info.free && info.freeLeft)}; the components are used up, the piece is unharmed.)`, 'hurt', { kind: 'skills', id: 'enchanting' });
     return null;
   }
   if (roll >= odds.success) {
-    ctx.log(`✨ ${pc.name} works ${info.mod.name} into the ${before}, but it won't take hold. (${costText(info.tu)}; the components are safe.)`, 'hurt', { kind: 'skills', id: 'enchanting' });
+    ctx.log(`✨ ${pc.name} works ${info.mod.name} into the ${before}, but it won't take hold. (${costText(info.tu, 0, info.free && info.freeLeft)}; the components are safe.)`, 'hurt', { kind: 'skills', id: 'enchanting' });
     return null;
   }
   useComponents(state, info.needs);
   const masterwork = roll < odds.masterwork;
   (state.gear[pieceId].mods ??= []).push(masterwork ? masterworkModifier(db, state, info.mod.id) : info.mod.id);
   registerPiece(db, state, pieceId);
-  ctx.log(`✨ ${masterwork ? 'A masterwork enchantment! ' : ''}${pc.name} enchants the ${before}: it is now the ${label(db.items[pieceId], pieceId)}! (${costText(info.tu)})`, masterwork ? 'levelup' : 'reward', { kind: 'items', id: pieceId });
+  ctx.log(`✨ ${masterwork ? 'A masterwork enchantment! ' : ''}${pc.name} enchants the ${before}: it is now the ${label(db.items[pieceId], pieceId)}! (${costText(info.tu, 0, info.free && info.freeLeft)})`, masterwork ? 'levelup' : 'reward', { kind: 'items', id: pieceId });
   return null;
 }

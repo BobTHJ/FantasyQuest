@@ -62,6 +62,7 @@ import {
 } from './party.js';
 
 import { companionGearScore, companionLock, companionsVisitTrainers, primaryAttributes } from './companions.js';
+import { freeUseSources, freeUsesLeft, freeUsesMax } from './freeUses.js';
 
 /** Basic discoveries: chance per Explore = Explores here since the last discovery ÷ this (398 ≈ 25 Explores on average). */
 const DISCOVERY_RAMP = 398;
@@ -1407,6 +1408,7 @@ export function createGame(db, initialState, { onChange } = {}) {
       enchantInfo: (id, piece) => api.enchantInfo(id, piece, pc),
       enchant: (id, piece) => api.enchant(id, piece, pc),
       skillUseInfo: (id) => api.skillUseInfo(id, pc),
+      freeUses: (id) => api.freeUses(id, pc),
       useSkill: (id) => api.useSkill(id, pc),
       repairInfo: (id) => api.repairInfo(id, pc),
       repair: (id) => api.repair(id, pc),
@@ -1717,6 +1719,8 @@ export function createGame(db, initialState, { onChange } = {}) {
     enchantTargets: (patternId) => enchantTargets(db, state, patternId),
     enchant: (patternId, pieceId, pc = null) => skillAction(() => asActor(who(pc), () => enchantPiece(ctx, who(pc), patternId, pieceId))),
     skillUseInfo: (skillId, pc = null) => skillUseInfo(db, state, who(pc), skillId),
+    /** Free uses of a skill today: { max, left, sources: [{ label, n }] } (freeUses.js). */
+    freeUses: (skillId, pc = null) => ({ max: freeUsesMax(db, who(pc), skillId), left: freeUsesLeft(db, who(pc), skillId), sources: freeUseSources(db, who(pc), skillId) }),
     useSkill: (skillId, pc = null) => skillAction(() => (who(pc)?.dead ? 'They are Dead.' : asActor(who(pc), () => runSkill(ctx, who(pc), skillId, onPcFor(who(pc)))))),
     currentNpc,
     // Gear pieces: sockets, gems, repairs

@@ -277,6 +277,7 @@ export function bonusSummary(item, shortNames = {}, db = null) {
   for (const [skill, n] of Object.entries(item.skillBonuses ?? {})) if (n) parts.push(`${n > 0 ? '+' : '−'}${Math.abs(n)} ${db?.skills?.[skill]?.name ?? skill}`);
   const trained = Object.entries(item.trainedSkillBonuses ?? {}).filter(([, n]) => n);
   if (trained.length) parts.push(`${trained.map(([skill, n]) => `${n > 0 ? '+' : '−'}${Math.abs(n)} ${db?.skills?.[skill]?.name ?? skill}`).join(', ')} (trained skills only)`);
+  for (const [skill, n] of Object.entries(item.freeSkillUses ?? {})) if (n > 0) parts.push(`🎁 ${n} free ${db?.skills?.[skill]?.name ?? skill} use${n === 1 ? '' : 's'} a day`);
   if (item.attack?.damage) parts.push(`${item.attack.name ?? 'Attack'} ${item.attack.damage.join('–')} ${damageLabel(item.attack.damageType ?? UNARMED_DAMAGE_TYPE).toLowerCase()}${item.attack.ranged ? ' (ranged)' : ''}`);
   for (const proc of item.procs ?? []) parts.push(describeProc(proc, db));
   const rider = describeBonusParts(item.riderBonuses, 1, shortNames);
