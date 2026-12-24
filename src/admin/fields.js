@@ -972,6 +972,7 @@ export const KIND_FIELDS = {
       fields: [
         { key: 'capacity', label: 'Carries (riders)', type: 'number', placeholder: '1' },
         { key: 'bonuses', label: 'Rider bonuses while mounted', type: 'json', rows: 1, placeholder: '{ "accuracy": 0.05 }' },
+        { key: 'flying', label: 'Flying (encounters can offer flying options)', type: 'bool' },
       ],
     },
   ],

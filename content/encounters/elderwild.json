@@ -1239,6 +1239,28 @@
     },
     "steps": [
       {
+        "id": "ew_tors_climb_fly",
+        "type": "decision",
+        "name": "Take to the air?",
+        "conditions": [
+          {
+            "type": "flying",
+            "all": true
+          }
+        ],
+        "text": "The whole party has wings under it. It could just fly past this, though it would find nothing on the way.",
+        "options": [
+          {
+            "label": "🪽 Fly past it",
+            "text": "The fliers carry the party to the top of the Tor. The view is the same, but nobody climbed it, and the druids would say it doesn't count.",
+            "next": "flown_past"
+          },
+          {
+            "label": "Take it on foot"
+          }
+        ]
+      },
+      {
         "id": "climb",
         "name": "Climb the tor",
         "label": "Climb the tor",
@@ -11048,6 +11070,49 @@
                     "amount": [
                       4,
                       8
+                    ],
+                    "damageType": "slashing"
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "ew_finds"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "🪽 Fly down to it",
+        "conditions": [
+          {
+            "type": "flying"
+          }
+        ],
+        "text": "A rider swoops down to the ledge on a flying mount. The eagle is out, this time.",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "ew_finds"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "The eagle comes home, and takes the flier for a rival: a screaming fight on the wing.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      6,
+                      12
                     ],
                     "damageType": "slashing"
                   },

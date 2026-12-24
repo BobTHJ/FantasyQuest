@@ -11,6 +11,20 @@
 
 import { skillLevel } from './skills.js';
 import { averagePartyLevel } from './combat/experience.js';
+
+/** Seats on the party's living flying mounts, and how many need carrying (the party's PCs and NPC companions). */
+export function flyingSeats(db, s) {
+  if (!db) return { seats: 0, riders: 0 };
+  const inParty = new Set(s.party?.members ?? []);
+  const pcs = [...(s.party?.mainAtHome ? [] : [s.player]), ...Object.values(s.companions ?? {}).filter((c) => c && inParty.has(c.id))];
+  let seats = 0;
+  for (const pc of pcs) for (const id of [pc?.petId, ...(pc?.extraPets ?? [])].filter(Boolean)) {
+    const pet = s.pets?.[id];
+    const m = db.pets?.[pet?.template]?.mount;
+    if (pet && !pet.dead && m?.flying) seats += Math.max(0, Number(m.capacity ?? 0) + Number(db.items?.[pet.equipment?.saddle]?.mountCapacity ?? 0));
+  }
+  return { seats, riders: pcs.length };
+}
 import { isDiscovered } from './state.js';
 import { goalProgress, goalTarget, isAvailable, isReady } from './quests.js';
 import { dayKey } from './time.js';
@@ -240,6 +254,9 @@ export const conditionTypes = {
   // { "type": "partyLevel", "min": 8, "max"? }  the living PCs' average level (at least 1)
   partyLevel: { check: (s, c) => { const v = averagePartyLevel({ state: s }); return (c.min == null || v >= Number(c.min)) && (c.max == null || v <= Number(c.max)); } },
   hasPet: { check: (s, c) => Object.keys(s.pets ?? {}).length >= Number(c.min ?? 1) },
+  // Flying mounts (a pet whose "mount" has "flying": true). { "type": "flying" } = someone in the party rides one;
+  // { "type": "flying", "all": true } = the flying mounts carry the whole party (their seats, saddles included).
+  flying: { check: (s, c, env) => { const f = flyingSeats(env?.db, s); return c.all ? f.seats > 0 && f.seats >= f.riders : f.seats > 0; } },
   achievement: { check: (s, c) => Boolean(s.achievements?.[c.achievement]), refs: (c) => [['achievements', c.achievement]] },
   talent: { check: (s, c) => (c.active ? (s.talents?.active ?? []).includes(c.talent) : Boolean(s.talents?.unlocked?.[c.talent])), refs: (c) => [['talents', c.talent]] },
 };

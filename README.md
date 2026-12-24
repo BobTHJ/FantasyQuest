@@ -2358,6 +2358,12 @@ a **body type** (`content/bodyTypes/`: `{ "id": "quadruped", "slots": ["head", "
   Flee of their own, they take the mount's melee target and leave when it flees. **Dismount** (5 AP) or a card that
   moves them (Lunge…) puts them in Balanced first. A mount that falls throws its rider. Its `bonuses` apply to the
   rider while mounted.
+- **Flying mounts** (`"mount": { "capacity": 1, "flying": true }`): ride and fast-travel like any mount. Encounters
+  check them with the condition `{ "type": "flying" }` (someone in the party rides one) or `{ "type": "flying", "all":
+  true }` (the fliers' seats carry the whole party). **Hazards** (bridges, crevasses, rockslides, the tide, island
+  hopping, the Highest Tor) get a first decision step only the whole flying party sees: **🪽 Fly past it** skips the
+  hazard with no reward and no TU (`flown_past`). **Nests, chases and the Dragon's Shadow** get an option for a single
+  flier that makes every step 15 easier; the Elderwild eyrie and the Boar's Teeth crevasse have a 🪽 choice.
 - **Saddles:** every mount has a **Saddle** slot (gear with `"slot": "saddle"`). A saddle's `bonuses` go to the mount;
   its **`riderBonuses`** go to the rider while Mounted; **`mountCapacity`** adds seats for fast travel. Repaired with
   Leatherworking. Riding Saddle and Pack Saddle (Tolly Brask, Derrick's Mill; the Caravanserai's wares), Cavalry Saddle
