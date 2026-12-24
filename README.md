@@ -2213,6 +2213,42 @@ A crafting skill whose patterns add a gear modifier to a piece of gear the party
 - **Names with several suffixes** share one "of": "Heavy Axe of Warding and Vigilance", "Lucent Ring of Fortune, the Magi
   and the Wolf".
 
+## Gear expansion (104 pieces)
+
+`content/items/gear_expansion.json` (built by `/tmp/gear100/build.py`, descriptions finished by `/tmp/gear100/desc.mjs`), new
+sets in `content/itemSets/elemental.json`, new gear buffs in `content/buffs/gear_expansion.json`.
+- **Eight elemental sets** (4 pieces each: shoulders, legs, feet and a head, chest or arms piece). Pieces give attunement
+  (a proc), spend it (a proc or an attunement card), and the set tiers add (2) resistance and +1 damage of the element, and
+  (4) +2 of the set's attribute, 2 stacks of attunement at the start of every battle, and a proc that spends 2 stacks at
+  once for double the effect. Each set drops in its zone's finds and from the global `elemental_sets` table (level 8+
+  monsters, 0.4% a kill):
+
+| Element | Set | Rarity | Role | Zone |
+|---|---|---|---|---|
+| 🔥 Fire | Emberheart Regalia | epic | caster | Hellscar |
+| ❄️ Frost | Rimewall Harness | rare | tank | Boar's Teeth |
+| ⚡ Shock | Stormrunner Leathers | rare | agile | Steppe |
+| 🌬️ Wind | Zephyr-Dancer's Garb | rare | agile (AP) | Saltreach |
+| 🪨 Earth | Bedrock Bulwark | epic | tank | Kedric |
+| ☀️ Light | Dawnkeeper's Vestments | epic | healer | Isaborne |
+| 🌑 Dark | Gloamweave Shroud | rare | caster (drain) | Elderwild |
+| 💠 Force | Resonant Battleplate | rare | melee | Greenwood |
+
+- **16 attunement singles:** for each element an uncommon giver (into `attunement_trinkets`) and a rare spender (a weapon
+  or off-hand with the element's card or a spending proc; into `attuned_gear`), also in the element's zone finds.
+- **Padding:** 12 healer pieces (rare to legendary), 8 early caster pieces (common/uncommon, into `common_gear` /
+  `uncommon_gear`), 8 legendaries for roles and slots that had none (an agile bow, boots and cloak, two utility pieces,
+  melee gauntlets, a caster ring and a tank ring; in `rare_treasures`), and 10 leg, feet, shoulder and back pieces.
+- **Rarely used gear features**, 18 pieces: stances and starting stances (Duelist's Parrying Dagger, Berserker's War Paint,
+  Meditation Beads); usable gear with charges (Thunderclap Horn, Field Medic's Satchel, Smoke-Bomb Bandolier); gear buffs
+  (Sentinel's Monocle, Racing-Heart Locket) and party buffs (Banner of the March, Hearth Lantern); saddles with rider
+  bonuses and a second seat; fixed gem sockets (Socketed War-Crown, Jeweller's Test Ring); and procs on bloodied, dodge,
+  kill and a battle-start dice roll (Last-Stand Breastplate, Ghoststep Anklet, Reaper's Tally Ring, Gambler's Loaded Dice).
+- **Zone finds keep their balance:** the gear from this pass, the free-use pieces and the secondary-stat pieces sit in a
+  `<zone>_finds_gear` sub-table (one entry of weight 3 in each zone's finds table; `/tmp/gear100/regroup.py`), so more gear
+  doesn't crowd out gold, draughts or Isaborne's map fragments.
+- **Totals now:** 716 base gear pieces. Gear that gives attunement: 30 (was 12); that spends it: 33 (was 9), plus the set tiers.
+
 ## Free skill uses
 
 Gear, gear sets, talents and class abilities can give a character free uses of a skill every game day: those uses cost
