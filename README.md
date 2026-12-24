@@ -2133,8 +2133,8 @@ and masterwork raise a piece's level.
 
 **Arcana** = the magical part of a piece's points (magic resistances and damage, MP, INT, spell cards, magical procs) in load levels (rarity at the same gentler rate).
 
-**Limits:** a character's equipped gear can't total more encumbrance than **STR + CON** (+1 per level of the passive skill
-**Weightlifting**, taught by Sergeant Holt) or more arcana than **CHA + WIS** (+1 per level of **Arcane Mastery**, taught by
+**Limits:** a character's equipped gear can't total more encumbrance than **¾ × (STR + CON)**, rounded down (+1 per level of the passive skill
+**Weightlifting**, taught by Sergeant Holt) or more arcana than **¾ × (CHA + WIS)**, rounded down (+1 per level of **Arcane Mastery**, taught by
 Hedda). Equipping something that would go over is refused. Someone already over (after losing STR, say) keeps their gear
 and can still swap to something lighter. The character sheet's **Gear load** shows both, with what adds to them.
 
@@ -2963,7 +2963,7 @@ Factions are content (`content/factions/`, **Content → Factions**): name, icon
   - The effect `{ "type": "reputation", "faction": "greenwood_village", "amount": 250 }` works in quest rewards, story choices,
     `onVictory`, item use and anywhere else effects go.
   - On kill: monsters/NPCs with `"reputation": [{ "faction": "…", "amount": -100 }]` change it each time one is killed
-    (whatever the battle outcome).
+    (whatever the battle outcome). Add `"zones": ["greenwood"]` to count it only for kills in those zones: the wolves give Greenwood Village reputation only in the Greenwood, not when they turn up elsewhere (such as from Krunk's crates at the Isaborne docks).
   - Small encounter gains are at least 5: the 136 encounter choices that gave +1 or +2 now give +5 or +10.
   - The log shows each change and every new rank ("You are now Hated with Thornfang Bandits. Members… will now attack you on sight!").
 - **Requirements:** the condition `{ "type": "reputation", "faction": "…", "min": "friendly" }` works on encounters, choices,

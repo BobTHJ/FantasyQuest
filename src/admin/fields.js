@@ -128,6 +128,7 @@ const KILL_REP = {
   fields: [
     { key: 'faction', label: 'Faction', type: 'ref', kind: 'factions', required: true },
     { key: 'amount', label: 'Amount (+/−)', type: 'number', required: true },
+    { key: 'zones', label: 'Only in zones', type: 'json', rows: 1, placeholder: '["greenwood"]', help: 'Only counts when killed in one of these zones (blank: anywhere).' },
   ],
 };
 

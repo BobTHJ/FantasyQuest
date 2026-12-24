@@ -125,7 +125,7 @@ export function equip(db, state, itemId, slotId = null, p = state.player) {
     const o = boundOwner(state, equipment[id]);
     if (o) return `The ${db.items[equipment[id]]?.name ?? 'item'} belongs to ${o}, and the ${item?.name ?? 'weapon'} needs that hand.`;
   }
-  // Encumbrance (STR + CON) and arcana (CHA + WIS) limits: see gearLevel.js.
+  // Encumbrance (¾ × (STR + CON)) and arcana (¾ × (CHA + WIS)) limits: see gearLevel.js.
   const next = { ...equipment, [slot.id]: itemId };
   for (const id of freed) delete next[id];
   const tooMuch = loadoutError(db, p, next);

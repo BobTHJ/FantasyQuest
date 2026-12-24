@@ -15,9 +15,9 @@
 // ENCUMBRANCE = load level × the material's encumbrance factor (metal heavy, leather medium, cloth light). The load
 //   level is the level with rarity growing +50% per step instead of doubling (loadRarityFactor), so rarer gear is
 //   lighter for its stats but not nearly weightless.
-//   A character's limit is STR + CON (+1 per Weightlifting level).
+//   A character's limit is ¾ × (STR + CON), rounded down (+1 per Weightlifting level).
 // ARCANA = the magical part of the score (magic damage/resistances, MP, INT, spell cards, magical procs) in load levels.
-//   A character's limit is CHA + WIS (+1 per Arcane Mastery level).
+//   A character's limit is ¾ × (CHA + WIS), rounded down (+1 per Arcane Mastery level).
 // Equipping something that would put a character over either limit is refused (gear.js).
 
 import { DAMAGE_TYPES } from './combat/damageTypes.js';
@@ -161,12 +161,14 @@ export function gearStats(db, item) {
 
 // ---- Limits ----
 
+/** The share of the two attributes that makes a limit: ¾ × (STR + CON) and ¾ × (CHA + WIS). */
+export const LIMIT_SHARE = 0.75;
 export const ENCUMBRANCE_SKILL = 'weightlifting';
 export const ARCANA_SKILL = 'arcane_mastery';
 
 /**
  * A character's encumbrance and arcana: { encumbrance: { used, limit }, arcana: { used, limit } }.
- * Limits: STR + CON (+ Weightlifting level) and CHA + WIS (+ Arcane Mastery level), from the character's current
+ * Limits: ¾ × (STR + CON) (+ Weightlifting level) and ¾ × (CHA + WIS) (+ Arcane Mastery level), rounded down,, from the character's current
  * attributes (gear, buffs and classes included).
  */
 export function carryInfo(db, pc, sheet = playerSheet(db, pc)) {
@@ -177,8 +179,8 @@ export function carryInfo(db, pc, sheet = playerSheet(db, pc)) {
   }
   const a = derive(sheet ?? {}).attributes ?? {}; // finished attributes (unset ones default to the average)
   return {
-    encumbrance: { used: enc, limit: Math.max(0, Number(a.strength ?? 0) + Number(a.constitution ?? 0) + skillLevel(db, pc, ENCUMBRANCE_SKILL).total) },
-    arcana: { used: arc, limit: Math.max(0, Number(a.charisma ?? 0) + Number(a.wisdom ?? 0) + skillLevel(db, pc, ARCANA_SKILL).total) },
+    encumbrance: { used: enc, limit: Math.max(0, Math.floor(LIMIT_SHARE * (Number(a.strength ?? 0) + Number(a.constitution ?? 0))) + skillLevel(db, pc, ENCUMBRANCE_SKILL).total) },
+    arcana: { used: arc, limit: Math.max(0, Math.floor(LIMIT_SHARE * (Number(a.charisma ?? 0) + Number(a.wisdom ?? 0))) + skillLevel(db, pc, ARCANA_SKILL).total) },
   };
 }
 
@@ -195,8 +197,8 @@ export function loadoutError(db, pc, newEquipment) {
   const who = pc.name ?? 'This character';
   const e = after.encumbrance, r = after.arcana;
   if (e.used > e.limit && e.used > before.encumbrance.used)
-    return `Too heavy: ${who} can carry ${e.limit} encumbrance (STR + CON${skillLevel(db, pc, ENCUMBRANCE_SKILL).total ? ' + Weightlifting' : ''}), and this would make it ${e.used}.`;
+    return `Too heavy: ${who} can carry ${e.limit} encumbrance (¾ × (STR + CON)${skillLevel(db, pc, ENCUMBRANCE_SKILL).total ? ' + Weightlifting' : ''}), and this would make it ${e.used}.`;
   if (r.used > r.limit && r.used > before.arcana.used)
-    return `Too much magic: ${who} can bear ${r.limit} arcana (CHA + WIS${skillLevel(db, pc, ARCANA_SKILL).total ? ' + Arcane Mastery' : ''}), and this would make it ${r.used}.`;
+    return `Too much magic: ${who} can bear ${r.limit} arcana (¾ × (CHA + WIS)${skillLevel(db, pc, ARCANA_SKILL).total ? ' + Arcane Mastery' : ''}), and this would make it ${r.used}.`;
   return null;
 }

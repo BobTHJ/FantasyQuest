@@ -105,9 +105,17 @@ export function changeReputation(ctx, factionId, amount) {
   }
 }
 
-/** Reputation changes for killing a monster/NPC: "reputation": [{ faction, amount }]. */
+/**
+ * Reputation changes for killing a monster/NPC: "reputation": [{ faction, amount, zones? }]. With "zones", it only counts
+ * when the kill happens in one of those zones (Greenwood Village thanks the party for wolves near the village, not for
+ * wolves out of a crate at the Isaborne docks).
+ */
 export function applyKillReputation(ctx, entry) {
-  for (const r of entry?.reputation ?? []) changeReputation(ctx, r.faction, r.amount);
+  const zone = ctx.db?.locations?.[ctx.state?.location]?.zone;
+  for (const r of entry?.reputation ?? []) {
+    if (Array.isArray(r.zones) && r.zones.length && !r.zones.includes(zone)) continue;
+    changeReputation(ctx, r.faction, r.amount);
+  }
 }
 
 /**

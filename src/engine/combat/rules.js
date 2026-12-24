@@ -57,13 +57,13 @@ export const ATTRIBUTE_SCALE = [
 ];
 
 export const ATTRIBUTES = {
-  strength:     { short: 'STR', about: 'Weapon damage, HP regeneration, encumbrance limit (STR + CON: how heavy a character\'s gear can be)' },
+  strength:     { short: 'STR', about: 'Weapon damage, HP regeneration, encumbrance limit (¾ × (STR + CON): how heavy a character\'s gear can be)' },
   agility:      { short: 'AGI', about: 'Avoiding attacks, AP gained per round' },
   dexterity:    { short: 'DEX', about: 'Cheaper physical actions, initiative' },
-  constitution: { short: 'CON', about: 'Max HP, resisting physical debuffs, encumbrance limit (STR + CON)' },
-  wisdom:       { short: 'WIS', about: 'MP regeneration, magical resistance (±0.1% per point from 20), arcana limit (CHA + WIS: how magical a character\'s gear can be)' },
+  constitution: { short: 'CON', about: 'Max HP, resisting physical debuffs, encumbrance limit (¾ × (STR + CON))' },
+  wisdom:       { short: 'WIS', about: 'MP regeneration, magical resistance (±0.1% per point from 20), arcana limit (¾ × (CHA + WIS): how magical a character\'s gear can be)' },
   intelligence: { short: 'INT', about: 'Max MP, spell damage' },
-  charisma:     { short: 'CHA', about: 'Resisting magical debuffs, Luck (+0.1% per point above 20), arcana limit (CHA + WIS)' },
+  charisma:     { short: 'CHA', about: 'Resisting magical debuffs, Luck (+0.1% per point above 20), arcana limit (¾ × (CHA + WIS))' },
   perception:   { short: 'PER', about: 'Initiative, AP gained per round' },
 };
 

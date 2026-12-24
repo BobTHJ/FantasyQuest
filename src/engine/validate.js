@@ -829,6 +829,8 @@ export function validate(db, { onRef = null } = {}) {
       else (c.reputation ?? []).forEach((r, i) => {
         ref(`${where(c)} › reputation ${i + 1}`, 'factions', r?.faction);
         if (!Number(r?.amount)) errors.push(`${where(c)} › reputation ${i + 1}: needs a non-zero "amount"`);
+        if (r?.zones !== undefined && !Array.isArray(r.zones)) errors.push(`${where(c)} › reputation ${i + 1}: "zones" should be a list of zone ids`);
+        for (const z of Array.isArray(r?.zones) ? r.zones : []) ref(`${where(c)} › reputation ${i + 1} › zones`, 'zones', z);
       });
     }
   }
