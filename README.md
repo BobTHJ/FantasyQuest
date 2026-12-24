@@ -4271,6 +4271,7 @@ The character page's **Equipment** tab is one compact row per slot, so it fits a
 - **Swap** (or **Equip** for an empty slot) opens the **Swap screen** for that slot:
   - It shows what's equipped now, then every piece in the pack that fits.
   - For each piece, it lists the stats that would change if it were equipped, better in green and worse in red: attributes, HP/MP, the basic attack, combat numbers, damage-type stats, deck cards and the slot's encumbrance and arcana.
+  - **Secondary stats** (Max HP, evasion, luck, crit, damage-type stats…) show only when the gear changes them directly. A piece that only raises CON shows CON, not the Max HP that follows from it. Stats worked out only from attributes (initiative, AP per round, damage dealt, spell power, debuff resistance, regeneration) never show. The same goes for the shop's Compare.
   - It works these out with `previewEquip()` in `gear.js` (`game.equipPreview(item, slot)`), which applies the same checks as equipping, so a piece that can't be equipped says why.
   - Equipping a two-handed weapon says what goes back to the pack.
   - **🔁 Worn by others:** pieces that fit, worn by any other PC or pet (in the party or not; never companions' gear, which

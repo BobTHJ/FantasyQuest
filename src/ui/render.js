@@ -2165,35 +2165,43 @@ function swapScreen(game, slotId) {
 
 /**
  * The stats that differ between two stat blocks (playerSheet before and after a gear change): attributes, HP, MP, the
- * basic attack, combat numbers, damage-type stats, deck cards and gear load. [{ label, from, to, tone }]
+ * basic attack, combat numbers, damage-type stats, deck cards and gear load. Secondary (derived) stats show only when
+ * the gear changes them directly, not when they move only because an attribute did. [{ label, from, to, tone }]
  */
 function statChanges(db, before, after, addedId = null, removed = []) {
   const a = derive(before), b = derive(after);
   const out = [];
   const pct = (x) => `${Math.round(Number(x ?? 0) * 1000) / 10}%`;
   const num = (x) => String(Math.round(Number(x ?? 0) * 100) / 100);
-  const add = (label, x, y, fmt = num, higherIsBetter = true) => {
-    if (Math.abs(Number(x ?? 0) - Number(y ?? 0)) < 1e-9) return;
+  // Secondary (derived) stats only show when the gear changes them directly: the raw value from gear, sets and gear buffs
+  // (the sheet's hpBonus, mp, mods and damage types) must differ, not just the attributes they're worked out from.
+  const same = (x, y) => Math.abs(Number(x ?? 0) - Number(y ?? 0)) < 1e-9;
+  const raw = (sh, k) => (k === 'hp' ? sh.hpBonus : k === 'mp' ? sh.mp : sh.mods?.[k]);
+  const direct = (k) => !same(raw(before, k), raw(after, k));
+  const add = (label, x, y, fmt = num, higherIsBetter = true, key = null) => {
+    if (same(x, y)) return;
+    if (key && !direct(key)) return;
     out.push({ label, from: fmt(x), to: fmt(y), tone: (Number(y ?? 0) > Number(x ?? 0)) === higherIsBetter ? 'better' : 'worse' });
   };
   for (const [k, v] of Object.entries(ATTRIBUTES)) add(v.short, a.attributes?.[k], b.attributes?.[k]);
-  add('Max HP', a.maxHp, b.maxHp); add('Max MP', a.maxMp, b.maxMp);
+  add('Max HP', a.maxHp, b.maxHp, num, true, 'hp'); add('Max MP', a.maxMp, b.maxMp, num, true, 'mp');
   const atk = (sh) => sh.attack ? `${sh.attack.name ?? 'Attack'} ${sh.attack.damage?.[0] ?? 1}–${sh.attack.damage?.[1] ?? 1} ${sh.attack.damageType ?? ''}`.trim() : 'Unarmed';
   const avg = (sh) => sh.attack?.damage ? (Number(sh.attack.damage[0]) + Number(sh.attack.damage[1])) / 2 : 0;
   if (atk(before) !== atk(after)) out.push({ label: 'Attack', from: atk(before), to: atk(after), tone: avg(after) > avg(before) ? 'better' : avg(after) < avg(before) ? 'worse' : '' });
-  add('Damage', a.damageBonus, b.damageBonus);
-  add('Accuracy', a.accuracy, b.accuracy, pct); add('Evasion', a.evasion, b.evasion, pct);
-  add('Crit chance', a.critChance, b.critChance, pct); add('Crit damage', a.critDamage, b.critDamage, (x) => `×${num(x)}`);
-  add('Crit resistance', a.critResist, b.critResist, pct);
-  add('AP per round', a.apPerRound, b.apPerRound); add('Initiative', a.initiative, b.initiative);
-  add('Damage dealt', a.damageMultiplier, b.damageMultiplier, (x) => `×${num(x)}`); add('Spell power', a.spellMultiplier, b.spellMultiplier, (x) => `×${num(x)}`);
-  add('Magic resistance', a.magicResist, b.magicResist, pct);
-  add('HP regen', a.hpRegen, b.hpRegen); add('MP regen', a.mpRegen, b.mpRegen);
-  add('Luck', a.luck, b.luck); add('Hand size', a.handSize, b.handSize); add('XP gain', a.xpGain, b.xpGain, pct);
-  add('Threat', a.threat, b.threat, num, false); add('Explore', a.exploreBonus, b.exploreBonus, pct);
-  const types = new Set([...Object.keys(a.damageTypes ?? {}), ...Object.keys(b.damageTypes ?? {})]);
+  add('Damage', a.damageBonus, b.damageBonus, num, true, 'damage');
+  add('Accuracy', a.accuracy, b.accuracy, pct, true, 'accuracy'); add('Evasion', a.evasion, b.evasion, pct, true, 'dodge');
+  add('Crit chance', a.critChance, b.critChance, pct, true, 'critChance'); add('Crit damage', a.critDamage, b.critDamage, (x) => `×${num(x)}`, true, 'critDamage');
+  add('Crit resistance', a.critResist, b.critResist, pct, true, 'critResist'); add('Crit avoidance', a.critAvoidance, b.critAvoidance, pct, true, 'critAvoidance');
+  add('Healing', a.healing, b.healing, pct, true, 'healing'); add('Healing received', a.healingAbsorption, b.healingAbsorption, pct, true, 'healingAbsorption');
+  // Initiative, AP per round, damage dealt, spell power, debuff resistance and regeneration come only from attributes.
+  add('Luck', a.luck, b.luck, pct, true, 'luck'); add('Hand size', a.handSize, b.handSize, num, true, 'handSize'); add('XP gain', a.xpGain, b.xpGain, pct, true, 'xpGain');
+  add('Threat', a.threat, b.threat, num, false, 'threat'); add('Explore', a.exploreBonus, b.exploreBonus, pct, true, 'exploreBonus');
+  add('Flee chance', a.fleeChance, b.fleeChance, pct, true, 'fleeChance');
+  // Damage types: compared on the gear's own numbers (before Wisdom's magical resistance is added).
+  const ra = before.damageTypes ?? {}, rb = after.damageTypes ?? {};
+  const types = new Set([...Object.keys(ra), ...Object.keys(rb)]);
   for (const t of types) {
-    const x = a.damageTypes?.[t] ?? {}, y = b.damageTypes?.[t] ?? {};
+    const x = ra[t] ?? {}, y = rb[t] ?? {};
     const name = t.charAt(0).toUpperCase() + t.slice(1);
     add(`${name} resistance`, x.resistance, y.resistance, pct);
     add(`${name} damage`, x.bonus, y.bonus);
