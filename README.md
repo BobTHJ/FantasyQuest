@@ -2291,7 +2291,7 @@ Wearing several different pieces of a matching set gives extra bonuses (`src/eng
 - White fits any socket except black. Only black fits black.
 - Power order: black, then secondary, then primary, then white.
 
-Insert, swap and remove gems from the item popup (not during battle). Selling a piece returns its gems.
+Insert, swap and remove gems from the item popup (not during battle). Each socket lists every gem in the inventory that fits it, with how many you have and what it gives in that piece, and its own Insert (or Swap) button; the list starts open for an empty socket and folded for a filled one. Selling a piece returns its gems.
 
 **Stones.** 24 uncut stones, three tiers of each socket colour (the bold ones are the old ones, ids kept):
 

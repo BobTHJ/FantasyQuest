@@ -3784,16 +3784,23 @@ function itemDetails(game, id) {
         const choices = owned > 0 && !state.battle ? game.gemsForSocket(id, i) : [];
         let insert = null;
         if (choices.length) {
-          const select = el('select', { 'aria-label': 'Gem' }, choices.map((gid) => el('option', { value: gid }, `${db.items[gid].name ?? gid} (${state.inventory[gid]})`)));
-          insert = el('span', { class: 'row-tools' }, select,
-            el('button', { class: 'small primary', onclick: () => act(() => game.insertGem(id, i, select.value)) }, g ? 'Swap' : 'Insert'));
+          // Every gem that fits, with what it would give in this socket, and its own Insert/Swap button.
+          insert = el('details', { class: 'gem-choices', open: !g },
+            el('summary', { class: 'small-text' }, `${g ? 'Swap for' : 'Insert'} a gem (${choices.length} fit${choices.length === 1 ? 's' : ''})`),
+            el('ul', { class: 'gem-choice-list' }, choices.map((gid) => {
+              const gi = db.items[gid];
+              return el('li', { class: 'gem-choice' },
+                el('div', { class: 'grow' }, el('b', {}, `${gi.icon ? `${gi.icon} ` : ''}${gi.name ?? gid}`), el('span', { class: 'muted small-text' }, ` ×${state.inventory[gid]}`),
+                  el('div', { class: 'small-text' }, describeGem(db, gi.gem, gemBonusParts) || 'no bonuses')),
+                el('button', { class: 'small primary', 'aria-label': `${g ? 'Swap in' : 'Insert'} ${gi.name ?? gid}`, onclick: () => act(() => game.insertGem(id, i, gid)) }, g ? 'Swap' : 'Insert'));
+            })));
         }
         return el('li', { class: 'socket-row' },
           colorChip(s.color),
           el('div', { class: 'grow' },
-            g ? [el('b', {}, g.name ?? s.gem), el('div', { class: 'small-text muted' }, describeGem(db, g.gem, gemBonusParts))] : el('span', { class: 'muted' }, '(empty)')),
-          g && !state.battle && el('button', { class: 'small', onclick: () => act(() => game.removeGem(id, i)) }, 'Remove'),
-          insert);
+            g ? [el('b', {}, g.name ?? s.gem), el('div', { class: 'small-text muted' }, describeGem(db, g.gem, gemBonusParts))] : el('span', { class: 'muted' }, '(empty)'),
+            insert),
+          g && !state.battle && el('button', { class: 'small', onclick: () => act(() => game.removeGem(id, i)) }, 'Remove'));
       })),
       state.battle && el('p', { class: 'field-help' }, "Gems can't be changed during a battle.")));
   } else if (item.type === 'gear') {
