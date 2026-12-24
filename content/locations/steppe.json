@@ -388,6 +388,28 @@
             "max": -1000
           }
         ]
+      },
+      {
+        "id": "st_vh_empty_pen",
+        "weight": 5,
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "st_vh_herds",
+            "goal": 1
+          }
+        ]
+      },
+      {
+        "id": "st_cw_crew_attack",
+        "weight": 4,
+        "conditions": [
+          {
+            "type": "reputation",
+            "faction": "chainwrights",
+            "max": -1000
+          }
+        ]
       }
     ],
     "hooks": [
@@ -455,7 +477,8 @@
     ],
     "objects": [
       "st_great_chain",
-      "st_sky_chart"
+      "st_sky_chart",
+      "st_venn_office"
     ]
   },
   {
@@ -475,6 +498,15 @@
     ],
     "objects": [
       "st_chainhouse_register"
+    ],
+    "tavern": {
+      "name": "The Chainhouse",
+      "companions": [
+        "sarnai"
+      ]
+    },
+    "npcs": [
+      "sarnai"
     ]
   },
   {
@@ -579,6 +611,39 @@
             "type": "questGoal",
             "quest": "st_sh_chain",
             "goal": 1
+          }
+        ]
+      },
+      {
+        "id": "st_is_tap_chain",
+        "weight": 6,
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "st_is_lightning",
+            "goal": 1
+          }
+        ]
+      },
+      {
+        "id": "st_is_grease_chain",
+        "weight": 6,
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "st_is_grease",
+            "goal": 1
+          }
+        ]
+      },
+      {
+        "id": "st_cw_crew_attack",
+        "weight": 4,
+        "conditions": [
+          {
+            "type": "reputation",
+            "faction": "chainwrights",
+            "max": -1000
           }
         ]
       }
@@ -899,6 +964,27 @@
             "flag": "st_recruited_youth"
           }
         ]
+      },
+      {
+        "id": "st_vh_empty_pen",
+        "weight": 5,
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "st_vh_herds",
+            "goal": 1
+          }
+        ]
+      },
+      {
+        "id": "st_sn_wild_herd",
+        "weight": 2,
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "st_thunderhoof_slain"
+          }
+        ]
       }
     ],
     "hooks": [
@@ -1007,24 +1093,38 @@
         "alwaysAvailable": true,
         "conditions": [
           {
-            "type": "overhead",
-            "isle": "st_rookery_isle",
-            "over": "st_thunder_downs"
-          },
-          {
             "type": "any",
             "conditions": [
               {
-                "type": "flying",
-                "all": true
-              },
-              {
-                "type": "hasItem",
-                "item": "st_skyhook"
-              },
-              {
                 "type": "flag",
-                "flag": "st_updraft_lift"
+                "flag": "st_rookery_chained"
+              },
+              {
+                "type": "all",
+                "conditions": [
+                  {
+                    "type": "overhead",
+                    "isle": "st_rookery_isle",
+                    "over": "st_thunder_downs"
+                  },
+                  {
+                    "type": "any",
+                    "conditions": [
+                      {
+                        "type": "flying",
+                        "all": true
+                      },
+                      {
+                        "type": "hasItem",
+                        "item": "st_skyhook"
+                      },
+                      {
+                        "type": "flag",
+                        "flag": "st_updraft_lift"
+                      }
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -1218,6 +1318,39 @@
             ]
           }
         ]
+      },
+      {
+        "id": "st_is_anchor_defence",
+        "weight": 6,
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "st_is_anchor",
+            "goal": 1
+          }
+        ]
+      },
+      {
+        "id": "st_is_chain_rookery",
+        "weight": 6,
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "st_is_anchor",
+            "goal": 1,
+            "done": true
+          },
+          {
+            "type": "questGoal",
+            "quest": "st_is_anchor",
+            "goal": 2
+          },
+          {
+            "type": "overhead",
+            "isle": "st_rookery_isle",
+            "over": "st_thunder_downs"
+          }
+        ]
       }
     ],
     "hooks": [
@@ -1242,6 +1375,10 @@
           {
             "type": "hasItem",
             "item": "st_skyhook"
+          },
+          {
+            "type": "notFlag",
+            "flag": "st_rookery_chained"
           }
         ],
         "text": "The Skyhook goes up, bites into the isle's edge and hauls {party} up, and the line stays behind.",
@@ -1510,6 +1647,28 @@
           {
             "type": "reputation",
             "faction": "ashgrass_clan",
+            "max": -1000
+          }
+        ]
+      },
+      {
+        "id": "st_vh_empty_pen",
+        "weight": 5,
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "st_vh_herds",
+            "goal": 1
+          }
+        ]
+      },
+      {
+        "id": "st_cw_crew_attack",
+        "weight": 4,
+        "conditions": [
+          {
+            "type": "reputation",
+            "faction": "chainwrights",
             "max": -1000
           }
         ]
@@ -1814,7 +1973,16 @@
       },
       "doubleInStates": [
         "gathering_storm"
-      ]
+      ],
+      "chained": {
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "st_rookery_chained"
+          }
+        ],
+        "over": "st_thunder_downs"
+      }
     },
     "connections": [
       {
@@ -1991,6 +2159,17 @@
             "type": "quest",
             "quest": "st_tr_feathers",
             "status": "active"
+          }
+        ]
+      },
+      {
+        "id": "st_is_survey_ro",
+        "weight": 6,
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "st_is_survey",
+            "goal": 1
           }
         ]
       }
@@ -2223,6 +2402,17 @@
             "goal": 1
           }
         ]
+      },
+      {
+        "id": "st_is_survey_sr",
+        "weight": 6,
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "st_is_survey",
+            "goal": 2
+          }
+        ]
       }
     ]
   },
@@ -2422,6 +2612,17 @@
             "type": "quest",
             "quest": "st_tr_feathers",
             "status": "active"
+          }
+        ]
+      },
+      {
+        "id": "st_is_survey_wi",
+        "weight": 6,
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "st_is_survey",
+            "goal": 3
           }
         ]
       }

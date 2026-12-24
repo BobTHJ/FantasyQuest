@@ -2543,7 +2543,275 @@
         "id": "open_sky",
         "name": "The Open Sky",
         "icon": "🌤️",
-        "description": "The isles drift free, one already chained over Tether Town. Clan riders watch the strangers from the ridges, and the Chainwrights' town grows by the week."
+        "description": "The isles drift free (one, or more, chained). Clan riders watch the strangers from the ridges; Tether Town and the Horse Fair trade with everyone."
+      },
+      {
+        "id": "iron_sky",
+        "name": "The Iron Sky",
+        "icon": "⛓️",
+        "priceFactor": 0.9,
+        "enterText": "Three isles hang on chains now, and the chains hum. Skystone is cheap in Tether Town; the Skyhawk ride out at night to cut at the cables.",
+        "description": "Tether 3 or more: chain-lifts to the chained isles, skystone cheap, Skyhawk raiders at the chains, and the chains thick with stored lightning (Chain-Snaps are likely). Convergence rises more slowly.",
+        "encounters": {
+          "steppe_eastern": [
+            {
+              "id": "st_iron_chain_hum",
+              "weight": 3
+            },
+            {
+              "id": "st_cw_crew_attack",
+              "weight": 4,
+              "conditions": [
+                {
+                  "type": "reputation",
+                  "faction": "chainwrights",
+                  "max": -1
+                }
+              ]
+            }
+          ],
+          "windbreak_isle": [
+            {
+              "id": "st_iron_skyhawk_saboteurs",
+              "weight": 4
+            }
+          ],
+          "st_thunder_downs": [
+            {
+              "id": "st_iron_skyhawk_saboteurs",
+              "weight": 3
+            },
+            {
+              "id": "st_cw_crew_attack",
+              "weight": 4,
+              "conditions": [
+                {
+                  "type": "reputation",
+                  "faction": "chainwrights",
+                  "max": -1
+                }
+              ]
+            }
+          ],
+          "st_grass_sea": [
+            {
+              "id": "st_cw_crew_attack",
+              "weight": 4,
+              "conditions": [
+                {
+                  "type": "reputation",
+                  "faction": "chainwrights",
+                  "max": -1
+                }
+              ]
+            }
+          ],
+          "st_fallen_fields": [
+            {
+              "id": "st_cw_crew_attack",
+              "weight": 4,
+              "conditions": [
+                {
+                  "type": "reputation",
+                  "faction": "chainwrights",
+                  "max": -1
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "clan_war",
+        "name": "Clan War",
+        "icon": "⚔️",
+        "priceFactor": 1.25,
+        "enterText": "The Feud Stone has toppled. The clans are at war: raids in every valley, smoke on every horizon.",
+        "description": "Feud 70 or more: raids in every ground area, the camps fortified, horse-thieves everywhere, and the Carrion Kin feasting on the dead. The Khural Stones' truce holds only for friends of all three clans.",
+        "encounters": {
+          "steppe_eastern": [
+            {
+              "id": "st_war_raid",
+              "weight": 5
+            },
+            {
+              "id": "st_war_battlefield",
+              "weight": 3
+            }
+          ],
+          "st_grass_sea": [
+            {
+              "id": "st_war_raid",
+              "weight": 5
+            },
+            {
+              "id": "st_war_battlefield",
+              "weight": 3
+            }
+          ],
+          "st_thunder_downs": [
+            {
+              "id": "st_war_raid",
+              "weight": 5
+            },
+            {
+              "id": "st_war_battlefield",
+              "weight": 3
+            }
+          ],
+          "st_fallen_fields": [
+            {
+              "id": "st_war_raid",
+              "weight": 5
+            },
+            {
+              "id": "st_war_battlefield",
+              "weight": 3
+            }
+          ]
+        }
+      },
+      {
+        "id": "united_khural",
+        "name": "The United Khural",
+        "icon": "🗿",
+        "priceFactor": 0.9,
+        "enterText": "The clans ride together for the first time in a generation. Their banners fly side by side over the Khural Stones.",
+        "description": "The Khural united and Feud 20 or less: the clans ride together, clan markets open to every friend of the steppe, and the Great Hunt rides out. If Tether is 3 or more, the clans lay siege to Tether Town.",
+        "encounters": {
+          "st_grass_sea": [
+            {
+              "id": "st_united_great_hunt",
+              "weight": 4
+            }
+          ],
+          "steppe_eastern": [
+            {
+              "id": "st_united_great_hunt",
+              "weight": 4
+            },
+            {
+              "id": "st_united_siege",
+              "weight": 5,
+              "conditions": [
+                {
+                  "type": "factionStat",
+                  "faction": "chainwrights",
+                  "stat": "tether",
+                  "min": 3
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "stateRules": [
+      {
+        "state": "clan_war",
+        "conditions": [
+          {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "factionStat",
+                "faction": "steppe_khural",
+                "stat": "feud",
+                "min": 70
+              },
+              {
+                "type": "all",
+                "conditions": [
+                  {
+                    "type": "zoneState",
+                    "zone": "sundered_steppe",
+                    "states": [
+                      "clan_war"
+                    ]
+                  },
+                  {
+                    "type": "factionStat",
+                    "faction": "steppe_khural",
+                    "stat": "feud",
+                    "min": 50
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "state": "united_khural",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "st_khural_united"
+          },
+          {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "factionStat",
+                "faction": "steppe_khural",
+                "stat": "feud",
+                "max": 20
+              },
+              {
+                "type": "all",
+                "conditions": [
+                  {
+                    "type": "zoneState",
+                    "zone": "sundered_steppe",
+                    "states": [
+                      "united_khural"
+                    ]
+                  },
+                  {
+                    "type": "factionStat",
+                    "faction": "steppe_khural",
+                    "stat": "feud",
+                    "max": 40
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "state": "iron_sky",
+        "conditions": [
+          {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "factionStat",
+                "faction": "chainwrights",
+                "stat": "tether",
+                "min": 3
+              },
+              {
+                "type": "all",
+                "conditions": [
+                  {
+                    "type": "zoneState",
+                    "zone": "sundered_steppe",
+                    "states": [
+                      "iron_sky"
+                    ]
+                  },
+                  {
+                    "type": "factionStat",
+                    "faction": "chainwrights",
+                    "stat": "tether",
+                    "min": 2
+                  }
+                ]
+              }
+            ]
+          }
+        ]
       }
     ]
   }

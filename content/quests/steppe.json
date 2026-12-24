@@ -1525,6 +1525,20 @@
         "type": "reputation",
         "faction": "chainwrights",
         "amount": -200
+      },
+      {
+        "type": "factionStat",
+        "faction": "chainwrights",
+        "stat": "suspicion",
+        "amount": 25
+      }
+    ],
+    "conditions": [
+      {
+        "type": "factionStat",
+        "faction": "stormcallers",
+        "stat": "suspicion",
+        "max": 49
       }
     ]
   },
@@ -1538,6 +1552,12 @@
         "type": "quest",
         "quest": "st_tr_strike",
         "status": "done"
+      },
+      {
+        "type": "factionStat",
+        "faction": "stormcallers",
+        "stat": "suspicion",
+        "max": 49
       }
     ],
     "description": "Aurvan shed his feathers when he fell, and they lie on the isles still. The Rite of Calling needs five. (Thunder Feathers are found on Rookery Isle, the Stormglass Reach and the Wandering Isle, and carried by the Heralds of Aurvan.)",
@@ -1572,6 +1592,12 @@
         "faction": "stormcallers",
         "stat": "convergence",
         "amount": 3
+      },
+      {
+        "type": "factionStat",
+        "faction": "chainwrights",
+        "stat": "suspicion",
+        "amount": 25
       }
     ]
   },
@@ -1585,6 +1611,12 @@
         "type": "quest",
         "quest": "st_tr_feathers",
         "status": "done"
+      },
+      {
+        "type": "factionStat",
+        "faction": "stormcallers",
+        "stat": "suspicion",
+        "max": 49
       }
     ],
     "description": "The Chainwrights stake the smaller isles with lesser chains before the great ones. Cut the lesser chains being laid on the Stormglass Reach.",
@@ -1618,6 +1650,12 @@
         "faction": "stormcallers",
         "stat": "convergence",
         "amount": 5
+      },
+      {
+        "type": "factionStat",
+        "faction": "chainwrights",
+        "stat": "suspicion",
+        "amount": 25
       }
     ]
   },
@@ -1635,6 +1673,12 @@
       {
         "type": "notFlag",
         "flag": "st_lightning_tapped"
+      },
+      {
+        "type": "factionStat",
+        "faction": "stormcallers",
+        "stat": "suspicion",
+        "max": 49
       }
     ],
     "description": "Stand in the Stormcallers' circle under the Lightning Tree and call the god home. Convergence +15. Closes the Chainwrights' Lightning in the Chains.",
@@ -1672,6 +1716,12 @@
       {
         "type": "setFlag",
         "flag": "st_rite_of_calling"
+      },
+      {
+        "type": "factionStat",
+        "faction": "chainwrights",
+        "stat": "suspicion",
+        "amount": 25
       }
     ]
   },
@@ -1719,6 +1769,596 @@
         "faction": "stormcallers",
         "stat": "convergence",
         "amount": 1
+      }
+    ]
+  },
+  {
+    "category": "The Iron Sky",
+    "id": "st_is_survey",
+    "name": "Survey the Drift",
+    "icon": "📐",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "st_first_lift",
+        "status": "done"
+      },
+      {
+        "type": "factionStat",
+        "faction": "chainwrights",
+        "stat": "suspicion",
+        "max": 49
+      }
+    ],
+    "description": "Take Sky Chart readings from the three free isles: Rookery Isle, the Stormglass Reach and the Wandering Isle. Check the Sky Chart for when each passes.",
+    "offerText": "\"Bearings from the top of each free isle, and a sounding of the skystone. I need to know where to put the next chain.\"",
+    "completeText": "Venn pins the readings to his map. \"Rookery. It has to be Rookery.\"",
+    "goals": [
+      {
+        "type": "encounter",
+        "encounter": "st_is_survey_ro",
+        "count": 1,
+        "text": "Take a reading on Rookery Isle"
+      },
+      {
+        "type": "encounter",
+        "encounter": "st_is_survey_sr",
+        "count": 1,
+        "text": "Take a reading on the Stormglass Reach"
+      },
+      {
+        "type": "encounter",
+        "encounter": "st_is_survey_wi",
+        "count": 1,
+        "text": "Take a reading on the Wandering Isle"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 2
+      },
+      {
+        "type": "reputation",
+        "faction": "chainwrights",
+        "amount": 400
+      },
+      {
+        "type": "reputation",
+        "faction": "skyhawk_clan",
+        "amount": -200
+      },
+      {
+        "type": "reputation",
+        "faction": "stormcallers",
+        "amount": -200
+      },
+      {
+        "type": "factionStat",
+        "faction": "stormcallers",
+        "stat": "suspicion",
+        "amount": 25
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 60
+      }
+    ]
+  },
+  {
+    "category": "The Iron Sky",
+    "id": "st_is_skystone",
+    "name": "Skystone for the West",
+    "icon": "🪨",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "st_is_survey",
+        "status": "done"
+      },
+      {
+        "type": "factionStat",
+        "faction": "chainwrights",
+        "stat": "suspicion",
+        "max": 49
+      }
+    ],
+    "description": "Mine and deliver skystone for the first great shipment west: the money for the next anchor.",
+    "offerText": "\"The Guild wants a wagon-train of skystone by the new moon. The second anchor costs more than this whole town.\"",
+    "completeText": "The wagon-train rolls west with an escort of forty and a great deal of noise.",
+    "goals": [
+      {
+        "type": "gather",
+        "item": "st_skystone_ore",
+        "count": 20,
+        "text": "Bring 20 Raw Skystone"
+      },
+      {
+        "type": "gather",
+        "item": "st_skystone_core",
+        "count": 3,
+        "text": "Bring 3 Skystone Cores"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 2.5
+      },
+      {
+        "type": "reputation",
+        "faction": "chainwrights",
+        "amount": 600
+      },
+      {
+        "type": "reputation",
+        "faction": "skyhawk_clan",
+        "amount": -300
+      },
+      {
+        "type": "reputation",
+        "faction": "stormcallers",
+        "amount": -300
+      },
+      {
+        "type": "factionStat",
+        "faction": "stormcallers",
+        "stat": "suspicion",
+        "amount": 25
+      },
+      {
+        "type": "reputation",
+        "faction": "merchants_guild",
+        "amount": 300
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 120
+      }
+    ]
+  },
+  {
+    "category": "The Iron Sky",
+    "id": "st_is_anchor",
+    "name": "The Second Anchor",
+    "icon": "⚓",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "st_is_skystone",
+        "status": "done"
+      },
+      {
+        "type": "notFlag",
+        "flag": "st_cut_cable"
+      },
+      {
+        "type": "factionStat",
+        "faction": "chainwrights",
+        "stat": "suspicion",
+        "max": 49
+      }
+    ],
+    "description": "Escort the anchor-wagon to the Thunder Downs, hold it against the Skyhawk, and chain Rookery Isle when it next passes over. Tether +1; closes Wings of the Clan; the Skyhawk will not forgive it.",
+    "offerText": "\"The anchor, the chain, and every Chainwright who can hold a crossbow. The Skyhawk will come. Hold them off.\"",
+    "completeText": "Rookery Isle hangs over the Thunder Downs on its new chain, rocking and screaming with birds. Venn shakes {leader}'s hand for a long time.",
+    "goals": [
+      {
+        "type": "win",
+        "encounter": "st_is_anchor_defence",
+        "count": 1,
+        "text": "Hold the anchor-wagon against the Skyhawk raiders (the Thunder Downs)"
+      },
+      {
+        "type": "encounter",
+        "encounter": "st_is_chain_rookery",
+        "count": 1,
+        "text": "Chain Rookery Isle when it passes over the Thunder Downs"
+      }
+    ],
+    "inOrder": true,
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 3.5
+      },
+      {
+        "type": "reputation",
+        "faction": "chainwrights",
+        "amount": 900
+      },
+      {
+        "type": "reputation",
+        "faction": "skyhawk_clan",
+        "amount": -450
+      },
+      {
+        "type": "reputation",
+        "faction": "stormcallers",
+        "amount": -450
+      },
+      {
+        "type": "factionStat",
+        "faction": "stormcallers",
+        "stat": "suspicion",
+        "amount": 25
+      },
+      {
+        "type": "reputation",
+        "faction": "skyhawk_clan",
+        "amount": -1500
+      },
+      {
+        "type": "factionStat",
+        "faction": "chainwrights",
+        "stat": "tether",
+        "amount": 1
+      },
+      {
+        "type": "setFlag",
+        "flag": "st_second_anchor_done"
+      },
+      {
+        "type": "setFlag",
+        "flag": "st_rookery_chained"
+      },
+      {
+        "type": "factionStat",
+        "faction": "stormcallers",
+        "stat": "convergence",
+        "amount": -8
+      }
+    ]
+  },
+  {
+    "category": "The Iron Sky",
+    "id": "st_is_lightning",
+    "name": "Lightning in the Chains",
+    "icon": "⚡",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "st_is_anchor",
+        "status": "done"
+      },
+      {
+        "type": "notFlag",
+        "flag": "st_rite_of_calling"
+      },
+      {
+        "type": "factionStat",
+        "faction": "chainwrights",
+        "stat": "suspicion",
+        "max": 49
+      }
+    ],
+    "description": "The chains fill with lightning. Tap Windbreak Isle's great chain for stormglass, and hear what screams in it. Convergence −10; closes the Rite of Calling.",
+    "offerText": "\"Stormglass, grown on the chains themselves! Free! Well.\" He hesitates. \"The tappers say they hear things. Nerves.\"",
+    "completeText": "Venn turns the stormglass over in his hands and does not look at {leader}. \"Screaming. You're sure.\" A long pause. \"Fine. Write it down. Then never say it again.\"",
+    "goals": [
+      {
+        "type": "encounter",
+        "encounter": "st_is_tap_chain",
+        "count": 1,
+        "text": "Tap the great chain on Windbreak Isle"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 4
+      },
+      {
+        "type": "reputation",
+        "faction": "chainwrights",
+        "amount": 1200
+      },
+      {
+        "type": "reputation",
+        "faction": "skyhawk_clan",
+        "amount": -600
+      },
+      {
+        "type": "reputation",
+        "faction": "stormcallers",
+        "amount": -600
+      },
+      {
+        "type": "factionStat",
+        "faction": "stormcallers",
+        "stat": "suspicion",
+        "amount": 25
+      },
+      {
+        "type": "giveItem",
+        "item": "st_stormglass",
+        "count": 4
+      },
+      {
+        "type": "factionStat",
+        "faction": "stormcallers",
+        "stat": "convergence",
+        "amount": -10
+      },
+      {
+        "type": "setFlag",
+        "flag": "st_lightning_tapped"
+      }
+    ]
+  },
+  {
+    "category": "The Iron Sky",
+    "id": "st_is_grease",
+    "name": "Contract: Re-grease the Chain",
+    "icon": "🛢️",
+    "repeatable": "daily",
+    "conditions": [
+      {
+        "type": "reputation",
+        "faction": "chainwrights",
+        "min": 1000
+      }
+    ],
+    "description": "The great chain needs greasing, link by link, from a cradle a thousand feet up.",
+    "offerText": "\"Mind the drop.\"",
+    "completeText": "\"Not a squeak. Good.\"",
+    "goals": [
+      {
+        "type": "encounter",
+        "encounter": "st_is_grease_chain",
+        "count": 1,
+        "text": "Grease the chain (Windbreak Isle)"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 0.5
+      },
+      {
+        "type": "reputation",
+        "faction": "chainwrights",
+        "amount": 70
+      },
+      {
+        "type": "reputation",
+        "faction": "skyhawk_clan",
+        "amount": -35
+      },
+      {
+        "type": "reputation",
+        "faction": "stormcallers",
+        "amount": -35
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 25
+      }
+    ]
+  },
+  {
+    "category": "The Vanished Herds",
+    "id": "st_vh_herds",
+    "name": "The Vanished Herds",
+    "icon": "🐎",
+    "conditions": [
+      {
+        "type": "any",
+        "conditions": [
+          {
+            "type": "reputation",
+            "faction": "redmane_clan",
+            "min": 1000
+          },
+          {
+            "type": "reputation",
+            "faction": "skyhawk_clan",
+            "min": 1000
+          },
+          {
+            "type": "reputation",
+            "faction": "ashgrass_clan",
+            "min": 1000
+          }
+        ]
+      },
+      {
+        "type": "factionStat",
+        "faction": "steppe_khural",
+        "stat": "feud",
+        "min": 50
+      }
+    ],
+    "description": "Herds are vanishing all over the steppe without a track, and each clan blames another. Speaker Altan wants the truth before it becomes a war. Three clues: black feathers where the herds vanished, what War-Captain Orhun knows, and what Foreman Hask writes in his ledger.",
+    "offerText": "\"Three thousand horses gone this season, and every clan sure another took them. If I cannot show them the truth, they will be at war by the first snow.\"",
+    "completeText": "Altan runs her fingers over the ledger, the feathers, the notes. \"Vultures. Old gold. A Roost in the sky.\" Her blind eyes turn east. \"Someone wants a war. Now the clans must hear it, together.\"",
+    "goals": [
+      {
+        "type": "gather",
+        "item": "st_vulture_feather",
+        "count": 3,
+        "keep": true,
+        "text": "Find 3 black vulture feathers where herds vanished"
+      },
+      {
+        "type": "win",
+        "encounter": "st_vh_orhun",
+        "count": 1,
+        "text": "Get the truth out of War-Captain Orhun (the Khural Stones)"
+      },
+      {
+        "type": "encounter",
+        "encounter": "st_vh_ledger",
+        "count": 1,
+        "text": "Get Foreman Hask's ledger (the Skystone Quarry)"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 3
+      },
+      {
+        "type": "reputation",
+        "faction": "steppe_khural",
+        "amount": 600
+      }
+    ]
+  },
+  {
+    "category": "The Vanished Herds",
+    "id": "st_vh_khural",
+    "name": "Call the Khural",
+    "icon": "🗿",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "st_vh_herds",
+        "status": "done"
+      },
+      {
+        "type": "notFlag",
+        "flag": "st_vh_sold"
+      }
+    ],
+    "description": "Call all three clans to the Khural Stones and win each one over with the evidence. Needs at least Neutral with every clan. Or sell the evidence to one clan instead (Speaker Altan): a big reward, Feud +30, and war.",
+    "offerText": "\"Speak to them yourself. They will not believe an old woman who cannot see. They may believe the one who found it.\"",
+    "completeText": "For the first time in a generation, the three clans sit in one ring and pass one cup. The Feud Stone is swept clean. Far away, on an isle no one has charted, something black and many-winged takes flight.",
+    "goals": [
+      {
+        "type": "win",
+        "encounter": "st_vh_win_redmane",
+        "count": 1,
+        "text": "Win over the Redmane at the Khural"
+      },
+      {
+        "type": "win",
+        "encounter": "st_vh_win_skyhawk",
+        "count": 1,
+        "text": "Win over the Skyhawk at the Khural"
+      },
+      {
+        "type": "win",
+        "encounter": "st_vh_win_ashgrass",
+        "count": 1,
+        "text": "Win over the Ashgrass at the Khural"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 5
+      },
+      {
+        "type": "reputation",
+        "faction": "steppe_khural",
+        "amount": 1500
+      },
+      {
+        "type": "reputation",
+        "faction": "redmane_clan",
+        "amount": 600
+      },
+      {
+        "type": "reputation",
+        "faction": "skyhawk_clan",
+        "amount": 600
+      },
+      {
+        "type": "reputation",
+        "faction": "ashgrass_clan",
+        "amount": 600
+      },
+      {
+        "type": "factionStat",
+        "faction": "steppe_khural",
+        "stat": "feud",
+        "amount": -40
+      },
+      {
+        "type": "setFlag",
+        "flag": "st_khural_united"
+      },
+      {
+        "type": "setFlag",
+        "flag": "st_kin_unmasked"
+      }
+    ]
+  },
+  {
+    "category": "Companions",
+    "id": "st_sn_thunderhoof",
+    "name": "Old Thunderhoof",
+    "icon": "🐎",
+    "conditions": [
+      {
+        "type": "reputation",
+        "faction": "redmane_clan",
+        "min": -999
+      }
+    ],
+    "description": "Sarnai lost the Khagan's great grey stallion, Old Thunderhoof, to the wild herds. He leads them now in the Grass Sea, and he has killed every rider sent after him. Win him back without killing him: the horse must be beaten and then calmed.",
+    "offerText": "\"He was the Khagan's. I lost him in a storm. He's out there leading a wild herd, and he'll kill anyone who comes near.\" She looks at her cup. \"I can't do it alone. I've tried.\"",
+    "completeText": "Old Thunderhoof walks into the Chainhouse yard on a halter, docile as a lamb, and Sarnai puts her face against his neck and doesn't move for a long time.",
+    "goals": [
+      {
+        "type": "encounter",
+        "encounter": "st_sn_calm_stallion",
+        "count": 1,
+        "text": "Find Old Thunderhoof in the Grass Sea, beat him, and calm him"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 4
+      },
+      {
+        "type": "reputation",
+        "faction": "redmane_clan",
+        "amount": 300
+      }
+    ]
+  },
+  {
+    "category": "Companions",
+    "id": "st_sn_khural",
+    "name": "Sarnai's Name",
+    "icon": "🗿",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "st_sn_thunderhoof",
+        "status": "done"
+      },
+      {
+        "type": "flag",
+        "flag": "st_khural_united"
+      }
+    ],
+    "description": "Bring Sarnai and Old Thunderhoof before a united Khural and speak for her. If the clans restore her name, she joins the party for good.",
+    "offerText": "\"The Khural sits together now. If anyone can give me my name back, it's them.\" Her hand is shaking. \"Speak for me?\"",
+    "completeText": "Khagan Torva herself cuts a new red cord and ties it into Sarnai's cropped hair. Sarnai turns to {leader} with wet eyes and a fierce grin. \"Well? Where are we riding?\"",
+    "goals": [
+      {
+        "type": "win",
+        "encounter": "st_sn_plea",
+        "count": 1,
+        "text": "Speak for Sarnai at the Khural Stones"
+      }
+    ],
+    "autoComplete": true,
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 5
+      },
+      {
+        "type": "gainCompanion",
+        "companion": "sarnai"
       }
     ]
   }

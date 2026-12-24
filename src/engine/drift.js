@@ -3,7 +3,8 @@
 // An isle (a location) lists its course:
 //   "drift": { "cycle": 6, "over": { "st_thunder_downs": [1, 2], "st_grass_sea": [4] },
 //              "doubleInStates": ["gathering_storm"],          in these zone states it comes by twice as often
-//              "conditions"?: [...] }                          never overhead unless these pass (the Vulture Roost)
+//              "conditions"?: [...],                           never overhead unless these pass (the Vulture Roost)
+//              "chained"?: { "conditions", "over" } }          once chained (the conditions pass), always over that place
 // Day N of the cycle is the game day; each save has its own sky (a fixed offset per isle, from the save's seed), so
 // one party's isle may be overhead while another's is far off. The Sky Chart ("skyChart" effect) lists what's coming.
 // Condition { "type": "overhead", "isle", "over"? } (conditions.js). The ways up and down are connections with
@@ -29,6 +30,8 @@ export function isleOver(db, state, isleId, day = gameDayIndex()) {
   const d = isle?.drift;
   if (!d) return null;
   if (d.conditions?.length && checkConds && !checkConds(state, d.conditions, { db })) return null;
+  // A chained isle hangs over its anchor for good: "chained": { "conditions": [...], "over": "<location>" }.
+  if (d.chained?.over && (!d.chained.conditions?.length || (checkConds && checkConds(state, d.chained.conditions, { db })))) return d.chained.over;
   const cycle = Math.max(1, Number(d.cycle ?? 1));
   const pos = ((((day + driftOffset(state, isleId, cycle)) % cycle) + cycle) % cycle) + 1;
   const doubled = (d.doubleInStates ?? []).includes(zoneStateOf(db, state, isle.zone));
