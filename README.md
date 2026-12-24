@@ -3738,9 +3738,10 @@ Each court faction has a new stat, **Exposure (0–3)**, and three secrets with 
 | **Conclave** | Funds Corvane (his desk, at his hideaway). The ley conduit (sewers). The binding sigil (a weeping apprentice, Palace District). |
 | **Order** | Calder's purges (a burned survivor, Encampment). Staged miracles (a midnight rehearsal, Palace District). The suppressed Rite of Return (Brother Ilmar, Slums). |
 
-Two ways to use a secret:
+Three ways to use a secret:
 - **Print it** at **The Crier's Press**, a new venue off the Trade District: Exposure +1 and +20 Suspicion with the exposed faction.
 - **Hand it to a rival** at their **Audience** (Lady Corisande in the Chancellery, or the audience rooms at the Magisterium Tower and Temple Grounds): Exposure +1 for the target, +400 reputation with the receiver, +25 Suspicion with the target.
+- **Hand it back** to the faction it's about, at its own Audience: no Exposure, +400 reputation with that faction and −25 Suspicion with it. It completes the evidence quest too.
 
 **The Empty Throne:**
 - When two factions are discredited, the third offers **The Empty Throne** (`throne_<faction>`). It has three steps in its Audience room: a challenge, a fight, and the King's last night.
