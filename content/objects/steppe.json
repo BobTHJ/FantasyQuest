@@ -58,5 +58,530 @@
         "label": "Leave it"
       }
     ]
+  },
+  {
+    "id": "st_khural_register",
+    "name": "The Speaker's Tally-Sticks",
+    "icon": "🪵",
+    "description": "A rack of notched tally-sticks, one for every rider who has sworn to keep the truce here.",
+    "text": "Speaker Altan cuts a notch for anyone who will swear to keep the peace of the Stones.",
+    "choices": [
+      {
+        "label": "Swear the truce (make this the party's Home)",
+        "conditions": [
+          {
+            "type": "not",
+            "conditions": [
+              {
+                "type": "atHome"
+              }
+            ]
+          }
+        ],
+        "text": "Altan cuts the notch. \"While you are here, no blade is drawn.\"",
+        "effects": [
+          {
+            "type": "setHome"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "st_khural_feud_stone",
+    "name": "The Feud Stone",
+    "icon": "⚖️",
+    "description": "A flat stone in the middle of the ring, with pebbles of three colours heaped on it: red, grey and black.",
+    "text": "Each clan adds a pebble for every grievance and takes one away for every peace. Today's heap tells how close the steppe is to war.",
+    "choices": [
+      {
+        "label": "Read the heap",
+        "effects": [
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "factionStat",
+                "faction": "steppe_khural",
+                "stat": "feud",
+                "min": 70
+              }
+            ],
+            "then": [
+              {
+                "type": "text",
+                "text": "The heap is a mountain. The clans are at war."
+              }
+            ],
+            "else": [
+              {
+                "type": "if",
+                "conditions": [
+                  {
+                    "type": "factionStat",
+                    "faction": "steppe_khural",
+                    "stat": "feud",
+                    "min": 40
+                  }
+                ],
+                "then": [
+                  {
+                    "type": "text",
+                    "text": "A big heap: raids every week, insults at every fire."
+                  }
+                ],
+                "else": [
+                  {
+                    "type": "text",
+                    "text": "A small heap. The clans grumble, but they talk."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Stand before the Redmane elders",
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "st_penance_redmane",
+            "goal": 3
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "st_penance_trial_redmane"
+          }
+        ]
+      },
+      {
+        "label": "Stand before the Skyhawk elders",
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "st_penance_skyhawk",
+            "goal": 3
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "st_penance_trial_skyhawk"
+          }
+        ]
+      },
+      {
+        "label": "Stand before the Ashgrass elders",
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "st_penance_ashgrass",
+            "goal": 3
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "st_penance_trial_ashgrass"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "st_ring_of_red",
+    "name": "The Red Ring",
+    "icon": "⭕",
+    "description": "A ring of red felt laid on the grass, where the Redmane wrestle, race and settle quarrels.",
+    "text": "The ring is never empty for long.",
+    "choices": [
+      {
+        "label": "Race for the Long Race prize (needs a mount)",
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "st_rm_race",
+            "goal": 1
+          },
+          {
+            "type": "riding"
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "st_rm_long_race"
+          }
+        ]
+      },
+      {
+        "label": "Face Kasar the Champion",
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "st_rm_champion",
+            "goal": 1
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "st_rm_champion_fight"
+          }
+        ]
+      },
+      {
+        "label": "Watch the wrestling",
+        "text": "Two huge riders strain at each other for an age. The crowd bets on everything."
+      }
+    ]
+  },
+  {
+    "id": "st_ashgrass_smoke_tent",
+    "name": "Bokh's Smoke-Tent",
+    "icon": "⛺",
+    "description": "A low black tent full of grass-smoke, where the Ashgrass seers dream.",
+    "text": "The smoke is thick enough to lean on.",
+    "choices": [
+      {
+        "label": "Sit in the smoke",
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "st_ag_dream",
+            "goal": 1
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "st_ag_smoke_dream"
+          }
+        ]
+      },
+      {
+        "label": "Walk to the sacred fire",
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "st_ag_prophecy",
+            "goal": 1
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "st_ag_sacred_burn"
+          }
+        ]
+      },
+      {
+        "label": "Breathe it in a while",
+        "text": "Strange shapes in the smoke, and a feeling of being watched from above."
+      }
+    ]
+  },
+  {
+    "id": "st_hawk_mews",
+    "name": "The Mews",
+    "icon": "🪶",
+    "description": "Cliff-caves where the Skyhawk keep their hawks, hooded on their perches in rows.",
+    "text": "A hundred hawks turn their hooded heads as {party} comes in.",
+    "choices": [
+      {
+        "label": "Look at the hawks",
+        "text": "Barred, grey and gold. The falconers know every name."
+      }
+    ]
+  },
+  {
+    "id": "st_quarry_ledger",
+    "name": "The Foreman's Office",
+    "icon": "📒",
+    "description": "A shed with a padlocked door, where Foreman Hask keeps his ledger.",
+    "text": "The padlock is new, heavy, and not Chainwright issue.",
+    "choices": [
+      {
+        "label": "Leave it"
+      }
+    ]
+  },
+  {
+    "id": "st_godbone_arch",
+    "name": "The Godbone Arch",
+    "icon": "🦴",
+    "description": "Where the Bone Ridge rises highest it curves over into an arch: a rib of the god, a hundred feet high, turned to stone.",
+    "text": "The wind sings through the arch. Under it, the grass is always green.",
+    "choices": [
+      {
+        "label": "Stand under the arch",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "st_stood_under_arch"
+          }
+        ],
+        "text": "For a moment the sky seems very close, and the god very near.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          },
+          {
+            "type": "setFlag",
+            "flag": "st_stood_under_arch"
+          },
+          {
+            "type": "addBuff",
+            "buff": "st_sky_wonder",
+            "party": true
+          }
+        ]
+      },
+      {
+        "label": "Leave the god in peace"
+      }
+    ]
+  },
+  {
+    "id": "st_the_lightning_tree",
+    "name": "The Lightning Tree",
+    "icon": "🌳",
+    "description": "A dead tree as big as a tower, split and blackened by a thousand strikes and glowing faintly from inside.",
+    "text": "The Tree hums. The ground around it is fused to glass.",
+    "choices": [
+      {
+        "label": "Stand under it in the storm",
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "st_tr_strike",
+            "goal": 1
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "st_tr_tree_strike"
+          }
+        ]
+      },
+      {
+        "label": "Join the Rite of Calling",
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "st_tr_rite",
+            "goal": 1
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "st_tr_rite_of_calling"
+          }
+        ]
+      },
+      {
+        "label": "Touch the bark",
+        "text": "A jolt up the arm, and a smell of rain."
+      }
+    ]
+  },
+  {
+    "id": "st_sky_chart",
+    "name": "The Sky Chart",
+    "icon": "🗺️",
+    "description": "A huge slate board outside Venn's office, chalked every morning with the isles' courses for the next few days.",
+    "text": "Chainwright surveyors chalk up where each free isle will pass. A Skyhawk falconer, people say, could tell you a week ahead.",
+    "choices": [
+      {
+        "label": "Read the chart (3 days)",
+        "effects": [
+          {
+            "type": "skyChart",
+            "days": 3
+          }
+        ]
+      },
+      {
+        "label": "Ask a Skyhawk falconer to read it for you (7 days)",
+        "conditions": [
+          {
+            "type": "reputation",
+            "faction": "skyhawk_clan",
+            "min": 3000
+          }
+        ],
+        "effects": [
+          {
+            "type": "skyChart",
+            "days": 7
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "st_khural_sky_board",
+    "name": "The Watchers' Stone",
+    "icon": "🗺️",
+    "description": "A tall stone at the edge of the Khural ring, chalked by clan watchers with the coming isles.",
+    "text": "The clan watchers keep a tally of the sky.",
+    "choices": [
+      {
+        "label": "Read the sky (3 days)",
+        "effects": [
+          {
+            "type": "skyChart",
+            "days": 3
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "st_great_nest_altar",
+    "name": "The Nest-Altar",
+    "icon": "🪺",
+    "description": "In the middle of the Great Nests, a nest woven of gold-threaded branches where the Skyhawk leave offerings.",
+    "text": "Feathers, bones, little carved hawks.",
+    "choices": [
+      {
+        "label": "Leave an offering (10 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 10
+          }
+        ],
+        "text": "The rocs watch.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 10
+          },
+          {
+            "type": "reputation",
+            "faction": "skyhawk_clan",
+            "amount": 30
+          }
+        ]
+      },
+      {
+        "label": "Leave"
+      }
+    ]
+  },
+  {
+    "id": "st_spire_heart",
+    "name": "The Singing Heart",
+    "icon": "🔷",
+    "description": "At the base of the tallest spire, a single enormous stormglass crystal, pulsing like a heart.",
+    "text": "It beats in time with something very far away.",
+    "choices": [
+      {
+        "label": "Chip a piece off (2 TU)",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "st_chipped_heart"
+          }
+        ],
+        "text": "A piece of stormglass, and the singing falters, angry.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 2
+          },
+          {
+            "type": "giveItem",
+            "item": "st_stormglass",
+            "count": 3
+          },
+          {
+            "type": "factionStat",
+            "faction": "stormcallers",
+            "stat": "convergence",
+            "amount": -1
+          },
+          {
+            "type": "setFlag",
+            "flag": "st_chipped_heart",
+            "days": 6
+          }
+        ]
+      },
+      {
+        "label": "Listen to it",
+        "text": "A heartbeat, slow and strong, getting stronger."
+      }
+    ]
+  },
+  {
+    "id": "st_garden_tree",
+    "name": "The First Tree",
+    "icon": "🌳",
+    "description": "A vast old tree in the walled garden, hung with offerings from people who lived here long ago.",
+    "text": "Under it, the grass is soft and the air is warm.",
+    "choices": [
+      {
+        "label": "Rest beneath it",
+        "text": "A dreamless sleep.",
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "st_feathered_carving",
+    "name": "The Feathered Shrine",
+    "icon": "🪶",
+    "description": "The oldest carving of Aurvan anywhere: a great bird with two heads.",
+    "text": "One head is crowned with lightning and its wing shelters the grass. The other is crowned with a ring of vultures, and its wing shadows the dead. Under them, a line in a script older than the clans.",
+    "choices": [
+      {
+        "label": "Take a rubbing (1 TU)",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "st_omen_shrine"
+          }
+        ],
+        "text": "Charcoal and paper. The two heads come up out of the stone.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "giveItem",
+            "item": "st_feathered_lore",
+            "count": 1
+          },
+          {
+            "type": "setFlag",
+            "flag": "st_omen_shrine"
+          },
+          {
+            "type": "giveXp",
+            "scale": 1
+          }
+        ]
+      },
+      {
+        "label": "Pray",
+        "text": "Which head hears you?"
+      }
+    ]
   }
 ]

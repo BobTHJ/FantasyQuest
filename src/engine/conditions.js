@@ -20,7 +20,7 @@ export function flyingSeats(db, s) {
   let seats = 0;
   for (const pc of pcs) for (const id of [pc?.petId, ...(pc?.extraPets ?? [])].filter(Boolean)) {
     const pet = s.pets?.[id];
-    const m = db.pets?.[pet?.template]?.mount;
+    const m = pet ? mountOf(db, pet) : null;
     if (pet && !pet.dead && m?.flying) seats += Math.max(0, Number(m.capacity ?? 0) + Number(db.items?.[pet.equipment?.saddle]?.mountCapacity ?? 0));
   }
   return { seats, riders: pcs.length };
@@ -31,6 +31,8 @@ import { dayKey } from './time.js';
 import { GAME_DAY_MS, gameDate, MONTHS, moonPhase, MOON_PHASES, WEATHER, WEEKDAYS as WEEKDAY_DEFS, weatherAt, weekKey } from './calendar.js';
 import { zoneOfLocation, zoneStateOf } from './zoneStates.js';
 import { eventActive, setEventHooks } from './events.js';
+import { setZoneStateHooks } from './zoneStates.js';
+import { mountOf } from './party.js';
 
 /** The weather where the party is now (or in the given zone). */
 export function weatherHere(state, db, zoneId = null) {
@@ -42,7 +44,8 @@ export function weatherHere(state, db, zoneId = null) {
 import { boundValue, describeRepCondition, reputationOf } from './reputation.js';
 import { statValue } from './factionStats.js';
 import { recordOf } from './records.js';
-import { connectionOpen, connectionsOf } from './travel.js';
+import { connectionOpen, connectionsOf, setTravelHooks } from './travel.js';
+import { driftOverhead, setDriftHooks } from './drift.js';
 
 /** Today's pick (0 … of-1) for a key: seeded by the day, the key and the character, so the same all day. */
 export function dailyPickOf(state, key, of, now = Date.now()) {
@@ -254,8 +257,21 @@ export const conditionTypes = {
   // { "type": "partyLevel", "min": 8, "max"? }  the living PCs' average level (at least 1)
   partyLevel: { check: (s, c) => { const v = averagePartyLevel({ state: s }); return (c.min == null || v >= Number(c.min)) && (c.max == null || v <= Number(c.max)); } },
   hasPet: { check: (s, c) => Object.keys(s.pets ?? {}).length >= Number(c.min ?? 1) },
+  // { "type": "riding" }: someone in the party has a living mount with them (a pet that can carry a rider).
+  riding: { check: (s, c, env) => {
+    const db = env?.db; if (!db) return false;
+    const inParty = new Set(s.party?.members ?? []);
+    const pcs = [...(s.party?.mainAtHome ? [] : [s.player]), ...Object.values(s.companions ?? {}).filter((x) => x && inParty.has(x.id))];
+    return pcs.some((pc) => [pc?.petId, ...(pc?.extraPets ?? [])].filter(Boolean).some((id) => { const pet = s.pets?.[id]; return pet && !pet.dead && mountOf(db, pet); }));
+  } },
   // Flying mounts (a pet whose "mount" has "flying": true). { "type": "flying" } = someone in the party rides one;
   // { "type": "flying", "all": true } = the flying mounts carry the whole party (their seats, saddles included).
+  // Floating isles (drift.js): { "type": "overhead", "isle": "st_rookery_isle", "over"?: "st_thunder_downs" }: the isle
+  // is over that place now (without "over": over anywhere it can be boarded). "not": true for the opposite.
+  overhead: {
+    check: (s, c, env) => { const ok = driftOverhead(env?.db, s, c.isle, c.over ?? null); return c.not ? !ok : ok; },
+    refs: (c) => [['locations', c.isle], ...(c.over ? [['locations', c.over]] : [])],
+  },
   flying: { check: (s, c, env) => { const f = flyingSeats(env?.db, s); return c.all ? f.seats > 0 && f.seats >= f.riders : f.seats > 0; } },
   achievement: { check: (s, c) => Boolean(s.achievements?.[c.achievement]), refs: (c) => [['achievements', c.achievement]] },
   talent: { check: (s, c) => (c.active ? (s.talents?.active ?? []).includes(c.talent) : Boolean(s.talents?.unlocked?.[c.talent])), refs: (c) => [['talents', c.talent]] },
@@ -329,3 +345,6 @@ export function countOfType(db, state, itemType, tag) {
 }
 
 setEventHooks({ conditions: (state, conditions, env) => checkAll(state, conditions, env) });
+setZoneStateHooks({ conditions: (state, conditions, env) => checkAll(state, conditions, env) });
+setTravelHooks({ conditions: (state, conditions, env) => checkAll(state, conditions, env) });
+setDriftHooks({ conditions: (state, conditions, env) => checkAll(state, conditions, env) });

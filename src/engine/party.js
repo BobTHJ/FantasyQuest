@@ -231,7 +231,12 @@ export const canChangeParty = (db, state) => isHome(db, state) || Boolean(db.loc
 
 export const petTemplate = (db, pet) => db.pets?.[pet?.template] ?? null;
 export const petMonster = (db, pet) => db.monsters?.[petTemplate(db, pet)?.monster] ?? null;
-export const mountOf = (db, pet) => petTemplate(db, pet)?.mount ?? null;
+// A pet's "mount", if it can carry anyone yet: "mount": { …, "minLevel": 10 } is a pet that grows into a mount (a
+// griffon chick carries no one until pet level 10).
+export const mountOf = (db, pet) => {
+  const m = petTemplate(db, pet)?.mount ?? null;
+  return m && Number(pet?.stats?.level ?? 0) >= Number(m.minLevel ?? 0) ? m : null;
+};
 export const isMount = (db, pet) => Number(mountOf(db, pet)?.capacity ?? 0) > 0 || Boolean(mountOf(db, pet));
 
 /** A pet's stat block before gear and buffs: its monster at the pet's level. */

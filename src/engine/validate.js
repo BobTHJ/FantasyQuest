@@ -1038,6 +1038,7 @@ export function validate(db, { onRef = null } = {}) {
     const at = where(m);
     if (m.role !== undefined && !MONSTER_ROLES[m.role]) errors.push(`${at}: "role" should be one of ${Object.keys(MONSTER_ROLES).join(', ')}`);
     const isPet = /^pet_/.test(m.id) || /(^|\/)pets\.json$/.test(m._file ?? '');
+    if (m.rides !== undefined && !db.monsters?.[m.rides]) errors.push(`${at}: "rides" points to monsters "${m.rides}", which doesn't exist`);
     if (m.family === undefined) { if (!isPet && db.monsterFamilies && Object.keys(db.monsterFamilies).length) warnings.push(`${at}: needs a "family" (content/monsterFamilies)`); continue; }
     if (m.role === undefined && !isPet) warnings.push(`${at}: needs a "role" (${Object.keys(MONSTER_ROLES).join(', ')})`);
     const fam = db.monsterFamilies?.[m.family];

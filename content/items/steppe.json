@@ -259,5 +259,347 @@
     "type": "misc",
     "value": 0,
     "description": "A barred hawk's feather a wounded clan rider gave in thanks. Clan riders know what it means."
+  },
+  {
+    "id": "st_horn_bow_limb",
+    "name": "Horn Bow Limb",
+    "icon": "🏹",
+    "rarity": "uncommon",
+    "type": "crafting",
+    "value": 24,
+    "description": "A laminated limb of horn, sinew and birch from a clan horse-bow. Bowyers need two to make a horn bow."
+  },
+  {
+    "id": "st_clan_felt",
+    "name": "Clan Felt",
+    "icon": "🧶",
+    "rarity": "common",
+    "type": "crafting",
+    "value": 10,
+    "description": "Thick pressed felt, dyed with the colours of a steppe clan. Tailors make warm, tough armour and saddle-blankets of it."
+  },
+  {
+    "id": "st_champion_torc",
+    "name": "Champion's Torc",
+    "icon": "📿",
+    "rarity": "rare",
+    "type": "crafting",
+    "value": 95,
+    "description": "A heavy bronze neck-ring worn by a clan champion. Jewellers rework it, and the clans buy them back."
+  },
+  {
+    "id": "st_war_horse_hair",
+    "name": "War Horse Tail-Hair",
+    "icon": "🐴",
+    "rarity": "common",
+    "type": "crafting",
+    "value": 8,
+    "description": "Long, coarse hair from a war horse's tail: bowstrings, fiddle strings and saddle cords."
+  },
+  {
+    "id": "steppe_foal_lead",
+    "name": "Steppe Foal on a Lead",
+    "icon": "🐴",
+    "rarity": "rare",
+    "type": "consumable",
+    "value": 160,
+    "description": "Use it to gain a steppe foal: a clan-bred youngster that grows into a two-rider steppe horse at pet level 8.",
+    "use": {
+      "when": "outside",
+      "effects": [
+        {
+          "type": "gainPet",
+          "pet": "steppe_foal"
+        }
+      ]
+    }
+  },
+  {
+    "id": "st_ashgrass_seed",
+    "name": "Ashgrass Seed",
+    "icon": "🌾",
+    "rarity": "common",
+    "type": "crafting",
+    "value": 5,
+    "description": "Grey seed of the fire-grass the Ashgrass sow after each spring burn. Herbalists brew it; it heals burns."
+  },
+  {
+    "id": "kumis",
+    "name": "Kumis",
+    "icon": "🥛",
+    "rarity": "common",
+    "type": "consumable",
+    "value": 4,
+    "description": "Fermented mare's milk, sour and fizzy, drunk at every steppe fire. Restores 10 HP.",
+    "use": {
+      "when": "anywhere",
+      "effects": [
+        {
+          "type": "heal",
+          "amount": 10
+        }
+      ]
+    }
+  },
+  {
+    "id": "st_roc_egg",
+    "name": "Roc Egg",
+    "icon": "🥚",
+    "rarity": "rare",
+    "type": "quest",
+    "value": 0,
+    "description": "A roc egg as big as a barrel, warm and very heavy, stolen from the Skyhawk's Hawk Cliffs."
+  },
+  {
+    "id": "st_ember_heart",
+    "name": "Grassburner Ember",
+    "icon": "🔥",
+    "rarity": "rare",
+    "type": "crafting",
+    "value": 120,
+    "description": "The still-glowing heart of the Grassburner, a fire spirit born of a burn gone wrong. Enchanters and smiths put it into flaming gear."
+  },
+  {
+    "id": "st_vulture_feather",
+    "name": "Black Vulture Feather",
+    "icon": "🪶",
+    "rarity": "common",
+    "type": "misc",
+    "value": 3,
+    "description": "A long, oily black feather, the kind no steppe bird should have. Found where animals vanished without a trace."
+  },
+  {
+    "id": "st_skyhook",
+    "name": "Skyhook",
+    "icon": "🪝",
+    "rarity": "uncommon",
+    "type": "consumable",
+    "value": 30,
+    "description": "A grapnel of skystone-weighted iron on a long silk line: thrown up at a passing isle, it catches and climbs itself in. Used up on the climb. With one in the pack, the way up to an isle overhead is open."
+  },
+  {
+    "id": "st_featherfall_draught",
+    "name": "Featherfall Draught",
+    "icon": "🪶",
+    "rarity": "uncommon",
+    "type": "consumable",
+    "value": 28,
+    "description": "Drink it and step off the edge: the drinker drifts down like a feather. Use it on a floating isle to glide down to a random place on the steppe below.",
+    "use": {
+      "when": "outside",
+      "effects": [
+        {
+          "type": "if",
+          "conditions": [
+            {
+              "type": "locationTag",
+              "tag": "isle"
+            }
+          ],
+          "then": [
+            {
+              "type": "text",
+              "text": "{Party} drinks, steps off the edge, and drifts down through the cloud for a long, slow time."
+            },
+            {
+              "type": "random",
+              "outcomes": [
+                {
+                  "weight": 1,
+                  "effects": [
+                    {
+                      "type": "travel",
+                      "location": "steppe_eastern"
+                    }
+                  ]
+                },
+                {
+                  "weight": 1,
+                  "effects": [
+                    {
+                      "type": "travel",
+                      "location": "st_grass_sea"
+                    }
+                  ]
+                },
+                {
+                  "weight": 1,
+                  "effects": [
+                    {
+                      "type": "travel",
+                      "location": "st_thunder_downs"
+                    }
+                  ]
+                },
+                {
+                  "weight": 1,
+                  "effects": [
+                    {
+                      "type": "travel",
+                      "location": "st_fallen_fields"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "else": [
+            {
+              "type": "text",
+              "text": "Nothing to glide down from here."
+            },
+            {
+              "type": "giveItem",
+              "item": "st_featherfall_draught",
+              "count": 1
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "st_featherfall_cloak",
+    "name": "Featherfall Cloak",
+    "icon": "🧥",
+    "rarity": "rare",
+    "type": "misc",
+    "value": 420,
+    "description": "A cloak sewn from griffon down and gale-plumes that never wears out: step off an isle in it and glide down to a random place on the steppe below. Not used up.",
+    "consumable": false,
+    "use": {
+      "when": "outside",
+      "effects": [
+        {
+          "type": "if",
+          "conditions": [
+            {
+              "type": "locationTag",
+              "tag": "isle"
+            }
+          ],
+          "then": [
+            {
+              "type": "text",
+              "text": "The cloak fills like a sail, and {party} glides down."
+            },
+            {
+              "type": "random",
+              "outcomes": [
+                {
+                  "weight": 1,
+                  "effects": [
+                    {
+                      "type": "travel",
+                      "location": "steppe_eastern"
+                    }
+                  ]
+                },
+                {
+                  "weight": 1,
+                  "effects": [
+                    {
+                      "type": "travel",
+                      "location": "st_grass_sea"
+                    }
+                  ]
+                },
+                {
+                  "weight": 1,
+                  "effects": [
+                    {
+                      "type": "travel",
+                      "location": "st_thunder_downs"
+                    }
+                  ]
+                },
+                {
+                  "weight": 1,
+                  "effects": [
+                    {
+                      "type": "travel",
+                      "location": "st_fallen_fields"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "else": [
+            {
+              "type": "text",
+              "text": "Nothing to glide down from here."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "st_thunder_feather",
+    "name": "Thunder Feather",
+    "icon": "⚡",
+    "rarity": "rare",
+    "type": "quest",
+    "value": 0,
+    "description": "A great grey flight-feather that crackles and sparks: a feather of Aurvan himself, shed when he fell and found only on the isles."
+  },
+  {
+    "id": "st_stormglass",
+    "name": "Stormglass",
+    "icon": "🔷",
+    "rarity": "rare",
+    "type": "crafting",
+    "value": 40,
+    "description": "Blue-white crystal grown where lightning strikes skystone, with a spark trapped inside that never goes out. Glassblowers, jewellers and enchanters make storm-gear of it."
+  },
+  {
+    "id": "st_griffon_egg",
+    "name": "Griffon Egg",
+    "icon": "🥚",
+    "rarity": "epic",
+    "type": "consumable",
+    "value": 600,
+    "description": "A golden-speckled griffon egg from Rookery Isle, warm to the touch. It hatches 30 game days after it's found (5 real days): use it then to gain a griffon chick, which grows into a flying mount at pet level 10.",
+    "ripens": {
+      "days": 30,
+      "waitText": "The egg rocks, and something taps inside, but it isn't ready."
+    },
+    "use": {
+      "when": "outside",
+      "effects": [
+        {
+          "type": "gainPet",
+          "pet": "griffon_chick"
+        }
+      ]
+    }
+  },
+  {
+    "id": "st_feathered_lore",
+    "name": "Rubbing of the Feathered Shrine",
+    "icon": "📜",
+    "rarity": "uncommon",
+    "type": "misc",
+    "value": 15,
+    "description": "A charcoal rubbing of the oldest carving on the Wandering Isle: a great bird with two heads, one crowned with lightning, one with a ring of vultures."
+  },
+  {
+    "id": "st_godbone_shard",
+    "name": "Godbone Shard",
+    "icon": "🦴",
+    "rarity": "rare",
+    "type": "crafting",
+    "value": 75,
+    "description": "A sliver of a godbone sentinel: stone that was once bone, and hums. Carvers and enchanters prize it."
+  },
+  {
+    "id": "st_sky_knight_plume",
+    "name": "Sky-Knight's Plume",
+    "icon": "🪶",
+    "rarity": "rare",
+    "type": "crafting",
+    "value": 70,
+    "description": "A ghostly white plume from the helm of a sky-knight spirit, cold as mountain air."
   }
 ]

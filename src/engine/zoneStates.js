@@ -18,12 +18,20 @@
 // Save data: state.zoneStates = { zone: { id, since, next?, at? } }. With "next"/"at" the zone is on its way to another
 // state: it changes on its own once "at" (a real time) has passed (e.g. a few game days of Restoration).
 //
+// State rules (a zone's "stateRules"): states that follow the party's standings on their own. On every commit, while
+// the party is in the zone or has been there, the first rule whose conditions pass picks the zone's state; if none
+// passes, the zone goes back to its default state. A state set by an effect lasts only until the rules say otherwise,
+// so give such a state its own rule (a flag). Rules can look at the current state ({ "type": "zoneState" }) to hold
+// a state until a stat falls further than it rose (Clan War begins at Feud 70 and ends below 50).
+//   "stateRules": [{ "state": "clan_war", "conditions": [...] }, …]
+//
 // Conditions: { "type": "zoneState", "states": ["gilded_throne"], "zone"? } (the party's zone if none given).
 // Effects:    { "type": "setZoneState", "zone": "isaborne", "state": "restoration", "then"?: "fragile_peace", "days"?: 3 }
 //             (with "then": the zone changes again to that state "days" game days later).
 
 let runEffects = null; // set by effects.js (avoids an import loop)
-export const setZoneStateHooks = ({ effects }) => { if (effects) runEffects = effects; };
+let checkConds = null; // set by conditions.js
+export const setZoneStateHooks = ({ effects, conditions }) => { if (effects) runEffects = effects; if (conditions) checkConds = conditions; };
 
 import { CALENDAR_EPOCH, dayKey, GAME_DAY_MS, GAME_HOUR_MS, gameDate, WEATHER_SPAN, weatherAt } from './calendar.js';
 
@@ -128,6 +136,17 @@ export function settleZoneStates(ctx, now = Date.now()) {
       announce(ctx, zoneId, rec.next);
     }
   }
+  if (!checkConds) return;
+  for (const [zoneId, zone] of Object.entries(db.zones ?? {})) {
+    const rules = zone.stateRules;
+    if (!rules?.length) continue;
+    const been = Object.entries(state.visits ?? {}).some(([loc, n]) => n > 0 && db.locations?.[loc]?.zone === zoneId);
+    if (!been) continue;
+    const env = { db, zone: zoneId };
+    const hit = rules.find((r) => checkConds(state, r.conditions ?? [], env));
+    const want = hit?.state ?? defaultZoneState(db, zoneId);
+    if (want && zoneStateOf(db, state, zoneId, now) !== want) setZoneState(ctx, zoneId, want);
+  }
 }
 
 function announce(ctx, zoneId, to) {
@@ -192,7 +211,7 @@ export function travelDiscount(db, state, zone) {
   const pcs = [...(state.party?.mainAtHome ? [] : [state.player]), ...Object.values(state.companions ?? {}).filter((c) => c && inParty.has(c.id))];
   for (const pc of pcs) for (const id of [pc?.petId, ...(pc?.extraPets ?? [])].filter(Boolean)) {
     const pet = state.pets?.[id];
-    if (pet && !pet.dead) consider(db.pets?.[pet.template]?.mount?.travelDiscount);
+    if (pet && !pet.dead) { const m = db.pets?.[pet.template]?.mount; if (m && Number(pet.stats?.level ?? 0) >= Number(m.minLevel ?? 0)) consider(m.travelDiscount); }
   }
   return best;
 }

@@ -291,7 +291,7 @@ export function chooseByBehaviors(battle, actor, db, state = null, list = actor.
   const fleeRule = (own ?? DEFAULT_BEHAVIORS).find((b) => b?.type === 'fleeBelowHp');
   const mayFlee = !battle.challenge && fleeRule && hpPct(actor) <= num(fleeRule.hp, 20);
   if (mayFlee && dc.basic('flee')) return pick(dc.basic('flee'));
-  const any = dc.options.find((o) => o.action !== 'flee' && o.action !== 'withdraw');
+  const any = dc.options.find((o) => o.action !== 'flee' && o.action !== 'withdraw' && o.action !== 'dismount'); // a rider waits for its mount to carry it in
   return any ? pick(any) : { action: 'wait', target: null };
 }
 

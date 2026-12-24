@@ -2515,5 +2515,5447 @@
     "type": "path",
     "to": "st_upper_station",
     "text": "Past the quarry, a cluster of sheds, cranes and a shouting foreman: the Chainwright Upper Station."
+  },
+  {
+    "id": "st_rm_break_stallion",
+    "type": "storyChallenge",
+    "name": "Breaking the Dun Stallion",
+    "icon": "🐎",
+    "text": "The dun stallion stands alone on a rise, ears flat, watching {party} come. He has thrown two Redmane riders to their deaths. He will try for a third.",
+    "goal": {
+      "successes": 3,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "st_rm_break_stallion_1",
+        "name": "Get close without spooking him",
+        "label": "Get close without spooking him",
+        "attribute": "wisdom",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Slow, sideways, eyes down.",
+        "onSuccess": {
+          "text": "He lets {leader} near, snorting."
+        },
+        "onFailure": {
+          "text": "He wheels and lashes out with both heels."
+        }
+      },
+      {
+        "id": "st_rm_break_stallion_2",
+        "name": "Get the halter on",
+        "label": "Get the halter on",
+        "attribute": "dexterity",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "One chance, while his head is turned.",
+        "onSuccess": {
+          "text": "Over the ears and buckled."
+        },
+        "onFailure": {
+          "text": "His teeth close on {leader}'s arm."
+        }
+      },
+      {
+        "id": "st_rm_break_stallion_3",
+        "name": "Stay on him",
+        "label": "Stay on him",
+        "attribute": "strength",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "He bucks, rears, spins, bolts.",
+        "onSuccess": {
+          "text": "Ten minutes of fury, then he stands, blowing, beaten."
+        },
+        "onFailure": {
+          "text": "{Leader} lands in the grass, hard."
+        }
+      },
+      {
+        "id": "st_rm_break_stallion_4",
+        "name": "Ride him back",
+        "label": "Ride him back",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "He tries one more trick on the way.",
+        "onSuccess": {
+          "text": "Into the Redmane camp at a proud trot."
+        },
+        "onFailure": {
+          "text": "He bolts for the herd, and it takes an hour to turn him."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        },
+        {
+          "type": "gainPet",
+          "pet": "steppe_horse"
+        },
+        {
+          "type": "text",
+          "text": "The stallion is {party}'s now: a steppe horse, and a proud one."
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            10,
+            20
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "st_rm_herd_raid",
+    "type": "story",
+    "icon": "🐴",
+    "text": "Under a sickle moon Orhun leads the raid to a rival herd grazing by a slow river. He leans close. \"Which herd? The Skyhawk's are better horses. The Ashgrass guard theirs worse.\"",
+    "choices": [
+      {
+        "label": "Raid the Skyhawk herd",
+        "text": "Hawk-riders come screaming out of the dark.",
+        "effects": [
+          {
+            "type": "factionStat",
+            "faction": "steppe_khural",
+            "stat": "feud",
+            "amount": 10
+          },
+          {
+            "type": "reputation",
+            "faction": "skyhawk_clan",
+            "amount": -400
+          },
+          {
+            "type": "startEncounter",
+            "encounter": "st_rm_raid_fight"
+          }
+        ]
+      },
+      {
+        "label": "Raid the Ashgrass herd",
+        "text": "The Ashgrass guards wake late, and fight hard.",
+        "effects": [
+          {
+            "type": "factionStat",
+            "faction": "steppe_khural",
+            "stat": "feud",
+            "amount": 10
+          },
+          {
+            "type": "reputation",
+            "faction": "ashgrass_clan",
+            "amount": -400
+          },
+          {
+            "type": "startEncounter",
+            "encounter": "st_rm_raid_fight"
+          }
+        ]
+      },
+      {
+        "label": "Talk Orhun into a counting-raid",
+        "text": "Count the herd, touch the herd-stallion and ride away: the old way, a raid with no theft. Orhun looks at {leader} strangely, then laughs.",
+        "effects": [
+          {
+            "type": "factionStat",
+            "faction": "steppe_khural",
+            "stat": "feud",
+            "amount": 2
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ],
+        "conditions": [
+          {
+            "type": "reputation",
+            "faction": "redmane_clan",
+            "min": 1000
+          }
+        ]
+      }
+    ],
+    "npc": "warcaptain_orhun"
+  },
+  {
+    "id": "st_rm_raid_fight",
+    "type": "battle",
+    "icon": "🌙",
+    "text": "Riders out of the dark.",
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The herd runs for the Redmane lines."
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          15,
+          30
+        ]
+      }
+    ],
+    "fixed": true,
+    "monsters": [
+      {
+        "id": "st_clan_outrider",
+        "count": 1
+      },
+      {
+        "id": "st_horse_archer",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "st_rm_long_race",
+    "type": "storyChallenge",
+    "name": "The Clan Race",
+    "icon": "🏁",
+    "text": "Twenty riders, thirty miles out to a cairn and back. The Skyhawk riders have light horses; the Ashgrass riders know every gully; everyone cheats.",
+    "goal": {
+      "successes": 3,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "st_rm_long_race_1",
+        "name": "Get off the line fast",
+        "label": "Get off the line fast",
+        "attribute": "agility",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "The drum, and the line explodes.",
+        "onSuccess": {
+          "text": "Clear of the pack."
+        },
+        "onFailure": {
+          "text": "Boxed in, and dust in the eyes."
+        }
+      },
+      {
+        "id": "st_rm_long_race_2",
+        "name": "Pace the horse",
+        "label": "Pace the horse",
+        "attribute": "wisdom",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Too fast and it dies under you.",
+        "onSuccess": {
+          "text": "Steady, saving it."
+        },
+        "onFailure": {
+          "text": "Blown before the cairn."
+        }
+      },
+      {
+        "id": "st_rm_long_race_3",
+        "name": "Dodge the cheats",
+        "label": "Dodge the cheats",
+        "attribute": "perception",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "A rope across the trail, a whip at the eyes.",
+        "onSuccess": {
+          "text": "Ducked, and away."
+        },
+        "onFailure": {
+          "text": "A rider barges and nearly unseats {leader}."
+        }
+      },
+      {
+        "id": "st_rm_long_race_4",
+        "name": "The last mile",
+        "label": "The last mile",
+        "attribute": "constitution",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Everything aches.",
+        "onSuccess": {
+          "text": "First across the line by a head!"
+        },
+        "onFailure": {
+          "text": "Third, and the camp groans."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            5,
+            12
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "st_rm_champion_fight",
+    "type": "battle",
+    "icon": "🏆",
+    "text": "The ring of red felt, the drums, the whole camp shouting. Kasar the Champion rides in on a black war horse and salutes with his lance.",
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "Kasar goes down, laughing, and the camp goes wild."
+      }
+    ],
+    "fixed": true,
+    "monsters": [
+      {
+        "id": "st_redmane_champion",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "st_sh_cliff_climb",
+    "type": "storyChallenge",
+    "name": "The High Nests",
+    "icon": "🧗",
+    "text": "The Hawk Cliffs go straight up from the Downs for six hundred feet, streaked white with droppings. At the top, the rocs.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "st_sh_cliff_climb_1",
+        "name": "Find the holds",
+        "label": "Find the holds",
+        "attribute": "perception",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "The old Skyhawk pegs are still here, if you can see them.",
+        "onSuccess": {
+          "text": "Peg by peg."
+        },
+        "onFailure": {
+          "text": "A peg pulls out."
+        }
+      },
+      {
+        "id": "st_sh_cliff_climb_2",
+        "name": "Climb",
+        "label": "Climb",
+        "attribute": "strength",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Hand over hand.",
+        "onSuccess": {
+          "text": "Up, and up."
+        },
+        "onFailure": {
+          "text": "Arms like water, and a long slide."
+        }
+      },
+      {
+        "id": "st_sh_cliff_climb_3",
+        "name": "Face the roc",
+        "label": "Face the roc",
+        "attribute": "charisma",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "An old roc puts her head out of the nest, beak open.",
+        "onSuccess": {
+          "text": "She looks a long time, then lets {leader} take a moulted feather."
+        },
+        "onFailure": {
+          "text": "She screams and lunges."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        },
+        {
+          "type": "giveItem",
+          "item": "roc_feather",
+          "count": 2
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            10,
+            20
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "st_sh_egg_quarry",
+    "type": "story",
+    "icon": "🥚",
+    "text": "At the quarry's edge a crew of Chainwright labourers and hired scavengers sit round a crate packed with straw. In the straw: a roc egg as big as a barrel.",
+    "choices": [
+      {
+        "label": "Take it by force",
+        "text": "The crew grab their picks.",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "st_sh_egg_fight"
+          }
+        ]
+      },
+      {
+        "label": "Buy it (80 gold)",
+        "text": "The crew boss bites every coin.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 80
+          },
+          {
+            "type": "giveItem",
+            "item": "st_roc_egg",
+            "count": 1
+          }
+        ],
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 80
+          }
+        ]
+      },
+      {
+        "label": "Tell them whose egg it is",
+        "text": "\"Skyhawk?\" The boss goes pale. \"Nobody said. Take it. And tell them it wasn't us.\"",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "st_roc_egg",
+            "count": 1
+          }
+        ],
+        "conditions": [
+          {
+            "type": "reputation",
+            "faction": "skyhawk_clan",
+            "min": 1000
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "st_sh_egg_fight",
+    "type": "battle",
+    "icon": "⛏️",
+    "text": "Picks and hooks.",
+    "onVictory": [
+      {
+        "type": "giveItem",
+        "item": "st_roc_egg",
+        "count": 1
+      },
+      {
+        "type": "text",
+        "text": "The egg is safe, and warm."
+      }
+    ],
+    "fixed": true,
+    "monsters": [
+      {
+        "id": "st_claim_jumper",
+        "count": 1
+      },
+      {
+        "id": "st_scavenger",
+        "count": 2
+      }
+    ]
+  },
+  {
+    "id": "st_sh_hawk_trial",
+    "type": "storyChallenge",
+    "name": "The Falconer's Trial",
+    "icon": "🪶",
+    "text": "A wild steppe hawk hunts the Downs from a lightning-split tree. Trap it, man it, fly it.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "st_sh_hawk_trial_1",
+        "name": "Set the trap",
+        "label": "Set the trap",
+        "attribute": "intelligence",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "A net, a pigeon, patience.",
+        "onSuccess": {
+          "text": "The hawk takes the bait."
+        },
+        "onFailure": {
+          "text": "It takes the pigeon and is gone."
+        }
+      },
+      {
+        "id": "st_sh_hawk_trial_2",
+        "name": "Man the hawk",
+        "label": "Man the hawk",
+        "attribute": "wisdom",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "A night and a day of holding it on the glove, without sleep.",
+        "onSuccess": {
+          "text": "By dawn it eats from {leader}'s hand."
+        },
+        "onFailure": {
+          "text": "It bates and bates and won't settle."
+        }
+      },
+      {
+        "id": "st_sh_hawk_trial_3",
+        "name": "Fly it free",
+        "label": "Fly it free",
+        "attribute": "charisma",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Off the glove, and will it come back?",
+        "onSuccess": {
+          "text": "It circles, stoops, and comes back to the glove."
+        },
+        "onFailure": {
+          "text": "It flies, and the sky is empty for a long time."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            2,
+            6
+          ]
+        },
+        {
+          "type": "text",
+          "text": "The hawk is gone. There will be others."
+        }
+      ]
+    }
+  },
+  {
+    "id": "st_sh_cut_cable",
+    "type": "story",
+    "icon": "✂️",
+    "text": "Where the great chain meets the isle, a dozen steel anchor-cables fan out into the rock, humming. A Chainwright guard dozes on a crate.",
+    "choices": [
+      {
+        "label": "Saw through a cable (1 TU)",
+        "text": "It takes an hour, and when it parts it whips across the rock like a living thing. The isle lurches, very slightly. Below, in Tether Town, someone starts ringing a bell.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "factionStat",
+            "faction": "chainwrights",
+            "stat": "tether",
+            "amount": -1
+          },
+          {
+            "type": "reputation",
+            "faction": "chainwrights",
+            "amount": -1500
+          },
+          {
+            "type": "setFlag",
+            "flag": "st_cut_cable"
+          }
+        ]
+      },
+      {
+        "label": "Not yet"
+      }
+    ]
+  },
+  {
+    "id": "st_ag_spring_burn",
+    "type": "storyChallenge",
+    "name": "The Spring Burn",
+    "icon": "🔥",
+    "text": "A line of Ashgrass herders with torches walks the dead winter grass. The wind is from the west. The river is to the east. Good. Probably.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "st_ag_spring_burn_1",
+        "name": "Light the line",
+        "label": "Light the line",
+        "attribute": "dexterity",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "All at once, all in a row.",
+        "onSuccess": {
+          "text": "A clean line of fire."
+        },
+        "onFailure": {
+          "text": "Patchy: some of it won't catch."
+        }
+      },
+      {
+        "id": "st_ag_spring_burn_2",
+        "name": "Watch the wind",
+        "label": "Watch the wind",
+        "attribute": "perception",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "It changes, a little.",
+        "onSuccess": {
+          "text": "Spotted in time: the herders move the line."
+        },
+        "onFailure": {
+          "text": "A tongue of fire runs off south."
+        }
+      },
+      {
+        "id": "st_ag_spring_burn_3",
+        "name": "Beat out the strays",
+        "label": "Beat out the strays",
+        "attribute": "constitution",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Wet hides and shovels.",
+        "onSuccess": {
+          "text": "Out, every one."
+        },
+        "onFailure": {
+          "text": "One gets away into the long grass."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        },
+        {
+          "type": "rollLoot",
+          "table": "st_steppe_herbs"
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            8,
+            16
+          ]
+        },
+        {
+          "type": "startEncounter",
+          "encounter": "st_grassburner_wakes"
+        }
+      ]
+    }
+  },
+  {
+    "id": "st_ag_smoke_dream",
+    "type": "story",
+    "icon": "💭",
+    "text": "In Bokh's tent the smoke of burned grass is thick and sweet. The drum starts. Then the tent is gone, and {leader} is falling up into a sky full of bones that turn, slowly, toward each other, and somewhere a vast voice is screaming with the pain of it.",
+    "choices": [
+      {
+        "label": "Look closer",
+        "text": "Among the bones, small and black and very busy, something is eating.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 1
+          }
+        ]
+      }
+    ],
+    "npc": "elder_bokh"
+  },
+  {
+    "id": "st_ag_herd_drive",
+    "type": "storyChallenge",
+    "name": "The Herd Drive",
+    "icon": "🐃",
+    "text": "Three thousand head of Ashgrass cattle and horses, strung out for miles across the Grass Sea.",
+    "goal": {
+      "successes": 3,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "st_ag_herd_drive_1",
+        "name": "Keep them moving",
+        "label": "Keep them moving",
+        "attribute": "charisma",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Whistles, shouts and a lot of riding.",
+        "onSuccess": {
+          "text": "The herd flows on."
+        },
+        "onFailure": {
+          "text": "A bunch breaks away into the long grass."
+        }
+      },
+      {
+        "id": "st_ag_herd_drive_2",
+        "name": "Spot the lions",
+        "label": "Spot the lions",
+        "attribute": "perception",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "The grass moves against the wind.",
+        "onSuccess": {
+          "text": "Driven off before they strike."
+        },
+        "onFailure": {
+          "text": "A cow goes down screaming."
+        }
+      },
+      {
+        "id": "st_ag_herd_drive_3",
+        "name": "Cross the river",
+        "label": "Cross the river",
+        "attribute": "strength",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Brown water, a steep bank.",
+        "onSuccess": {
+          "text": "Across, every head."
+        },
+        "onFailure": {
+          "text": "Calves swept away."
+        }
+      },
+      {
+        "id": "st_ag_herd_drive_4",
+        "name": "See off the rustlers",
+        "label": "See off the rustlers",
+        "attribute": "agility",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Riders on the ridge.",
+        "onSuccess": {
+          "text": "They think better of it."
+        },
+        "onFailure": {
+          "text": "They cut out a dozen horses and ride."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        },
+        {
+          "type": "giveItem",
+          "item": "kumis",
+          "count": 3
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            8,
+            14
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "st_ag_sacred_burn",
+    "type": "story",
+    "icon": "🔥",
+    "text": "At night the Ashgrass light a ring of fire on a hill and stand round it, singing. Bokh walks into the middle and beckons. In the smoke he speaks with another voice: \"Bone calls to bone and the sky-father mends. But the wind that eats the dead has not fallen with him. It wears your friends' faces. Watch the ones who smile.\"",
+    "choices": [
+      {
+        "label": "Walk through the fire",
+        "text": "It burns, and then it doesn't.",
+        "effects": [
+          {
+            "type": "hurt",
+            "amount": [
+              5,
+              10
+            ]
+          },
+          {
+            "type": "giveXp",
+            "scale": 1
+          }
+        ]
+      }
+    ],
+    "npc": "elder_bokh"
+  },
+  {
+    "id": "st_grassburner_wakes",
+    "type": "battle",
+    "icon": "🔥",
+    "text": "The runaway fire gathers itself into a shape: a towering figure of burning grass with ember eyes. The Grassburner.",
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The Grassburner collapses into smoke and ash, and the fire dies with it."
+      },
+      {
+        "type": "giveItem",
+        "item": "st_ember_heart",
+        "count": 1
+      }
+    ],
+    "fixed": true,
+    "monsters": [
+      {
+        "id": "st_grassburner",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "st_penance_trial_redmane",
+    "type": "storyChallenge",
+    "name": "Judgement of the Redmane",
+    "icon": "⚖️",
+    "text": "In the circle of stones the Redmane elders sit in a row, and every one of them has lost someone to {party}'s friends.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "st_penance_trial_redmane_1",
+        "name": "Speak for the party",
+        "label": "Speak for the party",
+        "attribute": "charisma",
+        "difficulty": "extreme",
+        "who": "choose",
+        "text": "Say why the party deserves a second chance.",
+        "onSuccess": {
+          "text": "They listen."
+        },
+        "onFailure": {
+          "text": "They turn their faces away."
+        }
+      },
+      {
+        "id": "st_penance_trial_redmane_2",
+        "name": "Answer the hard questions",
+        "label": "Answer the hard questions",
+        "attribute": "wisdom",
+        "difficulty": "extreme",
+        "who": "choose",
+        "text": "\"Why did you ride against us?\"",
+        "onSuccess": {
+          "text": "An honest answer, and they nod."
+        },
+        "onFailure": {
+          "text": "The answer sounds like an excuse."
+        }
+      },
+      {
+        "id": "st_penance_trial_redmane_3",
+        "name": "Bear the insults",
+        "label": "Bear the insults",
+        "attribute": "constitution",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "They spit. They shout. A rider throws a cup.",
+        "onSuccess": {
+          "text": "Not a flinch."
+        },
+        "onFailure": {
+          "text": "{Leader} answers back, hot."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "text",
+          "text": "The elders rise and walk away. Another night, perhaps."
+        }
+      ]
+    },
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "st_penance_redmane",
+        "status": "active"
+      }
+    ]
+  },
+  {
+    "id": "st_penance_trial_skyhawk",
+    "type": "storyChallenge",
+    "name": "Judgement of the Skyhawk",
+    "icon": "⚖️",
+    "text": "In the circle of stones the Skyhawk elders sit in a row, and every one of them has lost someone to {party}'s friends.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "st_penance_trial_skyhawk_1",
+        "name": "Speak for the party",
+        "label": "Speak for the party",
+        "attribute": "charisma",
+        "difficulty": "extreme",
+        "who": "choose",
+        "text": "Say why the party deserves a second chance.",
+        "onSuccess": {
+          "text": "They listen."
+        },
+        "onFailure": {
+          "text": "They turn their faces away."
+        }
+      },
+      {
+        "id": "st_penance_trial_skyhawk_2",
+        "name": "Answer the hard questions",
+        "label": "Answer the hard questions",
+        "attribute": "wisdom",
+        "difficulty": "extreme",
+        "who": "choose",
+        "text": "\"Why did you ride against us?\"",
+        "onSuccess": {
+          "text": "An honest answer, and they nod."
+        },
+        "onFailure": {
+          "text": "The answer sounds like an excuse."
+        }
+      },
+      {
+        "id": "st_penance_trial_skyhawk_3",
+        "name": "Bear the insults",
+        "label": "Bear the insults",
+        "attribute": "constitution",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "They spit. They shout. A rider throws a cup.",
+        "onSuccess": {
+          "text": "Not a flinch."
+        },
+        "onFailure": {
+          "text": "{Leader} answers back, hot."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "text",
+          "text": "The elders rise and walk away. Another night, perhaps."
+        }
+      ]
+    },
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "st_penance_skyhawk",
+        "status": "active"
+      }
+    ]
+  },
+  {
+    "id": "st_penance_trial_ashgrass",
+    "type": "storyChallenge",
+    "name": "Judgement of the Ashgrass",
+    "icon": "⚖️",
+    "text": "In the circle of stones the Ashgrass elders sit in a row, and every one of them has lost someone to {party}'s friends.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "st_penance_trial_ashgrass_1",
+        "name": "Speak for the party",
+        "label": "Speak for the party",
+        "attribute": "charisma",
+        "difficulty": "extreme",
+        "who": "choose",
+        "text": "Say why the party deserves a second chance.",
+        "onSuccess": {
+          "text": "They listen."
+        },
+        "onFailure": {
+          "text": "They turn their faces away."
+        }
+      },
+      {
+        "id": "st_penance_trial_ashgrass_2",
+        "name": "Answer the hard questions",
+        "label": "Answer the hard questions",
+        "attribute": "wisdom",
+        "difficulty": "extreme",
+        "who": "choose",
+        "text": "\"Why did you ride against us?\"",
+        "onSuccess": {
+          "text": "An honest answer, and they nod."
+        },
+        "onFailure": {
+          "text": "The answer sounds like an excuse."
+        }
+      },
+      {
+        "id": "st_penance_trial_ashgrass_3",
+        "name": "Bear the insults",
+        "label": "Bear the insults",
+        "attribute": "constitution",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "They spit. They shout. A rider throws a cup.",
+        "onSuccess": {
+          "text": "Not a flinch."
+        },
+        "onFailure": {
+          "text": "{Leader} answers back, hot."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "text",
+          "text": "The elders rise and walk away. Another night, perhaps."
+        }
+      ]
+    },
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "st_penance_ashgrass",
+        "status": "active"
+      }
+    ]
+  },
+  {
+    "id": "st_redmane_raiders",
+    "type": "battle",
+    "icon": "⚔️",
+    "text": "Redmane riders come over the rise at the gallop, bows drawn: the clan has named {party} enemy.",
+    "mobTable": [
+      "st_clan_riders"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The Redmane riders scatter, leaving their dead."
+      },
+      {
+        "type": "factionStat",
+        "faction": "steppe_khural",
+        "stat": "feud",
+        "amount": 1
+      }
+    ]
+  },
+  {
+    "id": "st_skyhawk_raiders",
+    "type": "battle",
+    "icon": "⚔️",
+    "text": "Skyhawk riders come over the rise at the gallop, bows drawn: the clan has named {party} enemy.",
+    "mobTable": [
+      "st_clan_riders"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The Skyhawk riders scatter, leaving their dead."
+      },
+      {
+        "type": "factionStat",
+        "faction": "steppe_khural",
+        "stat": "feud",
+        "amount": 1
+      }
+    ]
+  },
+  {
+    "id": "st_ashgrass_raiders",
+    "type": "battle",
+    "icon": "⚔️",
+    "text": "Ashgrass riders come over the rise at the gallop, bows drawn: the clan has named {party} enemy.",
+    "mobTable": [
+      "st_clan_riders"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The Ashgrass riders scatter, leaving their dead."
+      },
+      {
+        "type": "factionStat",
+        "faction": "steppe_khural",
+        "stat": "feud",
+        "amount": 1
+      }
+    ]
+  },
+  {
+    "id": "st_gs_hunters",
+    "type": "battle",
+    "icon": "🦁",
+    "text": "A ripple in the grass, and another, closing in from both sides.",
+    "mobTable": [
+      "st_steppe_hunters"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The grass closes over the dead."
+      }
+    ]
+  },
+  {
+    "id": "st_gs_herds",
+    "type": "battle",
+    "icon": "🐂",
+    "text": "A bull aurochs lowers its head and comes through the grass like a ship through the sea.",
+    "mobTable": [
+      "st_steppe_herds"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The herd thunders off."
+      }
+    ]
+  },
+  {
+    "id": "st_gs_outlaws",
+    "type": "battle",
+    "icon": "🪢",
+    "text": "Clanless riders, outlaws and horse-thieves, come out of the long grass to take {party}'s horses and everything else.",
+    "mobTable": [
+      "st_clan_riders"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The outlaws scatter."
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          8,
+          20
+        ]
+      }
+    ]
+  },
+  {
+    "id": "st_gs_forage",
+    "type": "story",
+    "icon": "🥕",
+    "text": "A sunny hollow where skyroot and wild berries grow in the shelter of the tall grass.",
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "foraging",
+        "table": "st_steppe_forage",
+        "level": 14,
+        "text": "{Leader} forages in the hollow"
+      }
+    ]
+  },
+  {
+    "id": "st_gs_herbs",
+    "type": "story",
+    "icon": "🌿",
+    "text": "A river-bend thick with windwhistle, feverfew and the fire-grass the Ashgrass sow.",
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "herbalism",
+        "table": "st_grass_herbs",
+        "level": 15,
+        "text": "{Leader} gathers herbs along the bend"
+      }
+    ]
+  },
+  {
+    "id": "st_gs_carcass",
+    "type": "story",
+    "icon": "🦴",
+    "text": "A fresh kill, abandoned by the lions when something bigger came by. Vultures are already circling.",
+    "choices": [
+      {
+        "label": "Take what's worth taking (1 TU)",
+        "text": "Hide and horn, before the vultures land.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "rollLoot",
+            "table": "st_grass_hides"
+          }
+        ]
+      },
+      {
+        "label": "Leave it to the birds"
+      }
+    ]
+  },
+  {
+    "id": "st_gs_stampede",
+    "type": "storyChallenge",
+    "name": "Stampede!",
+    "icon": "🐃",
+    "text": "The ground shakes, then roars. A herd of thousands breaks over the rise, panicked by something, and {party} is right in its path.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "st_gs_stampede_fly",
+        "type": "decision",
+        "name": "Take to the air?",
+        "conditions": [
+          {
+            "type": "flying",
+            "all": true
+          }
+        ],
+        "text": "The whole party has wings under it. It could just fly past this, though it would find nothing on the way.",
+        "options": [
+          {
+            "label": "🪽 Fly past it",
+            "text": "The fliers lift the party above the stampede, and the herd thunders by beneath.",
+            "next": "flown_past"
+          },
+          {
+            "label": "Take it on foot"
+          }
+        ]
+      },
+      {
+        "id": "st_gs_stampede_1",
+        "name": "Run for the river-bank",
+        "label": "Run for the river-bank",
+        "attribute": "agility",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Sideways, flat out.",
+        "onSuccess": {
+          "text": "Over the bank as the herd thunders past."
+        },
+        "onFailure": {
+          "text": "Too slow."
+        }
+      },
+      {
+        "id": "st_gs_stampede_2",
+        "name": "Split the herd",
+        "label": "Split the herd",
+        "attribute": "charisma",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Shout, wave, stand firm and pray.",
+        "onSuccess": {
+          "text": "The herd parts round {party} like water round a rock."
+        },
+        "onFailure": {
+          "text": "It doesn't part."
+        }
+      },
+      {
+        "id": "st_gs_stampede_3",
+        "name": "Find a boulder",
+        "label": "Find a boulder",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "There must be something solid.",
+        "onSuccess": {
+          "text": "A lone standing stone; the herd flows round it."
+        },
+        "onFailure": {
+          "text": "Nothing but grass."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        },
+        {
+          "type": "giveItem",
+          "item": "st_aurochs_horn",
+          "count": 1
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            12,
+            22
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "st_gs_tall_grass",
+    "type": "storyChallenge",
+    "name": "Lost in the Grass Sea",
+    "icon": "🌾",
+    "text": "The grass is taller than a rider here, and it closes behind like water. Every way looks the same.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "st_gs_tall_grass_1",
+        "name": "Stand on the saddle and look",
+        "label": "Stand on the saddle and look",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Above the grass, the world comes back.",
+        "onSuccess": {
+          "text": "There: a camp-smoke, and the way."
+        },
+        "onFailure": {
+          "text": "Only grass, to the end of the world."
+        }
+      },
+      {
+        "id": "st_gs_tall_grass_2",
+        "name": "Follow the wind",
+        "label": "Follow the wind",
+        "attribute": "wisdom",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "The wind is always from the west here.",
+        "onSuccess": {
+          "text": "East, then, and out."
+        },
+        "onFailure": {
+          "text": "The wind has changed."
+        }
+      },
+      {
+        "id": "st_gs_tall_grass_3",
+        "name": "Trust the horse",
+        "label": "Trust the horse",
+        "attribute": "charisma",
+        "difficulty": "easy",
+        "who": "choose",
+        "text": "Horses know.",
+        "onSuccess": {
+          "text": "It finds a game trail out."
+        },
+        "onFailure": {
+          "text": "It finds a patch of good grass and stops."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        },
+        {
+          "type": "rollLoot",
+          "table": "st_steppe_forage"
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "spendTu",
+          "amount": 2
+        },
+        {
+          "type": "text",
+          "text": "Hours later {party} comes out of the grass, scratched and thirsty."
+        }
+      ]
+    }
+  },
+  {
+    "id": "st_gs_herders",
+    "type": "story",
+    "icon": "🧑‍🌾",
+    "text": "A family of herders is moving their yurts on ox-carts, children riding on the felt bundles. The grandmother waves {party} over to the fire.",
+    "choices": [
+      {
+        "label": "Share their meal",
+        "text": "Mutton, kumis and gossip about every clan on the steppe.",
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 0.4
+          },
+          {
+            "type": "giveItem",
+            "item": "kumis",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "label": "Help them across the river (1 TU)",
+        "text": "The oxen don't want to swim. Everyone gets wet.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "steppe_khural",
+            "amount": 60
+          },
+          {
+            "type": "factionStat",
+            "faction": "steppe_khural",
+            "stat": "feud",
+            "amount": -1
+          }
+        ]
+      },
+      {
+        "label": "Ride on"
+      }
+    ]
+  },
+  {
+    "id": "st_gs_foal",
+    "type": "story",
+    "icon": "🐴",
+    "text": "A foal stands alone by its dead mother in the grass, legs splayed, crying.",
+    "choices": [
+      {
+        "label": "Take it to the herders",
+        "text": "A clan herder takes it gratefully: \"We will raise it for you.\"",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "steppe_khural",
+            "amount": 50
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Leave it",
+        "text": "The crying follows {party} for a long way."
+      }
+    ]
+  },
+  {
+    "id": "st_gs_kurgan",
+    "type": "story",
+    "icon": "⛰️",
+    "text": "A great grassy burial mound, a kurgan, older than the clans, crowned with a stone figure holding a cup.",
+    "choices": [
+      {
+        "label": "Pour out a little kumis",
+        "text": "The old custom. The wind drops for a moment.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "kumis",
+            "count": 1
+          },
+          {
+            "type": "addBuff",
+            "buff": "st_cairn_luck",
+            "party": true
+          }
+        ],
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "kumis"
+          }
+        ]
+      },
+      {
+        "label": "Dig into the side (2 TU)",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 2
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 2,
+                "text": "Bronze and bone, and a gold plaque of a horse.",
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "st_kurgan_goods"
+                  },
+                  {
+                    "type": "factionStat",
+                    "faction": "steppe_khural",
+                    "stat": "feud",
+                    "amount": 1
+                  },
+                  {
+                    "type": "reputation",
+                    "faction": "steppe_khural",
+                    "amount": -100
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "Something in the mound does not want to be disturbed.",
+                "effects": [
+                  {
+                    "type": "startEncounter",
+                    "encounter": "st_gs_kurgan_guard"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave the dead their sleep"
+      }
+    ]
+  },
+  {
+    "id": "st_gs_race",
+    "type": "story",
+    "icon": "🏇",
+    "text": "Two young riders from different clans are racing their horses through the grass, shouting insults at each other.",
+    "choices": [
+      {
+        "label": "Race them",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 1,
+                "text": "{Leader} wins by a nose, and both of them laugh.",
+                "effects": [
+                  {
+                    "type": "giveXp",
+                    "scale": 0.5
+                  },
+                  {
+                    "type": "factionStat",
+                    "faction": "steppe_khural",
+                    "stat": "feud",
+                    "amount": -1
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "Left in the dust. They laugh even more.",
+                "effects": [
+                  {
+                    "type": "giveXp",
+                    "scale": 0.5
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "conditions": [
+          {
+            "type": "riding"
+          }
+        ]
+      },
+      {
+        "label": "Cheer them on"
+      },
+      {
+        "label": "Ride on"
+      }
+    ]
+  },
+  {
+    "id": "st_gs_isle_rain",
+    "type": "story",
+    "icon": "🌧️",
+    "text": "An isle's shadow passes over, and with it a warm rain falling from the waterfalls at its edge. The grass seems to grow as {party} watches.",
+    "choices": [
+      {
+        "label": "Stand in the rain",
+        "text": "It tastes faintly of iron and lightning.",
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 0.3
+          },
+          {
+            "type": "addBuff",
+            "buff": "st_sky_wonder",
+            "party": true
+          }
+        ]
+      },
+      {
+        "label": "Shelter and wait"
+      }
+    ]
+  },
+  {
+    "id": "st_gs_camp",
+    "type": "story",
+    "icon": "⛺",
+    "text": "A low rise with a ring of old clan fire-stones, the grass beaten flat by a hundred camps.",
+    "choices": [
+      {
+        "label": "Make camp (2 TU)",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 2
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 4,
+                "text": "{Party} sleeps well under an enormous sky and wakes rested.",
+                "effects": [
+                  {
+                    "type": "heal",
+                    "fraction": 0.6
+                  },
+                  {
+                    "type": "addBuff",
+                    "buff": "st_slept_under_sky",
+                    "party": true
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "Something finds the camp in the night.",
+                "effects": [
+                  {
+                    "type": "heal",
+                    "fraction": 0.3
+                  },
+                  {
+                    "type": "startEncounter",
+                    "encounter": "st_gs_night_visit"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "A short rest",
+        "text": "{Party} sits a while out of the wind, catches a breath, and moves on.",
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 0.2
+          }
+        ]
+      },
+      {
+        "label": "Keep moving"
+      }
+    ]
+  },
+  {
+    "id": "st_gs_cache",
+    "type": "story",
+    "icon": "🎒",
+    "text": "A horse-thief's cache under a thorn bush: saddlebags tied shut with a clan cord.",
+    "choices": [
+      {
+        "label": "Dig it out (1 TU)",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "st_thief_cache"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "A snake is sleeping in the saddlebags.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      6,
+                      12
+                    ],
+                    "damageType": "piercing"
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "st_thief_cache"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave it be"
+      }
+    ]
+  },
+  {
+    "id": "st_gs_balbal",
+    "type": "story",
+    "icon": "🗿",
+    "text": "A row of carved stone figures, balbals, each holding a cup to its belly, facing east toward the sunrise and the isles.",
+    "choices": [
+      {
+        "label": "Read the stones",
+        "text": "Each balbal marks an enemy killed by a hero buried nearby. One of them is not a man: it's a vast bird, wings spread, with a cup of its own.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Ride on"
+      }
+    ]
+  },
+  {
+    "id": "st_gs_night_visit",
+    "type": "battle",
+    "icon": "🌙",
+    "text": "Horse-thieves, after {party}'s mounts.",
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The thieves ride off empty-handed."
+      }
+    ],
+    "fixed": true,
+    "monsters": [
+      {
+        "id": "st_horse_thief",
+        "count": 2
+      }
+    ]
+  },
+  {
+    "id": "st_gs_kurgan_guard",
+    "type": "battle",
+    "icon": "💀",
+    "text": "The mound opens, and a dead rider climbs out on the bones of its horse.",
+    "onVictory": [
+      {
+        "type": "rollLoot",
+        "table": "st_kurgan_goods"
+      }
+    ],
+    "fixed": true,
+    "monsters": [
+      {
+        "id": "st_clan_lancer",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "st_path_horse_fair",
+    "type": "path",
+    "to": "st_horse_fair",
+    "text": "Smoke and noise ahead: a hundred tents, a thousand horses, and a crowd from every clan. The Horse Fair."
+  },
+  {
+    "id": "st_path_redmane_gs",
+    "type": "path",
+    "to": "st_redmane_camp",
+    "text": "Red felt yurts on the horizon, and the long red banners of the Redmane: their camp, this season."
+  },
+  {
+    "id": "st_path_ashgrass_gs",
+    "type": "path",
+    "to": "st_ashgrass_camp",
+    "text": "A camp ringed with black, burned ground: the Ashgrass, this season."
+  },
+  {
+    "id": "st_td_storm",
+    "type": "battle",
+    "icon": "🌩️",
+    "text": "The permanent storm over the Downs reaches down with a hand of wind and lightning.",
+    "mobTable": [
+      "st_storm_spirits"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The storm draws back into the cloud, grumbling."
+      }
+    ]
+  },
+  {
+    "id": "st_td_sky",
+    "type": "battle",
+    "icon": "🦅",
+    "text": "Something drops out of the cloud onto {party}.",
+    "mobTable": [
+      "st_sky_beasts"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "Feathers drift down with the rain."
+      }
+    ]
+  },
+  {
+    "id": "st_td_hunters",
+    "type": "battle",
+    "icon": "🐆",
+    "text": "Hunters that use the thunder to cover their approach.",
+    "mobTable": [
+      "st_steppe_hunters"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The hunters lie still in the wet grass."
+      }
+    ]
+  },
+  {
+    "id": "st_td_ley",
+    "type": "story",
+    "icon": "✨",
+    "text": "A hilltop where lightning has struck so often the ground is fused to glass and crawls with static.",
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "ley_draining",
+        "table": "st_downs_ley",
+        "level": 15,
+        "text": "{Leader} draws on the strike-glass"
+      }
+    ]
+  },
+  {
+    "id": "st_td_herbs",
+    "type": "story",
+    "icon": "🍄",
+    "text": "A lightning-scarred slope covered in thundercap mushrooms.",
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "herbalism",
+        "table": "st_downs_herbs",
+        "level": 15,
+        "text": "{Leader} gathers the mushrooms"
+      }
+    ]
+  },
+  {
+    "id": "st_td_ore",
+    "type": "story",
+    "icon": "⛏️",
+    "text": "A bare rock face where the rain has washed out a seam of dark ore.",
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "mining",
+        "table": "st_downs_ore",
+        "level": 15,
+        "text": "{Leader} works the seam"
+      }
+    ]
+  },
+  {
+    "id": "st_td_strike",
+    "type": "storyChallenge",
+    "name": "Lightning Field",
+    "icon": "⚡",
+    "text": "The hair on every arm stands up. The air tastes of iron. Lightning is about to hit the hilltop, and {party} is on it.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "st_td_strike_fly",
+        "type": "decision",
+        "name": "Take to the air?",
+        "conditions": [
+          {
+            "type": "flying",
+            "all": true
+          }
+        ],
+        "text": "The whole party has wings under it. It could just fly past this, though it would find nothing on the way.",
+        "options": [
+          {
+            "label": "🪽 Fly past it",
+            "text": "The fliers bank away from the hilltop just before the bolt.",
+            "next": "flown_past"
+          },
+          {
+            "label": "Take it on foot"
+          }
+        ]
+      },
+      {
+        "id": "st_td_strike_1",
+        "name": "Get low and spread out",
+        "label": "Get low and spread out",
+        "attribute": "intelligence",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Away from each other, away from the top.",
+        "onSuccess": {
+          "text": "The bolt hits an empty rock."
+        },
+        "onFailure": {
+          "text": "Too slow."
+        }
+      },
+      {
+        "id": "st_td_strike_2",
+        "name": "Drop everything metal",
+        "label": "Drop everything metal",
+        "attribute": "wisdom",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Swords, buckles, pots.",
+        "onSuccess": {
+          "text": "The bolt hits the pile, not the party."
+        },
+        "onFailure": {
+          "text": "Not quick enough."
+        }
+      },
+      {
+        "id": "st_td_strike_3",
+        "name": "Run downhill",
+        "label": "Run downhill",
+        "attribute": "agility",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Now!",
+        "onSuccess": {
+          "text": "Down and clear."
+        },
+        "onFailure": {
+          "text": "The bolt hits ten yards behind, and the ground hits back."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        },
+        {
+          "type": "rollLoot",
+          "table": "st_downs_ley"
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            12,
+            22
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "st_td_flood",
+    "type": "storyChallenge",
+    "name": "Flash Flood",
+    "icon": "🌊",
+    "text": "A dry gully becomes a brown roaring river in the space of a breath.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "st_td_flood_1",
+        "name": "Climb out",
+        "label": "Climb out",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Up the bank, fast.",
+        "onSuccess": {
+          "text": "Out, and soaked."
+        },
+        "onFailure": {
+          "text": "The bank gives way."
+        }
+      },
+      {
+        "id": "st_td_flood_2",
+        "name": "Grab the packs",
+        "label": "Grab the packs",
+        "attribute": "dexterity",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Everything is floating away.",
+        "onSuccess": {
+          "text": "Most of it saved."
+        },
+        "onFailure": {
+          "text": "Rations, gone."
+        }
+      },
+      {
+        "id": "st_td_flood_3",
+        "name": "Find the ford",
+        "label": "Find the ford",
+        "attribute": "perception",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Somewhere it must be shallow.",
+        "onSuccess": {
+          "text": "A rock bar: across."
+        },
+        "onFailure": {
+          "text": "Deep water."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            8,
+            14
+          ]
+        },
+        {
+          "type": "takeItem",
+          "item": "trail_rations",
+          "count": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "st_td_lightning_tree_view",
+    "type": "story",
+    "icon": "🌳",
+    "text": "On the highest hill, a dead tree splits the sky: struck so often it glows faintly, and figures in feathered coats are dancing round it in the rain.",
+    "choices": [
+      {
+        "label": "Watch from a distance",
+        "text": "The Stormcallers dance until the lightning comes, and then they dance in it.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "st_td_hawk",
+    "type": "story",
+    "icon": "🦅",
+    "text": "A Skyhawk falconer sits on a rock in the rain with a hawk on her fist, watching the cloud.",
+    "choices": [
+      {
+        "label": "Ask what she's watching for",
+        "text": "\"Rocs. Poachers. Chainwrights.\" She spits. \"Same thing, mostly.\"",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Give her some rations",
+        "text": "\"Kind.\" She hands over a hawk-feather.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "trail_rations",
+            "count": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "skyhawk_clan",
+            "amount": 50
+          },
+          {
+            "type": "giveItem",
+            "item": "roc_feather",
+            "count": 1
+          }
+        ],
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "trail_rations"
+          }
+        ]
+      },
+      {
+        "label": "Ride on"
+      }
+    ]
+  },
+  {
+    "id": "st_td_glass",
+    "type": "story",
+    "icon": "🔮",
+    "text": "A lump of glass in the grass where lightning struck sand: a fulgurite, branching like a frozen root.",
+    "choices": [
+      {
+        "label": "Dig it out",
+        "text": "It comes out whole, and hums.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "charged_lodestone",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "label": "Leave it"
+      }
+    ]
+  },
+  {
+    "id": "st_td_updraft_view",
+    "type": "story",
+    "icon": "🌪️",
+    "text": "A column of wind roars up a gully toward the cloud, carrying leaves, birds and a startled sheep up out of sight.",
+    "choices": [
+      {
+        "label": "Watch it",
+        "text": "High above, an isle sails through the cloud, and the column reaches toward it.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Stay well clear"
+      }
+    ]
+  },
+  {
+    "id": "st_td_bones",
+    "type": "story",
+    "icon": "🦴",
+    "text": "The bones of a horse and rider, struck by lightning and left where they fell. The rider's saddlebags are still buckled.",
+    "choices": [
+      {
+        "label": "Open the saddlebags",
+        "effects": [
+          {
+            "type": "rollLoot",
+            "table": "st_thief_cache"
+          }
+        ]
+      },
+      {
+        "label": "Bury them (1 TU)",
+        "text": "{Party} raises a cairn. The rain stops while they work.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "addBuff",
+            "buff": "st_cairn_luck",
+            "party": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "st_td_camp",
+    "type": "story",
+    "icon": "⛺",
+    "text": "An overhang of rock out of the rain, with a dry floor and the remains of a hundred fires.",
+    "choices": [
+      {
+        "label": "Make camp (2 TU)",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 2
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 4,
+                "text": "{Party} sleeps well under an enormous sky and wakes rested.",
+                "effects": [
+                  {
+                    "type": "heal",
+                    "fraction": 0.6
+                  },
+                  {
+                    "type": "addBuff",
+                    "buff": "st_slept_under_sky",
+                    "party": true
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "Something finds the camp in the night.",
+                "effects": [
+                  {
+                    "type": "heal",
+                    "fraction": 0.3
+                  },
+                  {
+                    "type": "startEncounter",
+                    "encounter": "st_td_night_visit"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "A short rest",
+        "text": "{Party} sits a while out of the wind, catches a breath, and moves on.",
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 0.2
+          }
+        ]
+      },
+      {
+        "label": "Keep moving"
+      }
+    ]
+  },
+  {
+    "id": "st_td_cache",
+    "type": "story",
+    "icon": "🧰",
+    "text": "A poacher's cache wedged in a crack: harpoon heads, rope, and things taken from nests.",
+    "choices": [
+      {
+        "label": "Dig it out (1 TU)",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "st_poacher_cache"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "A harpoon-gun set as a trap goes off.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      6,
+                      12
+                    ],
+                    "damageType": "piercing"
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "st_poacher_cache"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave it be"
+      }
+    ]
+  },
+  {
+    "id": "st_td_cairn",
+    "type": "story",
+    "icon": "🗿",
+    "text": "A tall cairn on a hilltop, built of stones from every corner of the steppe: the Thunder Cairn, where all three clans once swore peace.",
+    "choices": [
+      {
+        "label": "Add a stone",
+        "text": "The old custom: a stone for peace.",
+        "effects": [
+          {
+            "type": "factionStat",
+            "faction": "steppe_khural",
+            "stat": "feud",
+            "amount": -1
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Read the carvings",
+        "text": "The names of a hundred peaces, and a hundred wars after them.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "st_td_night_visit",
+    "type": "battle",
+    "icon": "⚡",
+    "text": "In the night the storm comes looking for the camp.",
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "By dawn the storm has moved on."
+      }
+    ],
+    "fixed": true,
+    "monsters": [
+      {
+        "id": "st_ball_lightning",
+        "count": 2
+      }
+    ]
+  },
+  {
+    "id": "st_path_hawk_cliffs",
+    "type": "path",
+    "to": "st_hawk_cliffs",
+    "text": "White-streaked cliffs ahead, and hawks circling above them in their hundreds: the Hawk Cliffs, seat of the Skyhawk."
+  },
+  {
+    "id": "st_path_lightning_tree",
+    "type": "path",
+    "to": "st_lightning_tree",
+    "text": "The lightning-split tree on the highest hill, and the Stormcallers' camp around it."
+  },
+  {
+    "id": "st_ff_scavengers",
+    "type": "battle",
+    "icon": "⛏️",
+    "text": "A scavenger crew working a crater looks up, and reaches for its hooks.",
+    "mobTable": [
+      "st_skystone_scavengers"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The scavengers run, leaving their finds."
+      },
+      {
+        "type": "giveItem",
+        "item": "st_skystone_ore",
+        "count": 2
+      }
+    ]
+  },
+  {
+    "id": "st_ff_hunters",
+    "type": "battle",
+    "icon": "🐆",
+    "text": "Something has made its den in a crater wall.",
+    "mobTable": [
+      "st_steppe_hunters"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The den is empty now."
+      }
+    ]
+  },
+  {
+    "id": "st_ff_storm",
+    "type": "battle",
+    "icon": "🌩️",
+    "text": "The skystone in the craters calls the lightning down, and the lightning takes shape.",
+    "mobTable": [
+      "st_storm_spirits"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The air settles."
+      }
+    ]
+  },
+  {
+    "id": "st_ff_crater",
+    "type": "story",
+    "icon": "⛏️",
+    "text": "A fresh crater lined with grey skystone, still faintly warm.",
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "mining",
+        "table": "st_shard_field",
+        "level": 16,
+        "text": "{Leader} digs out the skystone"
+      }
+    ]
+  },
+  {
+    "id": "st_ff_herbs",
+    "type": "story",
+    "icon": "🌿",
+    "text": "Strange plants grow in the crater-soil: thundercap, and grey-leaved herbs nobody has a name for.",
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "herbalism",
+        "table": "st_downs_herbs",
+        "level": 15,
+        "text": "{Leader} gathers the herbs"
+      }
+    ]
+  },
+  {
+    "id": "st_ff_essence",
+    "type": "story",
+    "icon": "✨",
+    "text": "A crater where a storm spirit was grounded, still prickling with its essence.",
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "ley_draining",
+        "table": "st_storm_essences",
+        "level": 16,
+        "text": "{Leader} draws the essence out of the ground"
+      }
+    ]
+  },
+  {
+    "id": "st_ff_falling",
+    "type": "storyChallenge",
+    "name": "Falling Stones",
+    "icon": "☄️",
+    "text": "A shriek overhead: pieces of an isle are falling, and the Fields are where they land.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "st_ff_falling_fly",
+        "type": "decision",
+        "name": "Take to the air?",
+        "conditions": [
+          {
+            "type": "flying",
+            "all": true
+          }
+        ],
+        "text": "The whole party has wings under it. It could just fly past this, though it would find nothing on the way.",
+        "options": [
+          {
+            "label": "🪽 Fly past it",
+            "text": "The fliers climb above the falling stones and glide round them.",
+            "next": "flown_past"
+          },
+          {
+            "label": "Take it on foot"
+          }
+        ]
+      },
+      {
+        "id": "st_ff_falling_1",
+        "name": "Read where they'll fall",
+        "label": "Read where they'll fall",
+        "attribute": "perception",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Watch the sky.",
+        "onSuccess": {
+          "text": "Left! Then right!"
+        },
+        "onFailure": {
+          "text": "A stone lands right beside {leader}."
+        }
+      },
+      {
+        "id": "st_ff_falling_2",
+        "name": "Shelter in a crater wall",
+        "label": "Shelter in a crater wall",
+        "attribute": "intelligence",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Under the lip, quick.",
+        "onSuccess": {
+          "text": "Safe under the overhang."
+        },
+        "onFailure": {
+          "text": "The overhang falls in."
+        }
+      },
+      {
+        "id": "st_ff_falling_3",
+        "name": "Run",
+        "label": "Run",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Out of the Fields, now.",
+        "onSuccess": {
+          "text": "Clear."
+        },
+        "onFailure": {
+          "text": "Pelted."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        },
+        {
+          "type": "giveItem",
+          "item": "st_skystone_ore",
+          "count": 3
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            10,
+            20
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "st_ff_sinkhole",
+    "type": "storyChallenge",
+    "name": "The Crater Collapses",
+    "icon": "🕳️",
+    "text": "The crater floor gives way, and {party} slides toward a hole full of loose skystone.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "st_ff_sinkhole_1",
+        "name": "Grab something",
+        "label": "Grab something",
+        "attribute": "dexterity",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "A root, a rock, anything.",
+        "onSuccess": {
+          "text": "Caught!"
+        },
+        "onFailure": {
+          "text": "It comes away in the hand."
+        }
+      },
+      {
+        "id": "st_ff_sinkhole_2",
+        "name": "Climb out",
+        "label": "Climb out",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "The stone floats; use it.",
+        "onSuccess": {
+          "text": "Up on floating rocks, like stepping-stones."
+        },
+        "onFailure": {
+          "text": "Down further."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        },
+        {
+          "type": "giveItem",
+          "item": "st_skystone_ore",
+          "count": 2
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            8,
+            16
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "st_ff_quarry_crew",
+    "type": "story",
+    "icon": "👷",
+    "text": "A Chainwright quarry crew is hauling a skystone block on rollers. The block keeps trying to float away.",
+    "choices": [
+      {
+        "label": "Lend a hand (1 TU)",
+        "text": "Rope, sweat and a lot of swearing.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "chainwrights",
+            "amount": 60
+          },
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": [
+              10,
+              20
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Ask about the Foreman",
+        "text": "\"Hask? Keeps himself to himself. Keeps the ledger to himself.\" A labourer lowers his voice. \"Pays in odd coin, too.\"",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          },
+          {
+            "type": "setFlag",
+            "flag": "st_hask_rumour",
+            "days": 30
+          }
+        ]
+      },
+      {
+        "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "st_ff_shepherd",
+    "type": "story",
+    "icon": "🐑",
+    "text": "An Ashgrass shepherd is counting her flock, and counting again. \"Six gone in the night. No blood, no tracks. Just gone.\"",
+    "choices": [
+      {
+        "label": "Look for tracks",
+        "text": "No hoofprints, no pawprints. Only, on a rock, a long black feather.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "st_vulture_feather",
+            "count": 1
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Commiserate"
+      }
+    ]
+  },
+  {
+    "id": "st_ff_shard_fight",
+    "type": "story",
+    "icon": "🪨",
+    "text": "Two riders from different clans are arguing over a fallen chunk of skystone, hands on their swords.",
+    "choices": [
+      {
+        "label": "Split it fairly between them",
+        "text": "They grumble, and split it.",
+        "effects": [
+          {
+            "type": "factionStat",
+            "faction": "steppe_khural",
+            "stat": "feud",
+            "amount": -2
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Claim it yourself",
+        "text": "They stop arguing with each other, and start arguing with {party}.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "st_skystone_ore",
+            "count": 4
+          },
+          {
+            "type": "factionStat",
+            "faction": "steppe_khural",
+            "stat": "feud",
+            "amount": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "steppe_khural",
+            "amount": -50
+          }
+        ]
+      },
+      {
+        "label": "Ride on"
+      }
+    ]
+  },
+  {
+    "id": "st_ff_god_bone",
+    "type": "story",
+    "icon": "🦴",
+    "text": "Half-buried in a crater wall, a vast curved bone, turned to stone and humming faintly.",
+    "choices": [
+      {
+        "label": "Put a hand on it",
+        "text": "Warm. And under the warmth, a long slow pulse, like a heart.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Leave it"
+      }
+    ]
+  },
+  {
+    "id": "st_ff_camp",
+    "type": "story",
+    "icon": "⛺",
+    "text": "The lee of a great fallen block of skystone, which hums softly all night.",
+    "choices": [
+      {
+        "label": "Make camp (2 TU)",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 2
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 4,
+                "text": "{Party} sleeps well under an enormous sky and wakes rested.",
+                "effects": [
+                  {
+                    "type": "heal",
+                    "fraction": 0.6
+                  },
+                  {
+                    "type": "addBuff",
+                    "buff": "st_slept_under_sky",
+                    "party": true
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "Something finds the camp in the night.",
+                "effects": [
+                  {
+                    "type": "heal",
+                    "fraction": 0.3
+                  },
+                  {
+                    "type": "startEncounter",
+                    "encounter": "st_ff_night_visit"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "A short rest",
+        "text": "{Party} sits a while out of the wind, catches a breath, and moves on.",
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 0.2
+          }
+        ]
+      },
+      {
+        "label": "Keep moving"
+      }
+    ]
+  },
+  {
+    "id": "st_ff_cache",
+    "type": "story",
+    "icon": "📦",
+    "text": "A Chainwright supply crate thrown from a wagon in a crater-fall, half-buried.",
+    "choices": [
+      {
+        "label": "Dig it out (1 TU)",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "st_isle_cache"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "A floating stone shifts and drops on {leader}'s hand.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      6,
+                      12
+                    ],
+                    "damageType": "piercing"
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "st_isle_cache"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave it be"
+      }
+    ]
+  },
+  {
+    "id": "st_ff_lone_rider",
+    "type": "story",
+    "icon": "🐎",
+    "text": "A riderless horse wanders the craters, saddled in Redmane red, its saddle-cloth slashed.",
+    "choices": [
+      {
+        "label": "Catch it and take it to the Khural",
+        "text": "Speaker Altan will know whose it is.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "steppe_khural",
+            "amount": 60
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Search the saddlebags",
+        "text": "A purse, and a note in Redmane script: \"the Ashgrass dogs will pay\".",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": [
+              10,
+              25
+            ]
+          },
+          {
+            "type": "factionStat",
+            "faction": "steppe_khural",
+            "stat": "feud",
+            "amount": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "st_ff_night_visit",
+    "type": "battle",
+    "icon": "🐺",
+    "text": "Something comes out of the craters in the dark.",
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The night is quiet again."
+      }
+    ],
+    "fixed": true,
+    "monsters": [
+      {
+        "id": "st_dust_hyena",
+        "count": 3
+      }
+    ]
+  },
+  {
+    "id": "st_path_quarry",
+    "type": "path",
+    "to": "st_skystone_quarry",
+    "text": "Cranes, shouting and the ring of picks: the Chainwrights' Skystone Quarry."
+  },
+  {
+    "id": "st_path_bone_ridge",
+    "type": "path",
+    "to": "st_bone_ridge",
+    "text": "A ridge of white stone curving out of the ground for a mile: the Bone Ridge, a piece of the god."
+  },
+  {
+    "id": "st_path_redmane_ff",
+    "type": "path",
+    "to": "st_redmane_camp",
+    "text": "Red banners among the craters: the Redmane have camped here this season."
+  },
+  {
+    "id": "st_path_ashgrass_ff",
+    "type": "path",
+    "to": "st_ashgrass_camp",
+    "text": "Smoke and black ground: the Ashgrass, burning the crater-grass this season."
+  },
+  {
+    "id": "st_path_grass_sea",
+    "type": "path",
+    "to": "st_grass_sea",
+    "text": "North, the grass grows taller and taller until it closes over a rider's head: the edge of the Grass Sea."
+  },
+  {
+    "id": "st_path_thunder_downs",
+    "type": "path",
+    "to": "st_thunder_downs",
+    "text": "To the east the land rises into bare hills under a storm that never moves: the Thunder Downs."
+  },
+  {
+    "id": "st_path_fallen_fields",
+    "type": "path",
+    "to": "st_fallen_fields",
+    "text": "South, the grass gives way to grey stone and craters: the Fallen Fields."
+  },
+  {
+    "id": "st_path_khural",
+    "type": "path",
+    "to": "st_khural_stones",
+    "text": "A ring of standing stones on a low hill, with banners of every clan flying above it: the Khural Stones."
+  },
+  {
+    "id": "st_path_redmane_es",
+    "type": "path",
+    "to": "st_redmane_camp",
+    "text": "Red felt yurts in the winter grass: the Redmane camp."
+  },
+  {
+    "id": "st_path_ashgrass_es",
+    "type": "path",
+    "to": "st_ashgrass_camp",
+    "text": "A summer camp ringed by burned ground: the Ashgrass."
+  },
+  {
+    "id": "st_recruit_clan_youth",
+    "type": "story",
+    "icon": "🧒",
+    "text": "A young clanless rider, {name}, cast out of a clan for a reason {they} won't name, sits by a dead fire. \"I can ride, shoot and mend a saddle. Take me with you?\"",
+    "choices": [
+      {
+        "label": "Welcome {them} aboard",
+        "text": "{name} grins and swings up into the saddle.",
+        "effects": [
+          {
+            "type": "recruitStranger",
+            "level": 0
+          },
+          {
+            "type": "setFlag",
+            "flag": "st_recruited_youth"
+          }
+        ]
+      },
+      {
+        "label": "Not now"
+      }
+    ],
+    "stranger": {
+      "races": [
+        "human"
+      ]
+    }
+  },
+  {
+    "id": "st_recruit_chain_apprentice",
+    "type": "story",
+    "icon": "🔧",
+    "text": "A Chainwright apprentice, {name}, sits on a crate of tools by the Tether Town road. \"Venn says I'm too clumsy for the chains. I say I'm too good to waste. Need anyone?\"",
+    "choices": [
+      {
+        "label": "Welcome {them} aboard",
+        "text": "{name} shoulders the tool-crate and falls in.",
+        "effects": [
+          {
+            "type": "recruitStranger",
+            "level": 0
+          },
+          {
+            "type": "setFlag",
+            "flag": "st_recruited_apprentice"
+          }
+        ]
+      },
+      {
+        "label": "Not now"
+      }
+    ],
+    "stranger": {
+      "races": [
+        "human",
+        "dwarf",
+        "halfling"
+      ]
+    }
+  },
+  {
+    "id": "st_recruit_storm_novice",
+    "type": "story",
+    "icon": "⚡",
+    "text": "A Stormcaller novice, {name}, soaked to the skin and singed at the edges, waves from a hilltop. \"The Storm-Mother says I'm not ready. I think I need to see the world first. Can I come?\"",
+    "choices": [
+      {
+        "label": "Welcome {them} aboard",
+        "text": "{name} whoops and skids down the hill.",
+        "effects": [
+          {
+            "type": "recruitStranger",
+            "level": 0
+          },
+          {
+            "type": "setFlag",
+            "flag": "st_recruited_novice"
+          }
+        ]
+      },
+      {
+        "label": "Not now"
+      }
+    ],
+    "stranger": {
+      "races": [
+        "human",
+        "elf",
+        "orc"
+      ]
+    }
+  },
+  {
+    "id": "st_tr_tree_strike",
+    "type": "storyChallenge",
+    "name": "Under the Lightning Tree",
+    "icon": "🌳",
+    "text": "The storm comes rolling over the Downs. The Stormcallers back away from the Tree, singing. The hair on every arm stands up.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "st_tr_tree_strike_shard",
+        "type": "decision",
+        "name": "The kept shard",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "st_kept_shard"
+          }
+        ],
+        "text": "The skystone shard kept from Venn is tugging toward the Tree.",
+        "options": [
+          {
+            "label": "Hold the shard up to the storm",
+            "text": "The lightning comes down into the shard, and through it, and round {leader} like water round a stone.",
+            "next": "st_tr_tree_strike_3"
+          },
+          {
+            "label": "Keep it in the pack"
+          }
+        ]
+      },
+      {
+        "id": "st_tr_tree_strike_2",
+        "name": "Stand fast",
+        "label": "Stand fast",
+        "attribute": "constitution",
+        "difficulty": "extreme",
+        "who": "choose",
+        "text": "The first bolt hits the Tree with a crack like the world splitting.",
+        "onSuccess": {
+          "text": "{Leader} is still standing."
+        },
+        "onFailure": {
+          "text": "Thrown flat."
+        }
+      },
+      {
+        "id": "st_tr_tree_strike_3",
+        "name": "Breathe",
+        "label": "Breathe",
+        "attribute": "wisdom",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "The second bolt.",
+        "onSuccess": {
+          "text": "In, out. The god is very close."
+        },
+        "onFailure": {
+          "text": "Panic."
+        }
+      },
+      {
+        "id": "st_tr_tree_strike_4",
+        "name": "Listen",
+        "label": "Listen",
+        "attribute": "perception",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Between the strikes, something else.",
+        "onSuccess": {
+          "text": "A vast slow breath, far above."
+        },
+        "onFailure": {
+          "text": "Only thunder."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        },
+        {
+          "type": "addBuff",
+          "buff": "st_storm_blessed",
+          "party": true
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            15,
+            25
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "st_tr_cut_stakes",
+    "type": "story",
+    "icon": "⛓️",
+    "text": "Iron stakes driven deep into the stormglass, each trailing a chain toward a Chainwright winch, half-built. Two engineers are asleep in a tent.",
+    "choices": [
+      {
+        "label": "Cut them all (1 TU)",
+        "text": "Hours of filing. When the last stake comes out, the whole Reach shrugs.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "chainwrights",
+            "amount": -600
+          }
+        ]
+      },
+      {
+        "label": "Wake the engineers first",
+        "text": "\"You'll what?\" They take one look and run for the winch-rope.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "chainwrights",
+            "amount": -300
+          },
+          {
+            "type": "startEncounter",
+            "encounter": "st_tr_stakes_guard"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "st_tr_stakes_guard",
+    "type": "battle",
+    "icon": "⚙️",
+    "text": "The engineers have friends.",
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The stakes come out unopposed."
+      }
+    ],
+    "fixed": true,
+    "monsters": [
+      {
+        "id": "st_claim_jumper",
+        "count": 2
+      }
+    ]
+  },
+  {
+    "id": "st_tr_rite_of_calling",
+    "type": "story",
+    "icon": "🌀",
+    "text": "Twelve drums, twelve dancers in feathered coats, and the five Thunder Feathers fanned on a hide at the foot of the Tree. Yanaq raises her arms and begins to call.",
+    "choices": [
+      {
+        "label": "Call with them",
+        "text": "The storm answers. Wind, then rain, then a sound that is not thunder: a cry, from very far above, of something waking.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 1
+          },
+          {
+            "type": "addBuff",
+            "buff": "st_storm_blessed",
+            "party": true
+          }
+        ]
+      }
+    ],
+    "npc": "storm_mother_yanaq"
+  },
+  {
+    "id": "st_td_updraft",
+    "type": "storyChallenge",
+    "name": "Ride the Updraft",
+    "icon": "🌪️",
+    "text": "An isle is passing over the Downs, and a column of wind roars up a gully toward it. The Stormcallers ride these: arms out, and trust the god.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "st_td_updraft_fly",
+        "type": "decision",
+        "name": "Wings",
+        "conditions": [
+          {
+            "type": "flying",
+            "all": true
+          }
+        ],
+        "text": "The fliers could simply climb.",
+        "options": [
+          {
+            "label": "🪽 Fly up instead",
+            "text": "Up through the cloud on wings.",
+            "next": "st_td_fly_up"
+          },
+          {
+            "label": "Ride the wind"
+          }
+        ]
+      },
+      {
+        "id": "st_td_updraft_2",
+        "name": "Step into the column",
+        "label": "Step into the column",
+        "attribute": "agility",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "It lifts the feet off the ground at once.",
+        "onSuccess": {
+          "text": "Up!"
+        },
+        "onFailure": {
+          "text": "Spun round and dropped."
+        }
+      },
+      {
+        "id": "st_td_updraft_3",
+        "name": "Stay upright",
+        "label": "Stay upright",
+        "attribute": "dexterity",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Spinning, rising, the ground falling away.",
+        "onSuccess": {
+          "text": "Steady, arms out, like a hawk."
+        },
+        "onFailure": {
+          "text": "Tumbling."
+        }
+      },
+      {
+        "id": "st_td_updraft_4",
+        "name": "Grab the isle's edge",
+        "label": "Grab the isle's edge",
+        "attribute": "strength",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "The cliff of the isle slides past, roots and rock.",
+        "onSuccess": {
+          "text": "A root! Up and over."
+        },
+        "onFailure": {
+          "text": "Fingers slip."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "setFlag",
+          "flag": "st_updraft_lift",
+          "days": 0.05
+        },
+        {
+          "type": "text",
+          "text": "{Party} sprawls on the grass of the isle, laughing."
+        },
+        {
+          "type": "if",
+          "conditions": [
+            {
+              "type": "overhead",
+              "isle": "st_rookery_isle",
+              "over": "st_thunder_downs"
+            }
+          ],
+          "then": [
+            {
+              "type": "travel",
+              "location": "st_rookery_isle"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "conditions": [
+            {
+              "type": "overhead",
+              "isle": "st_stormglass_reach",
+              "over": "st_thunder_downs"
+            }
+          ],
+          "then": [
+            {
+              "type": "travel",
+              "location": "st_stormglass_reach"
+            }
+          ]
+        },
+        {
+          "type": "clearFlag",
+          "flag": "st_updraft_lift"
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            12,
+            22
+          ]
+        },
+        {
+          "type": "text",
+          "text": "The updraft lets go, and the ground comes back up very fast. {Party} lands far from where it started."
+        },
+        {
+          "type": "random",
+          "outcomes": [
+            {
+              "weight": 1,
+              "effects": [
+                {
+                  "type": "travel",
+                  "location": "steppe_eastern"
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "effects": [
+                {
+                  "type": "travel",
+                  "location": "st_grass_sea"
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "effects": [
+                {
+                  "type": "travel",
+                  "location": "st_thunder_downs"
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "effects": [
+                {
+                  "type": "travel",
+                  "location": "st_fallen_fields"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "conditions": [
+      {
+        "type": "any",
+        "conditions": [
+          {
+            "type": "overhead",
+            "isle": "st_rookery_isle",
+            "over": "st_thunder_downs"
+          },
+          {
+            "type": "overhead",
+            "isle": "st_stormglass_reach",
+            "over": "st_thunder_downs"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "st_ro_sky",
+    "type": "battle",
+    "icon": "🦅",
+    "text": "A roc comes off the cliff with a scream.",
+    "mobTable": [
+      "st_sky_beasts"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The rookery screams, then settles."
+      }
+    ]
+  },
+  {
+    "id": "st_ro_poachers",
+    "type": "battle",
+    "icon": "🔱",
+    "text": "Sky-poachers with harpoon-guns, robbing the nests.",
+    "mobTable": [
+      "st_skystone_scavengers"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The poachers flee down their ropes."
+      },
+      {
+        "type": "giveItem",
+        "item": "st_griffon_down",
+        "count": 2
+      }
+    ]
+  },
+  {
+    "id": "st_ro_storm",
+    "type": "battle",
+    "icon": "🌩️",
+    "text": "The cloud around the isle sparks and comes over the edge.",
+    "mobTable": [
+      "st_storm_spirits"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The cloud drifts on."
+      }
+    ]
+  },
+  {
+    "id": "st_ro_guardians",
+    "type": "battle",
+    "icon": "⚡",
+    "text": "Something guards the god's birds now.",
+    "mobTable": [
+      "st_isle_guardians"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The guardians scatter into the cloud."
+      }
+    ]
+  },
+  {
+    "id": "st_ro_nests",
+    "type": "story",
+    "icon": "🪺",
+    "text": "Old, empty nests along a ledge, full of moulted feathers and down.",
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "foraging",
+        "table": "st_rookery_nests",
+        "level": 16,
+        "text": "{Leader} picks through the nests"
+      }
+    ]
+  },
+  {
+    "id": "st_ro_ore",
+    "type": "story",
+    "icon": "⛏️",
+    "text": "Raw skystone showing in the cliffs where the rocs have scraped them bare.",
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "mining",
+        "table": "st_rookery_ore",
+        "level": 16,
+        "text": "{Leader} works the skystone"
+      }
+    ]
+  },
+  {
+    "id": "st_ro_herbs",
+    "type": "story",
+    "icon": "🌿",
+    "text": "Wind-flattened herbs growing in the guano-rich soil of the cliff-top.",
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "herbalism",
+        "table": "st_downs_herbs",
+        "level": 15,
+        "text": "{Leader} gathers the herbs"
+      }
+    ]
+  },
+  {
+    "id": "st_ro_nest_ledge",
+    "type": "storyChallenge",
+    "name": "The Nesting Ledge",
+    "icon": "🪶",
+    "text": "The only path round the isle runs along a ledge lined with nesting rocs, each one as big as a cart.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "st_ro_nest_ledge_fly",
+        "type": "decision",
+        "name": "Take to the air?",
+        "conditions": [
+          {
+            "type": "flying",
+            "all": true
+          }
+        ],
+        "text": "The whole party has wings under it. It could just fly past this, though it would find nothing on the way.",
+        "options": [
+          {
+            "label": "🪽 Fly past it",
+            "text": "The fliers swing out over the drop and round the nesting ledge.",
+            "next": "flown_past"
+          },
+          {
+            "label": "Take it on foot"
+          }
+        ]
+      },
+      {
+        "id": "st_ro_nest_ledge_1",
+        "name": "Creep past",
+        "label": "Creep past",
+        "attribute": "dexterity",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Quiet, slow, eyes down.",
+        "onSuccess": {
+          "text": "Past without a scream."
+        },
+        "onFailure": {
+          "text": "A roc wakes."
+        }
+      },
+      {
+        "id": "st_ro_nest_ledge_2",
+        "name": "Bribe them with meat",
+        "label": "Bribe them with meat",
+        "attribute": "wisdom",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Rocs are always hungry.",
+        "onSuccess": {
+          "text": "They gulp and ignore {party}."
+        },
+        "onFailure": {
+          "text": "They want more than meat."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        },
+        {
+          "type": "rollLoot",
+          "table": "st_rookery_nests"
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            12,
+            20
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "st_ro_downdraft",
+    "type": "storyChallenge",
+    "name": "Downdraft",
+    "icon": "🌬️",
+    "text": "A downdraft hits the isle's edge and tries to suck {party} over it.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "st_ro_downdraft_1",
+        "name": "Lie flat",
+        "label": "Lie flat",
+        "attribute": "constitution",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Grab the grass.",
+        "onSuccess": {
+          "text": "Holding on."
+        },
+        "onFailure": {
+          "text": "Sliding."
+        }
+      },
+      {
+        "id": "st_ro_downdraft_2",
+        "name": "Rope up to a rock",
+        "label": "Rope up to a rock",
+        "attribute": "dexterity",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Quick knots.",
+        "onSuccess": {
+          "text": "Tied fast."
+        },
+        "onFailure": {
+          "text": "The knot slips."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            10,
+            18
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "st_ro_griffon_nest",
+    "type": "story",
+    "icon": "🥚",
+    "text": "A griffon nest on a high ledge. The mother is away hunting. In the nest, among the bones: a golden-speckled egg.",
+    "choices": [
+      {
+        "label": "Take the egg",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 1,
+                "text": "Down from the ledge with the egg warm against the chest.",
+                "effects": [
+                  {
+                    "type": "giveItem",
+                    "item": "st_griffon_egg",
+                    "count": 1
+                  },
+                  {
+                    "type": "reputation",
+                    "faction": "skyhawk_clan",
+                    "amount": -300
+                  }
+                ]
+              },
+              {
+                "weight": 3,
+                "text": "The mother comes home.",
+                "effects": [
+                  {
+                    "type": "startEncounter",
+                    "encounter": "st_ro_griffon_mother"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave it to hatch",
+        "text": "The Skyhawk would approve.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "skyhawk_clan",
+            "amount": 50
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "st_ro_old_grandmother",
+    "type": "story",
+    "icon": "🦅",
+    "text": "The oldest roc of all, white with age, sits on a pinnacle and watches {party} with one enormous eye.",
+    "choices": [
+      {
+        "label": "Bow to her",
+        "text": "She lowers her head, very slightly.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          },
+          {
+            "type": "reputation",
+            "faction": "skyhawk_clan",
+            "amount": 50
+          }
+        ]
+      },
+      {
+        "label": "Back away slowly"
+      }
+    ]
+  },
+  {
+    "id": "st_ro_poacher_camp",
+    "type": "story",
+    "icon": "⛺",
+    "text": "A poacher camp, abandoned in a hurry: cages, nets, and a griffon chick with a broken wing, crying in a crate.",
+    "choices": [
+      {
+        "label": "Set the chick free",
+        "text": "It hops to the edge, tries its good wing, and glides down to a ledge where an adult is waiting.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          },
+          {
+            "type": "reputation",
+            "faction": "skyhawk_clan",
+            "amount": 100
+          }
+        ]
+      },
+      {
+        "label": "Search the camp",
+        "effects": [
+          {
+            "type": "rollLoot",
+            "table": "st_poacher_cache"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "st_ro_view",
+    "type": "story",
+    "icon": "☁️",
+    "text": "From the cliff-top the steppe spreads out below, tiny, and the other isles hang around this one, all leaning slightly toward the same point.",
+    "choices": [
+      {
+        "label": "Look where they lean",
+        "text": "All of them point, more or less, at the Khural Stones.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Look away"
+      }
+    ]
+  },
+  {
+    "id": "st_ro_thunder_feather",
+    "type": "story",
+    "icon": "⚡",
+    "text": "Caught in a crack of the rookery cliff, a great grey feather as long as an arm, crackling with sparks: one of Aurvan's own.",
+    "choices": [
+      {
+        "label": "Take it",
+        "text": "It stings the fingers, and won't stop sparking.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "st_thunder_feather",
+            "count": 1
+          },
+          {
+            "type": "setFlag",
+            "flag": "st_ro_thunder_feather"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "st_ro_camp",
+    "type": "story",
+    "icon": "⛺",
+    "text": "A hollow among the rocks at the top of the isle, out of the wind and away from the nests.",
+    "choices": [
+      {
+        "label": "Make camp (2 TU)",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 2
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 4,
+                "text": "{Party} sleeps well under an enormous sky and wakes rested.",
+                "effects": [
+                  {
+                    "type": "heal",
+                    "fraction": 0.6
+                  },
+                  {
+                    "type": "addBuff",
+                    "buff": "st_slept_under_sky",
+                    "party": true
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "Something finds the camp in the night.",
+                "effects": [
+                  {
+                    "type": "heal",
+                    "fraction": 0.3
+                  },
+                  {
+                    "type": "startEncounter",
+                    "encounter": "st_ro_night_visit"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "A short rest",
+        "text": "{Party} sits a while out of the wind, catches a breath, and moves on.",
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 0.2
+          }
+        ]
+      },
+      {
+        "label": "Keep moving"
+      }
+    ]
+  },
+  {
+    "id": "st_ro_cache",
+    "type": "story",
+    "icon": "🧰",
+    "text": "A Chainwright survey kit wedged in a crack, its owner long gone.",
+    "choices": [
+      {
+        "label": "Dig it out (1 TU)",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "st_isle_ruin_cache"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "Roc droppings, and something sharp in them.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      6,
+                      12
+                    ],
+                    "damageType": "piercing"
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "st_isle_ruin_cache"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave it be"
+      }
+    ]
+  },
+  {
+    "id": "st_ro_griffon_mother",
+    "type": "battle",
+    "icon": "🦅",
+    "text": "A screaming griffon lands on the ledge.",
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The griffon flees, and the egg is left."
+      },
+      {
+        "type": "giveItem",
+        "item": "st_griffon_egg",
+        "count": 1
+      },
+      {
+        "type": "reputation",
+        "faction": "skyhawk_clan",
+        "amount": -300
+      }
+    ],
+    "fixed": true,
+    "monsters": [
+      {
+        "id": "st_griffon",
+        "count": 2
+      }
+    ]
+  },
+  {
+    "id": "st_ro_night_visit",
+    "type": "battle",
+    "icon": "🦅",
+    "text": "A roc comes down on the camp in the dark.",
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "Quiet again."
+      }
+    ],
+    "fixed": true,
+    "monsters": [
+      {
+        "id": "st_roc_fledgling",
+        "count": 2
+      }
+    ]
+  },
+  {
+    "id": "st_path_great_nests",
+    "type": "path",
+    "to": "st_great_nests",
+    "text": "At the isle's heart, a ring of vast old nests woven from whole trees: the Great Nests, sacred to the Skyhawk."
+  },
+  {
+    "id": "st_sr_storm",
+    "type": "battle",
+    "icon": "🌩️",
+    "text": "Lightning strikes the glass, and the strike stays, and turns.",
+    "mobTable": [
+      "st_storm_spirits"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The glass hums in the silence after."
+      }
+    ]
+  },
+  {
+    "id": "st_sr_sky",
+    "type": "battle",
+    "icon": "⚡",
+    "text": "Sky eels swarm up out of the cloud below the edge.",
+    "mobTable": [
+      "st_sky_beasts"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The eels slip back into the cloud."
+      }
+    ]
+  },
+  {
+    "id": "st_sr_scavengers",
+    "type": "battle",
+    "icon": "🔷",
+    "text": "Glass-thieves, chipping stormglass out of the fields with hammers wrapped in rubber.",
+    "mobTable": [
+      "st_skystone_scavengers"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The thieves run."
+      },
+      {
+        "type": "giveItem",
+        "item": "st_stormglass",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "st_sr_guardians",
+    "type": "battle",
+    "icon": "⚡",
+    "text": "The Reach's guardians come out of the glass.",
+    "mobTable": [
+      "st_isle_guardians"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The guardians fade into the glass again."
+      }
+    ]
+  },
+  {
+    "id": "st_sr_glass",
+    "type": "story",
+    "icon": "🔷",
+    "text": "A field of stormglass crystals as tall as a person, crackling with trapped lightning.",
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "ley_draining",
+        "table": "st_reach_glass",
+        "level": 17,
+        "text": "{Leader} draws the charge out of the crystals"
+      }
+    ]
+  },
+  {
+    "id": "st_sr_ore",
+    "type": "story",
+    "icon": "⛏️",
+    "text": "Skystone veined with blue stormglass, where lightning has struck a hundred times.",
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "mining",
+        "table": "st_reach_ore",
+        "level": 17,
+        "text": "{Leader} breaks out the stone"
+      }
+    ]
+  },
+  {
+    "id": "st_sr_herbs",
+    "type": "story",
+    "icon": "🍄",
+    "text": "Thundercap grows thick between the crystals, fed by the lightning.",
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "herbalism",
+        "table": "st_reach_herbs",
+        "level": 16,
+        "text": "{Leader} gathers the mushrooms"
+      }
+    ]
+  },
+  {
+    "id": "st_sr_hourly",
+    "type": "storyChallenge",
+    "name": "The Hourly Strike",
+    "icon": "⚡",
+    "text": "Every hour, lightning strikes the Reach. It is almost the hour.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "st_sr_hourly_fly",
+        "type": "decision",
+        "name": "Take to the air?",
+        "conditions": [
+          {
+            "type": "flying",
+            "all": true
+          }
+        ],
+        "text": "The whole party has wings under it. It could just fly past this, though it would find nothing on the way.",
+        "options": [
+          {
+            "label": "🪽 Fly past it",
+            "text": "The fliers lift clear just as the strike hits.",
+            "next": "flown_past"
+          },
+          {
+            "label": "Take it on foot"
+          }
+        ]
+      },
+      {
+        "id": "st_sr_hourly_1",
+        "name": "Find the shadow of a crystal",
+        "label": "Find the shadow of a crystal",
+        "attribute": "intelligence",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "The tallest crystal takes the strike.",
+        "onSuccess": {
+          "text": "Down in its shadow."
+        },
+        "onFailure": {
+          "text": "Wrong crystal."
+        }
+      },
+      {
+        "id": "st_sr_hourly_2",
+        "name": "Run for the edge",
+        "label": "Run for the edge",
+        "attribute": "agility",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Away from the glass.",
+        "onSuccess": {
+          "text": "Clear!"
+        },
+        "onFailure": {
+          "text": "The strike arcs through the glass to {leader}'s feet."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        },
+        {
+          "type": "giveItem",
+          "item": "st_stormglass",
+          "count": 1
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            14,
+            24
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "st_sr_singing",
+    "type": "storyChallenge",
+    "name": "The Singing",
+    "icon": "🎵",
+    "text": "The wind through the crystals rises into a sound, a chord, and the chord gets inside the head.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "st_sr_singing_1",
+        "name": "Block the ears",
+        "label": "Block the ears",
+        "attribute": "constitution",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Wax, cloth, hands.",
+        "onSuccess": {
+          "text": "Muffled."
+        },
+        "onFailure": {
+          "text": "It gets in anyway."
+        }
+      },
+      {
+        "id": "st_sr_singing_2",
+        "name": "Sing back",
+        "label": "Sing back",
+        "attribute": "charisma",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Match it, and it lets go.",
+        "onSuccess": {
+          "text": "A strange harmony."
+        },
+        "onFailure": {
+          "text": "Out of tune, and it hurts."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            6,
+            12
+          ]
+        },
+        {
+          "type": "addBuff",
+          "buff": "st_windburn",
+          "party": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "st_sr_cloudling",
+    "type": "story",
+    "icon": "☁️",
+    "text": "A tiny puff of cloud, no bigger than a kitten, with a spark at its heart, is bobbing round a crystal, lost. It drifts over to {leader} and stays.",
+    "choices": [
+      {
+        "label": "Let it stay",
+        "text": "It settles on {leader}'s shoulder and crackles happily.",
+        "effects": [
+          {
+            "type": "gainPet",
+            "pet": "cloudling"
+          },
+          {
+            "type": "setFlag",
+            "flag": "st_got_cloudling"
+          }
+        ]
+      },
+      {
+        "label": "Shoo it away"
+      }
+    ],
+    "conditions": [
+      {
+        "type": "notFlag",
+        "flag": "st_got_cloudling"
+      }
+    ]
+  },
+  {
+    "id": "st_sr_trapped_miner",
+    "type": "story",
+    "icon": "🧑‍🏭",
+    "text": "A Chainwright glass-miner has been struck and lies twitching between two crystals, alive.",
+    "choices": [
+      {
+        "label": "Carry him out of the field",
+        "text": "He babbles about voices in the glass the whole way.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "chainwrights",
+            "amount": 100
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Leave him water"
+      }
+    ]
+  },
+  {
+    "id": "st_sr_mirror",
+    "type": "story",
+    "icon": "🔷",
+    "text": "A smooth face of stormglass as big as a wall. In it, {party}'s reflections, and behind them, very faint, a vast eye, opening.",
+    "choices": [
+      {
+        "label": "Look into the eye",
+        "text": "It sees. It is in pain.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          },
+          {
+            "type": "factionStat",
+            "faction": "stormcallers",
+            "stat": "convergence",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Look away"
+      }
+    ]
+  },
+  {
+    "id": "st_sr_chain_stakes",
+    "type": "story",
+    "icon": "⛓️",
+    "text": "Old Chainwright stakes, rusted and abandoned, still driven into the glass.",
+    "choices": [
+      {
+        "label": "Pull one out",
+        "text": "It comes out with a shriek of metal. The Reach seems to breathe out.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "stormcallers",
+            "amount": 40
+          },
+          {
+            "type": "reputation",
+            "faction": "chainwrights",
+            "amount": -40
+          }
+        ]
+      },
+      {
+        "label": "Leave them"
+      }
+    ]
+  },
+  {
+    "id": "st_sr_thunder_feather",
+    "type": "story",
+    "icon": "⚡",
+    "text": "Caught in a stormglass crystal, a great grey feather as long as an arm, crackling with sparks: one of Aurvan's own.",
+    "choices": [
+      {
+        "label": "Take it",
+        "text": "It stings the fingers, and won't stop sparking.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "st_thunder_feather",
+            "count": 1
+          },
+          {
+            "type": "setFlag",
+            "flag": "st_sr_thunder_feather"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "st_sr_camp",
+    "type": "story",
+    "icon": "⛺",
+    "text": "A hollow in the glass where the strikes never land: the Stormcallers say the god keeps it for travellers.",
+    "choices": [
+      {
+        "label": "Make camp (2 TU)",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 2
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 4,
+                "text": "{Party} sleeps well under an enormous sky and wakes rested.",
+                "effects": [
+                  {
+                    "type": "heal",
+                    "fraction": 0.6
+                  },
+                  {
+                    "type": "addBuff",
+                    "buff": "st_slept_under_sky",
+                    "party": true
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "Something finds the camp in the night.",
+                "effects": [
+                  {
+                    "type": "heal",
+                    "fraction": 0.3
+                  },
+                  {
+                    "type": "startEncounter",
+                    "encounter": "st_sr_night_visit"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "A short rest",
+        "text": "{Party} sits a while out of the wind, catches a breath, and moves on.",
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 0.2
+          }
+        ]
+      },
+      {
+        "label": "Keep moving"
+      }
+    ]
+  },
+  {
+    "id": "st_sr_cache",
+    "type": "story",
+    "icon": "🧰",
+    "text": "A glass-thief's stash in a hollow crystal.",
+    "choices": [
+      {
+        "label": "Dig it out (1 TU)",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "st_isle_ruin_cache"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "The crystal discharges.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      6,
+                      12
+                    ],
+                    "damageType": "piercing"
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "st_isle_ruin_cache"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave it be"
+      }
+    ]
+  },
+  {
+    "id": "st_sr_night_visit",
+    "type": "battle",
+    "icon": "⚡",
+    "text": "The strikes come anyway.",
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "Dawn, and quiet."
+      }
+    ],
+    "fixed": true,
+    "monsters": [
+      {
+        "id": "st_spark_wisp",
+        "count": 3
+      }
+    ]
+  },
+  {
+    "id": "st_path_singing_spires",
+    "type": "path",
+    "to": "st_singing_spires",
+    "text": "At the Reach's centre, a cluster of stormglass spires as tall as towers, singing in the wind."
+  },
+  {
+    "id": "st_wi_sky",
+    "type": "battle",
+    "icon": "🐉",
+    "text": "A wind serpent uncoils from a tree.",
+    "mobTable": [
+      "st_sky_beasts"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The garden is quiet again."
+      }
+    ]
+  },
+  {
+    "id": "st_wi_guardians",
+    "type": "battle",
+    "icon": "👻",
+    "text": "The god's oldest guardians walk the Wandering Isle.",
+    "mobTable": [
+      "st_isle_guardians"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The guardians fade."
+      }
+    ]
+  },
+  {
+    "id": "st_wi_hunters",
+    "type": "battle",
+    "icon": "🐆",
+    "text": "Something got up here long ago, bred, and forgot the ground.",
+    "mobTable": [
+      "st_steppe_hunters"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The garden closes over the dead."
+      }
+    ]
+  },
+  {
+    "id": "st_wi_forage",
+    "type": "story",
+    "icon": "🍎",
+    "text": "A wild orchard, centuries old, heavy with fruit no one has picked.",
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "foraging",
+        "table": "st_garden_forage",
+        "level": 17,
+        "text": "{Leader} picks the orchard"
+      }
+    ]
+  },
+  {
+    "id": "st_wi_herbs",
+    "type": "story",
+    "icon": "🌸",
+    "text": "A meadow of herbs and flowers growing wild over old terraces.",
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "herbalism",
+        "table": "st_garden_herbs",
+        "level": 16,
+        "text": "{Leader} gathers herbs"
+      }
+    ]
+  },
+  {
+    "id": "st_wi_ore",
+    "type": "story",
+    "icon": "⛏️",
+    "text": "An old quarry face, overgrown, with good stone still in it.",
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "mining",
+        "table": "st_wander_ore",
+        "level": 17,
+        "text": "{Leader} works the old face"
+      }
+    ]
+  },
+  {
+    "id": "st_wi_vines",
+    "type": "storyChallenge",
+    "name": "The Strangling Garden",
+    "icon": "🌿",
+    "text": "The vines here move when no one is watching them.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "st_wi_vines_fly",
+        "type": "decision",
+        "name": "Take to the air?",
+        "conditions": [
+          {
+            "type": "flying",
+            "all": true
+          }
+        ],
+        "text": "The whole party has wings under it. It could just fly past this, though it would find nothing on the way.",
+        "options": [
+          {
+            "label": "🪽 Fly past it",
+            "text": "The fliers lift above the vines.",
+            "next": "flown_past"
+          },
+          {
+            "label": "Take it on foot"
+          }
+        ]
+      },
+      {
+        "id": "st_wi_vines_1",
+        "name": "Cut through",
+        "label": "Cut through",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Hack.",
+        "onSuccess": {
+          "text": "Through."
+        },
+        "onFailure": {
+          "text": "They grab back."
+        }
+      },
+      {
+        "id": "st_wi_vines_2",
+        "name": "Find the gaps",
+        "label": "Find the gaps",
+        "attribute": "perception",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "They leave a path for those who look.",
+        "onSuccess": {
+          "text": "A path."
+        },
+        "onFailure": {
+          "text": "A dead end, and closing."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        },
+        {
+          "type": "rollLoot",
+          "table": "st_garden_forage"
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            10,
+            18
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "st_wi_maze",
+    "type": "storyChallenge",
+    "name": "The Terraces",
+    "icon": "🏛️",
+    "text": "Overgrown terraces, stairs that go nowhere, and a garden that has been rearranging itself for an age.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "st_wi_maze_1",
+        "name": "Map it",
+        "label": "Map it",
+        "attribute": "intelligence",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Chalk marks.",
+        "onSuccess": {
+          "text": "A way through."
+        },
+        "onFailure": {
+          "text": "Round in circles."
+        }
+      },
+      {
+        "id": "st_wi_maze_2",
+        "name": "Follow the birds",
+        "label": "Follow the birds",
+        "attribute": "wisdom",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "They know.",
+        "onSuccess": {
+          "text": "Out."
+        },
+        "onFailure": {
+          "text": "They fly off the edge."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        },
+        {
+          "type": "rollLoot",
+          "table": "st_isle_ruin_cache"
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "spendTu",
+          "amount": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "st_wi_ruin",
+    "type": "story",
+    "icon": "🏛️",
+    "text": "A ruined hall of white stone, roofless, its pillars carved as feathers. On the walls: riders on winged horses, bowing to a great bird.",
+    "choices": [
+      {
+        "label": "Study the carvings",
+        "text": "They were here before the clans: sky-riders, who served the god and fell with him.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 1
+          }
+        ]
+      },
+      {
+        "label": "Search the hall",
+        "effects": [
+          {
+            "type": "rollLoot",
+            "table": "st_isle_ruin_cache"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "st_wi_fountain",
+    "type": "story",
+    "icon": "⛲",
+    "text": "A fountain still running, fed by a spring that rises from nowhere in the middle of a floating island.",
+    "choices": [
+      {
+        "label": "Drink",
+        "text": "Cold and sweet, and everything aches less.",
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 0.6
+          }
+        ]
+      },
+      {
+        "label": "Fill the waterskins",
+        "text": "Spring-water from the sky.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "waterskin",
+            "count": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "st_wi_leviathan",
+    "type": "story",
+    "icon": "🐋",
+    "text": "The sky darkens. Alongside the isle, through the cloud, something vast is swimming: a whale of cloud and light, a mile long.",
+    "choices": [
+      {
+        "label": "Watch it pass",
+        "text": "It turns one great eye toward {party}, and sings, a sound felt in the bones.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 1
+          },
+          {
+            "type": "addBuff",
+            "buff": "st_sky_wonder",
+            "party": true
+          }
+        ]
+      },
+      {
+        "label": "Hide"
+      }
+    ]
+  },
+  {
+    "id": "st_wi_skywoman",
+    "type": "story",
+    "icon": "👵",
+    "text": "An old woman is tending bees in the garden. She has lived on the isle for sixty years and has no idea there is a world below.",
+    "choices": [
+      {
+        "label": "Tell her about the steppe",
+        "text": "\"Below? How odd.\" She gives {party} a comb of honey anyway.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "honeycomb",
+            "count": 1
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Leave her in peace"
+      }
+    ]
+  },
+  {
+    "id": "st_wi_thunder_feather",
+    "type": "story",
+    "icon": "⚡",
+    "text": "Caught in the branches of the oldest tree, a great grey feather as long as an arm, crackling with sparks: one of Aurvan's own.",
+    "choices": [
+      {
+        "label": "Take it",
+        "text": "It stings the fingers, and won't stop sparking.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "st_thunder_feather",
+            "count": 1
+          },
+          {
+            "type": "setFlag",
+            "flag": "st_wi_thunder_feather"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "st_wi_camp",
+    "type": "story",
+    "icon": "⛺",
+    "text": "A mossy courtyard in the ruins, sheltered and silent.",
+    "choices": [
+      {
+        "label": "Make camp (2 TU)",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 2
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 4,
+                "text": "{Party} sleeps well under an enormous sky and wakes rested.",
+                "effects": [
+                  {
+                    "type": "heal",
+                    "fraction": 0.6
+                  },
+                  {
+                    "type": "addBuff",
+                    "buff": "st_slept_under_sky",
+                    "party": true
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "Something finds the camp in the night.",
+                "effects": [
+                  {
+                    "type": "heal",
+                    "fraction": 0.3
+                  },
+                  {
+                    "type": "startEncounter",
+                    "encounter": "st_wi_night_visit"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "A short rest",
+        "text": "{Party} sits a while out of the wind, catches a breath, and moves on.",
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 0.2
+          }
+        ]
+      },
+      {
+        "label": "Keep moving"
+      }
+    ]
+  },
+  {
+    "id": "st_wi_cache",
+    "type": "story",
+    "icon": "💰",
+    "text": "A sealed stone chest in the ruined hall.",
+    "choices": [
+      {
+        "label": "Dig it out (1 TU)",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "st_isle_ruin_cache"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "An old trap, still working.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      6,
+                      12
+                    ],
+                    "damageType": "piercing"
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "st_isle_ruin_cache"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave it be"
+      }
+    ]
+  },
+  {
+    "id": "st_wi_night_visit",
+    "type": "battle",
+    "icon": "👻",
+    "text": "Sky-knights walk the courtyard at night.",
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "Gone at dawn."
+      }
+    ],
+    "fixed": true,
+    "monsters": [
+      {
+        "id": "st_sky_knight",
+        "count": 1
+      },
+      {
+        "id": "st_storm_hound",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "st_path_sky_garden",
+    "type": "path",
+    "to": "st_sky_garden",
+    "text": "At the isle's heart, a walled garden, perfectly kept: the Sky Garden."
+  },
+  {
+    "id": "st_path_feathered_shrine",
+    "type": "path",
+    "to": "st_feathered_shrine",
+    "text": "On the highest point, a small round shrine roofed in stone feathers."
+  },
+  {
+    "id": "st_td_fly_up",
+    "type": "story",
+    "icon": "🪽",
+    "text": "The fliers spiral up through the cloud, and the isle's green edge slides beneath them.",
+    "choices": [
+      {
+        "label": "Land",
+        "effects": [
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "overhead",
+                "isle": "st_rookery_isle",
+                "over": "st_thunder_downs"
+              }
+            ],
+            "then": [
+              {
+                "type": "travel",
+                "location": "st_rookery_isle"
+              }
+            ]
+          },
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "overhead",
+                "isle": "st_stormglass_reach",
+                "over": "st_thunder_downs"
+              }
+            ],
+            "then": [
+              {
+                "type": "travel",
+                "location": "st_stormglass_reach"
+              }
+            ]
+          }
+        ]
+      }
+    ]
   }
 ]

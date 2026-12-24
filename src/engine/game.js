@@ -720,6 +720,7 @@ export function createGame(db, initialState, { onChange } = {}) {
       newCharacterSlot();
     }
     state = newState(db, choices);
+    state.driftSeed = Math.random().toString(36).slice(2, 10); // this save's own sky (drift.js)
     if (choices.create && playableRaces().length) { state.creating = true; commit(); return; }
     beginGame();
   }

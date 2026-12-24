@@ -15,14 +15,20 @@
 // A is open too (if B has a connection back). A connection marked "oneWay": true opts out: only its own discovery opens
 // it. ("Always available" on one side doesn't open the other: a back room's door out doesn't reveal the way in.)
 
+// A connection with "conditions" is open only while they pass, whatever else would open it: the way up to a floating
+// isle while it is overhead ({ "type": "overhead" }). Give the way back its own conditions.
+
 export const DEFAULT_DISTANCE = 0;
+let checkConds = null; // set by conditions.js (avoids an import loop)
+export const setTravelHooks = ({ conditions }) => { checkConds = conditions; };
 
 /** A location's connections as [{ id, distance }]. */
 export function connectionsOf(location) {
   return (location?.connections ?? []).map((c) =>
     typeof c === 'string'
       ? { id: c, distance: DEFAULT_DISTANCE }
-      : { id: c?.id, distance: Math.max(0, Math.floor(Number(c?.distance ?? DEFAULT_DISTANCE)) || 0), alwaysAvailable: c?.alwaysAvailable === true, oneWay: c?.oneWay === true });
+      : { id: c?.id, distance: Math.max(0, Math.floor(Number(c?.distance ?? DEFAULT_DISTANCE)) || 0), alwaysAvailable: c?.alwaysAvailable === true, oneWay: c?.oneWay === true,
+        ...(c?.conditions?.length ? { conditions: c.conditions } : {}) });
 }
 
 /** The discovery (path) encounters in a location's Explore table that lead to `toId`. */
@@ -33,6 +39,7 @@ export function discoveryEncounters(db, fromId, toId) {
 
 /** Can the party use this connection (see above)? */
 export function connectionOpen(db, state, fromId, c) {
+  if (c?.conditions?.length && checkConds && !checkConds(state, c.conditions, { db })) return false;
   if (c?.alwaysAvailable) return true;
   if (unlocked(db, state, fromId, c?.id)) return true;
   if (knownSubLocation(db, state, fromId, c?.id)) return true;

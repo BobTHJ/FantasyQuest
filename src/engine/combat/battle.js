@@ -130,8 +130,16 @@ function makeFoes(db, monsters, extra = [], prefix = 'm') {
     if (m.rank && rank !== rankOf(null)) foe.rank = m.rank; // elite / boss
     if (m.rank === 'boss' || m.unique) foe.properName = true;  // "Old Greymaw attacks", not "The Old Greymaw"
     dealCards(foe, creatureDeck(m), rank.extraHand);
-    return foe;
-  });
+    // A monster that rides ("rides": "<monster id>": a clan rider's horse) comes with its mount, which carries it
+    // like a player's: the rider starts Mounted and is thrown when the mount falls.
+    const steed = m.rides && db.monsters?.[m.rides];
+    if (!steed || !db.stances?.mounted) return [foe];
+    const horse = combatant(db, `${prefix}${i}r`, 'enemy', 'monsters', m.rides, creatureSheet(steed, { rng: random, level }), `${name}'s ${steed.name ?? m.rides}`, grantedBuffs(steed, { innate: true }));
+    horse.gearTags = gearTagsOf(db, null, steed);
+    dealCards(horse, creatureDeck(steed));
+    foe.mountUid = horse.uid; foe.mountBonuses = steed.mount?.bonuses ?? null; horse.riderUid = foe.uid;
+    return [foe, horse];
+  }).flat();
 }
 
 // WAVES (a battle encounter's "waves", encounters.js): when the last enemy falls and waves remain, the next wave joins
@@ -146,6 +154,7 @@ function nextWave(ctx, battle) {
     const src = stanceSourcesOf(db, ctx.state, c);
     c.knownStances = src.known;
     c.startStance = pickStartingStance(src);
+    if (c.mountUid) { c.startStance = 'mounted'; c.knownStances = [...new Set([...c.knownStances, 'mounted'])]; }
     assignStance(db, c, c.startStance);
     refreshCombatant(db, c);
     c.ap = randAp(c.derived.initiative);

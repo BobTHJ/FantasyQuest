@@ -6,6 +6,7 @@
 // `refs` lists the content it points at, so the validator can catch typos.
 
 import { connectionOpen, connectionsOf } from './travel.js';
+import { skyChart } from './drift.js';
 import { weekKey } from './calendar.js';
 import { trimCharges } from './itemUse.js';
 import { addBuff, removeBuff, resistChance } from './buffs.js';
@@ -309,6 +310,19 @@ export const effectTypes = {
   startEncounter: {
     apply: (ctx, e) => { ctx.state.queuedEncounter = e.encounter; },
     refs: (e) => [['encounters', e.encounter]],
+  },
+  // The Sky Chart (drift.js): where each floating isle will be for the next "days" game days.
+  skyChart: {
+    apply(ctx, e) {
+      const { db, state } = ctx;
+      const days = Math.max(1, Number(e.days ?? 3));
+      const rows = skyChart(db, state, days);
+      ctx.log(`🗺️ The Sky Chart, the next ${days} days:`, 'system');
+      for (const r of rows) {
+        const where = r.days.map((loc, i) => `${i === 0 ? 'today' : `day ${i + 1}`}: ${loc ? label(db.locations[loc], loc) : 'far off'}`).join(' · ');
+        ctx.log(`☁️ ${label(db.locations[r.isle], r.isle)} — ${where}`, 'special');
+      }
+    },
   },
   travel: {
     apply: (ctx, e) => ctx.enterLocation(e.location),

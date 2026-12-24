@@ -134,6 +134,85 @@
       {
         "id": "tether_town",
         "distance": 2
+      },
+      {
+        "id": "st_grass_sea",
+        "distance": 7
+      },
+      {
+        "id": "st_thunder_downs",
+        "distance": 5
+      },
+      {
+        "id": "st_fallen_fields",
+        "distance": 7
+      },
+      {
+        "id": "st_khural_stones",
+        "distance": 3
+      },
+      {
+        "id": "st_redmane_camp",
+        "distance": 2,
+        "conditions": [
+          {
+            "type": "season",
+            "seasons": [
+              "winter"
+            ]
+          },
+          {
+            "type": "reputation",
+            "faction": "redmane_clan",
+            "min": -999
+          }
+        ]
+      },
+      {
+        "id": "st_ashgrass_camp",
+        "distance": 2,
+        "conditions": [
+          {
+            "type": "season",
+            "seasons": [
+              "summer"
+            ]
+          },
+          {
+            "type": "reputation",
+            "faction": "ashgrass_clan",
+            "min": -999
+          }
+        ]
+      },
+      {
+        "id": "st_wandering_isle",
+        "distance": 1,
+        "alwaysAvailable": true,
+        "conditions": [
+          {
+            "type": "overhead",
+            "isle": "st_wandering_isle",
+            "over": "steppe_eastern"
+          },
+          {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "flying",
+                "all": true
+              },
+              {
+                "type": "hasItem",
+                "item": "st_skyhook"
+              },
+              {
+                "type": "flag",
+                "flag": "st_updraft_lift"
+              }
+            ]
+          }
+        ]
       }
     ],
     "encounters": [
@@ -221,6 +300,128 @@
             "goal": 2
           }
         ]
+      },
+      {
+        "id": "st_path_grass_sea",
+        "weight": 2
+      },
+      {
+        "id": "st_path_thunder_downs",
+        "weight": 2
+      },
+      {
+        "id": "st_path_fallen_fields",
+        "weight": 2
+      },
+      {
+        "id": "st_path_khural",
+        "weight": 1
+      },
+      {
+        "id": "st_path_redmane_es",
+        "weight": 1,
+        "conditions": [
+          {
+            "type": "season",
+            "seasons": [
+              "winter"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "st_path_ashgrass_es",
+        "weight": 1,
+        "conditions": [
+          {
+            "type": "season",
+            "seasons": [
+              "summer"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "st_recruit_chain_apprentice",
+        "weight": 2,
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "st_first_sight",
+            "status": "done"
+          },
+          {
+            "type": "notFlag",
+            "flag": "st_recruited_apprentice"
+          }
+        ]
+      },
+      {
+        "id": "st_redmane_raiders",
+        "weight": 4,
+        "conditions": [
+          {
+            "type": "reputation",
+            "faction": "redmane_clan",
+            "max": -1000
+          }
+        ]
+      },
+      {
+        "id": "st_skyhawk_raiders",
+        "weight": 4,
+        "conditions": [
+          {
+            "type": "reputation",
+            "faction": "skyhawk_clan",
+            "max": -1000
+          }
+        ]
+      },
+      {
+        "id": "st_ashgrass_raiders",
+        "weight": 4,
+        "conditions": [
+          {
+            "type": "reputation",
+            "faction": "ashgrass_clan",
+            "max": -1000
+          }
+        ]
+      }
+    ],
+    "hooks": [
+      {
+        "id": "skyhook_st_wandering_isle",
+        "on": "leave",
+        "to": "st_wandering_isle",
+        "conditions": [
+          {
+            "type": "not",
+            "conditions": [
+              {
+                "type": "flying",
+                "all": true
+              }
+            ]
+          },
+          {
+            "type": "notFlag",
+            "flag": "st_updraft_lift"
+          },
+          {
+            "type": "hasItem",
+            "item": "st_skyhook"
+          }
+        ],
+        "text": "The Skyhook goes up, bites into the isle's edge and hauls {party} up, and the line stays behind.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "st_skyhook",
+            "count": 1
+          }
+        ]
       }
     ]
   },
@@ -249,10 +450,12 @@
     "npcs": [
       "odalric_venn",
       "hesta_marr",
-      "stablemaster_dorran"
+      "stablemaster_dorran",
+      "chandler_wix"
     ],
     "objects": [
-      "st_great_chain"
+      "st_great_chain",
+      "st_sky_chart"
     ]
   },
   {
@@ -367,7 +570,22 @@
       {
         "id": "st_path_upper_station",
         "weight": 1
+      },
+      {
+        "id": "st_sh_cut_cable",
+        "weight": 6,
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "st_sh_chain",
+            "goal": 1
+          }
+        ]
       }
+    ],
+    "tags": [
+      "isle",
+      "outdoor"
     ]
   },
   {
@@ -386,6 +604,1911 @@
     ],
     "npcs": [
       "foreman_brannoc"
+    ]
+  },
+  {
+    "zone": "sundered_steppe",
+    "id": "st_grass_sea",
+    "name": "The Grass Sea",
+    "icon": "🌾",
+    "description": "Grass taller than a rider, rolling in waves under the wind for days in every direction: the clans' heartland, full of herds, lions and riders. Isle-shadows sail over it like clouds.",
+    "emptyText": "Grass and wind, grass and wind.",
+    "connections": [
+      {
+        "id": "steppe_eastern",
+        "distance": 7,
+        "alwaysAvailable": true
+      },
+      {
+        "id": "st_horse_fair",
+        "distance": 2
+      },
+      {
+        "id": "st_redmane_camp",
+        "distance": 2,
+        "conditions": [
+          {
+            "type": "season",
+            "seasons": [
+              "spring",
+              "summer"
+            ]
+          },
+          {
+            "type": "reputation",
+            "faction": "redmane_clan",
+            "min": -999
+          }
+        ]
+      },
+      {
+        "id": "st_ashgrass_camp",
+        "distance": 2,
+        "conditions": [
+          {
+            "type": "season",
+            "seasons": [
+              "autumn",
+              "winter"
+            ]
+          },
+          {
+            "type": "reputation",
+            "faction": "ashgrass_clan",
+            "min": -999
+          }
+        ]
+      },
+      {
+        "id": "st_rookery_isle",
+        "distance": 1,
+        "alwaysAvailable": true,
+        "conditions": [
+          {
+            "type": "overhead",
+            "isle": "st_rookery_isle",
+            "over": "st_grass_sea"
+          },
+          {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "flying",
+                "all": true
+              },
+              {
+                "type": "hasItem",
+                "item": "st_skyhook"
+              },
+              {
+                "type": "flag",
+                "flag": "st_updraft_lift"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "st_wandering_isle",
+        "distance": 1,
+        "alwaysAvailable": true,
+        "conditions": [
+          {
+            "type": "overhead",
+            "isle": "st_wandering_isle",
+            "over": "st_grass_sea"
+          },
+          {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "flying",
+                "all": true
+              },
+              {
+                "type": "hasItem",
+                "item": "st_skyhook"
+              },
+              {
+                "type": "flag",
+                "flag": "st_updraft_lift"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "encounters": [
+      {
+        "id": "st_gs_hunters",
+        "weight": 5
+      },
+      {
+        "id": "st_gs_herds",
+        "weight": 4
+      },
+      {
+        "id": "st_gs_outlaws",
+        "weight": 3
+      },
+      {
+        "id": "st_gs_forage",
+        "weight": 1
+      },
+      {
+        "id": "st_gs_herbs",
+        "weight": 1
+      },
+      {
+        "id": "st_gs_carcass",
+        "weight": 1
+      },
+      {
+        "id": "st_gs_stampede",
+        "weight": 3
+      },
+      {
+        "id": "st_gs_tall_grass",
+        "weight": 3
+      },
+      {
+        "id": "st_gs_herders",
+        "weight": 3
+      },
+      {
+        "id": "st_gs_foal",
+        "weight": 2
+      },
+      {
+        "id": "st_gs_kurgan",
+        "weight": 2
+      },
+      {
+        "id": "st_gs_race",
+        "weight": 2
+      },
+      {
+        "id": "st_gs_isle_rain",
+        "weight": 3
+      },
+      {
+        "id": "st_gs_camp",
+        "weight": 2
+      },
+      {
+        "id": "st_gs_cache",
+        "weight": 1
+      },
+      {
+        "id": "st_gs_balbal",
+        "weight": 2
+      },
+      {
+        "id": "st_path_horse_fair",
+        "weight": 1
+      },
+      {
+        "id": "st_path_redmane_gs",
+        "weight": 1,
+        "conditions": [
+          {
+            "type": "season",
+            "seasons": [
+              "spring",
+              "summer"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "st_path_ashgrass_gs",
+        "weight": 1,
+        "conditions": [
+          {
+            "type": "season",
+            "seasons": [
+              "autumn",
+              "winter"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "st_rm_break_stallion",
+        "weight": 6,
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "st_rm_stallion",
+            "goal": 1
+          }
+        ]
+      },
+      {
+        "id": "st_rm_herd_raid",
+        "weight": 6,
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "st_rm_raid",
+            "goal": 1
+          }
+        ]
+      },
+      {
+        "id": "st_ag_spring_burn",
+        "weight": 6,
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "st_ag_burn",
+            "goal": 1
+          }
+        ]
+      },
+      {
+        "id": "st_ag_herd_drive",
+        "weight": 6,
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "st_ag_migration",
+            "goal": 1
+          }
+        ]
+      },
+      {
+        "id": "st_redmane_raiders",
+        "weight": 4,
+        "conditions": [
+          {
+            "type": "reputation",
+            "faction": "redmane_clan",
+            "max": -1000
+          }
+        ]
+      },
+      {
+        "id": "st_skyhawk_raiders",
+        "weight": 4,
+        "conditions": [
+          {
+            "type": "reputation",
+            "faction": "skyhawk_clan",
+            "max": -1000
+          }
+        ]
+      },
+      {
+        "id": "st_ashgrass_raiders",
+        "weight": 4,
+        "conditions": [
+          {
+            "type": "reputation",
+            "faction": "ashgrass_clan",
+            "max": -1000
+          }
+        ]
+      },
+      {
+        "id": "st_recruit_clan_youth",
+        "weight": 2,
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "st_recruited_youth"
+          }
+        ]
+      }
+    ],
+    "hooks": [
+      {
+        "id": "skyhook_st_rookery_isle",
+        "on": "leave",
+        "to": "st_rookery_isle",
+        "conditions": [
+          {
+            "type": "not",
+            "conditions": [
+              {
+                "type": "flying",
+                "all": true
+              }
+            ]
+          },
+          {
+            "type": "notFlag",
+            "flag": "st_updraft_lift"
+          },
+          {
+            "type": "hasItem",
+            "item": "st_skyhook"
+          }
+        ],
+        "text": "The Skyhook goes up, bites into the isle's edge and hauls {party} up, and the line stays behind.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "st_skyhook",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "id": "skyhook_st_wandering_isle",
+        "on": "leave",
+        "to": "st_wandering_isle",
+        "conditions": [
+          {
+            "type": "not",
+            "conditions": [
+              {
+                "type": "flying",
+                "all": true
+              }
+            ]
+          },
+          {
+            "type": "notFlag",
+            "flag": "st_updraft_lift"
+          },
+          {
+            "type": "hasItem",
+            "item": "st_skyhook"
+          }
+        ],
+        "text": "The Skyhook goes up, bites into the isle's edge and hauls {party} up, and the line stays behind.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "st_skyhook",
+            "count": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "zone": "sundered_steppe",
+    "id": "st_thunder_downs",
+    "name": "The Thunder Downs",
+    "icon": "⛈️",
+    "description": "Bare, rolling hills under a storm that never leaves: thunder all day, lightning every hour, and roaring updrafts that reach up to the passing isles. The Stormcallers and the Skyhawk make their homes here.",
+    "emptyText": "Rain, thunder, and the hills going on into the murk.",
+    "connections": [
+      {
+        "id": "steppe_eastern",
+        "distance": 5,
+        "alwaysAvailable": true
+      },
+      {
+        "id": "st_fallen_fields",
+        "distance": 4,
+        "alwaysAvailable": true
+      },
+      {
+        "id": "st_hawk_cliffs",
+        "distance": 2,
+        "conditions": [
+          {
+            "type": "reputation",
+            "faction": "skyhawk_clan",
+            "min": -999
+          }
+        ]
+      },
+      {
+        "id": "st_lightning_tree",
+        "distance": 2
+      },
+      {
+        "id": "st_rookery_isle",
+        "distance": 1,
+        "alwaysAvailable": true,
+        "conditions": [
+          {
+            "type": "overhead",
+            "isle": "st_rookery_isle",
+            "over": "st_thunder_downs"
+          },
+          {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "flying",
+                "all": true
+              },
+              {
+                "type": "hasItem",
+                "item": "st_skyhook"
+              },
+              {
+                "type": "flag",
+                "flag": "st_updraft_lift"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "st_stormglass_reach",
+        "distance": 1,
+        "alwaysAvailable": true,
+        "conditions": [
+          {
+            "type": "overhead",
+            "isle": "st_stormglass_reach",
+            "over": "st_thunder_downs"
+          },
+          {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "flying",
+                "all": true
+              },
+              {
+                "type": "hasItem",
+                "item": "st_skyhook"
+              },
+              {
+                "type": "flag",
+                "flag": "st_updraft_lift"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "encounters": [
+      {
+        "id": "st_td_storm",
+        "weight": 5
+      },
+      {
+        "id": "st_td_sky",
+        "weight": 4
+      },
+      {
+        "id": "st_td_hunters",
+        "weight": 3
+      },
+      {
+        "id": "st_td_ley",
+        "weight": 1
+      },
+      {
+        "id": "st_td_herbs",
+        "weight": 1
+      },
+      {
+        "id": "st_td_ore",
+        "weight": 1
+      },
+      {
+        "id": "st_td_strike",
+        "weight": 3
+      },
+      {
+        "id": "st_td_flood",
+        "weight": 3
+      },
+      {
+        "id": "st_td_lightning_tree_view",
+        "weight": 2
+      },
+      {
+        "id": "st_td_hawk",
+        "weight": 3
+      },
+      {
+        "id": "st_td_glass",
+        "weight": 2
+      },
+      {
+        "id": "st_td_updraft_view",
+        "weight": 2
+      },
+      {
+        "id": "st_td_bones",
+        "weight": 2
+      },
+      {
+        "id": "st_td_camp",
+        "weight": 2
+      },
+      {
+        "id": "st_td_cache",
+        "weight": 1
+      },
+      {
+        "id": "st_td_cairn",
+        "weight": 2
+      },
+      {
+        "id": "st_path_hawk_cliffs",
+        "weight": 1
+      },
+      {
+        "id": "st_path_lightning_tree",
+        "weight": 1
+      },
+      {
+        "id": "st_sh_hawk_trial",
+        "weight": 6,
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "st_sh_trial",
+            "goal": 1
+          }
+        ]
+      },
+      {
+        "id": "st_sh_cliff_climb",
+        "weight": 6,
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "st_sh_cliffs",
+            "goal": 1
+          }
+        ]
+      },
+      {
+        "id": "st_redmane_raiders",
+        "weight": 4,
+        "conditions": [
+          {
+            "type": "reputation",
+            "faction": "redmane_clan",
+            "max": -1000
+          }
+        ]
+      },
+      {
+        "id": "st_skyhawk_raiders",
+        "weight": 4,
+        "conditions": [
+          {
+            "type": "reputation",
+            "faction": "skyhawk_clan",
+            "max": -1000
+          }
+        ]
+      },
+      {
+        "id": "st_ashgrass_raiders",
+        "weight": 4,
+        "conditions": [
+          {
+            "type": "reputation",
+            "faction": "ashgrass_clan",
+            "max": -1000
+          }
+        ]
+      },
+      {
+        "id": "st_recruit_storm_novice",
+        "weight": 2,
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "st_recruited_novice"
+          }
+        ]
+      },
+      {
+        "id": "st_td_updraft",
+        "weight": 6,
+        "conditions": [
+          {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "overhead",
+                "isle": "st_rookery_isle",
+                "over": "st_thunder_downs"
+              },
+              {
+                "type": "overhead",
+                "isle": "st_stormglass_reach",
+                "over": "st_thunder_downs"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "hooks": [
+      {
+        "id": "skyhook_st_rookery_isle",
+        "on": "leave",
+        "to": "st_rookery_isle",
+        "conditions": [
+          {
+            "type": "not",
+            "conditions": [
+              {
+                "type": "flying",
+                "all": true
+              }
+            ]
+          },
+          {
+            "type": "notFlag",
+            "flag": "st_updraft_lift"
+          },
+          {
+            "type": "hasItem",
+            "item": "st_skyhook"
+          }
+        ],
+        "text": "The Skyhook goes up, bites into the isle's edge and hauls {party} up, and the line stays behind.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "st_skyhook",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "id": "skyhook_st_stormglass_reach",
+        "on": "leave",
+        "to": "st_stormglass_reach",
+        "conditions": [
+          {
+            "type": "not",
+            "conditions": [
+              {
+                "type": "flying",
+                "all": true
+              }
+            ]
+          },
+          {
+            "type": "notFlag",
+            "flag": "st_updraft_lift"
+          },
+          {
+            "type": "hasItem",
+            "item": "st_skyhook"
+          }
+        ],
+        "text": "The Skyhook goes up, bites into the isle's edge and hauls {party} up, and the line stays behind.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "st_skyhook",
+            "count": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "zone": "sundered_steppe",
+    "id": "st_fallen_fields",
+    "name": "The Fallen Fields",
+    "icon": "☄️",
+    "description": "Miles of craters where pieces of the isles have come down over the ages: grey skystone everywhere, some of it still trying to lift. Chainwright quarries, scavenger crews and clan herders all claim it.",
+    "emptyText": "Craters, grey stone and the hum of skystone.",
+    "connections": [
+      {
+        "id": "steppe_eastern",
+        "distance": 7,
+        "alwaysAvailable": true
+      },
+      {
+        "id": "st_thunder_downs",
+        "distance": 4,
+        "alwaysAvailable": true
+      },
+      {
+        "id": "st_skystone_quarry",
+        "distance": 2
+      },
+      {
+        "id": "st_bone_ridge",
+        "distance": 3
+      },
+      {
+        "id": "st_redmane_camp",
+        "distance": 2,
+        "conditions": [
+          {
+            "type": "season",
+            "seasons": [
+              "autumn"
+            ]
+          },
+          {
+            "type": "reputation",
+            "faction": "redmane_clan",
+            "min": -999
+          }
+        ]
+      },
+      {
+        "id": "st_ashgrass_camp",
+        "distance": 2,
+        "conditions": [
+          {
+            "type": "season",
+            "seasons": [
+              "spring"
+            ]
+          },
+          {
+            "type": "reputation",
+            "faction": "ashgrass_clan",
+            "min": -999
+          }
+        ]
+      },
+      {
+        "id": "st_stormglass_reach",
+        "distance": 1,
+        "alwaysAvailable": true,
+        "conditions": [
+          {
+            "type": "overhead",
+            "isle": "st_stormglass_reach",
+            "over": "st_fallen_fields"
+          },
+          {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "flying",
+                "all": true
+              },
+              {
+                "type": "hasItem",
+                "item": "st_skyhook"
+              },
+              {
+                "type": "flag",
+                "flag": "st_updraft_lift"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "encounters": [
+      {
+        "id": "st_ff_scavengers",
+        "weight": 5
+      },
+      {
+        "id": "st_ff_hunters",
+        "weight": 4
+      },
+      {
+        "id": "st_ff_storm",
+        "weight": 3
+      },
+      {
+        "id": "st_ff_crater",
+        "weight": 1
+      },
+      {
+        "id": "st_ff_herbs",
+        "weight": 1
+      },
+      {
+        "id": "st_ff_essence",
+        "weight": 1
+      },
+      {
+        "id": "st_ff_falling",
+        "weight": 3
+      },
+      {
+        "id": "st_ff_sinkhole",
+        "weight": 3
+      },
+      {
+        "id": "st_ff_quarry_crew",
+        "weight": 3
+      },
+      {
+        "id": "st_ff_shepherd",
+        "weight": 2
+      },
+      {
+        "id": "st_ff_shard_fight",
+        "weight": 3
+      },
+      {
+        "id": "st_ff_god_bone",
+        "weight": 2
+      },
+      {
+        "id": "st_ff_camp",
+        "weight": 2
+      },
+      {
+        "id": "st_ff_cache",
+        "weight": 1
+      },
+      {
+        "id": "st_ff_lone_rider",
+        "weight": 2
+      },
+      {
+        "id": "st_path_quarry",
+        "weight": 1
+      },
+      {
+        "id": "st_path_bone_ridge",
+        "weight": 1
+      },
+      {
+        "id": "st_path_redmane_ff",
+        "weight": 1,
+        "conditions": [
+          {
+            "type": "season",
+            "seasons": [
+              "autumn"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "st_path_ashgrass_ff",
+        "weight": 1,
+        "conditions": [
+          {
+            "type": "season",
+            "seasons": [
+              "spring"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "st_sh_egg_quarry",
+        "weight": 6,
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "st_sh_egg",
+            "goal": 1
+          }
+        ]
+      },
+      {
+        "id": "st_redmane_raiders",
+        "weight": 4,
+        "conditions": [
+          {
+            "type": "reputation",
+            "faction": "redmane_clan",
+            "max": -1000
+          }
+        ]
+      },
+      {
+        "id": "st_skyhawk_raiders",
+        "weight": 4,
+        "conditions": [
+          {
+            "type": "reputation",
+            "faction": "skyhawk_clan",
+            "max": -1000
+          }
+        ]
+      },
+      {
+        "id": "st_ashgrass_raiders",
+        "weight": 4,
+        "conditions": [
+          {
+            "type": "reputation",
+            "faction": "ashgrass_clan",
+            "max": -1000
+          }
+        ]
+      }
+    ],
+    "hooks": [
+      {
+        "id": "skyhook_st_stormglass_reach",
+        "on": "leave",
+        "to": "st_stormglass_reach",
+        "conditions": [
+          {
+            "type": "not",
+            "conditions": [
+              {
+                "type": "flying",
+                "all": true
+              }
+            ]
+          },
+          {
+            "type": "notFlag",
+            "flag": "st_updraft_lift"
+          },
+          {
+            "type": "hasItem",
+            "item": "st_skyhook"
+          }
+        ],
+        "text": "The Skyhook goes up, bites into the isle's edge and hauls {party} up, and the line stays behind.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "st_skyhook",
+            "count": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "zone": "sundered_steppe",
+    "id": "st_khural_stones",
+    "name": "The Khural Stones",
+    "icon": "🗿",
+    "explorable": false,
+    "sanctuary": true,
+    "description": "A ring of ancient standing stones on a low hill, hung with the banners of every clan: the sacred truce ground where the clans meet as one. No blade is drawn here, and the friends of any clan may rest.",
+    "connections": [
+      {
+        "id": "steppe_eastern",
+        "distance": 3,
+        "alwaysAvailable": true
+      }
+    ],
+    "npcs": [
+      "speaker_altan"
+    ],
+    "objects": [
+      "st_khural_register",
+      "st_khural_feud_stone",
+      "st_khural_sky_board"
+    ]
+  },
+  {
+    "zone": "sundered_steppe",
+    "id": "st_redmane_camp",
+    "name": "Redmane Camp",
+    "icon": "🐎",
+    "explorable": false,
+    "description": "Hundreds of red felt yurts, ten thousand horses, the smoke of a thousand fires: the Redmane camp. It moves with the seasons (the Grass Sea in spring and summer, the Fallen Fields in autumn, the Eastern Steppe in winter), and its riders bar the way to the clan's enemies.",
+    "connections": [
+      {
+        "id": "st_grass_sea",
+        "distance": 2,
+        "alwaysAvailable": true,
+        "conditions": [
+          {
+            "type": "season",
+            "seasons": [
+              "spring",
+              "summer"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "st_fallen_fields",
+        "distance": 2,
+        "alwaysAvailable": true,
+        "conditions": [
+          {
+            "type": "season",
+            "seasons": [
+              "autumn"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "steppe_eastern",
+        "distance": 2,
+        "alwaysAvailable": true,
+        "conditions": [
+          {
+            "type": "season",
+            "seasons": [
+              "winter"
+            ]
+          }
+        ]
+      }
+    ],
+    "npcs": [
+      "khagan_torva",
+      "warcaptain_orhun",
+      "redmane_trader"
+    ],
+    "objects": [
+      "st_ring_of_red"
+    ]
+  },
+  {
+    "zone": "sundered_steppe",
+    "id": "st_ashgrass_camp",
+    "name": "Ashgrass Camp",
+    "icon": "🔥",
+    "explorable": false,
+    "description": "A camp of grey yurts ringed with black, burned ground and drifting smoke: the Ashgrass. It moves with the seasons (the Fallen Fields in spring, the Eastern Steppe in summer, the Grass Sea in autumn and winter), and its riders bar the way to the clan's enemies.",
+    "connections": [
+      {
+        "id": "st_fallen_fields",
+        "distance": 2,
+        "alwaysAvailable": true,
+        "conditions": [
+          {
+            "type": "season",
+            "seasons": [
+              "spring"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "steppe_eastern",
+        "distance": 2,
+        "alwaysAvailable": true,
+        "conditions": [
+          {
+            "type": "season",
+            "seasons": [
+              "summer"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "st_grass_sea",
+        "distance": 2,
+        "alwaysAvailable": true,
+        "conditions": [
+          {
+            "type": "season",
+            "seasons": [
+              "autumn",
+              "winter"
+            ]
+          }
+        ]
+      }
+    ],
+    "npcs": [
+      "elder_bokh",
+      "ashgrass_trader"
+    ],
+    "objects": [
+      "st_ashgrass_smoke_tent"
+    ]
+  },
+  {
+    "zone": "sundered_steppe",
+    "id": "st_horse_fair",
+    "name": "The Horse Fair",
+    "icon": "🎪",
+    "explorable": false,
+    "description": "A permanent fair of tents and corrals in the Grass Sea where every clan comes to trade horses, under a truce of its own: foals, war horses, saddles, and a great deal of shouting.",
+    "connections": [
+      {
+        "id": "st_grass_sea",
+        "distance": 2,
+        "alwaysAvailable": true
+      }
+    ],
+    "npcs": [
+      "horse_trader_borte"
+    ]
+  },
+  {
+    "zone": "sundered_steppe",
+    "id": "st_hawk_cliffs",
+    "name": "The Hawk Cliffs",
+    "icon": "🦅",
+    "explorable": false,
+    "description": "White-streaked cliffs riddled with caves, where the Skyhawk live among their hawks and the rocs nest above. Rope ladders, wicker walkways, and the endless crying of birds.",
+    "connections": [
+      {
+        "id": "st_thunder_downs",
+        "distance": 2,
+        "alwaysAvailable": true
+      }
+    ],
+    "npcs": [
+      "matriarch_essa",
+      "skyhawk_falconer"
+    ],
+    "objects": [
+      "st_hawk_mews"
+    ]
+  },
+  {
+    "zone": "sundered_steppe",
+    "id": "st_lightning_tree",
+    "name": "The Lightning Tree",
+    "icon": "🌳",
+    "explorable": false,
+    "description": "A vast dead tree on the highest hill of the Thunder Downs, split and blackened by a thousand strikes and faintly glowing, with the Stormcallers' hide tents pitched around it.",
+    "connections": [
+      {
+        "id": "st_thunder_downs",
+        "distance": 2,
+        "alwaysAvailable": true
+      }
+    ],
+    "npcs": [
+      "storm_mother_yanaq",
+      "stormcaller_ulan"
+    ],
+    "objects": [
+      "st_the_lightning_tree"
+    ]
+  },
+  {
+    "zone": "sundered_steppe",
+    "id": "st_skystone_quarry",
+    "name": "The Skystone Quarry",
+    "icon": "⛏️",
+    "explorable": false,
+    "description": "The Chainwrights' great dig in the Fallen Fields: a terraced pit full of cranes, rope and shouting, where skystone blocks are cut and lashed to wagons before they can float away.",
+    "connections": [
+      {
+        "id": "st_fallen_fields",
+        "distance": 2,
+        "alwaysAvailable": true
+      }
+    ],
+    "npcs": [
+      "foreman_gull_hask"
+    ],
+    "objects": [
+      "st_quarry_ledger"
+    ]
+  },
+  {
+    "zone": "sundered_steppe",
+    "id": "st_bone_ridge",
+    "name": "The Bone Ridge",
+    "icon": "🦴",
+    "explorable": false,
+    "description": "A ridge of white stone curving out of the Fallen Fields for a mile: a fallen piece of the god, a spine and ribs as big as hills. The clans bury their dead along it.",
+    "connections": [
+      {
+        "id": "st_fallen_fields",
+        "distance": 3,
+        "alwaysAvailable": true
+      }
+    ],
+    "objects": [
+      "st_godbone_arch"
+    ]
+  },
+  {
+    "zone": "sundered_steppe",
+    "id": "st_rookery_isle",
+    "name": "Rookery Isle",
+    "icon": "🪺",
+    "description": "A tall, narrow isle of cliffs and pinnacles, white with droppings and loud with rocs and griffons. It passes over the Thunder Downs and, now and then, the Grass Sea.",
+    "emptyText": "Wind, screaming birds, and the long drop on every side.",
+    "tags": [
+      "isle",
+      "outdoor"
+    ],
+    "drift": {
+      "cycle": 6,
+      "over": {
+        "st_thunder_downs": [
+          1,
+          2
+        ],
+        "st_grass_sea": [
+          4
+        ]
+      },
+      "doubleInStates": [
+        "gathering_storm"
+      ]
+    },
+    "connections": [
+      {
+        "id": "steppe_eastern",
+        "distance": 1,
+        "alwaysAvailable": true,
+        "conditions": [
+          {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "overhead",
+                "isle": "st_rookery_isle",
+                "over": "steppe_eastern"
+              },
+              {
+                "type": "flying",
+                "all": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "st_grass_sea",
+        "distance": 1,
+        "alwaysAvailable": true,
+        "conditions": [
+          {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "overhead",
+                "isle": "st_rookery_isle",
+                "over": "st_grass_sea"
+              },
+              {
+                "type": "flying",
+                "all": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "st_thunder_downs",
+        "distance": 1,
+        "alwaysAvailable": true,
+        "conditions": [
+          {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "overhead",
+                "isle": "st_rookery_isle",
+                "over": "st_thunder_downs"
+              },
+              {
+                "type": "flying",
+                "all": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "st_fallen_fields",
+        "distance": 1,
+        "alwaysAvailable": true,
+        "conditions": [
+          {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "overhead",
+                "isle": "st_rookery_isle",
+                "over": "st_fallen_fields"
+              },
+              {
+                "type": "flying",
+                "all": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "st_great_nests",
+        "distance": 2
+      }
+    ],
+    "encounters": [
+      {
+        "id": "st_ro_sky",
+        "weight": 5
+      },
+      {
+        "id": "st_ro_poachers",
+        "weight": 4
+      },
+      {
+        "id": "st_ro_storm",
+        "weight": 3
+      },
+      {
+        "id": "st_ro_nests",
+        "weight": 1
+      },
+      {
+        "id": "st_ro_ore",
+        "weight": 1
+      },
+      {
+        "id": "st_ro_herbs",
+        "weight": 1
+      },
+      {
+        "id": "st_ro_nest_ledge",
+        "weight": 3
+      },
+      {
+        "id": "st_ro_downdraft",
+        "weight": 3
+      },
+      {
+        "id": "st_ro_griffon_nest",
+        "weight": 2
+      },
+      {
+        "id": "st_ro_old_grandmother",
+        "weight": 2
+      },
+      {
+        "id": "st_ro_poacher_camp",
+        "weight": 2
+      },
+      {
+        "id": "st_ro_view",
+        "weight": 3
+      },
+      {
+        "id": "st_ro_camp",
+        "weight": 2
+      },
+      {
+        "id": "st_ro_cache",
+        "weight": 1
+      },
+      {
+        "id": "st_path_great_nests",
+        "weight": 1
+      },
+      {
+        "id": "st_ro_guardians",
+        "weight": 4,
+        "conditions": [
+          {
+            "type": "factionStat",
+            "faction": "stormcallers",
+            "stat": "convergence",
+            "min": 25
+          }
+        ]
+      },
+      {
+        "id": "st_ro_thunder_feather",
+        "weight": 4,
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "st_ro_thunder_feather"
+          },
+          {
+            "type": "quest",
+            "quest": "st_tr_feathers",
+            "status": "active"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "zone": "sundered_steppe",
+    "id": "st_stormglass_reach",
+    "name": "The Stormglass Reach",
+    "icon": "🔷",
+    "description": "A long, flat isle covered in fields of blue-white crystal, struck by lightning every hour on the hour. It passes over the Fallen Fields and the Thunder Downs.",
+    "emptyText": "Crystal, wind, and the low hum of trapped lightning.",
+    "tags": [
+      "isle",
+      "outdoor"
+    ],
+    "drift": {
+      "cycle": 9,
+      "over": {
+        "st_fallen_fields": [
+          2,
+          3
+        ],
+        "st_thunder_downs": [
+          7
+        ]
+      },
+      "doubleInStates": [
+        "gathering_storm"
+      ]
+    },
+    "connections": [
+      {
+        "id": "steppe_eastern",
+        "distance": 1,
+        "alwaysAvailable": true,
+        "conditions": [
+          {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "overhead",
+                "isle": "st_stormglass_reach",
+                "over": "steppe_eastern"
+              },
+              {
+                "type": "flying",
+                "all": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "st_grass_sea",
+        "distance": 1,
+        "alwaysAvailable": true,
+        "conditions": [
+          {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "overhead",
+                "isle": "st_stormglass_reach",
+                "over": "st_grass_sea"
+              },
+              {
+                "type": "flying",
+                "all": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "st_thunder_downs",
+        "distance": 1,
+        "alwaysAvailable": true,
+        "conditions": [
+          {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "overhead",
+                "isle": "st_stormglass_reach",
+                "over": "st_thunder_downs"
+              },
+              {
+                "type": "flying",
+                "all": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "st_fallen_fields",
+        "distance": 1,
+        "alwaysAvailable": true,
+        "conditions": [
+          {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "overhead",
+                "isle": "st_stormglass_reach",
+                "over": "st_fallen_fields"
+              },
+              {
+                "type": "flying",
+                "all": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "st_singing_spires",
+        "distance": 2
+      }
+    ],
+    "encounters": [
+      {
+        "id": "st_sr_storm",
+        "weight": 5
+      },
+      {
+        "id": "st_sr_sky",
+        "weight": 4
+      },
+      {
+        "id": "st_sr_scavengers",
+        "weight": 3
+      },
+      {
+        "id": "st_sr_glass",
+        "weight": 1
+      },
+      {
+        "id": "st_sr_ore",
+        "weight": 1
+      },
+      {
+        "id": "st_sr_herbs",
+        "weight": 1
+      },
+      {
+        "id": "st_sr_hourly",
+        "weight": 3
+      },
+      {
+        "id": "st_sr_singing",
+        "weight": 3
+      },
+      {
+        "id": "st_sr_trapped_miner",
+        "weight": 2
+      },
+      {
+        "id": "st_sr_mirror",
+        "weight": 3
+      },
+      {
+        "id": "st_sr_chain_stakes",
+        "weight": 2
+      },
+      {
+        "id": "st_sr_camp",
+        "weight": 2
+      },
+      {
+        "id": "st_sr_cache",
+        "weight": 1
+      },
+      {
+        "id": "st_path_singing_spires",
+        "weight": 1
+      },
+      {
+        "id": "st_sr_guardians",
+        "weight": 4,
+        "conditions": [
+          {
+            "type": "factionStat",
+            "faction": "stormcallers",
+            "stat": "convergence",
+            "min": 25
+          }
+        ]
+      },
+      {
+        "id": "st_sr_cloudling",
+        "weight": 4,
+        "conditions": [
+          {
+            "type": "month",
+            "months": [
+              "emberfield",
+              "goldharvest"
+            ]
+          },
+          {
+            "type": "notFlag",
+            "flag": "st_got_cloudling"
+          }
+        ]
+      },
+      {
+        "id": "st_sr_thunder_feather",
+        "weight": 4,
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "st_sr_thunder_feather"
+          },
+          {
+            "type": "quest",
+            "quest": "st_tr_feathers",
+            "status": "active"
+          }
+        ]
+      },
+      {
+        "id": "st_tr_cut_stakes",
+        "weight": 6,
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "st_tr_lesser_chains",
+            "goal": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "zone": "sundered_steppe",
+    "id": "st_wandering_isle",
+    "name": "The Wandering Isle",
+    "icon": "🏝️",
+    "description": "A green, overgrown isle of ruins, orchards and old terraces, drifting farther than any other and coming by least often: over the Eastern Steppe and the Grass Sea, once in a long while.",
+    "emptyText": "Birdsong, old stone and a sea of cloud below.",
+    "tags": [
+      "isle",
+      "outdoor"
+    ],
+    "drift": {
+      "cycle": 15,
+      "over": {
+        "steppe_eastern": [
+          5
+        ],
+        "st_grass_sea": [
+          11
+        ]
+      },
+      "doubleInStates": [
+        "gathering_storm"
+      ]
+    },
+    "connections": [
+      {
+        "id": "steppe_eastern",
+        "distance": 1,
+        "alwaysAvailable": true,
+        "conditions": [
+          {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "overhead",
+                "isle": "st_wandering_isle",
+                "over": "steppe_eastern"
+              },
+              {
+                "type": "flying",
+                "all": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "st_grass_sea",
+        "distance": 1,
+        "alwaysAvailable": true,
+        "conditions": [
+          {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "overhead",
+                "isle": "st_wandering_isle",
+                "over": "st_grass_sea"
+              },
+              {
+                "type": "flying",
+                "all": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "st_thunder_downs",
+        "distance": 1,
+        "alwaysAvailable": true,
+        "conditions": [
+          {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "overhead",
+                "isle": "st_wandering_isle",
+                "over": "st_thunder_downs"
+              },
+              {
+                "type": "flying",
+                "all": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "st_fallen_fields",
+        "distance": 1,
+        "alwaysAvailable": true,
+        "conditions": [
+          {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "overhead",
+                "isle": "st_wandering_isle",
+                "over": "st_fallen_fields"
+              },
+              {
+                "type": "flying",
+                "all": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "st_sky_garden",
+        "distance": 2
+      },
+      {
+        "id": "st_feathered_shrine",
+        "distance": 2
+      }
+    ],
+    "encounters": [
+      {
+        "id": "st_wi_sky",
+        "weight": 5
+      },
+      {
+        "id": "st_wi_guardians",
+        "weight": 4
+      },
+      {
+        "id": "st_wi_hunters",
+        "weight": 3
+      },
+      {
+        "id": "st_wi_forage",
+        "weight": 1
+      },
+      {
+        "id": "st_wi_herbs",
+        "weight": 1
+      },
+      {
+        "id": "st_wi_ore",
+        "weight": 1
+      },
+      {
+        "id": "st_wi_vines",
+        "weight": 3
+      },
+      {
+        "id": "st_wi_maze",
+        "weight": 3
+      },
+      {
+        "id": "st_wi_ruin",
+        "weight": 3
+      },
+      {
+        "id": "st_wi_fountain",
+        "weight": 2
+      },
+      {
+        "id": "st_wi_leviathan",
+        "weight": 2
+      },
+      {
+        "id": "st_wi_skywoman",
+        "weight": 2
+      },
+      {
+        "id": "st_wi_camp",
+        "weight": 2
+      },
+      {
+        "id": "st_wi_cache",
+        "weight": 1
+      },
+      {
+        "id": "st_path_sky_garden",
+        "weight": 1
+      },
+      {
+        "id": "st_path_feathered_shrine",
+        "weight": 1
+      },
+      {
+        "id": "st_wi_thunder_feather",
+        "weight": 4,
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "st_wi_thunder_feather"
+          },
+          {
+            "type": "quest",
+            "quest": "st_tr_feathers",
+            "status": "active"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "zone": "sundered_steppe",
+    "id": "st_great_nests",
+    "name": "The Great Nests",
+    "icon": "🪺",
+    "explorable": false,
+    "description": "A ring of vast old roc nests woven from whole trees at the heart of Rookery Isle: the Skyhawk's holiest place.",
+    "connections": [
+      {
+        "id": "st_rookery_isle",
+        "distance": 2,
+        "alwaysAvailable": true
+      }
+    ],
+    "objects": [
+      "st_great_nest_altar"
+    ],
+    "tags": [
+      "isle"
+    ]
+  },
+  {
+    "zone": "sundered_steppe",
+    "id": "st_singing_spires",
+    "name": "The Singing Spires",
+    "icon": "🔷",
+    "explorable": false,
+    "description": "Stormglass spires as tall as towers, singing in the wind, around a crystal that beats like a heart.",
+    "connections": [
+      {
+        "id": "st_stormglass_reach",
+        "distance": 2,
+        "alwaysAvailable": true
+      }
+    ],
+    "objects": [
+      "st_spire_heart"
+    ],
+    "tags": [
+      "isle"
+    ]
+  },
+  {
+    "zone": "sundered_steppe",
+    "id": "st_sky_garden",
+    "name": "The Sky Garden",
+    "icon": "🌳",
+    "explorable": false,
+    "description": "A walled garden on the Wandering Isle, perfectly kept by no one anyone has ever seen.",
+    "connections": [
+      {
+        "id": "st_wandering_isle",
+        "distance": 2,
+        "alwaysAvailable": true
+      }
+    ],
+    "objects": [
+      "st_garden_tree"
+    ],
+    "tags": [
+      "isle"
+    ]
+  },
+  {
+    "zone": "sundered_steppe",
+    "id": "st_feathered_shrine",
+    "name": "The Feathered Shrine",
+    "icon": "🪶",
+    "explorable": false,
+    "description": "A small round shrine on the highest point of the Wandering Isle, roofed in stone feathers.",
+    "connections": [
+      {
+        "id": "st_wandering_isle",
+        "distance": 2,
+        "alwaysAvailable": true
+      }
+    ],
+    "objects": [
+      "st_feathered_carving"
+    ],
+    "tags": [
+      "isle"
     ]
   }
 ]
