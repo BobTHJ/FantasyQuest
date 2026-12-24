@@ -64,6 +64,14 @@ export const POINTS = {
   xpGain:        { points: 50 },
   healing:       { points: 60,  magic: true },
   healingAbsorption: { points: 50, defense: true },
+  initiative:    { points: 3 },
+  apPerRound:    { points: 8 },
+  physicalPower: { points: 80 },
+  spellPower:    { points: 80,  magic: true },
+  physicalResist: { points: 60, defense: true },
+  magicResist:   { points: 60,  defense: true, magic: true },
+  hpRegen:       { points: 3 },
+  mpRegen:       { points: 3,   magic: true },
   threat:        { points: -3 }, // a drawback
 };
 export const ATTRIBUTE_POINTS = 2;

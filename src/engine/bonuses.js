@@ -20,9 +20,18 @@ import { addDamageMods, describeDamageMods } from './combat/damageTypes.js';
 //   healing        bonus healing: more HP from every heal this creature casts or uses (0.1 = +10%)
 //   healingAbsorption  healing received: more (or, negative, less) HP from every heal this creature gets, and from
 //                  natural recovery (0.1 = +10%). It adds to the healer's "healing" (never below 0). Diseases lower it.
+//   initiative     AP at the start of a battle (+1 = 1 more; 10 at average DEX and PER)
+//   apPerRound     AP gained each round (+0.5 = half an AP more; 10 at average AGI and PER)
+//   physicalPower  weapon and Basic Attack damage multiplier (0.05 = +5%; 100% at average STR)
+//   spellPower     spell and magical damage multiplier (0.05 = +5%; 100% at average INT)
+//   physicalResist chance to resist a physical debuff (0.05 = +5 points; CON 20 gives 10%)
+//   magicResist    chance to resist a magical debuff (0.05 = +5 points; CHA 20 gives 10%)
+//   hpRegen        HP recovered per Explore/journey (+1)
+//   mpRegen        MP recovered per Explore/journey, and half of it each battle round (+1)
 //   damageTypes  per damage type: { "fire": { "bonus", "multiplier", "resistance", "reduction" } } (see combat/damageTypes.js)
 
-export const MOD_KEYS = ['accuracy', 'dodge', 'damage', 'critChance', 'critDamage', 'critResist', 'critAvoidance', 'luck', 'xpGain', 'threat', 'fleeChance', 'handSize', 'exploreBonus', 'healing', 'healingAbsorption'];
+export const MOD_KEYS = ['accuracy', 'dodge', 'damage', 'critChance', 'critDamage', 'critResist', 'critAvoidance', 'luck', 'xpGain', 'threat', 'fleeChance', 'handSize', 'exploreBonus', 'healing', 'healingAbsorption',
+  'initiative', 'apPerRound', 'physicalPower', 'spellPower', 'physicalResist', 'magicResist', 'hpRegen', 'mpRegen'];
 
 export const emptyMods = () => Object.fromEntries(MOD_KEYS.map((k) => [k, 0]));
 
@@ -61,6 +70,14 @@ export function describeBonusParts(b = {}, times = 1, shortNames = {}) {
   if (b.healing) parts.push(`${pct(b.healing * times)} healing`);
   if (b.healingAbsorption) parts.push(`${pct(b.healingAbsorption * times)} healing received`);
   if (b.exploreBonus) parts.push(`${pct(b.exploreBonus * times)} chance an Explore counts twice toward travel`);
+  if (b.initiative) parts.push(`${sign(Math.round(b.initiative * times * 100) / 100)} starting AP`);
+  if (b.apPerRound) parts.push(`${sign(Math.round(b.apPerRound * times * 100) / 100)} AP per round`);
+  if (b.physicalPower) parts.push(`${pct(b.physicalPower * times)} weapon damage`);
+  if (b.spellPower) parts.push(`${pct(b.spellPower * times)} spell power`);
+  if (b.physicalResist) parts.push(`${pct(b.physicalResist * times)} to resist physical debuffs`);
+  if (b.magicResist) parts.push(`${pct(b.magicResist * times)} to resist magical debuffs`);
+  if (b.hpRegen) parts.push(`${sign(b.hpRegen * times)} HP regeneration`);
+  if (b.mpRegen) parts.push(`${sign(b.mpRegen * times)} MP regeneration`);
   if (b.threat) parts.push(`${b.threat * times > 0 ? '+' : '−'}${Math.abs(b.threat * times)} Threat (${b.threat > 0 ? 'more' : 'fewer'} enemies)`);
   parts.push(...describeDamageMods(b.damageTypes, times));
   return parts;

@@ -2213,6 +2213,36 @@ A crafting skill whose patterns add a gear modifier to a piece of gear the party
 - **Names with several suffixes** share one "of": "Heavy Axe of Warding and Vigilance", "Lucent Ring of Fortune, the Magi
   and the Wolf".
 
+## Bonuses to secondary stats
+
+Gear, buffs and abilities can add straight to the stats that are otherwise worked out from attributes (bonus keys in
+`bonuses.js`, applied in `derive()`, editor fields under the combat bonuses, gear-level points in `gearLevel.js`):
+
+| Key | Adds to | Example | Gear-level points |
+|---|---|---|---|
+| `initiative` | starting AP (10 at average DEX/PER) | +1 | 3 per AP |
+| `apPerRound` | AP each round (10 at average AGI/PER) | +0.5 | 8 per AP |
+| `physicalPower` | weapon/Basic Attack damage multiplier | 0.05 = +5% | 80 per 100% |
+| `spellPower` | spell and magical damage multiplier | 0.05 = +5% | 80 per 100% (magic) |
+| `physicalResist` | chance to resist physical debuffs | 0.05 = +5% | 60 per 100% (defense) |
+| `magicResist` | chance to resist magical debuffs | 0.05 = +5% | 60 per 100% (defense, magic) |
+| `hpRegen` | HP per Explore/journey | +1 | 3 each |
+| `mpRegen` | MP per Explore/journey (half each battle round) | +1 | 3 each (magic) |
+
+24 pieces use them, three per stat (uncommon, rare and epic), scattered through the zones' finds tables
+(`content/items/derived_stats.json`; weights 0.5 / 0.35 / 0.2):
+
+| Stat | Uncommon | Rare | Epic |
+|---|---|---|---|
+| Starting AP | Harefoot Anklet (Greenwood) | Dawnwatch Hourglass (Saltreach) | Outrider's First-Light Spurs (Steppe) |
+| AP per round | Quickstep Garters (Kedric) | Windrunner Boots (Elderwild) | Hastecoil Bracers (Hellscar; +1 Threat) |
+| Weapon damage | Woodsman's Wrist-Wrap (Greenwood) | Ironjaw Grip Ring (Boar's Teeth) | Warlord's Bone Mantle (Steppe; −2% dodge) |
+| Spell power | Apprentice's Focus Ring (Isaborne) | Moonfern Circlet (Elderwild) | Hellflame Orb (Hellscar; −4 Max HP) |
+| Resist physical debuffs | Shepherd's Knot Talisman (Kedric) | Saltbound Torc (Saltreach) | Stoneheart of the Hold (Boar's Teeth) |
+| Resist magical debuffs | Rowan Charm (Greenwood) | Warded Signet (Isaborne) | Elven Wardcloak (Elderwild) |
+| HP regeneration | Hearthwool Scarf (Kedric) | Oasis-Water Charm (Saltreach) | Steppe Healer's Amulet (Steppe) |
+| MP regeneration | Scholar's Quill Pendant (Isaborne) | Lantern-Shrine Prayer Beads (Boar's Teeth) | Soulspring Circlet (Hellscar) |
+
 ## Gear sets
 
 Wearing several different pieces of a matching set gives extra bonuses (`src/engine/itemSets.js`).
@@ -4271,7 +4301,7 @@ The character page's **Equipment** tab is one compact row per slot, so it fits a
 - **Swap** (or **Equip** for an empty slot) opens the **Swap screen** for that slot:
   - It shows what's equipped now, then every piece in the pack that fits.
   - For each piece, it lists the stats that would change if it were equipped, better in green and worse in red: attributes, HP/MP, the basic attack, combat numbers, damage-type stats, deck cards and the slot's encumbrance and arcana.
-  - **Secondary stats** (Max HP, evasion, luck, crit, damage-type stats…) show only when the gear changes them directly. A piece that only raises CON shows CON, not the Max HP that follows from it. Stats worked out only from attributes (initiative, AP per round, damage dealt, spell power, debuff resistance, regeneration) never show. The same goes for the shop's Compare.
+  - **Secondary stats** (Max HP, evasion, luck, crit, damage-type stats…) show only when the gear changes them directly. A piece that only raises CON shows CON, not the Max HP that follows from it. Starting AP, AP per round, weapon damage, spell power, debuff resistance and HP/MP regeneration likewise show only for gear that adds to them directly. The same goes for the shop's Compare.
   - It works these out with `previewEquip()` in `gear.js` (`game.equipPreview(item, slot)`), which applies the same checks as equipping, so a piece that can't be equipped says why.
   - Equipping a two-handed weapon says what goes back to the pack.
   - **🔁 Worn by others:** pieces that fit, worn by any other PC or pet (in the party or not; never companions' gear, which

@@ -2193,7 +2193,10 @@ function statChanges(db, before, after, addedId = null, removed = []) {
   add('Crit chance', a.critChance, b.critChance, pct, true, 'critChance'); add('Crit damage', a.critDamage, b.critDamage, (x) => `×${num(x)}`, true, 'critDamage');
   add('Crit resistance', a.critResist, b.critResist, pct, true, 'critResist'); add('Crit avoidance', a.critAvoidance, b.critAvoidance, pct, true, 'critAvoidance');
   add('Healing', a.healing, b.healing, pct, true, 'healing'); add('Healing received', a.healingAbsorption, b.healingAbsorption, pct, true, 'healingAbsorption');
-  // Initiative, AP per round, damage dealt, spell power, debuff resistance and regeneration come only from attributes.
+  add('Starting AP', a.initiative, b.initiative, num, true, 'initiative'); add('AP per round', a.apPerRound, b.apPerRound, num, true, 'apPerRound');
+  add('Weapon damage', a.damageMultiplier, b.damageMultiplier, (x) => `×${num(x)}`, true, 'physicalPower'); add('Spell power', a.spellMultiplier, b.spellMultiplier, (x) => `×${num(x)}`, true, 'spellPower');
+  add('Resist physical debuffs', a.physicalResist, b.physicalResist, pct, true, 'physicalResist'); add('Resist magical debuffs', a.magicResist, b.magicResist, pct, true, 'magicResist');
+  add('HP regen', a.hpRegen, b.hpRegen, num, true, 'hpRegen'); add('MP regen', a.mpRegen, b.mpRegen, num, true, 'mpRegen');
   add('Luck', a.luck, b.luck, pct, true, 'luck'); add('Hand size', a.handSize, b.handSize, num, true, 'handSize'); add('XP gain', a.xpGain, b.xpGain, pct, true, 'xpGain');
   add('Threat', a.threat, b.threat, num, false, 'threat'); add('Explore', a.exploreBonus, b.exploreBonus, pct, true, 'exploreBonus');
   add('Flee chance', a.fleeChance, b.fleeChance, pct, true, 'fleeChance');
@@ -2479,7 +2482,7 @@ function statSheet({ portrait, name, derived: d, hp, mp, attack, extraMeters, ba
         d.luck && ['Luck', `${Math.round(d.luck * 1000) / 10}% chance of an extra roll on loot`],
         (d.critAvoidance || d.critResist) && ['Crit defense', [d.critAvoidance && `−${Math.round(d.critAvoidance * 1000) / 10}% to attackers' crit chance`, d.critResist && `−${Math.round(d.critResist * 100)}% to their crit damage`].filter(Boolean).join(' · ')],
         ['Physical action cost', `${Math.round(100 / d.physicalSpeed)}% of normal`],
-        ['Resist debuffs', `${Math.round(d.physicalResist * 100)}% physical (CON) · ${Math.round(d.magicResist * 100)}% magic (CHA)`],
+        ['Resist debuffs', `${Math.round(d.physicalResist * 100)}% physical · ${Math.round(d.magicResist * 100)}% magic`],
         recovery && ['Recovery', `${d.hpRegen} HP${d.maxMp ? `, ${d.mpRegen} MP` : ''} per Explore or journey`],
         d.healingAbsorption ? ['Healing absorption', `${pct(d.healingAbsorption)} HP from every heal received (added to the healer's bonus healing)`] : null,
         d.healing ? ['Bonus healing', `${pct(d.healing)} HP from every heal given`] : null,

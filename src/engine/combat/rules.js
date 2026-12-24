@@ -156,8 +156,9 @@ export function derive(sheet) {
     maxHp,                                                        // CON + Max HP bonuses
     maxMp,                                                        // INT + MP bonuses
     // AP: proportional to the average of the two attributes (20/20 → 10, 30/30 → 15, 10/10 → 5)
-    initiative: round2(Math.max(1, BASE_INITIATIVE * (a.dexterity + a.perception) / (2 * AVERAGE))),
-    apPerRound: round2(Math.max(1, BASE_AP_PER_ROUND * (a.agility + a.perception) / (2 * AVERAGE))),
+    // Gear, buffs and abilities can add to any of these directly (bonuses.js MOD_KEYS).
+    initiative: round2(Math.max(1, BASE_INITIATIVE * (a.dexterity + a.perception) / (2 * AVERAGE) + Number(mods.initiative ?? 0))),
+    apPerRound: round2(Math.max(1, BASE_AP_PER_ROUND * (a.agility + a.perception) / (2 * AVERAGE) + Number(mods.apPerRound ?? 0))),
     physicalSpeed,                                                // physical actions cost base ÷ this
     evasion: (a.agility - AVERAGE) / EVASION_DIVISOR + Number(mods.dodge ?? 0), // subtracted from attackers' hit chance
     accuracy: Number(mods.accuracy ?? 0),                         // added to this creature's hit chance
@@ -179,12 +180,12 @@ export function derive(sheet) {
     // Per damage type: bonus, multiplier, resistance, reduction. Wisdom adds magical resistance:
     // +0.1% per point above 20 (−0.1% per point below).
     damageTypes: addDamageMods(copyDamageMods(sheet?.damageTypes), { magical: { resistance: (a.wisdom - AVERAGE) * WIS_MAGIC_RESIST } }),
-    damageMultiplier: scale(a.strength),                          // Basic Attack / weapon damage
-    spellMultiplier: scale(a.intelligence),                       // spells and magical card/item damage (procs.js "damage")
-    physicalResist: Math.min(1, Math.max(0, a.constitution / DEBUFF_RESIST_DIVISOR)), // chance to resist a physical debuff (CON 20 → 10%)
-    magicResist: Math.min(1, Math.max(0, a.charisma / DEBUFF_RESIST_DIVISOR)),        // chance to resist a magic debuff (CHA 20 → 10%)
-    hpRegen: Math.max(1, Math.round(BASE_HP_REGEN * scale(a.strength))),
-    mpRegen: maxMp > 0 ? Math.max(1, Math.round(BASE_MP_REGEN * scale(a.wisdom))) : 0,
+    damageMultiplier: Math.max(0, scale(a.strength) + Number(mods.physicalPower ?? 0)),                          // Basic Attack / weapon damage
+    spellMultiplier: Math.max(0, scale(a.intelligence) + Number(mods.spellPower ?? 0)),                       // spells and magical card/item damage (procs.js "damage")
+    physicalResist: Math.min(1, Math.max(0, a.constitution / DEBUFF_RESIST_DIVISOR + Number(mods.physicalResist ?? 0))), // chance to resist a physical debuff (CON 20 → 10%)
+    magicResist: Math.min(1, Math.max(0, a.charisma / DEBUFF_RESIST_DIVISOR + Number(mods.magicResist ?? 0))),        // chance to resist a magic debuff (CHA 20 → 10%)
+    hpRegen: Math.max(1, Math.round(BASE_HP_REGEN * scale(a.strength)) + Number(mods.hpRegen ?? 0)),
+    mpRegen: maxMp > 0 ? Math.max(1, Math.round(BASE_MP_REGEN * scale(a.wisdom)) + Number(mods.mpRegen ?? 0)) : 0,
   };
 }
 

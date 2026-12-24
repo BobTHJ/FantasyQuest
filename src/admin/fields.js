@@ -245,6 +245,14 @@ const COMBAT_MODS = [
   { key: 'fleeChance', label: 'Flee chance', type: 'number', placeholder: '0', help: 'Added to the chance of fleeing a battle (0.1 = +10%; the base is 70%, −10% per enemy fighting you).' },
   { key: 'handSize', label: 'Opening hand', type: 'number', placeholder: '0', help: 'Extra cards drawn at the start of every battle.' },
   { key: 'exploreBonus', label: 'Explore bonus', type: 'number', placeholder: '0', help: 'Chance an Explore counts twice toward travel distances (the party\'s best).' },
+  { key: 'initiative', label: 'Starting AP', type: 'number', placeholder: '0', help: 'Added to initiative: the most AP a battle can start with (10 at average DEX and PER).' },
+  { key: 'apPerRound', label: 'AP per round', type: 'number', placeholder: '0', help: 'Added to the AP gained each round (10 at average AGI and PER; 0.5 = half an AP).' },
+  { key: 'physicalPower', label: 'Weapon damage', type: 'number', placeholder: '0', help: 'Added to the weapon/Basic Attack damage multiplier (0.05 = +5%; ×1 at average STR).' },
+  { key: 'spellPower', label: 'Spell power', type: 'number', placeholder: '0', help: 'Added to the spell and magical damage multiplier (0.05 = +5%; ×1 at average INT).' },
+  { key: 'physicalResist', label: 'Resist physical debuffs', type: 'number', placeholder: '0', help: 'Added to the chance to resist a physical debuff (0.05 = +5%; CON 20 gives 10%).' },
+  { key: 'magicResist', label: 'Resist magical debuffs', type: 'number', placeholder: '0', help: 'Added to the chance to resist a magical debuff (0.05 = +5%; CHA 20 gives 10%).' },
+  { key: 'hpRegen', label: 'HP regeneration', type: 'number', placeholder: '0', help: 'Extra HP recovered per Explore or journey.' },
+  { key: 'mpRegen', label: 'MP regeneration', type: 'number', placeholder: '0', help: 'Extra MP recovered per Explore or journey (half of it each battle round).' },
   DAMAGE_TYPES_FIELD,
 ];
 
