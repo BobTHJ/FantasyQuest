@@ -1572,6 +1572,32 @@ East of the Kedric Valley over the Windgap Pass: grassland under a sky of floati
 - **Chainwright crews** (`st_chainwright_crews`, elite Anchor Engine) attack parties the Chainwrights name enemy.
 - **Sarnai the Unhorsed** (companion for hire at the Chainhouse): win back Old Thunderhoof (a boss in the Grass Sea who must be beaten, then calmed), then speak for her before a united Khural, and she joins for good.
 
+### Sundered Steppe — phase 5: the Storm
+
+- **The Sky-God arc** (Convergence, a Stormcaller stat shared by the whole Steppe):
+  - *Act 1, Distant Thunder* (Speaker Altan): five omens to find on the open steppe.
+  - *Act 2, The Two Heads* (Convergence 25+): a rubbing of the Feathered Shrine, read by Elder Bokh. Aurvan had two aspects, and the Carrion Wind did not fall.
+  - *Act 3* (Convergence 50+): the three Carrion agents unmasked and fought as bosses at their storyline's seat. Foreman Gull Hask (Venn, the Quarry), War-Captain Orhun (Torva, Redmane Camp), Acolyte Siltha (Yanaq, the Lightning Tree).
+  - *Act 4, the Gathering Storm* (Convergence 75+): Aurvan's Heart comes down over the Khural Stones; three Storm Knots (bosses) on Rookery Isle, the Stormglass Reach and the Wandering Isle; then the Eye of the Storm.
+- **The Eye of the Storm:** a muster picks the party's allies from its standings: two Chainwright harpooners (Friendly), two Stormcaller shamans (Friendly), and clan riders (one if sworn to a clan, three if the Khural is united); there are 12 fixed battle variants. Then Aurvan's Avatar (level 21, multi-wave) with the Carrion Mother joining in the second wave.
+- **Aurvan's fate:**
+  - **Slay** with the Godbreaker (Chainwrights Honored), or let the Carrion Mother finish him (anyone; the worst outcome).
+  - **Free** with the Rite of Release (Stormcallers Honored and five Thunder Feathers).
+  - **Bind** with the Grand Tether (Chainwrights Honored, Tether 3+).
+  - Each fate sets Convergence to 0 and holds its zone state for 60 game days: **Fate: Slain** (grey isles, free mining, more restless dead, the Storm-Mother gone), **Fate: Freed** (the free isles fly east with the god, blessed grass, Tether Town's prices up), **Fate: Bound** (Tether 5, stormglass everywhere, and Convergence rises faster).
+  - The god returns on a long cycle, and the Avatar and the Carrion Mother are repeatable.
+- **Skyfall:** a failure state at Convergence 100, or Tether 4+ during the Storm (a secret event sets `st_skyfall`). The Thunderwing (level 22 world boss) roams every ground area; beating it ends Skyfall and sets Convergence to 50.
+- **The Vulture Roost:** a black isle that appears once the Carrion Kin are unmasked. It passes over the Fallen Fields on day 9 of a 12-day cycle, at night only (drift `conditions`). Up top: the Carrion Altar and the Carrion Mother (repeatable boss).
+- **Tables:** the Carrion Kin (elite Carrion Matron; new races vulturekin and harpy; Risen Riders on bone horses) and the Steppe Dead (elite the Old Khagan; Barrow Riders).
+- **Events:** the Carrion Feast (Convergence 40+) and the Eclipse Drift (Convergence 60+: every isle reachable from the Khural Stones for a day, with a sky-rider's tomb on the Wandering Isle).
+- **Rare and conditional bosses:**
+  - The Sky Leviathan (the Wandering Isle).
+  - Odalric Venn (if the Chainwrights name the party Hated: Tether −2).
+  - Storm-Mother Yanaq (if the Stormcallers name the party Hated).
+  - Skyhawk and Ashgrass champions (who hunt a party that clan names Hated).
+- **Achievements:** Walked on the Sky (every isle), First Across the Line, Three Fates of a God, Thunderhoof Tamed.
+- **Older zones:** tougher variants on the Kedric Valley's King's Road: Masked Outrider (15), Masked Warlord (17) and Ogre Warmaster (18).
+
 ## Copper smithing and crafting pattern drops
 
 - **Forge** (room object in Dagny's smithy encounter `village_trainer_dagny`; encounters can now list `"objects"`, shown

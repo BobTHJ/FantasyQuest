@@ -270,5 +270,193 @@
         "description": "Tether Town is in uproar: a chain has snapped."
       }
     }
+  },
+  {
+    "id": "st_skyfall_trigger",
+    "name": "Skyfall",
+    "icon": "☄️",
+    "secret": true,
+    "triggers": [
+      {
+        "type": "conditions",
+        "conditions": [
+          {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "factionStat",
+                "faction": "stormcallers",
+                "stat": "convergence",
+                "min": 100
+              },
+              {
+                "type": "all",
+                "conditions": [
+                  {
+                    "type": "zoneState",
+                    "zone": "sundered_steppe",
+                    "states": [
+                      "gathering_storm"
+                    ]
+                  },
+                  {
+                    "type": "factionStat",
+                    "faction": "chainwrights",
+                    "stat": "tether",
+                    "min": 4
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "notFlag",
+            "flag": "st_skyfall"
+          }
+        ]
+      }
+    ],
+    "days": 1,
+    "onStart": [
+      {
+        "type": "setFlag",
+        "flag": "st_skyfall"
+      }
+    ]
+  },
+  {
+    "id": "st_carrion_feast",
+    "name": "The Carrion Feast",
+    "icon": "🦅",
+    "zones": [
+      "sundered_steppe"
+    ],
+    "days": 5,
+    "cooldownDays": 20,
+    "triggers": [
+      {
+        "type": "random",
+        "chance": 0.04,
+        "conditions": [
+          {
+            "type": "factionStat",
+            "faction": "stormcallers",
+            "stat": "convergence",
+            "min": 40
+          }
+        ]
+      }
+    ],
+    "startText": "Vultures by the thousand over the Sundered Steppe: the Carrion Feast.",
+    "endText": "The vultures disperse. The Carrion Feast is over.",
+    "description": "Convergence 40 or more: vultures by the thousand, the dead don't stay down, and carrion swarms in every area. Burning the dead lowers Convergence a little, but angers the Ashgrass, who burn only living grass.",
+    "places": {
+      "steppe_eastern": {
+        "encounters": [
+          {
+            "id": "st_feast_swarm",
+            "weight": 5
+          },
+          {
+            "id": "st_feast_burn",
+            "weight": 3
+          }
+        ]
+      },
+      "st_grass_sea": {
+        "encounters": [
+          {
+            "id": "st_feast_swarm",
+            "weight": 5
+          },
+          {
+            "id": "st_feast_burn",
+            "weight": 3
+          }
+        ]
+      },
+      "st_thunder_downs": {
+        "encounters": [
+          {
+            "id": "st_feast_swarm",
+            "weight": 5
+          },
+          {
+            "id": "st_feast_burn",
+            "weight": 3
+          }
+        ]
+      },
+      "st_fallen_fields": {
+        "encounters": [
+          {
+            "id": "st_feast_swarm",
+            "weight": 5
+          },
+          {
+            "id": "st_feast_burn",
+            "weight": 3
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "st_eclipse_drift",
+    "name": "The Eclipse Drift",
+    "icon": "🌑",
+    "zones": [
+      "sundered_steppe"
+    ],
+    "days": 1,
+    "cooldownDays": 30,
+    "triggers": [
+      {
+        "type": "random",
+        "chance": 0.02,
+        "conditions": [
+          {
+            "type": "factionStat",
+            "faction": "stormcallers",
+            "stat": "convergence",
+            "min": 60
+          }
+        ]
+      }
+    ],
+    "startText": "Every isle in the sky has lined up over the Khural Stones: the Eclipse Drift!",
+    "endText": "The isles drift apart again.",
+    "description": "Convergence 60 or more, rarely: every isle lines up over the Khural Stones for one day, all of them reachable from there, with the Wandering Isle's rarest finds, and the Carrion Kin waiting.",
+    "connections": [
+      {
+        "from": "st_khural_stones",
+        "to": "st_rookery_isle",
+        "distance": 1
+      },
+      {
+        "from": "st_khural_stones",
+        "to": "st_stormglass_reach",
+        "distance": 1
+      },
+      {
+        "from": "st_khural_stones",
+        "to": "st_wandering_isle",
+        "distance": 1
+      }
+    ],
+    "places": {
+      "st_wandering_isle": {
+        "encounters": [
+          {
+            "id": "st_eclipse_rare_find",
+            "weight": 6
+          },
+          {
+            "id": "st_storm_kin_raid",
+            "weight": 4
+          }
+        ]
+      }
+    }
   }
 ]

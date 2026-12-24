@@ -601,6 +601,15 @@
       },
       {
         "label": "Leave the god in peace"
+      },
+      {
+        "label": "Walk the barrows at dusk",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "st_bone_ridge_dead"
+          }
+        ]
       }
     ]
   },
@@ -661,6 +670,22 @@
           {
             "type": "startEncounter",
             "encounter": "st_loyalty_sc"
+          }
+        ]
+      },
+      {
+        "label": "Break the Stormcallers",
+        "conditions": [
+          {
+            "type": "reputation",
+            "faction": "stormcallers",
+            "max": -3000
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "st_yanaq_turned"
           }
         ]
       }
@@ -886,6 +911,22 @@
       {
         "label": "Look at the maps",
         "text": "Five isles marked for chains. Windbreak is inked in red. Rookery is next."
+      },
+      {
+        "label": "Turn on Venn and take Tether Town apart",
+        "conditions": [
+          {
+            "type": "reputation",
+            "faction": "chainwrights",
+            "max": -3000
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "st_venn_turned"
+          }
+        ]
       }
     ]
   },
@@ -1150,6 +1191,146 @@
             "event": "st_chain_snap"
           }
         ]
+      }
+    ]
+  },
+  {
+    "id": "st_arc_reckoning",
+    "name": "A Reckoning",
+    "icon": "🦅",
+    "description": "Something is waiting for the party here.",
+    "text": "The air smells of carrion.",
+    "choices": [
+      {
+        "label": "Face Gull Hask, the Carrion Foreman",
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "st_arc_hask",
+            "goal": 1
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "st_arc_hask_fight"
+          }
+        ]
+      },
+      {
+        "label": "Face Orhun, the Carrion Captain",
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "st_arc_orhun",
+            "goal": 1
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "st_arc_orhun_fight"
+          }
+        ]
+      },
+      {
+        "label": "Face Siltha, the Carrion Acolyte",
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "st_arc_siltha",
+            "goal": 1
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "st_arc_siltha_fight"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "st_carrion_nest",
+    "name": "The Carrion Nest",
+    "icon": "🦅",
+    "description": "A nest of bones the size of a house on the tallest tower of the Roost.",
+    "text": "Something vast and black is sitting on it, and it knows the party is here.",
+    "choices": [
+      {
+        "label": "Challenge the Carrion Mother",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "st_carrion_mother_fight"
+          }
+        ]
+      },
+      {
+        "label": "Back away"
+      }
+    ]
+  },
+  {
+    "id": "st_eye_wall",
+    "name": "The Wall of the Eye",
+    "icon": "🌀",
+    "description": "A wall of wind a mile high around the calm at the Heart's centre.",
+    "text": "Inside: the god. The Storm Knots hold him tight; the fewer there are, the weaker he is.",
+    "choices": [
+      {
+        "label": "Go in to face Aurvan",
+        "conditions": [
+          {
+            "type": "zoneState",
+            "zone": "sundered_steppe",
+            "states": [
+              "gathering_storm"
+            ]
+          },
+          {
+            "type": "flag",
+            "flag": "st_knot_ro_broken"
+          },
+          {
+            "type": "flag",
+            "flag": "st_knot_sr_broken"
+          },
+          {
+            "type": "flag",
+            "flag": "st_knot_wi_broken"
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "st_eye_muster"
+          }
+        ]
+      },
+      {
+        "label": "The Knots still hold him (break the three Storm Knots on Rookery Isle, the Stormglass Reach and the Wandering Isle)",
+        "conditions": [
+          {
+            "type": "not",
+            "conditions": [
+              {
+                "type": "flag",
+                "flag": "st_knot_ro_broken"
+              },
+              {
+                "type": "flag",
+                "flag": "st_knot_sr_broken"
+              },
+              {
+                "type": "flag",
+                "flag": "st_knot_wi_broken"
+              }
+            ]
+          }
+        ],
+        "text": "The wall of wind throws {party} back."
       }
     ]
   }
