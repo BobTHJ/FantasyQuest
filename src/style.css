@@ -1412,3 +1412,17 @@ input.small-input { width: 6.5em; min-width: 0; flex: 0 0 auto; padding: 3px 6px
 /* Shop Compare: one section per party member and pet */
 .compare-member { margin-top: 10px; }
 .compare-member h3 { margin: 6px 0 4px; }
+
+/* Action popups at the top of the screen (toasts.js): non-modal, out of the page's layout */
+.toast-host { position: fixed; top: 8px; left: 50%; transform: translateX(-50%); z-index: 1000; display: flex; flex-direction: column; gap: 6px; width: min(560px, calc(100vw - 24px)); pointer-events: none; }
+.toast { pointer-events: auto; display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 8px; background: var(--panel, #222); color: var(--text, #eee); border: 1px solid var(--border, #444); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35); font-size: 0.92em; animation: toast-in 0.15s ease-out; }
+.toast-text { flex: 1; }
+.toast-count { background: var(--accent, #c9a2ff); color: #111; border-radius: 10px; padding: 0 7px; font-size: 0.85em; }
+.toast-close { background: none; border: none; color: inherit; opacity: 0.6; cursor: pointer; padding: 0 2px; }
+.toast-close:hover { opacity: 1; }
+.toast-error, .toast-bad, .toast-damage { border-color: #c55; }
+.toast-good, .toast-loot, .toast-reward { border-color: #5a5; }
+.toast.bump { animation: toast-bump 0.18s ease-out; }
+.toast.leaving { opacity: 0; transition: opacity 0.2s; }
+@keyframes toast-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+@keyframes toast-bump { 50% { transform: scale(1.03); } }

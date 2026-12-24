@@ -18,6 +18,7 @@ import { availableActions } from '../engine/combat/deck.js';
 import { stanceSources } from '../engine/combat/stances.js';
 import { abilitiesGainedAt, classLevel, describeGrants, describeSchedule, maxLevelOf, timesReceived } from '../engine/classes.js';
 import { describeBonusParts } from '../engine/bonuses.js';
+import { toast, toastLines } from './toasts.js';
 import { itemSetOf, setPieces, setPieceSlots, setTiers, wornSets } from '../engine/itemSets.js';
 import { BUFF_KINDS, buffKind, describeBonuses, describeDuration, stackLimitOf } from '../engine/buffs.js';
 import { isSellOnly } from '../engine/shop.js';
@@ -410,12 +411,42 @@ export function mountUI(root, game, { problems = { errors: [], warnings: [] }, a
     return { type: 'story' };
   }
 
+  // The log line seen last: lines added after it while the log isn't on screen become popups (toasts.js).
+  let seenLog = null;
+  let seenState = null;
+  function newLogLines() {
+    const log = game.state?.log ?? [];
+    if (seenState !== game.state) { seenState = game.state; seenLog = log[log.length - 1] ?? null; return []; } // a new or switched game
+    const i = seenLog ? log.lastIndexOf(seenLog) : -1;
+    const fresh = seenLog && i < 0 ? [] : log.slice(i + 1);
+    seenLog = log[log.length - 1] ?? null;
+    return fresh;
+  }
+  const viewKey = () => [view.type, view.id, view.tab, view.pc, view.npc, view.kind, view.compare ? 'compare' : '', inspectingItem ?? ''].join('|');
+
   function render() {
+    // What the last action did, when the log isn't on screen: popups at the top (they stay out of the page's layout).
+    const fresh = newLogLines();
+    const logOnScreen = (view.type ?? 'story') === 'story' && !inspectingItem && !game.creating;
+    if (!logOnScreen && fresh.length) toastLines(fresh);
+    // Keep scroll positions when the same screen is redrawn, so a button can be clicked again and again in place.
+    const key = viewKey();
+    const scrolls = [...root.querySelectorAll('.scroll-area, .modal .scroll-area')].map((n) => n.scrollTop);
+    const winY = window.scrollY;
+    const sameScreen = render.lastKey === key;
+    render.lastKey = key;
     // A search box being typed in keeps its focus and cursor through a re-render.
     const typing = document.activeElement?.classList?.contains('search-box') ? {
       key: document.activeElement.closest('[data-search-scope]')?.dataset.searchScope,
       start: document.activeElement.selectionStart, end: document.activeElement.selectionEnd } : null;
     renderNow();
+    if (sameScreen && (view.type ?? 'story') !== 'story') {
+      root.querySelectorAll('.scroll-area, .modal .scroll-area').forEach((n, i) => { if (scrolls[i] != null) n.scrollTop = scrolls[i]; });
+      if (window.scrollY !== winY) window.scrollTo(0, winY);
+    } else if (sameScreen && inspectingItem) { // the item popup over the story: keep its own scroll
+      const all = [...root.querySelectorAll('.scroll-area, .modal .scroll-area')];
+      root.querySelectorAll('.modal .scroll-area').forEach((n) => { const j = all.indexOf(n); if (scrolls[j] != null) n.scrollTop = scrolls[j]; });
+    }
     if (typing?.key) {
       const box = document.querySelector(`[data-search-scope="${CSS.escape(typing.key)}"] .search-box`);
       if (box) { box.focus(); try { box.setSelectionRange(typing.start, typing.end); } catch { /* not a text box */ } }
@@ -1991,12 +2022,23 @@ function readOnly(content) {
 
 const SHORT = Object.fromEntries(Object.entries(ATTRIBUTES).map(([k, v]) => [k, v.short]));
 
-/** Brief notice at the bottom of the screen (for equip errors). */
+/**
+ * Run an action from a screen other than the story (inventory, crafting, the item popup…). Its results show as popups
+ * (toasts.js) and the screen stays put, unless the action moved the game on: a battle started, the party went
+ * somewhere, or an encounter began. Then it's back to the story to see what happens.
+ */
+function stayOrStory(g, fn) {
+  const s = g.state;
+  const before = { battle: Boolean(s.battle), location: s.location, scene: s.scene?.encounter ?? s.scene?.npc ?? null };
+  const err = fn();
+  if (err) { alertLine(err); return; }
+  const now = g.state;
+  if ((now.battle && !before.battle) || now.location !== before.location || (now.scene?.encounter && now.scene.encounter !== before.scene)) showStory();
+}
+
+/** Brief notice at the top of the screen (for errors): a popup (toasts.js). */
 function alertLine(message) {
-  const bar = document.querySelector('.flash-inline') ?? document.body.appendChild(el('div', { class: 'flash-inline', role: 'status' }));
-  bar.textContent = message;
-  clearTimeout(alertLine.t);
-  alertLine.t = setTimeout(() => bar.remove(), 3000);
+  toast(message, 'error'); // a popup at the top of the screen (toasts.js)
 }
 
 /** "Special abilities" list for a creature's procs. */
@@ -2099,7 +2141,7 @@ function equipmentSection(game) {
                 : el('div', { class: 'gear-card empty nothing' }, el('span', { class: 'muted' }, 'Empty'))),
           el('div', { class: 'equip-actions' },
             item?.use && !inBattle && usableIn(item, false) && game.equippedCharges(slot.id) > 0
-              && el('button', { class: 'small primary', onclick: () => { const err = game.useEquipped(slot.id); if (err) alertLine(err); else showStory(); } }, 'Use'),
+              && el('button', { class: 'small primary', onclick: () => stayOrStory(game, () => game.useEquipped(slot.id)) }, 'Use'),
             !inBattle && options.length > 0 && el('button', { class: 'small', title: `Compare ${options.length} option${options.length === 1 ? '' : 's'}`, onclick: () => { swapping = { pc: pcKey, slot: slot.id }; rerender(); } }, itemId ? 'Swap' : 'Equip'),
             itemId && (state.gear?.[itemId]?.sockets ?? []).length > 0 && el('button', { class: 'small', title: 'Insert, swap or remove gems', onclick: () => openItemPopup(itemId) }, '💎 Gems'),
             itemId && state.gear?.[itemId]?.broken && repairButton(game, itemId),
@@ -2342,7 +2384,7 @@ function leadershipLine(game, who) {
 function learnControl(g, id) {
   const all = g.recipeLearners(id);
   const ok = all.filter((x) => !x.reason);
-  const learn = (key) => { const err = g.learnRecipe(id, key); if (err) alertLine(err); else showStory(); };
+  const learn = (key) => stayOrStory(g, () => g.learnRecipe(id, key));
   if (ok.length <= 1) {
     const why = ok.length ? `${ok[0].name} learns it (the recipe is used up)` : all.map((x) => `${x.name}: ${x.reason}`).join(' · ') || 'Nobody can learn it';
     return el('button', { class: 'small primary', disabled: !ok.length, title: why, onclick: () => learn(ok[0]?.key) }, ok.length ? `📖 Learn (${ok[0].name})` : '📖 Learn');
@@ -2356,10 +2398,10 @@ function learnControl(g, id) {
 /** Inventory: Use (on yourself), or a picker of who to use it on when there's a choice. */
 function useControl(g, id) {
   // Items that don't act on one party member (a map, a quest item, a recall stone, a party-wide scroll) just get Use.
-  if (!g.useNeedsTarget(id)) return el('button', { class: 'small primary', onclick: () => { const err = g.useItem(id, null); if (err) alertLine(err); else showStory(); } }, 'Use');
+  if (!g.useNeedsTarget(id)) return el('button', { class: 'small primary', onclick: () => stayOrStory(g, () => g.useItem(id, null)) }, 'Use');
   const targets = g.useTargets(id);
-  // On success, back to the story so the log shows what the item did.
-  const use = (key) => { const err = g.useItem(id, key); if (err) alertLine(err); else showStory(); };
+  // The results show as popups and the inventory stays open (unless the item moves the game on).
+  const use = (key) => stayOrStory(g, () => g.useItem(id, key));
   if (targets.length <= 1) return el('button', { class: 'small primary', disabled: !targets.length, title: targets.length ? '' : 'Nobody to use it on', onclick: () => use(targets[0]?.key ?? null) }, 'Use');
   const select = el('select', { class: 'use-select', 'aria-label': 'Use on' },
     el('option', { value: '' }, 'Use on…'), targets.map((t) => el('option', { value: t.key }, t.name)));
@@ -3383,7 +3425,7 @@ function repairButton(game, id) {
   if (!b.pc && !b.skilled) return null; // nobody in the party knows how
   const tip = b.pc ? `${b.pc.name} repairs it: ${Math.round(b.info.chance * 100)}% (${b.info.tu} TU from ${b.pc.name})` : b.reason;
   return el('button', { class: 'small primary keep-enabled', disabled: !b.pc, title: tip,
-    onclick: () => { const err = game.repairWithBest(id); if (err) alertLine(err); else showStory(); } },
+    onclick: () => stayOrStory(game, () => game.repairWithBest(id)) },
     '🔧 Repair', b.pc && el('span', { class: 'cost' }, `${Math.round(b.info.chance * 100)}%`));
 }
 
@@ -3435,7 +3477,7 @@ function craftingList(game, skillId, view) {
             el('input', { type: 'checkbox', checked: o.on, disabled: !o.on && o.have < (o.count ?? 1), onchange: () => toggle(o.index) }),
             ` ${db.items[o.item]?.name ?? o.item} ×${o.count ?? 1} (${o.have}) → ${optionalEffect(db, o)}`))),
           craftOddsLine(info)),
-        el('button', { class: 'primary', disabled: Boolean(info.reason), title: info.reason ?? (info.free ? `A free use: no TU (${info.freeLeft} left today)` : `Spend ${info.tu} TU`), onclick: () => { const err = game.craft(pid, chosen); if (err) alertLine(err); else showStory(); } }, // back to the log to see what was made
+        el('button', { class: 'primary', disabled: Boolean(info.reason), title: info.reason ?? (info.free ? `A free use: no TU (${info.freeLeft} left today)` : `Spend ${info.tu} TU`), onclick: () => stayOrStory(game, () => game.craft(pid, chosen)) }, // what was made shows in a popup
           'Craft', el('span', { class: 'cost' }, tuLabel(info)))));
   }));
 }
@@ -3483,7 +3525,7 @@ function enchantRow(game, pid, view) {
           : el('div', { class: 'muted small-text' }, `The party has no ${where} this fits.`),
         targets.length > 0 && el('div', { class: 'muted small-text' }, odds)),
       el('button', { class: 'primary', disabled: !info || Boolean(info.reason), title: info?.reason ?? `Spend ${info?.tu} TU`,
-        onclick: () => { const err = game.enchant(pid, piece); if (err) alertLine(err); else showStory(); } },
+        onclick: () => stayOrStory(game, () => game.enchant(pid, piece)) },
         'Enchant', el('span', { class: 'cost' }, info ? tuLabel(info) : '1 TU'))));
 }
 
@@ -3503,7 +3545,7 @@ function repairList(game, skillId) {
           el('div', { class: 'entry-name' }, el('button', { class: 'link-btn', onclick: () => openItemPopup(id) }, db.items[id]?.name ?? id),
             el('span', { class: 'muted small-text' }, ` · Taint ${effectiveTaint(db, state.gear[id])}${equipped.includes(id) ? ' · equipped' : ''}`)),
           el('div', { class: 'muted small-text' }, `${Math.round(r.chance * 100)}% success · a failure costs only TU, but 1 in 100 failures destroys it`)),
-        el('button', { class: 'primary', disabled: Boolean(r.reason), title: r.reason ?? `Spend ${r.tu} TU`, onclick: () => { const err = game.repair(id); if (err) alertLine(err); else showStory(); } },
+        el('button', { class: 'primary', disabled: Boolean(r.reason), title: r.reason ?? `Spend ${r.tu} TU`, onclick: () => stayOrStory(game, () => game.repair(id)) },
           'Repair', el('span', { class: 'cost' }, `${r.tu} TU`))));
   }));
 }
@@ -3793,7 +3835,7 @@ function itemDetails(game, id) {
         piece.broken ? '💔 Broken: it gives nothing until repaired.' : '✔ In working order.',
         ` Taint ${piece.taint}${taint !== piece.taint ? ` (${taint} after gems)` : ''}.`),
       skill && el('p', { class: 'small-text muted' }, `Repaired with ${db.skills?.[skill]?.name ?? skill}: 50% +2% per skill level −1% per Taint −5% per rarity step (now ${Math.round(repair.chance * 100)}%). A failure costs only the TU, but 1% of failures destroy it (gems are saved).`),
-      piece.broken && el('button', { class: 'primary', disabled: Boolean(repair.reason), title: repair.reason ?? '', onclick: () => { const err = game.repair(id); if (err) alertLine(err); else showStory(); } },
+      piece.broken && el('button', { class: 'primary', disabled: Boolean(repair.reason), title: repair.reason ?? '', onclick: () => stayOrStory(game, () => game.repair(id)) },
         `🔧 Repair · ${Math.round(repair.chance * 100)}%`, el('span', { class: 'cost' }, `${repair.tu} TU`)),
       piece.broken && repair.reason && el('div', { class: 'field-help' }, repair.reason)));
     sections.push(el('section', {},

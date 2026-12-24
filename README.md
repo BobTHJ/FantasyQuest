@@ -4385,7 +4385,16 @@ The character page's **Equipment** tab is one compact row per slot, so it fits a
   reason. Companions who manage their own gear are left out. A special
   offer is compared with its modifiers: `game.equipPreview(item, slot, pc, def)` takes a piece that isn't in the item
   list yet (`shopCompare` in render.js).
-- **Using an item** (from the inventory, or an equipped item's Use) closes the panel and goes back to the story, so the log shows what happened.
+- **Using an item** (from the inventory, or an equipped item's Use), crafting, enchanting, repairing and learning a recipe
+  keep the screen open; what happened shows in popups at the top (below). Only an action that moves the game on (a
+  battle starts, the party goes somewhere, an encounter begins) goes back to the story (`stayOrStory` in render.js).
+- **Action popups** (`src/ui/toasts.js`): when the log isn't on screen (a shop, the inventory, the character sheet, the
+  item popup…), each line an action adds to the log also shows in a non-modal popup at the top of the screen. The lines
+  still go to the log. Repeats combine into one popup with a count ("×3"), matching lines that differ only in their
+  numbers too. A popup stays 4.5 seconds after its last update (longer while hovered) and has ✕ to dismiss; at most 5
+  show at once. Errors (a refused buy, an item that can't be used) show the same way.
+- **No jumping:** redrawing the same screen keeps its scroll positions, and the popups sit outside the page layout, so
+  a button can be clicked again and again in the same place.
 
 ## Path discoveries skip ways already known
 
