@@ -160,6 +160,7 @@ without them (pets aside).
 - **Gathering spots are encounters,** not part of an explorable location: a story encounter with a `"gathering"` point
   (see skills.js) and a "Move on" choice, weighted at about 4% of the area's table. Non-explorable places (a shrine, a
   boat, a ruin) can still have location gathering points, used whenever the party is there.
+- **No repeats in a row:** an Explore never rolls the same encounter the last one did (unless it's the only one that can happen there). The last roll is kept in `state.lastExploreRoll`.
 - **Discoveries:** a basic discovery turns up about once every 25 Explores in an area (see *How often discoveries come
   up*).
 

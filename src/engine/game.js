@@ -346,14 +346,19 @@ export function createGame(db, initialState, { onChange } = {}) {
   function discoveryWeight(row) {
     return leadsOnward(db, db.encounters[row.id]?.to, state.location) ? Number(db.game?.onwardDiscoveryWeight ?? ONWARD_DISCOVERY_WEIGHT) : 1;
   }
+  // The same encounter never comes up twice in a row: the last Explore's roll is left out of this one (unless it's
+  // the only thing that could happen here).
   function pickExploreEncounter() {
-    const rows = availableEncounters();
+    const all = availableEncounters();
+    const last = state.lastExploreRoll;
+    const rows = last && all.some((r) => r.id !== last) ? all.filter((r) => r.id !== last) : all;
     const since = (state.sinceDiscovery ??= {});
     const n = (since[state.location] = (since[state.location] ?? 0) + 1);
     const basic = rows.filter(isBasicDiscovery);
     const ramp = Number(db.game?.discoveryRamp ?? DISCOVERY_RAMP);
     const row = basic.length && random() < n / ramp ? weightedPick(basic, discoveryWeight) : weightedPick(rows.filter((r) => !isBasicDiscovery(r)));
     if (row && db.encounters[row.id]?.type === 'path') since[state.location] = 0;
+    state.lastExploreRoll = row?.id ?? null;
     return row;
   }
 
