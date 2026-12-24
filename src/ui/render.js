@@ -2594,16 +2594,15 @@ function questGiverView(game, view, edit, close) {
     ));
 }
 
-/** The Sanctuary's 🕯️ Raise the Dead button (only at a Sanctuary, only while someone is Dead). */
+/** The Sanctuary's 🕯️ Raise the Dead button (only at a Sanctuary, only while someone is Dead): free. */
 function reviveBtn(game) {
   const r = game.sanctuaryReviveInfo();
   if (!r.dead.length) return null;
-  const cur = label(game.db.items?.[r.currency], r.currency);
-  const who = r.dead.map((x) => `${x.who.name} (${x.cost})`).join(', ');
+  const who = r.dead.map((m) => m.name).join(', ');
   return el('button', {
     class: 'primary', disabled: Boolean(r.reason), onclick: () => { const err = game.sanctuaryRevive(); if (err) alertLine(err); },
-    title: `${r.reason ? `${r.reason} ` : ''}Brings back ${who} at full health. The offering: ${r.cost} ${cur} (10 a level for a character, 5 for a pet).`,
-  }, '🕯️ Raise the Dead', el('span', { class: 'cost' }, `${r.cost} ${cur}`));
+    title: `${r.reason ? `${r.reason} ` : ''}Brings back ${who} at full health, free (party members, those left at Home and pets).`,
+  }, '🕯️ Raise the Dead', el('span', { class: 'cost' }, 'free'));
 }
 
 /** Menu → Quests: the party's active quests (with Abandon) and completed ones. */

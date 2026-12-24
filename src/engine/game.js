@@ -61,7 +61,6 @@ import {
   companionsAway, companionsWaitingHere, partyCompanions, partySize, isCompanionNpc, reviveMember,
 } from './party.js';
 
-export const SANCTUARY_REVIVE_GOLD = 10; // a sanctuary's offering to raise the Dead: × level a character, half for a pet
 import { companionGearScore, companionLock, companionsVisitTrainers, primaryAttributes } from './companions.js';
 
 /** Basic discoveries: chance per Explore = Explores here since the last discovery ÷ this (398 ≈ 25 Explores on average). */
@@ -945,31 +944,24 @@ export function createGame(db, initialState, { onChange } = {}) {
   }
 
   /**
-   * At a Sanctuary the party can bring back its Dead (party members, and any pet) for an offering:
-   * SANCTUARY_REVIVE_GOLD × level (at least 1) a character, half that a pet. They come back at full health.
-   * { dead: [{ who, cost }], cost, currency, reason } (reason = why it can't be done; null with nobody Dead too).
+   * At a Sanctuary the party can bring back all its Dead, free: party members, PCs left at Home and every pet.
+   * They come back at full health. { dead: [who], reason } (reason = why it can't be done; null with nobody Dead too).
    */
   function sanctuaryReviveInfo() {
-    if (!currentLocation()?.sanctuary) return { dead: [], cost: 0, reason: 'Only at a Sanctuary.' };
-    const inParty = new Set(partyMembers(state));
-    const dead = [...partyMembers(state), ...Object.values(state.pets ?? {}).filter((p) => p && !inParty.has(p))].filter((m) => m?.dead);
-    const priced = dead.map((m) => ({ who: m, cost: Math.ceil(SANCTUARY_REVIVE_GOLD * Math.max(1, Number(m.stats?.level ?? 0)) * (m.isPet ? 0.5 : 1)) }));
-    const cost = priced.reduce((n, x) => n + x.cost, 0);
-    const currency = mainCurrency(db);
+    if (!currentLocation()?.sanctuary) return { dead: [], reason: 'Only at a Sanctuary.' };
+    const all = new Set([...partyMembers(state), ...companionsAtHome(state), ...Object.values(state.pets ?? {})]);
+    const dead = [...all].filter((m) => m?.dead);
     let reason = null;
-    if (!priced.length) reason = 'No one is Dead.';
+    if (!dead.length) reason = 'No one is Dead.';
     else if (state.battle || state.scene) reason = 'Finish the current encounter first.';
-    else if ((state.inventory?.[currency] ?? 0) < cost) reason = `The offering is ${cost} ${label(db.items?.[currency], currency)}.`;
-    return { dead: priced, cost, currency, reason };
+    return { dead, reason };
   }
 
   function sanctuaryRevive() {
     const info = sanctuaryReviveInfo();
     if (info.reason) return info.reason;
-    const left = (state.inventory[info.currency] ?? 0) - info.cost;
-    if (left > 0) state.inventory[info.currency] = left; else delete state.inventory[info.currency];
-    for (const { who: m } of info.dead) reviveMember(ctx, m, 1);
-    ctx.log(`🕯️ {Party} leaves an offering of ${info.cost} ${label(db.items?.[info.currency], info.currency)} at the sanctuary, and the Dead rise again.`, 'levelup');
+    for (const m of info.dead) reviveMember(ctx, m, 1);
+    ctx.log('🕯️ {Party} prays at the sanctuary, and the Dead rise again.', 'levelup');
     commit();
     return null;
   }
