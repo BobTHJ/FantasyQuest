@@ -2995,12 +2995,30 @@ function shopCompare(game, view, o, money, onBuy) {
   const shown = def ?? base;
   const pdb = def ? { ...db, items: { ...db.items, [SHOP_PREVIEW]: def } } : db;
   const itemId = def ? SHOP_PREVIEW : o.item;
-  const pcs = game.partyPcs().filter((pc) => !pc.isPet);
-  const key = (pc) => game.pcKeyOf(pc);
-  const pc = pcs.find((p) => key(p) === view.compare.pc) ?? pcs[0];
-  const slots = pc ? slotLayout(db, pc).filter((sl) => fits(shown, sl)) : [];
   const rarity = rarityOf(base);
   const back = () => { view.compare = null; game.refresh(); };
+  // Every party member and pet with a slot this fits, each compared against what they wear now.
+  const members = game.partyMembers().filter((m) => !m.npc).map((pc) => {
+    const slots = slotLayout(db, pc).filter((sl) => fits(shown, sl)).map((slot) => ({ slot, pv: game.equipPreview(itemId, slot.id, pc, def) }));
+    return { pc, slots };
+  }).filter((m) => m.slots.length);
+  const can = members.filter((m) => m.slots.some((x) => !x.pv.error));
+  const cannot = members.filter((m) => !m.slots.some((x) => !x.pv.error));
+  const option = (pc, { slot, pv }) => {
+    const current = pc.equipment?.[slot.id];
+    const removed = [current, ...(pv.freed ?? []).map((sid) => pc.equipment?.[sid])].filter(Boolean);
+    const changes = pv.before ? statChanges(pdb, pv.before, pv.after, itemId, removed) : [];
+    const freed = (pv.freed ?? []).map((sid) => db.items[pc.equipment?.[sid]]?.name).filter(Boolean);
+    return el('div', { class: 'swap-option' },
+      el('div', { class: 'swap-option-head' }, el('b', {}, slot.name ?? slot.id),
+        el('span', { class: 'muted small-text' }, current ? ' · equipped now:' : ' · empty')),
+      current && gearCard(db, state, current),
+      pv.error && el('div', { class: 'warn-line small-text' }, pv.error),
+      freed.length > 0 && el('div', { class: 'muted small-text' }, `Two hands: the ${freed.join(' and ')} would go back to the pack.`),
+      changes.length
+        ? el('ul', { class: 'stat-changes' }, changes.map((c) => el('li', { class: c.tone ?? '' }, el('span', { class: 'sc-label' }, c.label), ' ', el('span', { class: 'sc-from' }, c.from), ' → ', el('b', {}, c.to))))
+        : !pv.error && el('div', { class: 'muted small-text' }, 'No change to stats.'));
+  };
   return el('div', { class: 'swap-screen' },
     el('div', { class: 'swap-head' },
       el('button', { class: 'small', onclick: back }, '← Back'),
@@ -3008,25 +3026,11 @@ function shopCompare(game, view, o, money, onBuy) {
       el('span', { class: 'row-tools' }, money(o.price),
         el('button', { class: 'small primary', disabled: Boolean(o.reason), title: o.reason ?? 'Buy it', onclick: onBuy }, o.left === 0 ? 'Sold out' : 'Buy'))),
     el('div', { class: 'entry-desc' }, gearDetails(db, shown)),
-    pcs.length > 1 && el('div', { class: 'pc-tabs' }, pcs.map((p) =>
-      el('button', { class: p === pc ? 'tab active' : 'tab', onclick: () => { view.compare.pc = key(p); game.refresh(); } }, p.name))),
-    !slots.length && el('p', { class: 'muted' }, `${pc?.name ?? 'Nobody'} has no slot this fits.`),
-    el('div', { class: 'swap-list' }, slots.map((slot) => {
-      const current = pc.equipment?.[slot.id];
-      const pv = game.equipPreview(itemId, slot.id, pc, def);
-      const removed = [current, ...(pv.freed ?? []).map((sid) => pc.equipment?.[sid])].filter(Boolean);
-      const changes = pv.before ? statChanges(pdb, pv.before, pv.after, itemId, removed) : [];
-      const freed = (pv.freed ?? []).map((sid) => db.items[pc.equipment?.[sid]]?.name).filter(Boolean);
-      return el('div', { class: 'swap-option' },
-        el('div', { class: 'swap-option-head' }, el('b', {}, slot.name ?? slot.id),
-          el('span', { class: 'muted small-text' }, current ? ' · equipped now:' : ' · empty')),
-        current && gearCard(db, state, current),
-        pv.error && el('div', { class: 'warn-line small-text' }, pv.error),
-        freed.length > 0 && el('div', { class: 'muted small-text' }, `Two hands: the ${freed.join(' and ')} would go back to the pack.`),
-        changes.length
-          ? el('ul', { class: 'stat-changes' }, changes.map((c) => el('li', { class: c.tone ?? '' }, el('span', { class: 'sc-label' }, c.label), ' ', el('span', { class: 'sc-from' }, c.from), ' → ', el('b', {}, c.to))))
-          : !pv.error && el('div', { class: 'muted small-text' }, 'No change to stats.'));
-    })));
+    !can.length && el('p', { class: 'muted' }, 'Nobody in the party can wear this.'),
+    can.map(({ pc, slots }) => el('section', { class: 'compare-member' },
+      el('h3', {}, `${pc.isPet ? '🐾 ' : ''}${pc.name}`, el('span', { class: 'muted small-text' }, pc.isPet ? ' · pet' : '')),
+      el('div', { class: 'swap-list' }, slots.map((x) => option(pc, x))))),
+    cannot.length > 0 && el('p', { class: 'muted small-text' }, `Can't wear it now: ${cannot.map(({ pc, slots }) => `${pc.name} (${slots[0].pv.error})`).join('; ')}.`));
 }
 
 function shopView(game, view, edit, close) {

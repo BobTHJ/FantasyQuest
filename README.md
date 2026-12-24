@@ -4343,8 +4343,10 @@ The character page's **Equipment** tab is one compact row per slot, so it fits a
     this character wore there goes to the giver if it fits the slot it came from (the button says **Swap**), else to
     the pack. Not during a battle.
 - **Compare in shops:** every piece of gear a shop sells (special offers too) has a **Compare** button. It opens the
-  same comparison inside the shop: pick a character (tabs, when the party has more than one), then for each of their
-  slots the piece fits, what's equipped there now and the stats that would change, with Buy at the top. A special
+  same comparison inside the shop for everyone in the party who can wear it, characters and pets alike, one after another:
+  for each of their slots the piece fits, what's equipped there now and the stats that would change, with Buy at the
+  top. Members it fits but who can't wear it now (too heavy, a two-hander's off hand…) are listed at the end with the
+  reason. Companions who manage their own gear are left out. A special
   offer is compared with its modifiers: `game.equipPreview(item, slot, pc, def)` takes a piece that isn't in the item
   list yet (`shopCompare` in render.js).
 - **Using an item** (from the inventory, or an equipped item's Use) closes the panel and goes back to the story, so the log shows what happened.
