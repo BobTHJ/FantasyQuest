@@ -12,9 +12,11 @@
 //   other stats for more; on cloth it's the other way round. So at the same level, plate holds more defense and cloth
 //   more of everything else, and the rare cloth piece with damage reduction is a higher level for it.
 //
-// ENCUMBRANCE = level × the material's encumbrance factor (metal heavy, leather medium, cloth light).
+// ENCUMBRANCE = load level × the material's encumbrance factor (metal heavy, leather medium, cloth light). The load
+//   level is the level with rarity growing +50% per step instead of doubling (loadRarityFactor), so rarer gear is
+//   lighter for its stats but not nearly weightless.
 //   A character's limit is STR + CON (+1 per Weightlifting level).
-// ARCANA = the magical part of the score (magic damage/resistances, MP, INT, spell cards, magical procs) in levels.
+// ARCANA = the magical part of the score (magic damage/resistances, MP, INT, spell cards, magical procs) in load levels.
 //   A character's limit is CHA + WIS (+1 per Arcane Mastery level).
 // Equipping something that would put a character over either limit is refused (gear.js).
 
@@ -26,8 +28,16 @@ import { skillLevel } from './skills.js';
 
 export const POINTS_PER_LEVEL = 3;
 
-/** Score multiplier per rarity step: Common 1, Uncommon 2, Rare 4, Epic 8… */
-export const rarityFactor = (item) => 2 ** Math.max(0, Object.keys(RARITIES).indexOf(item?.rarity ?? 'common'));
+const rarityStep = (item) => Math.max(0, Object.keys(RARITIES).indexOf(item?.rarity ?? 'common'));
+/** Score multiplier per rarity step for the level: Common 1, Uncommon 2, Rare 4, Epic 8… */
+export const rarityFactor = (item) => 2 ** rarityStep(item);
+/**
+ * For encumbrance and arcana, rarity lightens the load at half that rate (+50% per step instead of doubling):
+ * Common 1, Uncommon 1.5, Rare 2.25, Epic 3.375, Legendary ≈5.06, Mythical ≈7.59. So rarer gear packs more into
+ * each point of weight and magic, but no longer weighs almost nothing.
+ */
+export const LOAD_RARITY_GROWTH = 1.5;
+export const loadRarityFactor = (item) => LOAD_RARITY_GROWTH ** rarityStep(item);
 
 export const MATERIALS = {
   metal:   { label: 'Metal',   encumbrance: 1,   defense: 0.6, other: 1.3, about: 'Heavy: defensive stats come cheap, others cost more.' },
@@ -142,8 +152,10 @@ export function gearStats(db, item) {
   const score = Math.max(0, defense * mat.defense + other * mat.other);
   const perLevel = POINTS_PER_LEVEL * rarityFactor(item);
   const level = Math.max(1, Math.ceil(score / perLevel));
-  const encumbrance = Math.max(1, Math.round(level * mat.encumbrance));
-  const arcana = magic > 0 ? Math.max(1, Math.round(magic / perLevel)) : 0;
+  const perLoad = POINTS_PER_LEVEL * loadRarityFactor(item);
+  const loadLevel = Math.max(1, Math.ceil(score / perLoad)); // the level, with rarity scaled at the gentler load rate
+  const encumbrance = Math.max(1, Math.round(loadLevel * mat.encumbrance));
+  const arcana = magic > 0 ? Math.max(1, Math.round(magic / perLoad)) : 0;
   return { score: Math.round(score * 10) / 10, magicScore: Math.round(magic * 10) / 10, level, encumbrance, arcana, material: item.material ?? 'none' };
 }
 

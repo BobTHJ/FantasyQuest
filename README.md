@@ -2120,7 +2120,10 @@ information only: it's shown on the gear and sets its encumbrance, with no level
 and masterwork raise a piece's level.
 
 **Material** (`"material"` on gear: metal, leather, wood, bone, cloth, or none for jewelry and trinkets):
-- Encumbrance = level × the material's weight (metal 1, leather/wood/bone 0.6, cloth 0.3, none 0.2).
+- Encumbrance = load level × the material's weight (metal 1, leather/wood/bone 0.6, cloth 0.3, none 0.2). The **load level**
+  is the level worked out with rarity growing half as fast: +50% per step instead of doubling (Common 1, Uncommon 1.5, Rare
+  2.25, Epic 3.375, Legendary ≈5.1, Mythical ≈7.6; `loadRarityFactor`). Rarer gear is still lighter for what it gives, but no
+  longer weighs next to nothing.
 - Heavy gear is built for defense. On metal, defensive stats (HP, dodge, crit protection, resistances, reduction) count ×0.6
   toward the level and other stats ×1.3; on cloth, defense counts ×1.6 and the rest ×0.8. So plate carries more defense for
   its level and cloth more of everything else. When writing gear, follow the same idea: damage reduction and big
@@ -2128,7 +2131,7 @@ and masterwork raise a piece's level.
   Gear modifiers can weight by material too (`"materials": { "metal": 2, "cloth": 0.25 }`): Sturdy is common on metal and
   rare on cloth; Warding, the Owl and Hallowed favour cloth.
 
-**Arcana** = the magical part of a piece's points (magic resistances and damage, MP, INT, spell cards, magical procs) in levels.
+**Arcana** = the magical part of a piece's points (magic resistances and damage, MP, INT, spell cards, magical procs) in load levels (rarity at the same gentler rate).
 
 **Limits:** a character's equipped gear can't total more encumbrance than **STR + CON** (+1 per level of the passive skill
 **Weightlifting**, taught by Sergeant Holt) or more arcana than **CHA + WIS** (+1 per level of **Arcane Mastery**, taught by
