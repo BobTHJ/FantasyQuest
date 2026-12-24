@@ -32,7 +32,7 @@ import { GAME_DAY_MS } from './calendar.js';
 import { endEvent, eventNotices, neighborZones, setEventHooks, startEvent } from './events.js';
 import { zoneOfLocation } from './zoneStates.js';
 import { record } from './records.js';
-import { addTalentSlots, unlockTalent } from './talents.js';
+import { addTalentSlots, growTalentGrid, unlockTalent } from './talents.js';
 import { descend, endRun, foundStairs, setCheckpoint, startRun, DUNGEON_EXIT } from './dungeon.js';
 import { MAX_WAYPOINTS, recallTarget, waypointBlocker } from './recall.js';
 import { homecoming } from './combat/homecoming.js';
@@ -229,8 +229,12 @@ export const effectTypes = {
     apply: (ctx, e) => { unlockTalent(ctx, e.talent); },
     refs: (e) => [['talents', e.talent]],
   },
-  talentSlot: {
+  talentSlot: { // older content: an extra row (or column) in the talent grid
     apply: (ctx, e) => addTalentSlots(ctx, e.amount ?? 1),
+  },
+  // Grow the talent grid: { "type": "talentGrid", "rows": 1 } or { "columns": 1 } (3 of each at most: a 6×6 grid).
+  talentGrid: {
+    apply: (ctx, e) => growTalentGrid(ctx, { rows: e.rows ?? 0, columns: e.columns ?? 0 }),
   },
   learnSkill: {
     apply: (ctx, e) => learnSkill(ctx, me(ctx), e.skill, e.levels ?? 1),
@@ -672,7 +676,8 @@ export function describeEffects(db, effects = [], { state = null, quest = false 
       }
       case 'reputation': out.push({ text: `${n(e.amount) >= 0 ? '+' : ''}${e.amount} reputation with ${label(db.factions?.[e.faction], e.faction)}`, icon: { kind: 'factions', id: e.faction }, tone: n(e.amount) >= 0 ? 'good' : 'bad' }); break;
       case 'unlockTalent': out.push({ text: `Talent: ${label(db.talents?.[e.talent], e.talent)}`, icon: { kind: 'talents', id: e.talent }, tone: 'good' }); break;
-      case 'talentSlot': out.push({ text: `+${n(e.amount ?? 1)} talent slot${n(e.amount ?? 1) > 1 ? 's' : ''}`, tone: 'good' }); break;
+      case 'talentSlot': out.push({ text: `+${n(e.amount ?? 1)} talent grid row`, tone: 'good' }); break;
+      case 'talentGrid': out.push({ text: [e.rows && `+${n(e.rows)} talent grid row${n(e.rows) > 1 ? 's' : ''}`, e.columns && `+${n(e.columns)} talent grid column${n(e.columns) > 1 ? 's' : ''}`].filter(Boolean).join(', '), tone: 'good' }); break;
       case 'learnSkill': out.push({ text: `Learn ${label(db.skills?.[e.skill], e.skill)}${n(e.levels) > 1 ? ` (+${e.levels} levels)` : ''}`, icon: { kind: 'skills', id: e.skill }, tone: 'good' }); break;
       case 'addGearSlot': out.push({ text: `New gear slot: ${e.name ?? e.slot}`, tone: 'good' }); break;
       case 'gainPet': out.push({ text: `New pet: ${e.name ?? label(db.pets?.[e.pet], e.pet)}`, icon: { kind: 'pets', id: e.pet }, tone: 'good' }); break;

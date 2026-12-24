@@ -3250,16 +3250,40 @@ New buffs are Scorched and Bleeding (Gnasher's Tooth), and there's a new Fish ra
 
 ## Achievements and Talents
 
-**Achievements** (🏆 in the top bar; `content/achievements/*.json`) are goals that are always active. Their progress is worked out from the save, so things the party has already done count. Each one has a `category` (character, story, exploration or reputation) and a `difficulty` (easy 5 points, medium 10, hard 25, legendary 50). `hidden: true` makes it a secret, shown as ??? until it's earned. Its `rewards` are effects, often `{ "type": "unlockTalent", "talent": … }`. Achievements are checked after every action (`checkAchievements`, achievements.js), and the file header there lists every goal type. All-time win counts are kept in `state.wins`.
+**Achievements** (🏆 in the top bar; `content/achievements/*.json`) are goals that are always active. Their progress is worked out from the save, so things the party has already done count. `hidden: true` makes one a secret, shown as ??? until it's earned. Its `rewards` are effects, often `{ "type": "unlockTalent", "talent": … }`. Achievements are checked after every action (`checkAchievements`, achievements.js), and the file header there lists every goal type. All-time win counts are kept in `state.wins`.
+- **`category`:** character, combat, story, exploration, crafting or reputation.
+- **`zone`** (optional): the zone it belongs to. The Achievements page has a zone filter.
+- **`difficulty`:** its rarity, and its points:
+  - **common** (5 points): a first step, minutes to an hour.
+  - **uncommon** (10): a session or two of ordinary play.
+  - **rare** (20): a zone milestone, a storyline or a real grind.
+  - **epic** (35): a long grind, a zone's hardest boss, or Champion with a faction.
+  - **legendary** (50): an extreme feat, such as everything of a kind or cycles of a whole storyline.
+  - Older content's easy, medium and hard are read as common, uncommon and rare.
+- **Kill goals** also take `family` (a monster family) and `monsters` (a list).
 
-The Achievements page shows your totals and points, has a tab for each category and an earned / not-yet filter, and shows each achievement's progress bars, rewards and what its talent does.
+**Zone rule:** every new zone comes with 20–30 achievements (`zone` set) and 8–10 talents.
 
-**Talents** (✨; `content/talents/*.json`) are party-wide bonuses: `bonuses`, `skillBonuses` and `procs`. Every character and pet in the party gets each active talent (`syncParty` stamps `member.talents`; they're read by `gearSheet`, `bonusSources` and `skillLevel`).
-- There are 3 slots (game.json `talentSlots`). The `talentSlot` effect adds more, up to 8. Only two achievements give one: **The Many Paths** (all four classes, one of them mastered) and **The Completionist** (45 achievements).
-- A newly unlocked talent goes straight into a free slot. On the Talents page you can activate, remove or swap talents, but not during a battle.
-- Locked talents show which achievement unlocks them.
+There are 377 achievements:
+- **By rarity:** 22 common, 108 uncommon, 154 rare, 69 epic, 24 legendary.
+- **By category:** 149 combat, 74 story, 50 exploration, 45 crafting, 35 reputation, 24 character.
+- **By zone:** 144 general, and 13–36 in each zone.
+- **Built by** `/tmp/ach/build.py`. Its table re-rates the original 104.
 
-The starting set has 64 achievements (15 character, 14 story, 21 exploration, 14 reputation) and 23 talents. New conditions: `achievement` and `talent` (`active: true` to require it to be slotted).
+**Talents** (✨; `content/talents/*.json`) are party-wide bonuses: `bonuses`, `skillBonuses`, `trainedSkillBonuses` and `procs`. Every character and pet in the party gets each talent in the grid (`syncParty` stamps `member.talents`; they're read by `gearSheet`, `bonusSources` and `skillLevel`).
+- **The talent grid:** each talent is a Tetris-like shape with one block per rarity level: common 1, uncommon 2, rare 3, epic 4, legendary 5.
+  - Its `shape` (talents.js `SHAPES`) has: mono; domino; i3 and l3; the tetrominoes i4, o4, t4, s4, z4, l4 and j4; and the pentominoes i5, plus, t5, u5, v5, w5, l5, p5, z5, y5, n5 and f5. Without one, it gets the default for its rarity.
+  - The validator checks the size against the rarity.
+  - The party starts with a 3×3 grid and fits as many talents as it can. A talent can be turned (4 rotations) and placed anywhere it fits without overlapping.
+- **Growing the grid:** the `talentGrid` effect (`{ "rows": 1 }` / `{ "columns": 1 }`) adds rows and columns, 3 of each at most (6×6). Six achievements give one:
+  - **Rows:** The Completionist (50 achievements), The Many Paths and Overachiever (150).
+  - **Columns:** Hero of the Realm (level 15), Champion of the People, and Hall of Fame (250).
+  - The older `talentSlot` effect adds a row, or a column once the rows are used up.
+- **Placement:** a newly unlocked talent goes straight into the grid if it fits anywhere. On the Talents page you pick a talent (✥ Place or ✥ Move), turn it with ⟳ Rotate and click the cell for its top-left corner; Auto-fit finds the first spot. You can't change talents during a battle.
+- **Save data:** `state.talents = { unlocked, placed: [{ id, r, c, rot }], extraRows, extraCols }`. Older saves' slotted talents are placed where they fit, and their extra slots become rows.
+- Locked talents show which achievement unlocks them. There are 110 talents: 21 common, 32 uncommon, 31 rare, 16 epic, 10 legendary.
+
+New conditions: `achievement` and `talent` (`active: true` to require it to be in the grid).
 
 ## Third-person narration and the party leader
 

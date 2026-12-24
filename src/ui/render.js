@@ -38,8 +38,8 @@ import { describeGem, effectiveTaint, GEM_COLORS, gemFits, repairSkillOf, SOCKET
 import { DAMAGE_KEYS, DAMAGE_STATS, DAMAGE_TYPES, damageLabel, damageRows, modsFor, UNARMED_DAMAGE_TYPE } from '../engine/combat/damageTypes.js';
 import { describeGoal, describeRewards, describeTimeLimit, goalProgress, goalTarget, isReady, repeatMode, repeatNote, timeLeft, turnInNpcs } from '../engine/quests.js';
 import { label } from '../engine/effects.js';
-import { ACH_CATEGORIES, ACH_DIFFICULTIES, achievementFraction, achievementPoints, achievementProgress, achievementTotals, describeAchievementRewards, isEarned } from '../engine/achievements.js';
-import { activeTalents, isUnlocked, talentSlots, unlockedTalents } from '../engine/talents.js';
+import { ACH_CATEGORIES, ACH_DIFFICULTIES, achRarity, achievementFraction, achievementPoints, achievementProgress, achievementTotals, describeAchievementRewards, isEarned } from '../engine/achievements.js';
+import { activeTalents, cellsAt, isUnlocked, occupied, rotated, shapeOf, talentGrid, talentState, unlockedTalents } from '../engine/talents.js';
 import { rarityOf } from '../engine/rarity.js';
 import { discoveredIds } from '../engine/state.js';
 import { el, setNarrator } from './dom.js';
@@ -4134,12 +4134,15 @@ function stanceRuleNotes(rules = {}) {
 // Tabs: All + one per category; a filter for earned / not yet. Secret achievements show "???" until earned.
 let achTab = 'all';
 let achFilter = 'all';
+let achZone = 'all';
 
 function achievementsPanel(game, edit, nav) {
   const { db, state } = game;
   const tot = achievementTotals(db, state);
   const ids = Object.keys(db.achievements ?? {}).filter((id) => achTab === 'all' || db.achievements[id].category === achTab)
-    .filter((id) => achFilter === 'all' || (achFilter === 'earned') === isEarned(state, id));
+    .filter((id) => achFilter === 'all' || (achFilter === 'earned') === isEarned(state, id))
+    .filter((id) => achZone === 'all' || (achZone === 'none' ? !db.achievements[id].zone : db.achievements[id].zone === achZone));
+  const zonesWith = [...new Set(Object.values(db.achievements ?? {}).map((x) => x.zone).filter(Boolean))].filter((z) => db.zones?.[z]);
   // Earned first (newest first), then closest to done.
   ids.sort((a, b) => (isEarned(state, b) - isEarned(state, a))
     || (isEarned(state, a) ? (state.achievements[b].at ?? 0) - (state.achievements[a].at ?? 0) : achievementFraction(db, state, b) - achievementFraction(db, state, a)));
@@ -4153,7 +4156,10 @@ function achievementsPanel(game, edit, nav) {
     el('div', { class: 'tabs', role: 'tablist' }, tab('all', 'All'),
       Object.entries(ACH_CATEGORIES).map(([id, c]) => { const t = achievementTotals(db, state, id); return tab(id, `${c.icon} ${c.label} ${t.earned}/${t.total}`); })),
     achTab !== 'all' && el('p', { class: 'muted small-text' }, ACH_CATEGORIES[achTab]?.blurb),
-    el('div', { class: 'ach-filters' }, filt('all', 'All'), filt('earned', 'Earned'), filt('open', 'Not yet')),
+    el('div', { class: 'ach-filters' }, filt('all', 'All'), filt('earned', 'Earned'), filt('open', 'Not yet'),
+      zonesWith.length > 0 && el('select', { 'aria-label': 'Zone', onchange: (e) => { achZone = e.target.value; nav.refresh(); } },
+        el('option', { value: 'all', selected: achZone === 'all' }, 'Every zone'), el('option', { value: 'none', selected: achZone === 'none' }, 'General (no zone)'),
+        zonesWith.map((z) => el('option', { value: z, selected: achZone === z }, label(db.zones[z], z))))),
     ids.length ? el('ul', { class: 'entries ach-list' }, ids.map((id) => achievementRow(game, id, edit)))
       : el('p', { class: 'muted' }, achFilter === 'earned' ? 'None earned here yet.' : 'Nothing here.'),
   ];
@@ -4164,7 +4170,7 @@ function achievementRow(game, id, edit) {
   const a = db.achievements[id];
   const earned = isEarned(state, id);
   const secret = a.hidden && !earned;
-  const diff = ACH_DIFFICULTIES[a.difficulty] ?? ACH_DIFFICULTIES.medium;
+  const diff = achRarity(a);
   const cat = ACH_CATEGORIES[a.category];
   const goals = secret ? [] : achievementProgress(db, state, id);
   const rewards = secret ? [] : describeAchievementRewards(db, a);
@@ -4208,42 +4214,76 @@ function talentSummary(db, id) {
 /** Achievements that unlock a talent. */
 const talentSources = (db, id) => Object.values(db.achievements ?? {}).filter((a) => (a.rewards ?? []).some((e) => e.type === 'unlockTalent' && e.talent === id));
 
+/** The talent being placed in the grid (picked from the list, turned with Rotate): { id, rot } or null. */
+let talentPick = null;
+
+/** A small drawing of a talent's shape (in its rotation). */
+function shapeMini(t, rot = 0, color = '#888') {
+  const cells = rotated(shapeOf(t), rot);
+  const rows = Math.max(...cells.map(([r]) => r)) + 1; const cols = Math.max(...cells.map(([, c]) => c)) + 1;
+  const on = new Set(cells.map(([r, c]) => `${r},${c}`));
+  return el('div', { class: 'shape-mini', style: `grid-template-columns: repeat(${cols}, 10px)`, 'aria-hidden': 'true' },
+    Array.from({ length: rows * cols }, (_, i) => el('span', { class: on.has(`${Math.floor(i / cols)},${i % cols}`) ? 'on' : '', style: on.has(`${Math.floor(i / cols)},${i % cols}`) ? `background: ${color}` : '' })));
+}
+
 function talentsPanel(game, edit, nav) {
   const { db, state } = game;
-  const slots = talentSlots(db, state);
+  const grid = talentGrid(db, state);
   const active = activeTalents(db, state);
   const unlocked = unlockedTalents(db, state);
   const idle = unlocked.filter((id) => !active.includes(id));
   const locked = Object.keys(db.talents ?? {}).filter((id) => !isUnlocked(state, id));
   const busy = Boolean(state.battle);
   const act = (fn) => { const err = fn(); if (err) alertLine(err); nav.refresh(); };
+  if (talentPick && !unlocked.includes(talentPick.id)) talentPick = null;
   const rarity = (t) => rarityOf(t);
   const card = (id, controls, cls = '') => {
     const t = db.talents[id];
-    return sitem(el('div', { class: `talent-card ${cls}`, style: `border-color: ${rarity(t).color}` },
+    const picking = talentPick?.id === id;
+    return sitem(el('div', { class: `talent-card ${cls}${picking ? ' picking' : ''}`, style: `border-color: ${rarity(t).color}` },
       el('div', { class: 'talent-head' }, el('span', { class: 'talent-icon', 'aria-hidden': 'true' }, t.icon ?? '✨'),
-        el('b', {}, label(t, id)), el('span', { class: 'rarity small-text', style: `color: ${rarity(t).color}` }, ` ${rarity(t).label}`)),
+        el('b', {}, label(t, id)), el('span', { class: 'rarity small-text', style: `color: ${rarity(t).color}` }, ` ${rarity(t).label}`),
+        shapeMini(t, picking ? talentPick.rot : 0, rarity(t).color)),
       el('div', { class: 'small-text' }, talentSummary(db, id)),
       controls && el('div', { class: 'talent-controls' }, controls),
       edit && editButton(() => edit('talents', id))));
   };
+  // The grid: each cell shows the talent covering it; while placing, a click puts the talent's top-left there.
+  const owner = occupied(db, state);
+  const placed = talentState(state).placed;
+  const first = new Map(placed.map((p) => [p.id, cellsAt(db.talents[p.id] ?? {}, p.r, p.c, p.rot).sort((x, y) => x[0] - y[0] || x[1] - y[1])[0]?.join(',')]));
+  const gridEl = el('div', { class: `talent-board${talentPick ? ' placing' : ''}`, style: `grid-template-columns: repeat(${grid.cols}, 1fr)`, role: 'grid', 'aria-label': `Talent grid, ${grid.rows} by ${grid.cols}` },
+    Array.from({ length: grid.rows * grid.cols }, (_, i) => {
+      const r = Math.floor(i / grid.cols); const c = i % grid.cols;
+      const id = owner.get(`${r},${c}`); const t = id && db.talents[id];
+      const color = t ? rarity(t).color : null;
+      return el('button', { class: `talent-cell${t ? ' filled' : ''}`, disabled: busy, title: t ? label(t, id) : talentPick ? 'Place it here' : 'Empty',
+        style: color ? `background: ${color}33; border-color: ${color}` : '',
+        onclick: () => {
+          if (talentPick) { const p = talentPick; act(() => { const err = game.placeTalent(p.id, r, c, p.rot); if (!err) talentPick = null; return err; }); return; }
+          if (id) { talentPick = { id, rot: placed.find((p) => p.id === id)?.rot ?? 0 }; nav.refresh(); }
+        } }, t && first.get(id) === `${r},${c}` ? (t.icon ?? '✨') : '');
+    }));
+  const pickBar = talentPick && db.talents[talentPick.id] && el('div', { class: 'talent-pick-bar' },
+    el('span', {}, `Placing ${label(db.talents[talentPick.id], talentPick.id)}: click the grid cell for its top-left corner.`),
+    shapeMini(db.talents[talentPick.id], talentPick.rot, rarity(db.talents[talentPick.id]).color),
+    el('button', { class: 'small', onclick: () => { talentPick.rot = (talentPick.rot + 1) % 4; nav.refresh(); } }, '⟳ Rotate'),
+    active.includes(talentPick.id) && el('button', { class: 'small', disabled: busy, onclick: () => { const id = talentPick.id; talentPick = null; act(() => game.removeTalent(id)); } }, 'Remove from grid'),
+    el('button', { class: 'small', onclick: () => { talentPick = null; nav.refresh(); } }, 'Cancel'));
+  const used = [...owner.keys()].length;
   return [
-    el('p', { class: 'muted small-text' }, `Talents are bonuses for the whole party: every character and pet in the party gets each active talent. The party has ${slots} slot${slots === 1 ? '' : 's'}; swap talents freely${busy ? ' (not during a battle)' : ''}. Earn achievements to unlock more.`),
-    el('h3', {}, `Active talents (${active.length}/${slots})`),
-    el('div', { class: 'talent-slots' },
-      Array.from({ length: slots }, (_, i) => {
-        const id = active[i];
-        if (!id) return el('div', { class: 'talent-card empty' }, el('div', { class: 'talent-head' }, el('span', { class: 'talent-icon' }, '◌'), el('span', { class: 'muted' }, 'Empty slot')),
-          el('div', { class: 'small-text muted' }, idle.length ? 'Pick a talent below.' : 'Unlock talents by earning achievements.'));
-        return card(id, el('button', { class: 'small', disabled: busy, onclick: () => act(() => game.deactivateTalent(id)) }, 'Remove'), 'active');
-      })),
-    el('h3', {}, `Unlocked (${idle.length})`),
-    idle.length ? el('div', { class: 'talent-grid' }, idle.map((id) => card(id, active.length < slots
-      ? el('button', { class: 'small', disabled: busy, onclick: () => act(() => game.activateTalent(id)) }, 'Activate')
-      : el('label', { class: 'small-text' }, 'Swap for ',
-        el('select', { disabled: busy, onchange: (e) => { if (e.target.value) act(() => game.swapTalent(e.target.value, id)); } },
-          el('option', { value: '' }, '…'), active.map((a) => el('option', { value: a }, label(db.talents[a], a))))))))
-      : el('p', { class: 'muted small-text' }, unlocked.length ? 'All unlocked talents are active.' : 'No talents yet.'),
+    el('p', { class: 'muted small-text' }, `Talents are bonuses for the whole party: every character and pet in the party gets each talent in the grid. Each talent is a shape with one block per rarity level (common 1 … legendary 5). Fit as many as you can into the ${grid.rows}×${grid.rows === grid.cols ? grid.cols : grid.cols} grid; some achievements add rows and columns (up to 6×6). Pick a talent, turn it with Rotate, then click where its top-left corner goes${busy ? ' (not during a battle)' : ''}.`),
+    el('h3', {}, `Talent grid (${used}/${grid.rows * grid.cols} cells, ${active.length} talent${active.length === 1 ? '' : 's'})`),
+    pickBar, gridEl,
+    active.length > 0 && el('div', { class: 'talent-grid' }, active.map((id) => card(id, el('span', {},
+      el('button', { class: 'small', disabled: busy, onclick: () => act(() => game.rotateTalent(id)) }, '⟳ Rotate'), ' ',
+      el('button', { class: 'small', disabled: busy, onclick: () => { talentPick = { id, rot: placed.find((p) => p.id === id)?.rot ?? 0 }; nav.refresh(); } }, '✥ Move'), ' ',
+      el('button', { class: 'small', disabled: busy, onclick: () => act(() => game.removeTalent(id)) }, 'Remove')), 'active'))),
+    el('h3', {}, `Unlocked, not in the grid (${idle.length})`),
+    idle.length ? el('div', { class: 'talent-grid' }, idle.map((id) => card(id, el('span', {},
+      el('button', { class: 'small', disabled: busy, onclick: () => { talentPick = { id, rot: 0 }; nav.refresh(); } }, '✥ Place'), ' ',
+      el('button', { class: 'small', disabled: busy, onclick: () => act(() => game.activateTalent(id)) }, 'Auto-fit')))))
+      : el('p', { class: 'muted small-text' }, unlocked.length ? 'Every unlocked talent is in the grid.' : 'No talents yet.'),
     locked.length > 0 && el('h3', {}, `Locked (${locked.length})`),
     locked.length > 0 && el('div', { class: 'talent-grid' }, locked.map((id) => {
       const src = talentSources(db, id);

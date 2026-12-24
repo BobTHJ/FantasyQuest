@@ -6,8 +6,9 @@
 //     "goals": [ { "type": "kill", "race": "wolf", "count": 50 } ],
 //     "rewards": [ { "type": "unlockTalent", "talent": "pack_hunters" } ] }   (any effects)
 //
-// category:   character | story | exploration | reputation
-// difficulty: easy | medium | hard | legendary (shown as a badge; also worth achievement points)
+// category:   character | combat | story | exploration | crafting | reputation
+// difficulty: its rarity: common | uncommon | rare | epic | legendary (a badge, and its points: ACH_DIFFICULTIES)
+// zone:       optional: the zone it belongs to (the Achievements screen can show one zone's)
 // hidden:     secret: its name, goals and rewards show as "???" until it's earned
 //
 // Every goal is worked out from the save itself (so old saves earn what they already did). Goal types:
@@ -26,7 +27,7 @@
 //   eat          { food, count? } | { count }         a food eaten count times, or count different foods eaten
 //   pets         { count }                            pets owned
 //   companions   { count }                            companions recruited
-//   kill         { monster | mobType/race/faction/rank, count }   creatures defeated, all-time (any, if no filter)
+//   kill         { monster | monsters: [] | family | mobType/race/faction, rank?, count }   creatures defeated, all-time
 //   reputation   { faction?, min | max, count? }      standing with a faction (or with count factions) of at least
 //                                                     min (a number or rank), or at most max ("hated"…)
 //   factionStat  { faction, stat, min }               a faction's tracked stat (e.g. necromancer clues)
@@ -48,18 +49,29 @@ import { skillLevel } from './skills.js';
 import { statValue } from './factionStats.js';
 
 export const ACH_CATEGORIES = {
-  character:   { label: 'Character',   icon: '🧍', blurb: 'Levels, gear and classes' },
+  character:   { label: 'Character',   icon: '🧍', blurb: 'Levels, gear, classes and skills' },
+  combat:      { label: 'Combat',      icon: '⚔️', blurb: 'Creatures, families and bosses defeated' },
   story:       { label: 'Story',       icon: '📖', blurb: 'Quest lines, story arcs and secrets' },
-  exploration: { label: 'Exploration', icon: '🧭', blurb: 'Places, foods, pets and creatures' },
+  exploration: { label: 'Exploration', icon: '🧭', blurb: 'Places, isles, foods and pets' },
+  crafting:    { label: 'Crafting',    icon: '⚒️', blurb: 'Gathering and crafting skills' },
   reputation:  { label: 'Reputation',  icon: '🏛️', blurb: 'Standing with the factions' },
 };
 
+// An achievement's rarity (its "difficulty"): how much play it takes, and what it's worth in points.
+//   common     a first step: minutes to an hour            uncommon   a session or two of ordinary play
+//   rare       a zone milestone, a storyline, a real grind  epic       a long grind, a zone's hardest boss, Champion
+//   legendary  an extreme feat: everything of a kind, cycles of a whole storyline, the very top levels
+// (Older content's easy / medium / hard are read as common / uncommon / rare.)
 export const ACH_DIFFICULTIES = {
-  easy:      { label: 'Easy',      points: 5,  color: '#6fcf97' },
-  medium:    { label: 'Medium',    points: 10, color: '#5aa9ff' },
-  hard:      { label: 'Hard',      points: 25, color: '#c79bff' },
+  common:    { label: 'Common',    points: 5,  color: '#b8bcc6' },
+  uncommon:  { label: 'Uncommon',  points: 10, color: '#6fcf97' },
+  rare:      { label: 'Rare',      points: 20, color: '#5aa9ff' },
+  epic:      { label: 'Epic',      points: 35, color: '#c79bff' },
   legendary: { label: 'Legendary', points: 50, color: '#ff9f43' },
 };
+const OLD_DIFFICULTY = { easy: 'common', medium: 'uncommon', hard: 'rare' };
+/** An achievement's rarity entry (older difficulty names mapped). */
+export const achRarity = (a) => ACH_DIFFICULTIES[OLD_DIFFICULTY[a?.difficulty] ?? a?.difficulty] ?? ACH_DIFFICULTIES.uncommon;
 
 const RARITY_RANK = Object.fromEntries(Object.keys(RARITIES).map((k, i) => [k, i]));
 const pcsOf = (state) => [state.player, ...Object.values(state.companions ?? {})].filter(Boolean);
@@ -177,15 +189,17 @@ export const ACH_GOAL_TYPES = {
   },
   kill: {
     label: 'Creatures defeated',
-    refs: (g) => [...(g.monster ? [['monsters', g.monster]] : []), ...(g.race ? [['races', g.race]] : []), ...(g.mobType ? [['mobTypes', g.mobType]] : []), ...(g.faction ? [['factions', g.faction]] : [])],
+    refs: (g) => [...(g.monster ? [['monsters', g.monster]] : []), ...(g.monsters ?? []).map((id) => ['monsters', id]), ...(g.family ? [['monsterFamilies', g.family]] : []), ...(g.race ? [['races', g.race]] : []), ...(g.mobType ? [['mobTypes', g.mobType]] : []), ...(g.faction ? [['factions', g.faction]] : [])],
     need: (g) => n(g.count),
     have: (db, s, g) => Object.entries(s.kills ?? {}).reduce((t, [id, k]) => {
       const m = db.monsters?.[id];
-      const any = !g.monster && !g.race && !g.mobType && !g.faction;
-      const ok = (any || killMatches(g, id, m)) && (!g.rank || m?.rank === g.rank);
+      const any = !g.monster && !g.race && !g.mobType && !g.faction && !g.family && !g.monsters;
+      const ok = (any || (g.family ? m?.family === g.family : g.monsters ? g.monsters.includes(id) : killMatches(g, id, m))) && (!g.rank || m?.rank === g.rank);
       return ok ? t + Number(k) : t;
     }, 0),
     text: (db, g) => {
+      if (g.family) return `Defeat ${n(g.count)} ${g.rank ? `${g.rank} ` : ''}${nm(db, 'monsterFamilies', g.family)}`;
+      if (g.monsters) return `Defeat ${n(g.count)} of: ${g.monsters.map((id) => nm(db, 'monsters', id)).join(', ')}`;
       const what = g.monster ? nm(db, 'monsters', g.monster)
         : [g.rank === 'boss' ? 'boss' : g.rank, g.faction && `${nm(db, 'factions', g.faction)} member`, g.race && nm(db, 'races', g.race), g.mobType && nm(db, 'mobTypes', g.mobType)].filter(Boolean).join(' ') || 'creature';
       return `Defeat ${n(g.count) > 1 ? `${n(g.count)} ` : g.monster ? '' : 'a '}${n(g.count) > 1 && !g.monster ? plural(what) : what}`;
@@ -250,7 +264,7 @@ export function achievementFraction(db, state, id) {
   return p.length ? p.reduce((t, g) => t + g.have / g.need, 0) / p.length : 0;
 }
 
-export const achievementPoints = (a) => ACH_DIFFICULTIES[a?.difficulty]?.points ?? ACH_DIFFICULTIES.medium.points;
+export const achievementPoints = (a) => achRarity(a).points;
 
 /** { earned, total, points, maxPoints } overall, or for one category. */
 export function achievementTotals(db, state, category = null) {

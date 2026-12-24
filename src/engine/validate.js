@@ -23,6 +23,7 @@ import { DIFFICULTIES } from './storyChallenge.js';
 import { HOOK_EVENTS } from './hooks.js';
 import { GOAL_TYPES, TIME_UNITS, turnInNpcs } from './quests.js';
 import { ACH_CATEGORIES, ACH_DIFFICULTIES, ACH_GOAL_TYPES } from './achievements.js';
+import { RARITY_SIZE, SHAPES } from './talents.js';
 import { objectQuestPool } from './roomObjects.js';
 import { isRank, RANK_VALUES, REP_MAX, REP_MIN } from './reputation.js';
 import { GEM_CUTS, SKILL_TYPES, stonesFor } from './skills.js';
@@ -1234,7 +1235,8 @@ export function validate(db, { onRef = null } = {}) {
   for (const a of Object.values(db.achievements ?? {})) {
     const at = where(a);
     if (!ACH_CATEGORIES[a.category]) errors.push(`${at}: "category" should be one of ${Object.keys(ACH_CATEGORIES).join(', ')}`);
-    if (a.difficulty !== undefined && !ACH_DIFFICULTIES[a.difficulty]) errors.push(`${at}: "difficulty" should be one of ${Object.keys(ACH_DIFFICULTIES).join(', ')}`);
+    if (a.difficulty !== undefined && !ACH_DIFFICULTIES[a.difficulty]) errors.push(`${at}: "difficulty" (its rarity) should be one of ${Object.keys(ACH_DIFFICULTIES).join(', ')}`);
+    if (a.zone !== undefined) ref(at, 'zones', a.zone);
     if (!Array.isArray(a.goals) || !a.goals.length) { errors.push(`${at}: needs at least one goal`); continue; }
     a.goals.forEach((g, i) => {
       const gat = `${at} › goal ${i + 1}`;
@@ -1261,6 +1263,8 @@ export function validate(db, { onRef = null } = {}) {
   }
   for (const t of Object.values(db.talents ?? {})) {
     const at = where(t);
+    if (t.shape !== undefined && !SHAPES[t.shape]) errors.push(`${at}: "shape" should be one of ${Object.keys(SHAPES).join(', ')}`);
+    else if (t.shape && SHAPES[t.shape].length !== (RARITY_SIZE[t.rarity ?? 'common'] ?? 1)) errors.push(`${at}: a ${t.rarity ?? 'common'} talent is ${RARITY_SIZE[t.rarity ?? 'common']} block(s); the "${t.shape}" shape has ${SHAPES[t.shape].length}`);
     if (!t.bonuses && !t.skillBonuses && !t.trainedSkillBonuses && !(t.procs ?? []).length) warnings.push(`${at}: gives nothing (add "bonuses", "skillBonuses" or "procs")`);
     for (const sk of Object.keys(t.skillBonuses ?? {})) ref(`${at} › skillBonuses`, 'skills', sk);
     if (!dbText().includes(`"type":"unlockTalent","talent":"${t.id}"`)) warnings.push(`${at}: nothing unlocks this talent (an "unlockTalent" effect, e.g. in an achievement's rewards)`);

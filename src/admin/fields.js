@@ -1,3 +1,4 @@
+import { SHAPES } from '../engine/talents.js';
 // What the editor form shows for each content kind.
 // Field types: text, textarea, number, bool, select, ref (pick one id), refList (pick several),
 // json (raw JSON for effects/conditions), list (repeatable group of sub-fields).
@@ -887,7 +888,9 @@ export const KIND_FIELDS = {
         { key: 'faction', label: 'Faction', type: 'ref', kind: 'factions', showIf: (r) => r.type === 'reputation' },
         { key: 'amount', label: 'Reputation (+/−)', type: 'number', showIf: (r) => r.type === 'reputation' },
         { key: 'talent', label: 'Talent', type: 'ref', kind: 'talents', showIf: (r) => r.type === 'unlockTalent' },
-        { key: 'amount', label: 'Extra talent slots', type: 'number', placeholder: '1', showIf: (r) => r.type === 'talentSlot', help: 'Very rare: each slot lets the party keep one more talent active.' },
+        { key: 'amount', label: 'Extra talent grid rows (older)', type: 'number', placeholder: '1', showIf: (r) => r.type === 'talentSlot', help: 'Older reward: each adds a row to the talent grid (a column once the rows are all added). Use talentGrid instead.' },
+        { key: 'rows', label: 'Extra talent grid rows', type: 'number', placeholder: '0', showIf: (r) => r.type === 'talentGrid', help: 'Very rare: the grid grows by this many rows (3 extra at most).' },
+        { key: 'columns', label: 'Extra talent grid columns', type: 'number', placeholder: '0', showIf: (r) => r.type === 'talentGrid', help: 'Very rare: the grid grows by this many columns (3 extra at most).' },
       ],
     },
     {
@@ -1092,7 +1095,7 @@ export const KIND_FIELDS = {
 KIND_FIELDS.achievements = [
   ID, NAME, ICON, DESC,
   { key: 'category', label: 'Category', type: 'select', required: true, options: Object.entries(ACH_CATEGORIES).map(([value, c]) => ({ value, label: `${c.icon} ${c.label} — ${c.blurb}` })) },
-  { key: 'difficulty', label: 'Difficulty', type: 'select', placeholder: 'medium', options: Object.entries(ACH_DIFFICULTIES).map(([value, d]) => ({ value, label: `${d.label} (${d.points} points)` })),
+  { key: 'difficulty', label: 'Difficulty', type: 'select', placeholder: 'uncommon', options: Object.entries(ACH_DIFFICULTIES).map(([value, d]) => ({ value, label: `${d.label} (${d.points} points)` })),
     help: 'Easy ones come naturally; legendary ones should be nearly impossible.' },
   { key: 'hidden', label: 'Secret', type: 'bool', help: 'Its name, goals and rewards show as ??? until earned.' },
   {
@@ -1133,10 +1136,11 @@ KIND_FIELDS.achievements = [
   { ...KIND_FIELDS.quests.find((f) => f.key === 'rewards'), help: 'Given when it is earned. Usually { "type": "unlockTalent", "talent": … }.' },
 ];
 
-// Talents (talents.js): party-wide bonuses, up to 3 active (more with "talentSlot" rewards).
+// Talents (talents.js): party-wide bonuses, shapes fitted into a talent grid (3×3, up to 6×6 with "talentGrid" rewards).
 KIND_FIELDS.talents = [
   ID, NAME, ICON, DESC,
-  { key: 'rarity', label: 'Rarity', type: 'select', options: Object.keys(RARITIES), placeholder: 'common', help: 'Just the color of its card; rarer talents should be stronger.' },
+  { key: 'rarity', label: 'Rarity', type: 'select', options: Object.keys(RARITIES), placeholder: 'common', help: 'Its size in the talent grid: one block per rarity level (common 1 … legendary 5). Rarer talents should be stronger.' },
+  { key: 'shape', label: 'Shape', type: 'select', options: ['', ...Object.keys(SHAPES)], help: 'Its shape in the talent grid, with as many blocks as its rarity: mono (1); domino (2); i3, l3 (3); i4, o4, t4, s4, z4, l4, j4 (4); i5, plus, t5, u5, v5, w5, l5, p5, z5, y5, n5, f5 (5). Blank = the default for its rarity.' },
   {
     key: 'bonuses', label: 'Bonuses (every party member)', type: 'group', columns: 2,
     fields: [
@@ -1164,7 +1168,7 @@ export function fieldsFor(kind) {
 const TEMPLATES = {
   gearModifiers: () => ({ id: '', name: '', position: 'prefix', description: '', weight: 1, bonuses: {} }),
   objects: () => ({ id: '', name: '', icon: '🪧', description: '', choices: [] }),
-  achievements: () => ({ id: '', name: '', icon: '🏆', category: 'exploration', difficulty: 'medium', description: '', goals: [{ type: 'kill', count: 10 }], rewards: [] }),
+  achievements: () => ({ id: '', name: '', icon: '🏆', category: 'exploration', difficulty: 'uncommon', description: '', goals: [{ type: 'kill', count: 10 }], rewards: [] }),
   talents: () => ({ id: '', name: '', icon: '✨', rarity: 'uncommon', description: '', bonuses: {} }),
   locations: () => ({ id: '', name: '', icon: '', description: '', connections: [], encounters: [] }),
   encounters: () => ({ id: '', type: 'story', text: '' }),

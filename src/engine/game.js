@@ -51,7 +51,7 @@ import { fillStranger, rollStranger } from './strangers.js';
 import { ripeBlocker, ripeInfo, useRipe } from './ripening.js';
 import { checkAchievements } from './achievements.js';
 import { narrate } from './narration.js';
-import { activateTalent, deactivateTalent, swapTalent } from './talents.js';
+import { activateTalent, deactivateTalent, placeTalent, removeTalent, rotateTalent, swapTalent } from './talents.js';
 import { objectQuests, objectsHere as objectsAt, sceneEncounter } from './roomObjects.js';
 import {
   addToParty, assignPet, checkContracts, companionsAtHome, contractLine, deadMembers, disorganization, fastTravelOptions,
@@ -1743,6 +1743,9 @@ export function createGame(db, initialState, { onChange } = {}) {
     activateTalent: (id) => talentAction(() => activateTalent(db, state, id)),
     deactivateTalent: (id) => talentAction(() => deactivateTalent(db, state, id)),
     swapTalent: (outId, inId) => talentAction(() => swapTalent(db, state, outId, inId)),
+    placeTalent: (id, r, c, rot) => talentAction(() => placeTalent(db, state, id, r, c, rot)),
+    removeTalent: (id) => talentAction(() => removeTalent(db, state, id)),
+    rotateTalent: (id) => talentAction(() => rotateTalent(db, state, id)),
     trainingBlocker,
     train,
     equipItem,
