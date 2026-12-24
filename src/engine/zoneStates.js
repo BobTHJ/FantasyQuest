@@ -177,16 +177,22 @@ export function stateDistance(db, state, fromId, c, now = Date.now()) {
 }
 
 /**
- * A buff with "travelDiscount": { "zones": ["saltreach"], "amount": 1 } on anyone in the party (a rented strider)
+ * A buff with "travelDiscount": { "zones": ["saltreach"], "amount": 1 } on anyone in the party (a rented strider),
+ * or a ridden mount with one ("mount": { "travelDiscount": … }: a steppe horse),
  * shortens every route from a place in those zones (the party's best). Routes never drop below 1 Explore this way.
  */
 export function travelDiscount(db, state, zone) {
   let best = 0;
+  const consider = (td) => { if (td && (!td.zones || td.zones.includes(zone))) best = Math.max(best, Number(td.amount ?? 0)); };
   for (const who of [state.player, ...Object.values(state.companions ?? {})]) {
-    for (const b of who?.buffs ?? []) {
-      const td = db.buffs?.[b.id ?? b.buff]?.travelDiscount;
-      if (td && (!td.zones || td.zones.includes(zone))) best = Math.max(best, Number(td.amount ?? 0));
-    }
+    for (const b of who?.buffs ?? []) consider(db.buffs?.[b.id ?? b.buff]?.travelDiscount);
+  }
+  // A mount's own "travelDiscount" (a steppe horse on the steppe), if a party member rides it.
+  const inParty = new Set(state.party?.members ?? []);
+  const pcs = [...(state.party?.mainAtHome ? [] : [state.player]), ...Object.values(state.companions ?? {}).filter((c) => c && inParty.has(c.id))];
+  for (const pc of pcs) for (const id of [pc?.petId, ...(pc?.extraPets ?? [])].filter(Boolean)) {
+    const pet = state.pets?.[id];
+    if (pet && !pet.dead) consider(db.pets?.[pet.template]?.mount?.travelDiscount);
   }
   return best;
 }

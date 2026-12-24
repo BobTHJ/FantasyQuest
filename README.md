@@ -1527,6 +1527,17 @@ Saltfang Landing, and the hidden Hellscar Front, which holds **Infernal Pressure
 open; 100 burns the coast), **Accord** (trust between the peoples) and the war-band counts. Champion with the Clan
 Council unlocks the Lizardfolk race; with the Silver Court, the new Moon Elf race.
 
+## The Sundered Steppe (Lv 14–22) — phase 1
+
+East of the Kedric Valley over the Windgap Pass: grassland under a sky of floating isles (the broken body of the sky-god Aurvan). Zone `sundered_steppe`, level 17; content in `*/steppe.json` (built by scripts kept outside the repo). Phase 1 is the way in, the Chainwrights and their town; the clans, the Drift, the conflict and the Storm come in later phases.
+
+- **Unlock (quest chain only, no level gate) — "The Overdue Caravan":** Caravan Master Odalys (Kedric Caravanserai, Merchants' Guild Friendly) → *Overdue*: 3 Skystone Shards from three one-off wreck sites on the King's Road → *Stones That Float*: show them at the Magisterium Tower, where Master Chainwright **Odalric Venn** buys all three or two (keep one: `st_kept_shard`, for the clans later) → *The Windgap Survey* (in order on the King's Road: a storm challenge, a fixed clan-rider fight, a rockslide — clear by hand for 2 TU or let Venn blast it and fight the roc it wakes) opens King's Road → Windgap Pass (8) → *First Sight of the Isles*: the view at the top of the pass, then find the chained isle on the Eastern Steppe, which opens Tether Town.
+- **Locations:** Windgap Pass (explorable; back to the King's Road 2, on to the steppe 4; venue: the Last Milestone, Drover Tam) · Eastern Steppe (explorable hub) · Tether Town (venue: Venn, Quartermaster Hesta Marr, Stablemaster Dorran, the Great Chain) · the Chainhouse (Sanctuary; sign the register for Home) · Windbreak Isle (explorable, by the chain-lift; venue: the Upper Station, Foreman Brannoc). Each explorable area has 15+ always-on encounters: three fight pools, three gathering spots (pass: mining/herbalism; steppe: foraging/herbalism/skystone shards; isle: skystone/ley draining/foraging), hazards with a 🪽 fly-past step, interactions, a camp, a cache and lore.
+- **Raise the Chainhouse (Hesta Marr):** *The Lift Yard* (3 steppe lions) → *Timber and Skystone* (10 oak logs, 8 raw skystone; opens the Chainhouse) → *The Chain-Lift* (opens Windbreak Isle). Then daily **Chainwright Contracts**: skystone haul, claim-jumpers, and Drover Tam's supply run.
+- **The Chainwrights** (`chainwrights`): faction with the counter stat **Tether** (0–5, starts at 1: Windbreak Isle). Later phases move it.
+- **Monsters:** 45 in `monsters/steppe.json`, seven tables (`st_steppe_hunters`, `st_steppe_herds`, `st_pass_beasts`, `st_windgap_brigands`, `st_skystone_scavengers`, `st_sky_beasts`, `st_storm_spirits`), each with one elite and unique crafting drops. New mob type `elemental`; races storm spirit, griffon, great bird, bovine, sky beast.
+- **Steppe horse:** Dorran sells a halter (400 gold): a mount for 2 riders that shortens every route on the Steppe by 1 Explore while ridden.
+
 ## Copper smithing and crafting pattern drops
 
 - **Forge** (room object in Dagny's smithy encounter `village_trainer_dagny`; encounters can now list `"objects"`, shown
@@ -3812,7 +3823,7 @@ A warm, dry frontier south of the Kedric Valley, at levels 7–12. The Guard's b
   - A hazard can leave out `weather` (any weather), list `locations` (only there) and take `conditions` (only while
     they pass). The Infernal Depths' heat uses this.
 - **Irresistible debuffs:** `"irresistible": true` on a debuff skips the resist roll.
-- **Travel discounts:** a buff with `"travelDiscount": { "zones": [...], "amount": 1 }` shortens every route in those zones, never below 1 Explore. **Strider rental** at the Strider Pens: 15 gold a game day, or 8 for friends of the Clans.
+- **Travel discounts:** a buff with `"travelDiscount": { "zones": [...], "amount": 1 }` shortens every route in those zones, never below 1 Explore. A mount pet can carry the same field (`"mount": { "travelDiscount": … }`): it counts while a party member rides it (the Sundered Steppe's steppe horse). **Strider rental** at the Strider Pens: 15 gold a game day, or 8 for friends of the Clans.
 - **Item checks and gear pieces:** `hasItem` conditions and `takeItem` effects now count unworn gear pieces of an item ("sunheart#4"). A piece that's taken gives back any gems in it.
 - **Glassblowing:** a crafting skill taught by Ishaq at the Cistern Bazaar. 9 patterns: Glass Vial, Sun Goggles, Cooling Flask, Firebottle, Glass Dagger, Clear Lens, Stained-Glass Charm, Prism Focus and Mirror Shield. They're made from Glass Sand, Salt Crystal, Desert Glass and Sunstone.
 

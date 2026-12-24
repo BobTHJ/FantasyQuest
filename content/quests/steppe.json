@@ -1,0 +1,447 @@
+[
+  {
+    "category": "The Overdue Caravan",
+    "id": "st_overdue",
+    "name": "Overdue",
+    "icon": "🐫",
+    "conditions": [
+      {
+        "type": "reputation",
+        "faction": "merchants_guild",
+        "min": 1000
+      }
+    ],
+    "description": "The great eastern caravan is two months late, and Caravan Master Odalys wants to know why. Search the far end of the King's Road for what's left of it.",
+    "offerText": "\"Two months. Two! The eastern caravan has never been more than a week late in thirty years.\" Odalys taps her ledger. \"Silks, spices, and a cargo the manifest calls 'curios'. Ride out to the far end of the road. Bring me something, anything, that tells me what happened.\"",
+    "completeText": "Odalys turns a shard over in her fingers. It drifts up off her palm and hangs there. For once she has nothing to say. Then: \"Well. That's not a curio. That's trouble.\"",
+    "goals": [
+      {
+        "type": "gather",
+        "item": "st_skystone_shard",
+        "count": 3,
+        "keep": true,
+        "text": "Find 3 Skystone Shards among the caravan's wreckage on the King's Road"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 1
+      },
+      {
+        "type": "reputation",
+        "faction": "merchants_guild",
+        "amount": 100
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 40
+      }
+    ]
+  },
+  {
+    "category": "The Overdue Caravan",
+    "id": "st_stones_float",
+    "name": "Stones That Float",
+    "icon": "🪨",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "st_overdue",
+        "status": "done"
+      }
+    ],
+    "autoComplete": true,
+    "description": "Take the floating shards to the Magisterium Tower in Isaborne. Someone there should know what they are.",
+    "offerText": "\"The Magisterium. They know about things that shouldn't float.\" Odalys wraps the shards in a scarf. \"Find out what they are, and where they come from. The Guild will want to know before anyone else does.\"",
+    "completeText": "The shards are out of the party's hands, and a stranger with a chain on his lapel knows exactly what they are.",
+    "goals": [
+      {
+        "type": "deliver",
+        "item": "st_skystone_shard",
+        "count": 3,
+        "location": "isaborne_magisterium_tower",
+        "button": "🪨 Show the magisters the shards",
+        "deliverText": "The magisters crowd round, baffled. Then a man nobody introduced steps out from behind a bookcase.",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "st_venn_meeting"
+          }
+        ],
+        "text": "Show the shards at the Magisterium Tower"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 1.5
+      }
+    ]
+  },
+  {
+    "category": "The Overdue Caravan",
+    "id": "st_windgap_survey",
+    "name": "The Windgap Survey",
+    "icon": "🧭",
+    "autoComplete": true,
+    "inOrder": true,
+    "description": "Odalric Venn's survey wagons need guiding up the Windgap Pass from the far end of the King's Road: through a storm, past whoever is watching the pass, and over a rockslide.",
+    "offerText": "\"The wagons leave from the end of the King's Road. I need someone who can fight, and doesn't panic in weather.\"",
+    "completeText": "The last wagon rolls over the crest of the pass, and the clouds open.",
+    "onAccept": [
+      {
+        "type": "giveItem",
+        "item": "st_survey_ledger",
+        "count": 1
+      }
+    ],
+    "goals": [
+      {
+        "type": "win",
+        "encounter": "st_survey_storm",
+        "count": 1,
+        "text": "Get the wagons through the storm at the foot of the pass (the King's Road)"
+      },
+      {
+        "type": "win",
+        "encounter": "st_survey_warband",
+        "count": 1,
+        "text": "Deal with the riders who come down to test the strangers"
+      },
+      {
+        "type": "encounter",
+        "encounter": "st_survey_rockslide",
+        "count": 1,
+        "text": "Get the wagons past the rockslide at the top"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 2
+      },
+      {
+        "type": "reputation",
+        "faction": "chainwrights",
+        "amount": 150
+      },
+      {
+        "type": "openPath",
+        "from": "kedric_kings_road",
+        "to": "windgap_pass"
+      },
+      {
+        "type": "startQuest",
+        "quest": "st_first_sight"
+      }
+    ]
+  },
+  {
+    "category": "The Overdue Caravan",
+    "id": "st_first_sight",
+    "name": "First Sight of the Isles",
+    "icon": "☁️",
+    "inOrder": true,
+    "description": "Venn's wagons are pressing on east to found a town under a chained isle. Cross the Windgap Pass, see what lies beyond, and find the new town on the Eastern Steppe.",
+    "offerText": "\"Meet me at the anchor.\" Venn points east, past the pass. \"You can't miss it. It's the island on a chain.\"",
+    "completeText": "Venn shakes {leader}'s hand under the great chain, grinning like a boy. \"Tether Town. Population: forty, and every one of them a fool. Welcome.\"",
+    "goals": [
+      {
+        "type": "encounter",
+        "encounter": "st_first_sight_view",
+        "count": 1,
+        "text": "Cross the Windgap Pass to the top"
+      },
+      {
+        "type": "encounter",
+        "encounter": "st_find_tether_town",
+        "count": 1,
+        "text": "Find the chained isle on the Eastern Steppe"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 3
+      },
+      {
+        "type": "reputation",
+        "faction": "chainwrights",
+        "amount": 200
+      },
+      {
+        "type": "reputation",
+        "faction": "merchants_guild",
+        "amount": 100
+      }
+    ]
+  },
+  {
+    "category": "Raise the Chainhouse",
+    "id": "st_lift_yard",
+    "name": "The Lift Yard",
+    "icon": "🦁",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "st_first_sight",
+        "status": "done"
+      }
+    ],
+    "description": "Steppe lions have been taking the drovers' oxen right out of the lift yard. Quartermaster Hesta Marr wants three of them dead.",
+    "offerText": "\"Three oxen this week, and a drover's boot with the drover still in it.\" Hesta Marr doesn't look up from her tally. \"Lions. Kill three and the yard's safe till the next lot comes.\"",
+    "completeText": "Hesta makes a mark on her tally. \"Three. Good. You'll want paying.\" She counts it out exactly.",
+    "goals": [
+      {
+        "type": "kill",
+        "monster": "st_steppe_lion",
+        "count": 3,
+        "text": "Kill 3 Steppe Lions"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 1
+      },
+      {
+        "type": "reputation",
+        "faction": "chainwrights",
+        "amount": 100
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 35
+      }
+    ]
+  },
+  {
+    "category": "Raise the Chainhouse",
+    "id": "st_chainhouse_timber",
+    "name": "Timber and Skystone",
+    "icon": "🪵",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "st_lift_yard",
+        "status": "done"
+      }
+    ],
+    "description": "Tether Town needs a proper lodging house, the Chainhouse, and there isn't a tree for fifty miles. Bring Hesta timber from the west and skystone from the steppe for the foundations.",
+    "offerText": "\"A town needs an inn. An inn needs walls. Walls need timber, and there's none east of the pass.\" She hands over a list. \"Oak from the valley. Skystone for the footings, so the wind doesn't take it.\"",
+    "completeText": "Within a week the Chainhouse stands: two storeys of oak on skystone footings, with a common room, a register for travellers, and a sign of a chain-link. Hesta signs the party in first.",
+    "goals": [
+      {
+        "type": "gather",
+        "item": "oak_log",
+        "count": 10,
+        "text": "Bring 10 Oak Logs"
+      },
+      {
+        "type": "gather",
+        "item": "st_skystone_ore",
+        "count": 8,
+        "text": "Bring 8 Raw Skystone"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 1.5
+      },
+      {
+        "type": "reputation",
+        "faction": "chainwrights",
+        "amount": 150
+      },
+      {
+        "type": "openPath",
+        "from": "tether_town",
+        "to": "st_chainhouse"
+      }
+    ]
+  },
+  {
+    "category": "Raise the Chainhouse",
+    "id": "st_first_lift",
+    "name": "The Chain-Lift",
+    "icon": "🛗",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "st_chainhouse_timber",
+        "status": "done"
+      }
+    ],
+    "description": "The chain-lift is finished: a cage that climbs the great chain to Windbreak Isle. Hesta wants it tested by someone who isn't a Chainwright and won't lie about how it went.",
+    "offerText": "\"Venn says it's safe. Venn says everything's safe.\" Hesta jerks a thumb at the cage. \"Ride it up, have a look round the isle, come back down. Tell me the truth.\"",
+    "completeText": "\"Still got all your fingers? Good.\" Hesta pins a notice to the board: CONTRACTS. \"There's always work up there, for them that don't mind the drop.\"",
+    "goals": [
+      {
+        "type": "encounter",
+        "encounter": "st_wb_first_visit",
+        "count": 1,
+        "text": "Ride the chain-lift up and explore Windbreak Isle"
+      }
+    ],
+    "onAccept": [
+      {
+        "type": "openPath",
+        "from": "tether_town",
+        "to": "windbreak_isle"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 1.5
+      },
+      {
+        "type": "reputation",
+        "faction": "chainwrights",
+        "amount": 150
+      }
+    ]
+  },
+  {
+    "category": "Chainwright Contracts",
+    "id": "st_contract_haul",
+    "name": "Contract: Skystone Haul",
+    "icon": "🪨",
+    "repeatable": "daily",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "st_first_lift",
+        "status": "done"
+      }
+    ],
+    "description": "The smelters always need more. Bring Hesta raw skystone from the isle or the steppe.",
+    "offerText": "\"Six loads of skystone, standard rate. Mind your fingers on the way down.\"",
+    "completeText": "Hesta weighs it, twice, and pays.",
+    "goals": [
+      {
+        "type": "gather",
+        "item": "st_skystone_ore",
+        "count": 6,
+        "text": "Bring 6 Raw Skystone"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 0.5
+      },
+      {
+        "type": "reputation",
+        "faction": "chainwrights",
+        "amount": 60
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 30
+      }
+    ]
+  },
+  {
+    "category": "Chainwright Contracts",
+    "id": "st_contract_scavengers",
+    "name": "Contract: Claim-Jumpers",
+    "icon": "⛏️",
+    "repeatable": "daily",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "st_first_lift",
+        "status": "done"
+      }
+    ],
+    "description": "Scavengers keep stripping Chainwright claims. Drive some off.",
+    "offerText": "\"They're on the isle again. Unlicensed. Make them reconsider their careers.\"",
+    "completeText": "\"That'll teach them for a day or two.\" She pays without looking up.",
+    "goals": [
+      {
+        "type": "kill",
+        "monster": "st_claim_jumper",
+        "count": 2,
+        "text": "Defeat 2 Claim-Jumpers"
+      },
+      {
+        "type": "kill",
+        "monster": "st_scavenger",
+        "count": 2,
+        "text": "Defeat 2 Skystone Scavengers"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 0.5
+      },
+      {
+        "type": "reputation",
+        "faction": "chainwrights",
+        "amount": 70
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 25
+      }
+    ]
+  },
+  {
+    "category": "Chainwright Contracts",
+    "id": "st_tam_supply_run",
+    "name": "Supply Run",
+    "icon": "📦",
+    "repeatable": "daily",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "st_first_sight",
+        "status": "done"
+      }
+    ],
+    "description": "Drover Tam has a crate for Tether Town that won't carry itself.",
+    "offerText": "\"Nails, rope, lamp-oil. Hesta's waiting on it. You're going that way anyway, aren't you?\"",
+    "completeText": "The crate arrives, and Tam's note gets the party a free drink.",
+    "onAccept": [
+      {
+        "type": "giveItem",
+        "item": "st_chainhouse_crate",
+        "count": 1
+      }
+    ],
+    "goals": [
+      {
+        "type": "deliver",
+        "item": "st_chainhouse_crate",
+        "location": "tether_town",
+        "button": "📦 Hand the crate to the yard",
+        "deliverText": "A yard-hand signs for it.",
+        "text": "Take Tam's crate to Tether Town"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 0.5
+      },
+      {
+        "type": "reputation",
+        "faction": "chainwrights",
+        "amount": 50
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 15
+      }
+    ]
+  }
+]
