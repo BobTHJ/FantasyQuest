@@ -2961,6 +2961,7 @@ Factions are content (`content/factions/`, **Content → Factions**): name, icon
     `onVictory`, item use and anywhere else effects go.
   - On kill: monsters/NPCs with `"reputation": [{ "faction": "…", "amount": -100 }]` change it each time one is killed
     (whatever the battle outcome).
+  - Small encounter gains are at least 5: the 136 encounter choices that gave +1 or +2 now give +5 or +10.
   - The log shows each change and every new rank ("You are now Hated with Thornfang Bandits. Members… will now attack you on sight!").
 - **Requirements:** the condition `{ "type": "reputation", "faction": "…", "min": "friendly" }` works on encounters, choices,
   quests, loot and procs, and on classes. `min`/`max` take a number or a rank id
