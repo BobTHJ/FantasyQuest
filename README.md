@@ -231,6 +231,12 @@ to their account, so they can play from any device.
 - **Forgotten passwords:** with email set up (`MAIL_FROM`, `APP_URL` and the secret `RESEND_API_KEY`, through Resend,
   which needs a domain you own), "Forgot your password?" emails a one-hour, one-use reset link. Until then players are
   told to ask the admin: anyone whose email is in `ADMIN_EMAILS` (or `ADMIN_EMAIL_HASHES`, SHA-256 hashes, so a public repository doesn't show addresses) has **🛠️ Reset link for a player** in the game menu.
+- **📊 Player statistics** (admins only, in the game menu; `GET /api/admin/stats`, checked as admin on every request, read-only):
+  - **Totals:** accounts, characters, new accounts (7 and 30 days), active accounts (played in the last 1, 7 and 30 days), accounts that never played, and the highest and average level.
+  - **Per account:** email, joined, number of characters, the highest-level character and when it last played.
+  - **Breakdowns:** characters by level, by race and by location (top 25), and every character.
+  - **⬇️ CSV downloads** of the accounts and characters lists, for keeping records over time.
+  - Computed from the saves with SQL `json_extract`, so it stays one request as players grow.
 - **Saves:** the same `/api/saves` API as the dev server (`scripts/save-plugin.js`), one set per account, in D1.
   Online, a changed save is sent 15 seconds after the last change, or straight away when the page is hidden or closed
   (fewer database writes). The first time someone logs in on a browser with characters saved from before, they're

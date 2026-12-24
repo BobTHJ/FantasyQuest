@@ -47,6 +47,7 @@ export default {
       if (url.pathname.startsWith('/api/auth/')) return await auth(request, env, url);
       if (url.pathname === '/api/admin/reset-link') return await adminResetLink(request, env);
       if (url.pathname === '/api/admin/content') return await adminContent(request, env);
+      if (url.pathname === '/api/admin/stats') return await adminStats(request, env);
       const user = await currentUser(request, env);
       if (!user) return json({ ok: false, auth: true, error: 'Please log in.' }, 401);
       if (url.pathname === '/api/saves' || url.pathname.startsWith('/api/saves/')) return await saves(request, env, url, user);
@@ -256,6 +257,52 @@ async function adminResetLink(request, env) {
   const u = await env.DB.prepare('SELECT id FROM users WHERE email = ?').bind(email).first();
   if (!u) throw fail(404, 'No account with that email.');
   return json({ ok: true, link: await makeResetLink(env, u.id, request), minutes: RESET_MINUTES });
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Player statistics (admins only): every account and character, summarised from the saves. Read-only.
+// GET /api/admin/stats → { summary, accounts: [...], characters: [...], levels, races, locations }
+
+async function adminStats(request, env) {
+  if (request.method !== 'GET') throw fail(404, 'Unknown request');
+  const me = await currentUser(request, env);
+  if (!(await isAdminAsync(env, me))) throw fail(403, 'Admins only.');
+  const chars = (await env.DB.prepare(`SELECT user_id, slot_id, updated_at,
+      json_extract(data, '$.player.name') AS name, CAST(json_extract(data, '$.player.stats.level') AS INTEGER) AS level,
+      json_extract(data, '$.player.race') AS race, json_extract(data, '$.location') AS location,
+      json_array_length(json_extract(data, '$.companions')) AS companions
+    FROM saves WHERE slot_id != ?`).bind(INDEX_SLOT).all()).results ?? [];
+  const users = (await env.DB.prepare('SELECT id, email, created_at FROM users ORDER BY id').all()).results ?? [];
+  const now = Date.now();
+  const DAY = 86400000;
+  const byUser = new Map(users.map((u) => [u.id, { id: u.id, email: u.email, created: u.created_at, characters: 0, highestLevel: null, highestCharacter: null, lastPlayed: null }]));
+  const tally = (m, k) => m.set(k ?? '—', (m.get(k ?? '—') ?? 0) + 1);
+  const levels = new Map(); const races = new Map(); const locations = new Map();
+  for (const c of chars) {
+    const a = byUser.get(c.user_id);
+    if (!a) continue;
+    a.characters += 1;
+    if (a.highestLevel == null || (c.level ?? 0) > a.highestLevel) { a.highestLevel = c.level ?? 0; a.highestCharacter = c.name ?? null; }
+    if (a.lastPlayed == null || c.updated_at > a.lastPlayed) a.lastPlayed = c.updated_at;
+    tally(levels, c.level ?? 0); tally(races, c.race); tally(locations, c.location);
+  }
+  const accounts = [...byUser.values()].sort((x, y) => (y.highestLevel ?? -1) - (x.highestLevel ?? -1) || x.id - y.id);
+  const within = (t, days) => t != null && now - t <= days * DAY;
+  const sorted = (m) => [...m.entries()].map(([key, count]) => ({ key, count })).sort((x, y) => y.count - x.count || String(x.key).localeCompare(String(y.key), undefined, { numeric: true }));
+  const lv = chars.map((c) => c.level ?? 0);
+  return json({
+    ok: true, at: now,
+    summary: {
+      accounts: users.length, characters: chars.length,
+      newAccounts7d: users.filter((u) => within(u.created_at, 7)).length, newAccounts30d: users.filter((u) => within(u.created_at, 30)).length,
+      active1d: accounts.filter((a) => within(a.lastPlayed, 1)).length, active7d: accounts.filter((a) => within(a.lastPlayed, 7)).length,
+      active30d: accounts.filter((a) => within(a.lastPlayed, 30)).length, neverPlayed: accounts.filter((a) => !a.characters).length,
+      highestLevel: lv.length ? Math.max(...lv) : null, averageLevel: lv.length ? Math.round((lv.reduce((x, y) => x + y, 0) / lv.length) * 10) / 10 : null,
+    },
+    accounts,
+    characters: chars.map((c) => ({ account: c.user_id, name: c.name, level: c.level ?? 0, race: c.race, location: c.location, companions: c.companions ?? 0, lastPlayed: c.updated_at })),
+    levels: sorted(levels).sort((x, y) => Number(x.key) - Number(y.key)), races: sorted(races), locations: sorted(locations).slice(0, 25),
+  });
 }
 
 // ---------------------------------------------------------------------------------------------------------------

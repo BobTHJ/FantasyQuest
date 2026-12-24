@@ -8,7 +8,7 @@
 //   browser  — admin: list of all content, with + New
 //   editor   — admin: edit or create one entry
 
-import { adminResetDialog, changePasswordDialog, logOut } from './account.js';
+import { adminResetDialog, adminStatsDialog, changePasswordDialog, logOut } from './account.js';
 import { BEHAVIORS, BEHAVIOR_GROUPS, DEFAULT_PC_BEHAVIORS, TARGET_RULES, defaultsOf, describeBehavior } from '../engine/combat/behaviors.js';
 import { ACTION_TAGS, actionTags } from '../engine/combat/actionTags.js';
 import { combatantRef, splitMentions } from '../engine/combat/logMentions.js';
@@ -572,6 +572,7 @@ export function mountUI(root, game, { problems = { errors: [], warnings: [] }, a
           el('div', { class: 'menu-heading menu-account' }, `👤 ${account.email}`),
           el('button', { class: 'menu-item', role: 'menuitem', onclick: () => { menuOpen = false; render(); changePasswordDialog(); } }, '🔑 Change password'),
           account.admin && el('button', { class: 'menu-item', role: 'menuitem', onclick: () => { menuOpen = false; render(); adminResetDialog(); } }, '🛠️ Reset link for a player'),
+          account.admin && el('button', { class: 'menu-item', role: 'menuitem', onclick: () => { menuOpen = false; render(); adminStatsDialog((kind, id) => game.db?.[kind]?.[id]?.name ?? id); } }, '📊 Player statistics'),
           el('button', { class: 'menu-item', role: 'menuitem', onclick: () => logOut(account.flush) }, '🚪 Log out'),
         ],
         el('hr'),

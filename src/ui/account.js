@@ -168,6 +168,48 @@ export function adminResetDialog() {
   });
 }
 
+/**
+ * Player statistics (admins only): accounts, characters and where they are, from GET /api/admin/stats.
+ * `nameOf(kind, id)` turns content ids (races, locations) into names. Download buttons save CSVs for keeping records.
+ */
+export function adminStatsDialog(nameOf = (kind, id) => id) {
+  dialog('Player statistics', () => {
+    const out = h('div', { class: 'stats-body' }, h('p', { class: 'auth-info' }, 'Loading…'));
+    const date = (t) => (t ? new Date(t).toLocaleDateString() : '—');
+    const ago = (t) => { if (!t) return 'never'; const d = (Date.now() - t) / 86400000; return d < 1 ? 'today' : d < 2 ? 'yesterday' : `${Math.floor(d)} days ago`; };
+    const table = (head, rows) => h('table', { class: 'stats-table' }, h('thead', {}, h('tr', {}, ...head.map((x) => h('th', {}, x)))),
+      h('tbody', {}, ...rows.map((r) => h('tr', {}, ...r.map((x) => h('td', {}, String(x ?? '—')))))));
+    const csv = (name, head, rows) => {
+      const q = (x) => `"${String(x ?? '').replaceAll('"', '""')}"`;
+      const blob = new Blob([[head, ...rows].map((r) => r.map(q).join(',')).join('\n')], { type: 'text/csv' });
+      const a = h('a', { href: URL.createObjectURL(blob), download: `${name}-${new Date().toISOString().slice(0, 10)}.csv` });
+      document.body.append(a); a.click(); a.remove();
+    };
+    (async () => {
+      const { data } = await call('/api/admin/stats');
+      if (!data?.ok) { out.replaceChildren(h('p', { class: 'auth-error' }, data?.error ?? 'Couldn\'t reach the server.')); return; }
+      const s = data.summary;
+      const accHead = ['Account', 'Email', 'Joined', 'Characters', 'Highest level', 'Highest character', 'Last played'];
+      const accRows = data.accounts.map((a) => [a.id, a.email, date(a.created), a.characters, a.highestLevel ?? '—', a.highestCharacter ?? '—', ago(a.lastPlayed)]);
+      const chHead = ['Account', 'Character', 'Level', 'Race', 'Location', 'Companions', 'Last played'];
+      const chRows = [...data.characters].sort((x, y) => y.level - x.level).map((c) => [c.account, c.name, c.level, nameOf('races', c.race), nameOf('locations', c.location), c.companions, ago(c.lastPlayed)]);
+      out.replaceChildren(
+        h('p', { class: 'auth-info' }, `As of ${new Date(data.at).toLocaleString()}`),
+        table(['Accounts', 'Characters', 'New (7 / 30 days)', 'Active (1 / 7 / 30 days)', 'Never played', 'Highest level', 'Average level'],
+          [[s.accounts, s.characters, `${s.newAccounts7d} / ${s.newAccounts30d}`, `${s.active1d} / ${s.active7d} / ${s.active30d}`, s.neverPlayed, s.highestLevel ?? '—', s.averageLevel ?? '—']]),
+        h('h3', {}, 'Accounts'), table(accHead, accRows),
+        h('h3', {}, 'Characters by level'), table(['Level', 'Characters'], data.levels.map((x) => [x.key, x.count])),
+        h('h3', {}, 'Races'), table(['Race', 'Characters'], data.races.map((x) => [nameOf('races', x.key), x.count])),
+        h('h3', {}, 'Where characters are (top 25)'), table(['Location', 'Characters'], data.locations.map((x) => [nameOf('locations', x.key), x.count])),
+        h('h3', {}, 'All characters'), table(chHead, chRows),
+        h('div', { class: 'stats-actions' },
+          h('button', { type: 'button', onclick: () => csv('accounts', accHead, data.accounts.map((a) => [a.id, a.email, date(a.created), a.characters, a.highestLevel ?? '', a.highestCharacter ?? '', a.lastPlayed ? new Date(a.lastPlayed).toISOString() : ''])) }, '⬇️ Accounts CSV'),
+          h('button', { type: 'button', onclick: () => csv('characters', chHead, data.characters.map((c) => [c.account, c.name, c.level, c.race, c.location, c.companions, c.lastPlayed ? new Date(c.lastPlayed).toISOString() : ''])) }, '⬇️ Characters CSV')));
+    })();
+    return out;
+  });
+}
+
 /** Log out, after sending any saves still waiting (flush: the save module's flushAll). */
 export async function logOut(flush = null) {
   flush?.();
