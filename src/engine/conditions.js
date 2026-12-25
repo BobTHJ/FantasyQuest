@@ -220,6 +220,8 @@ export const conditionTypes = {
   // when today's pick (0 … of-1) for that key is 2. E.g. which ship is in port, which trader is in town.
   dailyPick: { check: (s, c) => dailyPickOf(s, c.key, c.of) === Number(c.is ?? 0) },
   // The game day of the week (calendar.js): { "days": ["moonday", "faeday"] } (old keys "mon", "fri"… still work)
+  // The real-world calendar date on the player's device: { "type": "realDate", "month": 12, "day": 25 } (day optional).
+  realDate: { check: (s, c) => { const d = new Date(); return d.getMonth() + 1 === Number(c.month) && (c.day == null || d.getDate() === Number(c.day)); } },
   weekday: { check: (s, c) => { const d = gameDate(); return (c.days ?? []).map((x) => String(x).toLowerCase()).some((x) => x === d.weekday || x.slice(0, 3) === d.weekdayKey); } },
   // ---- The game calendar and weather (calendar.js) ----
   // { "type": "weather", "weather": ["thunderstorms", "rainy"], "zone"? }  the current weather where the party is (or in a zone)
@@ -290,6 +292,7 @@ export function describeCondition(db, c) {
   }
   if (c?.type === 'quest' && (c.status ?? 'done') === 'done') return `Complete "${db.quests?.[c.quest]?.name ?? c.quest}"`;
   if (c?.type === 'reputationChanged') return `Once the party has gained or lost standing with the ${db?.factions?.[c.faction]?.name ?? c.faction}`;
+  if (c?.type === 'realDate') return `Only on ${c.day != null ? `${['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][Number(c.month) - 1] ?? c.month} ${c.day}` : `in ${['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][Number(c.month) - 1] ?? c.month}`} (real-world date)`;
   if (c?.type === 'weekday') return `Only on ${(c.days ?? []).map((d) => { const w = WEEKDAY_DEFS.find((x) => x.id === String(d).toLowerCase() || x.key === String(d).slice(0, 3).toLowerCase()); return w ? `${w.name}s` : d; }).join(' and ')}`;
   if (c?.type === 'weather') return `Only in ${(c.weather ?? []).map((w) => WEATHER[w]?.name?.toLowerCase() ?? w).join(' or ')} weather`;
   if (c?.type === 'season') return `Only in ${(c.seasons ?? []).join(' or ')}`;

@@ -3385,6 +3385,14 @@ Engine hooks added for them:
 
 New buffs are Scorched and Bleeding (Gnasher's Tooth), and there's a new Fish race.
 
+## O Holy Night (December 25th)
+
+A story encounter in Greenwood Forest (`o_holy_night` in `content/encounters/forest.json`; weight 1 in the forest's list)
+that can only come up on the real-world date of December 25th, by the player's own clock. Its one choice, "Glory to the
+Newborn King", gives the whole party **Angelic Blessing** (+5 to every attribute for 24 real hours; `angelic_blessing` in
+`content/buffs/core.json`). It uses a new condition, `{ "type": "realDate", "month": 12, "day": 25 }` (leave out `day` for a
+whole month).
+
 ## Achievements and Talents
 
 **Achievements** (🏆 in the top bar; `content/achievements/*.json`) are goals that are always active. Their progress is worked out from the save, so things the party has already done count. `hidden: true` makes one a secret, shown as ??? until it's earned. Its `rewards` are effects, often `{ "type": "unlockTalent", "talent": … }`. Achievements are checked after every action (`checkAchievements`, achievements.js), and the file header there lists every goal type. All-time win counts are kept in `state.wins`.
