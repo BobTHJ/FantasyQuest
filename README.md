@@ -3070,6 +3070,9 @@ The code is in `src/engine/quests.js`.
 
 ## Reputation and factions
 
+**Inventory page:** items are alphabetical within each section (gear pieces by their base item's name, so a "Keen Iron
+Dagger" sits with the Iron Daggers), and on phones each item card takes the full width.
+
 **Reputation page:** factions are grouped by their primary zone (the faction's `zone`, in the zones' order; any without
 one under "Elsewhere"), alphabetical within each zone. On phones each faction card takes the full width.
 

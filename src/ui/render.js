@@ -2702,7 +2702,12 @@ function inventoryPanel(g, edit, nav) {
   const want = filterOf('inventory');
   const sections = types.filter(([type]) => want === 'all' || want === type).map(([type, info]) => {
     const rows = owned.filter(([id]) => groupOf(g.db.items[id]) === type)
-      .sort(([a], [b]) => label(g.db.items[a], a).localeCompare(label(g.db.items[b], b)));
+      // Alphabetical by the item's own name (a gear piece by its base item, so "Keen Iron Dagger" sits with the Iron
+      // Daggers), then by its full name.
+      .sort(([a], [b]) => {
+        const base = (id) => label(g.db.items[String(id).split('#')[0]] ?? g.db.items[id], id);
+        return base(a).localeCompare(base(b), undefined, { sensitivity: 'base' }) || label(g.db.items[a], a).localeCompare(label(g.db.items[b], b));
+      });
     return el('section', { class: 'inv-section', 'data-sgroup': '' },
       el('h3', {}, `${info.icon} ${info.label} (${rows.length})`, type === 'junk' && el('span', { class: 'muted small-text' }, ' · only good for selling: a shop\'s Sell tab sells it all at once')),
       el('div', { class: 'tile-grid' }, rows.map(([id, count]) => inventoryTile(g, id, count, itemType(g.db.items[id]), edit))));
