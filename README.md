@@ -4458,6 +4458,8 @@ The character page's **Equipment** tab is one compact row per slot, so it fits a
   show at once. Errors (a refused buy, an item that can't be used) show the same way.
   A quest's offer and completion speeches (`offerText`, `completeText`) go to the log only, tagged `flavor`; the popups
   show what accepting or turning in did ("New quest: …", "Quest complete: …", the rewards).
+  XP shared by the party shows as one popup with the total, "+12 XP (split by party)", instead of one per member;
+  the log keeps each member's share.
 - **No jumping:** redrawing the same screen keeps its scroll positions, and the popups sit outside the page layout, so
   a button can be clicked again and again in the same place.
 

@@ -80,7 +80,20 @@ export function toast(text, style = 'narration') {
 /** Several log entries at once ({ text, style }), e.g. what one click added to the log. */
 export function toastLines(entries) {
   // Flavor text (a quest's offer and completion speeches) stays in the log: the popups show what the action did.
-  for (const e of entries ?? []) if (e?.text && e.style !== 'round' && !e.flavor) toast(e.text, e.style ?? 'narration');
+  // Party XP: one popup with the total ("+12 XP (split by party)"), not one per member; the log keeps every share.
+  const shared = (entries ?? []).some((e) => e?.style === 'xp' && /^Experience: /.test(e.text ?? ''));
+  for (const e of entries ?? []) {
+    if (!e?.text || e.style === 'round' || e.flavor) continue;
+    if (shared && (e.style === 'xp-gain' || e.style === 'xp-none')) continue;
+    toast(shared && e.style === 'xp' ? xpTotalLine(e.text) : e.text, e.style ?? 'narration');
+  }
+}
+
+/** "Experience: 12 XP (3 defeated), shared by 3." → "+12 XP (split by party)"; a solo battle's line → "+12 XP". */
+function xpTotalLine(text) {
+  const m = /^Experience: ([\d.,]+) XP/.exec(text);
+  if (!m) return text;
+  return `+${m[1]} XP${/shared by \d+/.test(text) ? ' (split by party)' : ''}`;
 }
 
 /** For tests: the popups showing now. */
