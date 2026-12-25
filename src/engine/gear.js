@@ -242,6 +242,7 @@ export function gearSheet(db, player) {
   }
   let attack = base.attack;
   let weaponSlotRank = Infinity; // main hand beats off hand beats anything else
+  let mainWeapon = null, offWeapon = null; // for dual wielding
   const procs = [...(base.procs ?? [])];
   // A pet's owner's class can make it stronger (Houndmaster "petBonuses"; set by syncParty).
   for (const b of player.ownerBonuses ?? []) addBonuses(out, b.bonuses, b.times);
@@ -260,6 +261,7 @@ export function gearSheet(db, player) {
       const type = slots.find((s) => s.id === slotId)?.type;
       const rank = type === 'main_hand' ? 0 : type === 'off_hand' ? 1 : 2;
       if (rank < weaponSlotRank) { attack = { ...(base.attack ?? {}), ...item.attack }; weaponSlotRank = rank; }
+      if (type === 'main_hand') mainWeapon = item; else if (type === 'off_hand') offWeapon = item;
     }
   }
   // Gear sets (itemSets.js): each tier reached adds its bonuses and procs.
@@ -267,7 +269,23 @@ export function gearSheet(db, player) {
     addBonuses(out, tier.bonuses);
     for (const proc of tier.procs ?? []) procs.push({ ...proc, source: label });
   }
-  return { ...base, ...out, attack, procs };
+  // Dual wielding: a one-handed weapon in the main hand and a weapon in the off hand. The Basic Attack then strikes
+  // with each, and cards that need "dual_wield" can be played (combat/actions.js).
+  const offhandAttack = mainWeapon && offWeapon && !mainWeapon.twoHanded && !offWeapon.twoHanded ? { ...offWeapon.attack } : null;
+  return { ...base, ...out, attack, procs, ...(offhandAttack ? { offhandAttack } : {}) };
+}
+
+/** Is a character dual wielding (a one-handed weapon in the main hand and a weapon in the off hand)? */
+export function isDualWielding(db, who) {
+  const layout = slotLayout(db, who);
+  let main = null, off = null;
+  for (const [slotId, itemId] of Object.entries(who?.equipment ?? {})) {
+    const item = db.items?.[itemId];
+    if (!item?.attack) continue;
+    const type = layout.find((s) => s.id === slotId)?.type;
+    if (type === 'main_hand') main = item; else if (type === 'off_hand') off = item;
+  }
+  return Boolean(main && off && !main.twoHanded && !off.twoHanded);
 }
 
 /** "+2 STR, +3 HP · Slash 2–4" — a short summary of what an item does. */
@@ -278,7 +296,7 @@ export function bonusSummary(item, shortNames = {}, db = null) {
   const trained = Object.entries(item.trainedSkillBonuses ?? {}).filter(([, n]) => n);
   if (trained.length) parts.push(`${trained.map(([skill, n]) => `${n > 0 ? '+' : '−'}${Math.abs(n)} ${db?.skills?.[skill]?.name ?? skill}`).join(', ')} (trained skills only)`);
   for (const [skill, n] of Object.entries(item.freeSkillUses ?? {})) if (n > 0) parts.push(`🎁 ${n} free ${db?.skills?.[skill]?.name ?? skill} use${n === 1 ? '' : 's'} a day`);
-  if (item.attack?.damage) parts.push(`${item.attack.name ?? 'Attack'} ${item.attack.damage.join('–')} ${damageLabel(item.attack.damageType ?? UNARMED_DAMAGE_TYPE).toLowerCase()}${item.attack.ranged ? ' (ranged)' : ''}`);
+  if (item.attack?.damage) parts.push(`${item.attack.name ?? 'Attack'} ${item.attack.damage.join('–')} ${damageLabel(item.attack.damageType ?? UNARMED_DAMAGE_TYPE).toLowerCase()}${item.attack.ranged ? ' (ranged)' : ''}${item.slot === 'off_hand' ? ' (off hand: a second strike with a one-handed weapon in the main hand)' : ''}`);
   for (const proc of item.procs ?? []) parts.push(describeProc(proc, db));
   const rider = describeBonusParts(item.riderBonuses, 1, shortNames);
   if (rider.length) parts.push(`rider: ${rider.join(', ')}`);

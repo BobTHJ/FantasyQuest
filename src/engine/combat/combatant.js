@@ -23,5 +23,6 @@ export function refreshCombatant(db, c) {
   c.hp = Math.min(c.hp ?? d.maxHp, d.maxHp);
   c.mp = Math.min(c.mp ?? d.maxMp, d.maxMp);
   c.attack = { ...DEFAULT_ATTACK, ...(sheet.attack ?? {}) };
+  c.offhandAttack = sheet.offhandAttack ? { ...DEFAULT_ATTACK, ...sheet.offhandAttack } : null; // dual wielding (gear.js)
   c.procs = sheet.procs ?? [];
 }

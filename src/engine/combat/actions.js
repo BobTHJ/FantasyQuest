@@ -130,6 +130,17 @@ export function resolveAttack(ctx, battle, a, t, { name, multiplier = 1, accurac
   }
 }
 
+/** The off-hand weapon's strike while dual wielding: "off-hand stab". Options as for resolveAttack. */
+export function offhandStrike(ctx, battle, a, t, opts = {}) {
+  const off = a.offhandAttack;
+  if (!off) return;
+  resolveAttack(ctx, battle, a, t, {
+    ...opts,
+    name: opts.name ?? `off-hand ${String(off.name ?? 'strike').toLowerCase()}`,
+    damage: off.damage, damageType: opts.damageType ?? off.damageType ?? null, ranged: Boolean(off.ranged),
+  });
+}
+
 // ---- Special actions (cards) ----
 
 /** Does the creature have the gear this card needs ("requiresEquipped": tags, any one of them)? */
@@ -179,11 +190,14 @@ export function performSpecial(ctx, battle, a, def, t) {
       // "flanked": { "multiplier": 2.5 } = more damage against a target fighting two or more melee opponents (Backstab).
       const flank = e.flanked && t && isFlanked(battle, t);
       if (flank) ctx.log(`${subject(t, true)} ${verb(t, 'are', 'is')} surrounded: an opening!`, 'special');
-      resolveAttack(ctx, battle, a, t, {
+      const opts = {
         name: (def.name ?? 'strike').toLowerCase(), accuracy: (e.accuracy ?? 0) + (flank ? Number(e.flanked.accuracy ?? 0) : 0),
         multiplier: Number(e.multiplier ?? 1) * (flank ? Number(e.flanked.multiplier ?? 2) : 1),
         bonus: e.bonus, damageType: e.damageType, ranged: defaultTarget(def) === 'enemy',
-      });
+      };
+      // "hand": "off" = the off-hand weapon strikes (dual wielding cards); skipped without one.
+      if (e.hand === 'off') { if (a.offhandAttack && t?.hp > 0) offhandStrike(ctx, battle, a, t, { ...opts, name: `${opts.name} (off hand)` }); }
+      else if (t?.hp > 0 || !t) resolveAttack(ctx, battle, a, t, opts);
     }
     else PROC_EFFECTS[e?.type]?.apply(ctx, battle, a, self ? null : t, ally && !e?.target ? { ...e, target: 'other' } : e);
   } };
@@ -212,9 +226,11 @@ export const ACTIONS = {
     // Melee: your melee target, or anyone whose melee target is you. A ranged weapon can hit anyone.
     targets: (battle, a) => opponents(battle, a).filter((t) => a.attack?.ranged || canMelee(battle, a, t)),
     // "hits": 2 on an attack (a two-headed rat, a flurry weapon…) makes that many separate attack rolls per Attack.
+    // Dual wielding (gear.js): then the off-hand weapon strikes too, with its own damage and type.
     perform: (ctx, battle, a, t) => {
       const hits = Math.max(1, Math.floor(Number(a.attack?.hits ?? 1)));
       for (let i = 0; i < hits && t.hp > 0 && a.hp > 0; i++) resolveAttack(ctx, battle, a, t, { name: a.attack.name.toLowerCase() });
+      if (a.offhandAttack && t.hp > 0 && a.hp > 0) offhandStrike(ctx, battle, a, t);
     },
   },
 

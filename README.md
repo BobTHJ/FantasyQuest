@@ -2217,6 +2217,27 @@ A crafting skill whose patterns add a gear modifier to a piece of gear the party
 - **Names with several suffixes** share one "of": "Heavy Axe of Warding and Vigilance", "Lucent Ring of Fortune, the Magi
   and the Wolf".
 
+## Dual wielding
+
+A one-handed weapon in the main hand and a weapon in the off hand (an item in the `off_hand` slot with an `attack`) is
+dual wielding (`isDualWielding` and `gearSheet`'s `offhandAttack` in gear.js).
+- **Basic Attack** strikes with the main weapon, then the off-hand weapon (`offhandStrike` in combat/actions.js), each
+  with its own damage and type ("Ash's off-hand slash hits…"). A two-handed weapon in either hand means no dual wielding.
+- **Cards:** a dual wielder counts as carrying the tag `dual_wield`, so cards can need it (`"requiresEquipped":
+  ["dual_wield"]`), and a card's `strike` can take `"hand": "off"` to strike with the off-hand weapon. Six cards: Twin
+  Strike, Flurry of Blades, Crossing Cut, Parry and Riposte, Off-Hand Feint and Whirlwind of Steel.
+- **Twinblade** (5 levels; `content/classes/dual_wield.json`): the dual-wield cards, DEX and AGI, a chance of a second cut,
+  and at level 5 Whirlwind of Steel and +0.5 AP per round. Taught by **Vashti Twofangs** at the Sword & Stein after
+  **Vashti's Twin Trials** (2 iron bars, 6 Thornfang, a Thornfang captain).
+- **Off-hand weapons** (`content/items/dual_wield.json`, tag `offhand_weapon`): Rusty Main-Gauche and Hunting Knife
+  (common); Knuckle Dagger, Swordbreaker, Reaping Sickle, Thornfang Shiv (uncommon); Saltreach Khanjar, Greyhelm Hand-Axe,
+  Elven Leafblade, Steppe Kopis (rare); Ashfang Dagger (epic); Twinned Moonblade (legendary). They drop from the shared
+  gear tables, the zones' finds and rare treasures.
+- **The Bone-Handled Knife** (`ritual_bone_knife`) is now an uncommon off-hand blade rather than a quest item (buying it
+  from Old Sallow still gives its Necromancer clue). Its proc adds 1 Dread on a kill, but only while the Necromancer's
+  Rites are under way (flag `necro_rites_begun`, before `necromancer_defeated`). Procs can now change a faction's stat
+  (`factionStat`, party side only).
+
 ## Gear expansion (104 pieces)
 
 `content/items/gear_expansion.json` (built by `/tmp/gear100/build.py`, descriptions finished by `/tmp/gear100/desc.mjs`), new

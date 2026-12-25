@@ -12,7 +12,7 @@ import { classPerks } from '../classes.js';
 import { applyEffects, giveDrops } from '../effects.js';
 import { monsterLootCalls } from '../loot.js';
 import { homecomingBlocker } from './homecoming.js';
-import { activeBuffs, gearSheet, playerSheet } from '../gear.js';
+import { activeBuffs, gearSheet, playerSheet, isDualWielding } from '../gear.js';
 import { addBuff, grantedBuffs, isGranted, tickBuffs } from '../buffs.js';
 import { actionTags, itemTags } from './actionTags.js';
 import { refreshCombatant } from './combatant.js';
@@ -72,6 +72,7 @@ function combatant(db, uid, side, kind, id, baseSheet, name, buffs = []) {
 function gearTagsOf(db, who, entry = null) {
   const tags = new Set(entry?.tags ?? []);
   for (const id of Object.values(who?.equipment ?? {})) for (const t of db.items?.[id]?.tags ?? []) tags.add(t);
+  if (who && isDualWielding(db, who)) tags.add('dual_wield'); // cards with "requiresEquipped": ["dual_wield"]
   return [...tags];
 }
 

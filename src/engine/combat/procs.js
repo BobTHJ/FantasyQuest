@@ -30,6 +30,8 @@ import { addBuff, buffKind, isGranted, removeBuff, resistChance } from '../buffs
 import { refreshCombatant } from './combatant.js';
 import { checkAll } from '../conditions.js';
 import { changeStance } from './stances.js';
+import { changeFactionStat } from '../factionStats.js';
+import { applyEffects } from '../effects.js';
 
 export const PROC_TRIGGERS = {
   battleStart: 'at the start of a battle',
@@ -277,6 +279,13 @@ export const PROC_EFFECTS = {
       changeReputation(ctx, e.faction, Number(e.amount ?? 1));
     },
   },
+  factionStat: {
+    about: 'changes a faction\'s tracked stat ("faction", "stat", "amount"), only for the party\'s side (e.g. a blade that feeds the Necromancer\'s Dread)',
+    apply(ctx, battle, owner, other, e) {
+      if (owner?.side !== 'player' || !e.faction || !e.stat) return;
+      changeFactionStat(ctx, e.faction, e.stat, { amount: Number(e.amount ?? 1) }, (effs) => applyEffects(ctx, effs));
+    },
+  },
   // Only from a "death" proc: the creature gets back up with a share of its HP ("fraction", default 0.25), once a battle.
   standUp: {
     about: 'from a "death" proc: the creature stands back up with a "fraction" of its HP (default 0.25), once per battle',
@@ -406,6 +415,7 @@ export function describeProc(proc, db = null) {
     if (e.type === 'removeBuff') return `removes ${buffName(e.buff)}`;
     if (e.type === 'dispel') { const n = e.count === 'all' ? 'all' : Number(e.count ?? 1); return e.kind === 'buff' ? `strips ${n === 'all' ? 'every buff' : n === 1 ? 'a buff' : `${n} buffs`}${e.target === 'enemies' ? ' from each enemy' : ''}` : `cleanses ${n === 'all' ? 'every debuff' : n === 1 ? 'a debuff' : `${n} debuffs`}${e.target === 'allies' ? ' from each ally' : ''}`; }
     if (e.type === 'reputation') return `${Number(e.amount ?? 1) >= 0 ? '+' : ''}${e.amount ?? 1} ${db?.factions?.[e.faction]?.name ?? e.faction} reputation`;
+    if (e.type === 'factionStat') { const st = (db?.factions?.[e.faction]?.stats ?? []).find((x) => x.id === e.stat); return `${Number(e.amount ?? 1) >= 0 ? '+' : ''}${e.amount ?? 1} ${st?.name ?? e.stat}`; }
     return null;
   };
   const parts = (proc.effects ?? []).map(text).filter(Boolean);
