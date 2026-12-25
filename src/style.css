@@ -1149,14 +1149,15 @@ input.small-input { width: 6.5em; min-width: 0; flex: 0 0 auto; padding: 3px 6px
 .tile-summary { color: var(--text); line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .price-tag { display: inline-flex; align-items: center; gap: 1px; color: var(--muted, #b9a77a); font-weight: 600; }
 .tile .price-tag .icon.inline-icon, .price-tag .icon.inline-icon { width: 1.4em; height: 1.4em; --icon: 1.4em; margin: 0 0 0 0.2em; border: 0; background: none; box-shadow: none; }
-/* Inventory cards: one fixed width, as tall as their contents need (summaries aren't cut off). */
+/* Inventory cards: all the same size (one width, one height). A long summary is cut to three lines (the tooltip has it
+   all) and the buttons sit along the bottom, so rows line up. */
 .inv-section .tile-grid { grid-template-columns: repeat(auto-fill, 240px); align-items: start; }
-.tile.inv-tile { height: auto; min-height: 118px; }
-.tile.inv-tile .tile-body { height: auto; overflow: visible; }
-.tile.inv-tile .tile-lines { flex: none; overflow: visible; }
-.tile.inv-tile .tile-summary { display: block; -webkit-line-clamp: none; overflow: visible; }
-.tile.inv-tile .tile-controls { margin-top: 4px; }
-@media (max-width: 520px) { .inv-section .tile-grid { grid-template-columns: repeat(auto-fill, 170px); } .tile.inv-tile { height: auto; } }
+.tile.inv-tile { height: 176px; }
+.tile.inv-tile .tile-body { height: 100%; overflow: hidden; }
+.tile.inv-tile .tile-lines { flex: 1; min-height: 0; overflow: hidden; }
+.tile.inv-tile .tile-summary { -webkit-line-clamp: 3; }
+.tile.inv-tile .tile-controls { margin-top: auto; flex: none; }
+@media (max-width: 520px) { .inv-section .tile-grid { grid-template-columns: repeat(auto-fill, 170px); } .tile.inv-tile { height: 176px; } }
 .tile { height: 136px; }
 .tile.rep-tile { height: 170px; }
 .rep-tile .rep-line { font-size: 13px; line-height: 1.35; }
@@ -1432,7 +1433,7 @@ input.small-input { width: 6.5em; min-width: 0; flex: 0 0 auto; padding: 3px 6px
 @media (max-width: 600px) { .tile-grid.rep-grid { grid-template-columns: 1fr; } .tile.rep-tile { height: auto; min-height: 120px; } }
 
 /* Inventory: one card per row on phones */
-@media (max-width: 600px) { .inv-section .tile-grid { grid-template-columns: 1fr; } .tile.inv-tile { height: auto; } }
+@media (max-width: 600px) { .inv-section .tile-grid { grid-template-columns: 1fr; } .tile.inv-tile { height: 164px; } }
 
 /* Touch: tapping an open tooltip's owner again closes it (tipPlacement.js). */
 .tip-closed .stat-pop, .tip-closed > .item-pop { display: none !important; }
