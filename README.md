@@ -4420,6 +4420,8 @@ The character page's **Equipment** tab is one compact row per slot, so it fits a
   still go to the log. Repeats combine into one popup with a count ("×3"), matching lines that differ only in their
   numbers too. A popup stays 4.5 seconds after its last update (longer while hovered) and has ✕ to dismiss; at most 5
   show at once. Errors (a refused buy, an item that can't be used) show the same way.
+  A quest's offer and completion speeches (`offerText`, `completeText`) go to the log only, tagged `flavor`; the popups
+  show what accepting or turning in did ("New quest: …", "Quest complete: …", the rewards).
 - **No jumping:** redrawing the same screen keeps its scroll positions, and the popups sit outside the page layout, so
   a button can be clicked again and again in the same place.
 

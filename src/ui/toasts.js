@@ -79,7 +79,8 @@ export function toast(text, style = 'narration') {
 
 /** Several log entries at once ({ text, style }), e.g. what one click added to the log. */
 export function toastLines(entries) {
-  for (const e of entries ?? []) if (e?.text && e.style !== 'round') toast(e.text, e.style ?? 'narration');
+  // Flavor text (a quest's offer and completion speeches) stays in the log: the popups show what the action did.
+  for (const e of entries ?? []) if (e?.text && e.style !== 'round' && !e.flavor) toast(e.text, e.style ?? 'narration');
 }
 
 /** For tests: the popups showing now. */

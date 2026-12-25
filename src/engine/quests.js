@@ -199,7 +199,7 @@ export function acceptQuest(ctx, id) {
   if (deadline) state.quests[id].deadline = deadline;
   discover(ctx, 'quests', id, { quiet: true });
   ctx.log(`New quest: ${label(quest, id)}`, 'quest', { kind: 'quests', id });
-  if (quest.offerText) ctx.log(quest.offerText);
+  if (quest.offerText) { ctx.tagNextLog = { flavor: true }; ctx.log(quest.offerText); } // flavor: the log only, not the action popups
   if (quest.timeLimit) ctx.log(`Time limit: ${describeTimeLimit(quest.timeLimit)}.`, 'quest');
   joinEscorts(ctx, id);
   applyEffects(ctx, quest.onAccept);
@@ -235,7 +235,7 @@ export function completeQuest(ctx, id, npcId) {
   const ending = npcId != null ? quest.turnIns?.[npcId] : null;
   ctx.log(`Quest complete: ${label(quest, id)}`, 'victory', { kind: 'quests', id });
   const doneText = ending?.completeText ?? quest.completeText;
-  if (doneText) ctx.log(doneText);
+  if (doneText) { ctx.tagNextLog = { flavor: true }; ctx.log(doneText); } // flavor: the log only, not the action popups
   dropFinishedQuestItems(ctx, id); // its quest items go, unless another open quest still needs them (questItems.js)
   const before = ctx.xpBase; ctx.xpBase = 'quest'; // giveXp in a quest's rewards uses the quest baseline (×4)
   try { applyEffects(ctx, ending?.rewards ?? quest.rewards); } finally { ctx.xpBase = before; }
