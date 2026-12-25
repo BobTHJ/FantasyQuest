@@ -3593,7 +3593,8 @@ essences, give a daily quest and train the elemental classes).
 
 **Story lines** (`quests/kedric.json`):
 - **The framing of the goblins:** masked raiders (or a stash found by tracking an abandoned wagon) start **Masks on the
-  Road** (Sergeant Aldric: 3 masks and the stash), then **The Raiders' Den** (Captain Voss, off the King's Road).
+  Road** (Sergeant Aldric: 3 masks and the stash), then **The Raiders' Den** (Captain Voss, off the King's Road). The
+  looted wagon turns up whether or not the party carries masks; its "Follow the tracks" goes once Masks on the Road is done.
 - **Caravan season:** Odalys's daily contracts (escort, a crate for Brask, milk and cheese, clearing raiders).
 - **The basin war:** fight for one side (skirmishes, the captive, the champion trials, daily quests) to unlock its class at
   Friendly: **Tidecaller** (Hissing Tide; Scalding Mist, Cleansing Steam, Steam Veil) or **Cinderborn** (Cinder Court; Cinder
