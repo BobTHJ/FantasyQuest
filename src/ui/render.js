@@ -2923,7 +2923,7 @@ function reputationPanel(g, edit, nav) {
   const standing = (id) => { const v = reputationOf(g.db, g.state, id); return v >= 1000 ? 'allies' : v > -1000 ? 'neutral' : 'enemies'; };
   const ids = knownFactions(g).filter((id) => want === 'all' || (!g.db.factions[id].hideReputation && standing(id) === want))
     .sort((a, b) => label(g.db.factions[a], a).localeCompare(label(g.db.factions[b], b)));
-  const tiles = ids.map((id) => {
+  const card = (id) => {
     const f = g.db.factions[id];
     return tile({
       pic: icon(g.db, { kind: 'factions', id }), name: label(f, id),
@@ -2932,8 +2932,16 @@ function reputationPanel(g, edit, nav) {
       tip: [el('div', { class: 'tip-title' }, label(f, id)), f.description && el('div', { class: 'tip-text' }, f.description), ...factionStatTips(g.db, g.state, id)],
       cls: 'rep-tile',
     });
-  });
-  return withSearch('reputation', 'Search factions', tiles.length ? el('div', { class: 'tile-grid' }, tiles) : el('p', { class: 'muted' }, 'No factions with that standing.'),
+  };
+  // Grouped by each faction's primary zone ("zone"), in the zones' own order, then by name; zoneless ones last.
+  const zoneOrder = Object.keys(g.db.zones ?? {});
+  const groups = new Map();
+  for (const id of ids) { const z = g.db.zones?.[g.db.factions[id].zone] ? g.db.factions[id].zone : ''; if (!groups.has(z)) groups.set(z, []); groups.get(z).push(id); }
+  const sections = [...groups.entries()].sort(([a], [b]) => (a === '' ? 1e9 : zoneOrder.indexOf(a)) - (b === '' ? 1e9 : zoneOrder.indexOf(b)))
+    .map(([z, list]) => el('section', { class: 'rep-zone', 'data-sgroup': '' },
+      el('h3', {}, z ? `${g.db.zones[z].icon ? `${g.db.zones[z].icon} ` : ''}${label(g.db.zones[z], z)}` : 'Elsewhere', el('span', { class: 'muted small-text' }, ` (${list.length})`)),
+      el('div', { class: 'tile-grid rep-grid' }, list.map(card))));
+  return withSearch('reputation', 'Search factions', sections.length ? sections : el('p', { class: 'muted' }, 'No factions with that standing.'),
     filterButtons('reputation', REP_FILTERS, nav));
 }
 

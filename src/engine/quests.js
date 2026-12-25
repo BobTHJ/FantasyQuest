@@ -126,7 +126,8 @@ export function describeRewards(db, effects = [], state = null) {
 /** NPC ids that turn this quest in: listed under completesQuests, or else whoever offers it. */
 export function turnInNpcs(db, questId) {
   const all = Object.values(db.npcs ?? {});
-  const completers = all.filter((n) => (n.completesQuests ?? []).includes(questId));
+  const alt = Object.keys(db.quests?.[questId]?.turnIns ?? {}); // NPCs with their own ending for it
+  const completers = all.filter((n) => (n.completesQuests ?? []).includes(questId) || alt.includes(n.id));
   return (completers.length ? completers : all.filter((n) => (n.offersQuests ?? []).includes(questId))).map((n) => n.id);
 }
 
@@ -230,11 +231,14 @@ export function completeQuest(ctx, id, npcId) {
   const times = (questState(state, id)?.times ?? 0) + 1;
   state.quests[id] = { status: 'done', times, doneOn: dayKey() };
   if (repeatMode(quest) === 'flag' && quest.repeatFlag) state.flags[quest.repeatFlag] = true; // cleared later = offered again
+  // A quest can end differently depending on who it's turned in to: "turnIns": { npcId: { completeText, rewards } }.
+  const ending = npcId != null ? quest.turnIns?.[npcId] : null;
   ctx.log(`Quest complete: ${label(quest, id)}`, 'victory', { kind: 'quests', id });
-  if (quest.completeText) ctx.log(quest.completeText);
+  const doneText = ending?.completeText ?? quest.completeText;
+  if (doneText) ctx.log(doneText);
   dropFinishedQuestItems(ctx, id); // its quest items go, unless another open quest still needs them (questItems.js)
   const before = ctx.xpBase; ctx.xpBase = 'quest'; // giveXp in a quest's rewards uses the quest baseline (×4)
-  try { applyEffects(ctx, quest.rewards); } finally { ctx.xpBase = before; }
+  try { applyEffects(ctx, ending?.rewards ?? quest.rewards); } finally { ctx.xpBase = before; }
   return null;
 }
 

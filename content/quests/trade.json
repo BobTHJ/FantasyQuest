@@ -1083,27 +1083,23 @@
     "name": "The Tribute Ledger",
     "category": "Isaborne",
     "icon": "📒",
-    "description": "{Party} took a ledger from a Thornfang tribute wagon: proof of what the gang pays Nestor, and of a tithe going to someone else, marked with a crowned skull. Hand it in at the City Garrison, then report to Watch Captain Brannock, or keep it. (Abandon this quest to keep the ledger as leverage.)",
+    "description": "{Party} took a ledger from a Thornfang tribute wagon: proof of what the gang pays Nestor, and of a tithe going to someone else, marked with a crowned skull. Three people would want it: Watch Captain Brannock of the City Guard, the Dice Man (who would sell it back to Nestor), or Mother Brindle at the soup kitchen, who is hunting the crowned skull.",
     "goals": [
       {
-        "type": "deliver",
+        "type": "gather",
         "item": "tribute_ledger",
-        "location": "trade_city_garrison",
-        "button": "Hand the ledger to the Guard",
-        "text": "Hand the Tribute Ledger in at the City Garrison",
-        "deliverText": "The duty sergeant flips through the ledger and lets out a low whistle. \"Names, dates, amounts. This is the first real proof we've had of Nestor's tribute.\" He stops at the last column. \"And who in the hells is the crowned skull?\"",
-        "effects": [
-          {
-            "type": "factionStat",
-            "faction": "nestors_bandits",
-            "stat": "suspicion",
-            "amount": 20
-          }
-        ]
+        "count": 1,
+        "text": "Take the Tribute Ledger to Watch Captain Brannock, the Dice Man or Mother Brindle"
       }
     ],
-    "completeText": "\"Good work. This ledger will hang a few of Nestor's people, and maybe a few of ours,\" Captain Brannock says grimly. \"The West Gate watch will be getting some new faces.\"",
+    "completeText": "Captain Brannock flips through the ledger and lets out a low whistle. \"Names, dates, amounts. The first real proof we've had of Nestor's tribute.\" He stops at the last column. \"And who in the hells is the crowned skull?\" He shuts the book. \"This will hang a few of Nestor's people, and maybe a few of ours. The West Gate watch will be getting some new faces.\"",
     "rewards": [
+      {
+        "type": "factionStat",
+        "faction": "nestors_bandits",
+        "stat": "suspicion",
+        "amount": 20
+      },
       {
         "type": "reputation",
         "faction": "city_guard",
@@ -1118,7 +1114,72 @@
         "type": "giveXp",
         "scale": 0.5
       }
-    ]
+    ],
+    "turnIns": {
+      "dice_man": {
+        "completeText": "The Dice Man turns the ledger over in his long fingers, then tucks it inside his coat. \"Careless of the Thornfang, losing this. Careful of you, bringing it here.\" He counts out a stack of coins without looking down. \"Nestor pays his debts. For the next few days, nobody who works for him will so much as look at you funny.\" He rolls his dice across the table. \"Though he will wonder how you came by it.\"",
+        "rewards": [
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 80
+          },
+          {
+            "type": "setTimer",
+            "timer": "nestor_protection",
+            "days": 4
+          },
+          {
+            "type": "text",
+            "text": "🤝 Nestor's protection: none of his people will move against {party} for 4 days."
+          },
+          {
+            "type": "factionStat",
+            "faction": "nestors_bandits",
+            "stat": "suspicion",
+            "amount": 15
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      "mother_brindle": {
+        "completeText": "Mother Brindle wipes her hands on her apron and turns the pages slowly, past the Thornfang's sums and Nestor's cut, to the last column. Her face goes still at the little crowned skull. \"A tenth of everything,\" she murmurs. \"Every month, for years. Whoever this is, they've been buying the city's silence with Nestor's own money.\" She tucks the ledger under the soup pot, where nobody would think to look. \"Thank you, love. That's one more thread to pull.\"",
+        "rewards": [
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "notFlag",
+                "flag": "clue_tribute_ledger"
+              }
+            ],
+            "then": [
+              {
+                "type": "text",
+                "text": "🔍 A tenth of the Thornfang's tribute to Nestor goes to the crowned skull: the Necromancer has been taking a cut of the city's crime for years, and paying for silence with it."
+              },
+              {
+                "type": "setFlag",
+                "flag": "clue_tribute_ledger"
+              },
+              {
+                "type": "factionStat",
+                "faction": "necromancer",
+                "stat": "clues",
+                "amount": 1
+              }
+            ]
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      }
+    }
   },
   {
     "id": "odile_audit",

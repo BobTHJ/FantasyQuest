@@ -7,7 +7,7 @@
 
 import { connectionOpen, connectionsOf } from './travel.js';
 import { skyChart } from './drift.js';
-import { weekKey } from './calendar.js';
+import { GAME_DAY_MS, weekKey } from './calendar.js';
 import { trimCharges } from './itemUse.js';
 import { addBuff, removeBuff, resistChance } from './buffs.js';
 import { playerSheet } from './gear.js';
@@ -28,7 +28,6 @@ import { acceptQuest, advanceQuest, failQuest } from './quests.js';
 import { checkAll, itemMatches } from './conditions.js';
 import { accrueTime, dayKey, spendTu } from './time.js';
 import { setZoneState as setZoneStateNow, routeClosed, setZoneStateHooks } from './zoneStates.js';
-import { GAME_DAY_MS } from './calendar.js';
 import { endEvent, eventNotices, neighborZones, setEventHooks, startEvent } from './events.js';
 import { zoneOfLocation } from './zoneStates.js';
 import { record } from './records.js';
@@ -518,6 +517,14 @@ export const effectTypes = {
     apply: (ctx, e) => applyEffects(ctx, checkAll(ctx.state, e.conditions, { db: ctx.db }) ? e.then ?? [] : e.else ?? []),
   },
   // Once-a-day things: pairs with the "doneToday" / "notDoneToday" conditions.
+  // A timer that runs for some game days (4 real hours each): { "type": "setTimer", "timer": "nestor_protection", "days": 4 }.
+  // Checked with the "timer" condition; setting it again restarts it.
+  setTimer: {
+    apply: (ctx, e) => {
+      if (!e.timer) return;
+      (ctx.state.timers ??= {})[e.timer] = Date.now() + Math.max(0, Number(e.days ?? 1)) * GAME_DAY_MS;
+    },
+  },
   markToday: {
     apply: (ctx, e) => { (ctx.state.today ??= {})[e.key] = dayKey(); },
   },

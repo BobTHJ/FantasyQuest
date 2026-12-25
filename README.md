@@ -1672,9 +1672,13 @@ and Trade) **and** the matching city storyline has started:
   - Either fight gives a new Necromancer clue pointing at the crowned skull (the Hollow Crown). Happens once.
 - **Tribute Day** (Nestor's Bandits known; Soldays only): the Thornfang's monthly tribute wagon, with one of Nestor's
   enforcers.
-  - *Ambush it*: gold and the Tribute Ledger. The ledger starts The Tribute Ledger quest: a "Hand the ledger to the
-    Guard" button at the City Garrison, then report to Watch Captain Brannock for City Guard reputation (Nestor's
-    Suspicion rises). Or abandon the quest to keep it.
+  - *Ambush it*: gold and the Tribute Ledger. The ledger starts The Tribute Ledger quest, which can be turned in to
+    any of three people, each with its own ending (`turnIns`):
+    - **Watch Captain Brannock:** +250 City Guard reputation, 30 gold, and Nestor's Suspicion +20.
+    - **The Dice Man** (sells it back to Nestor): 80 gold and Nestor's protection, so the bridge toll, the anarchy
+      checkpoint and the Sunward Road smugglers leave the party alone for 4 game days (timer `nestor_protection`), but
+      Nestor's Suspicion +15.
+    - **Mother Brindle:** a Necromancer clue (`clue_tribute_ledger`): the crowned skull takes a tenth of the tribute.
   - *Escort it*: Nestor and Thornfang reputation up, City Guard down.
   - *Tip off the Guard*: you learn the West Gate captain is in Nestor's pay (flag `west_gate_captain_bought`, for
     later).
@@ -3045,6 +3049,10 @@ The code is in `src/engine/quests.js`.
 
 ## Reputation and factions
 
+**Reputation page:** factions are grouped by their primary zone (the faction's `zone`, in the zones' order; any without
+one under "Elsewhere"), alphabetical within each zone. On phones each faction card takes the full width.
+
+
 Factions are content (`content/factions/`, **Content → Factions**): name, icon, description and `startingReputation`
 (default 0). The party has one reputation value per faction, from **−10000 to +10000**:
 
@@ -3384,6 +3392,17 @@ Engine hooks added for them:
 - gathering points can carry `effects`.
 
 New buffs are Scorched and Bleeding (Gnasher's Tooth), and there's a new Fish race.
+
+## Quest endings by NPC, and timers
+
+- **`turnIns`** on a quest: `{ "npcId": { "completeText": "…", "rewards": [ … ] } }`. Each listed NPC can complete the
+  quest (on top of `completesQuests`), with its own text and rewards instead of the quest's. Used by The Tribute Ledger.
+- **Timers:** the `setTimer` effect (`{ "timer": "nestor_protection", "days": 4 }`, game days of 4 real hours) and the
+  `timer` condition (`{ "timer": "…" }` while it runs, `"running": false` once it's over). Kept in `state.timers`.
+- **Court evidence is gated:** the seven encounters that turn up evidence for the discrediting quests (the seal-cutter,
+  the ley conduit, the sigil apprentice, the purge survivor, the miracle rehearsal, the defrocked priest, and searching
+  Corvane's desk) only come up once the party has visited the Crier's Press and at least one of the Palace Gates, the
+  Magisterium Tower or the Temple Grounds.
 
 ## O Holy Night (December 25th)
 

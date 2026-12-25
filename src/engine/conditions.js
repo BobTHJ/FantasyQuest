@@ -221,6 +221,8 @@ export const conditionTypes = {
   dailyPick: { check: (s, c) => dailyPickOf(s, c.key, c.of) === Number(c.is ?? 0) },
   // The game day of the week (calendar.js): { "days": ["moonday", "faeday"] } (old keys "mon", "fri"… still work)
   // The real-world calendar date on the player's device: { "type": "realDate", "month": 12, "day": 25 } (day optional).
+  // A timer set with the setTimer effect: { "type": "timer", "timer": "nestor_protection" } while it runs; "running": false once it's over (or never set).
+  timer: { check: (s, c) => (Number(s.timers?.[c.timer] ?? 0) > Date.now()) === (c.running ?? true) },
   realDate: { check: (s, c) => { const d = new Date(); return d.getMonth() + 1 === Number(c.month) && (c.day == null || d.getDate() === Number(c.day)); } },
   weekday: { check: (s, c) => { const d = gameDate(); return (c.days ?? []).map((x) => String(x).toLowerCase()).some((x) => x === d.weekday || x.slice(0, 3) === d.weekdayKey); } },
   // ---- The game calendar and weather (calendar.js) ----

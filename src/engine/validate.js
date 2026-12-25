@@ -783,6 +783,7 @@ export function validate(db, { onRef = null } = {}) {
 
   // ---- Factions & reputation ----
   for (const f of Object.values(db.factions ?? {})) {
+    if (f.zone !== undefined) ref(`${where(f)} › zone`, 'zones', f.zone);
     const v = f.startingReputation;
     if (v !== undefined && !(typeof v === 'number' && v >= REP_MIN && v <= REP_MAX)) errors.push(`${where(f)}: startingReputation should be a number from ${REP_MIN} to ${REP_MAX}`);
     if (f.peacefulAt !== undefined && !['neutral', 'friendly', 'honored', 'close_ally', 'champion'].includes(f.peacefulAt)) errors.push(`${where(f)}: "peacefulAt" should be neutral, friendly, honored, close_ally or champion`);
@@ -903,6 +904,10 @@ export function validate(db, { onRef = null } = {}) {
     if (!givers.length && !startedByEffect) warnings.push(`${at}: no NPC or room object offers this quest (add it to an NPC's "offersQuests", a room object's quests, or start it with a "startQuest" effect)`);
     else if (!quest.autoComplete && !turnInNpcs(db, quest.id).length) warnings.push(`${at}: no NPC can complete this quest (or give it "autoComplete": true)`);
     if (!(quest.rewards ?? []).length) warnings.push(`${at}: has no rewards`);
+    for (const [npc, t] of Object.entries(quest.turnIns ?? {})) {
+      ref(`${at} › turnIns`, 'npcs', npc);
+      if (!Array.isArray(t?.rewards)) errors.push(`${at} › turnIns › ${npc}: needs a "rewards" list`);
+    }
     if (quest.repeatable !== undefined && quest.repeatable !== true && quest.repeatable !== false && !['never', 'immediately', 'daily', 'weekly', 'flag'].includes(quest.repeatable))
       errors.push(`${at}: "repeatable" should be never, immediately, daily, weekly or flag`);
     if (quest.repeatable === true) warnings.push(`${at}: "repeatable": true is the old form; use "immediately" (the editor's dropdown shows it then)`);
@@ -1346,7 +1351,7 @@ export function validate(db, { onRef = null } = {}) {
   };
   for (const kind of ['encounters', 'objects', 'npcs', 'items', 'achievements', 'events', 'quests']) {
     for (const x of Object.values(db[kind] ?? {})) {
-      if (kind === 'quests') { checkXp(x.rewards, `${where(x)} › rewards`, true); for (const [k, v] of Object.entries(x)) if (k !== 'rewards') checkXp(v, where(x), false); }
+      if (kind === 'quests') { checkXp(x.rewards, `${where(x)} › rewards`, true); for (const [n, t] of Object.entries(x.turnIns ?? {})) checkXp(t?.rewards, `${where(x)} › turnIns › ${n}`, true); for (const [k, v] of Object.entries(x)) if (k !== 'rewards' && k !== 'turnIns') checkXp(v, where(x), false); }
       else checkXp(x, where(x), false);
     }
   }

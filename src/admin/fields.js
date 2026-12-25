@@ -926,6 +926,7 @@ export const KIND_FIELDS = {
   ],
   factions: [
     ID, NAME, ICON, IMAGE, DESC,
+    { key: 'zone', label: 'Primary zone', type: 'ref', kind: 'zones', help: 'Where the faction mostly is. The Reputation page groups factions by it.' },
     { key: 'startingReputation', label: 'Starting reputation', type: 'number', placeholder: '0',
       help: '−10000 to 10000. Ranks: −10000 Arch-nemesis · −5000 Enemy · −3000 Hated (hostile) · −1000 Disliked · 0 Neutral · 1000 Friendly · 3000 Honored · 5000 Close Ally · 10000 Champion.' },
     { key: 'peacefulAt', label: 'Won\'t attack the party from', type: 'select', options: ['neutral', 'friendly', 'honored', 'close_ally', 'champion'], placeholder: 'never (always fights)',
