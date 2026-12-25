@@ -397,6 +397,9 @@ the **🃏 Hand** (cards drawn from the deck; ones with nothing in reach show di
 always there (Attack, Advance, Withdraw, Flee, Dismount, Shift stance, Use Item). Each card shows its AP cost in the corner.
 An action that could go several ways (🎯 2 = two targets) opens a chooser of targets, with each target's HP; with
 only one possible target it happens at once. Shift stance and Use Item open their own lists the same way.
+A card that hits every enemy (or the whole party, or only its user) is played at once with no chooser, since the
+target wouldn't matter: e.g. Volley, Firestorm, or Grave Drain while Dark Attuned (unattuned it drains one target, so it
+still asks). `needsTarget(def, actor)` in combat/actions.js decides, following the attunement branch the user would get.
 A basic action that can't be used right now (Attack with nothing in reach, Advance or Flee in a stance that holds you in
 place, Shift with no other stance known…) moves to the **end** of the row, **greyed out**: hover or tap it to see why, e.g. "Out of
 reach: the Dusk Owls are flying. Only ranged attacks reach a flyer, until it dives on you." The reasons come from

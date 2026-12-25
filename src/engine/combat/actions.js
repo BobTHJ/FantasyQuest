@@ -7,7 +7,7 @@
 import { damageLabel, typedDamage, UNARMED_DAMAGE_TYPE } from './damageTypes.js';
 import { random } from '../rng.js';
 import { critOdds, DELAY_DISCOUNT, hitChance, MAX_HIT, MIN_HIT, rollDamage } from './rules.js';
-import { attunedBranch, checkBloodied, PROC_EFFECTS, reactToDamage, triggerDeath, triggerProcs } from './procs.js';
+import { attunedBranch, attunementOf, checkBloodied, PROC_EFFECTS, reactToDamage, triggerDeath, triggerProcs } from './procs.js';
 import { actionType, defaultTarget } from './deck.js';
 import { DAMAGE_TYPES } from './damageTypes.js';
 import { assignStance, canMove, changeStance, DEFAULT_STANCE, isFlying, rulesOf, SHIFT_COST, stanceDef } from './stances.js';
@@ -149,6 +149,29 @@ export function meetsEquipped(a, def) {
   return !need.length || need.some((tag) => (a.gearTags ?? []).includes(tag));
 }
 
+// Effects that land on the chosen target unless they say otherwise; every other effect defaults to the user.
+const TARGETED_BY_DEFAULT = new Set(['damage', 'setStance', 'addCards', 'stealGold']);
+const ALWAYS_TARGETED = new Set(['strike', 'advance', 'taunt', 'petStrike']);
+
+/**
+ * Does playing this card need its target picked? Not when everything it does lands on the user, on every enemy or on
+ * the whole side ("target": "enemies" / "allies"), e.g. Grave Drain while Dark Attuned. For an attunement effect it
+ * looks at the branch the user would get now (has the stacks: "then", else "else").
+ */
+export function needsTarget(def, actor) {
+  const t = defaultTarget(def);
+  if (t === 'self') return false;
+  const walk = (list) => (list ?? []).some((e) => {
+    if (!e?.type) return false;
+    if (e.type === 'attuned') return walk(attunementOf(actor, e.element) >= Number(e.stacks ?? 1) ? e.then : e.else);
+    if (e.type === 'oneOf') return (e.outcomes ?? []).some((o) => walk(o.effects));
+    if (ALWAYS_TARGETED.has(e.type)) return true;
+    const target = e.target ?? (t === 'ally' || TARGETED_BY_DEFAULT.has(e.type) ? 'other' : 'self');
+    return target === 'other';
+  });
+  return walk(def?.effects);
+}
+
 /** Who a special action can target: [creatures], or [null] for self-targeted actions. */
 export function specialTargets(battle, a, def) {
   const target = defaultTarget(def);
@@ -173,7 +196,7 @@ export function performSpecial(ctx, battle, a, def, t) {
   const ally = defaultTarget(def) === 'ally'; // effects without their own "target" land on the chosen ally
   // A card that moves its user (Lunge, Charge…) makes a rider dismount first.
   if (rulesOf(a).mounted && (def.effects ?? []).some((e) => e?.type === 'advance')) dismount(ctx, battle, a);
-  ctx.log(`${subject(a)} ${verb(a, 'use', 'uses')} ${def.name ?? def.id}${!self && t ? ` on ${object(t)}` : ''}.`, 'special');
+  ctx.log(`${subject(a)} ${verb(a, 'use', 'uses')} ${def.name ?? def.id}${!self && t && needsTarget(def, a) ? ` on ${object(t)}` : ''}.`, 'special'); // a card that hits everyone names no target
   const run = (list) => { for (const e of list ?? []) {
     if (e?.type === 'attuned') { run(attunedBranch(ctx, a, e)); continue; } // Elemental Attunement: spend stacks for the "then" effects
     // "advance": the target becomes the user's melee target (e.g. Lunge leaps into melee with whoever it hits).

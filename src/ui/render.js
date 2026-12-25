@@ -47,6 +47,7 @@ import { discoveredIds } from '../engine/state.js';
 import { el, setNarrator } from './dom.js';
 import { narrate } from '../engine/narration.js';
 import { icon, iconForEntry } from './icons.js';
+import { needsTarget } from '../engine/combat/actions.js';
 import { ATTRIBUTES, creatureSheet, derive, MONSTER_RANKS, describeAttribute, formatAp, formatXp, primaryAttributes } from '../engine/combat/rules.js';
 import { xpProgress } from '../engine/combat/experience.js';
 import { createEditor } from '../admin/editor.js';
@@ -1044,6 +1045,8 @@ function battleButtons(game) {
   const stuck = [...new Set(actor?.hand ?? [])].filter((id) => db.actions?.[id] && !playable.has(id));
   const choose = (g) => {
     if (g.options.length === 1 && g.key !== 'items') return act(g.options[0]);
+    // A card that hits every enemy (or only touches its user) doesn't need a target picked: play it at once.
+    if (g.first.card && db.actions?.[g.first.card] && !needsTarget(db.actions[g.first.card], actor)) return act(g.options[0]);
     picking = { key: g.key, turn: state.battle.turn };
     game.refresh();
   };
