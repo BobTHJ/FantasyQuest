@@ -3085,8 +3085,10 @@ The code is in `src/engine/quests.js`.
 **Inventory page:** items are alphabetical within each section (gear pieces by their base item's name, so a "Keen Iron
 Dagger" sits with the Iron Daggers), and on phones each item card takes the full width.
 
-**Reputation page:** factions are grouped by their primary zone (the faction's `zone`, in the zones' order; any without
-one under "Elsewhere"), alphabetical within each zone. On phones each faction card takes the full width.
+**Reputation page:** factions are grouped by their primary zone (the faction's `zone`): the zone the party is in comes
+first (marked "here"), then the zones' order; any without one under "Elsewhere". Alphabetical within each zone. Each zone
+folds open and closed from its header (remembered on the device); by default the current zone is open and the rest are
+closed, and searching opens every zone with a match. On phones each faction card takes the full width.
 
 
 Factions are content (`content/factions/`, **Content → Factions**): name, icon, description and `startingReputation`
@@ -4460,6 +4462,9 @@ The character page's **Equipment** tab is one compact row per slot, so it fits a
   show what accepting or turning in did ("New quest: …", "Quest complete: …", the rewards).
   XP shared by the party shows as one popup with the total, "+12 XP (split by party)", instead of one per member;
   the log keeps each member's share.
+  Reputation and faction-value changes (Suspicion, Exposure, Dread…) from one action show as one popup, totalled per
+  faction: "Reputation: +260 City Guard, +5 Greenwood Village · Suspicion +20 (Nestor's Bandits, 20/100)". A single
+  change keeps its own line; rank changes and hostility warnings still get their own popups.
 - **No jumping:** redrawing the same screen keeps its scroll positions, and the popups sit outside the page layout, so
   a button can be clicked again and again in the same place.
 

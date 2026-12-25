@@ -93,7 +93,8 @@ export function changeFactionStat(ctx, factionId, statId, { amount = 0, set } = 
   markDiscovered(state, 'factions', factionId); // the faction shows on the Reputation screen from now on
   const fname = label(db.factions[factionId], factionId);
   const icon = { kind: 'factions', id: factionId };
-  if (def.counter) { ctx.log(`${def.icon ? `${def.icon} ` : ''}${def.name ?? statId}: ${after}.`, 'reward', icon); gained(); return; }
+  if (def.counter) { ctx.tagNextLog = { factionChange: { faction: fname, stat: def.name ?? statId, value: after, counter: true } }; ctx.log(`${def.icon ? `${def.icon} ` : ''}${def.name ?? statId}: ${after}.`, 'reward', icon); gained(); return; }
+  ctx.tagNextLog = { factionChange: { faction: fname, stat: def.name ?? statId, delta: after - before, value: after, max: hi(def) } };
   ctx.log(`${after > before ? '+' : '−'}${Math.abs(after - before)} ${def.name ?? statId} with ${fname} (${after}/${hi(def)}).`, after > before ? 'hurt' : 'reward', icon);
   if (def.warnAt != null && before < def.warnAt && after >= def.warnAt && after < hi(def)) {
     ctx.log(def.warnText ?? `${fname}'s ${String(def.name ?? statId).toLowerCase()} of {party} is running dangerously high.`, 'hurt', icon);

@@ -82,11 +82,41 @@ export function toastLines(entries) {
   // Flavor text (a quest's offer and completion speeches) stays in the log: the popups show what the action did.
   // Party XP: one popup with the total ("+12 XP (split by party)"), not one per member; the log keeps every share.
   const shared = (entries ?? []).some((e) => e?.style === 'xp' && /^Experience: /.test(e.text ?? ''));
+  // Reputation and other faction values (Suspicion, Dread…): one popup summing up every change, when there are several.
+  const changes = (entries ?? []).filter((e) => e?.factionChange && !e.flavor);
+  if (changes.length > 1) toast(factionSummary(changes.map((e) => e.factionChange)), 'reputation');
   for (const e of entries ?? []) {
     if (!e?.text || e.style === 'round' || e.flavor) continue;
+    if (changes.length > 1 && e.factionChange) continue;
     if (shared && (e.style === 'xp-gain' || e.style === 'xp-none')) continue;
     toast(shared && e.style === 'xp' ? xpTotalLine(e.text) : e.text, e.style ?? 'narration');
   }
+}
+
+const signed = (n) => `${n > 0 ? '+' : '−'}${Math.abs(n)}`;
+
+/**
+ * Several faction changes as one line, totals per faction (and per value):
+ * "Reputation: +5 Greenwood Village, −2 Thieves' Guild · Suspicion +15 (Nestor, 40/100) · Dread: 3"
+ */
+export function factionSummary(list) {
+  const rep = new Map(); const stats = new Map();
+  for (const c of list) {
+    if (c.stat == null) rep.set(c.faction, (rep.get(c.faction) ?? 0) + Number(c.delta ?? 0));
+    else {
+      const k = `${c.stat}\u0000${c.faction}`;
+      const s = stats.get(k) ?? { ...c, delta: 0 };
+      stats.set(k, { ...s, delta: s.delta + Number(c.delta ?? 0), value: c.value, max: c.max });
+    }
+  }
+  const parts = [];
+  const r = [...rep].filter(([, n]) => n).map(([f, n]) => `${signed(n)} ${f}`);
+  if (r.length) parts.push(`Reputation: ${r.join(', ')}`);
+  for (const s of stats.values()) {
+    if (s.counter) parts.push(`${s.stat}: ${s.value}`);
+    else if (s.delta) parts.push(`${s.stat} ${signed(s.delta)} (${s.faction}${s.max != null ? `, ${s.value}/${s.max}` : ''})`);
+  }
+  return parts.join(' · ') || 'Reputation unchanged';
 }
 
 /** "Experience: 12 XP (3 defeated), shared by 3." → "+12 XP (split by party)"; a solo battle's line → "+12 XP". */

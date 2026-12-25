@@ -2903,20 +2903,25 @@ const QUEST_CATS_KEY = 'fq.questSections';
 const questCatsOpen = (() => { try { return JSON.parse(localStorage.getItem(QUEST_CATS_KEY) ?? '{}') ?? {}; } catch { return {}; } })();
 
 function questSection(name, iconText, counts, hasActive, body) {
-  const open = questCatsOpen[name] ?? hasActive;
+  return foldSection(questCatsOpen, QUEST_CATS_KEY, name, name, iconText, counts, hasActive, body, hasActive ? ' has-active' : '');
+}
+
+/** A section that folds open and closed from its header, remembered on this device under `storeKey`. */
+function foldSection(memo, storeKey, key, name, iconText, counts, defaultOpen, body, cls = '') {
+  const open = memo[key] ?? defaultOpen;
   let sec = null;
   const head = el('button', { class: 'quest-cat-head', 'aria-expanded': String(open),
     onclick: () => {
       const now = !sec.classList.contains('open');
       sec.classList.toggle('open', now);
       head.setAttribute('aria-expanded', String(now));
-      questCatsOpen[name] = now;
-      try { localStorage.setItem(QUEST_CATS_KEY, JSON.stringify(questCatsOpen)); } catch { /* this visit only */ }
+      memo[key] = now;
+      try { localStorage.setItem(storeKey, JSON.stringify(memo)); } catch { /* this visit only */ }
     } },
     el('span', { class: 'side-caret', 'aria-hidden': 'true' }, '▸'),
     el('span', { class: 'quest-cat-icon' }, iconText), el('b', { class: 'quest-cat-name' }, name),
     el('span', { class: 'muted small-text' }, counts));
-  sec = el('section', { class: `quest-cat${open ? ' open' : ''}${hasActive ? ' has-active' : ''}`, 'data-sgroup': '' },
+  sec = el('section', { class: `quest-cat${open ? ' open' : ''}${cls}`, 'data-sgroup': '' },
     head, el('div', { class: 'quest-cat-body' }, body));
   return sec;
 }
@@ -2926,6 +2931,9 @@ function questSection(name, iconText, counts, hasActive, body) {
 /** Factions the party has met a member of, or has any reputation with. */
 /** Menu → Reputation: one fixed-size tile per faction (standing, bars), description in a tooltip; search and a standing filter. */
 const REP_FILTERS = [['all', 'All'], ['allies', '🤝 Friendly or better'], ['neutral', 'Neutral'], ['enemies', '⚔️ Disliked or worse']];
+const REP_ZONES_KEY = 'fq.repZones';
+const repZonesOpen = (() => { try { return JSON.parse(localStorage.getItem(REP_ZONES_KEY) ?? '{}') ?? {}; } catch { return {}; } })();
+
 function reputationPanel(g, edit, nav) {
   const want = filterOf('reputation');
   const standing = (id) => { const v = reputationOf(g.db, g.state, id); return v >= 1000 ? 'allies' : v > -1000 ? 'neutral' : 'enemies'; };
@@ -2941,14 +2949,17 @@ function reputationPanel(g, edit, nav) {
       cls: 'rep-tile',
     });
   };
-  // Grouped by each faction's primary zone ("zone"), in the zones' own order, then by name; zoneless ones last.
+  // Grouped by each faction's primary zone ("zone"): the zone the party is in first, then the zones' own order, then by
+  // name; zoneless ones last. Each zone folds open and closed (remembered); the current zone starts open, the rest closed.
+  const here = g.db.locations?.[g.state.location]?.zone ?? '';
   const zoneOrder = Object.keys(g.db.zones ?? {});
+  const rank = (z) => (z === '' ? 1e9 : z === here ? -1 : zoneOrder.indexOf(z));
   const groups = new Map();
   for (const id of ids) { const z = g.db.zones?.[g.db.factions[id].zone] ? g.db.factions[id].zone : ''; if (!groups.has(z)) groups.set(z, []); groups.get(z).push(id); }
-  const sections = [...groups.entries()].sort(([a], [b]) => (a === '' ? 1e9 : zoneOrder.indexOf(a)) - (b === '' ? 1e9 : zoneOrder.indexOf(b)))
-    .map(([z, list]) => el('section', { class: 'rep-zone', 'data-sgroup': '' },
-      el('h3', {}, z ? `${g.db.zones[z].icon ? `${g.db.zones[z].icon} ` : ''}${label(g.db.zones[z], z)}` : 'Elsewhere', el('span', { class: 'muted small-text' }, ` (${list.length})`)),
-      el('div', { class: 'tile-grid rep-grid' }, list.map(card))));
+  const sections = [...groups.entries()].sort(([a], [b]) => rank(a) - rank(b))
+    .map(([z, list]) => foldSection(repZonesOpen, REP_ZONES_KEY, z || '_elsewhere', z ? label(g.db.zones[z], z) : 'Elsewhere',
+      (z && g.db.zones[z].icon) || '🗺️', `${list.length}${z && z === here ? ' · here' : ''}`, z === here,
+      el('div', { class: 'tile-grid rep-grid' }, list.map(card)), ' rep-zone'));
   return withSearch('reputation', 'Search factions', sections.length ? sections : el('p', { class: 'muted' }, 'No factions with that standing.'),
     filterButtons('reputation', REP_FILTERS, nav));
 }

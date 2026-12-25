@@ -95,6 +95,7 @@ export function changeReputation(ctx, factionId, amount) {
     ctx.log(where ? `{Party}'s reputation with ${name} can't rise any further${where}.` : `{Party}'s reputation with ${name} can't go any ${n > 0 ? 'higher' : 'lower'}.`, 'reputation', icon);
     return;
   }
+  ctx.tagNextLog = { factionChange: { faction: name, delta: after - before } }; // the action popups sum these up into one
   ctx.log(`${after > before ? '+' : '−'}${Math.abs(after - before)} reputation with ${name}.`, 'reputation', icon);
   const r0 = rankOf(before);
   const r1 = rankOf(after);
