@@ -1469,11 +1469,11 @@
   {
     "autoComplete": true,
     "id": "gilded_invitation_salon",
-    "category": "Gilded Chamber",
+    "category": "An Audience at the Palace",
     "name": "The Gilded Invitation",
     "icon": "💌",
-    "description": "A gilded card: Lady Vessaline requests the pleasure of the party's company at her salon. Present it at the rose-and-silver doors in the Palace District.",
-    "offerText": "The card smells of roses and money.",
+    "description": "Rocco had a Gilded Invitation to Lady Vessaline's salon, and won't say how. Present it at the rose-and-silver doors in the Palace District.",
+    "offerText": "Rocco slides a card of heavy rose-tinted stock across the table, edged in gold leaf. \"Word gets around when somebody starts airing the court's laundry. A certain lady likes to meet people who make the court sweat.\" He taps his nose. \"Don't ask me how I came by it. Just wear something clean.\"",
     "completeText": "The doorman bows {party} into the salon. From now on, {they} are expected.",
     "goals": [
       {
@@ -1486,6 +1486,31 @@
       {
         "type": "giveXp",
         "scale": 0.5
+      }
+    ],
+    "conditions": [
+      {
+        "type": "flag",
+        "flag": "court_secret_exposed"
+      },
+      {
+        "type": "notSeen",
+        "encounter": "palace_salon_invitation"
+      },
+      {
+        "type": "notFlag",
+        "flag": "salon_first_evening"
+      },
+      {
+        "type": "lacksItem",
+        "item": "gilded_invitation"
+      }
+    ],
+    "onAccept": [
+      {
+        "type": "giveItem",
+        "item": "gilded_invitation",
+        "count": 1
       }
     ]
   },

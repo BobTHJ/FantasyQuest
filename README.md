@@ -1297,7 +1297,7 @@ passed. A Story Challenge can scale with a stat: `"difficultyByStat": { "faction
 
 Locations (found by exploring the Palace District, distance 2, not explorable): **Palace Gates** (closed; Captain Hollis
 explains the Writ of Audience on your first visit), **Magisterium Tower**, **Temple Grounds**, and **Lady Vessaline's
-Salon** (opened only by using a Gilded Invitation).
+Salon** (opened by the steward's invitation or by presenting a Gilded Invitation).
 
 **Inside the palace.** The Palace Gates keep Captain Hollis, Master Orrin Vale and the Courtly Favors board. Vale's quest
 **A Writ of Audience** needs a patron at court (Friendly with the Gilded Chamber, the Azure Conclave or the Radiant Order,
@@ -1345,7 +1345,12 @@ Encounters:
 - **Salon invitation** (Palace 3, once): Lady Vessaline's steward brings a **Gilded Invitation** once you're Honored with
   any court faction, or after the letter is dealt with (Rocco sets it up). Your first evening at the Salon introduces the
   three leaders; spend it with one (+150, +5 Suspicion with the others) or work the whole room (+75 and +10 Suspicion with
-  all three). If you've met Rocco you can ask how she heard of you: Rocco works for her.
+  all three). If you've met Rocco you can first ask how she heard of you (Rocco works for her); the evening then goes
+  on (`salon_first_evening_rest`) and the party still picks how to spend it.
+- **The Gilded Invitation** (Rocco, the Rusty Crow): once the party has exposed a court secret (printed a proof at the
+  Criers' Press or handed one to a rival faction: flag `court_secret_exposed`), Rocco offers a Gilded Invitation ("A certain
+  lady likes to meet people who make the court sweat"). Present it at the Salon doors in the Palace District to open the
+  Salon. Not offered once the steward's invitation has come or the party has been to the Salon.
 - **Courtly Favors** (room object, Palace District): two of six daily favors (two per faction), turned in to that
   faction's contact: 15 gold, 4 XP, +120 with that faction and +5 Suspicion with the other two.
 
@@ -2806,7 +2811,7 @@ plus `"startsQuest": id`. A quest item that no quest uses shows under 📦 Other
 - The validator also flags an Other (`misc`) item that a crafting pattern uses: it should be `crafting`.
 - Items that only look like quest items are `misc`: permanent passes (the Trading License, Krunk's VIP card, the Writ of
   Audience, the Undercroft map) and sell-only trophies (Gharrak's Bone Crown, the Drowned Idol).
-- Item quests: The Gilded Invitation, Property of Krunk's Arena (the collar), The Lost Signet (Orrin Vale, or sell it to
+- Item quests: Property of Krunk's Arena (the collar), The Lost Signet (Orrin Vale, or sell it to
   Old Sallow for 60 gold), An Omen of the Sleeper (repeatable), and one **Evidence** quest per proof that discredits a
   faction (repeatable, since the Restoration cycle brings the proofs back): make it public at the Crier's Press, or take
   it to a rival faction's leaders.
