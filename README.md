@@ -1300,9 +1300,16 @@ explains the Writ of Audience on your first visit), **Magisterium Tower**, **Tem
 Salon** (opened by the steward's invitation or by presenting a Gilded Invitation).
 
 **Inside the palace.** The Palace Gates keep Captain Hollis, Master Orrin Vale and the Courtly Favors board. Vale's quest
-**A Writ of Audience** needs a patron at court (Friendly with the Gilded Chamber, the Azure Conclave or the Radiant Order,
-or Lady Vessaline's salon attended) and the Chancellery's 25-gold fee; the writ opens the **Palace Courtyard**, with four
-rooms off it:
+**A Writ of Audience** (the item; the party gets one, by one of two routes) opens the **Palace Courtyard**:
+- **Lady Vessaline vouches:** finishing The Gilded Invitations starts **A Writ of Audience** (Orrin Vale, the Palace Gates):
+  pay the Chancellery's 25-gold fee.
+- **Honored with a court faction:** that faction's contact offers a one-time patronage quest (Orrin Vale for the Gilded
+  Chamber, Magister Selwyn for the Azure Conclave, Prelate Maudra for the Radiant Order). It gives a **Letter of
+  Patronage**; show it to Captain Hollis at the Palace Gates for the writ, with no fee.
+- Once the party has a writ (flag `writ_granted`), none of the other writ quests is offered. Friendly is no longer
+  enough on its own; Captain Hollis explains both routes.
+
+The Courtyard has four rooms off it:
 - **The Chancellery:** Lady Corisande, the Gilded Chamber's Secretary of Audiences (secrets and the throne plans).
 - **The Royal Infirmary:** Physician-Royal Morcant (accuse him to his face with his casebook) and the King's Medicine.
 - **The Royal Crypt:** the Royal Tombs (finding the King's body).
@@ -1351,6 +1358,29 @@ Encounters:
   Criers' Press or handed one to a rival faction: flag `court_secret_exposed`), Rocco offers a Gilded Invitation ("A certain
   lady likes to meet people who make the court sweat"). Present it at the Salon doors in the Palace District to open the
   Salon. Not offered once the steward's invitation has come or the party has been to the Salon.
+- **Lady Vessaline's Soirée** (room object in the Salon, after the first evening; `content/objects/salon.json`,
+  `content/encounters/salon.json`): once a game week she throws a themed party (2 TU), the theme picked by the week
+  (`weeklyPick` condition, key `salon_soiree`, 12 themes), once per week (`weeklyCount`):
+  - **Featured court faction** (3): the Gilded Masque (Chamber), an Evening of Wonders (Conclave), a Vespers Supper
+    (Order). Sit with the host (+150, Suspicion with the others), mingle, or court a rival (+100 rival, +10 Suspicion
+    with the host).
+  - **A guest of honor from another zone** (6), introducing its lore and discovering its factions: Fennick Larkspur (Kedric
+    Valley), Consul Farah al-Nadir (the Saltreach), Hakon the Guide (the Boar's Teeth), Foreman Bram Hollis (the
+    Elderwild), Harbourmistress Dela Crane (the Hellscar), Master Odalric Venn (the Sundered Steppe). Listening gives
+    Traveller's Tales; a party that has been there can tell the court about it (Toast of the Salon).
+  - **A game** (3): the Masquerade of Roses, a Night of Wagers (cards 10 gold, dice 5 gold), a Contest of Verses.
+  - **The flags change the options:** a salon friend (`vessaline_salon_friend`) can slip away with Lady Vessaline
+    (Vessaline's Confidant, 8 hours); a party that knows Rocco is hers (`rocco_works_for_vessaline`) finds him in the
+    kitchens (gold); a party that leaked the guest list (`salon_list_leaked`) can trade gossip on faction nights and the
+    masquerade (rep up, Suspicion up); one that finished the Invitations without leaking can keep a confidence instead.
+  - New buffs (`content/buffs/salon.json`): Toast of the Salon, A Courtier's Ear, Behind the Mask, Fortune's Favor, Silver
+    Tongue, Traveller's Tales, Vessaline's Confidant.
+- **The Grain Question** (Watch Captain Brannock, once the party has heard about her grain buying at the Docks):
+  ask about Lady Vessaline everywhere: Orrin Vale, Magister Selwyn, Prelate Maudra, the Dice Man, Mother Brindle, Rocco
+  and Brother Anselm (dialogue choices on each). Nobody has any dirt. Report to Brannock: "She's sincere: she serves the
+  King and the city" (flag `vessaline_cleared`) or "Nothing yet, keep an eye on her" (`vessaline_watched`). 40 gold,
+  2 XP scale, City Guard +150. Clearing her lets her thank the party at the Salon (50 gold, and she makes them a salon
+  friend).
 - **Courtly Favors** (room object, Palace District): two of six daily favors (two per faction), turned in to that
   faction's contact: 15 gold, 4 XP, +120 with that faction and +5 Suspicion with the other two.
 
@@ -2115,7 +2145,7 @@ Twelve trinkets with effects you won't find on other gear:
 | Letters for the Lost | Sister Morwenna | Deliver 3 mourning letters: the Barnacle, the Long Pier, Warehouse Row. The last is a Brine Choir drop point (an Omen); tell Inspector Dunmore (Tide −5, Guard rep) or keep quiet | Gold |
 | Jessamy's Parrot | One-Eyed Jessamy | A rooftop Story Challenge on Warehouse Row to get the ring back. Return it to Jessamy, or to Peg at the Barnacle when her ship isn't in | A roll on the curious trinkets, gold |
 | Odile's Audit | Guildmistress Odile | "Inspect the books" buttons at Hannelore's stall, Farouz and Old Sallow. Sallow's third ledger and his 50-gold bribe: report him (Merchant's Guild rep) or take it | Depends on your choice |
-| The Gilded Invitations | Lady Vessaline | Deliver invitations to Orrin Vale, Magister Selwyn and Prelate Maudra. Each asks for the guest list: tell (rep up, Suspicion down) or say nothing (Suspicion up) | Gold, flag `vessaline_salon_friend` |
+| The Gilded Invitations | Lady Vessaline | Deliver invitations to Orrin Vale, Magister Selwyn and Prelate Maudra. Each asks for the guest list: tell (rep up, Suspicion down) or say nothing (Suspicion up) | Gold, flag `vessaline_salon_friend`, then A Writ of Audience |
 | Magpie's Spy Network | Magpie | Hide 3 whistle stones (Carpentry 1 pattern, or Hannelore sells them during the quest) at the Pauper's Gate, the Rusty Crow and the Docks | Rookery rep. **Magpie's Message Post** in the Rookery hands you a City Map Fragment every Moonday while there are paths left |
 | The Iron Petals' Challenge | Sigrun Ironpetal | **The Iron Petals' Bout** in the Arena: you plus two Iron Petals (battle allies) against three attuned battle-mages (Pyromancer, Stormcaller, Frost Warden), as a practice match | Petal's Oath (trinket: at half HP, your whole side is Braced), 15 tickets |
 | Mother Brindle's Missing Bread | Mother Brindle | **The Larder** at the soup kitchen: keep watch three nights (one a day, 2 TU). The thief is the Sparrow: hand him to Holloway (Guard rep, Rookery rep down) or cover for him, which starts **A Cure for the Encampment** (an Antivenom for Hizard: Encampment and Rookery rep) | Bread, rep |
@@ -3882,7 +3912,8 @@ The Dark Days count as winter.
 **Weeks** have 7 days: Solday, Moonday, Embersday, Tidesday, Stormsday, Faeday, Starsday. They run on through the Dark Days. 1 Hearthmoon 1000 was a Moonday, and a game week starts on Solday.
 
 **Everything daily or weekly now runs on game time:**
-- once-a-day choices (`markToday`/`notDoneToday`), `oncePerDay` encounters and `dailyPick`
+- once-a-day choices (`markToday`/`notDoneToday`), `oncePerDay` encounters and `dailyPick` (and `weeklyPick`, the
+  same by the game week: `{ "type": "weeklyPick", "key", "of", "is" }`)
 - rotating shop stock, NPC daily quests, and `daily`/`weekly` quests (a weekly quest's week comes from its `doneOn` game day)
 - faction stats that rise or fall "per day/hour" (Brine Choir tide, court Suspicion)
 - ripening items (days are game days) and hired companions' contracts

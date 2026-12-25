@@ -703,7 +703,7 @@
     "icon": "💌",
     "description": "Lady Vessaline wants three invitations to her next salon delivered by hand: to Master Orrin Vale at the Palace Gates, Magister Selwyn Ash at the Magisterium Tower, and Prelate Maudra at the Temple Grounds. Each will try to learn something from the party.",
     "offerText": "\"My couriers are all spies, darling, so I'd like a stranger to carry these. Orrin, Selwyn and dear Maudra. They'll each try to pump you for gossip. Do try to be charming and say nothing.\"",
-    "completeText": "Lady Vessaline laughs delightedly at the tale of how each of them tried to wheedle the guest list out of {leader}. \"Wonderful. You must come yourself, of course.\"",
+    "completeText": "Lady Vessaline laughs delightedly at the tale of how each of them tried to wheedle the guest list out of {leader}. \"Wonderful. You must come yourself, of course. And you'll want to see the palace: I'll send word to Master Vale that you have a friend at court.\"",
     "onAccept": [
       {
         "type": "giveItem",
@@ -768,6 +768,10 @@
       {
         "type": "giveXp",
         "scale": 0.5
+      },
+      {
+        "type": "startQuest",
+        "quest": "palace_writ_of_audience"
       }
     ]
   },
@@ -1413,33 +1417,21 @@
     "category": "An Audience at the Palace",
     "conditions": [
       {
-        "type": "any",
-        "conditions": [
-          {
-            "type": "reputation",
-            "faction": "gilded_chamber",
-            "min": "friendly"
-          },
-          {
-            "type": "reputation",
-            "faction": "azure_conclave",
-            "min": "friendly"
-          },
-          {
-            "type": "reputation",
-            "faction": "radiant_order",
-            "min": "friendly"
-          },
-          {
-            "type": "quest",
-            "quest": "vessaline_invitations",
-            "status": "done"
-          }
-        ]
+        "type": "quest",
+        "quest": "vessaline_invitations",
+        "status": "done"
+      },
+      {
+        "type": "notFlag",
+        "flag": "writ_granted"
+      },
+      {
+        "type": "lacksItem",
+        "item": "writ_of_audience"
       }
     ],
-    "description": "The palace is closed to anyone without a Writ of Audience, granted by the Lord Chancellor's office to those a patron at court will vouch for. The party has such a friend now. Master Orrin Vale, at the Palace Gates, will draw up the writ, for the Chancellery's fee.",
-    "offerText": "\"A patron, I see.\" Vale makes a small, precise note. \"Very well. The Chancellery's fee is twenty-five gold. The writ admits you to the Courtyard and the offices of the court. Not the King's bedchamber, before you ask.\"",
+    "description": "Lady Vessaline has offered to vouch for the party at court. Master Orrin Vale, at the Palace Gates, will draw up a Writ of Audience on her word, for the Chancellery's fee.",
+    "offerText": "\"Lady Vessaline vouches for you.\" Vale makes a small, precise note, as if it pains him. \"Very well. The Chancellery's fee is twenty-five gold. The writ admits you to the Courtyard and the offices of the court. Not the King's bedchamber, before you ask.\"",
     "completeText": "Vale signs the writ, sands it, seals it in green wax and hands it over with two fingers. \"Do try not to embarrass whoever vouched for you.\" Captain Hollis reads it twice, slowly, and steps aside.",
     "goals": [
       {
@@ -1463,6 +1455,10 @@
       {
         "type": "giveXp",
         "scale": 0.5
+      },
+      {
+        "type": "setFlag",
+        "flag": "writ_granted"
       }
     ]
   },

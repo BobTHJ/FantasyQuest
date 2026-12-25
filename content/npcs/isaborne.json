@@ -77,6 +77,25 @@
         ],
         "text": "Rocco jerks his head at an empty booth in the back and slides a candle across. \"Take your time. Not too much time.\"",
         "next": "reseal_the_letter"
+      },
+      {
+        "label": "Ask Rocco about Lady Vessaline",
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "vessaline_inquiry",
+            "goal": 6
+          }
+        ],
+        "text": "Rocco squints at {leader}. \"Asking about my employers is bad for business.\" A pause. \"Fine. She pays me to know who's going hungry and who's about to riot. Not secrets. Not blackmail. Bread.\" He drinks. \"Most boring patron I ever had. Pays the best, mind.\"",
+        "effects": [
+          {
+            "type": "questProgress",
+            "quest": "vessaline_inquiry",
+            "goal": 6
+          }
+        ],
+        "stay": true
       }
     ]
   },
@@ -133,7 +152,8 @@
     ],
     "offersQuests": [
       "throne_gilded_chamber",
-      "palace_writ_of_audience"
+      "palace_writ_of_audience",
+      "writ_patronage_gilded_chamber"
     ],
     "choices": [
       {
@@ -167,6 +187,25 @@
           }
         ],
         "text": "Vale turns the ring to the light and his eyebrows rise. \"House Merriden's crest. They will be very glad to have this back.\" A purse arrives from the house within the hour, with a note promising that the Chamber will remember the party's honesty.",
+        "stay": true
+      },
+      {
+        "label": "Ask Master Vale about Lady Vessaline",
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "vessaline_inquiry",
+            "goal": 1
+          }
+        ],
+        "text": "Vale's lips thin. \"The Chancellor has had her watched for eleven years. She has never asked him for a single thing. It's intolerable.\" He taps his ledger. \"No debts. No favors owed. No lovers worth the name. If you find anything, the Chamber would pay handsomely. You won't.\"",
+        "effects": [
+          {
+            "type": "questProgress",
+            "quest": "vessaline_inquiry",
+            "goal": 1
+          }
+        ],
         "stay": true
       }
     ]
@@ -211,6 +250,11 @@
         "type": "basicAttack",
         "target": "myTarget"
       }
+    ],
+    "completesQuests": [
+      "writ_patronage_gilded_chamber",
+      "writ_patronage_azure_conclave",
+      "writ_patronage_radiant_order"
     ]
   },
   {
@@ -268,7 +312,29 @@
       "goldPerLevel": 20
     },
     "offersQuests": [
-      "throne_azure_conclave"
+      "throne_azure_conclave",
+      "writ_patronage_azure_conclave"
+    ],
+    "choices": [
+      {
+        "label": "Ask Magister Selwyn about Lady Vessaline",
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "vessaline_inquiry",
+            "goal": 2
+          }
+        ],
+        "text": "Selwyn smiles thinly. \"We scried her house once. Discreetly. The wards turned our mirror to frost and sent back a thank-you card.\" He sniffs. \"No magic of her own, no hidden patrons, no taste for forbidden books. She's either very clean or very good.\"",
+        "effects": [
+          {
+            "type": "questProgress",
+            "quest": "vessaline_inquiry",
+            "goal": 2
+          }
+        ],
+        "stay": true
+      }
     ]
   },
   {
@@ -320,7 +386,8 @@
       }
     ],
     "offersQuests": [
-      "throne_radiant_order"
+      "throne_radiant_order",
+      "writ_patronage_radiant_order"
     ],
     "shop": {
       "currency": "gold",
@@ -338,7 +405,28 @@
           ]
         }
       ]
-    }
+    },
+    "choices": [
+      {
+        "label": "Ask Prelate Maudra about Lady Vessaline",
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "vessaline_inquiry",
+            "goal": 3
+          }
+        ],
+        "text": "Maudra frowns. \"Vain, worldly, fond of wine and dancing.\" She hesitates. \"And she gives more to the poor than the Order does, quietly, and has never once asked for a blessing in return. I have looked for the sin in it. I can't find one.\"",
+        "effects": [
+          {
+            "type": "questProgress",
+            "quest": "vessaline_inquiry",
+            "goal": 3
+          }
+        ],
+        "stay": true
+      }
+    ]
   },
   {
     "id": "lady_vessaline",
@@ -987,7 +1075,8 @@
     },
     "offersQuests": [
       "guard_enlist",
-      "nestor_end_rat_king"
+      "nestor_end_rat_king",
+      "vessaline_inquiry"
     ],
     "completesQuests": [
       "patrol_slums",
@@ -1020,6 +1109,66 @@
       {
         "type": "basicAttack",
         "target": "myTarget"
+      }
+    ],
+    "choices": [
+      {
+        "label": "Report on Lady Vessaline",
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "vessaline_inquiry",
+            "goal": 1,
+            "done": true
+          },
+          {
+            "type": "questGoal",
+            "quest": "vessaline_inquiry",
+            "goal": 2,
+            "done": true
+          },
+          {
+            "type": "questGoal",
+            "quest": "vessaline_inquiry",
+            "goal": 3,
+            "done": true
+          },
+          {
+            "type": "questGoal",
+            "quest": "vessaline_inquiry",
+            "goal": 4,
+            "done": true
+          },
+          {
+            "type": "questGoal",
+            "quest": "vessaline_inquiry",
+            "goal": 5,
+            "done": true
+          },
+          {
+            "type": "questGoal",
+            "quest": "vessaline_inquiry",
+            "goal": 6,
+            "done": true
+          },
+          {
+            "type": "questGoal",
+            "quest": "vessaline_inquiry",
+            "goal": 7,
+            "done": true
+          },
+          {
+            "type": "questGoal",
+            "quest": "vessaline_inquiry",
+            "goal": 8
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "inquiry_conclusion"
+          }
+        ]
       }
     ]
   },
@@ -1070,6 +1219,27 @@
       {
         "type": "basicAttack",
         "target": "myTarget"
+      }
+    ],
+    "choices": [
+      {
+        "label": "Ask the Dice Man about Lady Vessaline",
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "vessaline_inquiry",
+            "goal": 4
+          }
+        ],
+        "text": "The Dice Man rolls a die across his knuckles. \"The lady? Borrowed from Nestor once, years back. Paid it early, with interest nobody asked for.\" He shrugs. \"Folk who pay early are either honest or frightening. She's both. Nestor leaves her alone.\"",
+        "effects": [
+          {
+            "type": "questProgress",
+            "quest": "vessaline_inquiry",
+            "goal": 4
+          }
+        ],
+        "stay": true
       }
     ]
   },

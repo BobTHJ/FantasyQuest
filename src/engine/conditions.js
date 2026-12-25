@@ -48,10 +48,15 @@ import { connectionOpen, connectionsOf, setTravelHooks } from './travel.js';
 import { driftOverhead, setDriftHooks } from './drift.js';
 
 /** Today's pick (0 … of-1) for a key: seeded by the day, the key and the character, so the same all day. */
-export function dailyPickOf(state, key, of, now = Date.now()) {
+export function dailyPickOf(state, key, of, now = Date.now()) { return pickOf(dayKey(now), state, key, of); }
+
+/** This game week's pick (0 … of-1) for a key, the same all week: Lady Vessaline's weekly soirée theme. */
+export function weeklyPickOf(state, key, of, now = Date.now()) { return pickOf(weekKey(now), state, key, of); }
+
+function pickOf(period, state, key, of) {
   const n = Math.max(1, Math.floor(Number(of) || 1));
   let h = 2166136261;
-  for (const ch of `${dayKey(now)}:${key}:${state.seed ?? ''}`) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); }
+  for (const ch of `${period}:${key}:${state.seed ?? ''}`) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); }
   h ^= h >>> 13; h = Math.imul(h, 0x5bd1e995); h ^= h >>> 15;
   return (h >>> 0) % n;
 }
@@ -219,6 +224,8 @@ export const conditionTypes = {
   // One of several things is "on" each day, the same all day: { "key": "ships", "of": 5, "is": 2 } is true on days
   // when today's pick (0 … of-1) for that key is 2. E.g. which ship is in port, which trader is in town.
   dailyPick: { check: (s, c) => dailyPickOf(s, c.key, c.of) === Number(c.is ?? 0) },
+  // The same for the game week: { "type": "weeklyPick", "key": "salon_theme", "of": 12, "is": 3 }.
+  weeklyPick: { check: (s, c) => weeklyPickOf(s, c.key, c.of) === Number(c.is ?? 0) },
   // The game day of the week (calendar.js): { "days": ["moonday", "faeday"] } (old keys "mon", "fri"… still work)
   // The real-world calendar date on the player's device: { "type": "realDate", "month": 12, "day": 25 } (day optional).
   // A timer set with the setTimer effect: { "type": "timer", "timer": "nestor_protection" } while it runs; "running": false once it's over (or never set).
