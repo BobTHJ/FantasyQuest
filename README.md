@@ -2238,6 +2238,15 @@ dual wielding (`isDualWielding` and `gearSheet`'s `offhandAttack` in gear.js).
   Rites are under way (flag `necro_rites_begun`, before `necromancer_defeated`). Procs can now change a faction's stat
   (`factionStat`, party side only).
 
+## Loot rarity rule
+
+Within a loot table, each step up in rarity should be about 5× less likely per item than the step below (common 1,
+uncommon 0.2, rare 0.04, epic 0.008, legendary 0.0016, relative to the table's commonest items). `/tmp/rarfix.mjs` checks
+every table against that, anchored on the median weight of the table's lowest rarity, and sets any entry more than 5×
+off its target to the target. It leaves out shop stock (`*_wares`), quest items, currency, entries with conditions and
+items a quest asks the party to gather. The first pass changed 298 weights, almost all downward (rare herbs, ores and
+fish in gathering tables, the epic patterns and recipes, boss-hoard legendaries, the new legendaries in rare treasures).
+
 ## Gear expansion (104 pieces)
 
 `content/items/gear_expansion.json` (built by `/tmp/gear100/build.py`, descriptions finished by `/tmp/gear100/desc.mjs`), new
