@@ -4465,6 +4465,8 @@ The character page's **Equipment** tab is one compact row per slot, so it fits a
   Reputation and faction-value changes (Suspicion, Exposure, Dread…) from one action show as one popup, totalled per
   faction: "Reputation: +260 City Guard, +5 Greenwood Village · Suspicion +20 (Nestor's Bandits, 20/100)". A single
   change keeps its own line; rank changes and hostility warnings still get their own popups.
+- **Tooltips on touch screens:** tapping a name, link or card opens its tooltip; tapping the same one again closes it
+  (Reputation, Inventory, the log, character sheets…), and a third tap opens it again (`tipPlacement.js`, `.tip-closed`).
 - **No jumping:** redrawing the same screen keeps its scroll positions, and the popups sit outside the page layout, so
   a button can be clicked again and again in the same place.
 

@@ -50,7 +50,35 @@ function place(owner) {
 /** Owners the pointer is over or that have focus, innermost last. */
 const activeOwners = () => [...document.querySelectorAll(':is(.has-tip, .item-chip, .gear-card):hover, :is(.has-tip, .item-chip, .gear-card):focus-within')];
 
+const tipOpen = (owner) => [...owner.querySelectorAll(POPS)].some((pop) => getComputedStyle(pop).display !== 'none');
+
+/**
+ * Touch screens: a tap opens a name's or card's tooltip (it takes focus, and the tap leaves it "hovered"); tapping the same
+ * thing again closes it. The owner gets .tip-closed (CSS hides its tooltip) and loses focus; the next tap opens it again.
+ */
+function installTapToClose() {
+  let closing = null;
+  document.addEventListener('pointerdown', (ev) => {
+    if (ev.pointerType === 'mouse') return;
+    const owner = ev.target.closest?.(OWNERS);
+    if (!owner || ev.target.closest('.stat-pop, .item-pop')) { closing = null; return; } // a tap inside the tooltip itself
+    if (owner.classList.contains('tip-closed')) { owner.classList.remove('tip-closed'); closing = null; return; }
+    closing = tipOpen(owner) ? owner : null;
+  }, true);
+  document.addEventListener('click', (ev) => {
+    const owner = closing; closing = null;
+    if (!owner || !owner.contains(ev.target)) return;
+    owner.classList.add('tip-closed');
+    if (owner.contains(document.activeElement)) document.activeElement.blur();
+  }, true);
+  // A mouse coming over it later (a laptop with a touch screen) shows it as usual.
+  document.addEventListener('pointerover', (ev) => {
+    if (ev.pointerType === 'mouse') ev.target.closest?.('.tip-closed')?.classList.remove('tip-closed');
+  });
+}
+
 export function installTipPlacement() {
+  installTapToClose();
   const on = (ev) => { const owner = ev.target.closest?.(OWNERS); if (owner) requestAnimationFrame(() => place(owner)); };
   document.addEventListener('mouseover', on);
   document.addEventListener('focusin', on);
