@@ -1559,6 +1559,10 @@ Unbound Throne**.
   Hellhounds: Death Ember goes off on 40% of deaths (1–2 +0.12/level fire to the party), Hellfire Breath is lighter, and
   the family sits at `curve` 0.8/0.75 (elites 0.5/0.45), so a pack fight lands near the targets (party hard ≈ 80%).
 
+**Elementals** (race Elemental, and the Scalding Wisp) are mob type **Elemental**, not Fae: no fae dust or fae essences;
+immune to poison, −25% earth, 50% shock and wind resistance; Essence Collecting on them finds fire and steam essences and
+ley motes (the race's own table). Ordinary wisps stay Fae.
+
 **Fiends** are a new mob type (50% fire resistance, −25% frost and light; brimstone, horns and ichor when butchered),
 with the Demon and Riftspawn races. New monster families: imps, hellhounds, the Infernal Legion, tempters, brimstone
 elementals, chain fiends, rift horrors, the Ashen Covenant, marsh and Moonwood wildlife, Thornward zealots and the fen
