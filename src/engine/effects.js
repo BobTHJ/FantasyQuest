@@ -138,6 +138,9 @@ export const effectTypes = {
         need -= 1;
       }
       trimCharges(ctx.state, e.item); // forget charges of copies that are gone
+      // Say what left the pack (encounters that hand things over: "Give her 3 herbs"), unless "quiet".
+      const taken = (e.count ?? 1) - need;
+      if (taken > 0 && !e.quiet) ctx.log(`{Party} hands over ${label(ctx.db.items[e.item], e.item)}${taken > 1 ? ` ×${taken}` : ''}.`, 'system', { kind: 'items', id: e.item, count: taken });
     },
     refs: (e) => [['items', e.item]],
   },
