@@ -76,6 +76,7 @@ import { timesReceived } from './classes.js';
 export const MAIN_ID = 'player';
 export { GAME_DAY_MS as DAY_MS } from './calendar.js'; // hired companions' contracts run in game days
 import { GAME_DAY_MS as DAY_MS } from './calendar.js';
+import { pickPortrait } from './portraits.js';
 export const DEFAULT_CONTRACT_DAYS = 3;
 export const DEFAULT_FREE_AT = 'honored';
 export const FAST_TRAVEL_EXPLORES = 5;
@@ -446,6 +447,8 @@ export function recruitStranger(ctx, e = {}) {
   const race = db.races?.[s.race];
   const pc = createCompanion(db, state, { id, name: s.name, race: s.race, gender: s.gender, icon: race?.icon ?? '🧑', level: Math.max(0, Math.floor(Number(e.level ?? 0))) });
   delete pc.template; delete pc.npc; delete pc.joinedAt; // a PC, not an NPC companion from a template
+  const portrait = pickPortrait(db, s.race, s.gender); // a random portrait for their race and gender (portraits.js)
+  if (portrait) pc.portrait = portrait;
   addCompanion(ctx, pc);
   delete state.stranger;
   ctx.log(`${pc.name} joins the party!`, 'reward');

@@ -21,6 +21,9 @@ Reference icons (match these): `public/images/monsters/wolf.svg`, `npcs/old_man.
 - **No text, letters or numbers**, no logos, no real-world symbols or brands, and nothing resembling a
   copyrighted character or game's art.
 - Faces get simple eyes with a 1-px catch-light; humanoids are drawn from the chest up.
+- **Portraits** (`content/portraits`) are the player characters' own pictures: one person of that race and gender,
+  head and shoulders, facing the viewer, as the description says. Make the three of a race and gender clearly
+  different people (hair, build, clothes, age), and keep each race recognizable (ears, tusks, scales, fur, eyes).
 
 ## Background tint by kind (dark center → near-black edge)
 | Kind | Frame | Background stops |
@@ -30,6 +33,7 @@ Reference icons (match these): `public/images/monsters/wolf.svg`, `npcs/old_man.
 | items | by rarity | neutral `#454952` `#23252b` `#111215`; uncommon+ adds a soft glow behind the subject in the rarity color (`#3fbf5a`, `#3b82f6`, `#a855f7`, `#f7931e`, `#e53935`), opacity .3–.45 |
 | actions (cards) | by type | attack `#5a2434`…, defense `#2a4a2c` `#152616` `#0a120b`, utility `#454952` `#23252b` `#111215` |
 | buffs | by kind | buff green (as defense), neutral `#5c5230`…, debuff red (as attack) |
+| portraits (player characters) | amber | `#5a4320` `#2e2210` `#160f07` |
 | classes, races, talents | amber / violet | `#5a4320` `#2e2210` `#160f07` / `#4a3266` `#251933` `#120c19` |
 | skills, pets | green | `#2a4a2c` `#152616` `#0a120b` |
 | quests, achievements | violet | `#4a3266` `#251933` `#120c19` |
@@ -54,6 +58,6 @@ the effect (a glowing aura, a poison drop, a cracked shield).
 
 ## The icon agent
 A scheduled task draws the next batch nightly:
-`node scripts/icons.mjs queue --next 40 --json` lists the entries still without an image, those shown most
-often first (battle cards, starting locations, early monsters, …). `node scripts/icons.mjs stats` shows
+`node scripts/icons.mjs queue --random 40 --json` picks 40 entries at random from all those still without an
+image. (`--next 40` lists them most-shown first instead: battle cards, starting locations, early monsters, …) `node scripts/icons.mjs stats` shows
 progress. Redraw any icon by overwriting its SVG; delete the `image` field to put it back in the queue.

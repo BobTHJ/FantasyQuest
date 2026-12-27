@@ -3,6 +3,7 @@
 import { playerSheet } from '../gear.js';
 import { derive, PLAYER_START } from './rules.js';
 import { newTu } from '../time.js';
+import { pickPortrait } from '../portraits.js';
 
 /** GENDERS a new character can choose (stored as player.gender). A race with "genderless": true has none. */
 export const GENDERS = { male: 'Male', female: 'Female' };
@@ -27,11 +28,14 @@ export function newPlayer(db, choices = {}) {
     attack: { ...PLAYER_START.attack, ...(cfg.attack ?? {}) },
   };
   const d = derive(stats);
+  const gender = race?.genderless ? null : GENDERS[choices.gender] ? choices.gender : (cfg.gender ?? null);
+  const portrait = race ? pickPortrait(db, raceId, gender) : null; // a random one for the race and gender (portraits.js)
   return {
     name: String(choices.name ?? '').trim() || cfg.name || PLAYER_START.name,
     icon: cfg.icon ?? race?.icon ?? PLAYER_START.icon,
     race: race ? raceId : null,    // see content.js linkRaces
-    gender: race?.genderless ? null : GENDERS[choices.gender] ? choices.gender : (cfg.gender ?? null),
+    gender,
+    ...(portrait ? { portrait } : {}),
     stats,
     hp: d.maxHp,
     mp: d.maxMp,

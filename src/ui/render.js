@@ -58,6 +58,7 @@ import { applyModifiers, MODIFIER_CHANCE, SECOND_MODIFIER_CHANCE, SHOP_MODIFIER_
 import { ARCANA_SKILL, carryInfo, ENCUMBRANCE_SKILL, gearStats, MATERIALS, LIMIT_SHARE } from '../engine/gearLevel.js';
 import { timeLeftText } from '../engine/ripening.js';
 import { updateTutorial, watchTutorial } from './tutorial.js';
+import { portraitImage } from '../engine/portraits.js';
 
 // Menu panels. Each only appears in the menu once the player has discovered something
 // for it, so systems stay hidden until they're found. Add new panels (spells, recipes...) here.
@@ -1466,7 +1467,7 @@ function roomStatus(game, rows) {
 function creatureCard(game, c, edit, inspect) {
   const who = c.controlled || c.companionNpc ? game.member(c.key)?.who : null;
   const portrait = c.kind === 'player'
-    ? iconForEntry('player', { name: c.name, icon: who?.icon ?? c.icon ?? game.state.player.icon }, 'player')
+    ? iconForEntry('player', { name: c.name, icon: who?.icon ?? c.icon ?? game.state.player.icon, image: portraitImage(game.db, who ?? (c.key === 'p' || !c.key ? game.state.player : null)) }, 'player')
     : c.pet && who ? icon(game.db, { kind: 'pets', id: who.template }) : icon(game.db, { kind: c.kind, id: c.id });
   const meta = c.status
     ? [c.status]
@@ -1969,7 +1970,7 @@ function behaviorsTab(game, key) {
 
 /** A character's portrait: PCs by their icon, pets by their pet entry. */
 function memberPortrait(game, m) {
-  return m.isPet ? icon(game.db, { kind: 'pets', id: m.template }) : iconForEntry('player', { name: m.name, icon: m.icon }, 'player');
+  return m.isPet ? icon(game.db, { kind: 'pets', id: m.template }) : iconForEntry('player', { name: m.name, icon: m.icon, image: portraitImage(game.db, m) }, 'player');
 }
 
 /**

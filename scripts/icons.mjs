@@ -2,6 +2,8 @@
 //
 //   node scripts/icons.mjs queue [--next 40] [--json]
 //       Entries that still have no "image", most-seen first.
+//   node scripts/icons.mjs queue --random 40 [--json]
+//       40 entries picked at random from all those still without an "image" (the nightly batch).
 //   node scripts/icons.mjs apply
 //       For every public/images/<kind>/<id>.svg whose entry has no "image" yet, sets
 //       "image": "images/<kind>/<id>.svg" on that entry (right after its "icon").
@@ -21,7 +23,7 @@ const PUBLIC = path.join(ROOT, 'public');
 // How much of the time each kind is on screen. Kinds missing here never get their own icon
 // (loot tables, tags and the like are never shown with one).
 const KIND_WEIGHT = {
-  actions: 6, locations: 5, monsters: 4, npcs: 4, items: 3, buffs: 3, races: 3, classes: 3,
+  actions: 6, portraits: 6, locations: 5, monsters: 4, npcs: 4, items: 3, buffs: 3, races: 3, classes: 3,
   companions: 3, pets: 2, skills: 2, stances: 2, objects: 2, zones: 2, factions: 1.5, quests: 1,
   achievements: 1, talents: 1, gearModifiers: 1, events: 1, encounters: 0.5,
 };
@@ -158,11 +160,16 @@ function stats() {
 
 const [cmd, ...args] = process.argv.slice(2);
 if (cmd === 'queue') {
+  const r = args.indexOf('--random');
   const i = args.indexOf('--next');
-  const n = i >= 0 ? Number(args[i + 1]) : 40;
-  const q = queue().slice(0, n);
+  let q = queue();
+  if (r >= 0) {
+    const n = Number(args[r + 1]) || 40;
+    for (let k = q.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [q[k], q[j]] = [q[j], q[k]]; } // shuffle
+    q = q.slice(0, n).sort((a, b) => a.kind.localeCompare(b.kind) || a.id.localeCompare(b.id));
+  } else q = q.slice(0, i >= 0 ? Number(args[i + 1]) : 40);
   if (args.includes('--json')) console.log(JSON.stringify(q, null, 2));
   else for (const e of q) console.log(`${String(e.score).padStart(6)}  ${e.kind}/${e.id}  ${e.emoji ?? ''} ${e.name}`);
 } else if (cmd === 'apply') apply();
 else if (cmd === 'stats') stats();
-else console.log('Usage: node scripts/icons.mjs queue [--next N] [--json] | apply | stats');
+else console.log('Usage: node scripts/icons.mjs queue [--next N | --random N] [--json] | apply | stats');

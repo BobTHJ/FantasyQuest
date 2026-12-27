@@ -3442,7 +3442,14 @@ Every entry (location, encounter, monster, NPC, item) can have:
 - `"icon": "🐺"`: an emoji shown until you have an image.
 
 Icons are drawn as SVGs in one shared style; see `docs/icon-style.md`. `node scripts/icons.mjs stats` shows how many are
-done and `node scripts/icons.mjs queue` lists what's next (most-seen first).
+done and `node scripts/icons.mjs queue` lists what's next (most-seen first). The nightly drawing task takes
+`node scripts/icons.mjs queue --random 40`: 40 picked at random from everything still undrawn.
+
+**Portraits** (`content/portraits/core.json`, `src/engine/portraits.js`): three per gender for each playable or
+unlockable race (Human, Elf, Dwarf, Halfling, Orc, Goblin, Lizardfolk, Gnoll, Moon Elf, Deep Gnome: 60 in all), each
+`{ "id": "elf_female_2", "race": "elf", "gender": "female", "description": "…" }`. A new character, and a stranger who
+joins the party, gets one at random for their race and gender (`pc.portrait`); older saves get one when loaded. The
+portrait's drawing (`"image"`) shows wherever the character's picture appears; until it is drawn, the race emoji shows.
 
 Frame colors: locations and encounters grey, monsters red, NPCs yellow, items by `"rarity"`:
 `common` (white, the default), `uncommon` (green), `rare` (blue), `epic` (purple),

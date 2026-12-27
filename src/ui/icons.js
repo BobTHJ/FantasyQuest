@@ -30,6 +30,7 @@ const KIND_STYLE = {
   skills:     { color: '#6fcf97', glyph: '📘' },
   stances:    { color: '#8cc4ff', glyph: '🔀' },
   player:     { color: '#d9a441', glyph: '🧍' },
+  portraits:  { color: '#d9a441', glyph: '🧍' }, // a PC's picture (portraits.js): framed like the player
   companions: { color: '#d9a441', glyph: '🧑' },
   pets:       { color: '#6fcf97', glyph: '🐾' },
   races:      { color: '#c49bff', glyph: '🧬' },

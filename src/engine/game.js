@@ -65,6 +65,7 @@ import { companionGearScore, companionLock, companionsVisitTrainers, primaryAttr
 import { freeUseSources, freeUsesLeft, freeUsesMax } from './freeUses.js';
 import { burnLight, lightBand, lightHere, lightOf } from './light.js';
 import { lockOdds, pathfindingBonus, trackOdds } from './partySkills.js';
+import { ensurePortraits } from './portraits.js';
 
 /** Basic discoveries: chance per Explore = Explores here since the last discovery ÷ this (398 ≈ 25 Explores on average). */
 const DISCOVERY_RAMP = 398;
@@ -1465,6 +1466,7 @@ export function createGame(db, initialState, { onChange } = {}) {
 
   function repairState() {
     if (!state.player) state.player = newPlayer(db); // saves from before combat existed
+    ensurePortraits(db, state); // characters from before portraits get a random one for their race and gender
     // "Homeward, Apprentice" was folded into "Ezroth's Missing Apprentice" (find her, then walk her home).
     const homeward = state.quests?.ezroth_apprentice_homeward;
     if (homeward) {
