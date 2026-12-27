@@ -22,6 +22,7 @@
 // It works in cards (where "then"/"else" can also hold strike/advance), procs and item uses.
 // Procs never trigger other procs, so they can't chain forever.
 
+import { changeLight, lightHere } from '../light.js';
 import { DAMAGE_TYPES, damageLabel, EFFECT_DAMAGE_TYPE, typedDamage } from './damageTypes.js';
 import { random } from '../rng.js';
 import { changeReputation } from '../reputation.js';
@@ -173,6 +174,15 @@ export const PROC_EFFECTS = {
       const n = Math.min(Math.max(0, Math.round(scaled(e, owner) * Math.max(0, 1 + Number(ctx.healingBy ?? owner?.derived?.healing ?? 0) + Number(who?.derived?.healingAbsorption ?? 0)))), who.maxHp - who.hp);
       who.hp += n;
       ctx.log(`${TheName(who)} ${verb(who, 'recover', 'recovers')} ${n} HP.`, 'proc');
+    },
+  },
+  // The party's Light in a dark zone (light.js): { "type": "partyLight", "amount": 2 } (a Lanternwright's lamp) or -3
+  // (a Gleamseeker snuffing it). Outside a Light zone it does nothing.
+  partyLight: {
+    about: "changes the party's Light in a dark zone",
+    apply(ctx, battle, owner, other, e) {
+      if (!ctx?.state || !ctx.db || !lightHere(ctx.db, ctx.state)) return;
+      changeLight(ctx, { amount: Number(e.amount ?? 0), set: e.set ?? null, why: e.why ?? '' });
     },
   },
   restoreMp: {
@@ -409,6 +419,7 @@ export function describeProc(proc, db = null) {
     if (e.type === 'damage') return `${amt} ${damageLabel(e.damageType ?? EFFECT_DAMAGE_TYPE).toLowerCase()} damage${self ? ' to self' : e.target === 'enemies' ? ' to each enemy' : ''}`;
     if (e.type === 'heal') return `heal ${amt}${other ? ' (to foe)' : ''}`;
     if (e.type === 'restoreMp') return `+${amt} MP`;
+    if (e.type === 'partyLight') return e.set != null ? `the party's Light set to ${e.set}` : `${Number(e.amount) >= 0 ? '+' : ''}${e.amount} party Light (in the dark)`;
     if (e.type === 'gainAp') return `+${amt} AP`;
     if (e.type === 'setStance') return `${e.target === 'self' ? 'enters' : 'puts the target in'} the ${db?.stances?.[e.stance]?.name ?? e.stance} stance`;
     if (e.type === 'addBuff') return `${e.target === 'other' ? 'inflicts' : 'gains'} ${buffName(e.buff)}${e.stacks > 1 ? ` ×${e.stacks}` : ''}`;

@@ -1,0 +1,3889 @@
+[
+  {
+    "id": "ud_went_round",
+    "type": "story",
+    "icon": "🔆",
+    "text": "In the lamplight the danger is plain. The party walks well round it and goes on its way: nothing lost, and nothing found.",
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "ud_stair_chalk",
+    "type": "story",
+    "icon": "🖍️",
+    "text": "The stairs go down and down, past the last Greyhelm gallery, past a goblin warren long abandoned, into rock nobody has named. At every turning {leader} stops to chalk an arrow.",
+    "choices": [
+      {
+        "label": "Chalk the turn and go on (1 TU)",
+        "text": "{Leader} chalks an arrow. The stairs go on.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_stair_rope_find",
+    "type": "storyChallenge",
+    "name": "The Creaking Rope",
+    "icon": "🪢",
+    "text": "Below the last chalk-mark, a sound: rope creaking under a weight that isn't there, in a shaft that drops off the stairs into nothing.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "ud_stair_rope_find_1",
+        "name": "Climb to the ring",
+        "label": "Climb to the ring",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "The rope is tied off on an iron ring just out of reach.",
+        "onSuccess": {
+          "text": "{Leader} hauls up to the ring. A satchel is wedged behind it, half-rotted."
+        },
+        "onFailure": {
+          "text": "{Leader} slips and swings out over the shaft, and back."
+        }
+      },
+      {
+        "id": "ud_stair_rope_find_2",
+        "name": "Read the knots",
+        "label": "Read the knots",
+        "attribute": "intelligence",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Dwarf knots. Old ones.",
+        "onSuccess": {
+          "text": "A Greyhelm expedition knot, the kind used a century ago. There's a satchel behind the ring."
+        },
+        "onFailure": {
+          "text": "The knots mean nothing, and an hour goes by."
+        }
+      },
+      {
+        "id": "ud_stair_rope_find_3",
+        "name": "Listen to the shaft",
+        "label": "Listen to the shaft",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Something is down there, far down.",
+        "onSuccess": {
+          "text": "Wind, and very far below, water. And a satchel behind the ring."
+        },
+        "onFailure": {
+          "text": "Something answers the listening, from below."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "ud_expedition_page",
+          "count": 1
+        },
+        {
+          "type": "giveXp",
+          "scale": 1
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            8,
+            14
+          ]
+        },
+        {
+          "type": "giveItem",
+          "item": "ud_expedition_page",
+          "count": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "ud_stair_glow",
+    "type": "story",
+    "icon": "🍄",
+    "text": "At the bottom of the shaft the old rope disappears into a crack, and out of the crack comes a light: soft and green, from a cluster of mushrooms that glow like coals.",
+    "choices": [
+      {
+        "label": "Pick one, carefully",
+        "text": "It comes away warm in {leader}'s hand, still glowing.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "ud_strange_glowcap",
+            "count": 1
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_stair_descent",
+    "type": "storyChallenge",
+    "name": "Down the Rope",
+    "icon": "🪢",
+    "text": "The old dwarven rope runs down a chimney in the rock, a long way past where the lamps can reach. It's held a hundred years. It only has to hold one more climb.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "ud_stair_descent_1",
+        "name": "Test every knot",
+        "label": "Test every knot",
+        "attribute": "wisdom",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Slowly. A hundred years is a long time for a rope.",
+        "onSuccess": {
+          "text": "Two knots are rotten; {leader} reties them."
+        },
+        "onFailure": {
+          "text": "A knot gives, and the whole party drops a man's height before it catches."
+        }
+      },
+      {
+        "id": "ud_stair_descent_2",
+        "name": "Climb hand over hand",
+        "label": "Climb hand over hand",
+        "attribute": "strength",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "It is a very long way down.",
+        "onSuccess": {
+          "text": "Down, and down, steady as a mine-cage."
+        },
+        "onFailure": {
+          "text": "Arms burning, {leader} slides the last stretch."
+        }
+      },
+      {
+        "id": "ud_stair_descent_3",
+        "name": "Keep the lamps lit",
+        "label": "Keep the lamps lit",
+        "attribute": "dexterity",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "A draught comes up the chimney and the flames gutter.",
+        "onSuccess": {
+          "text": "Cupped hands and a careful wick: the lamps stay lit."
+        },
+        "onFailure": {
+          "text": "A lamp gutters out, and the rest of the climb is in the dark."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        },
+        {
+          "type": "text",
+          "text": "At the bottom: a ledge, an iron ring, and a dark so big the lamps can't find the edges of it."
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            10,
+            18
+          ]
+        },
+        {
+          "type": "light",
+          "amount": -2
+        }
+      ]
+    }
+  },
+  {
+    "id": "ud_cr_dwellers",
+    "type": "battle",
+    "icon": "🦂",
+    "text": "Something skitters on the rift wall overhead, and then several somethings drop.",
+    "mobTable": [
+      "ud_chasm_dwellers"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The rift goes quiet. Far below, something that fell is still falling."
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          1,
+          8
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_cr_followed",
+    "type": "battle",
+    "icon": "👂",
+    "text": "Footsteps behind the party that stop when the party stops. Then the breathing, close, and the lamps show a face with no eyes in it.",
+    "mobTable": [
+      "ud_lightless"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "Whatever followed lies still. The dark behind feels emptier."
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          2,
+          9
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_cr_driven_up",
+    "type": "battle",
+    "icon": "🍄",
+    "text": "Glowing beetles and walking caps come scrambling up the road from the Wilds below, and something big is driving them.",
+    "mobTable": [
+      "ud_glowcap_fauna",
+      "ud_chasm_dwellers"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The stampede is over. Spores settle on everything."
+      },
+      {
+        "type": "giveItem",
+        "item": "ud_glowcap",
+        "count": 2
+      }
+    ]
+  },
+  {
+    "id": "ud_cr_moss_ledge",
+    "type": "story",
+    "icon": "🌿",
+    "text": "A wet ledge furred thick with yellow tallow-moss, the stuff the Deepkin press for lamp oil.",
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "foraging",
+        "table": "ud_cr_forage",
+        "level": 18,
+        "text": "{Leader} scrapes moss from the ledge"
+      }
+    ]
+  },
+  {
+    "id": "ud_cr_seam",
+    "type": "story",
+    "icon": "⛏️",
+    "text": "A seam of black ore showing where a slab has split from the rift wall.",
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "mining",
+        "table": "ud_cr_ore",
+        "level": 19,
+        "text": "{Leader} works the seam"
+      }
+    ]
+  },
+  {
+    "id": "ud_cr_roost",
+    "type": "story",
+    "icon": "🦇",
+    "text": "A roost of great cave bats high on the wall, the stone beneath crusted white with saltpeter. They're out hunting.",
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "herbalism",
+        "table": "ud_cr_roost",
+        "level": 18,
+        "text": "{Leader} scrapes the crust from the stone"
+      }
+    ]
+  },
+  {
+    "id": "ud_cr_crack_herbs",
+    "type": "story",
+    "icon": "🌱",
+    "text": "Pale plants growing in a crack where warm air breathes up from somewhere below.",
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "herbalism",
+        "table": "ud_cr_crack_herbs",
+        "level": 19,
+        "text": "{Leader} picks through the crack"
+      }
+    ]
+  },
+  {
+    "id": "ud_cr_dripstone",
+    "type": "story",
+    "icon": "💧",
+    "text": "A wet gallery off the road, hung with dripstone and studded with quartz where the water runs.",
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "mining",
+        "table": "ud_cr_drip",
+        "level": 20,
+        "text": "{Leader} chips at the dripstone"
+      }
+    ]
+  },
+  {
+    "id": "ud_cr_bridge",
+    "type": "storyChallenge",
+    "name": "The Swaying Bridge",
+    "icon": "🌉",
+    "text": "A Deepkin rope bridge across a side-chasm: forty paces of slats and old rope, swaying in a wind from below.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "ud_cr_bridge_spot",
+        "type": "decision",
+        "name": "Spotted in the lamplight",
+        "conditions": [
+          {
+            "type": "lightBand",
+            "bands": [
+              "bright"
+            ]
+          }
+        ],
+        "text": "The lamps are bright enough to see it coming. The party could simply go round, though it would find nothing on the way.",
+        "options": [
+          {
+            "label": "🔆 Go round it",
+            "text": "The broken slats are easy to see in the lamplight. The party takes the long way round by the wall.",
+            "next": "ud_went_round"
+          },
+          {
+            "label": "Take it on anyway"
+          }
+        ]
+      },
+      {
+        "id": "ud_cr_bridge_1",
+        "name": "Cross slowly",
+        "label": "Cross slowly",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "One slat at a time.",
+        "onSuccess": {
+          "text": "Across, with every slat tested."
+        },
+        "onFailure": {
+          "text": "A slat snaps and {leader} hangs by the side-rope."
+        }
+      },
+      {
+        "id": "ud_cr_bridge_2",
+        "name": "Retie the worst ropes",
+        "label": "Retie the worst ropes",
+        "attribute": "dexterity",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "A few knots have frayed through.",
+        "onSuccess": {
+          "text": "Sound enough, now."
+        },
+        "onFailure": {
+          "text": "The new knot slips, and the whole bridge lurches."
+        }
+      },
+      {
+        "id": "ud_cr_bridge_3",
+        "name": "Run it",
+        "label": "Run it",
+        "attribute": "constitution",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Fast is safer than slow, some say.",
+        "onSuccess": {
+          "text": "Across before the bridge knows it."
+        },
+        "onFailure": {
+          "text": "The bridge bucks like a horse."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 0.5
+        },
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": [
+            2,
+            8
+          ]
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            8,
+            14
+          ]
+        },
+        {
+          "type": "light",
+          "amount": -1
+        }
+      ]
+    }
+  },
+  {
+    "id": "ud_cr_loose_ledge",
+    "type": "storyChallenge",
+    "name": "The Crumbling Ledge",
+    "icon": "🪨",
+    "text": "The road narrows to a ledge a foot wide, and the edge of it is coming away in flakes under every step.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "ud_cr_loose_ledge_spot",
+        "type": "decision",
+        "name": "Spotted in the lamplight",
+        "conditions": [
+          {
+            "type": "lightBand",
+            "bands": [
+              "bright"
+            ]
+          }
+        ],
+        "text": "The lamps are bright enough to see it coming. The party could simply go round, though it would find nothing on the way.",
+        "options": [
+          {
+            "label": "🔆 Go round it",
+            "text": "The cracks along the edge show clearly in the lamplight. The party edges round by a higher ledge.",
+            "next": "ud_went_round"
+          },
+          {
+            "label": "Take it on anyway"
+          }
+        ]
+      },
+      {
+        "id": "ud_cr_loose_ledge_1",
+        "name": "Hug the wall",
+        "label": "Hug the wall",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Face to the stone.",
+        "onSuccess": {
+          "text": "Inch by inch, and the ledge holds."
+        },
+        "onFailure": {
+          "text": "A piece breaks away under {leader}'s heel."
+        }
+      },
+      {
+        "id": "ud_cr_loose_ledge_2",
+        "name": "Rope together",
+        "label": "Rope together",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "If one falls, the rest hold.",
+        "onSuccess": {
+          "text": "The rope takes the one slip there is."
+        },
+        "onFailure": {
+          "text": "The rope saves {leader}, and drags the next one too."
+        }
+      },
+      {
+        "id": "ud_cr_loose_ledge_3",
+        "name": "Find another way",
+        "label": "Find another way",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "There might be a ledge above.",
+        "onSuccess": {
+          "text": "A higher ledge, a scramble, and round."
+        },
+        "onFailure": {
+          "text": "The higher ledge ends in nothing."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 0.5
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            8,
+            16
+          ]
+        },
+        {
+          "type": "addBuff",
+          "buff": "ud_rift_chill",
+          "party": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "ud_cr_rope_descent",
+    "type": "storyChallenge",
+    "name": "The Short Way Down",
+    "icon": "🪢",
+    "text": "A frayed Deepkin line hangs down the rift wall to the next stretch of road. It would save an hour of switchbacks, if it holds.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "ud_cr_rope_descent_1",
+        "name": "Climb down",
+        "label": "Climb down",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Hand over hand.",
+        "onSuccess": {
+          "text": "Down in minutes."
+        },
+        "onFailure": {
+          "text": "The line burns {leader}'s hands."
+        }
+      },
+      {
+        "id": "ud_cr_rope_descent_2",
+        "name": "Keep a lamp on the line",
+        "label": "Keep a lamp on the line",
+        "attribute": "dexterity",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "One hand for the rope, one for the light.",
+        "onSuccess": {
+          "text": "The lamp shows every frayed strand in time."
+        },
+        "onFailure": {
+          "text": "The lamp swings and gutters."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 0.5
+        },
+        {
+          "type": "random",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "Halfway down, a ledge with a dead climber's pack.",
+              "effects": [
+                {
+                  "type": "giveItem",
+                  "item": "gold",
+                  "count": [
+                    3,
+                    10
+                  ]
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "effects": []
+            }
+          ]
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            6,
+            12
+          ]
+        },
+        {
+          "type": "light",
+          "amount": -1
+        }
+      ]
+    }
+  },
+  {
+    "id": "ud_cr_whisper",
+    "type": "story",
+    "icon": "🕳️",
+    "text": "The road passes a place where the rift is so deep that sound goes down into it and never comes back.",
+    "choices": [
+      {
+        "label": "Shout into the rift",
+        "text": "The shout goes down and down. Something, very far below, shouts back.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "effects": []
+              },
+              {
+                "weight": 1,
+                "text": "And something closer heard it too.",
+                "effects": [
+                  {
+                    "type": "startEncounter",
+                    "encounter": "ud_cr_dwellers"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Drop a lit glowcap and watch it fall",
+        "text": "It falls a very long time, a green spark going down, until it's gone.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "ud_glowcap",
+            "count": 1
+          },
+          {
+            "type": "addBuff",
+            "buff": "ud_steady_nerves",
+            "party": true
+          }
+        ],
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "ud_glowcap"
+          }
+        ]
+      },
+      {
+        "label": "Walk on, quietly"
+      }
+    ]
+  },
+  {
+    "id": "ud_cr_marker",
+    "type": "story",
+    "icon": "🗿",
+    "text": "A Greyhelm route-marker, a century old: a carved stone arrow pointing down the rift, with a tally of marks beside it.",
+    "choices": [
+      {
+        "label": "Read the tally",
+        "text": "Seventeen marks, then sixteen, then twelve. Each counted at a marker, going down.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Chalk a fresh arrow beside it",
+        "text": "For whoever comes next.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "greyhelm_dwarves",
+            "amount": 20
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ],
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "greyhelm_chalk"
+          }
+        ]
+      },
+      {
+        "label": "Walk on"
+      }
+    ]
+  },
+  {
+    "id": "ud_cr_peddler",
+    "type": "story",
+    "icon": "🎒",
+    "text": "A small grey figure with huge dark eyes is sitting on a pack beside the road, as still as the rock, and would have been missed if not for the pipe she's smoking. A Deepkin. \"Oil,\" she says, without getting up. \"You'll be wanting oil. Everyone wants oil.\"",
+    "choices": [
+      {
+        "label": "Trade with her"
+      },
+      {
+        "label": "Walk on"
+      }
+    ],
+    "npc": "ud_nib_peddler"
+  },
+  {
+    "id": "ud_cr_camp",
+    "type": "story",
+    "icon": "⛺",
+    "text": "A dry alcove cut into the rift wall by someone long ago, with a ring of blackened stones and an iron hook for a lamp.",
+    "choices": [
+      {
+        "label": "Make camp (2 TU)",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 2
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 4,
+                "text": "{Party} sleeps in shifts, lamp shuttered low, and wakes rested.",
+                "effects": [
+                  {
+                    "type": "heal",
+                    "fraction": 0.6
+                  },
+                  {
+                    "type": "addBuff",
+                    "buff": "ud_slept_below",
+                    "party": true
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "Something finds the camp in the dark.",
+                "effects": [
+                  {
+                    "type": "heal",
+                    "fraction": 0.3
+                  },
+                  {
+                    "type": "startEncounter",
+                    "encounter": "ud_cr_night"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "A short rest with the lamp out",
+        "text": "{Party} sits in the pitch dark a while, listening, saving oil.",
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 0.2
+          }
+        ]
+      },
+      {
+        "label": "Keep moving"
+      }
+    ]
+  },
+  {
+    "id": "ud_cr_gleam",
+    "type": "battle",
+    "icon": "👁️",
+    "text": "Lights in the dark ahead that aren't lamps: eyes, huge ones, drifting closer, drawn by the party's own light.",
+    "mobTable": [
+      "ud_gleamseekers"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The eyes go dark one by one."
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          10,
+          20
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_cr_old_cart",
+    "type": "story",
+    "icon": "🛒",
+    "text": "A Greyhelm ore-cart a hundred years old, tipped over against the wall, its load spilled and rusted together.",
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "archaeology",
+        "table": "ud_dwarf_salvage",
+        "level": 20,
+        "text": "{Leader} digs through the old cart"
+      }
+    ]
+  },
+  {
+    "id": "ud_cr_silk_line",
+    "type": "story",
+    "icon": "🕸️",
+    "text": "Grey ropes of spider-silk strung across a side-gap, abandoned, still strong.",
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "foraging",
+        "table": "ud_ropesilk_drop",
+        "level": 21,
+        "text": "{Leader} cuts down a length of silk"
+      }
+    ]
+  },
+  {
+    "id": "ud_cr_rockfall",
+    "type": "storyChallenge",
+    "name": "Rockfall",
+    "icon": "🪨",
+    "text": "A rumble overhead, and stones begin to come down the rift wall onto the road, then bigger ones.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "ud_cr_rockfall_spot",
+        "type": "decision",
+        "name": "Spotted in the lamplight",
+        "conditions": [
+          {
+            "type": "lightBand",
+            "bands": [
+              "bright"
+            ]
+          }
+        ],
+        "text": "The lamps are bright enough to see it coming. The party could simply go round, though it would find nothing on the way.",
+        "options": [
+          {
+            "label": "🔆 Go round it",
+            "text": "In the lamplight, the loose stones above the road show clearly. The party hurries past before they come down.",
+            "next": "ud_went_round"
+          },
+          {
+            "label": "Take it on anyway"
+          }
+        ]
+      },
+      {
+        "id": "ud_cr_rockfall_1",
+        "name": "Run for it",
+        "label": "Run for it",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Out from under before the big ones come.",
+        "onSuccess": {
+          "text": "Clear, with dust in every mouth."
+        },
+        "onFailure": {
+          "text": "A rock clips {leader} hard."
+        }
+      },
+      {
+        "id": "ud_cr_rockfall_2",
+        "name": "Shelter under the overhang",
+        "label": "Shelter under the overhang",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "There's a lip of rock ahead.",
+        "onSuccess": {
+          "text": "The rocks go past, outside."
+        },
+        "onFailure": {
+          "text": "The overhang is less of an overhang than it looked."
+        }
+      },
+      {
+        "id": "ud_cr_rockfall_3",
+        "name": "Shield the others",
+        "label": "Shield the others",
+        "attribute": "constitution",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Someone has to take it.",
+        "onSuccess": {
+          "text": "A shield, a back, and a lot of bruises, but nobody badly hurt."
+        },
+        "onFailure": {
+          "text": "Everyone is hurt."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        },
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": [
+            10,
+            20
+          ]
+        },
+        {
+          "type": "giveItem",
+          "item": "ud_deep_iron_ore",
+          "count": 2
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            12,
+            22
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "ud_cr_wind",
+    "type": "storyChallenge",
+    "name": "The Chasm Wind",
+    "icon": "💨",
+    "text": "A gust comes roaring up out of the rift, cold and wet, and every flame in the party leans flat.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "ud_cr_wind_spot",
+        "type": "decision",
+        "name": "Spotted in the lamplight",
+        "conditions": [
+          {
+            "type": "lightBand",
+            "bands": [
+              "bright"
+            ]
+          }
+        ],
+        "text": "The lamps are bright enough to see it coming. The party could simply go round, though it would find nothing on the way.",
+        "options": [
+          {
+            "label": "🔆 Go round it",
+            "text": "The lamplight shows the spray coming up the rift ahead. The party ducks into a side passage until it's gone.",
+            "next": "ud_went_round"
+          },
+          {
+            "label": "Take it on anyway"
+          }
+        ]
+      },
+      {
+        "id": "ud_cr_wind_1",
+        "name": "Shield the lamps",
+        "label": "Shield the lamps",
+        "attribute": "dexterity",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Cupped hands, bodies round the light.",
+        "onSuccess": {
+          "text": "The flames dip, and come back."
+        },
+        "onFailure": {
+          "text": "The lamps go out."
+        }
+      },
+      {
+        "id": "ud_cr_wind_2",
+        "name": "Get off the road",
+        "label": "Get off the road",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "A crack in the wall, just big enough.",
+        "onSuccess": {
+          "text": "Into the crack until it passes."
+        },
+        "onFailure": {
+          "text": "The crack funnels the wind straight in."
+        }
+      },
+      {
+        "id": "ud_cr_wind_3",
+        "name": "Stand fast",
+        "label": "Stand fast",
+        "attribute": "constitution",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "It will pass.",
+        "onSuccess": {
+          "text": "It passes."
+        },
+        "onFailure": {
+          "text": "It passes, eventually, and everyone is soaked."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        },
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": [
+            10,
+            20
+          ]
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "light",
+          "amount": -3
+        },
+        {
+          "type": "addBuff",
+          "buff": "ud_rift_chill",
+          "party": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "ud_cr_fallen_cart",
+    "type": "storyChallenge",
+    "name": "The Fallen Cart",
+    "icon": "🛒",
+    "text": "A Deepkin hand-cart has gone over the edge and stuck on a ledge twenty feet down, its load still lashed on.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "ud_cr_fallen_cart_1",
+        "name": "Climb down to it",
+        "label": "Climb down to it",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "There are handholds, mostly.",
+        "onSuccess": {
+          "text": "Down to the ledge."
+        },
+        "onFailure": {
+          "text": "The handholds run out."
+        }
+      },
+      {
+        "id": "ud_cr_fallen_cart_2",
+        "name": "Haul it up",
+        "label": "Haul it up",
+        "attribute": "strength",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "It's heavy.",
+        "onSuccess": {
+          "text": "Up it comes, wheels spinning."
+        },
+        "onFailure": {
+          "text": "The rope slips and the cart drops further."
+        }
+      },
+      {
+        "id": "ud_cr_fallen_cart_3",
+        "name": "Unlash the load",
+        "label": "Unlash the load",
+        "attribute": "dexterity",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Or just bring up what's in it.",
+        "onSuccess": {
+          "text": "Bundle by bundle, the load comes up."
+        },
+        "onFailure": {
+          "text": "A bundle goes down into the dark."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        },
+        {
+          "type": "giveItem",
+          "item": "ud_lamp_oil",
+          "count": 2
+        },
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": [
+            10,
+            20
+          ]
+        },
+        {
+          "type": "random",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "The cart bears a Deepkin mark. Returned, it would earn some trust.",
+              "effects": [
+                {
+                  "type": "reputation",
+                  "faction": "deepkin",
+                  "amount": 60
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "effects": [
+                {
+                  "type": "giveItem",
+                  "item": "ud_tallow_moss",
+                  "count": 4
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            10,
+            18
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "ud_cr_echo_gallery",
+    "type": "storyChallenge",
+    "name": "The Echoing Gallery",
+    "icon": "🔊",
+    "text": "The road runs into a gallery where every sound comes back from twenty directions. Somewhere in here the way goes on, and somewhere in here something is listening to the echoes too.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "ud_cr_echo_gallery_1",
+        "name": "Follow the draught",
+        "label": "Follow the draught",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Moving air means a way out.",
+        "onSuccess": {
+          "text": "A breath of air on the cheek, and the way on."
+        },
+        "onFailure": {
+          "text": "The draught leads in a circle."
+        }
+      },
+      {
+        "id": "ud_cr_echo_gallery_2",
+        "name": "Walk in silence",
+        "label": "Walk in silence",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Every footstep echoes.",
+        "onSuccess": {
+          "text": "Through, without a sound."
+        },
+        "onFailure": {
+          "text": "A dropped pebble rings out like a bell."
+        }
+      },
+      {
+        "id": "ud_cr_echo_gallery_3",
+        "name": "Map the echoes",
+        "label": "Map the echoes",
+        "attribute": "intelligence",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "The echoes have a shape.",
+        "onSuccess": {
+          "text": "The shape of the gallery comes clear, and the way through."
+        },
+        "onFailure": {
+          "text": "The echoes lie."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        },
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": [
+            10,
+            18
+          ]
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "startEncounter",
+          "encounter": "ud_cr_followed"
+        }
+      ]
+    }
+  },
+  {
+    "id": "ud_cr_bones",
+    "type": "story",
+    "icon": "🦴",
+    "text": "A skeleton in old Greyhelm mail sits against the rift wall with its pack on its knees, as if it stopped for a rest and never got up.",
+    "choices": [
+      {
+        "label": "Search the pack",
+        "text": "A tin of hardtack turned to stone, a good knife, a few coins and a letter, unsent.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": [
+              10,
+              20
+            ]
+          },
+          {
+            "type": "giveItem",
+            "item": "ud_expedition_page",
+            "count": 1
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ],
+        "conditions": [
+          {
+            "type": "not",
+            "conditions": [
+              {
+                "type": "quest",
+                "quest": "ud_expedition_rope",
+                "status": "done"
+              }
+            ]
+          },
+          {
+            "type": "lacksItem",
+            "item": "ud_expedition_page"
+          }
+        ]
+      },
+      {
+        "label": "Search the pack",
+        "text": "A good knife, a few coins, and a letter to someone in Greyhelm Hold that will never be read now.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": [
+              10,
+              20
+            ]
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          },
+          {
+            "type": "reputation",
+            "faction": "greyhelm_dwarves",
+            "amount": 40
+          }
+        ],
+        "conditions": [
+          {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "quest",
+                "quest": "ud_expedition_rope",
+                "status": "done"
+              },
+              {
+                "type": "hasItem",
+                "item": "ud_expedition_page"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Lay the bones out properly",
+        "text": "{Party} straightens the old dwarf's bones and folds his hands on his axe. It takes an hour. It feels right.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "greyhelm_dwarves",
+            "amount": 60
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Leave him in peace"
+      }
+    ]
+  },
+  {
+    "id": "ud_cr_patrol",
+    "type": "story",
+    "icon": "🫥",
+    "text": "The lamps catch a flicker of movement on a ledge above: small grey figures, a dozen of them, freezing into the rock. A Deepkin patrol, trying very hard not to be seen.",
+    "choices": [
+      {
+        "label": "Stay still and let them pass",
+        "text": "Nobody moves. After a long while the figures slip away into the dark, and one of them, at the end, raises a hand.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "deepkin",
+            "amount": 60
+          },
+          {
+            "type": "addBuff",
+            "buff": "ud_steady_nerves",
+            "party": true
+          }
+        ]
+      },
+      {
+        "label": "Call out to them",
+        "text": "The figures vanish at once. A moment later one reappears, close, very annoyed. \"If we can hear you, so can everything else.\" But it shows {leader} a shortcut before it goes.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "deepkin",
+            "amount": -20
+          },
+          {
+            "type": "giveXp",
+            "scale": 1
+          }
+        ]
+      },
+      {
+        "label": "Shutter the lamps so they feel safer",
+        "text": "In the dark the figures come close enough to touch, sniff, and go. Someone leaves a flask of oil on a rock.",
+        "effects": [
+          {
+            "type": "light",
+            "amount": -2
+          },
+          {
+            "type": "reputation",
+            "faction": "deepkin",
+            "amount": 40
+          },
+          {
+            "type": "giveItem",
+            "item": "ud_lamp_oil",
+            "count": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_cr_niche",
+    "type": "story",
+    "icon": "🗄️",
+    "text": "A square niche cut into the rift wall behind a loose slab, the way the Greyhelm stored supplies on long digs.",
+    "choices": [
+      {
+        "label": "Dig it out (1 TU)",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "ud_cr_cache"
+                  },
+                  {
+                    "type": "giveItem",
+                    "item": "gold",
+                    "count": [
+                      10,
+                      25
+                    ]
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "The slab slides as it's pulled and catches a hand.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      8,
+                      16
+                    ]
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "ud_cr_cache"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave it be"
+      }
+    ]
+  },
+  {
+    "id": "ud_cr_lightglass",
+    "type": "story",
+    "icon": "💠",
+    "text": "A vein of clear crystal in the rift wall that drinks the lamplight and glows faintly after the lamp moves on: lightglass.",
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "mining",
+        "table": "ud_lightglass_vein",
+        "level": 22,
+        "text": "{Leader} carefully cuts the crystal free"
+      }
+    ]
+  },
+  {
+    "id": "ud_cr_updraft",
+    "type": "storyChallenge",
+    "name": "The Rift Breathes",
+    "icon": "🌬️",
+    "text": "A hot wind comes up from the very bottom of the rift, steady and strong enough to lean on, and it smells of sulphur and stone and something alive.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "ud_cr_updraft_spot",
+        "type": "decision",
+        "name": "Spotted in the lamplight",
+        "conditions": [
+          {
+            "type": "lightBand",
+            "bands": [
+              "bright"
+            ]
+          }
+        ],
+        "text": "The lamps are bright enough to see it coming. The party could simply go round, though it would find nothing on the way.",
+        "options": [
+          {
+            "label": "🔆 Go round it",
+            "text": "The lamplight shows the heat-shimmer coming up the rift. The party gets off the road until it has passed.",
+            "next": "ud_went_round"
+          },
+          {
+            "label": "Take it on anyway"
+          }
+        ]
+      },
+      {
+        "id": "ud_cr_updraft_1",
+        "name": "Ride it down the wall",
+        "label": "Ride it down the wall",
+        "attribute": "agility",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Lean out, and let the wind hold the weight.",
+        "onSuccess": {
+          "text": "Down a hundred feet in a breath, onto a ledge nobody has stood on in centuries."
+        },
+        "onFailure": {
+          "text": "The wind drops, and so does {leader}."
+        }
+      },
+      {
+        "id": "ud_cr_updraft_2",
+        "name": "Read where it comes from",
+        "label": "Read where it comes from",
+        "attribute": "wisdom",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "It breathes. Like a sleeper.",
+        "onSuccess": {
+          "text": "In, and out. Slow. Very big. The party listens until it understands, and wishes it didn't."
+        },
+        "onFailure": {
+          "text": "Only wind, and a headache."
+        }
+      },
+      {
+        "id": "ud_cr_updraft_3",
+        "name": "Shelter and wait",
+        "label": "Shelter and wait",
+        "attribute": "constitution",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "It will stop.",
+        "onSuccess": {
+          "text": "It stops."
+        },
+        "onFailure": {
+          "text": "It stops, but not before the lamps are guttering."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 2
+        },
+        {
+          "type": "rollLoot",
+          "table": "ud_porter_pack"
+        },
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": [
+            25,
+            45
+          ]
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            14,
+            24
+          ]
+        },
+        {
+          "type": "light",
+          "amount": -3
+        }
+      ]
+    }
+  },
+  {
+    "id": "ud_cr_far_ledge",
+    "type": "storyChallenge",
+    "name": "The Ledge Across the Rift",
+    "icon": "🧗",
+    "text": "Straight across the rift, where the lamps can just reach, a ledge with a dwarven door cut into the rock. The only way over is a single cable, old and black.",
+    "goal": {
+      "successes": 3,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "ud_cr_far_ledge_1",
+        "name": "Hand over hand on the cable",
+        "label": "Hand over hand on the cable",
+        "attribute": "strength",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "A long way, with nothing below.",
+        "onSuccess": {
+          "text": "Across, arms shaking."
+        },
+        "onFailure": {
+          "text": "Halfway, the cable sags."
+        }
+      },
+      {
+        "id": "ud_cr_far_ledge_2",
+        "name": "Send the lightest first with a line",
+        "label": "Send the lightest first with a line",
+        "attribute": "dexterity",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "One crossing, then a proper rope.",
+        "onSuccess": {
+          "text": "A rope rigged, and everyone over."
+        },
+        "onFailure": {
+          "text": "The line tangles."
+        }
+      },
+      {
+        "id": "ud_cr_far_ledge_3",
+        "name": "Open the door",
+        "label": "Open the door",
+        "attribute": "intelligence",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Dwarven work: there's a trick to it.",
+        "onSuccess": {
+          "text": "Click. The door swings in on a sealed storeroom."
+        },
+        "onFailure": {
+          "text": "The trick has a trick."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 2
+        },
+        {
+          "type": "rollLoot",
+          "table": "ud_gw_old_camp"
+        },
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": [
+            30,
+            50
+          ]
+        },
+        {
+          "type": "reputation",
+          "faction": "greyhelm_dwarves",
+          "amount": 100
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            14,
+            24
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "ud_cr_porter",
+    "type": "story",
+    "icon": "🎒",
+    "text": "A Deepkin porter's pack, wedged in a crack where it fell from the road above. Nobody came back for it.",
+    "choices": [
+      {
+        "label": "Dig it out (1 TU)",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "ud_porter_pack"
+                  },
+                  {
+                    "type": "giveItem",
+                    "item": "gold",
+                    "count": [
+                      25,
+                      45
+                    ]
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "The crack is a nest, and its owner is home.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      8,
+                      16
+                    ]
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "ud_porter_pack"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave it be"
+      }
+    ]
+  },
+  {
+    "id": "ud_cr_phosphor",
+    "type": "story",
+    "icon": "✨",
+    "text": "A pool in a hollow of the rift wall, filled not with water but with a thick, softly glowing paste: a phosphor pool, lighting the whole ledge green-white.",
+    "choices": [
+      {
+        "label": "Refill the lamps from it",
+        "text": "A dab of phosphor in every lamp, and they burn bright and clean.",
+        "effects": [
+          {
+            "type": "light",
+            "amount": 5
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Skim phosphor to carry (1 TU)",
+        "text": "Jars of it, carefully sealed. It will keep.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "giveItem",
+            "item": "ud_rift_phosphor",
+            "count": 3
+          }
+        ]
+      },
+      {
+        "label": "Leave it to light the road",
+        "text": "Some Deepkin porter will be glad of it.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "deepkin",
+            "amount": 100
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_cr_eyes",
+    "type": "story",
+    "icon": "👀",
+    "text": "In the pitch dark something very large shifts on the rift wall just above the party, close enough to hear it breathing through holes that aren't a nose. It hasn't noticed them. Yet.",
+    "choices": [
+      {
+        "label": "Freeze",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "text": "It moves on. Very slowly, the breathing goes away.",
+                "effects": [
+                  {
+                    "type": "giveXp",
+                    "scale": 1.5
+                  },
+                  {
+                    "type": "addBuff",
+                    "buff": "ud_steady_nerves",
+                    "party": true
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "It stops. It listens. It comes down.",
+                "effects": [
+                  {
+                    "type": "startEncounter",
+                    "encounter": "ud_cr_listener"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Light everything at once",
+        "text": "A blaze of light and it shrieks, a sound like tearing iron, and flees up into the dark. It will remember them.",
+        "effects": [
+          {
+            "type": "light",
+            "amount": 3
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_cr_listener",
+    "type": "battle",
+    "icon": "👂",
+    "text": "It comes down the wall headfirst, all ears and arms: the thing the Deepkin call the Listener.",
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "It falls back into the dark. The Deepkin will want to hear about this."
+      },
+      {
+        "type": "reputation",
+        "faction": "deepkin",
+        "amount": 150
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          30,
+          50
+        ]
+      }
+    ],
+    "fixed": true,
+    "monsters": [
+      {
+        "id": "ud_listener",
+        "count": 1
+      },
+      {
+        "id": "ud_eyeless_hound",
+        "count": 1
+      }
+    ],
+    "noLightTable": true
+  },
+  {
+    "id": "ud_cr_dark_cache",
+    "type": "story",
+    "icon": "🫥",
+    "text": "Only in the true dark does it show: a faint mark on the wall that glows the way Deepkin paint does, over a hidden hollow.",
+    "choices": [
+      {
+        "label": "Dig it out (1 TU)",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "ud_cr_cache"
+                  },
+                  {
+                    "type": "giveItem",
+                    "item": "gold",
+                    "count": [
+                      10,
+                      25
+                    ]
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "Something else found it first, and is still inside.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      8,
+                      16
+                    ]
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "ud_cr_cache"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave it be"
+      }
+    ]
+  },
+  {
+    "id": "ud_cr_night",
+    "type": "battle",
+    "icon": "🦇",
+    "text": "In the night, shrieking in the dark, the bats find the camp.",
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The rest of the night is quiet."
+      }
+    ],
+    "fixed": true,
+    "monsters": [
+      {
+        "id": "ud_cave_bat",
+        "count": 3
+      }
+    ]
+  },
+  {
+    "id": "ud_path_glowcap_wilds",
+    "type": "path",
+    "to": "ud_glowcap_wilds",
+    "text": "Far below the road, the dark is broken by a soft green glow that stretches for miles. A switchback stair leads down toward it: the Glowcap Wilds."
+  },
+  {
+    "id": "ud_gw_fauna",
+    "type": "battle",
+    "icon": "🍄",
+    "text": "The caps around the party begin to move: walking mushrooms, glowing beetles, and something hanging from a stalk on a thread of light.",
+    "mobTable": [
+      "ud_glowcap_fauna"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "Spores drift down and settle. The Wilds go back to glowing."
+      },
+      {
+        "type": "giveItem",
+        "item": "ud_glowcap",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "ud_gw_stalked",
+    "type": "battle",
+    "icon": "🐆",
+    "text": "Something big is hunting the grazers through the stalks, and decides the party is easier.",
+    "mobTable": [
+      "ud_chasm_dwellers",
+      "ud_glowcap_fauna"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The hunter is down, and the grazers come creeping back."
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          2,
+          8
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_gw_moths",
+    "type": "battle",
+    "icon": "🦋",
+    "text": "The Wilds are bright, and bright things draw the gleam-hungry: white wings and great eyes come drifting through the caps toward the party.",
+    "mobTable": [
+      "ud_gleamseekers"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The last moth falls, dust glittering."
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          2,
+          9
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_gw_caps",
+    "type": "story",
+    "icon": "🍄",
+    "text": "A grove of glowcaps of every size, from buttons to parasols, lighting the dark green.",
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "foraging",
+        "table": "ud_gw_glowcaps",
+        "level": 18,
+        "text": "{Leader} picks the best of the caps"
+      }
+    ]
+  },
+  {
+    "id": "ud_gw_herbs",
+    "type": "story",
+    "icon": "🌿",
+    "text": "A soft bank of moss and creeping fungus under the big caps, thick with spores.",
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "herbalism",
+        "table": "ud_gw_herbs",
+        "level": 19,
+        "text": "{Leader} gathers from the bank"
+      }
+    ]
+  },
+  {
+    "id": "ud_gw_pool",
+    "type": "story",
+    "icon": "🎣",
+    "text": "A still black pool among the stalks, with pale shapes moving slowly in it.",
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "fishing",
+        "table": "ud_gw_pool",
+        "level": 18,
+        "text": "{Leader} fishes the pool"
+      }
+    ]
+  },
+  {
+    "id": "ud_gw_fallen_stalk",
+    "type": "story",
+    "icon": "🪓",
+    "text": "A giant glowcap has fallen, its stalk as thick as an oak, still glowing faintly along its length.",
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "lumberjacking",
+        "table": "ud_gw_stalks",
+        "level": 19,
+        "text": "{Leader} cuts into the stalk"
+      }
+    ]
+  },
+  {
+    "id": "ud_gw_root_rock",
+    "type": "story",
+    "icon": "⛏️",
+    "text": "Where the cap roots have split the cavern floor, a seam of ore shows through.",
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "mining",
+        "table": "ud_gw_ore",
+        "level": 20,
+        "text": "{Leader} works the split rock"
+      }
+    ]
+  },
+  {
+    "id": "ud_gw_puffball",
+    "type": "storyChallenge",
+    "name": "The Puffball Field",
+    "icon": "💨",
+    "text": "A field of fat white puffballs lies across the way, each as big as a barrel. One touch and they burst.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "ud_gw_puffball_spot",
+        "type": "decision",
+        "name": "Spotted in the lamplight",
+        "conditions": [
+          {
+            "type": "lightBand",
+            "bands": [
+              "bright"
+            ]
+          }
+        ],
+        "text": "The lamps are bright enough to see it coming. The party could simply go round, though it would find nothing on the way.",
+        "options": [
+          {
+            "label": "🔆 Go round it",
+            "text": "In the lamplight the puffballs are easy to see. The party goes round the edge of the field.",
+            "next": "ud_went_round"
+          },
+          {
+            "label": "Take it on anyway"
+          }
+        ]
+      },
+      {
+        "id": "ud_gw_puffball_1",
+        "name": "Step between them",
+        "label": "Step between them",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Very carefully.",
+        "onSuccess": {
+          "text": "Through without a puff."
+        },
+        "onFailure": {
+          "text": "A heel catches one. Then all of them go."
+        }
+      },
+      {
+        "id": "ud_gw_puffball_2",
+        "name": "Burst them from a distance",
+        "label": "Burst them from a distance",
+        "attribute": "dexterity",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "A thrown stone, and stand well back.",
+        "onSuccess": {
+          "text": "Pop, pop, pop, and the cloud settles before the party walks through."
+        },
+        "onFailure": {
+          "text": "The cloud drifts the wrong way."
+        }
+      },
+      {
+        "id": "ud_gw_puffball_3",
+        "name": "Hold breath and run",
+        "label": "Hold breath and run",
+        "attribute": "constitution",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Deep breath.",
+        "onSuccess": {
+          "text": "Out the other side, lungs bursting, but clean."
+        },
+        "onFailure": {
+          "text": "Not quite deep enough."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 0.5
+        },
+        {
+          "type": "giveItem",
+          "item": "ud_spore_dust",
+          "count": 2
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "addBuff",
+          "buff": "ud_spore_sick",
+          "party": true
+        },
+        {
+          "type": "hurt",
+          "amount": [
+            4,
+            8
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "ud_gw_soft_ground",
+    "type": "storyChallenge",
+    "name": "The Soft Ground",
+    "icon": "🫧",
+    "text": "The floor of the Wilds goes soft underfoot: a mat of fungus over a hollow, and it's giving.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "ud_gw_soft_ground_spot",
+        "type": "decision",
+        "name": "Spotted in the lamplight",
+        "conditions": [
+          {
+            "type": "lightBand",
+            "bands": [
+              "bright"
+            ]
+          }
+        ],
+        "text": "The lamps are bright enough to see it coming. The party could simply go round, though it would find nothing on the way.",
+        "options": [
+          {
+            "label": "🔆 Go round it",
+            "text": "The sag in the glowing mat is plain to see in good light. The party walks round by the stalks.",
+            "next": "ud_went_round"
+          },
+          {
+            "label": "Take it on anyway"
+          }
+        ]
+      },
+      {
+        "id": "ud_gw_soft_ground_1",
+        "name": "Spread out and go light",
+        "label": "Spread out and go light",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Not too close together.",
+        "onSuccess": {
+          "text": "Across, the mat sighing underfoot."
+        },
+        "onFailure": {
+          "text": "The mat tears, and {leader} drops waist-deep in slime."
+        }
+      },
+      {
+        "id": "ud_gw_soft_ground_2",
+        "name": "Test with a staff",
+        "label": "Test with a staff",
+        "attribute": "wisdom",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Prod ahead, every step.",
+        "onSuccess": {
+          "text": "The staff finds the firm places."
+        },
+        "onFailure": {
+          "text": "The staff goes in, and so does {leader}."
+        }
+      },
+      {
+        "id": "ud_gw_soft_ground_3",
+        "name": "Go round by the stalks",
+        "label": "Go round by the stalks",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "The ground is firm near the big roots.",
+        "onSuccess": {
+          "text": "Root to root, dry-footed."
+        },
+        "onFailure": {
+          "text": "The roots are slick."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 0.5
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            6,
+            12
+          ]
+        },
+        {
+          "type": "light",
+          "amount": -1
+        }
+      ]
+    }
+  },
+  {
+    "id": "ud_gw_cap_climb",
+    "type": "storyChallenge",
+    "name": "Climb a Giant Cap",
+    "icon": "🍄",
+    "text": "A glowcap as tall as a tower, with ledges of shelf fungus up its stalk. From the top the whole Wilds would be laid out like a map.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "ud_gw_cap_climb_1",
+        "name": "Climb the shelves",
+        "label": "Climb the shelves",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "They hold, mostly.",
+        "onSuccess": {
+          "text": "Up, shelf by shelf."
+        },
+        "onFailure": {
+          "text": "A shelf snaps off."
+        }
+      },
+      {
+        "id": "ud_gw_cap_climb_2",
+        "name": "Look out from the top",
+        "label": "Look out from the top",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Miles of green light.",
+        "onSuccess": {
+          "text": "The paths of the Wilds, plain as lines on a map."
+        },
+        "onFailure": {
+          "text": "Glare, and nothing else."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 0.5
+        },
+        {
+          "type": "addBuff",
+          "buff": "ud_glow_dusted",
+          "party": true
+        },
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": [
+            1,
+            6
+          ]
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            6,
+            12
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "ud_gw_spore_drift",
+    "type": "story",
+    "icon": "🌫️",
+    "text": "A slow cloud of glowing spores drifts through the stalks, lighting everything it touches.",
+    "choices": [
+      {
+        "label": "Hold breath and harvest it",
+        "text": "Cupped jars and a lot of coughing.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "ud_spore_dust",
+            "count": 2
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 2,
+                "effects": []
+              },
+              {
+                "weight": 1,
+                "text": "Not quite enough breath held.",
+                "effects": [
+                  {
+                    "type": "addBuff",
+                    "buff": "ud_spore_sick",
+                    "party": true
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Walk through it",
+        "text": "The spores settle on everyone, faintly glowing, and the lamps seem brighter for it.",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "ud_glow_dusted",
+            "party": true
+          },
+          {
+            "type": "light",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Wait for it to pass"
+      }
+    ]
+  },
+  {
+    "id": "ud_gw_cap_meal",
+    "type": "story",
+    "icon": "🔥",
+    "text": "A ring of stones and a cold fire under a big cap, where Deepkin foragers stop to roast glowcaps on sticks.",
+    "choices": [
+      {
+        "label": "Roast some caps (1 TU)",
+        "text": "Charred outside, soft and nutty within, and the glow goes out of them as they cook.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "takeItem",
+            "item": "ud_glowcap",
+            "count": 2
+          },
+          {
+            "type": "addBuff",
+            "buff": "ud_cap_feast",
+            "party": true
+          }
+        ],
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "ud_glowcap",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "label": "Leave a gift for the foragers",
+        "text": "A few coins on the stone where they'll find them.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 5
+          },
+          {
+            "type": "reputation",
+            "faction": "deepkin",
+            "amount": 25
+          }
+        ],
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 5
+          }
+        ]
+      },
+      {
+        "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "ud_gw_forager",
+    "type": "story",
+    "icon": "🧺",
+    "text": "A Deepkin forager is up a stalk with a basket, frozen like a hare. \"Don't,\" she whispers. \"Don't come closer. There's a lurer on the next stalk.\"",
+    "choices": [
+      {
+        "label": "Kill the lurer for her",
+        "text": "It comes down spitting. Afterwards she climbs down, gives a tiny bow, and a basket of the best caps.",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "ud_gw_lurer"
+          }
+        ]
+      },
+      {
+        "label": "Draw it off with a light",
+        "text": "A lamp held high and waved: the lurer turns toward it, and the forager slips away. Later, a flask of oil is left on the path.",
+        "effects": [
+          {
+            "type": "light",
+            "amount": -2
+          },
+          {
+            "type": "reputation",
+            "faction": "deepkin",
+            "amount": 30
+          },
+          {
+            "type": "giveItem",
+            "item": "ud_lamp_oil",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "label": "Back away and leave her to it"
+      }
+    ]
+  },
+  {
+    "id": "ud_gw_camp",
+    "type": "story",
+    "icon": "⛺",
+    "text": "A hollow under the cap of a giant glowcap, roofed in soft green light, where the spores don't reach.",
+    "choices": [
+      {
+        "label": "Make camp (2 TU)",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 2
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 4,
+                "text": "{Party} sleeps in shifts, lamp shuttered low, and wakes rested.",
+                "effects": [
+                  {
+                    "type": "heal",
+                    "fraction": 0.6
+                  },
+                  {
+                    "type": "addBuff",
+                    "buff": "ud_slept_below",
+                    "party": true
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "Something finds the camp in the dark.",
+                "effects": [
+                  {
+                    "type": "heal",
+                    "fraction": 0.3
+                  },
+                  {
+                    "type": "startEncounter",
+                    "encounter": "ud_gw_night"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "A short rest with the lamp out",
+        "text": "{Party} sits in the pitch dark a while, listening, saving oil.",
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 0.2
+          }
+        ]
+      },
+      {
+        "label": "Keep moving"
+      }
+    ]
+  },
+  {
+    "id": "ud_gw_hunters_in_dark",
+    "type": "battle",
+    "icon": "👂",
+    "text": "Where the caps grow thin and the Wilds go dark, the eyeless things wait for whatever comes out of the light.",
+    "mobTable": [
+      "ud_lightless"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "Back into the glow, quickly."
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          10,
+          22
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_gw_bloom",
+    "type": "story",
+    "icon": "🌼",
+    "text": "A glowcap in full bloom, its gills dusted thick with golden glowing pollen.",
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "herbalism",
+        "table": "ud_gw_bloom",
+        "level": 21,
+        "text": "{Leader} shakes pollen into a jar"
+      }
+    ]
+  },
+  {
+    "id": "ud_gw_deep_pool",
+    "type": "story",
+    "icon": "🎣",
+    "text": "A deep pool in a ring of caps, its water lit from below by something that glows on the bottom.",
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "fishing",
+        "table": "ud_gw_pool",
+        "level": 21,
+        "text": "{Leader} fishes the deep pool"
+      }
+    ]
+  },
+  {
+    "id": "ud_gw_creeper",
+    "type": "storyChallenge",
+    "name": "The Creeping Threads",
+    "icon": "🕸️",
+    "text": "White threads lie across the path in a net, and when a foot touches one, they all tighten.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "ud_gw_creeper_spot",
+        "type": "decision",
+        "name": "Spotted in the lamplight",
+        "conditions": [
+          {
+            "type": "lightBand",
+            "bands": [
+              "bright"
+            ]
+          }
+        ],
+        "text": "The lamps are bright enough to see it coming. The party could simply go round, though it would find nothing on the way.",
+        "options": [
+          {
+            "label": "🔆 Go round it",
+            "text": "The threads catch the lamplight like wet silk. The party steps over them carefully.",
+            "next": "ud_went_round"
+          },
+          {
+            "label": "Take it on anyway"
+          }
+        ]
+      },
+      {
+        "id": "ud_gw_creeper_1",
+        "name": "Cut free",
+        "label": "Cut free",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Hack through them.",
+        "onSuccess": {
+          "text": "Free, with white threads on every boot."
+        },
+        "onFailure": {
+          "text": "The threads tighten faster than they can be cut."
+        }
+      },
+      {
+        "id": "ud_gw_creeper_2",
+        "name": "Stay perfectly still",
+        "label": "Stay perfectly still",
+        "attribute": "wisdom",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "They feel movement.",
+        "onSuccess": {
+          "text": "The threads loosen, and slide away."
+        },
+        "onFailure": {
+          "text": "Someone twitches."
+        }
+      },
+      {
+        "id": "ud_gw_creeper_3",
+        "name": "Burn them",
+        "label": "Burn them",
+        "attribute": "intelligence",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "They shrink from flame.",
+        "onSuccess": {
+          "text": "A torch, and the threads shrivel back."
+        },
+        "onFailure": {
+          "text": "The threads shrivel, and the torch with them."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        },
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": [
+            10,
+            20
+          ]
+        },
+        {
+          "type": "giveItem",
+          "item": "ud_spore_dust",
+          "count": 3
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            10,
+            16
+          ]
+        },
+        {
+          "type": "addBuff",
+          "buff": "ud_spore_sick",
+          "party": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "ud_gw_sporefall_pit",
+    "type": "storyChallenge",
+    "name": "The Sporefall Pit",
+    "icon": "🕳️",
+    "text": "The ground drops away into a pit full of drifting spores, and the only path runs around its crumbling lip.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "ud_gw_sporefall_pit_spot",
+        "type": "decision",
+        "name": "Spotted in the lamplight",
+        "conditions": [
+          {
+            "type": "lightBand",
+            "bands": [
+              "bright"
+            ]
+          }
+        ],
+        "text": "The lamps are bright enough to see it coming. The party could simply go round, though it would find nothing on the way.",
+        "options": [
+          {
+            "label": "🔆 Go round it",
+            "text": "In good light the solid stone round the pit is easy to pick out.",
+            "next": "ud_went_round"
+          },
+          {
+            "label": "Take it on anyway"
+          }
+        ]
+      },
+      {
+        "id": "ud_gw_sporefall_pit_1",
+        "name": "Edge round the lip",
+        "label": "Edge round the lip",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Don't breathe, don't slip.",
+        "onSuccess": {
+          "text": "Round, careful and quick."
+        },
+        "onFailure": {
+          "text": "The lip gives, and the spores come up."
+        }
+      },
+      {
+        "id": "ud_gw_sporefall_pit_2",
+        "name": "Cover mouths and noses",
+        "label": "Cover mouths and noses",
+        "attribute": "constitution",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Wet cloth helps.",
+        "onSuccess": {
+          "text": "Damp cloth and short breaths, and round."
+        },
+        "onFailure": {
+          "text": "The cloth dries."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        },
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": [
+            10,
+            20
+          ]
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "addBuff",
+          "buff": "ud_spore_sick",
+          "party": true
+        },
+        {
+          "type": "hurt",
+          "amount": [
+            8,
+            14
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "ud_gw_lost_forager",
+    "type": "storyChallenge",
+    "name": "The Lost Forager",
+    "icon": "🧭",
+    "text": "A small voice somewhere in the caps, calling in a language that sounds like pebbles in water. A Deepkin child, lost.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "ud_gw_lost_forager_1",
+        "name": "Follow the voice",
+        "label": "Follow the voice",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "It echoes off the stalks.",
+        "onSuccess": {
+          "text": "There, under a cap, a small grey face."
+        },
+        "onFailure": {
+          "text": "The voice moves, and moves again."
+        }
+      },
+      {
+        "id": "ud_gw_lost_forager_2",
+        "name": "Calm the child",
+        "label": "Calm the child",
+        "attribute": "charisma",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "It's terrified of tall strangers.",
+        "onSuccess": {
+          "text": "A held-out glowcap, a slow smile, and a small hand takes it."
+        },
+        "onFailure": {
+          "text": "The child bolts."
+        }
+      },
+      {
+        "id": "ud_gw_lost_forager_3",
+        "name": "Take the child home",
+        "label": "Take the child home",
+        "attribute": "wisdom",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "It points. Somewhere toward the Warrens.",
+        "onSuccess": {
+          "text": "Near the edge of the Wilds, grey shapes appear and take the child, and one of them bows very low."
+        },
+        "onFailure": {
+          "text": "Lost, together."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        },
+        {
+          "type": "reputation",
+          "faction": "deepkin",
+          "amount": 100
+        },
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": [
+            10,
+            20
+          ]
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "reputation",
+          "faction": "deepkin",
+          "amount": -20
+        },
+        {
+          "type": "hurt",
+          "amount": [
+            4,
+            8
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "ud_gw_dreaming_spores",
+    "type": "story",
+    "icon": "💭",
+    "text": "A ring of caps breathes out a faint, sweet mist, and in it, at the edge of sight, shapes move that aren't there.",
+    "choices": [
+      {
+        "label": "Breathe deep",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 2,
+                "text": "A vision: a city of dwarves under the mountain, its forges bright, and then dark, and the dark coming up from below. It is gone, but something of it stays.",
+                "effects": [
+                  {
+                    "type": "addBuff",
+                    "buff": "ud_dreaming",
+                    "party": true
+                  },
+                  {
+                    "type": "giveXp",
+                    "scale": 1
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "A vision of something huge and blind, turning over in its sleep. Everyone wakes retching.",
+                "effects": [
+                  {
+                    "type": "addBuff",
+                    "buff": "ud_spore_sick",
+                    "party": true
+                  },
+                  {
+                    "type": "giveXp",
+                    "scale": 1.5
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Hold breath and pass by"
+      }
+    ]
+  },
+  {
+    "id": "ud_gw_lurer_lights",
+    "type": "story",
+    "icon": "💡",
+    "text": "Lights dangling in the dark beyond the glow: a row of soft green lanterns on threads, swaying gently. They're very pretty. They are probably glowworms.",
+    "choices": [
+      {
+        "label": "Cut a few down for their glands",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 2,
+                "text": "Snip, snip. The lights go out one by one into a jar.",
+                "effects": [
+                  {
+                    "type": "giveItem",
+                    "item": "ud_glowworm_gland",
+                    "count": 1
+                  },
+                  {
+                    "type": "giveItem",
+                    "item": "gold",
+                    "count": [
+                      10,
+                      18
+                    ]
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "The worms at the top don't care for it.",
+                "effects": [
+                  {
+                    "type": "startEncounter",
+                    "encounter": "ud_gw_lurer"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave them alone"
+      }
+    ]
+  },
+  {
+    "id": "ud_gw_bones_ring",
+    "type": "story",
+    "icon": "🦴",
+    "text": "A ring of caps has grown up through a pile of bones in old dwarven mail. Seventeen helmets, someone counted once; now there are only a few left above the moss.",
+    "choices": [
+      {
+        "label": "Search the bones",
+        "text": "Tarnished buckles, an old pick, a purse rotted through.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": [
+              10,
+              25
+            ]
+          },
+          {
+            "type": "rollLoot",
+            "table": "ud_dwarf_salvage"
+          }
+        ]
+      },
+      {
+        "label": "Pull the helmets out to take home",
+        "text": "Five helmets, with Greyhelm marks. Someone in the Hold will want them.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "greyhelm_dwarves",
+            "amount": 80
+          },
+          {
+            "type": "giveXp",
+            "scale": 1
+          }
+        ]
+      },
+      {
+        "label": "Leave the dead where they lie"
+      }
+    ]
+  },
+  {
+    "id": "ud_gw_stash",
+    "type": "story",
+    "icon": "🧺",
+    "text": "A forager's hidden stash, tucked in a hollow stalk and marked with a scratch of glowing paint.",
+    "choices": [
+      {
+        "label": "Dig it out (1 TU)",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "ud_gw_cache"
+                  },
+                  {
+                    "type": "giveItem",
+                    "item": "gold",
+                    "count": [
+                      10,
+                      25
+                    ]
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "The hollow stalk is a nest for something with too many legs.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      8,
+                      16
+                    ]
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "ud_gw_cache"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave it be"
+      }
+    ]
+  },
+  {
+    "id": "ud_gw_heart_bloom",
+    "type": "story",
+    "icon": "🌺",
+    "text": "At the heart of a ring of caps, a glowcap bloom bigger than all the rest, shedding golden light like a lamp.",
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "herbalism",
+        "table": "ud_gw_bloom",
+        "level": 23,
+        "text": "{Leader} harvests the great bloom"
+      }
+    ]
+  },
+  {
+    "id": "ud_gw_spore_storm",
+    "type": "storyChallenge",
+    "name": "Spore Storm",
+    "icon": "🌪️",
+    "text": "Every cap in sight lets go of its spores at once. The air turns to glowing fog, thick enough to chew.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "ud_gw_spore_storm_spot",
+        "type": "decision",
+        "name": "Spotted in the lamplight",
+        "conditions": [
+          {
+            "type": "lightBand",
+            "bands": [
+              "bright"
+            ]
+          }
+        ],
+        "text": "The lamps are bright enough to see it coming. The party could simply go round, though it would find nothing on the way.",
+        "options": [
+          {
+            "label": "🔆 Go round it",
+            "text": "In the lamplight the caps can be seen swelling before they burst. The party gets clear in time.",
+            "next": "ud_went_round"
+          },
+          {
+            "label": "Take it on anyway"
+          }
+        ]
+      },
+      {
+        "id": "ud_gw_spore_storm_1",
+        "name": "Find shelter under a cap",
+        "label": "Find shelter under a cap",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Spores fall outward, not under.",
+        "onSuccess": {
+          "text": "Under a cap, dry and clear, while the storm goes by."
+        },
+        "onFailure": {
+          "text": "Every cap is breathing out."
+        }
+      },
+      {
+        "id": "ud_gw_spore_storm_2",
+        "name": "Wet cloth and push through",
+        "label": "Wet cloth and push through",
+        "attribute": "constitution",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Keep walking.",
+        "onSuccess": {
+          "text": "Out the other side, red-eyed but whole."
+        },
+        "onFailure": {
+          "text": "Lungs full of glow."
+        }
+      },
+      {
+        "id": "ud_gw_spore_storm_3",
+        "name": "Light a fire to burn a way",
+        "label": "Light a fire to burn a way",
+        "attribute": "intelligence",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Spores burn.",
+        "onSuccess": {
+          "text": "A ring of fire, and clean air in it."
+        },
+        "onFailure": {
+          "text": "Spores burn. Very fast."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 2
+        },
+        {
+          "type": "giveItem",
+          "item": "ud_bloom_pollen",
+          "count": 3
+        },
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": [
+            25,
+            40
+          ]
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "addBuff",
+          "buff": "ud_spore_sick",
+          "party": true
+        },
+        {
+          "type": "hurt",
+          "amount": [
+            14,
+            22
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "ud_gw_sporemother_grove",
+    "type": "storyChallenge",
+    "name": "The Sporemother's Grove",
+    "icon": "🍄",
+    "text": "A grove where every cap is tall as a house, and in the middle, a cap taller still, breathing slowly, surrounded by its little walking children.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "ud_gw_sporemother_grove_1",
+        "name": "Creep in close",
+        "label": "Creep in close",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "The sporelings are blind, mostly.",
+        "onSuccess": {
+          "text": "Close enough to touch the great stalk."
+        },
+        "onFailure": {
+          "text": "A sporeling squeaks."
+        }
+      },
+      {
+        "id": "ud_gw_sporemother_grove_2",
+        "name": "Cut a piece of the stalk",
+        "label": "Cut a piece of the stalk",
+        "attribute": "strength",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "The prize is inside.",
+        "onSuccess": {
+          "text": "A slab of glowing heartwood comes free."
+        },
+        "onFailure": {
+          "text": "The stalk shudders, and the grove wakes."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 2
+        },
+        {
+          "type": "giveItem",
+          "item": "ud_bloom_pollen",
+          "count": 3
+        },
+        {
+          "type": "giveItem",
+          "item": "ud_sporemother_heart",
+          "count": 1
+        },
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": [
+            25,
+            40
+          ]
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "startEncounter",
+          "encounter": "ud_gw_sporemother"
+        }
+      ]
+    }
+  },
+  {
+    "id": "ud_gw_dreaming_ring",
+    "type": "story",
+    "icon": "🌀",
+    "text": "A perfect ring of white caps, each glowing a different colour, humming very faintly. The Deepkin call these Dreaming Rings and walk wide round them.",
+    "choices": [
+      {
+        "label": "Sit in the middle and listen",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 2,
+                "text": "Hours pass in a breath. The ring shows the way through the deep places, and the party wakes knowing things it didn't.",
+                "effects": [
+                  {
+                    "type": "giveXp",
+                    "scale": 3
+                  },
+                  {
+                    "type": "addBuff",
+                    "buff": "ud_dreaming",
+                    "party": true
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "The ring shows something it should not: a great blind thing, waking, and it sees the party seeing it. They wake screaming, and sick.",
+                "effects": [
+                  {
+                    "type": "addBuff",
+                    "buff": "ud_spore_sick",
+                    "party": true
+                  },
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      10,
+                      18
+                    ]
+                  },
+                  {
+                    "type": "giveXp",
+                    "scale": 2
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Harvest the caps",
+        "text": "They come up easily, and stop glowing at once. The Deepkin would not be pleased.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "ud_bloom_pollen",
+            "count": 4
+          },
+          {
+            "type": "giveItem",
+            "item": "ud_spore_dust",
+            "count": 4
+          },
+          {
+            "type": "reputation",
+            "faction": "deepkin",
+            "amount": -60
+          }
+        ]
+      },
+      {
+        "label": "Walk wide round it, as the Deepkin do",
+        "text": "Somehow the Deepkin hear of it.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "deepkin",
+            "amount": 100
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_gw_old_camp",
+    "type": "story",
+    "icon": "🏕️",
+    "text": "A collapsed tent of oilcloth under a huge cap, a dwarven pick beside it, and a chest half-sunk in the moss.",
+    "choices": [
+      {
+        "label": "Dig it out (1 TU)",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "ud_gw_old_camp"
+                  },
+                  {
+                    "type": "giveItem",
+                    "item": "gold",
+                    "count": [
+                      25,
+                      45
+                    ]
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "The lid is trapped, still, after a hundred years.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      8,
+                      16
+                    ]
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "ud_gw_old_camp"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave it be"
+      }
+    ]
+  },
+  {
+    "id": "ud_gw_lurer",
+    "type": "battle",
+    "icon": "🐛",
+    "text": "The glowworms come down their threads, spitting.",
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The threads hang empty."
+      },
+      {
+        "type": "giveItem",
+        "item": "ud_glowworm_gland",
+        "count": 1
+      }
+    ],
+    "fixed": true,
+    "monsters": [
+      {
+        "id": "ud_glowworm",
+        "count": 2
+      },
+      {
+        "id": "ud_puffcap_toad",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "ud_gw_sporemother",
+    "type": "battle",
+    "icon": "🍄",
+    "text": "The great cap shudders, its gills open, and the Sporemother wakes, with all her children.",
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The grove goes dark and still."
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          25,
+          45
+        ]
+      }
+    ],
+    "fixed": true,
+    "monsters": [
+      {
+        "id": "ud_sporemother",
+        "count": 1
+      },
+      {
+        "id": "ud_sporeling",
+        "count": 2
+      }
+    ]
+  },
+  {
+    "id": "ud_gw_night",
+    "type": "battle",
+    "icon": "🐸",
+    "text": "In the dark of the camp, something slimy with a long tongue comes calling.",
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "Quiet again, and glowing."
+      }
+    ],
+    "fixed": true,
+    "monsters": [
+      {
+        "id": "ud_puffcap_toad",
+        "count": 2
+      }
+    ]
+  },
+  {
+    "id": "ud_gw_dark_edge",
+    "type": "story",
+    "icon": "🌑",
+    "text": "With the lamps burned low, the Wilds look different: the glow of the caps is enough to see by, and the party is no brighter than anything else here. A Deepkin forager passes within arm's reach without noticing them.",
+    "choices": [
+      {
+        "label": "Follow her quietly",
+        "text": "She leads, unknowing, to a hidden patch of the best caps in the Wilds.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "ud_glowcap",
+            "count": 6
+          },
+          {
+            "type": "giveItem",
+            "item": "ud_bloom_pollen",
+            "count": 1
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Let her go"
+      }
+    ]
+  }
+]

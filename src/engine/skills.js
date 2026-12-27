@@ -122,6 +122,7 @@ export function skillLevel(db, pc, skillId) {
   for (const id of Object.values(pc?.equipment ?? {})) gear += add(db.items?.[id]);
   for (const t of pc?.talents ?? []) gear += add(db.talents?.[t]); // party talents
   for (const { tier } of activeSetTiers(db, pc)) gear += add(tier); // gear sets
+  gear += add(db.races?.[pc?.race]); // a race's knack (Deep Gnomes: Mining and Jewelcrafting)
   return { learned, classes, gear, buff, total: Math.max(0, base + gear + buff) };
 }
 
@@ -171,6 +172,7 @@ export function payFor(pc, info, skillId) {
   if (info.free) spendFreeUse(pc, skillId);
 }
 
+import { lightBand, lightHere } from './light.js';
 // ---- Gathering ----
 
 /** A gathering point's loot call, improved for the skill level. */
@@ -234,6 +236,10 @@ export function gather(ctx, pc, key) {
   if (extraRoll > 0 && random() < extraRoll) {
     const more = rollLucky(db, scaledCall(option.point, option.level), luckOf(db, pc), state);
     if (more.length) { ctx.log(`✨ ${pc.name}'s trained eye turns up something more.`, 'reward'); drops.push(...more); }
+  }
+  if (lightHere(db, state) && lightBand(db, state).id === 'bright') { // dark zones: a bright lamp shows more (light.js)
+    const more = rollLucky(db, scaledCall(option.point, option.level), luckOf(db, pc), state);
+    if (more.length) { ctx.log(`🔆 In the lamplight ${pc.name} spots more.`, 'reward'); drops.push(...more); }
   }
   noteLuck(ctx, drops.lucky, pc === state.player ? null : pc.name);
   if (drops.length) giveDrops(ctx, drops);

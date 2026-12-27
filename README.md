@@ -1647,6 +1647,17 @@ East of the Kedric Valley over the Windgap Pass: grassland under a sky of floati
 - **Achievements:** Walked on the Sky (every isle), First Across the Line, Three Fates of a God, Thunderhoof Tamed.
 - **Older zones:** tougher variants on the Kedric Valley's King's Road: Masked Outrider (15), Masked Warlord (17) and Ogre Warmaster (18).
 
+## The Underdeep (Lv 18–28) — phase 1
+
+A lightless world beneath the Boar's Teeth. Zone `underdeep` (level 21, indoors); content in `*/underdeep.json` (built by scripts kept outside the repo). Phase 1 is Light, the way down, the Chasm Roads and the Glowcap Wilds.
+
+- **Light** (`src/engine/light.js`): a party counter 0–10 in a zone with `"light": { "start", "burn", "darkThreat", "tables": { "dark", "bright" } }`. Every Explore in an explorable place burns `burn` (a location's `lightBurn`, a zone state's `lightBurn` or a running event's `"lightBurn": { "<location>": n }` override it). Bands: **Dark** 0–2 (the `dark` mob table's rows join every threat fight, +15% threat, Dark-only encounters, no trap spotting), **Dim** 3–6, **Bright** 7–10 (the `bright` table joins fights instead, an extra gathering roll, traps can be walked round). Condition `{ "type": "light", "min", "max" }` and `{ "type": "lightBand", "bands": [...] }`; effect `{ "type": "light", "amount" | "set" }`. Bonuses `lightFloor` (Light never below it), `lightSave` (chance an Explore burns none) and `darkThreat` (cut to the Dark band's threat; the leader's). The clock badge shows the Light. A fight can opt out with `"noLightTable": true`.
+- **Items:** Deepkin Lamp Oil (+3 Light), Glowcap Torch (+2), and materials (glowcap, tallow-moss, cave saltpeter, shelf fungus, deep iron ore, rift phosphor, lightglass, spore-dust, bloom pollen, blind cave fish).
+- **Unlock — "Stairs That Go Down Forever"** (Warden Kira Stonehand, after Greyhelm's Oath: The Sealed Deepgate): *Chalk the Stair* (3 chalked turnings in the Undercroft, carrying Greyhelm Chalk) → *The Lost Expedition's Rope* (the creaking rope; a century-old journal page) → *The First Glowcaps* (bring a glowcap to Runesmith Thora) → *Down the Rope* (a climbing challenge) opens the Undercroft → the Rope's End (8; 2 back up).
+- **Places:** the Rope's End (venue, the Iron Ring), **the Chasm Roads** and **the Glowcap Wilds** (discovered from the Roads, 4). Each explorable area has 30 always-on encounters: 15 common (weight 16), 10 uncommon (4), 5 rare (1); conditional ones weigh 18. Hazards get a first "🔆 Go round it" step in Bright light.
+- **The Deepkin** (`deepkin`, start −500): deep gnomes, the zone's one faction. **Deep Gnome** race (`unlock`: Deepkin Champion): `darkThreat` 0.5, +1 Mining and Jewelcrafting once trained (a race's `trainedSkillBonuses`/`skillBonuses` now count, skills.js).
+- **Monsters:** four tables, `ud_chasm_dwellers`, `ud_glowcap_fauna`, `ud_lightless` (Dark band; elite the Listener) and `ud_gleamseekers` (Bright band; elite the Gleam Warden); races bat, lightless, gleamseeker. Unique drops are crafting materials.
+
 ## Copper smithing and crafting pattern drops
 
 - **Forge** (room object in Dagny's smithy encounter `village_trainer_dagny`; encounters can now list `"objects"`, shown

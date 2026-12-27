@@ -63,6 +63,7 @@ import {
 
 import { companionGearScore, companionLock, companionsVisitTrainers, primaryAttributes } from './companions.js';
 import { freeUseSources, freeUsesLeft, freeUsesMax } from './freeUses.js';
+import { burnLight, lightBand, lightHere, lightOf } from './light.js';
 
 /** Basic discoveries: chance per Explore = Explores here since the last discovery ÷ this (398 ≈ 25 Explores on average). */
 const DISCOVERY_RAMP = 398;
@@ -377,6 +378,7 @@ export function createGame(db, initialState, { onChange } = {}) {
     if (madeGoodTime) ctx.log('🧭 {Party} makes good time: this Explore counts twice toward travel distances.', 'system');
     state.remains = null; // the last battle's remains are left behind
     if (!regenTick()) { commit(); return; } // collapsed (e.g. poison) — woke up somewhere else
+    burnLight(ctx); // dark zones: the lamps burn down (light.js)
     if (mazeStep(ctx)) { commit(); return; } // lost in a maze: this Explore is spent finding the way (maze.js)
     const struck = applyHazards(ctx); // the weather's toll on the road (hazards.js)
     const shelterEnc = struck.find((h) => h.encounter && db.encounters?.[h.encounter])?.encounter;
@@ -1766,7 +1768,7 @@ export function createGame(db, initialState, { onChange } = {}) {
     tickTime,
     // Time units of one character (default: the player).
     /** The game calendar and the weather where the party is (calendar.js). */
-    clock: (now = Date.now()) => { const d = gameDate(now); return { ...d, moonPhase: moonPhase(d.dayNumber), dateText: formatDate(d), hourText: formatHour(d), monthAbout: d.dark ? 'The five Dark Days between one year and the next, which belong to no month.' : MONTHS[d.month - 1].about, weather: weatherHere(state, db), zone: db.zones?.[zoneOfLocation(db, state.location)] ?? null, zoneState: hereStateDef(db, state), events: activeEvents(db, state, zoneOfLocation(db, state.location)) }; },
+    clock: (now = Date.now()) => { const d = gameDate(now); return { ...d, moonPhase: moonPhase(d.dayNumber), dateText: formatDate(d), hourText: formatHour(d), monthAbout: d.dark ? 'The five Dark Days between one year and the next, which belong to no month.' : MONTHS[d.month - 1].about, weather: weatherHere(state, db), zone: db.zones?.[zoneOfLocation(db, state.location)] ?? null, zoneState: hereStateDef(db, state), events: activeEvents(db, state, zoneOfLocation(db, state.location)), light: lightHere(db, state) ? { value: lightOf(db, state), band: lightBand(db, state) } : null }; },
     timeStatus: (pcArg = null) => { const pc = who(pcArg) ?? leaderOf(state); return { tu: pc.tu ?? 0, max: tuMaxOf(pc), bonus: pc.tuBonus ?? 0, nextIn: pc.isPet ? null : msUntilNextTu(pc) }; },
     addTu: (n = 1, pc = null) => { const p = who(pc); p.tu = Math.min(tuMaxOf(p), p.tu + Number(n)); commit(); }, // admin / console testing
     partyPcs,

@@ -22,6 +22,7 @@ import { livingPcs, partyCompanions, partyMembers, partyPets } from './party.js'
 import { random, weightedPick } from './rng.js';
 import { dungeonThreat } from './dungeon.js';
 import { encounterTable } from './mobTables.js';
+import { lightRows, lightThreat } from './light.js';
 
 // How hard a fight is: how often each comes up (weight) and the share of the party's levels it's worth (min–max).
 export const DIFFICULTIES = [
@@ -63,7 +64,7 @@ export function describeThreat(b) {
     ? [`${/^[aeiou]/.test(b.difficulty.label) ? 'an' : 'a'} ${b.difficulty.label} fight, ${Math.round(b.difficulty.factor * 100)}% of the party's levels ${b.total0 ?? b.pcs} (${party}) = ${b.scaled}`]
     : [party];
   const signed = (label, v) => { if (v) parts.push(`${v > 0 ? '+' : '−'} ${label} ${Math.abs(v)}`); };
-  signed('encounter', b.bonus); signed('gear', b.gear); signed('depth', b.depth);
+  signed('encounter', b.bonus); signed('gear', b.gear); signed('depth', b.depth); signed('the dark', b.dark);
   return `⚖️ Threat ${b.total}: ${parts.join(' ')}${b.floored ? ' (at least 1)' : ''}`;
 }
 
@@ -85,12 +86,12 @@ export function partyGearThreat(db, state) {
  * Returns { threat (starting value), partyLevel, monsters: [{ id, level }] }.
  */
 export function generateMonsters(db, state, enc, rng = random) {
-  const rows = encounterTable(db, enc).filter((r) => db.monsters?.[r.id] && (r.weight ?? 1) > 0);
+  const rows = [...encounterTable(db, enc), ...(encounterTable(db, enc).length ? lightRows(db, state, enc) : [])].filter((r) => db.monsters?.[r.id] && (r.weight ?? 1) > 0);
   const pt = partyThreat(db, state);
   const difficulty = rollDifficulty(rng);
   const scaled = Math.round(pt.total * difficulty.factor);
-  const b = { ...pt, total0: pt.total, difficulty, scaled, bonus: Number(enc.threatBonus ?? 0), gear: partyGearThreat(db, state), depth: dungeonThreat(db, state) };
-  const raw = scaled + b.bonus + b.gear + b.depth;
+  const b = { ...pt, total0: pt.total, difficulty, scaled, bonus: Number(enc.threatBonus ?? 0), gear: partyGearThreat(db, state), depth: dungeonThreat(db, state), dark: lightThreat(db, state, scaled) };
+  const raw = scaled + b.bonus + b.gear + b.depth + b.dark;
   const start = Math.max(1, raw);
   const breakdown = { ...b, total: start, floored: raw < 1 };
   const party = pt.total;

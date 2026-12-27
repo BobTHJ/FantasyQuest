@@ -1,0 +1,59 @@
+[
+  {
+    "id": "ud_iron_ring",
+    "name": "The Iron Ring",
+    "icon": "⚙️",
+    "description": "A dwarven iron ring the size of a wagon wheel, hammered into the black rock, with the old expedition rope still knotted to it.",
+    "text": "The ring is old Greyhelm work, the runes on it worn almost smooth. Someone has scratched a line under them, much later and much less carefully.",
+    "choices": [
+      {
+        "label": "Read the scratched line",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "ud_read_ring"
+          }
+        ],
+        "text": "\"Seventeen went down. Light the lamps. Don't answer if it calls you by name.\" Below, a tally of marks: seventeen, then sixteen, then a long scratch that trails off.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          },
+          {
+            "type": "setFlag",
+            "flag": "ud_read_ring"
+          }
+        ]
+      },
+      {
+        "label": "Leave a chalk mark of the party's own",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "greyhelm_chalk"
+          },
+          {
+            "type": "notFlag",
+            "flag": "ud_chalked_ring"
+          }
+        ],
+        "text": "{Leader} adds an arrow, pointing up, and the date.",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "ud_chalked_ring"
+          },
+          {
+            "type": "reputation",
+            "faction": "greyhelm_dwarves",
+            "amount": 25
+          }
+        ]
+      },
+      {
+        "label": "Leave it"
+      }
+    ]
+  }
+]

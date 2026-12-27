@@ -7,6 +7,7 @@
 
 import { connectionOpen, connectionsOf } from './travel.js';
 import { skyChart } from './drift.js';
+import { changeLight } from './light.js';
 import { GAME_DAY_MS, weekKey } from './calendar.js';
 import { trimCharges } from './itemUse.js';
 import { addBuff, removeBuff, resistChance } from './buffs.js';
@@ -512,6 +513,10 @@ export const effectTypes = {
       }
     },
   },
+  // The party's Light (light.js): { "type": "light", "amount": 3 } or { "type": "light", "set": 10 }
+  light: {
+    apply: (ctx, e) => { changeLight(ctx, { amount: Number(e.amount ?? 0), set: e.set ?? null, why: e.why ?? '' }); },
+  },
   // Branch: { "type": "if", "conditions": [...], "then": [effects], "else": [effects] }
   if: {
     apply: (ctx, e) => applyEffects(ctx, checkAll(ctx.state, e.conditions, { db: ctx.db }) ? e.then ?? [] : e.else ?? []),
@@ -700,6 +705,7 @@ export function describeEffects(db, effects = [], { state = null, quest = false 
       case 'random': out.push({ text: 'One of several outcomes' }); break;
       case 'dismissNpc': break;
       case 'doubleDeal': out.push({ text: `Suspicion with ${(e.rivals ?? []).map((r) => label(db.factions?.[r.faction], r.faction)).join(', ')} (if friendly)`, tone: 'bad' }); break;
+      case 'light': out.push({ text: e.set != null ? `Light set to ${e.set}` : `${Number(e.amount) >= 0 ? '+' : ''}${e.amount} Light`, tone: (e.set != null ? Number(e.set) >= 5 : Number(e.amount) >= 0) ? 'good' : 'bad' }); break;
       case 'factionStat': { const d = statDef(db, e.faction, e.stat); out.push({ text: e.set != null ? `${d?.name ?? e.stat} with ${label(db.factions?.[e.faction], e.faction)} set to ${e.set}` : `${Number(e.amount) >= 0 ? '+' : ''}${e.amount} ${d?.name ?? e.stat} with ${label(db.factions?.[e.faction], e.faction)}`, tone: Number(e.amount) > 0 ? 'bad' : 'good', icon: { kind: 'factions', id: e.faction } }); break; }
       case 'setReputation': out.push({ text: `${label(db.factions?.[e.faction], e.faction)} reputation ${e.onlyIfHigher ? 'drops to' : 'set to'} ${e.value}`, tone: 'bad', icon: { kind: 'factions', id: e.faction } }); break;
       case 'convertItems': out.push({ text: `${label(db.items?.[e.from], e.from)} → ${label(db.items?.[e.to], e.to)}${e.max ? ` (up to ${e.max})` : ''}`, icon: { kind: 'items', id: e.to } }); break;
