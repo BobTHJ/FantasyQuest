@@ -559,5 +559,232 @@
         "label": "Stay up here"
       }
     ]
+  },
+  {
+    "id": "ud_gh_shed",
+    "name": "The Gardener's Shed",
+    "icon": "🛖",
+    "description": "A shed of bone and bark, its tools hung neatly on pegs.",
+    "text": "Seed-trays, labels in a script nobody can read, and a smell of turned earth.",
+    "choices": [
+      {
+        "label": "Leave the bone-seeds here",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "ud_gs_seeds",
+            "status": "active"
+          },
+          {
+            "type": "hasItem",
+            "item": "ud_bone_seed",
+            "count": 3
+          }
+        ],
+        "text": "The seeds are laid in a tray. Something behind the shed breathes out, slowly, pleased. A voice like roots in soil says: \"Thank you. Now we will talk.\"",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "ud_bone_seed",
+            "count": 3
+          },
+          {
+            "type": "setFlag",
+            "flag": "ud_gs_gave_seeds"
+          },
+          {
+            "type": "reputation",
+            "faction": "deepkin",
+            "amount": -150
+          },
+          {
+            "type": "questProgress",
+            "quest": "ud_gs_seeds",
+            "goal": 1
+          }
+        ]
+      },
+      {
+        "label": "Face the Gardener",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "ud_gs_gardener",
+            "status": "active"
+          },
+          {
+            "type": "notFlag",
+            "flag": "ud_gs_gave_seeds"
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "ud_gs_fight"
+          }
+        ]
+      },
+      {
+        "label": "Face the Gardener",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "ud_gs_gardener",
+            "status": "active"
+          },
+          {
+            "type": "flag",
+            "flag": "ud_gs_gave_seeds"
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "ud_gs_fight_respected"
+          }
+        ]
+      },
+      {
+        "label": "Leave"
+      }
+    ]
+  },
+  {
+    "id": "ud_hl_brazier",
+    "name": "The Hall Brazier",
+    "icon": "🔥",
+    "description": "A brazier of glowing coals at the heart of the Hall of Listening.",
+    "text": "The elders keep it lit, always.",
+    "choices": [
+      {
+        "label": "Burn three bone-seeds",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "ud_gs_seeds",
+            "status": "active"
+          },
+          {
+            "type": "hasItem",
+            "item": "ud_bone_seed",
+            "count": 3
+          }
+        ],
+        "text": "The seeds crack and scream in the coals. The elders nod, grimly approving.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "ud_bone_seed",
+            "count": 3
+          },
+          {
+            "type": "reputation",
+            "faction": "deepkin",
+            "amount": 250
+          },
+          {
+            "type": "questProgress",
+            "quest": "ud_gs_seeds",
+            "goal": 1
+          }
+        ]
+      },
+      {
+        "label": "Warm your hands"
+      }
+    ]
+  },
+  {
+    "id": "ud_sg_pool",
+    "name": "The Singing Pool",
+    "icon": "🎶",
+    "description": "A pool of still water in the Singing Geode that hums with the voice of something under the crystal.",
+    "text": "Every note the Warrens sing seems to come up from under this pool.",
+    "choices": [
+      {
+        "label": "Listen to what sings below",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "ud_echoes_for_sale",
+            "status": "done"
+          },
+          {
+            "type": "not",
+            "conditions": [
+              {
+                "type": "any",
+                "conditions": [
+                  {
+                    "type": "quest",
+                    "quest": "ud_wyrms_song",
+                    "status": "active"
+                  },
+                  {
+                    "type": "quest",
+                    "quest": "ud_wyrms_song",
+                    "status": "done"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "text": "Under the hum, a slow breath, and a song older than the Deepkin.",
+        "effects": [
+          {
+            "type": "startQuest",
+            "quest": "ud_wyrms_song"
+          }
+        ]
+      },
+      {
+        "label": "Listen"
+      }
+    ]
+  },
+  {
+    "id": "ud_hl_vault_door",
+    "name": "The Vault Door",
+    "icon": "🚪",
+    "description": "A low round door under the Hall, sealed with lead and a hundred years of dust.",
+    "text": "It has not been opened in a century.",
+    "choices": [
+      {
+        "label": "Open the vault",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "ud_sealed_vault",
+            "status": "active"
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "ud_hl_vault"
+          }
+        ]
+      },
+      {
+        "label": "Gather with the elders",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "ud_elders_lamp_q",
+            "status": "active"
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "ud_hl_lamp_gift"
+          }
+        ]
+      },
+      {
+        "label": "Leave it"
+      }
+    ]
   }
 ]

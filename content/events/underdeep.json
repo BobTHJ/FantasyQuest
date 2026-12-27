@@ -135,5 +135,45 @@
         ]
       }
     }
+  },
+  {
+    "id": "ud_gardener_regrows",
+    "name": "The Gardener Regrows",
+    "icon": "🌳",
+    "secret": true,
+    "days": 1,
+    "triggers": [
+      {
+        "type": "conditions",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "ud_gardener_felled"
+          },
+          {
+            "type": "timer",
+            "timer": "ud_gardener_regrow",
+            "running": false
+          }
+        ]
+      }
+    ],
+    "description": "Twenty-five game days after the Bone Gardener falls, it grows back from its orchard.",
+    "onStart": [
+      {
+        "type": "resetStoryline",
+        "quests": [
+          "ud_gs_gardener"
+        ],
+        "flags": [
+          "ud_gardener_felled",
+          "ud_gs_gave_seeds"
+        ]
+      },
+      {
+        "type": "startQuest",
+        "quest": "ud_gs_gardener"
+      }
+    ]
   }
 ]

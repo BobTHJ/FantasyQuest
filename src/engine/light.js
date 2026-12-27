@@ -76,15 +76,35 @@ export function burnHere(db, state) {
   return Math.max(0, burn);
 }
 
-/** Called on every Explore: burn the Light (unless saved by a talent or gear). */
+/** Called on every Explore: burn the Light (unless saved by a talent or gear), then count the streaks. */
 export function burnLight(ctx) {
   const { db, state } = ctx;
   if (!lightHere(db, state)) return;
   if (state.light == null) state.light = lightOf(db, state);
   const burn = burnHere(db, state);
-  if (!burn) return;
-  if (random() < Math.min(0.9, best(db, state, 'lightSave'))) return;
-  changeLight(ctx, { amount: -burn, why: 'the lamps burn down' });
+  if (burn && !(random() < Math.min(0.9, best(db, state, 'lightSave')))) changeLight(ctx, { amount: -burn, why: 'the lamps burn down' });
+  countStreaks(db, state);
+}
+
+// Streaks: explores in a row (in explorable places of a light zone) spent at the very top or the very bottom.
+//   bright: Light 9 or more after the Explore; dark: Light 0. "where" is the location of the last one (the streak
+//   breaks if the party moves to another place, for "here" checks).
+// Condition { "type": "lightStreak", "streak": "bright" | "dark", "min": 3, "here"?: true }.
+export const BRIGHT_STREAK_AT = 9;
+function countStreaks(db, state) {
+  if (db.locations?.[state.location]?.explorable === false) return;
+  const v = lightOf(db, state);
+  const s = (state.lightStreak ??= { bright: 0, dark: 0, where: null });
+  const moved = s.where !== state.location;
+  s.bright = v >= BRIGHT_STREAK_AT ? (moved ? 1 : s.bright + 1) : 0;
+  s.dark = v <= 0 ? s.dark + 1 : 0; // the dark follows the party from place to place
+  s.brightWhere = s.bright ? state.location : null;
+  s.where = state.location;
+}
+export function lightStreak(state, which, here = false) {
+  const s = state?.lightStreak; if (!s) return 0;
+  if (here && which === 'bright' && s.brightWhere !== state.location) return 0;
+  return Number(s[which] ?? 0);
 }
 
 /** Extra threat from the dark: share of the scaled threat in the Dark band (less for a party with dark-sight). */

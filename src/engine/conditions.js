@@ -46,7 +46,7 @@ import { statValue } from './factionStats.js';
 import { recordOf } from './records.js';
 import { connectionOpen, connectionsOf, setTravelHooks } from './travel.js';
 import { driftOverhead, setDriftHooks } from './drift.js';
-import { lightOf, lightBand } from './light.js';
+import { lightOf, lightBand, lightStreak } from './light.js';
 
 /** Today's pick (0 … of-1) for a key: seeded by the day, the key and the character, so the same all day. */
 export function dailyPickOf(state, key, of, now = Date.now()) { return pickOf(dayKey(now), state, key, of); }
@@ -288,6 +288,8 @@ export const conditionTypes = {
   // The party's Light in a dark zone (light.js): { "type": "light", "min"?, "max"? }; { "type": "lightBand", "bands": ["dark", "dim", "bright"] }
   light: { check: (s, c, env) => { const v = lightOf(env?.db, s); return (c.min == null || v >= Number(c.min)) && (c.max == null || v <= Number(c.max)); } },
   lightBand: { check: (s, c, env) => (c.bands ?? []).includes(lightBand(env?.db, s).id) },
+  // { "type": "lightStreak", "streak": "bright" | "dark", "min": 3, "here"?: true }: Explores in a row at Light 9+ / 0 (light.js)
+  lightStreak: { check: (s, c) => lightStreak(s, c.streak ?? 'dark', Boolean(c.here)) >= Number(c.min ?? 1) },
   achievement: { check: (s, c) => Boolean(s.achievements?.[c.achievement]), refs: (c) => [['achievements', c.achievement]] },
   talent: { check: (s, c) => (c.active ? [...(s.talents?.placed ?? []).map((p) => p.id), ...(s.talents?.active ?? [])].includes(c.talent) : Boolean(s.talents?.unlocked?.[c.talent])), refs: (c) => [['talents', c.talent]] },
 };

@@ -10795,5 +10795,2228 @@
       }
     ],
     "noLightTable": true
+  },
+  {
+    "id": "ud_bo_tended",
+    "type": "battle",
+    "icon": "🦴",
+    "text": "The soil heaves and the tended dead come up out of their rows.",
+    "mobTable": [
+      "ud_bone_orchards"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "They settle back into the soil. They will be back."
+      },
+      {
+        "type": "giveItem",
+        "item": "ud_bone_ash",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "ud_bo_drifting",
+    "type": "battle",
+    "icon": "👻",
+    "text": "Something pale drifts between the trees, hungry, and finds the party.",
+    "mobTable": [
+      "ud_bone_orchards",
+      "ud_forge_dead"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The wraiths fade."
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          2,
+          9
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_bo_blind_feeders",
+    "type": "battle",
+    "icon": "👂",
+    "text": "Where the Orchards go dark, blind things feed on the fallen fruit, and on anything that comes near it.",
+    "mobTable": [
+      "ud_bone_orchards",
+      "ud_lightless"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "Quiet. Too quiet, in the Orchards."
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          2,
+          9
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_bo_ash",
+    "type": "story",
+    "icon": "⚱️",
+    "text": "A drift of fine grey bone-ash under the pale trees.",
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "foraging",
+        "table": "ud_bo_forage",
+        "level": 20,
+        "text": "{Leader} gathers the ash"
+      }
+    ]
+  },
+  {
+    "id": "ud_bo_herbs",
+    "type": "story",
+    "icon": "🌿",
+    "text": "Pale herbs growing thick where the soil is richest. The soil is very rich.",
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "herbalism",
+        "table": "ud_bo_herbs",
+        "level": 21,
+        "text": "{Leader} picks the herbs"
+      }
+    ]
+  },
+  {
+    "id": "ud_bo_dead_tree",
+    "type": "story",
+    "icon": "🪓",
+    "text": "A pale tree that has died standing, bone-white and hard.",
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "lumberjacking",
+        "table": "ud_bo_wood",
+        "level": 21,
+        "text": "{Leader} cuts into the dead tree"
+      }
+    ]
+  },
+  {
+    "id": "ud_bo_graves",
+    "type": "story",
+    "icon": "⚰️",
+    "text": "Old graves among the roots, older than the trees.",
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "archaeology",
+        "table": "ud_bo_grave",
+        "level": 21,
+        "text": "{Leader} digs carefully among the graves"
+      }
+    ]
+  },
+  {
+    "id": "ud_bo_seam",
+    "type": "story",
+    "icon": "⛏️",
+    "text": "Bare rock where the roots have not reached, with a seam of ore in it.",
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "mining",
+        "table": "ud_du_ore",
+        "level": 21,
+        "text": "{Leader} works the seam"
+      }
+    ]
+  },
+  {
+    "id": "ud_bo_roots",
+    "type": "storyChallenge",
+    "name": "The Grasping Rows",
+    "icon": "🦴",
+    "text": "The path runs between two rows of buried dead, and the roots that grow from them reach for ankles.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "ud_bo_roots_spot",
+        "type": "decision",
+        "name": "Spotted in the lamplight",
+        "conditions": [
+          {
+            "type": "lightBand",
+            "bands": [
+              "bright"
+            ]
+          }
+        ],
+        "text": "The lamps are bright enough to see it coming. The party could simply go round, though it would find nothing on the way.",
+        "options": [
+          {
+            "label": "🔆 Go round it",
+            "text": "In good light the roots can be seen stirring. The party goes round by the bare rock.",
+            "next": "ud_went_round"
+          },
+          {
+            "label": "Take it on anyway"
+          }
+        ]
+      },
+      {
+        "id": "ud_bo_roots_1",
+        "name": "Step quick and light",
+        "label": "Step quick and light",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Don't stop.",
+        "onSuccess": {
+          "text": "Through, roots snatching behind."
+        },
+        "onFailure": {
+          "text": "A root has {leader}'s boot."
+        }
+      },
+      {
+        "id": "ud_bo_roots_2",
+        "name": "Burn a way",
+        "label": "Burn a way",
+        "attribute": "intelligence",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "They hate fire.",
+        "onSuccess": {
+          "text": "The roots shrink back from a torch."
+        },
+        "onFailure": {
+          "text": "The torch goes out."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 0.5
+        },
+        {
+          "type": "giveItem",
+          "item": "ud_bone_ash",
+          "count": 2
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            8,
+            14
+          ]
+        },
+        {
+          "type": "addBuff",
+          "buff": "ud_bone_rot",
+          "party": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "ud_bo_sinking",
+    "type": "storyChallenge",
+    "name": "The Soft Soil",
+    "icon": "🕳️",
+    "text": "The soil gives underfoot, and under it are bones, and the bones shift.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "ud_bo_sinking_spot",
+        "type": "decision",
+        "name": "Spotted in the lamplight",
+        "conditions": [
+          {
+            "type": "lightBand",
+            "bands": [
+              "bright"
+            ]
+          }
+        ],
+        "text": "The lamps are bright enough to see it coming. The party could simply go round, though it would find nothing on the way.",
+        "options": [
+          {
+            "label": "🔆 Go round it",
+            "text": "The soft patch is darker in the lamplight. The party steps round it.",
+            "next": "ud_went_round"
+          },
+          {
+            "label": "Take it on anyway"
+          }
+        ]
+      },
+      {
+        "id": "ud_bo_sinking_1",
+        "name": "Climb out",
+        "label": "Climb out",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Grab a root.",
+        "onSuccess": {
+          "text": "Out, filthy."
+        },
+        "onFailure": {
+          "text": "Deeper."
+        }
+      },
+      {
+        "id": "ud_bo_sinking_2",
+        "name": "Lie flat and crawl",
+        "label": "Lie flat and crawl",
+        "attribute": "wisdom",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Spread the weight.",
+        "onSuccess": {
+          "text": "Across, slowly."
+        },
+        "onFailure": {
+          "text": "The bones slide."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 0.5
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            6,
+            12
+          ]
+        },
+        {
+          "type": "light",
+          "amount": -1
+        }
+      ]
+    }
+  },
+  {
+    "id": "ud_bo_fruit",
+    "type": "storyChallenge",
+    "name": "The Bone-Fruit Tree",
+    "icon": "🍐",
+    "text": "A pale tree hung with fruit like pearls the size of a fist, sweet-smelling. Nobody knows what eating one does.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "ud_bo_fruit_1",
+        "name": "Climb for the best",
+        "label": "Climb for the best",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "High up, where it's ripest.",
+        "onSuccess": {
+          "text": "A ripe one."
+        },
+        "onFailure": {
+          "text": "A branch snaps."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "ud_bone_seed",
+          "count": 1
+        },
+        {
+          "type": "random",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "Sweet, and strength floods in.",
+              "effects": [
+                {
+                  "type": "addBuff",
+                  "buff": "ud_bone_fruit",
+                  "party": true
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "Sweet, and then very wrong.",
+              "effects": [
+                {
+                  "type": "addBuff",
+                  "buff": "ud_bone_rot",
+                  "party": true
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            4,
+            8
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "ud_bo_rows",
+    "type": "story",
+    "icon": "🪦",
+    "text": "The dead here are planted in rows, neat as a farm, each with a pale tree growing from its chest.",
+    "choices": [
+      {
+        "label": "Walk the rows",
+        "text": "Deepkin, dwarves, things that were neither. All tended. All growing.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Pull up a sapling",
+        "text": "It screams, very quietly.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "ud_bone_ash",
+            "count": 2
+          },
+          {
+            "type": "reputation",
+            "faction": "deepkin",
+            "amount": 20
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_bo_tool",
+    "type": "story",
+    "icon": "🔪",
+    "text": "A pruning-hook as long as a man, hanging from a branch, its blade clean and sharp.",
+    "choices": [
+      {
+        "label": "Take it",
+        "text": "Something, somewhere in the Orchards, notices.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": [
+              5,
+              10
+            ]
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 2,
+                "effects": []
+              },
+              {
+                "weight": 1,
+                "effects": [
+                  {
+                    "type": "startEncounter",
+                    "encounter": "ud_bo_tended"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave it be"
+      }
+    ]
+  },
+  {
+    "id": "ud_bo_crow_skull",
+    "type": "story",
+    "icon": "🐦‍⬛",
+    "text": "A blind white crow sits on a skull and watches the party with its head tilted.",
+    "choices": [
+      {
+        "label": "Toss it a crust",
+        "text": "It catches the crust, and drops a ring from its beak.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "trail_rations",
+            "count": 1
+          },
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": [
+              3,
+              9
+            ]
+          }
+        ],
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "trail_rations"
+          }
+        ]
+      },
+      {
+        "label": "Shoo it",
+        "text": "It flies off screaming, and the whole Orchard hears.",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "ud_bo_tended"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_bo_camp",
+    "type": "story",
+    "icon": "⛺",
+    "text": "A bare outcrop of rock where nothing grows and nothing is buried.",
+    "choices": [
+      {
+        "label": "Make camp (2 TU)",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 2
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 4,
+                "text": "{Party} sleeps in shifts, lamp shuttered low, and wakes rested.",
+                "effects": [
+                  {
+                    "type": "heal",
+                    "fraction": 0.6
+                  },
+                  {
+                    "type": "addBuff",
+                    "buff": "ud_slept_below",
+                    "party": true
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "Something finds the camp in the dark.",
+                "effects": [
+                  {
+                    "type": "heal",
+                    "fraction": 0.3
+                  },
+                  {
+                    "type": "startEncounter",
+                    "encounter": "ud_bo_night"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "A short rest with the lamp out",
+        "text": "{Party} sits in the pitch dark a while, listening, saving oil.",
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 0.2
+          }
+        ]
+      },
+      {
+        "label": "Keep moving"
+      }
+    ]
+  },
+  {
+    "id": "ud_bo_warden_walks",
+    "type": "battle",
+    "icon": "🌳",
+    "text": "One of the pale trees pulls its roots out of the soil and walks toward the party.",
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The walking tree falls, and its roots go still."
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          10,
+          22
+        ]
+      },
+      {
+        "type": "giveItem",
+        "item": "ud_orchard_heartwood",
+        "count": 1
+      }
+    ],
+    "fixed": true,
+    "monsters": [
+      {
+        "id": "ud_orchard_warden",
+        "count": 1
+      },
+      {
+        "id": "ud_bone_root",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "ud_bo_old_grove",
+    "type": "story",
+    "icon": "🌳",
+    "text": "A grove of the oldest pale trees, their heartwood showing where bark has fallen away.",
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "lumberjacking",
+        "table": "ud_bo_wood",
+        "level": 23,
+        "text": "{Leader} cuts into the old heartwood"
+      }
+    ]
+  },
+  {
+    "id": "ud_bo_crypt",
+    "type": "story",
+    "icon": "⚰️",
+    "text": "A sealed crypt among the roots, older than the Orchards.",
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "archaeology",
+        "table": "ud_bo_cache",
+        "level": 23,
+        "text": "{Leader} opens the crypt"
+      }
+    ]
+  },
+  {
+    "id": "ud_bo_spore_bloom",
+    "type": "storyChallenge",
+    "name": "Grave-Bloom",
+    "icon": "🌫️",
+    "text": "A grave bursts open and breathes out a cloud of grey spores.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "ud_bo_spore_bloom_spot",
+        "type": "decision",
+        "name": "Spotted in the lamplight",
+        "conditions": [
+          {
+            "type": "lightBand",
+            "bands": [
+              "bright"
+            ]
+          }
+        ],
+        "text": "The lamps are bright enough to see it coming. The party could simply go round, though it would find nothing on the way.",
+        "options": [
+          {
+            "label": "🔆 Go round it",
+            "text": "The grave swells visibly before it bursts. The party is well clear.",
+            "next": "ud_went_round"
+          },
+          {
+            "label": "Take it on anyway"
+          }
+        ]
+      },
+      {
+        "id": "ud_bo_spore_bloom_1",
+        "name": "Hold breath and run",
+        "label": "Hold breath and run",
+        "attribute": "constitution",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Run.",
+        "onSuccess": {
+          "text": "Clear."
+        },
+        "onFailure": {
+          "text": "Not quite."
+        }
+      },
+      {
+        "id": "ud_bo_spore_bloom_2",
+        "name": "Burn the cloud",
+        "label": "Burn the cloud",
+        "attribute": "intelligence",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Spores burn.",
+        "onSuccess": {
+          "text": "Whumph."
+        },
+        "onFailure": {
+          "text": "Whumph, closer than meant."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        },
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": [
+            10,
+            18
+          ]
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "addBuff",
+          "buff": "ud_bone_rot",
+          "party": true
+        },
+        {
+          "type": "hurt",
+          "amount": [
+            8,
+            14
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "ud_bo_whispers",
+    "type": "storyChallenge",
+    "name": "The Whispering Trees",
+    "icon": "🌬️",
+    "text": "The pale trees whisper names. Some of them are the names of the party.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "ud_bo_whispers_spot",
+        "type": "decision",
+        "name": "Spotted in the lamplight",
+        "conditions": [
+          {
+            "type": "lightBand",
+            "bands": [
+              "bright"
+            ]
+          }
+        ],
+        "text": "The lamps are bright enough to see it coming. The party could simply go round, though it would find nothing on the way.",
+        "options": [
+          {
+            "label": "🔆 Go round it",
+            "text": "In good light the trees are only trees. The whispering stops.",
+            "next": "ud_went_round"
+          },
+          {
+            "label": "Take it on anyway"
+          }
+        ]
+      },
+      {
+        "id": "ud_bo_whispers_1",
+        "name": "Don't listen",
+        "label": "Don't listen",
+        "attribute": "wisdom",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Hum something.",
+        "onSuccess": {
+          "text": "Through, humming."
+        },
+        "onFailure": {
+          "text": "Someone answers to their name."
+        }
+      },
+      {
+        "id": "ud_bo_whispers_2",
+        "name": "Shout back",
+        "label": "Shout back",
+        "attribute": "charisma",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Louder than the trees.",
+        "onSuccess": {
+          "text": "The trees fall quiet."
+        },
+        "onFailure": {
+          "text": "The trees shout back."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        },
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": [
+            10,
+            18
+          ]
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            10,
+            16
+          ]
+        },
+        {
+          "type": "light",
+          "amount": -2
+        }
+      ]
+    }
+  },
+  {
+    "id": "ud_bo_buried_alive",
+    "type": "storyChallenge",
+    "name": "Buried Alive",
+    "icon": "🪦",
+    "text": "A Deepkin hand is sticking up out of fresh soil, still moving.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "ud_bo_buried_alive_1",
+        "name": "Dig fast",
+        "label": "Dig fast",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Hands, everyone.",
+        "onSuccess": {
+          "text": "A Deepkin, gasping, alive."
+        },
+        "onFailure": {
+          "text": "Too slow, nearly."
+        }
+      },
+      {
+        "id": "ud_bo_buried_alive_2",
+        "name": "Cut the roots holding her",
+        "label": "Cut the roots holding her",
+        "attribute": "dexterity",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "They're pulling her down.",
+        "onSuccess": {
+          "text": "Free."
+        },
+        "onFailure": {
+          "text": "The roots pull harder."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "reputation",
+          "faction": "deepkin",
+          "amount": 100
+        },
+        {
+          "type": "giveXp",
+          "scale": 1
+        },
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": [
+            10,
+            18
+          ]
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            6,
+            12
+          ]
+        },
+        {
+          "type": "reputation",
+          "faction": "deepkin",
+          "amount": 20
+        }
+      ]
+    }
+  },
+  {
+    "id": "ud_bo_fresh_grave",
+    "type": "story",
+    "icon": "⚰️",
+    "text": "A fresh grave, newly planted. The dead in it wears a good Deepkin coat with something heavy in the pocket.",
+    "choices": [
+      {
+        "label": "Dig it up",
+        "text": "A Deepkin oil-merchant's purse, and his good boots. The Deepkin would not like this.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": [
+              15,
+              25
+            ]
+          },
+          {
+            "type": "rollLoot",
+            "table": "ud_gear"
+          },
+          {
+            "type": "reputation",
+            "faction": "deepkin",
+            "amount": -80
+          }
+        ]
+      },
+      {
+        "label": "Rebury it properly, away from the trees",
+        "text": "An hour's work. Somehow the Deepkin hear of it.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "deepkin",
+            "amount": 100
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_bo_gardener_sign",
+    "type": "story",
+    "icon": "🪧",
+    "text": "A row of new saplings has been planted with great care, and the soil around them is still marked with long thin finger-prints.",
+    "choices": [
+      {
+        "label": "Follow the prints",
+        "text": "They lead deeper, and deeper, and the trees get older.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 1
+          }
+        ]
+      },
+      {
+        "label": "Pull up the saplings",
+        "text": "Small screams.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "ud_bone_seed",
+            "count": 2
+          },
+          {
+            "type": "reputation",
+            "faction": "deepkin",
+            "amount": 40
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_bo_shrine",
+    "type": "story",
+    "icon": "🕯️",
+    "text": "A Deepkin shrine at the edge of the Orchards, a stone with a lamp, put there to keep the dead from walking out.",
+    "choices": [
+      {
+        "label": "Relight its lamp",
+        "text": "The lamp burns again. The Orchards seem a little further off.",
+        "effects": [
+          {
+            "type": "light",
+            "amount": -1
+          },
+          {
+            "type": "reputation",
+            "faction": "deepkin",
+            "amount": 50
+          }
+        ]
+      },
+      {
+        "label": "Pray for the dead",
+        "text": "For all of them.",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "ud_steady_nerves",
+            "party": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_bo_root_cache",
+    "type": "story",
+    "icon": "🗄️",
+    "text": "Something is caught in the roots of an old tree: a strongbox, half-swallowed.",
+    "choices": [
+      {
+        "label": "Dig it out (1 TU)",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "ud_bo_cache"
+                  },
+                  {
+                    "type": "giveItem",
+                    "item": "gold",
+                    "count": [
+                      10,
+                      25
+                    ]
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "The roots close round a wrist.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      8,
+                      16
+                    ]
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "ud_bo_cache"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave it be"
+      }
+    ]
+  },
+  {
+    "id": "ud_bo_heart_tree",
+    "type": "storyChallenge",
+    "name": "The Heart-Tree",
+    "icon": "🌳",
+    "text": "The oldest tree in the Orchards, wide as a house, with the bones of a dwarf king grown into its trunk, his crown still on.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "ud_bo_heart_tree_1",
+        "name": "Climb to the crown",
+        "label": "Climb to the crown",
+        "attribute": "agility",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "High.",
+        "onSuccess": {
+          "text": "The crown, in hand."
+        },
+        "onFailure": {
+          "text": "The branch holds {leader}, then drops {him}."
+        }
+      },
+      {
+        "id": "ud_bo_heart_tree_2",
+        "name": "Speak to the king",
+        "label": "Speak to the king",
+        "attribute": "charisma",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Perhaps he'll give it.",
+        "onSuccess": {
+          "text": "The tree creaks, and lets go."
+        },
+        "onFailure": {
+          "text": "The tree creaks, and holds on."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 2
+        },
+        {
+          "type": "rollLoot",
+          "table": "ud_bo_cache"
+        },
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": [
+            25,
+            45
+          ]
+        },
+        {
+          "type": "reputation",
+          "faction": "greyhelm_dwarves",
+          "amount": 100
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            12,
+            20
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "ud_bo_seedbed",
+    "type": "story",
+    "icon": "🌰",
+    "text": "The Gardener's own seedbed: rows of bone-seeds laid out neatly in black soil.",
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "foraging",
+        "table": "ud_bo_forage",
+        "level": 24,
+        "text": "{Leader} takes the best seeds"
+      }
+    ]
+  },
+  {
+    "id": "ud_bo_gardener_watches",
+    "type": "story",
+    "icon": "🧑‍🌾",
+    "text": "At the end of a row, very still, a tall stooped figure of bark and bone is watching the party. Then it is gone.",
+    "choices": [
+      {
+        "label": "Bow to it",
+        "text": "A respect between gardeners, perhaps. The next time, it will hold back.",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "ud_gardener_respected"
+          },
+          {
+            "type": "giveXp",
+            "scale": 2
+          }
+        ]
+      },
+      {
+        "label": "Throw something at where it was",
+        "text": "It remembers. The Orchards grow thicker round the party.",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "ud_bone_rot",
+            "party": true
+          },
+          {
+            "type": "giveXp",
+            "scale": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_bo_deepkin_dead",
+    "type": "story",
+    "icon": "🕯️",
+    "text": "A clearing where the Deepkin dead were buried before they learned to bury them far away: a hundred small graves, untouched by the trees, all still lit by tiny lamps that someone keeps refilling.",
+    "choices": [
+      {
+        "label": "Refill the lamps",
+        "text": "Lamp by lamp. It takes all the oil the party has to spare.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "ud_lamp_oil",
+            "count": 2
+          },
+          {
+            "type": "reputation",
+            "faction": "deepkin",
+            "amount": 250
+          }
+        ],
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "ud_lamp_oil",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "label": "Stand a while",
+        "text": "It is very quiet.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 1.5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_bo_king_vault",
+    "type": "story",
+    "icon": "👑",
+    "text": "A vault dug under the roots, a dwarf king's grave goods heaped inside.",
+    "choices": [
+      {
+        "label": "Dig it out (1 TU)",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "ud_bo_cache"
+                  },
+                  {
+                    "type": "giveItem",
+                    "item": "gold",
+                    "count": [
+                      25,
+                      45
+                    ]
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "The king's guard is still on duty.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      8,
+                      16
+                    ]
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "ud_bo_cache"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave it be"
+      }
+    ]
+  },
+  {
+    "id": "ud_bo_night",
+    "type": "battle",
+    "icon": "🐛",
+    "text": "In the night the marrow-grubs come up out of the soil.",
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "Quiet again."
+      }
+    ],
+    "fixed": true,
+    "monsters": [
+      {
+        "id": "ud_marrow_grub",
+        "count": 3
+      }
+    ]
+  },
+  {
+    "id": "ud_path_gardeners_hollow",
+    "type": "path",
+    "to": "ud_gardeners_hollow",
+    "text": "Deep in the Orchards, the rows close in to a hollow ringed with the oldest trees, and in the middle, a garden-shed of bone."
+  },
+  {
+    "id": "ud_gs_procession",
+    "type": "story",
+    "icon": "🕯️",
+    "text": "A line of small grey figures, each with a lamp, carries a tiny bier out of the Geode, through the Warrens, a long way, to a hollow far from anywhere, and buries it there in silence.",
+    "choices": [
+      {
+        "label": "Walk with them, lamp lit",
+        "text": "At the end, one of them touches {leader}'s hand. \"Thank you.\"",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "deepkin",
+            "amount": 40
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_gs_fight",
+    "type": "battle",
+    "icon": "🧑‍🌾",
+    "text": "The Gardener unfolds from behind its shed: tall as a tree, bark and bone, with long careful fingers. \"You came to my garden,\" it says, in a voice like roots, \"and now you will be planted.\"",
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The Bone Gardener falls, and the Orchards go still."
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          40,
+          70
+        ]
+      },
+      {
+        "type": "questProgress",
+        "quest": "ud_gs_gardener",
+        "goal": 1
+      }
+    ],
+    "fixed": true,
+    "monsters": [
+      {
+        "id": "ud_bone_gardener",
+        "count": 1
+      },
+      {
+        "id": "ud_orchard_warden",
+        "count": 1
+      }
+    ],
+    "noLightTable": true
+  },
+  {
+    "id": "ud_gs_fight_respected",
+    "type": "battle",
+    "icon": "🧑‍🌾",
+    "text": "The Gardener unfolds from behind its shed, and pauses. \"You returned my seeds,\" it says. \"I will not use the whole garden against you.\"",
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The Bone Gardener falls, and the Orchards go still."
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          40,
+          70
+        ]
+      },
+      {
+        "type": "questProgress",
+        "quest": "ud_gs_gardener",
+        "goal": 1
+      }
+    ],
+    "fixed": true,
+    "monsters": [
+      {
+        "id": "ud_bone_gardener",
+        "count": 1
+      }
+    ],
+    "noLightTable": true
+  },
+  {
+    "id": "ud_mk_courier_meet",
+    "type": "story",
+    "icon": "🦫",
+    "text": "A mole as big as a dog in a tiny velvet waistcoat is bumping into crystal pillars, muttering. \"Lost. Lost! Which way is down? It is always down.\"",
+    "choices": [
+      {
+        "label": "Offer to take it home",
+        "text": "It sniffs {leader} all over, approves, and takes hold of a sleeve.",
+        "effects": [
+          {
+            "type": "startQuest",
+            "quest": "ud_mk_courier"
+          }
+        ]
+      },
+      {
+        "label": "Point it downward and walk on"
+      }
+    ]
+  },
+  {
+    "id": "ud_mk_home",
+    "type": "story",
+    "icon": "🦫",
+    "text": "The courier leads the party down a tunnel nobody had noticed, into a smell of earth and fur, and out into a throne-room of moles.",
+    "choices": [
+      {
+        "label": "Bow to the King",
+        "text": "The King squints, sniffs, and decides the party is acceptable.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_mk_skirmish",
+    "type": "story",
+    "icon": "🐜",
+    "text": "Moles and crystal mites are fighting over a glittering seam, biting and digging.",
+    "choices": [
+      {
+        "label": "Fight for the moles",
+        "text": "Into the mites.",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "ud_mk_skirmish_fight"
+          }
+        ]
+      },
+      {
+        "label": "Sneak to the mites' nest instead (once)",
+        "text": "In the nest: mites, starving. The moles took their feeding seams. There is another way to end this.",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "ud_mk_mites_starving"
+          },
+          {
+            "type": "giveXp",
+            "scale": 1
+          }
+        ],
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "ud_mk_mites_starving"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_mk_skirmish_fight",
+    "type": "battle",
+    "icon": "🐜",
+    "text": "The mites turn on the party.",
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The mites scatter; the moles cheer, muffled."
+      },
+      {
+        "type": "giveItem",
+        "item": "ud_song_crystal_shard",
+        "count": 2
+      }
+    ],
+    "fixed": true,
+    "monsters": [
+      {
+        "id": "ud_crystal_mite",
+        "count": 3
+      }
+    ]
+  },
+  {
+    "id": "ud_mk_nest",
+    "type": "story",
+    "icon": "👑",
+    "text": "The mites' nest: a cavern of chewed crystal, and in the middle, glittering, enormous, laying, Queen Skitterglass.",
+    "choices": [
+      {
+        "label": "Kill the queen for the King",
+        "text": "The queen rears up, crowned in crystal.",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "ud_mk_queen_fight"
+          }
+        ]
+      },
+      {
+        "label": "Broker a treaty: half the seams each",
+        "text": "A long negotiation by gesture and crystal-tapping, and then a longer one with the King. In the end: peace, grudging, on both sides. The King gives a lesser gift, sulking.",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "ud_mk_treaty"
+          },
+          {
+            "type": "giveItem",
+            "item": "gilded_mole_whistle",
+            "count": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "deepkin",
+            "amount": 100
+          }
+        ],
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "ud_mk_mites_starving"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_mk_queen_fight",
+    "type": "battle",
+    "icon": "👑",
+    "text": "Queen Skitterglass rears up, and her brood pours out of the walls.",
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The queen falls in a shower of crystal. Her crown rolls glittering across the floor."
+      },
+      {
+        "type": "giveItem",
+        "item": "ud_queen_crown",
+        "count": 1
+      },
+      {
+        "type": "giveItem",
+        "item": "gilded_mole_whistle",
+        "count": 1
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          40,
+          60
+        ]
+      },
+      {
+        "type": "setFlag",
+        "flag": "ud_mk_queen_killed"
+      },
+      {
+        "type": "setTimer",
+        "timer": "ud_mk_new_queen",
+        "days": 30
+      }
+    ],
+    "fixed": true,
+    "monsters": [
+      {
+        "id": "ud_queen_skitterglass",
+        "count": 1
+      },
+      {
+        "id": "ud_crystal_mite",
+        "count": 2
+      }
+    ],
+    "noLightTable": true
+  },
+  {
+    "id": "ud_cw_wyrm",
+    "type": "battle",
+    "icon": "🐉",
+    "text": "Under the Singing Geode the Warrens open into a cavern of pure crystal, and coiled through it, ringing like a thousand bells, the Crystal Wyrm lifts its head.",
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The Wyrm sinks back into the crystal, its song broken. It will sing again."
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          50,
+          80
+        ]
+      }
+    ],
+    "fixed": true,
+    "monsters": [
+      {
+        "id": "ud_crystal_wyrm",
+        "count": 1
+      }
+    ],
+    "noLightTable": true
+  },
+  {
+    "id": "ud_path_singing_geode",
+    "type": "path",
+    "to": "ud_singing_geode",
+    "text": "The hum of the Warrens gets louder and louder, until it is a choir: a geode where every crystal sings."
+  },
+  {
+    "id": "ud_cw_new_queen",
+    "type": "story",
+    "icon": "👑",
+    "text": "The mites are swarming again: a new queen has hatched in the nest, and the Mite War has started over.",
+    "choices": [
+      {
+        "label": "Go to the nest",
+        "text": "The new queen rears up.",
+        "effects": [
+          {
+            "type": "clearFlag",
+            "flag": "ud_mk_queen_killed"
+          },
+          {
+            "type": "startEncounter",
+            "encounter": "ud_mk_queen_fight"
+          }
+        ]
+      },
+      {
+        "label": "Leave it to the moles"
+      }
+    ]
+  },
+  {
+    "id": "ud_cw_wyrm_again",
+    "type": "battle",
+    "icon": "🐉",
+    "text": "The ringing of the Warrens rises to a song, and the Crystal Wyrm rises with it.",
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The Wyrm sinks back into the crystal. It will sing again."
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          50,
+          80
+        ]
+      }
+    ],
+    "fixed": true,
+    "monsters": [
+      {
+        "id": "ud_crystal_wyrm",
+        "count": 1
+      }
+    ],
+    "noLightTable": true
+  },
+  {
+    "id": "ud_pale_matriarch",
+    "type": "battle",
+    "icon": "👁️",
+    "text": "Three explores of blazing light, and something has seen it from very far down. The crystals go dark one by one as it drinks them, and then it is here: a colossal white thing with a hundred eyes.",
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The Pale Matriarch falls, and every crystal in the Warrens glows for a moment with the light it gives back."
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          60,
+          90
+        ]
+      },
+      {
+        "type": "rollLoot",
+        "table": "ud_gear"
+      },
+      {
+        "type": "light",
+        "amount": 10
+      }
+    ],
+    "fixed": true,
+    "monsters": [
+      {
+        "id": "ud_pale_matriarch",
+        "count": 1
+      },
+      {
+        "id": "ud_gleam_moth",
+        "count": 2
+      }
+    ],
+    "noLightTable": true
+  },
+  {
+    "id": "ud_follow_1",
+    "type": "story",
+    "icon": "👣",
+    "text": "In the dark, footsteps behind the party. They stop when the party stops. When the party moves, they move.",
+    "choices": [
+      {
+        "label": "Keep walking",
+        "text": "The footsteps keep pace.",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "ud_follow_1"
+          }
+        ]
+      },
+      {
+        "label": "Light a lamp, fast",
+        "text": "Nothing there. Nothing at all.",
+        "effects": [
+          {
+            "type": "light",
+            "amount": 3
+          },
+          {
+            "type": "clearFlag",
+            "flag": "ud_follow_1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_follow_2",
+    "type": "story",
+    "icon": "🫥",
+    "text": "The rear guard's pack is open, and the food is gone. Nobody heard a thing.",
+    "choices": [
+      {
+        "label": "Keep walking",
+        "text": "Something breathes, very close.",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "ud_follow_2"
+          },
+          {
+            "type": "takeItem",
+            "item": "trail_rations",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "label": "Light every lamp",
+        "text": "A grey shape, tall and thin, folds back into the dark.",
+        "effects": [
+          {
+            "type": "light",
+            "amount": 4
+          },
+          {
+            "type": "clearFlag",
+            "flag": "ud_follow_1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_follow_3",
+    "type": "battle",
+    "icon": "🫥",
+    "text": "The rear guard is pulled backward into the dark, and the Thing That Follows comes out of it.",
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "It dies without a sound. The dark feels empty for the first time."
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          60,
+          90
+        ]
+      },
+      {
+        "type": "rollLoot",
+        "table": "ud_gear"
+      },
+      {
+        "type": "clearFlag",
+        "flag": "ud_follow_1"
+      },
+      {
+        "type": "clearFlag",
+        "flag": "ud_follow_2"
+      },
+      {
+        "type": "light",
+        "amount": 2
+      }
+    ],
+    "fixed": true,
+    "monsters": [
+      {
+        "id": "ud_thing_that_follows",
+        "count": 1
+      }
+    ],
+    "noLightTable": true
+  },
+  {
+    "id": "ud_gw_axolotl",
+    "type": "storyChallenge",
+    "name": "The Smiling Pool",
+    "icon": "🦎",
+    "text": "In a dim pool at the edge of the Wilds, a pale pink face with feathery gills looks up at the party and smiles.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "ud_gw_axolotl_1",
+        "name": "Hold out a hand, very slowly",
+        "label": "Hold out a hand, very slowly",
+        "attribute": "wisdom",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "No sudden moves.",
+        "onSuccess": {
+          "text": "It noses at the hand, and climbs up the arm."
+        },
+        "onFailure": {
+          "text": "It slips away under the water."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "gainPet",
+          "pet": "cave_axolotl"
+        },
+        {
+          "type": "giveXp",
+          "scale": 1
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": []
+    }
+  },
+  {
+    "id": "ud_cr_volunteer",
+    "type": "story",
+    "icon": "⛏️",
+    "text": "A young Greyhelm dwarf, {name}, is sitting at the foot of the old rope, soot to the elbows. \"The letters came home,\" {they} says. \"My great-great-grandfather wrote one of them. I want to see where he died. Take me with you?\"",
+    "choices": [
+      {
+        "label": "Welcome {them} aboard",
+        "text": "{name} grins and shoulders a pick.",
+        "effects": [
+          {
+            "type": "recruitStranger",
+            "level": 0
+          },
+          {
+            "type": "setFlag",
+            "flag": "ud_recruited_volunteer"
+          }
+        ]
+      },
+      {
+        "label": "Send {them} home",
+        "text": "{name} nods, disappointed, and climbs back up the rope.",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "ud_recruited_volunteer"
+          }
+        ]
+      }
+    ],
+    "stranger": {
+      "races": [
+        "dwarf"
+      ]
+    }
+  },
+  {
+    "id": "ud_gw_freed_thrall",
+    "type": "story",
+    "icon": "🧺",
+    "text": "A Deepkin forager, {name}, one of those the party cut free from the Hive, has been waiting by the path. \"I can't go back to foraging,\" {they} says. \"I still hear it humming. Let me walk with you.\"",
+    "choices": [
+      {
+        "label": "Welcome {them} aboard",
+        "text": "{name} smiles, for the first time in a long time.",
+        "effects": [
+          {
+            "type": "recruitStranger",
+            "level": 0
+          },
+          {
+            "type": "setFlag",
+            "flag": "ud_recruited_thrall"
+          }
+        ]
+      },
+      {
+        "label": "Send {them} home",
+        "text": "{name} nods.",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "ud_recruited_thrall"
+          }
+        ]
+      }
+    ],
+    "stranger": {
+      "races": [
+        "deep_gnome"
+      ]
+    }
+  },
+  {
+    "id": "ud_cr_exile",
+    "type": "story",
+    "icon": "🫥",
+    "text": "A Deepkin, {name}, sits alone on a ledge far from the Geode. \"Exiled,\" {they} says. \"For talking to surface-folk. The elders have changed their minds about that, it seems. Too late for me. Unless.\"",
+    "choices": [
+      {
+        "label": "Welcome {them} aboard",
+        "text": "{name} stands, slowly.",
+        "effects": [
+          {
+            "type": "recruitStranger",
+            "level": 0
+          },
+          {
+            "type": "setFlag",
+            "flag": "ud_recruited_exile"
+          }
+        ]
+      },
+      {
+        "label": "Leave {them} be",
+        "text": "{name} goes back to watching the dark.",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "ud_recruited_exile"
+          }
+        ]
+      }
+    ],
+    "stranger": {
+      "races": [
+        "deep_gnome"
+      ]
+    }
+  },
+  {
+    "id": "ud_cw_blind_watch",
+    "type": "battle",
+    "icon": "🛡️",
+    "text": "The watch-post in the dark: a ledge, a blindfold, the hum of the crystal, and then, coming closer, the soft pad of something hunting by sound.",
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "Ilka Grey will want to hear about this."
+      }
+    ],
+    "fixed": true,
+    "monsters": [
+      {
+        "id": "ud_blind_hunter",
+        "count": 2
+      },
+      {
+        "id": "ud_eyeless_hound",
+        "count": 1
+      }
+    ],
+    "noLightTable": true
+  },
+  {
+    "id": "ud_cw_thief_ledger",
+    "type": "story",
+    "icon": "📒",
+    "text": "A Deepkin oil-runner's cache in a crack of the Warrens: empty jars, and a ledger in a careful hand.",
+    "choices": [
+      {
+        "label": "Take the ledger",
+        "text": "Names of buyers in the Isaborne sewers.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "ud_gleaming_ledger",
+            "count": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_sewer_oil_buyers",
+    "type": "story",
+    "icon": "🫙",
+    "text": "In a dry corner of the sewers, a pair of smugglers are pouring Deepkin lamp oil into Isaborne bottles. They freeze.",
+    "choices": [
+      {
+        "label": "Take the oil back",
+        "text": "They run. The oil stays.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "ud_lamp_oil",
+            "count": 3
+          }
+        ]
+      },
+      {
+        "label": "Make them talk",
+        "text": "A name, and a promise to stop.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_hl_vault",
+    "type": "story",
+    "icon": "🗝️",
+    "text": "Under the Hall, a door that has not opened in a hundred years. Behind it: a room of Deepkin lamps, all unlit, and on the walls, scratched in a hurry, the names of every Durnhallow dwarf who came knocking at the Geode's doors that last night, and was not let in.",
+    "choices": [
+      {
+        "label": "Read the names",
+        "text": "Hundreds of names. Some of them the same names as the Greyhelm letters.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "greyhelm_dwarves",
+            "amount": 200
+          }
+        ]
+      },
+      {
+        "label": "Light one lamp for them",
+        "text": "One lamp, in a room of a hundred. It is a start.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "deepkin",
+            "amount": 100
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_hl_lamp_gift",
+    "type": "story",
+    "icon": "🏮",
+    "text": "All the elders of the Hall of Listening are waiting, ears to the stone, and at the centre, Ombril holds a small, old lamp.",
+    "choices": [
+      {
+        "label": "Take the lamp",
+        "text": "It is warm.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 1
+          }
+        ]
+      }
+    ]
   }
 ]

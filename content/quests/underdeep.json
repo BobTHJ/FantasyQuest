@@ -1370,5 +1370,621 @@
         ]
       }
     ]
+  },
+  {
+    "category": "The Gardener's Silence",
+    "id": "ud_gs_funeral",
+    "name": "A Deepkin Funeral",
+    "icon": "🕯️",
+    "conditions": [
+      {
+        "type": "reputation",
+        "faction": "deepkin",
+        "min": 1000
+      }
+    ],
+    "description": "A Deepkin is being buried, and Elder Ombril asks the party to walk with the procession, far from the Bone Orchards.",
+    "offerText": "\"We bury our dead far away. You will see why. Walk with us.\"",
+    "completeText": "\"We do not bury them near the Orchards,\" Ombril says afterward, \"because whatever is there plants them. And they grow.\" He looks at the party a long time. \"Someone should go and look. We never have.\"",
+    "goals": [
+      {
+        "type": "encounter",
+        "encounter": "ud_gs_procession",
+        "count": 1,
+        "text": "Walk with the funeral procession (the Geode)"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 1.5
+      },
+      {
+        "type": "reputation",
+        "faction": "deepkin",
+        "amount": 100
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          15,
+          25
+        ]
+      },
+      {
+        "type": "openPath",
+        "from": "ud_far_landing",
+        "to": "ud_bone_orchards"
+      },
+      {
+        "type": "startQuest",
+        "quest": "ud_gs_trees"
+      }
+    ]
+  },
+  {
+    "category": "The Gardener's Silence",
+    "id": "ud_gs_trees",
+    "name": "The Pale Trees",
+    "icon": "🌳",
+    "autoComplete": true,
+    "description": "Find the Bone Orchards, past the Far Landing across the Lightless Sea.",
+    "offerText": "\"Past the far shore. Follow the smell of earth.\"",
+    "completeText": "Pale trees in rows, growing out of the dead.",
+    "goals": [
+      {
+        "type": "progress",
+        "count": 1,
+        "text": "Find the Bone Orchards (beyond the Far Landing)"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 1.5
+      },
+      {
+        "type": "startQuest",
+        "quest": "ud_gs_seeds"
+      }
+    ]
+  },
+  {
+    "category": "The Gardener's Silence",
+    "id": "ud_gs_seeds",
+    "name": "Seeds of Bone",
+    "icon": "🌰",
+    "autoComplete": true,
+    "description": "The Orchards drop bone-seeds. The Deepkin want them burned; the Gardener, perhaps, wants them back.",
+    "offerText": "Bone-seeds. Three of them, and a choice.",
+    "completeText": "The choice is made.",
+    "goals": [
+      {
+        "type": "progress",
+        "count": 1,
+        "text": "Gather 3 Bone-Seeds, then burn them at the Hall of Listening (Deepkin standing) or leave them at the Gardener's Hollow (the Gardener will talk, and hold back)"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 2
+      },
+      {
+        "type": "startQuest",
+        "quest": "ud_gs_gardener"
+      }
+    ]
+  },
+  {
+    "category": "The Gardener's Silence",
+    "id": "ud_gs_gardener",
+    "name": "The Gardener",
+    "icon": "🧑‍🌾",
+    "autoComplete": true,
+    "description": "Face the Bone Gardener in its Hollow.",
+    "offerText": "The Gardener waits.",
+    "completeText": "The Gardener falls into its own black soil, and the Orchards go silent. Something will grow back from it; something always does.",
+    "goals": [
+      {
+        "type": "progress",
+        "count": 1,
+        "text": "Defeat the Bone Gardener in the Gardener's Hollow"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 4
+      },
+      {
+        "type": "reputation",
+        "faction": "deepkin",
+        "amount": 350
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          60,
+          90
+        ]
+      },
+      {
+        "type": "rollLoot",
+        "table": "ud_gear"
+      },
+      {
+        "type": "setFlag",
+        "flag": "ud_gardener_felled"
+      },
+      {
+        "type": "setTimer",
+        "timer": "ud_gardener_regrow",
+        "days": 25
+      },
+      {
+        "type": "record",
+        "record": "ud_gardener_cycles"
+      }
+    ]
+  },
+  {
+    "category": "The Court of the Mole-King",
+    "id": "ud_mk_courier",
+    "name": "A Mole Asks Directions",
+    "icon": "🦫",
+    "autoComplete": true,
+    "description": "A lost mole-courier wants to go home, under the Warrens.",
+    "offerText": "\"Home? Which way is home? Down, I think. Always down.\"",
+    "completeText": "Home: a kingdom of moles.",
+    "goals": [
+      {
+        "type": "encounter",
+        "encounter": "ud_mk_home",
+        "count": 1,
+        "text": "Take the mole-courier home (the Crystal Warrens)"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 1
+      },
+      {
+        "type": "openPath",
+        "from": "ud_crystal_warrens",
+        "to": "ud_burrow_court"
+      }
+    ]
+  },
+  {
+    "category": "The Court of the Mole-King",
+    "id": "ud_mk_gifts",
+    "name": "Gifts for the King",
+    "icon": "🎁",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "ud_mk_courier",
+        "status": "done"
+      }
+    ],
+    "description": "The Mole-King grants audiences only for shiny gifts. Any gem or crystal will do; better gifts, better favour.",
+    "offerText": "\"SHINY. Three shinies. Gems, crystals, anything that glitters.\"",
+    "completeText": "The King holds each gift up to his nose, and sighs with pleasure. \"You may speak.\"",
+    "goals": [
+      {
+        "type": "gather",
+        "item": "ud_song_crystal_shard",
+        "count": 3,
+        "text": "Bring 3 Humming Crystals"
+      },
+      {
+        "type": "gather",
+        "item": "uncut_amethyst",
+        "count": 2,
+        "text": "Bring 2 Uncut Amethysts"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 1.5
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          15,
+          25
+        ]
+      }
+    ]
+  },
+  {
+    "category": "The Court of the Mole-King",
+    "id": "ud_mk_war",
+    "name": "The Mite War",
+    "icon": "🐜",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "ud_mk_gifts",
+        "status": "done"
+      }
+    ],
+    "description": "The moles are at war with the crystal mites over the shiniest seams. Fight for the court, or find out why the mites fight.",
+    "offerText": "\"The mites! Thieves! They eat my seams! Kill them, kill them.\"",
+    "completeText": "\"Good,\" says the King. \"Now: the queen.\"",
+    "goals": [
+      {
+        "type": "encounter",
+        "encounter": "ud_mk_skirmish",
+        "count": 3,
+        "text": "Win three skirmishes against the crystal mites (the Crystal Warrens), or sneak into their nest"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 2
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          25,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "category": "The Court of the Mole-King",
+    "id": "ud_mk_shiniest",
+    "name": "The Shiniest Thing",
+    "icon": "👑",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "ud_mk_war",
+        "status": "done"
+      }
+    ],
+    "description": "End the Mite War: kill Queen Skitterglass for the King, or broker a seam-sharing treaty.",
+    "offerText": "\"Her crown,\" the King breathes. \"Bring me her crown.\"",
+    "completeText": "The Mite War is over.",
+    "goals": [
+      {
+        "type": "encounter",
+        "encounter": "ud_mk_nest",
+        "count": 1,
+        "text": "Go to the mites' nest in the Crystal Warrens and end it"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 3
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          40,
+          70
+        ]
+      }
+    ]
+  },
+  {
+    "category": "Underdeep",
+    "id": "ud_wyrms_song",
+    "name": "The Wyrm's Song",
+    "icon": "🐉",
+    "autoComplete": true,
+    "description": "Something sings under the Singing Geode, and its song shakes the Warrens. Find it.",
+    "offerText": "A song older than the Deepkin.",
+    "completeText": "The Warrens are quieter, for a while.",
+    "goals": [
+      {
+        "type": "win",
+        "encounter": "ud_cw_wyrm",
+        "count": 1,
+        "text": "Find and defeat the Crystal Wyrm (deep in the Crystal Warrens)"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 4
+      },
+      {
+        "type": "reputation",
+        "faction": "deepkin",
+        "amount": 400
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          70,
+          100
+        ]
+      }
+    ]
+  },
+  {
+    "category": "Underdeep",
+    "id": "ud_blind_watch",
+    "name": "Blind Watch",
+    "icon": "🛡️",
+    "conditions": [
+      {
+        "type": "reputation",
+        "faction": "deepkin",
+        "min": 3000
+      }
+    ],
+    "description": "Warden Ilka Grey will teach the Deepwarden's art to someone who can stand a watch blind. Hold a Deepkin watch-post in the true dark of the Warrens, and kill what comes.",
+    "offerText": "\"Eyes lie. Ears don't.\" Ilka hands over a blindfold. \"Stand the watch, in the dark. Something always comes.\"",
+    "completeText": "\"You heard it coming. Good. Now we begin.\"",
+    "goals": [
+      {
+        "type": "win",
+        "encounter": "ud_cw_blind_watch",
+        "count": 1,
+        "text": "Stand a blind watch in the Crystal Warrens (Light 0–2)"
+      },
+      {
+        "type": "kill",
+        "monster": "ud_blind_hunter",
+        "count": 3,
+        "text": "Kill 3 Blind Hunters"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 3
+      },
+      {
+        "type": "reputation",
+        "faction": "deepkin",
+        "amount": 250
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          35,
+          50
+        ]
+      }
+    ]
+  },
+  {
+    "category": "Underdeep",
+    "id": "ud_bone_ash_warden",
+    "name": "Bone-Ash for the Warden",
+    "icon": "⚱️",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "ud_gs_trees",
+        "status": "done"
+      }
+    ],
+    "description": "The wardens need bone-ash from the Orchards for the seal-chalk that keeps the Maw shut.",
+    "offerText": "\"Bone-ash. From there. Yes, there. Six handfuls.\"",
+    "completeText": "\"Enough for a season of seals. Thank you.\"",
+    "goals": [
+      {
+        "type": "gather",
+        "item": "ud_bone_ash",
+        "count": 6,
+        "text": "Bring 6 Bone-Ash"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 2
+      },
+      {
+        "type": "reputation",
+        "faction": "deepkin",
+        "amount": 150
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          25,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "category": "Underdeep",
+    "id": "ud_deep_wine_quest",
+    "name": "Deep Wine",
+    "icon": "🍷",
+    "conditions": [
+      {
+        "type": "reputation",
+        "faction": "deepkin",
+        "min": 3000
+      }
+    ],
+    "description": "The Deepkin vintner wants bloom pollen and a sporemother's heart for a vintage worth keeping.",
+    "offerText": "\"The best wine is made from the most dangerous mushrooms. Naturally.\"",
+    "completeText": "\"A vintage for the ages. Here: the first flasks are yours.\"",
+    "goals": [
+      {
+        "type": "gather",
+        "item": "ud_bloom_pollen",
+        "count": 5,
+        "text": "Bring 5 Bloom Pollen"
+      },
+      {
+        "type": "gather",
+        "item": "ud_sporemother_heart",
+        "count": 1,
+        "text": "Bring a Sporemother's Heart"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 2
+      },
+      {
+        "type": "reputation",
+        "faction": "deepkin",
+        "amount": 150
+      },
+      {
+        "type": "giveItem",
+        "item": "ud_deep_wine_flask",
+        "count": 3
+      }
+    ]
+  },
+  {
+    "category": "Underdeep",
+    "id": "ud_gleaming_thief",
+    "name": "The Gleaming Thief",
+    "icon": "🫙",
+    "conditions": [
+      {
+        "type": "reputation",
+        "faction": "deepkin",
+        "min": 3000
+      }
+    ],
+    "description": "Someone is stealing Geode oil and selling it to buyers in the Isaborne sewers. Find the thief's ledger in the Warrens, then the buyers in the sewers.",
+    "offerText": "\"Oil goes missing, and comes back as surface coin.\" Fennet looks genuinely hurt. \"Find out who.\"",
+    "completeText": "\"A Deepkin, selling our light to the surface.\" Fennet sighs. \"The elders will deal with her. Thank you.\"",
+    "goals": [
+      {
+        "type": "gather",
+        "item": "ud_gleaming_ledger",
+        "count": 1,
+        "keep": true,
+        "text": "Find the thief's ledger (the Crystal Warrens)"
+      },
+      {
+        "type": "encounter",
+        "encounter": "ud_sewer_oil_buyers",
+        "count": 1,
+        "text": "Find the oil buyers in the Isaborne Sewers"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 2.5
+      },
+      {
+        "type": "reputation",
+        "faction": "deepkin",
+        "amount": 200
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          30,
+          50
+        ]
+      }
+    ]
+  },
+  {
+    "category": "Underdeep",
+    "id": "ud_sealed_vault",
+    "name": "Sealed Vault of the Elders",
+    "icon": "🗝️",
+    "conditions": [
+      {
+        "type": "reputation",
+        "faction": "deepkin",
+        "min": 5000
+      }
+    ],
+    "description": "Elder Ombril asks a Close Ally of the Deepkin to open the elders' sealed vault, and learn what the Deepkin did to survive Durnhallow's fall.",
+    "offerText": "\"There is a door under the Hall. We have not opened it in a hundred years. You should know what is behind it. We should be brave enough to show you.\"",
+    "completeText": "Ombril listens to what the party found without a word, then bows his head. \"Now you know. We closed the doors too. We heard them knock.\"",
+    "goals": [
+      {
+        "type": "encounter",
+        "encounter": "ud_hl_vault",
+        "count": 1,
+        "text": "Open the sealed vault under the Hall of Listening"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 4
+      },
+      {
+        "type": "reputation",
+        "faction": "deepkin",
+        "amount": 500
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          60,
+          100
+        ]
+      },
+      {
+        "type": "rollLoot",
+        "table": "ud_gear"
+      }
+    ]
+  },
+  {
+    "category": "Underdeep",
+    "id": "ud_elders_lamp_q",
+    "name": "The Elder's Lamp",
+    "icon": "🏮",
+    "conditions": [
+      {
+        "type": "reputation",
+        "faction": "deepkin",
+        "min": 10000
+      }
+    ],
+    "autoComplete": true,
+    "description": "The elders have something to give a Champion of the Deepkin.",
+    "offerText": "The elders gather.",
+    "completeText": "Ombril puts a small, old lamp into {leader}'s hands. \"It has never gone out. It will not go out for you either.\"",
+    "goals": [
+      {
+        "type": "encounter",
+        "encounter": "ud_hl_lamp_gift",
+        "count": 1,
+        "text": "Go to the Hall of Listening"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveItem",
+        "item": "ud_elders_lamp",
+        "count": 1
+      },
+      {
+        "type": "giveXp",
+        "scale": 3
+      }
+    ]
   }
 ]

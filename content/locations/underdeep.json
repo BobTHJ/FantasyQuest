@@ -208,6 +208,86 @@
       {
         "id": "ud_path_jetty",
         "weight": 1
+      },
+      {
+        "id": "ud_follow_1",
+        "weight": 18,
+        "conditions": [
+          {
+            "type": "lightStreak",
+            "streak": "dark",
+            "min": 5
+          },
+          {
+            "type": "notFlag",
+            "flag": "ud_follow_1"
+          }
+        ]
+      },
+      {
+        "id": "ud_follow_2",
+        "weight": 18,
+        "conditions": [
+          {
+            "type": "lightBand",
+            "bands": [
+              "dark"
+            ]
+          },
+          {
+            "type": "flag",
+            "flag": "ud_follow_1"
+          },
+          {
+            "type": "notFlag",
+            "flag": "ud_follow_2"
+          }
+        ]
+      },
+      {
+        "id": "ud_follow_3",
+        "weight": 18,
+        "conditions": [
+          {
+            "type": "lightBand",
+            "bands": [
+              "dark"
+            ]
+          },
+          {
+            "type": "flag",
+            "flag": "ud_follow_2"
+          }
+        ]
+      },
+      {
+        "id": "ud_cr_volunteer",
+        "weight": 18,
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "ud_letters_delivered"
+          },
+          {
+            "type": "notFlag",
+            "flag": "ud_recruited_volunteer"
+          }
+        ]
+      },
+      {
+        "id": "ud_cr_exile",
+        "weight": 18,
+        "conditions": [
+          {
+            "type": "reputation",
+            "faction": "deepkin",
+            "min": 3000
+          },
+          {
+            "type": "notFlag",
+            "flag": "ud_recruited_exile"
+          }
+        ]
       }
     ]
   },
@@ -430,6 +510,92 @@
       {
         "id": "ud_path_expedition_camp",
         "weight": 1
+      },
+      {
+        "id": "ud_follow_1",
+        "weight": 18,
+        "conditions": [
+          {
+            "type": "lightStreak",
+            "streak": "dark",
+            "min": 5
+          },
+          {
+            "type": "notFlag",
+            "flag": "ud_follow_1"
+          }
+        ]
+      },
+      {
+        "id": "ud_follow_2",
+        "weight": 18,
+        "conditions": [
+          {
+            "type": "lightBand",
+            "bands": [
+              "dark"
+            ]
+          },
+          {
+            "type": "flag",
+            "flag": "ud_follow_1"
+          },
+          {
+            "type": "notFlag",
+            "flag": "ud_follow_2"
+          }
+        ]
+      },
+      {
+        "id": "ud_follow_3",
+        "weight": 18,
+        "conditions": [
+          {
+            "type": "lightBand",
+            "bands": [
+              "dark"
+            ]
+          },
+          {
+            "type": "flag",
+            "flag": "ud_follow_2"
+          }
+        ]
+      },
+      {
+        "id": "ud_gw_axolotl",
+        "weight": 6,
+        "conditions": [
+          {
+            "type": "lightBand",
+            "bands": [
+              "dark",
+              "dim"
+            ]
+          },
+          {
+            "type": "notSeen",
+            "encounter": "ud_gw_axolotl"
+          }
+        ]
+      },
+      {
+        "id": "ud_gw_freed_thrall",
+        "weight": 18,
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "ud_hive_marked"
+          },
+          {
+            "type": "flag",
+            "flag": "ud_thralls_freed"
+          },
+          {
+            "type": "notFlag",
+            "flag": "ud_recruited_thrall"
+          }
+        ]
       }
     ]
   },
@@ -457,6 +623,14 @@
             "min": 0
           }
         ]
+      },
+      {
+        "id": "ud_singing_geode",
+        "distance": 1
+      },
+      {
+        "id": "ud_burrow_court",
+        "distance": 1
       }
     ],
     "encounters": [
@@ -667,6 +841,205 @@
             ]
           }
         ]
+      },
+      {
+        "id": "ud_mk_courier_meet",
+        "weight": 18,
+        "conditions": [
+          {
+            "type": "notSeen",
+            "encounter": "ud_mk_courier_meet"
+          },
+          {
+            "type": "not",
+            "conditions": [
+              {
+                "type": "any",
+                "conditions": [
+                  {
+                    "type": "quest",
+                    "quest": "ud_mk_courier",
+                    "status": "active"
+                  },
+                  {
+                    "type": "quest",
+                    "quest": "ud_mk_courier",
+                    "status": "done"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "ud_mk_home",
+        "weight": 18,
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "ud_mk_courier",
+            "goal": 1
+          }
+        ]
+      },
+      {
+        "id": "ud_mk_skirmish",
+        "weight": 18,
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "ud_mk_war",
+            "goal": 1
+          }
+        ]
+      },
+      {
+        "id": "ud_mk_nest",
+        "weight": 18,
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "ud_mk_shiniest",
+            "goal": 1
+          }
+        ]
+      },
+      {
+        "id": "ud_cw_new_queen",
+        "weight": 6,
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "ud_mk_queen_killed"
+          },
+          {
+            "type": "timer",
+            "timer": "ud_mk_new_queen",
+            "running": false
+          }
+        ]
+      },
+      {
+        "id": "ud_cw_wyrm",
+        "weight": 18,
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "ud_wyrms_song",
+            "goal": 1
+          }
+        ]
+      },
+      {
+        "id": "ud_cw_wyrm_again",
+        "weight": 1,
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "ud_wyrms_song",
+            "status": "done"
+          }
+        ]
+      },
+      {
+        "id": "ud_path_singing_geode",
+        "weight": 1
+      },
+      {
+        "id": "ud_follow_1",
+        "weight": 18,
+        "conditions": [
+          {
+            "type": "lightStreak",
+            "streak": "dark",
+            "min": 5
+          },
+          {
+            "type": "notFlag",
+            "flag": "ud_follow_1"
+          }
+        ]
+      },
+      {
+        "id": "ud_follow_2",
+        "weight": 18,
+        "conditions": [
+          {
+            "type": "lightBand",
+            "bands": [
+              "dark"
+            ]
+          },
+          {
+            "type": "flag",
+            "flag": "ud_follow_1"
+          },
+          {
+            "type": "notFlag",
+            "flag": "ud_follow_2"
+          }
+        ]
+      },
+      {
+        "id": "ud_follow_3",
+        "weight": 18,
+        "conditions": [
+          {
+            "type": "lightBand",
+            "bands": [
+              "dark"
+            ]
+          },
+          {
+            "type": "flag",
+            "flag": "ud_follow_2"
+          }
+        ]
+      },
+      {
+        "id": "ud_pale_matriarch",
+        "weight": 18,
+        "conditions": [
+          {
+            "type": "lightStreak",
+            "streak": "bright",
+            "min": 3,
+            "here": true
+          }
+        ]
+      },
+      {
+        "id": "ud_cw_blind_watch",
+        "weight": 18,
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "ud_blind_watch",
+            "goal": 1
+          },
+          {
+            "type": "lightBand",
+            "bands": [
+              "dark"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "ud_cw_thief_ledger",
+        "weight": 18,
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "ud_gleaming_thief",
+            "status": "active"
+          },
+          {
+            "type": "lacksItem",
+            "item": "ud_gleaming_ledger"
+          }
+        ]
       }
     ]
   },
@@ -821,6 +1194,17 @@
       {
         "id": "ud_ge_vault_niche",
         "weight": 1
+      },
+      {
+        "id": "ud_gs_procession",
+        "weight": 18,
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "ud_gs_funeral",
+            "goal": 1
+          }
+        ]
       }
     ]
   },
@@ -845,7 +1229,8 @@
       "ud_vimble",
       "ud_stonewright_harl",
       "ud_fishmonger_bree",
-      "ud_pip"
+      "ud_pip",
+      "ud_vintner_glum"
     ]
   },
   {
@@ -866,7 +1251,13 @@
     "npcs": [
       "ud_elder_ombril",
       "ud_mother_pell",
-      "ud_tamsk"
+      "ud_tamsk",
+      "ud_ilka_grey",
+      "ud_moll"
+    ],
+    "objects": [
+      "ud_hl_brazier",
+      "ud_hl_vault_door"
     ]
   },
   {
@@ -1201,6 +1592,57 @@
             "item": "ud_skiff_bell"
           }
         ]
+      },
+      {
+        "id": "ud_follow_1",
+        "weight": 18,
+        "conditions": [
+          {
+            "type": "lightStreak",
+            "streak": "dark",
+            "min": 5
+          },
+          {
+            "type": "notFlag",
+            "flag": "ud_follow_1"
+          }
+        ]
+      },
+      {
+        "id": "ud_follow_2",
+        "weight": 18,
+        "conditions": [
+          {
+            "type": "lightBand",
+            "bands": [
+              "dark"
+            ]
+          },
+          {
+            "type": "flag",
+            "flag": "ud_follow_1"
+          },
+          {
+            "type": "notFlag",
+            "flag": "ud_follow_2"
+          }
+        ]
+      },
+      {
+        "id": "ud_follow_3",
+        "weight": 18,
+        "conditions": [
+          {
+            "type": "lightBand",
+            "bands": [
+              "dark"
+            ]
+          },
+          {
+            "type": "flag",
+            "flag": "ud_follow_2"
+          }
+        ]
       }
     ]
   },
@@ -1221,7 +1663,14 @@
       {
         "id": "ud_durnhallow",
         "distance": 6
+      },
+      {
+        "id": "ud_bone_orchards",
+        "distance": 3
       }
+    ],
+    "npcs": [
+      "ud_old_rook"
     ]
   },
   {
@@ -1426,6 +1875,57 @@
             "goal": 1
           }
         ]
+      },
+      {
+        "id": "ud_follow_1",
+        "weight": 18,
+        "conditions": [
+          {
+            "type": "lightStreak",
+            "streak": "dark",
+            "min": 5
+          },
+          {
+            "type": "notFlag",
+            "flag": "ud_follow_1"
+          }
+        ]
+      },
+      {
+        "id": "ud_follow_2",
+        "weight": 18,
+        "conditions": [
+          {
+            "type": "lightBand",
+            "bands": [
+              "dark"
+            ]
+          },
+          {
+            "type": "flag",
+            "flag": "ud_follow_1"
+          },
+          {
+            "type": "notFlag",
+            "flag": "ud_follow_2"
+          }
+        ]
+      },
+      {
+        "id": "ud_follow_3",
+        "weight": 18,
+        "conditions": [
+          {
+            "type": "lightBand",
+            "bands": [
+              "dark"
+            ]
+          },
+          {
+            "type": "flag",
+            "flag": "ud_follow_2"
+          }
+        ]
       }
     ]
   },
@@ -1481,6 +1981,281 @@
     "objects": [
       "ud_th_throne",
       "ud_th_ledgers"
+    ]
+  },
+  {
+    "zone": "underdeep",
+    "id": "ud_bone_orchards",
+    "name": "The Bone Orchards",
+    "icon": "🦴",
+    "indoors": true,
+    "description": "Caverns where pale trees grow out of heaped bones in neat rows, tended by something nobody has seen clearly. The Deepkin don't speak of them. It is very quiet, and wrong.",
+    "emptyText": "The pale trees creak. Somewhere, soil is being turned.",
+    "connections": [
+      {
+        "id": "ud_far_landing",
+        "distance": 3,
+        "alwaysAvailable": true
+      },
+      {
+        "id": "ud_gardeners_hollow",
+        "distance": 2
+      }
+    ],
+    "hooks": [
+      {
+        "id": "ud_gs_found",
+        "on": "enter",
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "ud_gs_trees",
+            "goal": 1
+          }
+        ],
+        "text": "Pale trees in rows, growing out of the dead.",
+        "effects": [
+          {
+            "type": "questProgress",
+            "quest": "ud_gs_trees",
+            "goal": 1
+          }
+        ]
+      }
+    ],
+    "encounters": [
+      {
+        "id": "ud_bo_tended",
+        "weight": 16
+      },
+      {
+        "id": "ud_bo_drifting",
+        "weight": 16
+      },
+      {
+        "id": "ud_bo_blind_feeders",
+        "weight": 16
+      },
+      {
+        "id": "ud_bo_ash",
+        "weight": 16
+      },
+      {
+        "id": "ud_bo_herbs",
+        "weight": 16
+      },
+      {
+        "id": "ud_bo_dead_tree",
+        "weight": 16
+      },
+      {
+        "id": "ud_bo_graves",
+        "weight": 16
+      },
+      {
+        "id": "ud_bo_seam",
+        "weight": 16
+      },
+      {
+        "id": "ud_bo_roots",
+        "weight": 16
+      },
+      {
+        "id": "ud_bo_sinking",
+        "weight": 16
+      },
+      {
+        "id": "ud_bo_fruit",
+        "weight": 16
+      },
+      {
+        "id": "ud_bo_rows",
+        "weight": 16
+      },
+      {
+        "id": "ud_bo_tool",
+        "weight": 16
+      },
+      {
+        "id": "ud_bo_crow_skull",
+        "weight": 16
+      },
+      {
+        "id": "ud_bo_camp",
+        "weight": 16
+      },
+      {
+        "id": "ud_bo_warden_walks",
+        "weight": 4
+      },
+      {
+        "id": "ud_bo_old_grove",
+        "weight": 4
+      },
+      {
+        "id": "ud_bo_crypt",
+        "weight": 4
+      },
+      {
+        "id": "ud_bo_spore_bloom",
+        "weight": 4
+      },
+      {
+        "id": "ud_bo_whispers",
+        "weight": 4
+      },
+      {
+        "id": "ud_bo_buried_alive",
+        "weight": 4
+      },
+      {
+        "id": "ud_bo_fresh_grave",
+        "weight": 4
+      },
+      {
+        "id": "ud_bo_gardener_sign",
+        "weight": 4
+      },
+      {
+        "id": "ud_bo_shrine",
+        "weight": 4
+      },
+      {
+        "id": "ud_bo_root_cache",
+        "weight": 4
+      },
+      {
+        "id": "ud_bo_heart_tree",
+        "weight": 1
+      },
+      {
+        "id": "ud_bo_seedbed",
+        "weight": 1
+      },
+      {
+        "id": "ud_bo_gardener_watches",
+        "weight": 1
+      },
+      {
+        "id": "ud_bo_deepkin_dead",
+        "weight": 1
+      },
+      {
+        "id": "ud_bo_king_vault",
+        "weight": 1
+      },
+      {
+        "id": "ud_path_gardeners_hollow",
+        "weight": 1
+      },
+      {
+        "id": "ud_follow_1",
+        "weight": 18,
+        "conditions": [
+          {
+            "type": "lightStreak",
+            "streak": "dark",
+            "min": 5
+          },
+          {
+            "type": "notFlag",
+            "flag": "ud_follow_1"
+          }
+        ]
+      },
+      {
+        "id": "ud_follow_2",
+        "weight": 18,
+        "conditions": [
+          {
+            "type": "lightBand",
+            "bands": [
+              "dark"
+            ]
+          },
+          {
+            "type": "flag",
+            "flag": "ud_follow_1"
+          },
+          {
+            "type": "notFlag",
+            "flag": "ud_follow_2"
+          }
+        ]
+      },
+      {
+        "id": "ud_follow_3",
+        "weight": 18,
+        "conditions": [
+          {
+            "type": "lightBand",
+            "bands": [
+              "dark"
+            ]
+          },
+          {
+            "type": "flag",
+            "flag": "ud_follow_2"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "zone": "underdeep",
+    "id": "ud_gardeners_hollow",
+    "name": "The Gardener's Hollow",
+    "icon": "🛖",
+    "explorable": false,
+    "indoors": true,
+    "description": "A hollow at the heart of the Bone Orchards, ringed with the oldest pale trees, with a shed of bone and bark in the middle and rows of seedlings in black soil.",
+    "connections": [
+      {
+        "id": "ud_bone_orchards",
+        "distance": 2,
+        "alwaysAvailable": true
+      }
+    ],
+    "objects": [
+      "ud_gh_shed"
+    ]
+  },
+  {
+    "zone": "underdeep",
+    "id": "ud_singing_geode",
+    "name": "The Singing Geode",
+    "icon": "🎶",
+    "explorable": false,
+    "indoors": true,
+    "description": "A hollow geode in the Crystal Warrens where every crystal sings, with a still pool at its heart. The Warrens' hum comes from here.",
+    "connections": [
+      {
+        "id": "ud_crystal_warrens",
+        "distance": 1,
+        "alwaysAvailable": true
+      }
+    ],
+    "objects": [
+      "ud_sg_pool"
+    ]
+  },
+  {
+    "zone": "underdeep",
+    "id": "ud_burrow_court",
+    "name": "The Burrow Court",
+    "icon": "🤴",
+    "explorable": false,
+    "indoors": true,
+    "description": "A kingdom of tunnels beneath the Crystal Warrens, smelling of earth and fur, and a throne-room heaped with every shiny thing a mole could steal.",
+    "connections": [
+      {
+        "id": "ud_crystal_warrens",
+        "distance": 1,
+        "alwaysAvailable": true
+      }
+    ],
+    "npcs": [
+      "ud_mole_king"
     ]
   }
 ]

@@ -1678,6 +1678,18 @@ A lightless world beneath the Boar's Teeth. Zone `underdeep` (level 21, indoors)
 - **The Black Tide** (event, random, 2 game days): drowned dwarves and tide-wrack on the Sea, the Leviathan near-certain. Rare boss **the Lightless Leviathan** (26; also a rare Sea encounter). Hidden boss **the Drowned Thane** (27): during the Black Tide at the lighthouse, after Letters Home.
 - **Monsters:** `ud_lightless_sea` (elite Mother of Eels), `ud_forge_dead` (elite Forge-Captain), Oil Smugglers (fixed fights).
 
+### Underdeep — phase 4: the quiet places
+
+- **The Bone Orchards** (explorable, 30 encounters; opened from the Far Landing by *A Deepkin Funeral*) and the Gardener's Hollow. **The Gardener's Silence:** *A Deepkin Funeral* (Ombril, Friendly) → *The Pale Trees* (enter the Orchards; a location enter hook) → *Seeds of Bone* (3 bone-seeds: burn them at the Hall brazier, Deepkin +250, or leave them at the Gardener's shed, Deepkin −150 and the Gardener fights alone) → *The Gardener* (boss **the Bone Gardener**, 23, *Garden of Bones*; regrows after 25 game days).
+- **Classes:** **Spelunker** (3 levels, Old Rook at the Far Landing, after the Gardener: Rope Swing, Piton Strike, explore and Light bonuses) and **Deepwarden** (5 levels, Warden Ilka Grey in the Hall, Deepkin Honored and *Blind Watch*: Hear the Dark, Blind Strike, Dark-Sense `darkThreat`, signature **Hold the Dark**).
+- **The Court of the Mole-King** (side questline): a lost mole-courier (Crystal Warrens) opens **the Burrow Court** → Gifts for the King → The Mite War (fight three skirmishes; sneaking into the nest finds the mites are starving) → The Shiniest Thing: kill **Queen Skitterglass** (boss 23; a new queen hatches after 30 game days) or broker a treaty (only after the sneak). Either way a Gilded Mole pet; the King sells more and buys shiny things.
+- **The Singing Geode** (discovered in the Warrens): after *Echoes for Sale*, the pool starts *The Wyrm's Song*: boss **the Crystal Wyrm** (25, *Wyrmsong*), which then stays in the Warrens' rare pool.
+- **Hidden bosses:** **the Pale Matriarch** (26): three Explores in a row at Light 9+ in the Crystal Warrens. **The Thing That Follows** (27): five Explores in a row at Light 0 anywhere starts a stalking chain (footsteps, stolen food, then the attack); lighting up breaks it. Condition `{ "type": "lightStreak", "streak": "bright" | "dark", "min", "here"? }` (light.js counts the streaks on each Explore).
+- **Recruits:** a Greyhelm volunteer (Chasm Roads, after Letters Home), a freed thrall (Glowcap Wilds, if the party cut the thralls free), a Deepkin exile (Chasm Roads, Honored). **Pets:** Cave Axolotl (a dim pool in the Wilds, once), Gilded Mole.
+- **Gear:** three sets (Deepkin Crystalweave, Forge-Dead Ironclad, Lightless Hunter's Leathers; 2- and 3-piece bonuses) and light gear (Lamp-Helm, Wick-Ring, Lightglass Lens, Hushstep Boots) in the `ud_gear` table (caches, bosses, Vimble at Honored). Light goods use existing skills: patterns for lamp oil and flare-bombs (Alchemy), glowcap torches (Carpentry), seal-chalk (Scribing), the lens (Jewelcrafting), the helm and the boots; basic ones from Fennet, the rest from Pattern-Keeper Moll at Close Ally. **The Elder's Lamp** (legendary trinket, `lightFloor` 3) at Deepkin Champion.
+- **One-offs:** Blind Watch, Bone-Ash for the Warden, Deep Wine (Vintner Glum), The Gleaming Thief (the thief's ledger in the Warrens, then oil buyers in the Isaborne Sewers), Sealed Vault of the Elders (Close Ally).
+- **Monsters:** `ud_bone_orchards` (elite Orchard Warden).
+
 ## Copper smithing and crafting pattern drops
 
 - **Forge** (room object in Dagny's smithy encounter `village_trainer_dagny`; encounters can now list `"objects"`, shown
