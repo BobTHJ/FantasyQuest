@@ -107,5 +107,457 @@
         "label": "Leave it"
       }
     ]
+  },
+  {
+    "id": "ud_tf_start_line",
+    "name": "The Racing Buoys",
+    "icon": "🛶",
+    "description": "Two glowing buoys off the end of the jetty, where the Deepkin ferrymen settle their arguments.",
+    "text": "Old Haskel and young Tibbet both look up hopefully when the party comes near the buoys.",
+    "choices": [
+      {
+        "label": "Race across the Sea (every 10 game days)",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "ud_tf_race",
+            "status": "done"
+          },
+          {
+            "type": "timer",
+            "timer": "ud_tf_race_day",
+            "running": false
+          }
+        ],
+        "effects": [
+          {
+            "type": "setTimer",
+            "timer": "ud_tf_race_day",
+            "days": 10
+          },
+          {
+            "type": "startEncounter",
+            "encounter": "ud_tf_race_again"
+          }
+        ]
+      },
+      {
+        "label": "Leave them to it"
+      }
+    ]
+  },
+  {
+    "id": "ud_dl_lamp",
+    "name": "The Drowned Lamp",
+    "icon": "🗼",
+    "description": "The great lamp at the top of the Drowned Lighthouse, cold for a century, its lens cracked but whole.",
+    "text": "Once, Deepkin say, this lamp lit the whole of the Lightless Sea.",
+    "choices": [
+      {
+        "label": "Relight it (3 rift phosphor, 2 lamp oil)",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "ud_lighthouse_lit"
+          },
+          {
+            "type": "hasItem",
+            "item": "ud_rift_phosphor",
+            "count": 3
+          },
+          {
+            "type": "hasItem",
+            "item": "ud_lamp_oil",
+            "count": 2
+          }
+        ],
+        "text": "Phosphor in the bowl, oil in the wick, a spark, and the old lamp blooms white. Across the whole black sea, Deepkin boatmen look up.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "ud_rift_phosphor",
+            "count": 3
+          },
+          {
+            "type": "takeItem",
+            "item": "ud_lamp_oil",
+            "count": 2
+          },
+          {
+            "type": "setFlag",
+            "flag": "ud_lighthouse_lit"
+          },
+          {
+            "type": "light",
+            "amount": 10
+          },
+          {
+            "type": "reputation",
+            "faction": "deepkin",
+            "amount": 200
+          },
+          {
+            "type": "giveXp",
+            "scale": 2
+          }
+        ]
+      },
+      {
+        "label": "Fill the lamps from its light",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "ud_lighthouse_lit"
+          }
+        ],
+        "text": "The great lamp shares its light.",
+        "effects": [
+          {
+            "type": "light",
+            "amount": 10
+          }
+        ]
+      },
+      {
+        "label": "Leave it"
+      }
+    ]
+  },
+  {
+    "id": "ud_dl_gate_wheel",
+    "name": "The Water-Gate Wheel",
+    "icon": "☸️",
+    "description": "A great iron wheel in the lighthouse cellar, connected by chains into the black water: the old controls of Durnhallow's water-gate.",
+    "text": "The wheel is rusted solid. The chains go down into the dark toward the far shore.",
+    "choices": [
+      {
+        "label": "Turn the wheel",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "ud_le_gate",
+            "status": "active"
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "ud_dl_water_gate"
+          }
+        ]
+      },
+      {
+        "label": "Leave it"
+      }
+    ]
+  },
+  {
+    "id": "ud_ec_journal",
+    "name": "The Leader's Tent",
+    "icon": "⛺",
+    "description": "The biggest tent in the dead camp, its oilcloth rotted, a folding desk inside.",
+    "text": "A journal lies on the desk under a stone, as if put there to be found.",
+    "choices": [
+      {
+        "label": "Take the journal",
+        "conditions": [
+          {
+            "type": "lacksItem",
+            "item": "ud_leader_journal"
+          },
+          {
+            "type": "not",
+            "conditions": [
+              {
+                "type": "any",
+                "conditions": [
+                  {
+                    "type": "quest",
+                    "quest": "ud_le_journal",
+                    "status": "active"
+                  },
+                  {
+                    "type": "quest",
+                    "quest": "ud_le_journal",
+                    "status": "done"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "ud_leader_journal",
+            "count": 1
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Leave it"
+      }
+    ]
+  },
+  {
+    "id": "ud_ec_packs",
+    "name": "The Packs",
+    "icon": "🎒",
+    "description": "A row of dwarven packs, neatly stacked, never collected.",
+    "text": "Letters, climbing gear, rations turned to stone.",
+    "choices": [
+      {
+        "label": "Take the letters",
+        "conditions": [
+          {
+            "type": "lacksItem",
+            "item": "ud_expedition_letters"
+          },
+          {
+            "type": "not",
+            "conditions": [
+              {
+                "type": "any",
+                "conditions": [
+                  {
+                    "type": "quest",
+                    "quest": "ud_letters_home",
+                    "status": "active"
+                  },
+                  {
+                    "type": "quest",
+                    "quest": "ud_letters_home",
+                    "status": "done"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "ud_expedition_letters",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "label": "Take the climbing gear",
+        "conditions": [
+          {
+            "type": "lacksItem",
+            "item": "ud_expedition_gear"
+          },
+          {
+            "type": "not",
+            "conditions": [
+              {
+                "type": "any",
+                "conditions": [
+                  {
+                    "type": "quest",
+                    "quest": "ud_rope_and_iron",
+                    "status": "active"
+                  },
+                  {
+                    "type": "quest",
+                    "quest": "ud_rope_and_iron",
+                    "status": "done"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "ud_expedition_gear",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "label": "Leave them"
+      }
+    ]
+  },
+  {
+    "id": "ud_gf_anvil",
+    "name": "The Great Anvil",
+    "icon": "⚒️",
+    "description": "An anvil the size of a cart at the heart of the Great Forge, and beside it, kneeling, a figure of black iron with a dead thane's face.",
+    "text": "The iron figure does not move. Its eyes glow like coals.",
+    "choices": [
+      {
+        "label": "Face the Thane's oath",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "ud_le_oath",
+            "status": "active"
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "ud_gf_oath"
+          }
+        ]
+      },
+      {
+        "label": "Leave it"
+      }
+    ]
+  },
+  {
+    "id": "ud_th_ledgers",
+    "name": "The Rune-Ledgers",
+    "icon": "📚",
+    "description": "Iron-bound ledgers on a shelf behind the throne, a century of Durnhallow runesmithing.",
+    "text": "Runes nobody above has seen in a century.",
+    "choices": [
+      {
+        "label": "Take the ledgers",
+        "conditions": [
+          {
+            "type": "lacksItem",
+            "item": "ud_rune_ledgers"
+          },
+          {
+            "type": "not",
+            "conditions": [
+              {
+                "type": "any",
+                "conditions": [
+                  {
+                    "type": "quest",
+                    "quest": "ud_durnhallow_records",
+                    "status": "active"
+                  },
+                  {
+                    "type": "quest",
+                    "quest": "ud_durnhallow_records",
+                    "status": "done"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "ud_rune_ledgers",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "label": "Leave them"
+      }
+    ]
+  },
+  {
+    "id": "ud_th_throne",
+    "name": "The Thane's Throne",
+    "icon": "🪑",
+    "description": "A throne of black stone, empty, with an axe-cut in the arm.",
+    "text": "Someone sat here and gave the order to bar the doors. Someone else, later, took an axe to it.",
+    "choices": [
+      {
+        "label": "Sit in it",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "ud_sat_throne"
+          }
+        ],
+        "text": "For a moment, the whole dead city seems to look up.",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "ud_sat_throne"
+          },
+          {
+            "type": "giveXp",
+            "scale": 1
+          }
+        ]
+      },
+      {
+        "label": "Leave it"
+      }
+    ]
+  },
+  {
+    "id": "ud_tf_buoys_first",
+    "name": "The Two Skiffs",
+    "icon": "🛶",
+    "description": "Haskel's skiff and Tibbet's, side by side at the buoys.",
+    "text": "Both ferrymen are waiting.",
+    "choices": [
+      {
+        "label": "Start the race",
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "ud_tf_race",
+            "goal": 1
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "ud_tf_race_choice"
+          }
+        ]
+      },
+      {
+        "label": "Not yet"
+      }
+    ]
+  },
+  {
+    "id": "ud_dl_thane_rock",
+    "name": "The Tide-Rock",
+    "icon": "🌊",
+    "description": "The lighthouse rock, washed by the Black Tide.",
+    "text": "A crowned figure stands in the surf below, waiting.",
+    "choices": [
+      {
+        "label": "Go down to him",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "ud_letters_delivered"
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "ud_bt_thane"
+          }
+        ]
+      },
+      {
+        "label": "Go down to him",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "ud_letters_delivered"
+          }
+        ],
+        "text": "He looks through the party as if they were not there, and sinks away. He is waiting for word from home."
+      },
+      {
+        "label": "Stay up here"
+      }
+    ]
   }
 ]

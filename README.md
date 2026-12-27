@@ -1668,6 +1668,16 @@ A lightless world beneath the Boar's Teeth. Zone `underdeep` (level 21, indoors)
 - **Pets:** Glow-beetle (Wennow, 320 gold at Friendly; a pet template's `lightFloor` keeps the party's Light at 1+ while it is out), Rock-Mole (comes with the tremors, phase 5).
 - **Monsters:** `ud_crystal_warrens` (elite Crystal Colossus) and `ud_spore_thralls` (they flee below 25% HP; elite Hive Herald).
 
+### Underdeep — phase 3: across the water
+
+- **Places:** the Ferryman's Jetty (discovered from the Chasm Roads; Old Haskel and Tibbet Quickoar; the crossing needs Deepkin Friendly and 15 gold, by leave hooks), **the Lightless Sea** (explorable, 30 encounters; the Drowned Lighthouse discovered on it), the Far Landing, the Expedition Camp (discovered in the Glowcap Wilds: the leader's journal, the letters, the climbing gear), **Durnhallow** (explorable, 30 encounters; opened by the water-gate) with the Great Forge and the Thane's Hall.
+- **Crafting stations** (skills.js): a location's `"craftBonus": { "skills", "level", "masterwork", "conditions" }` adds skill levels and masterwork chance to crafts there while its conditions pass, and a pattern's `"station": "<location>"` can only be made there. The **Great Forge** (while lit, flag `ud_forge_lit`): +2 Blacksmithing, Jewelcrafting and Enchanting, +4% masterwork; forge-only patterns Durnhallow Plate and the Durnhallow Rune-Ring; Deep Iron Bar smelting.
+- **The Lost Expedition:** the journal starts *The Leader's Journal* (cross the Sea) → *The Drowned Gate* (the lighthouse's water-gate wheel; opens the Far Landing → Durnhallow) → *Forge-Ghosts* (a dead guard patrol carries the Thane's Seal; take it to the Greyhelm Thane at the Ancestor Shrine) → *The Thane's Oath* at the Great Forge: fight **the Forge-Tyrant** (level 24 boss, *Oathbreaker's Hammer*) or relight the forge (10 deep iron ore, 5 coal, 2 lightglass; Deepkin −300). A secret event starts the oath over 30 game days later (`ud_oath_cycles`).
+- **The Two Ferrymen** (side questline): A Cheaper Crossing → Sabotage? → The Smuggler's Skiff (Grisk Underhand) → The Race (ride with Haskel: free crossings; with Tibbet: a gamble for her racing oar, +20% explore; or a partnership: Deepkin +200). Then a repeatable race at the buoys every 10 game days.
+- **One-offs:** The Ferryman's Debt, The Leviathan's Tooth (Honored; free crossings), Letters Home, Rope and Iron, Durnhallow's Records (Thora; the rune-ring pattern), The Silent Bell (ring it and fight the dead, or silence it).
+- **The Black Tide** (event, random, 2 game days): drowned dwarves and tide-wrack on the Sea, the Leviathan near-certain. Rare boss **the Lightless Leviathan** (26; also a rare Sea encounter). Hidden boss **the Drowned Thane** (27): during the Black Tide at the lighthouse, after Letters Home.
+- **Monsters:** `ud_lightless_sea` (elite Mother of Eels), `ud_forge_dead` (elite Forge-Captain), Oil Smugglers (fixed fights).
+
 ## Copper smithing and crafting pattern drops
 
 - **Forge** (room object in Dagny's smithy encounter `village_trainer_dagny`; encounters can now list `"objects"`, shown

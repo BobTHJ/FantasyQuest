@@ -37,5 +37,103 @@
         ]
       }
     ]
+  },
+  {
+    "id": "ud_forge_reforms",
+    "name": "The Tyrant Re-forms",
+    "icon": "🔨",
+    "secret": true,
+    "days": 1,
+    "triggers": [
+      {
+        "type": "conditions",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "ud_oath_faced"
+          },
+          {
+            "type": "timer",
+            "timer": "ud_forge_cycle",
+            "running": false
+          }
+        ]
+      }
+    ],
+    "description": "Thirty game days after the oath is faced, the Forge-Tyrant re-forms at the Great Forge (and a lit forge burns down), and the oath can be faced again.",
+    "onStart": [
+      {
+        "type": "resetStoryline",
+        "quests": [
+          "ud_le_oath"
+        ],
+        "flags": [
+          "ud_oath_faced",
+          "ud_forge_lit",
+          "ud_tyrant_broken"
+        ]
+      },
+      {
+        "type": "startQuest",
+        "quest": "ud_le_oath"
+      }
+    ]
+  },
+  {
+    "id": "ud_black_tide",
+    "name": "The Black Tide",
+    "icon": "🌊",
+    "zones": [
+      "underdeep"
+    ],
+    "days": 2,
+    "cooldownDays": 12,
+    "triggers": [
+      {
+        "type": "random",
+        "chance": 0.05,
+        "conditions": [
+          {
+            "type": "discovered",
+            "kind": "locations",
+            "id": "ud_lightless_sea"
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "type": "discovered",
+        "kind": "locations",
+        "id": "ud_lightless_sea"
+      }
+    ],
+    "startText": "The Lightless Sea heaves from below: the Black Tide. Drowned things are rising.",
+    "endText": "The Black Tide sinks back. The Sea is still again.",
+    "description": "For two game days the Lightless Sea heaves: drowned things surface, wrack washes up, and the Leviathan rises. At the Drowned Lighthouse, a drowned dwarf in a crown.",
+    "places": {
+      "ud_lightless_sea": {
+        "encounters": [
+          {
+            "id": "ud_bt_drowned",
+            "weight": 18
+          },
+          {
+            "id": "ud_bt_wrack",
+            "weight": 12
+          },
+          {
+            "id": "ud_ls_leviathan_surfaces",
+            "weight": 12
+          }
+        ],
+        "description": "The black water heaves in long slow swells, and pale shapes break the surface."
+      },
+      "ud_drowned_lighthouse": {
+        "objects": [
+          "ud_dl_thane_rock"
+        ]
+      }
+    }
   }
 ]

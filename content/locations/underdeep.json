@@ -40,6 +40,10 @@
       {
         "id": "ud_glowcap_wilds",
         "distance": 4
+      },
+      {
+        "id": "ud_ferry_jetty",
+        "distance": 2
       }
     ],
     "encounters": [
@@ -200,6 +204,10 @@
             "encounter": "ud_cr_dropped_lantern"
           }
         ]
+      },
+      {
+        "id": "ud_path_jetty",
+        "weight": 1
       }
     ]
   },
@@ -221,6 +229,10 @@
       {
         "id": "ud_crystal_warrens",
         "distance": 5
+      },
+      {
+        "id": "ud_expedition_camp",
+        "distance": 2
       }
     ],
     "encounters": [
@@ -414,6 +426,10 @@
             "goal": 1
           }
         ]
+      },
+      {
+        "id": "ud_path_expedition_camp",
+        "weight": 1
       }
     ]
   },
@@ -874,6 +890,597 @@
     ],
     "objects": [
       "ud_waystation_ledger"
+    ]
+  },
+  {
+    "zone": "underdeep",
+    "id": "ud_ferry_jetty",
+    "name": "The Ferryman's Jetty",
+    "icon": "⚓",
+    "explorable": false,
+    "indoors": true,
+    "description": "A long jetty of shelf-fungus planks reaching out into the Lightless Sea from the foot of the Chasm Roads, with a lamp at the end that never goes out, and a Deepkin ferryman beside it who never seems to sleep.",
+    "connections": [
+      {
+        "id": "ud_chasm_roads",
+        "distance": 2,
+        "alwaysAvailable": true
+      },
+      {
+        "id": "ud_lightless_sea",
+        "distance": 1,
+        "alwaysAvailable": true,
+        "conditions": [
+          {
+            "type": "reputation",
+            "faction": "deepkin",
+            "min": 1000
+          }
+        ]
+      }
+    ],
+    "npcs": [
+      "ud_haskel",
+      "ud_tibbet"
+    ],
+    "objects": [
+      "ud_tf_start_line",
+      "ud_tf_buoys_first"
+    ],
+    "hooks": [
+      {
+        "id": "ud_ferry_fare",
+        "on": "leave",
+        "to": "ud_lightless_sea",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "ud_haskel_free"
+          },
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 15
+          }
+        ],
+        "text": "Haskel holds out a hand for fifteen coins, and pushes off into the dark.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 15
+          }
+        ]
+      },
+      {
+        "id": "ud_ferry_free",
+        "on": "leave",
+        "to": "ud_lightless_sea",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "ud_haskel_free"
+          }
+        ],
+        "text": "Haskel waves away the coins and pushes off. He very nearly smiles."
+      },
+      {
+        "id": "ud_ferry_broke",
+        "on": "leave",
+        "to": "ud_lightless_sea",
+        "block": true,
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "ud_haskel_free"
+          },
+          {
+            "type": "lacksItem",
+            "item": "gold",
+            "count": 15
+          }
+        ],
+        "text": "\"Fifteen coins,\" Haskel says, and folds his arms."
+      }
+    ]
+  },
+  {
+    "zone": "underdeep",
+    "id": "ud_lightless_sea",
+    "name": "The Lightless Sea",
+    "icon": "🌊",
+    "indoors": true,
+    "description": "A black underground lake too wide to see across, still as oil, so dark that a lamp lights only a circle of water round the boat. Islets of rock stand up out of it, and things move underneath.",
+    "emptyText": "Oars dip. Water drips from them. Nothing else.",
+    "connections": [
+      {
+        "id": "ud_ferry_jetty",
+        "distance": 3,
+        "alwaysAvailable": true
+      },
+      {
+        "id": "ud_far_landing",
+        "distance": 3,
+        "alwaysAvailable": true
+      },
+      {
+        "id": "ud_drowned_lighthouse",
+        "distance": 1
+      }
+    ],
+    "encounters": [
+      {
+        "id": "ud_ls_hunters",
+        "weight": 16
+      },
+      {
+        "id": "ud_ls_grasping_dark",
+        "weight": 16
+      },
+      {
+        "id": "ud_ls_moths",
+        "weight": 16
+      },
+      {
+        "id": "ud_ls_fishing",
+        "weight": 16
+      },
+      {
+        "id": "ud_ls_islet_moss",
+        "weight": 16
+      },
+      {
+        "id": "ud_ls_pearl_bed",
+        "weight": 16
+      },
+      {
+        "id": "ud_ls_wrack_line",
+        "weight": 16
+      },
+      {
+        "id": "ud_ls_islet_seam",
+        "weight": 16
+      },
+      {
+        "id": "ud_ls_swell",
+        "weight": 16
+      },
+      {
+        "id": "ud_ls_shallows",
+        "weight": 16
+      },
+      {
+        "id": "ud_ls_current",
+        "weight": 16
+      },
+      {
+        "id": "ud_ls_dark_shapes",
+        "weight": 16
+      },
+      {
+        "id": "ud_ls_islet_shrine",
+        "weight": 16
+      },
+      {
+        "id": "ud_ls_other_boat",
+        "weight": 16
+      },
+      {
+        "id": "ud_ls_islet_camp",
+        "weight": 16
+      },
+      {
+        "id": "ud_ls_wrecker",
+        "weight": 4
+      },
+      {
+        "id": "ud_ls_deep_fishing",
+        "weight": 4
+      },
+      {
+        "id": "ud_ls_wreck_dive",
+        "weight": 4
+      },
+      {
+        "id": "ud_ls_fog",
+        "weight": 4
+      },
+      {
+        "id": "ud_ls_overboard",
+        "weight": 4
+      },
+      {
+        "id": "ud_ls_drifting_lantern",
+        "weight": 4
+      },
+      {
+        "id": "ud_ls_singing_water",
+        "weight": 4
+      },
+      {
+        "id": "ud_ls_tide_marker",
+        "weight": 4
+      },
+      {
+        "id": "ud_ls_islet_cache",
+        "weight": 4
+      },
+      {
+        "id": "ud_ls_fisher_trouble",
+        "weight": 4
+      },
+      {
+        "id": "ud_ls_leviathan_surfaces",
+        "weight": 1
+      },
+      {
+        "id": "ud_ls_pearl_grotto",
+        "weight": 1
+      },
+      {
+        "id": "ud_ls_sunken_skiff",
+        "weight": 1
+      },
+      {
+        "id": "ud_ls_glow_tide",
+        "weight": 1
+      },
+      {
+        "id": "ud_ls_smuggler_stash",
+        "weight": 1
+      },
+      {
+        "id": "ud_ls_lit_lighthouse",
+        "weight": 12,
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "ud_lighthouse_lit"
+          }
+        ]
+      },
+      {
+        "id": "ud_path_lighthouse",
+        "weight": 1
+      },
+      {
+        "id": "ud_le_far_shore",
+        "weight": 18,
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "ud_le_journal",
+            "goal": 1
+          }
+        ]
+      },
+      {
+        "id": "ud_tf_leaky",
+        "weight": 18,
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "ud_tf_cheaper",
+            "goal": 1
+          }
+        ]
+      },
+      {
+        "id": "ud_tf_clue",
+        "weight": 18,
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "ud_tf_sabotage",
+            "goal": 1
+          }
+        ]
+      },
+      {
+        "id": "ud_tf_smuggler_fight",
+        "weight": 18,
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "ud_tf_smuggler",
+            "goal": 1
+          }
+        ]
+      },
+      {
+        "id": "ud_ls_bell_dive",
+        "weight": 18,
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "ud_ferrymans_debt",
+            "status": "active"
+          },
+          {
+            "type": "lacksItem",
+            "item": "ud_skiff_bell"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "zone": "underdeep",
+    "id": "ud_far_landing",
+    "name": "The Far Landing",
+    "icon": "🪨",
+    "explorable": false,
+    "indoors": true,
+    "description": "A shelf of black rock on the far side of the Lightless Sea, with dwarven mooring-rings in it and a broad stair, half-drowned, going up into the dark toward a great door.",
+    "connections": [
+      {
+        "id": "ud_lightless_sea",
+        "distance": 1,
+        "alwaysAvailable": true
+      },
+      {
+        "id": "ud_durnhallow",
+        "distance": 6
+      }
+    ]
+  },
+  {
+    "zone": "underdeep",
+    "id": "ud_drowned_lighthouse",
+    "name": "The Drowned Lighthouse",
+    "icon": "🗼",
+    "explorable": false,
+    "indoors": true,
+    "description": "A dwarven lighthouse on a rock in the middle of the Lightless Sea, its lower floors flooded, its great lamp cold. Chains run from its cellar down into the water toward the far shore.",
+    "connections": [
+      {
+        "id": "ud_lightless_sea",
+        "distance": 1,
+        "alwaysAvailable": true
+      }
+    ],
+    "objects": [
+      "ud_dl_lamp",
+      "ud_dl_gate_wheel"
+    ]
+  },
+  {
+    "zone": "underdeep",
+    "id": "ud_expedition_camp",
+    "name": "The Expedition Camp",
+    "icon": "⛺",
+    "explorable": false,
+    "indoors": true,
+    "description": "A dead camp under the biggest glowcap in the Wilds: oilcloth tents a century old, a cold fire-ring, and a row of packs never collected. The lost Greyhelm expedition got this far.",
+    "connections": [
+      {
+        "id": "ud_glowcap_wilds",
+        "distance": 2,
+        "alwaysAvailable": true
+      }
+    ],
+    "objects": [
+      "ud_ec_journal",
+      "ud_ec_packs"
+    ]
+  },
+  {
+    "zone": "underdeep",
+    "id": "ud_durnhallow",
+    "name": "The Sunken Forge-City of Durnhallow",
+    "icon": "🏰",
+    "indoors": true,
+    "description": "The ruined dwarven city of Durnhallow, a century dead: streets and halls carved out of the living rock, half its lower city flooded by the Lightless Sea, its forges still warm, and its dead still at work.",
+    "emptyText": "Water drips. Somewhere, a hammer rings on an anvil, three times, and stops.",
+    "connections": [
+      {
+        "id": "ud_far_landing",
+        "distance": 6,
+        "alwaysAvailable": true
+      },
+      {
+        "id": "ud_great_forge",
+        "distance": 1
+      },
+      {
+        "id": "ud_thanes_hall",
+        "distance": 2
+      }
+    ],
+    "encounters": [
+      {
+        "id": "ud_du_forge_dead",
+        "weight": 16
+      },
+      {
+        "id": "ud_du_flooded_halls",
+        "weight": 16
+      },
+      {
+        "id": "ud_du_dark_streets",
+        "weight": 16
+      },
+      {
+        "id": "ud_du_salvage",
+        "weight": 16
+      },
+      {
+        "id": "ud_du_seam",
+        "weight": 16
+      },
+      {
+        "id": "ud_du_flooded_fish",
+        "weight": 16
+      },
+      {
+        "id": "ud_du_moss_walls",
+        "weight": 16
+      },
+      {
+        "id": "ud_du_slag_heaps",
+        "weight": 16
+      },
+      {
+        "id": "ud_du_collapsing_street",
+        "weight": 16
+      },
+      {
+        "id": "ud_du_steam",
+        "weight": 16
+      },
+      {
+        "id": "ud_du_great_door",
+        "weight": 16
+      },
+      {
+        "id": "ud_du_statue",
+        "weight": 16
+      },
+      {
+        "id": "ud_du_warm_forge",
+        "weight": 16
+      },
+      {
+        "id": "ud_du_names",
+        "weight": 16
+      },
+      {
+        "id": "ud_du_camp",
+        "weight": 16
+      },
+      {
+        "id": "ud_du_iron_guard",
+        "weight": 4
+      },
+      {
+        "id": "ud_du_treasury",
+        "weight": 4
+      },
+      {
+        "id": "ud_du_rich_vein",
+        "weight": 4
+      },
+      {
+        "id": "ud_du_flood_rising",
+        "weight": 4
+      },
+      {
+        "id": "ud_du_runeward",
+        "weight": 4
+      },
+      {
+        "id": "ud_du_drowned_hall",
+        "weight": 4
+      },
+      {
+        "id": "ud_du_bell_tower",
+        "weight": 4
+      },
+      {
+        "id": "ud_du_ghost_children",
+        "weight": 4
+      },
+      {
+        "id": "ud_du_smith_ghost",
+        "weight": 4
+      },
+      {
+        "id": "ud_du_strongbox",
+        "weight": 4
+      },
+      {
+        "id": "ud_du_armoury",
+        "weight": 1
+      },
+      {
+        "id": "ud_du_mithril",
+        "weight": 1
+      },
+      {
+        "id": "ud_du_last_letter",
+        "weight": 1
+      },
+      {
+        "id": "ud_du_choir",
+        "weight": 1
+      },
+      {
+        "id": "ud_du_thane_vault",
+        "weight": 1
+      },
+      {
+        "id": "ud_path_thanes_hall",
+        "weight": 1
+      },
+      {
+        "id": "ud_path_great_forge",
+        "weight": 1
+      },
+      {
+        "id": "ud_du_bell_choice",
+        "weight": 18,
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "ud_silent_bell",
+            "goal": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "zone": "underdeep",
+    "id": "ud_great_forge",
+    "name": "The Great Forge of Durnhallow",
+    "icon": "🔥",
+    "explorable": false,
+    "indoors": true,
+    "description": "A forge the size of a temple at the heart of Durnhallow: three hearths, a chimney up into the dark, and an anvil the size of a cart. Its fires have burned low for a century, waiting.",
+    "connections": [
+      {
+        "id": "ud_durnhallow",
+        "distance": 1,
+        "alwaysAvailable": true
+      }
+    ],
+    "objects": [
+      "ud_gf_anvil"
+    ],
+    "craftBonus": {
+      "skills": [
+        "blacksmithing",
+        "jewelcrafting",
+        "enchanting"
+      ],
+      "level": 2,
+      "masterwork": 0.04,
+      "conditions": [
+        {
+          "type": "flag",
+          "flag": "ud_forge_lit"
+        }
+      ]
+    }
+  },
+  {
+    "zone": "underdeep",
+    "id": "ud_thanes_hall",
+    "name": "The Thane's Hall",
+    "icon": "👑",
+    "explorable": false,
+    "indoors": true,
+    "description": "The hall of the last Thane of Durnhallow, carved into the cavern roof: a long room of black pillars, an empty throne, and shelves of iron-bound ledgers.",
+    "connections": [
+      {
+        "id": "ud_durnhallow",
+        "distance": 2,
+        "alwaysAvailable": true
+      }
+    ],
+    "objects": [
+      "ud_th_throne",
+      "ud_th_ledgers"
     ]
   }
 ]

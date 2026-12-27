@@ -7085,5 +7085,3715 @@
         ]
       }
     ]
+  },
+  {
+    "id": "ud_path_jetty",
+    "type": "path",
+    "to": "ud_ferry_jetty",
+    "text": "The road drops down the rift wall to a black shore, and a jetty of pale planks reaching out into dark water. At the end, a single lamp: the Ferryman's Jetty."
+  },
+  {
+    "id": "ud_ls_hunters",
+    "type": "battle",
+    "icon": "🐍",
+    "text": "The water beside the boat bulges, and something pale comes up out of it.",
+    "mobTable": [
+      "ud_lightless_sea"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The water closes, black and smooth."
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          2,
+          8
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_ls_grasping_dark",
+    "type": "battle",
+    "icon": "👂",
+    "text": "Far from any light the blind things that hunt the water by sound come up round the hull.",
+    "mobTable": [
+      "ud_lightless_sea",
+      "ud_lightless"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "Silence, and the slap of water."
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          2,
+          9
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_ls_moths",
+    "type": "battle",
+    "icon": "🦋",
+    "text": "The boat's lamp is the only light on the whole black sea, and the gleam-hungry come across the water to it.",
+    "mobTable": [
+      "ud_gleamseekers"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The last moth drops into the water and sinks, glowing."
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          2,
+          9
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_ls_fishing",
+    "type": "story",
+    "icon": "🎣",
+    "text": "The boat drifts over a shoal of pale shapes moving slowly in the black water.",
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "fishing",
+        "table": "ud_ls_fish",
+        "level": 19,
+        "text": "{Leader} lets a line down"
+      }
+    ]
+  },
+  {
+    "id": "ud_ls_islet_moss",
+    "type": "story",
+    "icon": "🌿",
+    "text": "A rocky islet furred with tallow-moss, just big enough to stand on.",
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "foraging",
+        "table": "ud_cr_forage",
+        "level": 19,
+        "text": "{Leader} scrapes the islet"
+      }
+    ]
+  },
+  {
+    "id": "ud_ls_pearl_bed",
+    "type": "story",
+    "icon": "🦪",
+    "text": "Through the black water, a faint glimmer: a bed of sea-pearls in the shallows.",
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "fishing",
+        "table": "ud_ls_pearl",
+        "level": 21,
+        "text": "{Leader} dives for the pearls"
+      }
+    ]
+  },
+  {
+    "id": "ud_ls_wrack_line",
+    "type": "story",
+    "icon": "🪵",
+    "text": "A line of floating wrack, fungus and bones and old timber, drifting past.",
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "foraging",
+        "table": "ud_ls_wrack",
+        "level": 19,
+        "text": "{Leader} hooks through the wrack"
+      }
+    ]
+  },
+  {
+    "id": "ud_ls_islet_seam",
+    "type": "story",
+    "icon": "⛏️",
+    "text": "An islet of black rock with a seam of ore showing at the waterline.",
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "mining",
+        "table": "ud_cr_ore",
+        "level": 20,
+        "text": "{Leader} works the seam from the boat"
+      }
+    ]
+  },
+  {
+    "id": "ud_ls_swell",
+    "type": "storyChallenge",
+    "name": "The Swell",
+    "icon": "🌊",
+    "text": "Out of nowhere, a long slow swell comes across the black sea, lifting the boat higher and higher.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "ud_ls_swell_spot",
+        "type": "decision",
+        "name": "Spotted in the lamplight",
+        "conditions": [
+          {
+            "type": "lightBand",
+            "bands": [
+              "bright"
+            ]
+          }
+        ],
+        "text": "The lamps are bright enough to see it coming. The party could simply go round, though it would find nothing on the way.",
+        "options": [
+          {
+            "label": "🔆 Go round it",
+            "text": "In good light the swell can be seen coming a long way off. The party turns the bow to it in plenty of time.",
+            "next": "ud_went_round"
+          },
+          {
+            "label": "Take it on anyway"
+          }
+        ]
+      },
+      {
+        "id": "ud_ls_swell_1",
+        "name": "Row into it",
+        "label": "Row into it",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Bow first.",
+        "onSuccess": {
+          "text": "Up, over, down."
+        },
+        "onFailure": {
+          "text": "The boat broaches and half fills."
+        }
+      },
+      {
+        "id": "ud_ls_swell_2",
+        "name": "Lie flat and hold on",
+        "label": "Lie flat and hold on",
+        "attribute": "constitution",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Weight low.",
+        "onSuccess": {
+          "text": "The boat rides it out."
+        },
+        "onFailure": {
+          "text": "Someone goes over the side."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 0.5
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            6,
+            12
+          ]
+        },
+        {
+          "type": "addBuff",
+          "buff": "ud_soaked",
+          "party": true
+        },
+        {
+          "type": "light",
+          "amount": -1
+        }
+      ]
+    }
+  },
+  {
+    "id": "ud_ls_shallows",
+    "type": "storyChallenge",
+    "name": "The Black Shallows",
+    "icon": "🪨",
+    "text": "The water goes shallow over a reef of rock like knives, and the boat grinds.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "ud_ls_shallows_spot",
+        "type": "decision",
+        "name": "Spotted in the lamplight",
+        "conditions": [
+          {
+            "type": "lightBand",
+            "bands": [
+              "bright"
+            ]
+          }
+        ],
+        "text": "The lamps are bright enough to see it coming. The party could simply go round, though it would find nothing on the way.",
+        "options": [
+          {
+            "label": "🔆 Go round it",
+            "text": "The reef shows white under a bright lamp. The party rows round it.",
+            "next": "ud_went_round"
+          },
+          {
+            "label": "Take it on anyway"
+          }
+        ]
+      },
+      {
+        "id": "ud_ls_shallows_1",
+        "name": "Pole through",
+        "label": "Pole through",
+        "attribute": "dexterity",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Push off rock to rock.",
+        "onSuccess": {
+          "text": "Through, scraping."
+        },
+        "onFailure": {
+          "text": "A plank splits."
+        }
+      },
+      {
+        "id": "ud_ls_shallows_2",
+        "name": "Get out and wade it",
+        "label": "Get out and wade it",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Lighter boat, wetter feet.",
+        "onSuccess": {
+          "text": "Across, with the boat dragged behind."
+        },
+        "onFailure": {
+          "text": "Something in the shallows bites."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 0.5
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            6,
+            12
+          ]
+        },
+        {
+          "type": "addBuff",
+          "buff": "ud_soaked",
+          "party": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "ud_ls_current",
+    "type": "storyChallenge",
+    "name": "The Pulling Current",
+    "icon": "🌀",
+    "text": "A current has the boat and is drawing it, steadily, toward a part of the sea where the water drops away into a whirlpool.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "ud_ls_current_1",
+        "name": "Pull for the shore",
+        "label": "Pull for the shore",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Every back to the oars.",
+        "onSuccess": {
+          "text": "Slowly, the boat turns out of it."
+        },
+        "onFailure": {
+          "text": "The current wins a little more."
+        }
+      },
+      {
+        "id": "ud_ls_current_2",
+        "name": "Find the edge of the current",
+        "label": "Find the edge of the current",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Every current has an edge.",
+        "onSuccess": {
+          "text": "There: calm water, a few lengths off."
+        },
+        "onFailure": {
+          "text": "There is no edge."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 0.5
+        },
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": [
+            2,
+            8
+          ]
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            4,
+            10
+          ]
+        },
+        {
+          "type": "light",
+          "amount": -1
+        }
+      ]
+    }
+  },
+  {
+    "id": "ud_ls_dark_shapes",
+    "type": "story",
+    "icon": "🌑",
+    "text": "Huge pale shapes pass under the boat, slowly, one after another, far down. Nobody rows.",
+    "choices": [
+      {
+        "label": "Wait for them to pass",
+        "text": "They pass. The water stills. Everyone breathes again.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          },
+          {
+            "type": "addBuff",
+            "buff": "ud_steady_nerves",
+            "party": true
+          }
+        ]
+      },
+      {
+        "label": "Drop a glowcap to see",
+        "text": "A green spark sinks. For an instant a huge blind eye-socket swings toward it.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "ud_glowcap",
+            "count": 1
+          },
+          {
+            "type": "giveXp",
+            "scale": 1
+          }
+        ],
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "ud_glowcap"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_ls_islet_shrine",
+    "type": "story",
+    "icon": "🗿",
+    "text": "A tiny islet with a Deepkin shrine on it: a stone lamp, unlit, and a bowl of offerings.",
+    "choices": [
+      {
+        "label": "Light the lamp",
+        "text": "For a moment the black sea round the islet shows its depth, and it is very deep.",
+        "effects": [
+          {
+            "type": "light",
+            "amount": -1
+          },
+          {
+            "type": "reputation",
+            "faction": "deepkin",
+            "amount": 25
+          }
+        ]
+      },
+      {
+        "label": "Leave an offering",
+        "text": "A few coins in the bowl.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 5
+          },
+          {
+            "type": "reputation",
+            "faction": "deepkin",
+            "amount": 30
+          }
+        ],
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 5
+          }
+        ]
+      },
+      {
+        "label": "Row on"
+      }
+    ]
+  },
+  {
+    "id": "ud_ls_other_boat",
+    "type": "story",
+    "icon": "🛶",
+    "text": "Another lamp on the black water: a Deepkin fishing skiff, its crew hauling a net.",
+    "choices": [
+      {
+        "label": "Row over and trade",
+        "text": "They trade fish for news, and both sides go away pleased.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "ud_blind_fish",
+            "count": 3
+          },
+          {
+            "type": "reputation",
+            "faction": "deepkin",
+            "amount": 15
+          }
+        ]
+      },
+      {
+        "label": "Wave and row on"
+      }
+    ]
+  },
+  {
+    "id": "ud_ls_islet_camp",
+    "type": "story",
+    "icon": "⛺",
+    "text": "An islet of flat dry rock in the middle of the sea, big enough to pull the boat up and sleep.",
+    "choices": [
+      {
+        "label": "Make camp (2 TU)",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 2
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 4,
+                "text": "{Party} sleeps in shifts, lamp shuttered low, and wakes rested.",
+                "effects": [
+                  {
+                    "type": "heal",
+                    "fraction": 0.6
+                  },
+                  {
+                    "type": "addBuff",
+                    "buff": "ud_slept_below",
+                    "party": true
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "Something finds the camp in the dark.",
+                "effects": [
+                  {
+                    "type": "heal",
+                    "fraction": 0.3
+                  },
+                  {
+                    "type": "startEncounter",
+                    "encounter": "ud_ls_night"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "A short rest with the lamp out",
+        "text": "{Party} sits in the pitch dark a while, listening, saving oil.",
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 0.2
+          }
+        ]
+      },
+      {
+        "label": "Keep moving"
+      }
+    ]
+  },
+  {
+    "id": "ud_ls_wrecker",
+    "type": "battle",
+    "icon": "🦀",
+    "text": "Something heavy climbs up over the gunwale, and the boat tips.",
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The wrecker sinks away. The boat, somehow, is still afloat."
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          10,
+          22
+        ]
+      }
+    ],
+    "fixed": true,
+    "monsters": [
+      {
+        "id": "ud_skiff_wrecker",
+        "count": 1
+      },
+      {
+        "id": "ud_black_leech",
+        "count": 2
+      }
+    ]
+  },
+  {
+    "id": "ud_ls_deep_fishing",
+    "type": "story",
+    "icon": "🎣",
+    "text": "Over the deepest water, where something big is said to feed, a long line might catch anything.",
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "fishing",
+        "table": "ud_ls_fish",
+        "level": 22,
+        "text": "{Leader} lets down the longest line"
+      }
+    ]
+  },
+  {
+    "id": "ud_ls_wreck_dive",
+    "type": "story",
+    "icon": "⚓",
+    "text": "A wreck on the bottom of the shallows, a Deepkin cargo skiff, its hold still closed.",
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "fishing",
+        "table": "ud_ls_wreck",
+        "level": 22,
+        "text": "{Leader} dives to the wreck"
+      }
+    ]
+  },
+  {
+    "id": "ud_ls_fog",
+    "type": "storyChallenge",
+    "name": "The Black Fog",
+    "icon": "🌫️",
+    "text": "A fog comes up off the water, black and wet, so thick the lamps show nothing but more fog.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "ud_ls_fog_spot",
+        "type": "decision",
+        "name": "Spotted in the lamplight",
+        "conditions": [
+          {
+            "type": "lightBand",
+            "bands": [
+              "bright"
+            ]
+          }
+        ],
+        "text": "The lamps are bright enough to see it coming. The party could simply go round, though it would find nothing on the way.",
+        "options": [
+          {
+            "label": "🔆 Go round it",
+            "text": "The bright lamp cuts through the edge of the fog. The party rows out of it.",
+            "next": "ud_went_round"
+          },
+          {
+            "label": "Take it on anyway"
+          }
+        ]
+      },
+      {
+        "id": "ud_ls_fog_1",
+        "name": "Row by the stars",
+        "label": "Row by the stars",
+        "attribute": "wisdom",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "There are none. Row by the Deepkin lamp-chain, then.",
+        "onSuccess": {
+          "text": "The faint lights on the far shore show through."
+        },
+        "onFailure": {
+          "text": "Round in a circle."
+        }
+      },
+      {
+        "id": "ud_ls_fog_2",
+        "name": "Wait it out",
+        "label": "Wait it out",
+        "attribute": "constitution",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "It lifts in time.",
+        "onSuccess": {
+          "text": "It lifts."
+        },
+        "onFailure": {
+          "text": "It does not lift for a very long time."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        },
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": [
+            10,
+            18
+          ]
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "spendTu",
+          "amount": 1
+        },
+        {
+          "type": "light",
+          "amount": -2
+        }
+      ]
+    }
+  },
+  {
+    "id": "ud_ls_overboard",
+    "type": "storyChallenge",
+    "name": "Overboard!",
+    "icon": "🌊",
+    "text": "Something knocks the boat hard from below, and {leader} goes over into the black water.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "ud_ls_overboard_spot",
+        "type": "decision",
+        "name": "Spotted in the lamplight",
+        "conditions": [
+          {
+            "type": "lightBand",
+            "bands": [
+              "bright"
+            ]
+          }
+        ],
+        "text": "The lamps are bright enough to see it coming. The party could simply go round, though it would find nothing on the way.",
+        "options": [
+          {
+            "label": "🔆 Go round it",
+            "text": "In good light the pale shape is seen coming. The party braces, and nobody goes over.",
+            "next": "ud_went_round"
+          },
+          {
+            "label": "Take it on anyway"
+          }
+        ]
+      },
+      {
+        "id": "ud_ls_overboard_1",
+        "name": "Swim for the boat",
+        "label": "Swim for the boat",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Quick.",
+        "onSuccess": {
+          "text": "Hauled back over the side, gasping."
+        },
+        "onFailure": {
+          "text": "Something brushes a leg."
+        }
+      },
+      {
+        "id": "ud_ls_overboard_2",
+        "name": "Grab the oar",
+        "label": "Grab the oar",
+        "attribute": "dexterity",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Reach.",
+        "onSuccess": {
+          "text": "Caught, and pulled in."
+        },
+        "onFailure": {
+          "text": "The oar slips."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            10,
+            16
+          ]
+        },
+        {
+          "type": "addBuff",
+          "buff": "ud_soaked",
+          "party": true
+        },
+        {
+          "type": "light",
+          "amount": -2
+        }
+      ]
+    }
+  },
+  {
+    "id": "ud_ls_drifting_lantern",
+    "type": "storyChallenge",
+    "name": "The Drifting Lantern",
+    "icon": "🏮",
+    "text": "A Deepkin skiff drifts out of the dark, its lamp still lit, nobody aboard.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "ud_ls_drifting_lantern_1",
+        "name": "Board it",
+        "label": "Board it",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Carefully.",
+        "onSuccess": {
+          "text": "Aboard, and nothing jumps out."
+        },
+        "onFailure": {
+          "text": "It tips and dunks {leader}."
+        }
+      },
+      {
+        "id": "ud_ls_drifting_lantern_2",
+        "name": "Search it",
+        "label": "Search it",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "What happened here?",
+        "onSuccess": {
+          "text": "Oil, a strongbox, and claw-marks on the gunwale."
+        },
+        "onFailure": {
+          "text": "Nothing, and something watching."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        },
+        {
+          "type": "giveItem",
+          "item": "ud_lamp_oil",
+          "count": 2
+        },
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": [
+            10,
+            20
+          ]
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "startEncounter",
+          "encounter": "ud_ls_grasping_dark"
+        }
+      ]
+    }
+  },
+  {
+    "id": "ud_ls_singing_water",
+    "type": "story",
+    "icon": "🎵",
+    "text": "Somewhere across the water a voice is singing a Deepkin lullaby, sweet and slow. There's no boat there. There's nothing there at all.",
+    "choices": [
+      {
+        "label": "Row toward it",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 1,
+                "text": "A drowned Deepkin stands in the shallows, singing, and smiles, and sinks. Where it stood: a bundle wrapped in oilcloth.",
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "ud_ls_wreck"
+                  },
+                  {
+                    "type": "giveXp",
+                    "scale": 1
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "The singing stops. Something underneath the boat starts.",
+                "effects": [
+                  {
+                    "type": "startEncounter",
+                    "encounter": "ud_ls_hunters"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Row away, fast"
+      }
+    ]
+  },
+  {
+    "id": "ud_ls_tide_marker",
+    "type": "story",
+    "icon": "🗿",
+    "text": "A dwarven tide-marker, a pillar of carved stone rising out of the black water, with a century of tide-lines scored into it.",
+    "choices": [
+      {
+        "label": "Read the tide-lines",
+        "text": "The water has been rising, slowly, for a hundred years.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 1
+          }
+        ]
+      },
+      {
+        "label": "Chalk the date on it",
+        "text": "For whoever comes next.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "greyhelm_dwarves",
+            "amount": 50
+          }
+        ],
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "greyhelm_chalk"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_ls_islet_cache",
+    "type": "story",
+    "icon": "🗄️",
+    "text": "A smugglers' cache on a bare islet: an oilcloth bundle under a cairn.",
+    "choices": [
+      {
+        "label": "Dig it out (1 TU)",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "ud_ls_wreck"
+                  },
+                  {
+                    "type": "giveItem",
+                    "item": "gold",
+                    "count": [
+                      10,
+                      25
+                    ]
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "The cairn was a trap.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      8,
+                      16
+                    ]
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "ud_ls_wreck"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave it be"
+      }
+    ]
+  },
+  {
+    "id": "ud_ls_fisher_trouble",
+    "type": "story",
+    "icon": "🎣",
+    "text": "A Deepkin fishing skiff is in trouble: a grasper has its net and is pulling.",
+    "choices": [
+      {
+        "label": "Cut the net free",
+        "text": "The net goes down; the skiff rights itself. The fishers bow, deeply.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "deepkin",
+            "amount": 70
+          },
+          {
+            "type": "giveXp",
+            "scale": 1
+          }
+        ]
+      },
+      {
+        "label": "Fight the grasper off",
+        "text": "Into the water with it.",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "ud_ls_grasper_fight"
+          },
+          {
+            "type": "reputation",
+            "faction": "deepkin",
+            "amount": 50
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_ls_leviathan_surfaces",
+    "type": "story",
+    "icon": "🐋",
+    "text": "The whole black sea heaves. An island rises out of it, ridged, with no eyes at all, and turns slowly toward the boat's light.",
+    "choices": [
+      {
+        "label": "Douse the lamps and row",
+        "effects": [
+          {
+            "type": "light",
+            "amount": -5
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 2,
+                "text": "In the dark the island sinks away without finding them.",
+                "effects": [
+                  {
+                    "type": "giveXp",
+                    "scale": 2
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "It finds them anyway.",
+                "effects": [
+                  {
+                    "type": "startEncounter",
+                    "encounter": "ud_ls_leviathan"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Stand and fight",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "ud_ls_leviathan"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_ls_pearl_grotto",
+    "type": "story",
+    "icon": "🦪",
+    "text": "A sea-cave in an islet, its floor lined with glowing pearl-beds.",
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "fishing",
+        "table": "ud_ls_pearl",
+        "level": 24,
+        "text": "{Leader} dives the grotto"
+      }
+    ]
+  },
+  {
+    "id": "ud_ls_sunken_skiff",
+    "type": "storyChallenge",
+    "name": "A Dwarven Longboat",
+    "icon": "⛵",
+    "text": "On the bottom of the shallows, its hull still whole, a dwarven longboat with Greyhelm marks: the lost expedition's.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "ud_ls_sunken_skiff_1",
+        "name": "Dive to it",
+        "label": "Dive to it",
+        "attribute": "constitution",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Deep, and cold.",
+        "onSuccess": {
+          "text": "Down to the hull."
+        },
+        "onFailure": {
+          "text": "Back up, gasping, too soon."
+        }
+      },
+      {
+        "id": "ud_ls_sunken_skiff_2",
+        "name": "Break into the strongbox",
+        "label": "Break into the strongbox",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Rusted shut.",
+        "onSuccess": {
+          "text": "It cracks open."
+        },
+        "onFailure": {
+          "text": "It holds."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 2
+        },
+        {
+          "type": "rollLoot",
+          "table": "ud_ls_wreck"
+        },
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": [
+            25,
+            45
+          ]
+        },
+        {
+          "type": "reputation",
+          "faction": "greyhelm_dwarves",
+          "amount": 120
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            10,
+            18
+          ]
+        },
+        {
+          "type": "addBuff",
+          "buff": "ud_soaked",
+          "party": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "ud_ls_glow_tide",
+    "type": "story",
+    "icon": "✨",
+    "text": "The whole sea begins to glow: a bloom of tiny lights rising from the depths, turning the black water to green fire for as far as can be seen.",
+    "choices": [
+      {
+        "label": "Fill the lamps from the water",
+        "text": "Jars of glowing water, poured into the lamps.",
+        "effects": [
+          {
+            "type": "light",
+            "amount": 6
+          },
+          {
+            "type": "giveXp",
+            "scale": 1
+          }
+        ]
+      },
+      {
+        "label": "Just watch",
+        "text": "It is the most beautiful thing any of them has seen.",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "ud_dreaming",
+            "party": true
+          },
+          {
+            "type": "giveXp",
+            "scale": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_ls_smuggler_stash",
+    "type": "story",
+    "icon": "🫙",
+    "text": "A smugglers' stash on a hidden islet: crates of Geode lamp oil bound for the surface.",
+    "choices": [
+      {
+        "label": "Dig it out (1 TU)",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "ud_ls_wreck"
+                  },
+                  {
+                    "type": "giveItem",
+                    "item": "gold",
+                    "count": [
+                      25,
+                      45
+                    ]
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "The smugglers left a guard-eel tied up.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      8,
+                      16
+                    ]
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "ud_ls_wreck"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave it be"
+      }
+    ]
+  },
+  {
+    "id": "ud_ls_leviathan",
+    "type": "battle",
+    "icon": "🐋",
+    "text": "The Lightless Leviathan rises under the boat.",
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The Leviathan sinks away into the deep, bleeding black. It will be back."
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          40,
+          70
+        ]
+      },
+      {
+        "type": "giveItem",
+        "item": "ud_leviathan_tooth",
+        "count": 1
+      }
+    ],
+    "fixed": true,
+    "monsters": [
+      {
+        "id": "ud_leviathan",
+        "count": 1
+      }
+    ],
+    "noLightTable": true
+  },
+  {
+    "id": "ud_ls_grasper_fight",
+    "type": "battle",
+    "icon": "🦑",
+    "text": "The grasper lets go of the net and grabs the party's boat instead.",
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "It sinks, ink spreading."
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          10,
+          20
+        ]
+      }
+    ],
+    "fixed": true,
+    "monsters": [
+      {
+        "id": "ud_drowned_grasper",
+        "count": 1
+      },
+      {
+        "id": "ud_black_leech",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "ud_ls_night",
+    "type": "battle",
+    "icon": "🐍",
+    "text": "In the night the eels come up onto the islet.",
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "Quiet again."
+      }
+    ],
+    "fixed": true,
+    "monsters": [
+      {
+        "id": "ud_eyeless_eel",
+        "count": 2
+      }
+    ]
+  },
+  {
+    "id": "ud_path_lighthouse",
+    "type": "path",
+    "to": "ud_drowned_lighthouse",
+    "text": "Out on the black water, a tower: a lighthouse of dwarven stone standing up out of the sea, dark, its top crowned with a great cold lamp."
+  },
+  {
+    "id": "ud_ls_lit_lighthouse",
+    "type": "story",
+    "icon": "🗼",
+    "text": "The Drowned Lighthouse burns white across the sea, and the boat rows into its light like coming home.",
+    "choices": [
+      {
+        "label": "Fill the lamps from its beam",
+        "text": "The lighthouse shares its light.",
+        "effects": [
+          {
+            "type": "light",
+            "amount": 10
+          }
+        ]
+      },
+      {
+        "label": "Row on"
+      }
+    ]
+  },
+  {
+    "id": "ud_path_expedition_camp",
+    "type": "path",
+    "to": "ud_expedition_camp",
+    "text": "Under the biggest glowcap in the Wilds, grey shapes in the green light: tents, a hundred years old. A camp."
+  },
+  {
+    "id": "ud_du_forge_dead",
+    "type": "battle",
+    "icon": "👻",
+    "text": "Hammers ringing on anvils that aren't there, and the smiths who swing them turn round.",
+    "mobTable": [
+      "ud_forge_dead"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The hammering stops. For now."
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          2,
+          9
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_du_flooded_halls",
+    "type": "battle",
+    "icon": "🐍",
+    "text": "In the flooded lower halls, the things of the Lightless Sea have come in with the water.",
+    "mobTable": [
+      "ud_lightless_sea",
+      "ud_forge_dead"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The black water settles."
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          2,
+          8
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_du_dark_streets",
+    "type": "battle",
+    "icon": "👂",
+    "text": "The dead city's streets are dark, and something has been hunting in them a long time.",
+    "mobTable": [
+      "ud_lightless",
+      "ud_forge_dead"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "Back to the silence of the dead city."
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          2,
+          9
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_du_salvage",
+    "type": "story",
+    "icon": "⚙️",
+    "text": "A collapsed workshop, its tools and stock buried in rubble.",
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "archaeology",
+        "table": "ud_du_salvage",
+        "level": 21,
+        "text": "{Leader} digs through the rubble"
+      }
+    ]
+  },
+  {
+    "id": "ud_du_seam",
+    "type": "story",
+    "icon": "⛏️",
+    "text": "An old dwarven gallery off the street, its seam still rich.",
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "mining",
+        "table": "ud_du_ore",
+        "level": 21,
+        "text": "{Leader} works the old seam"
+      }
+    ]
+  },
+  {
+    "id": "ud_du_flooded_fish",
+    "type": "story",
+    "icon": "🎣",
+    "text": "A flooded hall turned into a black pool, with pale fish moving in it.",
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "fishing",
+        "table": "ud_ls_fish",
+        "level": 20,
+        "text": "{Leader} fishes the flooded hall"
+      }
+    ]
+  },
+  {
+    "id": "ud_du_moss_walls",
+    "type": "story",
+    "icon": "🌿",
+    "text": "Tallow-moss growing thick over a dwarven mural.",
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "foraging",
+        "table": "ud_cr_forage",
+        "level": 20,
+        "text": "{Leader} scrapes the moss from the mural"
+      }
+    ]
+  },
+  {
+    "id": "ud_du_slag_heaps",
+    "type": "story",
+    "icon": "🔥",
+    "text": "Slag heaps by a cold forge, with lumps of good metal still in them.",
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "mining",
+        "table": "ud_du_salvage",
+        "level": 22,
+        "text": "{Leader} picks through the slag"
+      }
+    ]
+  },
+  {
+    "id": "ud_du_collapsing_street",
+    "type": "storyChallenge",
+    "name": "The Collapsing Street",
+    "icon": "🧱",
+    "text": "The street ahead is held up by a vault over the flooded halls, and the vault is cracking.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "ud_du_collapsing_street_spot",
+        "type": "decision",
+        "name": "Spotted in the lamplight",
+        "conditions": [
+          {
+            "type": "lightBand",
+            "bands": [
+              "bright"
+            ]
+          }
+        ],
+        "text": "The lamps are bright enough to see it coming. The party could simply go round, though it would find nothing on the way.",
+        "options": [
+          {
+            "label": "🔆 Go round it",
+            "text": "The crack is plain in good light. The party goes round by the next street.",
+            "next": "ud_went_round"
+          },
+          {
+            "label": "Take it on anyway"
+          }
+        ]
+      },
+      {
+        "id": "ud_du_collapsing_street_1",
+        "name": "Run it",
+        "label": "Run it",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Quick and light.",
+        "onSuccess": {
+          "text": "Across as the far side falls in."
+        },
+        "onFailure": {
+          "text": "The street drops away underfoot."
+        }
+      },
+      {
+        "id": "ud_du_collapsing_street_2",
+        "name": "Take the rooftops",
+        "label": "Take the rooftops",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "The houses are dwarf-built; they'll hold.",
+        "onSuccess": {
+          "text": "Roof to roof."
+        },
+        "onFailure": {
+          "text": "A roof gives."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 0.5
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            8,
+            16
+          ]
+        },
+        {
+          "type": "addBuff",
+          "buff": "ud_soaked",
+          "party": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "ud_du_steam",
+    "type": "storyChallenge",
+    "name": "The Steam Vent",
+    "icon": "♨️",
+    "text": "A forge-flue has cracked under the street, and scalding steam shoots up in bursts.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "ud_du_steam_spot",
+        "type": "decision",
+        "name": "Spotted in the lamplight",
+        "conditions": [
+          {
+            "type": "lightBand",
+            "bands": [
+              "bright"
+            ]
+          }
+        ],
+        "text": "The lamps are bright enough to see it coming. The party could simply go round, though it would find nothing on the way.",
+        "options": [
+          {
+            "label": "🔆 Go round it",
+            "text": "The steam glows in the lamplight before each burst. The party slips past.",
+            "next": "ud_went_round"
+          },
+          {
+            "label": "Take it on anyway"
+          }
+        ]
+      },
+      {
+        "id": "ud_du_steam_1",
+        "name": "Time the bursts",
+        "label": "Time the bursts",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Count.",
+        "onSuccess": {
+          "text": "Through between bursts."
+        },
+        "onFailure": {
+          "text": "One... two... *hiss*."
+        }
+      },
+      {
+        "id": "ud_du_steam_2",
+        "name": "Shield and push",
+        "label": "Shield and push",
+        "attribute": "constitution",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "It's only steam.",
+        "onSuccess": {
+          "text": "Through, red-faced."
+        },
+        "onFailure": {
+          "text": "It's very hot steam."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 0.5
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            8,
+            14
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "ud_du_great_door",
+    "type": "storyChallenge",
+    "name": "A Great Door",
+    "icon": "🚪",
+    "text": "A dwarven door three storeys high, barred from inside. Whatever the Durnhallow dwarves were keeping out, they kept it out here.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "ud_du_great_door_1",
+        "name": "Find the trick",
+        "label": "Find the trick",
+        "attribute": "intelligence",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Dwarven doors always have one.",
+        "onSuccess": {
+          "text": "A hidden lever, and the bar lifts."
+        },
+        "onFailure": {
+          "text": "The trick has a trick."
+        }
+      },
+      {
+        "id": "ud_du_great_door_2",
+        "name": "Lift the bar",
+        "label": "Lift the bar",
+        "attribute": "strength",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "From outside?",
+        "onSuccess": {
+          "text": "Through the gap at the bottom, and up."
+        },
+        "onFailure": {
+          "text": "Not from outside."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 0.5
+        },
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": [
+            2,
+            10
+          ]
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            4,
+            10
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "ud_du_statue",
+    "type": "story",
+    "icon": "🗿",
+    "text": "A statue of a long-dead thane of Durnhallow stands in a square, axe raised, face worn smooth.",
+    "choices": [
+      {
+        "label": "Pray to the thane",
+        "text": "A warmth that has nothing to do with the forges.",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "ud_thanes_blessing",
+            "party": true
+          }
+        ]
+      },
+      {
+        "label": "Pry out the gem in his helm",
+        "text": "It comes free. Something in the dark city sighs.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "ud_geode_heart_cut",
+            "count": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "greyhelm_dwarves",
+            "amount": -40
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_du_warm_forge",
+    "type": "story",
+    "icon": "🔥",
+    "text": "A small forge in a side street is still warm, coals glowing under the ash after a hundred years.",
+    "choices": [
+      {
+        "label": "Warm up by it",
+        "text": "The cold goes out of everyone's bones.",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "ud_forge_warmth",
+            "party": true
+          },
+          {
+            "type": "heal",
+            "fraction": 0.2
+          }
+        ]
+      },
+      {
+        "label": "Take a coal",
+        "text": "It doesn't go out in the hand.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "ud_forge_ember",
+            "count": 1
+          },
+          {
+            "type": "hurt",
+            "amount": [
+              2,
+              4
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_du_names",
+    "type": "story",
+    "icon": "🪦",
+    "text": "A wall of names, carved in dwarven runes: the dead of Durnhallow, row upon row, the last rows hurried and crooked.",
+    "choices": [
+      {
+        "label": "Read the last row",
+        "text": "The last name is the Thane's, carved by someone else's hand, with a rune beside it that means \"oathbreaker\".",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 1
+          }
+        ]
+      },
+      {
+        "label": "Make a rubbing for the Greyhelm",
+        "text": "A long roll of paper and a lot of charcoal.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "greyhelm_dwarves",
+            "amount": 40
+          },
+          {
+            "type": "spendTu",
+            "amount": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_du_camp",
+    "type": "story",
+    "icon": "⛺",
+    "text": "A dwarven guardroom with a stout door that still bars from inside.",
+    "choices": [
+      {
+        "label": "Make camp (2 TU)",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 2
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 4,
+                "text": "{Party} sleeps in shifts, lamp shuttered low, and wakes rested.",
+                "effects": [
+                  {
+                    "type": "heal",
+                    "fraction": 0.6
+                  },
+                  {
+                    "type": "addBuff",
+                    "buff": "ud_slept_below",
+                    "party": true
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "Something finds the camp in the dark.",
+                "effects": [
+                  {
+                    "type": "heal",
+                    "fraction": 0.3
+                  },
+                  {
+                    "type": "startEncounter",
+                    "encounter": "ud_du_night"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "A short rest with the lamp out",
+        "text": "{Party} sits in the pitch dark a while, listening, saving oil.",
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 0.2
+          }
+        ]
+      },
+      {
+        "label": "Keep moving"
+      }
+    ]
+  },
+  {
+    "id": "ud_du_iron_guard",
+    "type": "battle",
+    "icon": "⚔️",
+    "text": "A patrol of the dead city's guard, still walking its rounds a century on, stops, and turns.",
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The patrol falls. Somewhere a horn sounds, far off, and stops."
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          10,
+          22
+        ]
+      },
+      {
+        "type": "giveItem",
+        "item": "ud_thanes_seal",
+        "count": 1
+      }
+    ],
+    "fixed": true,
+    "monsters": [
+      {
+        "id": "ud_iron_revenant",
+        "count": 2
+      },
+      {
+        "id": "ud_anvil_guard",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "ud_du_treasury",
+    "type": "story",
+    "icon": "💰",
+    "text": "A guild treasury, its iron door rusted off, its shelves scattered with coins and gems.",
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "archaeology",
+        "table": "ud_du_cache",
+        "level": 23,
+        "text": "{Leader} sifts through the treasury"
+      }
+    ]
+  },
+  {
+    "id": "ud_du_rich_vein",
+    "type": "story",
+    "icon": "⛏️",
+    "text": "A gallery where the dwarves stopped digging mid-swing, at a vein of silver and gold.",
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "mining",
+        "table": "ud_du_ore",
+        "level": 23,
+        "text": "{Leader} finishes what the dwarves started"
+      }
+    ]
+  },
+  {
+    "id": "ud_du_flood_rising",
+    "type": "storyChallenge",
+    "name": "The Rising Water",
+    "icon": "🌊",
+    "text": "Somewhere a sluice has opened, and the water in the street is rising fast.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "ud_du_flood_rising_spot",
+        "type": "decision",
+        "name": "Spotted in the lamplight",
+        "conditions": [
+          {
+            "type": "lightBand",
+            "bands": [
+              "bright"
+            ]
+          }
+        ],
+        "text": "The lamps are bright enough to see it coming. The party could simply go round, though it would find nothing on the way.",
+        "options": [
+          {
+            "label": "🔆 Go round it",
+            "text": "In good light the water can be seen coming down the street. The party gets up high in time.",
+            "next": "ud_went_round"
+          },
+          {
+            "label": "Take it on anyway"
+          }
+        ]
+      },
+      {
+        "id": "ud_du_flood_rising_1",
+        "name": "Climb",
+        "label": "Climb",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Up, up.",
+        "onSuccess": {
+          "text": "Up onto a balcony as the street fills."
+        },
+        "onFailure": {
+          "text": "Swept along the street."
+        }
+      },
+      {
+        "id": "ud_du_flood_rising_2",
+        "name": "Close the sluice",
+        "label": "Close the sluice",
+        "attribute": "intelligence",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "There's a wheel somewhere.",
+        "onSuccess": {
+          "text": "Found, turned, and the water stops."
+        },
+        "onFailure": {
+          "text": "Wrong wheel."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        },
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": [
+            10,
+            20
+          ]
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            10,
+            18
+          ]
+        },
+        {
+          "type": "addBuff",
+          "buff": "ud_soaked",
+          "party": true
+        },
+        {
+          "type": "light",
+          "amount": -2
+        }
+      ]
+    }
+  },
+  {
+    "id": "ud_du_runeward",
+    "type": "storyChallenge",
+    "name": "A Rune-Ward",
+    "icon": "🔣",
+    "text": "A doorway is carved with glowing runes, still live after a century, still guarding something.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "ud_du_runeward_spot",
+        "type": "decision",
+        "name": "Spotted in the lamplight",
+        "conditions": [
+          {
+            "type": "lightBand",
+            "bands": [
+              "bright"
+            ]
+          }
+        ],
+        "text": "The lamps are bright enough to see it coming. The party could simply go round, though it would find nothing on the way.",
+        "options": [
+          {
+            "label": "🔆 Go round it",
+            "text": "Under a bright lamp the runes' pattern is plain, and the safe path through them.",
+            "next": "ud_went_round"
+          },
+          {
+            "label": "Take it on anyway"
+          }
+        ]
+      },
+      {
+        "id": "ud_du_runeward_1",
+        "name": "Read the runes",
+        "label": "Read the runes",
+        "attribute": "intelligence",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Dwarven wards have a key.",
+        "onSuccess": {
+          "text": "The right rune touched, and they fade."
+        },
+        "onFailure": {
+          "text": "The runes flare."
+        }
+      },
+      {
+        "id": "ud_du_runeward_2",
+        "name": "Rush through",
+        "label": "Rush through",
+        "attribute": "agility",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Faster than the ward.",
+        "onSuccess": {
+          "text": "Through."
+        },
+        "onFailure": {
+          "text": "Not faster."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        },
+        {
+          "type": "rollLoot",
+          "table": "ud_du_cache"
+        },
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": [
+            10,
+            20
+          ]
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            12,
+            20
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "ud_du_drowned_hall",
+    "type": "storyChallenge",
+    "name": "The Drowned Guildhall",
+    "icon": "🏛️",
+    "text": "The smiths' guildhall, its great floor under a foot of black water, its vault door half-open.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "ud_du_drowned_hall_1",
+        "name": "Wade to the vault",
+        "label": "Wade to the vault",
+        "attribute": "constitution",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Cold, and something moves.",
+        "onSuccess": {
+          "text": "To the vault."
+        },
+        "onFailure": {
+          "text": "Something bites."
+        }
+      },
+      {
+        "id": "ud_du_drowned_hall_2",
+        "name": "Search the vault",
+        "label": "Search the vault",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Most of it is rust.",
+        "onSuccess": {
+          "text": "Not all of it."
+        },
+        "onFailure": {
+          "text": "All of it."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        },
+        {
+          "type": "rollLoot",
+          "table": "ud_du_cache"
+        },
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": [
+            10,
+            20
+          ]
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            8,
+            14
+          ]
+        },
+        {
+          "type": "addBuff",
+          "buff": "ud_soaked",
+          "party": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "ud_du_bell_tower",
+    "type": "story",
+    "icon": "🔔",
+    "text": "The city's great bell hangs in a tower over the main square, its rope still hanging. A ghost sits beside it, waiting to ring it.",
+    "choices": [
+      {
+        "label": "Ask the ghost why it waits",
+        "text": "\"To call them home,\" it says. \"The Thane said, when the forge is lit again.\" It doesn't look up.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 1
+          }
+        ]
+      },
+      {
+        "label": "Start The Silent Bell",
+        "text": "The bell must either ring or be silenced for good.",
+        "effects": [
+          {
+            "type": "startQuest",
+            "quest": "ud_silent_bell"
+          }
+        ],
+        "conditions": [
+          {
+            "type": "not",
+            "conditions": [
+              {
+                "type": "any",
+                "conditions": [
+                  {
+                    "type": "quest",
+                    "quest": "ud_silent_bell",
+                    "status": "active"
+                  },
+                  {
+                    "type": "quest",
+                    "quest": "ud_silent_bell",
+                    "status": "done"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave"
+      }
+    ]
+  },
+  {
+    "id": "ud_du_ghost_children",
+    "type": "story",
+    "icon": "👻",
+    "text": "Ghost-children playing in a dry fountain, a century of games. They stop when the lamps come.",
+    "choices": [
+      {
+        "label": "Play along",
+        "text": "A game of tag with the dead. When it's over they wave, and fade, and leave something behind on the fountain's edge.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "ud_geode_heart_cut",
+            "count": 1
+          },
+          {
+            "type": "giveXp",
+            "scale": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk past quietly"
+      }
+    ]
+  },
+  {
+    "id": "ud_du_smith_ghost",
+    "type": "story",
+    "icon": "⚒️",
+    "text": "A ghost-smith at a forge that still burns, hammering a blade that never gets finished. He looks up. \"Apprentice?\"",
+    "choices": [
+      {
+        "label": "Pump the bellows for him (1 TU)",
+        "text": "An hour at the bellows. The blade is finished at last; he looks at it, smiles, and is gone. The blade stays.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "rollLoot",
+            "table": "ud_du_armoury"
+          }
+        ]
+      },
+      {
+        "label": "Back away"
+      }
+    ]
+  },
+  {
+    "id": "ud_du_strongbox",
+    "type": "story",
+    "icon": "🗝️",
+    "text": "A dwarven strongbox chained under a collapsed stair.",
+    "choices": [
+      {
+        "label": "Dig it out (1 TU)",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "ud_du_cache"
+                  },
+                  {
+                    "type": "giveItem",
+                    "item": "gold",
+                    "count": [
+                      10,
+                      25
+                    ]
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "The chain is trapped.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      8,
+                      16
+                    ]
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "ud_du_cache"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave it be"
+      }
+    ]
+  },
+  {
+    "id": "ud_du_armoury",
+    "type": "storyChallenge",
+    "name": "The Sealed Armoury",
+    "icon": "🛡️",
+    "text": "The city armoury, still sealed with the Thane's own lock, still guarded by its anvil-guards, standing in rows.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "ud_du_armoury_1",
+        "name": "Slip past the guards",
+        "label": "Slip past the guards",
+        "attribute": "agility",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "They are slow. Mostly.",
+        "onSuccess": {
+          "text": "Past the rows, into the vault."
+        },
+        "onFailure": {
+          "text": "One turns its head."
+        }
+      },
+      {
+        "id": "ud_du_armoury_2",
+        "name": "Pick the Thane's lock",
+        "label": "Pick the Thane's lock",
+        "attribute": "dexterity",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Dwarven, and old.",
+        "onSuccess": {
+          "text": "Click."
+        },
+        "onFailure": {
+          "text": "Clunk."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 2
+        },
+        {
+          "type": "rollLoot",
+          "table": "ud_du_armoury"
+        },
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": [
+            25,
+            45
+          ]
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "startEncounter",
+          "encounter": "ud_du_armoury_guards"
+        }
+      ]
+    }
+  },
+  {
+    "id": "ud_du_mithril",
+    "type": "story",
+    "icon": "✨",
+    "text": "Behind a collapsed shrine, a vein of pale metal the dwarves were hiding even from each other.",
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "mining",
+        "table": "ud_lightglass_vein",
+        "level": 24,
+        "text": "{Leader} cuts the hidden vein"
+      }
+    ]
+  },
+  {
+    "id": "ud_du_last_letter",
+    "type": "story",
+    "icon": "📜",
+    "text": "In an empty house, on a table, a letter from Durnhallow's last days, never sent: \"They have barred the doors. The Thane says the forge will hold it back. It will not.\"",
+    "choices": [
+      {
+        "label": "Take it to the Greyhelm",
+        "text": "A sad, important thing to carry.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "greyhelm_dwarves",
+            "amount": 150
+          },
+          {
+            "type": "giveXp",
+            "scale": 2
+          }
+        ]
+      },
+      {
+        "label": "Leave it where it lies",
+        "text": "It is theirs.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_du_choir",
+    "type": "story",
+    "icon": "🎶",
+    "text": "In the great hall the dead are singing: a dwarven funeral song, a hundred voices, over and over.",
+    "choices": [
+      {
+        "label": "Sing with them",
+        "text": "At the end of the song they stop, and look at the party, and bow.",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "ud_thanes_blessing",
+            "party": true
+          },
+          {
+            "type": "giveXp",
+            "scale": 2
+          },
+          {
+            "type": "reputation",
+            "faction": "greyhelm_dwarves",
+            "amount": 100
+          }
+        ]
+      },
+      {
+        "label": "Listen from the door",
+        "text": "It is very beautiful and very sad.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_du_thane_vault",
+    "type": "story",
+    "icon": "👑",
+    "text": "A vault under the throne-room floor, its seal broken long ago from inside.",
+    "choices": [
+      {
+        "label": "Dig it out (1 TU)",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "ud_du_armoury"
+                  },
+                  {
+                    "type": "giveItem",
+                    "item": "gold",
+                    "count": [
+                      25,
+                      45
+                    ]
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "Something is still inside.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      8,
+                      16
+                    ]
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "ud_du_armoury"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave it be"
+      }
+    ]
+  },
+  {
+    "id": "ud_du_armoury_guards",
+    "type": "battle",
+    "icon": "🛡️",
+    "text": "The anvil-guards wake, all of them.",
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The guards fall in rows. The armoury is open."
+      },
+      {
+        "type": "rollLoot",
+        "table": "ud_du_armoury"
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          20,
+          40
+        ]
+      }
+    ],
+    "fixed": true,
+    "monsters": [
+      {
+        "id": "ud_anvil_guard",
+        "count": 2
+      },
+      {
+        "id": "ud_forge_captain",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "ud_du_night",
+    "type": "battle",
+    "icon": "👻",
+    "text": "In the night something hammers on the guardroom door, and gets in.",
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The hammering stops."
+      }
+    ],
+    "fixed": true,
+    "monsters": [
+      {
+        "id": "ud_ghost_smith",
+        "count": 2
+      }
+    ]
+  },
+  {
+    "id": "ud_path_thanes_hall",
+    "type": "path",
+    "to": "ud_thanes_hall",
+    "text": "At the top of the city, a hall carved into the cavern roof, its doors of black iron hanging open: the Thane's Hall."
+  },
+  {
+    "id": "ud_path_great_forge",
+    "type": "path",
+    "to": "ud_great_forge",
+    "text": "In the middle of the city, a glow: a forge the size of a temple, its fires still burning low after a hundred years. The Great Forge."
+  },
+  {
+    "id": "ud_le_far_shore",
+    "type": "story",
+    "icon": "🪨",
+    "text": "The boat grinds onto black rock. Dwarven mooring-rings, rusted, and a broad stair going up into the dark. Somewhere at the top, the journal says, is home.",
+    "choices": [
+      {
+        "label": "Climb the stair to the gate",
+        "text": "A gate of black iron, three storeys high, shut, with water running from under it. A carved hand points out to sea, toward the lighthouse.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_dl_water_gate",
+    "type": "storyChallenge",
+    "name": "The Water-Gate Wheel",
+    "icon": "☸️",
+    "text": "The great wheel is rusted solid, and the chains it drives run down into the black water toward Durnhallow.",
+    "goal": {
+      "successes": 2,
+      "failures": 3,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "ud_dl_water_gate_1",
+        "name": "Break the rust",
+        "label": "Break the rust",
+        "attribute": "strength",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Everyone on the spokes.",
+        "onSuccess": {
+          "text": "A screech, and the wheel turns a hand's breadth."
+        },
+        "onFailure": {
+          "text": "Nothing."
+        }
+      },
+      {
+        "id": "ud_dl_water_gate_2",
+        "name": "Oil the axle",
+        "label": "Oil the axle",
+        "attribute": "dexterity",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Lamp oil is oil.",
+        "onSuccess": {
+          "text": "It soaks in, and the wheel loosens."
+        },
+        "onFailure": {
+          "text": "It runs off."
+        }
+      },
+      {
+        "id": "ud_dl_water_gate_3",
+        "name": "Read the dwarven gauge",
+        "label": "Read the dwarven gauge",
+        "attribute": "intelligence",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Which way is open?",
+        "onSuccess": {
+          "text": "The other way."
+        },
+        "onFailure": {
+          "text": "Wrong way."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        },
+        {
+          "type": "text",
+          "text": "Far across the water, a great boom: the gate of Durnhallow opening."
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            8,
+            14
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "ud_gf_oath",
+    "type": "story",
+    "icon": "🔨",
+    "text": "The iron figure rises from its knees, taller than any dwarf, coals for eyes. \"You carry my seal,\" it says, in a voice like a bellows. \"I swore the forge would burn until they came home. I barred the doors. They did not come home.\" Its hammer glows. \"End me, or end my oath.\"",
+    "choices": [
+      {
+        "label": "Break him (fight the Forge-Tyrant)",
+        "text": "The hammer comes up.",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "ud_gf_tyrant_fight"
+          },
+          {
+            "type": "setFlag",
+            "flag": "ud_tyrant_broken"
+          },
+          {
+            "type": "clearFlag",
+            "flag": "ud_forge_lit"
+          }
+        ]
+      },
+      {
+        "label": "Relight the forge (10 deep iron ore, 5 coal, 2 lightglass; the Deepkin will not like it)",
+        "text": "Hours at the bellows, deep iron in the hearths, lightglass in the flue, and the Great Forge roars up white for the first time in a century. The iron figure stands, and lays down its hammer, and kneels again. \"Home,\" it says, and the coals in its eyes go out. Far away, in the Geode, the elders hear the forge wake, and are not pleased.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "ud_deep_iron_ore",
+            "count": 10
+          },
+          {
+            "type": "takeItem",
+            "item": "coal",
+            "count": 5
+          },
+          {
+            "type": "takeItem",
+            "item": "ud_lightglass",
+            "count": 2
+          },
+          {
+            "type": "setFlag",
+            "flag": "ud_forge_lit"
+          },
+          {
+            "type": "clearFlag",
+            "flag": "ud_tyrant_broken"
+          },
+          {
+            "type": "reputation",
+            "faction": "deepkin",
+            "amount": -300
+          },
+          {
+            "type": "spendTu",
+            "amount": 2
+          }
+        ],
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "ud_deep_iron_ore",
+            "count": 10
+          },
+          {
+            "type": "hasItem",
+            "item": "coal",
+            "count": 5
+          },
+          {
+            "type": "hasItem",
+            "item": "ud_lightglass",
+            "count": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_gf_tyrant_fight",
+    "type": "battle",
+    "icon": "🔨",
+    "text": "The Forge-Tyrant raises its hammer, and the forge flares white behind it.",
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The black iron cracks open, and something like a breath goes out of it. The forge fires sink to embers. He will re-form, in time; the oath holds him."
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          40,
+          70
+        ]
+      }
+    ],
+    "fixed": true,
+    "monsters": [
+      {
+        "id": "ud_forge_tyrant",
+        "count": 1
+      },
+      {
+        "id": "ud_anvil_guard",
+        "count": 1
+      }
+    ],
+    "noLightTable": true
+  },
+  {
+    "id": "ud_tf_leaky",
+    "type": "storyChallenge",
+    "name": "Tibbet's Skiff",
+    "icon": "🚣",
+    "text": "Halfway across, Tibbet's skiff starts to fill. \"That's normal,\" she says, bailing. It is not normal.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "ud_tf_leaky_spot",
+        "type": "decision",
+        "name": "Spotted in the lamplight",
+        "conditions": [
+          {
+            "type": "lightBand",
+            "bands": [
+              "bright"
+            ]
+          }
+        ],
+        "text": "The lamps are bright enough to see it coming. The party could simply go round, though it would find nothing on the way.",
+        "options": [
+          {
+            "label": "🔆 Go round it",
+            "text": "In good light the split plank is plain from the jetty. The party plugs it before they go.",
+            "next": "ud_went_round"
+          },
+          {
+            "label": "Take it on anyway"
+          }
+        ]
+      },
+      {
+        "id": "ud_tf_leaky_1",
+        "name": "Bail",
+        "label": "Bail",
+        "attribute": "constitution",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Fast.",
+        "onSuccess": {
+          "text": "The water goes down, slowly."
+        },
+        "onFailure": {
+          "text": "The water goes up."
+        }
+      },
+      {
+        "id": "ud_tf_leaky_2",
+        "name": "Plug the leak",
+        "label": "Plug the leak",
+        "attribute": "dexterity",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "There, a split plank.",
+        "onSuccess": {
+          "text": "Plugged with a sock."
+        },
+        "onFailure": {
+          "text": "Two more splits."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        },
+        {
+          "type": "text",
+          "text": "Old Haskel's skiff comes out of the dark and pulls alongside, and he hauls everyone in, saying nothing."
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "addBuff",
+          "buff": "ud_soaked",
+          "party": true
+        },
+        {
+          "type": "light",
+          "amount": -2
+        },
+        {
+          "type": "text",
+          "text": "Old Haskel's skiff comes out of the dark and hauls everyone out of the water."
+        }
+      ]
+    }
+  },
+  {
+    "id": "ud_tf_clue",
+    "type": "story",
+    "icon": "🔍",
+    "text": "A clue on the black water: a cut rope, a smuggler's mark on an islet, a crate of Geode oil stamped for the surface.",
+    "choices": [
+      {
+        "label": "Note it and row on",
+        "text": "Another piece of the puzzle.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_tf_smuggler_fight",
+    "type": "battle",
+    "icon": "🎩",
+    "text": "A fast dark skiff with no lamp, loaded with crates: Grisk Underhand's. He sees the party, swears, and comes about with his hirelings ready.",
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "Grisk goes over the side and swims for the dark. His boat, and his oil, stay behind."
+      },
+      {
+        "type": "giveItem",
+        "item": "ud_lamp_oil",
+        "count": 4
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          20,
+          35
+        ]
+      }
+    ],
+    "fixed": true,
+    "monsters": [
+      {
+        "id": "ud_smuggler_boss",
+        "count": 1
+      },
+      {
+        "id": "ud_smuggler_hireling",
+        "count": 1
+      },
+      {
+        "id": "ud_oil_smuggler",
+        "count": 1
+      }
+    ],
+    "noLightTable": true
+  },
+  {
+    "id": "ud_tf_race_choice",
+    "type": "story",
+    "icon": "🏁",
+    "text": "Haskel and Tibbet sit in their skiffs at the buoys. Both look at the party.",
+    "choices": [
+      {
+        "label": "Ride with Haskel (steady)",
+        "text": "He doesn't win by much, but he wins, and he will never take the party's coin again.",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "ud_haskel_free"
+          },
+          {
+            "type": "reputation",
+            "faction": "deepkin",
+            "amount": 60
+          }
+        ]
+      },
+      {
+        "label": "Ride with Tibbet (a gamble)",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 1,
+                "text": "Tibbet wins by a length, whooping, and gives the party her spare racing oar.",
+                "effects": [
+                  {
+                    "type": "giveItem",
+                    "item": "ud_skiff_oar",
+                    "count": 1
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "Tibbet's skiff sinks in sight of the finish. Everyone is very wet.",
+                "effects": [
+                  {
+                    "type": "addBuff",
+                    "buff": "ud_soaked",
+                    "party": true
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Talk them into a partnership instead",
+        "text": "No race. Two skiffs, one schedule, and both ferrymen grumbling happily.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "deepkin",
+            "amount": 200
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_tf_race_again",
+    "type": "storyChallenge",
+    "name": "The Ferry Race",
+    "icon": "🏁",
+    "text": "The buoys, the black water, two skiffs, and a crowd of Deepkin betting in whispers.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "ud_tf_race_again_1",
+        "name": "Row",
+        "label": "Row",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Pull!",
+        "onSuccess": {
+          "text": "Ahead by a length."
+        },
+        "onFailure": {
+          "text": "Behind."
+        }
+      },
+      {
+        "id": "ud_tf_race_again_2",
+        "name": "Steer",
+        "label": "Steer",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Find the fast water.",
+        "onSuccess": {
+          "text": "Into the current, and away."
+        },
+        "onFailure": {
+          "text": "Into the shallows."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": [
+            15,
+            25
+          ]
+        },
+        {
+          "type": "giveXp",
+          "scale": 1
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "addBuff",
+          "buff": "ud_soaked",
+          "party": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "ud_ls_bell_dive",
+    "type": "storyChallenge",
+    "name": "Haskel's Bell",
+    "icon": "🔔",
+    "text": "Off the black shallows, a faint green glint in the black water: a bronze bell.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "ud_ls_bell_dive_1",
+        "name": "Dive for it",
+        "label": "Dive for it",
+        "attribute": "constitution",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Cold.",
+        "onSuccess": {
+          "text": "Got it."
+        },
+        "onFailure": {
+          "text": "Not deep enough."
+        }
+      },
+      {
+        "id": "ud_ls_bell_dive_2",
+        "name": "Hook it up",
+        "label": "Hook it up",
+        "attribute": "dexterity",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "A long gaff.",
+        "onSuccess": {
+          "text": "Up it comes."
+        },
+        "onFailure": {
+          "text": "It slips off the hook."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "ud_skiff_bell",
+          "count": 1
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            6,
+            10
+          ]
+        },
+        {
+          "type": "addBuff",
+          "buff": "ud_soaked",
+          "party": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "ud_du_bell_choice",
+    "type": "story",
+    "icon": "🔔",
+    "text": "The ghost beside the great bell looks up. \"Ring, or silence?\"",
+    "choices": [
+      {
+        "label": "Ring it",
+        "text": "The bell booms out over the dead city, and every dead thing in Durnhallow turns toward the square.",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "ud_du_bell_ring_fight"
+          }
+        ]
+      },
+      {
+        "label": "Silence it (2 TU, 3 Light)",
+        "text": "Hours, wrapping the clapper in chains, in the dark, with the ghost watching. At the end it nods, and fades. The bell will never ring again.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 2
+          },
+          {
+            "type": "light",
+            "amount": -3
+          },
+          {
+            "type": "giveXp",
+            "scale": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_du_bell_ring_fight",
+    "type": "battle",
+    "icon": "🔔",
+    "text": "The dead come.",
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The last of them falls in the square. The bell's echo dies away. The ghost is gone."
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          20,
+          40
+        ]
+      }
+    ],
+    "fixed": true,
+    "monsters": [
+      {
+        "id": "ud_forge_captain",
+        "count": 1
+      },
+      {
+        "id": "ud_iron_revenant",
+        "count": 1
+      },
+      {
+        "id": "ud_ghost_smith",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "ud_bt_drowned",
+    "type": "battle",
+    "icon": "🌊",
+    "text": "The Black Tide heaves, and drowned dwarves climb up out of the water onto the boat.",
+    "mobTable": [
+      "ud_forge_dead",
+      "ud_lightless_sea"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "They sink back into the heaving black."
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          10,
+          25
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_bt_wrack",
+    "type": "story",
+    "icon": "🪵",
+    "text": "The Black Tide has thrown up a line of wrack: wreckage from the bottom of the Sea.",
+    "choices": [
+      {
+        "label": "Dig it out (1 TU)",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "ud_ls_wreck"
+                  },
+                  {
+                    "type": "giveItem",
+                    "item": "gold",
+                    "count": [
+                      10,
+                      25
+                    ]
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "Something in the wrack is still alive.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      8,
+                      16
+                    ]
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "ud_ls_wreck"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave it be"
+      }
+    ]
+  },
+  {
+    "id": "ud_bt_thane",
+    "type": "story",
+    "icon": "👑",
+    "text": "As the Black Tide heaves, a figure climbs the lighthouse rock out of the sea: a dwarf in rotted Greyhelm mail and a crown of black-green gold, water pouring from his beard. \"My letters,\" he says. \"Did they reach home?\"",
+    "choices": [
+      {
+        "label": "Tell him they did",
+        "text": "He smiles, a terrible drowned smile. \"Then there is nothing left to keep me. Free me, Greyhelm-friend.\" He draws his axe.",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "ud_bt_thane_fight"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_bt_thane_fight",
+    "type": "battle",
+    "icon": "👑",
+    "text": "The Drowned Thane comes for the party with the whole Black Tide behind him.",
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The Drowned Thane falls back into the sea, and for a moment, under the water, he looks peaceful. The tide will bring him back; it always does."
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          50,
+          80
+        ]
+      },
+      {
+        "type": "reputation",
+        "faction": "greyhelm_dwarves",
+        "amount": 300
+      }
+    ],
+    "fixed": true,
+    "monsters": [
+      {
+        "id": "ud_drowned_thane",
+        "count": 1
+      },
+      {
+        "id": "ud_iron_revenant",
+        "count": 1
+      }
+    ],
+    "noLightTable": true
   }
 ]

@@ -798,5 +798,577 @@
         ]
       }
     ]
+  },
+  {
+    "category": "The Lost Expedition",
+    "id": "ud_le_journal",
+    "name": "The Leader's Journal",
+    "icon": "📓",
+    "autoComplete": true,
+    "description": "Thane Hrothgar's journal maps the lost expedition's way: across the Lightless Sea to the far shore, and a city. Cross the Sea. (The Ferryman takes only friends of the Deepkin.)",
+    "offerText": "The journal's last entries are hurried. A map of the far shore. A city underlined three times.",
+    "completeText": "The far shore. Durnhallow is here, somewhere, beyond the great stair.",
+    "goals": [
+      {
+        "type": "encounter",
+        "encounter": "ud_le_far_shore",
+        "count": 1,
+        "text": "Cross the Lightless Sea to the far shore (Deepkin Friendly for the ferry)"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 2
+      },
+      {
+        "type": "reputation",
+        "faction": "greyhelm_dwarves",
+        "amount": 150
+      },
+      {
+        "type": "startQuest",
+        "quest": "ud_le_gate"
+      }
+    ]
+  },
+  {
+    "category": "The Lost Expedition",
+    "id": "ud_le_gate",
+    "name": "The Drowned Gate",
+    "icon": "☸️",
+    "autoComplete": true,
+    "description": "The great stair at the Far Landing ends at Durnhallow's water-gate, shut. The journal says its wheel is in the lighthouse in the middle of the Sea.",
+    "offerText": "\"The gate is worked from the light-tower,\" the journal says. \"We will open it and go home.\"",
+    "completeText": "Far across the water, a great boom, and the sound of water pouring. The way into Durnhallow is open.",
+    "goals": [
+      {
+        "type": "win",
+        "encounter": "ud_dl_water_gate",
+        "count": 1,
+        "text": "Turn the water-gate wheel in the Drowned Lighthouse (find it on the Lightless Sea)"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 2
+      },
+      {
+        "type": "openPath",
+        "from": "ud_far_landing",
+        "to": "ud_durnhallow"
+      },
+      {
+        "type": "startQuest",
+        "quest": "ud_le_ghosts"
+      }
+    ]
+  },
+  {
+    "category": "The Lost Expedition",
+    "id": "ud_le_ghosts",
+    "name": "Forge-Ghosts",
+    "icon": "👻",
+    "autoComplete": true,
+    "description": "Durnhallow's dead still work its forges, and a dead guard carries the Thane's own seal. Take it to Thane Brannoc Greyhelm: he will know the old oaths.",
+    "offerText": "The dead are still at work.",
+    "completeText": "The Thane of the Greyhelm turns the seal in his hands for a long time. \"Durnhallow's Thane swore on the forge to keep it lit until his people came home. Then he barred the doors on them, to save the rest. An oath like that does not die with the one who broke it.\" He hands it back. \"Free him, or finish it.\"",
+    "goals": [
+      {
+        "type": "deliver",
+        "item": "ud_thanes_seal",
+        "count": 1,
+        "location": "pk_ancestor_shrine",
+        "button": "🔏 Show the Greyhelm Thane the seal",
+        "deliverText": "The old Thane goes very still.",
+        "text": "Take the Thane's Seal (from Durnhallow's dead guard) to the Thane of the Greyhelm at the Ancestor Shrine"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 2.5
+      },
+      {
+        "type": "reputation",
+        "faction": "greyhelm_dwarves",
+        "amount": 300
+      },
+      {
+        "type": "startQuest",
+        "quest": "ud_le_oath"
+      }
+    ]
+  },
+  {
+    "category": "The Lost Expedition",
+    "id": "ud_le_oath",
+    "name": "The Thane's Oath",
+    "icon": "🔨",
+    "autoComplete": true,
+    "description": "At the Great Forge the Thane's ghost is bound in black iron: the Forge-Tyrant. Break him, or relight the forge and finish his oath.",
+    "offerText": "The forge waits.",
+    "completeText": "The Great Forge is quiet. Whatever was done there, the dead city seems lighter for it.",
+    "goals": [
+      {
+        "type": "encounter",
+        "encounter": "ud_gf_oath",
+        "count": 1,
+        "text": "Face the Thane's oath at the Great Forge of Durnhallow"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 4
+      },
+      {
+        "type": "reputation",
+        "faction": "greyhelm_dwarves",
+        "amount": 400
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          60,
+          90
+        ]
+      },
+      {
+        "type": "setTimer",
+        "timer": "ud_forge_cycle",
+        "days": 30
+      },
+      {
+        "type": "setFlag",
+        "flag": "ud_oath_faced"
+      },
+      {
+        "type": "record",
+        "record": "ud_oath_cycles"
+      }
+    ]
+  },
+  {
+    "category": "The Two Ferrymen",
+    "id": "ud_tf_cheaper",
+    "name": "A Cheaper Crossing",
+    "icon": "🚣",
+    "conditions": [
+      {
+        "type": "reputation",
+        "faction": "deepkin",
+        "min": 1000
+      }
+    ],
+    "description": "Tibbet Quickoar offers half-price crossings in her fast skiff. Old Haskel says that's how people drown. Try it and see.",
+    "offerText": "\"Half the price, twice the speed,\" says Tibbet. Haskel, behind her, says nothing at all, very loudly.",
+    "completeText": "Haskel hauls the party out of the water without a word, then: \"She means well. Someone cut my mooring last week. I could use help.\"",
+    "goals": [
+      {
+        "type": "encounter",
+        "encounter": "ud_tf_leaky",
+        "count": 1,
+        "text": "Cross the Lightless Sea in Tibbet's skiff"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 1
+      },
+      {
+        "type": "reputation",
+        "faction": "deepkin",
+        "amount": 50
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          10,
+          18
+        ]
+      }
+    ]
+  },
+  {
+    "category": "The Two Ferrymen",
+    "id": "ud_tf_sabotage",
+    "name": "Sabotage?",
+    "icon": "🔍",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "ud_tf_cheaper",
+        "status": "done"
+      }
+    ],
+    "description": "Someone cut Haskel's mooring rope. He thinks it was Tibbet. Find out.",
+    "offerText": "\"Cut clean. A Deepkin knife. Find who did it.\"",
+    "completeText": "\"Grisk Underhand. A smuggler.\" Haskel spits. \"Not Tibbet. Good. Bad, but good.\"",
+    "goals": [
+      {
+        "type": "encounter",
+        "encounter": "ud_tf_clue",
+        "count": 3,
+        "text": "Find clues on the Lightless Sea"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 1.5
+      },
+      {
+        "type": "reputation",
+        "faction": "deepkin",
+        "amount": 80
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          15,
+          25
+        ]
+      }
+    ]
+  },
+  {
+    "category": "The Two Ferrymen",
+    "id": "ud_tf_smuggler",
+    "name": "The Smuggler's Skiff",
+    "icon": "🎩",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "ud_tf_sabotage",
+        "status": "done"
+      }
+    ],
+    "description": "Grisk Underhand runs Geode oil to the surface and wants both ferries gone. Catch his skiff on the Lightless Sea.",
+    "offerText": "\"He runs at night. Fast boat. Bring him back, or bring back his boat.\"",
+    "completeText": "\"That's the end of the cutting.\" Haskel and Tibbet are, for once, standing side by side.",
+    "goals": [
+      {
+        "type": "win",
+        "encounter": "ud_tf_smuggler_fight",
+        "count": 1,
+        "text": "Catch Grisk Underhand's skiff on the Lightless Sea"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 2.5
+      },
+      {
+        "type": "reputation",
+        "faction": "deepkin",
+        "amount": 200
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          30,
+          45
+        ]
+      }
+    ]
+  },
+  {
+    "category": "The Two Ferrymen",
+    "id": "ud_tf_race",
+    "name": "The Race",
+    "icon": "🏁",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "ud_tf_smuggler",
+        "status": "done"
+      }
+    ],
+    "description": "Haskel and Tibbet will settle it with a race across the Sea, and both want the party aboard.",
+    "offerText": "\"Across the Sea and back,\" says Tibbet. \"Loser stops complaining,\" says Haskel.",
+    "completeText": "It is settled, one way or another, and the jetty is quieter for it.",
+    "goals": [
+      {
+        "type": "encounter",
+        "encounter": "ud_tf_race_choice",
+        "count": 1,
+        "text": "Settle it at the racing buoys (talk to them at the jetty)"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 2
+      },
+      {
+        "type": "reputation",
+        "faction": "deepkin",
+        "amount": 100
+      }
+    ]
+  },
+  {
+    "category": "Underdeep",
+    "id": "ud_ferrymans_debt",
+    "name": "The Ferryman's Debt",
+    "icon": "🔔",
+    "conditions": [
+      {
+        "type": "reputation",
+        "faction": "deepkin",
+        "min": 1000
+      }
+    ],
+    "description": "Old Haskel lost a bell overboard sixty years ago, from his first skiff. He says he'd like it back. He says it very quietly.",
+    "offerText": "\"My father's bell. Sank off the black shallows. Doesn't matter.\" It clearly does.",
+    "completeText": "Haskel holds the green bell a long time, then hangs it on his skiff. It rings, very softly, when he rows.",
+    "goals": [
+      {
+        "type": "gather",
+        "item": "ud_skiff_bell",
+        "count": 1,
+        "text": "Dive for Haskel's bell in the Lightless Sea"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 2
+      },
+      {
+        "type": "reputation",
+        "faction": "deepkin",
+        "amount": 150
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          25,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "category": "Underdeep",
+    "id": "ud_leviathans_tooth",
+    "name": "The Leviathan's Tooth",
+    "icon": "🦷",
+    "conditions": [
+      {
+        "type": "reputation",
+        "faction": "deepkin",
+        "min": 3000
+      }
+    ],
+    "description": "Haskel wants a prow-post carved from a tooth of the Lightless Leviathan, which no ferryman has ever had.",
+    "offerText": "\"A prow of its tooth, and nothing in the Sea will touch my boat again.\" He doesn't smile, but nearly.",
+    "completeText": "Haskel runs a hand down the great tooth. \"Sixty years,\" he says. \"Sixty years I've rowed over that thing.\"",
+    "goals": [
+      {
+        "type": "gather",
+        "item": "ud_leviathan_tooth",
+        "count": 1,
+        "text": "Bring a Leviathan's Tooth (from the Lightless Leviathan)"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 4
+      },
+      {
+        "type": "reputation",
+        "faction": "deepkin",
+        "amount": 400
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          60,
+          100
+        ]
+      },
+      {
+        "type": "setFlag",
+        "flag": "ud_haskel_free"
+      }
+    ]
+  },
+  {
+    "category": "Underdeep",
+    "id": "ud_letters_home",
+    "autoComplete": true,
+    "name": "Letters Home",
+    "icon": "✉️",
+    "description": "Letters from the lost Greyhelm expedition, a century unsent. Take them to Greyhelm Hold.",
+    "offerText": "Names and family names, in careful dwarven hands.",
+    "completeText": "At the Ancestor Shrine the letters are read aloud, one by one, to great-grandchildren, and nobody speaks for a long time after.",
+    "goals": [
+      {
+        "type": "deliver",
+        "item": "ud_expedition_letters",
+        "count": 1,
+        "location": "pk_ancestor_shrine",
+        "button": "✉️ Deliver the letters",
+        "deliverText": "The keeper of the shrine takes them in both hands.",
+        "text": "Take the letters to the Ancestor Shrine in Greyhelm Hold"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 1.5
+      },
+      {
+        "type": "reputation",
+        "faction": "greyhelm_dwarves",
+        "amount": 200
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          15,
+          25
+        ]
+      },
+      {
+        "type": "setFlag",
+        "flag": "ud_letters_delivered"
+      }
+    ]
+  },
+  {
+    "category": "Underdeep",
+    "id": "ud_rope_and_iron",
+    "autoComplete": true,
+    "name": "Rope and Iron",
+    "icon": "🧗",
+    "description": "The expedition's climbing gear is good Greyhelm work. Forgemaster Durgan would want it back.",
+    "offerText": "Greyhelm marks on every piton.",
+    "completeText": "Durgan turns a piton over, grunting. \"My great-grandfather's mark.\" He pays more than it's worth.",
+    "goals": [
+      {
+        "type": "deliver",
+        "item": "ud_expedition_gear",
+        "count": 1,
+        "location": "pk_deep_forge",
+        "button": "🧗 Give Durgan the old gear",
+        "deliverText": "Durgan takes it without a word.",
+        "text": "Take the expedition's climbing gear to Forgemaster Durgan at the Deep Forge"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 2
+      },
+      {
+        "type": "reputation",
+        "faction": "greyhelm_dwarves",
+        "amount": 150
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          25,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "category": "Underdeep",
+    "id": "ud_durnhallow_records",
+    "autoComplete": true,
+    "name": "Durnhallow's Records",
+    "icon": "📚",
+    "description": "The rune-ledgers of the Thane's Hall hold a century of lost runesmithing. Runesmith Thora would give a great deal to read them.",
+    "offerText": "Iron-bound, heavy, and full of runes nobody alive has cut.",
+    "completeText": "Thora reads the first page and sits down hard. \"These are the old ways. The real ones.\" She pays, and doesn't look up again.",
+    "goals": [
+      {
+        "type": "deliver",
+        "item": "ud_rune_ledgers",
+        "count": 1,
+        "location": "pk_deep_forge",
+        "button": "📚 Give Thora the rune-ledgers",
+        "deliverText": "Thora snatches them.",
+        "text": "Take the rune-ledgers to Runesmith Thora at the Deep Forge"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 2.5
+      },
+      {
+        "type": "reputation",
+        "faction": "greyhelm_dwarves",
+        "amount": 200
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          30,
+          50
+        ]
+      },
+      {
+        "type": "giveItem",
+        "item": "pattern_ud_rune_ring",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "category": "Underdeep",
+    "id": "ud_silent_bell",
+    "name": "The Silent Bell",
+    "icon": "🔔",
+    "autoComplete": true,
+    "description": "Durnhallow's great bell waits to call its people home. Ring it, and every dead thing in the city answers; or silence it for good.",
+    "offerText": "The ghost beside the bell waits.",
+    "completeText": "The bell is settled, one way or the other.",
+    "goals": [
+      {
+        "type": "encounter",
+        "encounter": "ud_du_bell_choice",
+        "count": 1,
+        "text": "Ring or silence Durnhallow's great bell"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 2
+      },
+      {
+        "type": "reputation",
+        "faction": "greyhelm_dwarves",
+        "amount": 120
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          25,
+          40
+        ]
+      }
+    ]
   }
 ]
