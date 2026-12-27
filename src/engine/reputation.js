@@ -16,6 +16,7 @@
 // works this way: little standing to be had with it outside the Elderwild.
 
 import { discover, label } from './effects.js';
+import { diplomacyFactor } from './partySkills.js';
 
 export const REP_MIN = -10000;
 export const REP_MAX = 10000;
@@ -78,8 +79,9 @@ export function isHostile(db, state, entry) {
 /** Change reputation, logging the change and any new rank. */
 export function changeReputation(ctx, factionId, amount) {
   const { db, state } = ctx;
-  const n = Math.round(Number(amount) || 0);
+  let n = Math.round(Number(amount) || 0);
   if (!n || !db.factions?.[factionId]) return;
+  if (n > 0 && !ctx.noDiplomacy) n = Math.round(n * diplomacyFactor(db, state)); // Diplomacy: bigger gains (partySkills.js)
   const before = reputationOf(db, state, factionId);
   let after = clampRep(before + n);
   const f = db.factions[factionId];

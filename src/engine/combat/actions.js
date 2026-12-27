@@ -12,6 +12,7 @@ import { actionType, defaultTarget } from './deck.js';
 import { DAMAGE_TYPES } from './damageTypes.js';
 import { assignStance, canMove, changeStance, DEFAULT_STANCE, isFlying, rulesOf, SHIFT_COST, stanceDef } from './stances.js';
 import { refreshCombatant } from './combatant.js';
+import { nemesisMultiplier } from '../partySkills.js';
 
 // ---- Melee targets ----
 // Each creature has at most ONE melee target (c.meleeTarget = a uid, or null), set with Advance.
@@ -107,7 +108,7 @@ export function resolveAttack(ctx, battle, a, t, { name, multiplier = 1, accurac
   const odds = critOdds(a.derived, t.derived);
   const crit = random() < odds.chance;
   if (crit) base = Math.round(base * odds.multiplier);
-  const hit = typedDamage(base, type, a.derived?.damageTypes, t.derived?.damageTypes);
+  const hit = typedDamage(Math.round(base * nemesisMultiplier(a, t)), type, a.derived?.damageTypes, t.derived?.damageTypes); // Nemesis skills
   const damage = hit.amount;
   t.hp = Math.max(0, t.hp - damage);
   if (damage > 0) reactToDamage(ctx, battle, t, a, hit.type);

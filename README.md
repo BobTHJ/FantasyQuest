@@ -312,6 +312,67 @@ An NPC with **`"teachesSkills"`** (`src/engine/skillTraining.js`; NPC editor →
 
 Ishaq the Glassblower (the Cistern Bazaar, the Saltreach) teaches Glassblowing.
 
+## Utility skills: Lockpicking, First Aid, Tracking, Haggling, Stealth, Diplomacy, Pathfinding, Survival, Animal Handling and the Nemeses
+
+Twenty-one skills that aren't gathering or crafting (`src/engine/partySkills.js` holds every number). Levels come from
+trainers, skill potions (+1 for 24 hours, `potion_<skill>`) and skill gear (an uncommon +1 piece sold by the skill's
+trainers, a rare +2 piece from locked chests).
+
+**Active** (1 TU each; marked `"untrained": true`, so anyone can try at long odds — nothing is gated by skill level):
+
+| Skill | What it does |
+|---|---|
+| 🔓 Lockpicking | Locked chests in the pack (**Use** one, pick who tries) and locks in encounters (`"gathering": [{ "skill": "lockpicking", "level": 6, "table": "chest_loot_uncommon" }]`, one try). Odds: 70% at the lock's level, +5% per level above (max 95%), −12% per level below (min 3%). |
+| 🩹 First Aid | A Linen Bandage on each hurt party member (its 3–5 HP +1 per level) and a 10% + 5%-per-level chance per member to clear one debuff. |
+| 🐾 Tracking | Pick a creature from the zone's battle encounters (no bosses); 30% + 5% per level (−15% for an elite, 5–90%). Found, its encounter starts with it leading the fight. |
+
+**Passive:**
+
+| Skill | Effect |
+|---|---|
+| 🤝 Haggling | Shops sell 1% cheaper and buy 1% dearer per level of the party's best (max 50%). |
+| 🥷 Stealth | −1% encounter threat per level, summed across the party (max −75%; "stealth" in the threat breakdown). |
+| 🕊️ Diplomacy | +3% to reputation gains per level of the party's best (losses unchanged). |
+| 🗺️ Pathfinding | +1% per level (party's best) to the chance an Explore finds a Discovery. |
+| 🏕️ Survival | Environmental debuffs (buffs with `"environmental": true`: Parched, Frostbitten, Infernal Heat, Windburned, Ash in the Eyes, Spore-Sick, Rift Chill, Soaked) do 3% less per level to that character, who has +2% per level to shrug one off. The leader's Survival cuts the Underdeep's Dark-band threat by 3% a level. |
+| 🐕 Animal Handling | The character's pets: +1 to their three primary attributes and +0.5 to the other five per level. |
+| ⚔️ <Type> Nemesis | One per mob type (Beast, Humanoid, Vermin, Plant, Fae, Undead, Construct, Ooze, Insect, Aberration, Fiend, Elemental): +1% damage to that type and 1% less damage from it per level. Combatants carry `mobType` and `nemesis`. |
+
+**Locked chests:** Locked Box (common, lock 1), Locked Strongbox (uncommon, 4), Merchant's Lockbox (rare, 8), Noble's
+Coffer (epic, 13), Dragon-Hoard Chest (legendary, 19). They roll `chest_loot_<rarity>` 2–4 times (gold, anything of that
+rarity or the one below that already turns up in the world, skill potions and gear). They drop from monsters
+(`chest_drops_low/mid/high`, global 1.2% by monster level), humanoids (1.5% extra) and the lock encounters ("Carry it
+off" to pick later). A lock that holds stays in the pack to try again.
+
+**Lock encounters:** 17 new ones, one or two per zone (`encounters/skill_utility.json`), and Lockpicking options on eight
+old ones (the Shoreline wreck chest, the dungeon chest, two Citadel strongboxes, a Steppe toolbox and three Underdeep
+caches). Picking a lock sets a scene mark (`{ "type": "sceneMark", "key": "lockOpened", "not": true }` hides "Break it open").
+
+**Trainers** (each also sells the +1 piece and potion for what they teach):
+
+| Trainer | Where | Teaches |
+|---|---|---|
+| Fen Quickfingers | Isaborne Slums | Lockpicking, Stealth |
+| Madam Orsolya Venn | Trade District | Haggling, Diplomacy |
+| Grisby the Ratcatcher | Isaborne Sewers | Vermin, Ooze Nemesis |
+| Slimeherd Bix | Endless Dungeon (Warrens) | Ooze, Vermin, Aberration Nemesis |
+| Shepherd Tamsin | Kedric King's Road | Animal Handling, Pathfinding |
+| Old Qadir the Guide | Sunward Road | Survival, Pathfinding |
+| Sandsworn Kaleh | Glass Flats | Elemental, Construct Nemesis |
+| Wardeness Ilvane | Twilight Glades | Fae, Plant Nemesis, Stealth |
+| Scout Maren | The Deepwood | Tracking, Pathfinding |
+| Brother Hallam | The Undercroft | Undead Nemesis, Diplomacy |
+| Sister Vael the Exorcist | The Ashfields | Fiend, Undead Nemesis |
+| Captain Roske | The Ember Coast | Lockpicking, Haggling, Humanoid Nemesis |
+| Ashwarden Corrin | The Basalt Steps | Fiend Nemesis, Survival |
+| Horsemaster Batu | The Grass Sea | Animal Handling, Survival, Tracking |
+| Locust-Watcher Inna | The Thunder Downs | Insect, Elemental Nemesis |
+| Bugwife Nell | Glowcap Wilds | Insect Nemesis, First Aid |
+| Tobin, Hedda (Greenwood) · Sergeant Aldric, Old Moss (Kedric) · Huntmaster Sigrun (Boar's Teeth) · Ilka Grey, Stonewright Harl (Underdeep) | — | Tracking, Beast Nemesis · First Aid · Humanoid Nemesis · Plant, Fae Nemesis · Beast Nemesis, Tracking · Aberration Nemesis, Stealth · Construct Nemesis |
+
+**Linen Bandages** can be made with Tailoring (`pattern_linen_bandage`, level 1: three nettle fibres make two), sold by
+Mara, Aurelie Vance, Hearthmother Ulla, Silkweaver Mira, the Redmane trader, Fennet and Farouz.
+
 ## Character screen: where stats come from
 
 On a character's **Summary**, hover over any attribute, combat stat or the HP/MP bar (or click/tap it) to see every

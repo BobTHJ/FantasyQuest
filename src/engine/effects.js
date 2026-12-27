@@ -18,7 +18,7 @@ import { MAX_SPELL_COPIES } from './combat/deck.js';
 import { gainXp, shareXp, storyXp } from './combat/experience.js';
 import { changeReputation, reputationOf } from './reputation.js';
 import { changeFactionStat, statDef } from './factionStats.js';
-import { noteLuck, partyLuck, rollLucky } from './luck.js';
+import { luckOf, noteLuck, partyLuck, rollLucky } from './luck.js';
 import { learnSkill, masterworkOf, summonCompanion } from './skills.js';
 import { isDiscovered, markDiscovered } from './state.js';
 import { gainCompanion, companionLeaves, gainPet, homeLocation, leaderOf, partyMembers, partyPcs, partyPeople, recruitStranger, reviveEffect } from './party.js';
@@ -36,6 +36,9 @@ import { addTalentSlots, growTalentGrid, unlockTalent } from './talents.js';
 import { descend, endRun, foundStairs, setCheckpoint, startRun, DUNGEON_EXIT } from './dungeon.js';
 import { MAX_WAYPOINTS, recallTarget, waypointBlocker } from './recall.js';
 import { homecoming } from './combat/homecoming.js';
+import { isEnvironmental, survivalOf } from './partySkills.js';
+import { costBlocker, firstAid as runFirstAid, pay, skillLevel, trackQuarry as runTrackQuarry } from './skills.js';
+import { lockOdds } from './partySkills.js';
 
 // Effects on "you" outside battle work on ctx.pc when it's set (the character using an item or skill), else on the
 // main character.
@@ -167,6 +170,11 @@ export const effectTypes = {
         return;
       }
       const def = ctx.db.buffs?.[e.buff];
+      // Survival (partySkills.js): +2% per level to shrug off an environmental debuff (heat, cold, spores…).
+      if (isEnvironmental(def) && def.kind === 'debuff' && !me(ctx)?.isPet && random() < survivalOf(ctx.db, me(ctx)).avoid) {
+        ctx.log(`🏕️ ${you(ctx, 'You know', '{name} knows')} how to weather it: ${def?.name ?? e.buff} has no hold.`, 'resist', { kind: 'buffs', id: e.buff });
+        return;
+      }
       if (random() < resistChance(def, derive(playerSheet(ctx.db, me(ctx))))) {
         ctx.log(`${you(ctx, 'You resist', '{name} resists')} ${def?.name ?? e.buff}!`, 'resist', { kind: 'buffs', id: e.buff });
         return;
@@ -310,6 +318,36 @@ export const effectTypes = {
       accrueTime(who); const n = Math.min(Math.max(0, Number(e.amount ?? 1)), Math.floor(who.tu ?? 0));
       if (n > 0) { spendTu(who, n); ctx.log(`⏳ ${n} TU lost.`, 'time'); }
     },
+  },
+  // Skills (skills.js, partySkills.js): First Aid's tending and Tracking's quarry, run by the skill's "use".
+  firstAid: { apply: (ctx) => runFirstAid(ctx) },
+  trackQuarry: { apply: (ctx) => runTrackQuarry(ctx) },
+  // A locked chest: { "type": "pickLock", "item": "locked_chest_rare", "level": 8, "table": "chest_rare", "rolls": 2 }.
+  // The character using it tries the lock with Lockpicking (anyone may try: lockOdds in partySkills.js) for 1 TU.
+  // Opened, it rolls the table and the chest is gone; still shut (or no TU), it stays in the pack to try again later.
+  // (Chests are "charges": "unlimited", "consumable": false, so using one never spends it: this effect takes it.)
+  pickLock: {
+    apply(ctx, e) {
+      const { db, state } = ctx;
+      const pc = me(ctx);
+      const tu = Math.max(0, Number(e.tu ?? 1));
+      const blocked = costBlocker(state, pc, tu);
+      if (blocked) { ctx.log(`${pc.name} can't work the lock now: ${blocked}`, 'system'); return; }
+      pay(pc, tu);
+      const level = skillLevel(db, pc, 'lockpicking').total;
+      const odds = lockOdds(level, Number(e.level ?? 1));
+      const what = label(db.items?.[e.item], e.item ?? 'chest');
+      if (random() >= odds) {
+        ctx.log(`🔒 ${pc.name} works at the ${what}'s lock, but it holds (−${tu} TU, ${Math.round(odds * 100)}% chance). Try again later.`, 'hurt', { kind: 'skills', id: 'lockpicking' });
+        return;
+      }
+      ctx.log(`🔓 ${pc.name} picks the ${what}'s lock (−${tu} TU).`, 'reward', { kind: 'skills', id: 'lockpicking' });
+      if (e.item) applyEffects(ctx, [{ type: 'takeItem', item: e.item, count: 1, quiet: true }]); // the chest, opened, is gone
+      const drops = rollLucky(db, { table: e.table, rollChance: 1, rolls: Math.max(1, Math.floor(Number(e.rolls ?? 1))) }, luckOf(db, pc), state);
+      noteLuck(ctx, drops.lucky, pc === state.player ? null : pc.name);
+      if (drops.length) giveDrops(ctx, drops); else ctx.log('It was empty.', 'system');
+    },
+    refs: (e) => [['lootTables', e.table], ...(e.item ? [['items', e.item]] : [])],
   },
   startEncounter: {
     apply: (ctx, e) => { ctx.state.queuedEncounter = e.encounter; },
@@ -700,6 +738,9 @@ export function describeEffects(db, effects = [], { state = null, quest = false 
       case 'takeItemOfType': out.push({ text: `Hand over ${e.count > 1 ? `${e.count} items` : 'an item'} (${[e.itemType, e.tag].filter(Boolean).join(', ')})`, tone: 'bad' }); break;
       case 'hurt': out.push({ text: `Hurt: ${Array.isArray(e.amount) ? e.amount.join('–') : e.amount ?? 1} damage`, tone: 'bad', personal: true }); break;
       case 'startEncounter': break;
+      case 'pickLock': out.push({ text: `Pick the lock (Lockpicking, lock level ${e.level ?? 1}, 1 TU); opened: ${label(db.lootTables?.[e.table], 'loot')}`, tone: 'good' }); break;
+      case 'firstAid': out.push({ text: 'Bandage the hurt and treat debuffs', tone: 'good' }); break;
+      case 'trackQuarry': out.push({ text: 'Find the tracked creature', tone: 'good' }); break;
       case 'recruitStranger': out.push({ text: 'They join the party', tone: 'good' }); break;
       case 'openPath': out.push({ text: `Path to ${label(db.locations?.[e.to], e.to)}`, icon: { kind: 'locations', id: e.to }, tone: 'good' }); break;
       case 'random': out.push({ text: 'One of several outcomes' }); break;

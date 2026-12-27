@@ -33,6 +33,7 @@ import { checkAll } from '../conditions.js';
 import { changeStance } from './stances.js';
 import { changeFactionStat } from '../factionStats.js';
 import { applyEffects } from '../effects.js';
+import { nemesisMultiplier } from '../partySkills.js';
 
 export const PROC_TRIGGERS = {
   battleStart: 'at the start of a battle',
@@ -140,7 +141,7 @@ export const PROC_EFFECTS = {
       // ones (a poison ticking on its victim has no source and isn't scaled).
       const dtype = e.damageType ?? EFFECT_DAMAGE_TYPE;
       const power = source ? Number((DAMAGE_TYPES[dtype]?.super === 'magical' ? source.derived?.spellMultiplier : source.derived?.damageMultiplier) ?? 1) : 1;
-      const hit = typedDamage(Math.round(scaled(e, owner) * power), dtype, source?.derived?.damageTypes, victim.derived?.damageTypes);
+      const hit = typedDamage(Math.round(scaled(e, owner) * power * (source ? nemesisMultiplier(source, victim) : 1)), dtype, source?.derived?.damageTypes, victim.derived?.damageTypes); // Nemesis skills
       const n = hit.amount;
       victim.hp = Math.max(0, victim.hp - n);
       if (n > 0) reactToDamage(ctx, battle, victim, source, hit.type);

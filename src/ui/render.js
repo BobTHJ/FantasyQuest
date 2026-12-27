@@ -3114,7 +3114,7 @@ function shopView(game, view, edit, close) {
   const act = (fn, id) => { const err = fn(id); if (err) alertLine(err); };
   const tab = view.tab === 'sell' && info.buys ? 'sell' : 'buy';
   const setTab = (t) => { view.tab = t; game.refresh(); };
-  const pct = Math.round((info.factor - 1) * 100);
+  const pct = Math.round((info.factor / (info.haggle?.buy || 1) - 1) * 100); // reputation and the zone (Haggling shown on its own)
   const compare = (o) => { view.compare = { item: o.item, special: Boolean(o.special) }; game.refresh(); };
   // The Compare screen: one offer against what each character has equipped.
   const offer = view.compare && info.offers.find((o) => o.item === view.compare.item && Boolean(o.special) === view.compare.special);
@@ -3161,6 +3161,7 @@ function shopView(game, view, edit, close) {
       npc.shop.greeting && el('p', { class: 'entry-desc' }, npc.shop.greeting),
       pct !== 0 && el('p', { class: pct < 0 ? 'small-text log-reward' : 'small-text log-hurt' },
         pct < 0 ? `The party's reputation with ${label(db.factions?.[npc.faction], npc.faction)} earns ${-pct}% off.` : `${label(db.factions?.[npc.faction], npc.faction)} distrusts the party: prices are ${pct}% higher.`),
+      info.haggle?.level > 0 && el('p', { class: 'small-text log-reward' }, `🤝 Haggling ${info.haggle.level}: ${Math.round((1 - info.haggle.buy) * 100)}% off what the party buys, ${Math.round((info.haggle.sell - 1) * 100)}% more for what it sells.`),
       info.buys && el('div', { class: 'pc-tabs' },
         el('button', { class: tab === 'buy' ? 'tab active' : 'tab', onclick: () => setTab('buy') }, 'Buy'),
         el('button', { class: tab === 'sell' ? 'tab active' : 'tab', onclick: () => setTab('sell') }, `Sell (${Math.round((npc.shop.sellRate ?? 0.5) * 100)}% of value)`)),
@@ -3365,12 +3366,12 @@ function skillButtons(game, only = null) {
     // Several can: a button per character.
     return el('span', { class: 'skill-choice' },
       btn(r.skill, r.label, null, 'Pick who does it →', () => {}),
-      r.who.map((pc) => el('button', { class: `small${r.opt.get(pc)?.free ? ' free-use' : ''}`, title: `${pc.name} does it (${tuPhrase(r.opt.get(pc), pc.name)})${r.odds?.has(pc) ? `. Spot level ${r.spot}: ${pct(r.odds.get(pc))} a find roll.` : ''}`, onclick: () => act(() => r.run(pc)) }, `${r.odds?.has(pc) ? `${pc.name} ${pct(r.odds.get(pc))}` : pc.name}${r.opt.get(pc)?.free ? ' 🎁' : ''}`)));
+      r.who.map((pc) => el('button', { class: `small${r.opt.get(pc)?.free ? ' free-use' : ''}`, title: `${pc.name} does it (${tuPhrase(r.opt.get(pc), pc.name)})${r.odds?.has(pc) ? (r.opt.get(pc)?.lock ? `. Lock level ${r.spot}: ${pct(r.odds.get(pc))} to open it.` : `. Spot level ${r.spot}: ${pct(r.odds.get(pc))} a find roll.`) : ''}`, onclick: () => act(() => r.run(pc)) }, `${r.odds?.has(pc) ? `${pc.name} ${pct(r.odds.get(pc))}` : pc.name}${r.opt.get(pc)?.free ? ' 🎁' : ''}`)));
   });
 }
 
 /** Tooltip for a gathering button: the spot's level and the odds of each find roll. */
-const oddsTip = (o) => `Spot level ${o.spot}, ${o.level >= o.spot ? `skill ${o.level}` : `skill ${o.level} (below the spot)`}: each find roll succeeds ${pct(o.odds)} of the time (70% at the spot's level, −20% per level below, +5% per level above).`;
+const oddsTip = (o) => o.lock ? `Lock level ${o.spot}, Lockpicking ${o.level}: opens ${pct(o.odds)} of the time (70% at the lock's level, −12% per level below, +5% per level above; one try).` : `Spot level ${o.spot}, ${o.level >= o.spot ? `skill ${o.level}` : `skill ${o.level} (below the spot)`}: each find roll succeeds ${pct(o.odds)} of the time (70% at the spot's level, −20% per level below, +5% per level above).`;
 
 /** Character page → Skills: every skill the character knows, by type, with what can be done with it now. */
 function skillsTab(game, edit, view) {
@@ -3378,7 +3379,7 @@ function skillsTab(game, edit, view) {
   if (view.crafting && db.skills[view.crafting]) return craftingPage(game, view.crafting, edit, view);
   // Known skills, plus any being learned from a trainer (shown with their progress, even before level 1).
   const training = game.skillTraining();
-  const known = [...new Set([...game.knownSkills(), ...Object.keys(training).filter((id) => db.skills[id])])];
+  const known = [...new Set([...game.knownSkills(), ...Object.keys(training).filter((id) => db.skills[id]), ...Object.keys(db.skills).filter((id) => db.skills[id].untrained)])];
   if (!known.length) {
     return el('div', { class: 'sheet' }, el('p', { class: 'muted' },
       'No skills yet. Learn them from skill trainers, skill potions or class abilities. Skills are used outside battle and cost time units (TU).'),
@@ -3404,8 +3405,10 @@ function skillCard(game, id, edit, view) {
   const prog = game.skillTraining()[id];
   const bar = prog && trainingBar(prog.paid, trainingTu(prog.level), prog.level);
   let body = null;
-  if (lv.total === 0) {
+  if (lv.total === 0 && !skill.untrained) {
     body = el('p', { class: 'muted small-text' }, 'Not learned yet. Keep training with a trainer who teaches it to learn level 1.');
+  } else if (skill.usedAt) {
+    body = el('p', { class: 'muted small-text' }, skill.usedAt);
   } else if (type === 'gathering') {
     const here = skillButtons(game, id);
     body = here.length ? el('div', { class: 'row-tools' }, here) : el('p', { class: 'muted small-text' }, 'No gathering point for this skill here. Look for one at locations and encounters.');
@@ -3420,6 +3423,17 @@ function skillCard(game, id, edit, view) {
       el('button', { class: 'small primary', onclick: () => { view.crafting = id; game.refresh(); } }, `🔨 Craft`));
   } else if (type === 'passive') {
     body = id === 'leadership' ? leadershipLine(game, game.pc) ?? el('p', { class: 'muted small-text' }, 'Always on.') : el('p', { class: 'muted small-text' }, 'Always on.');
+  } else if (skill.use?.effects?.some((e) => e?.type === 'trackQuarry')) {
+    // Tracking: pick a creature that hunts this zone, then try to find it.
+    const base = game.skillUseInfo(id);
+    const list = base.quarry ?? [];
+    if (!list.includes(view.trackTarget)) view.trackTarget = list[0] ?? null;
+    const u = view.trackTarget ? game.skillUseInfo(id, { target: view.trackTarget }) : base;
+    body = el('div', { class: 'row-tools' },
+      list.length ? el('select', { onchange: (e) => { view.trackTarget = e.target.value; game.refresh(); } },
+        list.map((m) => el('option', { value: m, selected: m === view.trackTarget }, `${db.monsters[m]?.rank === 'elite' ? '★ ' : ''}${db.monsters[m]?.name ?? m}`))) : null,
+      el('span', { class: 'muted small-text' }, `${Math.round(u.chance * 100)}% chance · ${tuLabel(u)}`),
+      el('button', { class: 'small primary', disabled: Boolean(u.reason), title: u.reason, onclick: () => act(() => game.useSkill(id, { target: view.trackTarget })) }, 'Track'));
   } else {
     const u = game.skillUseInfo(id);
     body = el('div', { class: 'row-tools' },

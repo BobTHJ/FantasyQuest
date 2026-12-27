@@ -123,7 +123,9 @@ export function applyBuffs(db, sheet, actives = []) {
   for (const active of actives) {
     const def = db.buffs?.[active.id];
     if (!def) continue;
-    const n = active.stacks ?? 1;
+    // Survival (partySkills.js): an environmental debuff's numbers are softened on a character with the skill.
+    const soften = def.environmental && def.kind === 'debuff' ? Math.min(1, Math.max(0, Number(sheet.survivalSoften ?? 0))) : 0;
+    const n = (active.stacks ?? 1) * (1 - soften);
     addBonuses(out, def.bonuses, n);
     for (const proc of def.procs ?? []) out.procs.push({ ...proc, source: def.name ?? def.id, fromBuff: def.id, stacks: n });
   }

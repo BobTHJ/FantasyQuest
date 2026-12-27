@@ -64,6 +64,7 @@ import {
 import { companionGearScore, companionLock, companionsVisitTrainers, primaryAttributes } from './companions.js';
 import { freeUseSources, freeUsesLeft, freeUsesMax } from './freeUses.js';
 import { burnLight, lightBand, lightHere, lightOf } from './light.js';
+import { lockOdds, pathfindingBonus, trackOdds } from './partySkills.js';
 
 /** Basic discoveries: chance per Explore = Explores here since the last discovery ÷ this (398 ≈ 25 Explores on average). */
 const DISCOVERY_RAMP = 398;
@@ -358,7 +359,7 @@ export function createGame(db, initialState, { onChange } = {}) {
     const n = (since[state.location] = (since[state.location] ?? 0) + 1);
     const basic = rows.filter(isBasicDiscovery);
     const ramp = Number(db.game?.discoveryRamp ?? DISCOVERY_RAMP);
-    const row = basic.length && random() < n / ramp ? weightedPick(basic, discoveryWeight) : weightedPick(rows.filter((r) => !isBasicDiscovery(r)));
+    const row = basic.length && random() < n / ramp + pathfindingBonus(db, state) ? weightedPick(basic, discoveryWeight) : weightedPick(rows.filter((r) => !isBasicDiscovery(r)));
     if (row && db.encounters[row.id]?.type === 'path') since[state.location] = 0;
     state.lastExploreRoll = row?.id ?? null;
     return row;
@@ -1409,9 +1410,9 @@ export function createGame(db, initialState, { onChange } = {}) {
       craft: (id, chosen = []) => api.craft(id, chosen, pc),
       enchantInfo: (id, piece) => api.enchantInfo(id, piece, pc),
       enchant: (id, piece) => api.enchant(id, piece, pc),
-      skillUseInfo: (id) => api.skillUseInfo(id, pc),
+      skillUseInfo: (id, opts = {}) => api.skillUseInfo(id, pc, opts),
       freeUses: (id) => api.freeUses(id, pc),
-      useSkill: (id) => api.useSkill(id, pc),
+      useSkill: (id, opts = {}) => api.useSkill(id, pc, opts),
       repairInfo: (id) => api.repairInfo(id, pc),
       repair: (id) => api.repair(id, pc),
       deckInfo: () => deckInfo(pc),
@@ -1720,10 +1721,10 @@ export function createGame(db, initialState, { onChange } = {}) {
     enchantInfo: (patternId, pieceId, pc = null) => enchantInfo(db, state, who(pc), patternId, pieceId),
     enchantTargets: (patternId) => enchantTargets(db, state, patternId),
     enchant: (patternId, pieceId, pc = null) => skillAction(() => asActor(who(pc), () => enchantPiece(ctx, who(pc), patternId, pieceId))),
-    skillUseInfo: (skillId, pc = null) => skillUseInfo(db, state, who(pc), skillId),
+    skillUseInfo: (skillId, pc = null, opts = {}) => skillUseInfo(db, state, who(pc), skillId, opts),
     /** Free uses of a skill today: { max, left, sources: [{ label, n }] } (freeUses.js). */
     freeUses: (skillId, pc = null) => ({ max: freeUsesMax(db, who(pc), skillId), left: freeUsesLeft(db, who(pc), skillId), sources: freeUseSources(db, who(pc), skillId) }),
-    useSkill: (skillId, pc = null) => skillAction(() => (who(pc)?.dead ? 'They are Dead.' : asActor(who(pc), () => runSkill(ctx, who(pc), skillId, onPcFor(who(pc)))))),
+    useSkill: (skillId, pc = null, opts = {}) => skillAction(() => (who(pc)?.dead ? 'They are Dead.' : asActor(who(pc), () => runSkill(ctx, who(pc), skillId, onPcFor(who(pc)), undefined, opts)))),
     currentNpc,
     // Gear pieces: sockets, gems, repairs
     piece: (id) => pieceOf(state, id),

@@ -20,6 +20,7 @@ import { partyMembers, partyPets, leaderOf } from './party.js';
 import { random } from './rng.js';
 import { hereStateDef, zoneOfLocation } from './zoneStates.js';
 import { activeEvents } from './events.js';
+import { leaderSurvivalCut } from './partySkills.js';
 
 export const LIGHT_MAX = 10;
 export const BANDS = [
@@ -112,7 +113,8 @@ export function lightThreat(db, state, scaled) {
   const rules = lightHere(db, state);
   if (!rules || lightBand(db, state).id !== 'dark') return 0;
   const leader = leaderOf(state);
-  const cut = leader ? Math.min(1, Math.max(0, Number(derive(playerSheet(db, leader)).darkThreat ?? 0))) : 0;
+  // The leader's own "darkThreat" (Deep Gnomes, gear) plus their Survival (3% a level, partySkills.js).
+  const cut = leader ? Math.min(1, Math.max(0, Number(derive(playerSheet(db, leader)).darkThreat ?? 0) + leaderSurvivalCut(db, state))) : 0;
   return Math.round(Number(scaled) * Number(rules.darkThreat ?? 0.15) * (1 - cut));
 }
 

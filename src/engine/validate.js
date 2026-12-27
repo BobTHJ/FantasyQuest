@@ -507,7 +507,8 @@ export function validate(db, { onRef = null } = {}) {
   const skillOfType = (at, id, type) => {
     const s = db.skills?.[id];
     if (!s) { errors.push(`${at}: points to skill "${id}", which doesn't exist`); return; }
-    if (type && (s.type ?? 'other') !== type) errors.push(`${at}: "${id}" is a ${s.type ?? 'other'} skill, not ${type}`);
+    // A lock skill ("check": "lock", Lockpicking) works at gathering points too: a lock in an encounter (skills.js).
+    if (type && (s.type ?? 'other') !== type && !(type === 'gathering' && s.check === 'lock')) errors.push(`${at}: "${id}" is a ${s.type ?? 'other'} skill, not ${type}`);
   };
   const lootCallOk = (at, call) => {
     if (!call || typeof call !== 'object') { errors.push(`${at}: should be { "table": … } or { "entries": [...] }`); return; }
@@ -521,7 +522,7 @@ export function validate(db, { onRef = null } = {}) {
     if (s.tu !== undefined && !(typeof s.tu === 'number' && s.tu >= 0)) errors.push(`${at}: "tu" should be a number, 0 or more`);
     if (s.maxLevel) warnings.push(`${at}: "maxLevel" is no longer used (skills have no level cap)`);
     if ((s.type ?? 'other') === 'other') {
-      if (!s.use?.effects?.length) warnings.push(`${at}: an "other" skill needs "use": { "effects": [...] } to do anything`);
+      if (!s.use?.effects?.length && !s.check) warnings.push(`${at}: an "other" skill needs "use": { "effects": [...] } (or a "check", e.g. "lock") to do anything`);
       for (const e of s.use?.effects ?? []) {
         if (PROC_EFFECTS[e?.type]) { if (e.type === 'addBuff' || e.type === 'removeBuff') ref(`${at} › use`, 'buffs', e.buff); }
         else if (effectTypes[e?.type]) for (const [kind, id] of effectTypes[e.type].refs?.(e) ?? []) ref(`${at} › use`, kind, id);

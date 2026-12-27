@@ -256,6 +256,9 @@ export const conditionTypes = {
   zoneState: { check: (s, c, env) => { const db = env?.db; if (!db) return false; const z = c.zone ?? zoneOfLocation(db, s.location); return (c.states ?? []).includes(zoneStateOf(db, s, z)); }, refs: (c) => (c.zone ? [['zones', c.zone]] : []) },
   // { "type": "zoneStateDays", "zone": "hellscar", "min"?: 50, "max"? }  game days since the zone's current state began
   zoneStateDays: { check: (s, c, env) => { const db = env?.db; if (!db) return false; const z = c.zone ?? zoneOfLocation(db, s.location); const rec = s.zoneStates?.[z]; if (!rec) return false; const now = Date.now(); const since = rec.next && rec.at != null && rec.at <= now ? rec.at : rec.since ?? now; const d = (now - since) / GAME_DAY_MS; return d >= (c.min ?? 0) && (c.max == null || d < c.max); }, refs: (c) => (c.zone ? [['zones', c.zone]] : []) },
+  // { "type": "sceneMark", "key": "lockOpened", "not"?: true }: something already happened in the current encounter (a
+  // lock picked: skills.js). "not": true while it hasn't, e.g. to hide "Break the lock" once it's been picked.
+  sceneMark: { check: (s, c) => { const ok = Boolean(s.scene?.marks?.[c.key ?? 'lockOpened']); return c.not ? !ok : ok; } },
   any: { check: (s, c, env) => (c.conditions ?? []).some((x) => checkCondition(s, x, env)) },
   // All of a group (useful inside "any"): { "type": "all", "conditions": [...] }
   all: { check: (s, c, env) => checkAll(s, c.conditions, env) },

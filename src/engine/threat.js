@@ -23,6 +23,7 @@ import { random, weightedPick } from './rng.js';
 import { dungeonThreat } from './dungeon.js';
 import { encounterTable } from './mobTables.js';
 import { lightRows, lightThreat } from './light.js';
+import { stealthCut } from './partySkills.js';
 
 // How hard a fight is: how often each comes up (weight) and the share of the party's levels it's worth (min–max).
 export const DIFFICULTIES = [
@@ -64,7 +65,7 @@ export function describeThreat(b) {
     ? [`${/^[aeiou]/.test(b.difficulty.label) ? 'an' : 'a'} ${b.difficulty.label} fight, ${Math.round(b.difficulty.factor * 100)}% of the party's levels ${b.total0 ?? b.pcs} (${party}) = ${b.scaled}`]
     : [party];
   const signed = (label, v) => { if (v) parts.push(`${v > 0 ? '+' : '−'} ${label} ${Math.abs(v)}`); };
-  signed('encounter', b.bonus); signed('gear', b.gear); signed('depth', b.depth); signed('the dark', b.dark);
+  signed('encounter', b.bonus); signed('gear', b.gear); signed('depth', b.depth); signed('the dark', b.dark); signed('stealth', b.stealth);
   return `⚖️ Threat ${b.total}: ${parts.join(' ')}${b.floored ? ' (at least 1)' : ''}`;
 }
 
@@ -91,7 +92,10 @@ export function generateMonsters(db, state, enc, rng = random) {
   const difficulty = rollDifficulty(rng);
   const scaled = Math.round(pt.total * difficulty.factor);
   const b = { ...pt, total0: pt.total, difficulty, scaled, bonus: Number(enc.threatBonus ?? 0), gear: partyGearThreat(db, state), depth: dungeonThreat(db, state), dark: lightThreat(db, state, scaled) };
-  const raw = scaled + b.bonus + b.gear + b.depth + b.dark;
+  // Stealth (partySkills.js): every living party member's Stealth takes 1% per level off the threat.
+  const sneak = stealthCut(db, state);
+  b.stealth = sneak > 0 ? -Math.round((scaled + b.bonus + b.gear + b.depth + b.dark) * sneak) : 0;
+  const raw = scaled + b.bonus + b.gear + b.depth + b.dark + b.stealth;
   const start = Math.max(1, raw);
   const breakdown = { ...b, total: start, floored: raw < 1 };
   const party = pt.total;

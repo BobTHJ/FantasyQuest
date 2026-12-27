@@ -107,6 +107,9 @@ export const encounterTypes = {
     ],
     start(ctx, enc) {
       const { db } = ctx;
+      // Tracking (skills.js): the tracked monster leads this fight.
+      const tq = ctx.state.trackedQuarry;
+      if (tq) { delete ctx.state.trackedQuarry; if (tq.encounter === enc.id && db.monsters?.[tq.monster]) enc = { ...enc, first: tq.monster }; }
       const gen = usesThreat(db, enc) ? generateMonsters(db, ctx.state, enc) : null;
       const spawns = gen ? gen.monsters : monsterList(enc).map((id) => ({ id, level: null }));
       // "waves": [{ "monsters": [...] } or { "mobTable": "a_table" }, …]: more enemies after the first ones fall.

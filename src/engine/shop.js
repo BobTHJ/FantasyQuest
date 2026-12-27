@@ -32,6 +32,7 @@ import { dayKey } from './time.js';
 import { statePriceFactor } from './zoneStates.js';
 import { eventPriceFactor } from './events.js';
 import { random } from './rng.js';
+import { haggleRates } from './partySkills.js';
 import { modifiedName, modifiersValue, queueModifiers, rollModifiers, SHOP_MODIFIER_CHANCE } from './gearModifiers.js';
 
 export const DEFAULT_SELL_RATE = 0.5;
@@ -115,7 +116,8 @@ export function shopInfo(db, state, npcId) {
   if (!shop) return null;
   const currency = shop.currency ?? mainCurrency(db);
   const have = state.inventory[currency] ?? 0;
-  const factor = priceFactor(db, state, npc);
+  const haggle = haggleRates(db, state); // Haggling: the party's best haggler (partySkills.js)
+  const factor = priceFactor(db, state, npc) * haggle.buy;
   // Discounts round down and markups round up, so even cheap items show the difference.
   const priceOf = (base) => Math.max(base > 0 ? 1 : 0, factor < 1 ? Math.floor(base * factor) : Math.ceil(base * factor));
   const bought = state.shops?.[npcId] ?? {};
@@ -149,13 +151,13 @@ export function shopInfo(db, state, npcId) {
     offers.push({ item, price, left, reason, special: mods, name: modifiedName(db, label(db.items[item], item), mods) });
   }
   const buys = shop.buys !== false;
-  const rate = sellRateOf(state, shop);
+  const rate = sellRateOf(state, shop) * haggle.sell;
   const sales = buys
     ? Object.entries(state.inventory)
       .filter(([id, n]) => n > 0 && isSellable(db.items?.[id]))
       .map(([id, count]) => ({ item: id, count, price: Math.max(1, Math.floor(itemValue(db.items[id]) * rate)) }))
     : [];
-  return { npc, currency, have, factor, buys, offers, sales };
+  return { npc, currency, have, factor, haggle, buys, offers, sales };
 }
 
 /** Buy one of an item from an NPC's shop. Returns an error message or null. */

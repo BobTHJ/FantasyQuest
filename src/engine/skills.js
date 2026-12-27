@@ -65,7 +65,10 @@ import { trimCharges } from './itemUse.js';
 import { creatureSheet, derive, rankOf } from './combat/rules.js';
 import { monsterList } from './encounters.js';
 import { random } from './rng.js';
-import { deadMembers } from './party.js';
+import { deadMembers, partyMembers } from './party.js';
+import { playerSheet } from './gear.js';
+import { isGranted, removeBuff } from './buffs.js';
+import { FIRST_AID_BANDAGE, FIRST_AID_HEAL_PER_LEVEL, firstAidCure, lockOdds, trackOdds } from './partySkills.js';
 import { modifiedName, queueModifiers } from './gearModifiers.js';
 import { activeSetTiers } from './itemSets.js';
 
@@ -210,13 +213,15 @@ export function gatheringOptions(db, state, pc) {
     const skill = db.skills?.[point.skill];
     if (!skill) return;
     const level = skillLevel(db, pc, point.skill).total;
-    if (level <= 0) return;
+    if (level <= 0 && !skill.untrained) return; // "untrained": anyone may try (Lockpicking), at long odds
     const cost = skillTuCost(db, pc, point.skill, Number(point.tu ?? skillTu(skill)));
     const tu = cost.tu;
     const key = `${source}:${i}`;
     let reason = costBlocker(state, pc, tu);
-    if (used[key]) reason = 'Already gathered here.';
-    out.push({ key, source, point, skill: point.skill, level, spot: spotLevel(point), odds: gatherOdds(level, spotLevel(point)), tu, free: cost.free, freeLeft: cost.left, baseTu: cost.baseTu, reason });
+    const lock = skill.check === 'lock';
+    if (used[key]) reason = lock ? 'Already tried this lock.' : 'Already gathered here.';
+    const odds = lock ? lockOdds(level, spotLevel(point)) : gatherOdds(level, spotLevel(point));
+    out.push({ key, source, point, skill: point.skill, level, spot: spotLevel(point), odds, lock, tu, free: cost.free, freeLeft: cost.left, baseTu: cost.baseTu, reason });
   });
   if (state.scene) add('encounter', db.encounters?.[state.scene.encounterId]?.gathering, state.scene.gathered ?? {});
   else if (!state.battle) add('location', db.locations?.[state.location]?.gathering);
@@ -231,6 +236,7 @@ export function gather(ctx, pc, key) {
   payFor(pc, option, option.skill);
   if (option.source === 'encounter') (state.scene.gathered ??= {})[key] = true;
   const skill = db.skills[option.skill];
+  if (option.lock) return pickSpotLock(ctx, pc, option);
   ctx.log(`${option.point.text ? option.point.text.replace(/\{leader\}/gi, pc.name) : `${pc.name} spends some time ${verbing(skill)}`} (${costText(option.tu, 0, option.free && option.freeLeft)}).`, 'skill', { kind: 'skills', id: option.skill });
   const drops = rollLucky(db, scaledCall(option.point, option.level), luckOf(db, pc), state); // the gatherer's own Luck
   const extraRoll = Number(classPerks(db, pc).gather?.[option.skill]?.extraRoll ?? 0); // a class perk: a second find
@@ -246,6 +252,36 @@ export function gather(ctx, pc, key) {
   if (drops.length) giveDrops(ctx, drops);
   else ctx.log(`${pc.name} finds nothing useful this time.`, 'system');
   if (option.point.effects?.length) applyEffects(ctx, option.point.effects); // e.g. count fellings (Grimbark)
+  return null;
+}
+
+/**
+ * A lock in an encounter ("gathering": [{ "skill": "lockpicking", "level": 6, "table": "…", "rolls": 1 }]): one try, at
+ * lockOdds (partySkills.js). Success rolls the table (every roll finds something); failure leaves the lock shut.
+ */
+function pickSpotLock(ctx, pc, option) {
+  const { db, state } = ctx;
+  const p = option.point;
+  ctx.log(`${p.text ? p.text.replace(/\{leader\}/gi, pc.name) : `${pc.name} works at the lock`} (${costText(option.tu, 0, option.free && option.freeLeft)}).`, 'skill', { kind: 'skills', id: option.skill });
+  if (random() >= option.odds) {
+    ctx.log(p.failText?.replace(/\{leader\}/gi, pc.name) ?? `The pins won't set. ${pc.name} can't get it open.`, 'hurt', { kind: 'skills', id: option.skill });
+    if (p.failEffects?.length) applyEffects(ctx, p.failEffects);
+    return null;
+  }
+  ctx.log(p.successText?.replace(/\{leader\}/gi, pc.name) ?? `🔓 Click. The lock gives.`, 'reward', { kind: 'skills', id: option.skill });
+  if (state.scene) {
+    (state.scene.marks ??= {})[p.mark ?? 'lockOpened'] = true; // choices can check { "type": "sceneMark" }
+    const enc = db.encounters?.[state.scene.encounterId];
+    if (enc?.choices?.length) { // re-check the encounter's choices: "Break it open" goes once the lock is picked
+      const left = enc.choices.filter((c) => checkAll(state, c.conditions, { db })).map(({ conditions, ...c }) => c);
+      state.scene.choices = left.length ? left : [{ label: 'Continue', echo: false }];
+    }
+  }
+  const call = { ...(p.table ? { table: p.table } : { entries: p.entries ?? [] }), rollChance: 1, rolls: Math.max(1, Math.floor(Number(p.rolls ?? 1))) };
+  const drops = rollLucky(db, call, luckOf(db, pc), state);
+  noteLuck(ctx, drops.lucky, pc === state.player ? null : pc.name);
+  if (drops.length) giveDrops(ctx, drops);
+  if (p.effects?.length) applyEffects(ctx, p.effects);
   return null;
 }
 
@@ -654,36 +690,130 @@ export function craft(ctx, pc, patternId, chosen = [], rng = random) {
 
 // ---- Other skills ----
 
-/** Can this character use an "other" skill now? { tu, mp, chance, level, reason } */
-export function skillUseInfo(db, state, pc, skillId) {
+/** Can this character use an "other" skill now? { tu, mp, chance, level, reason }. opts.target: Tracking's quarry. */
+export function skillUseInfo(db, state, pc, skillId, opts = {}) {
   const skill = db.skills?.[skillId];
   const level = skillLevel(db, pc, skillId).total;
   const use = skill?.use ?? {};
   const cost = skillTuCost(db, pc, skillId, skillTu(skill));
   const tu = cost.tu;
   const mp = Math.max(0, Number(use.mp ?? 0));
-  const chance = clamp(Number(use.chance ?? 1) + Number(use.chancePerLevel ?? 0) * Math.max(0, level - 1), 0, 1);
+  let chance = clamp(Number(use.chance ?? 1) + Number(use.chancePerLevel ?? 0) * Math.max(0, level - 1), 0, 1);
+  const tracking = use.effects?.some((e) => e?.type === 'trackQuarry');
+  const quarry = tracking ? trackingCandidates(db, state) : null;
+  if (tracking) chance = opts.target ? trackOdds(level, db.monsters?.[opts.target]) : trackOdds(level, null);
   let reason = costBlocker(state, pc, tu, mp);
-  if (!skill || skillType(skill) !== 'other' || !use.effects?.length) reason = 'This skill is used elsewhere.';
-  else if (level <= 0) reason = `${pc?.name ?? 'This character'} doesn't know this skill.`;
+  if (!skill || skillType(skill) !== 'other' || !use.effects?.length) reason = skill?.usedAt ?? 'This skill is used elsewhere.';
+  else if (level <= 0 && !skill.untrained) reason = `${pc?.name ?? 'This character'} doesn't know this skill.`;
   else if (use.effects.some((e) => e?.type === 'revive') && !deadMembers(state).length) reason = 'No one in the party is Dead.';
-  return { skill, tu, mp, chance, level, free: cost.free, freeLeft: cost.left, baseTu: cost.baseTu, reason };
+  else if (use.effects.some((e) => e?.type === 'firstAid') && !firstAidNeeded(db, state)) reason = 'No one needs tending (no wounds to bandage, or no Linen Bandages, and no debuffs).';
+  else if (tracking && state.scene) reason = 'Finish the current encounter first.';
+  else if (tracking && !quarry.length) reason = 'Nothing to track here: try an explorable area.';
+  else if (tracking && opts.target && !quarry.includes(opts.target)) reason = "That creature doesn't hunt here.";
+  return { skill, tu, mp, chance, level, untrained: level <= 0, quarry, free: cost.free, freeLeft: cost.left, baseTu: cost.baseTu, reason };
 }
 
 /** Use an "other" skill. runOnPc(effects) applies battle-style effects to the character (see game.js onPlayer). */
-export function useSkill(ctx, pc, skillId, runOnPc, rng = random) {
-  const info = skillUseInfo(ctx.db, ctx.state, pc, skillId);
+export function useSkill(ctx, pc, skillId, runOnPc, rng = random, opts = {}) {
+  const info = skillUseInfo(ctx.db, ctx.state, pc, skillId, opts);
   if (info.reason) return info.reason;
+  if (info.quarry && !opts.target) return 'Pick a creature to track.';
   payFor(pc, info, skillId);
   const name = label(info.skill, skillId);
   if (rng() >= info.chance) {
     ctx.log(info.skill.use.failText ?? `${pc.name} attempts ${name}, but it fails (${costText(info.tu, info.mp, info.free && info.freeLeft)}).`, 'hurt', { kind: 'skills', id: skillId });
     return null;
   }
-  ctx.log(`${info.skill.use.text ?? `${pc.name} uses ${name}.`} (${costText(info.tu, info.mp, info.free && info.freeLeft)})`, 'skill', { kind: 'skills', id: skillId });
-  ctx.skillLevel = info.level; // for effects that scale with the skill (summonCompanion)
-  try { runOnPc(info.skill.use.effects); } finally { ctx.skillLevel = null; }
+  ctx.log(`${(info.skill.use.text ?? `${pc.name} uses ${name}.`).replace(/\{leader\}/gi, pc.name)} (${costText(info.tu, info.mp, info.free && info.freeLeft)})`, 'skill', { kind: 'skills', id: skillId });
+  ctx.skillLevel = info.level; // for effects that scale with the skill (summonCompanion, firstAid)
+  ctx.skillTarget = opts.target ?? null; // Tracking's quarry
+  ctx.skillUser = pc;
+  // Party-wide skills (First Aid, Tracking) act on the party itself, not through a battle copy of the user.
+  const partyWide = info.skill.use.effects.every((e) => e?.type === 'firstAid' || e?.type === 'trackQuarry');
+  try { if (partyWide) applyEffects(ctx, info.skill.use.effects); else runOnPc(info.skill.use.effects); } finally { ctx.skillLevel = null; ctx.skillTarget = null; ctx.skillUser = null; }
   return null;
+}
+
+// ---- First Aid and Tracking (partySkills.js has the numbers) ----
+
+const hurt = (db, m) => !m.dead && (m.hp ?? 0) < derive(playerSheet(db, m)).maxHp;
+const debuffsOf = (db, m) => (m.buffs ?? []).filter((b) => db.buffs?.[b.id]?.kind === 'debuff' && !isGranted(b));
+
+/** Is there anything for First Aid to do? A hurt member and a bandage, or a debuff. */
+export function firstAidNeeded(db, state) {
+  const members = partyMembers(state).filter((m) => !m.dead);
+  const bandages = (state.inventory?.[FIRST_AID_BANDAGE] ?? 0) > 0;
+  return members.some((m) => debuffsOf(db, m).length) || (bandages && members.some((m) => hurt(db, m)));
+}
+
+/** Effect { "type": "firstAid" }: bandage each hurt member (a Linen Bandage each, +1 HP per level) and try to clear one debuff each. */
+export function firstAid(ctx) {
+  const { db, state } = ctx;
+  const level = Math.max(0, ctx.skillLevel ?? 0);
+  const cure = firstAidCure(level);
+  const bandage = db.items?.[FIRST_AID_BANDAGE];
+  const [lo, hi] = bandage?.use?.effects?.find((e) => e?.type === 'heal')?.amount ?? [3, 5];
+  for (const m of partyMembers(state).filter((x) => !x.dead)) {
+    if (hurt(db, m) && (state.inventory?.[FIRST_AID_BANDAGE] ?? 0) > 0) {
+      applyEffects(ctx, [{ type: 'takeItem', item: FIRST_AID_BANDAGE, count: 1, quiet: true }]);
+      const max = derive(playerSheet(db, m)).maxHp;
+      const amount = lo + Math.floor(random() * (hi - lo + 1)) + FIRST_AID_HEAL_PER_LEVEL * level;
+      const before = m.hp;
+      m.hp = Math.min(max, (m.hp ?? 0) + amount);
+      ctx.log(`🩹 ${m.name} is bandaged: +${m.hp - before} HP.`, 'heal');
+    }
+    const bad = debuffsOf(db, m);
+    if (bad.length && random() < cure) {
+      const b = bad[Math.floor(random() * bad.length)];
+      removeBuff(m.buffs, b.id);
+      ctx.log(`✚ ${m.name} is no longer affected by ${label(db.buffs[b.id], b.id)}.`, 'buff', { kind: 'buffs', id: b.id });
+    }
+  }
+}
+
+/**
+ * Tracking's quarry list: normal and elite monsters (no bosses or uniques) in the battle encounters of this zone's
+ * explorable places (always-on rows), while the party is somewhere explorable in that zone.
+ */
+export function trackingCandidates(db, state) {
+  const here = db.locations?.[state.location];
+  if (!here?.encounters?.length || state.battle) return [];
+  const zone = here.zone;
+  const ids = new Set();
+  for (const loc of Object.values(db.locations ?? {})) {
+    if (loc.zone !== zone || !loc.encounters?.length) continue;
+    for (const row of loc.encounters) {
+      if (row.conditions?.length) continue;
+      const enc = db.encounters?.[row.id];
+      if (enc?.type !== 'battle' || enc.conditions?.length) continue;
+      for (const id of [...monsterList(enc), ...encounterTable(db, enc).map((r) => r.id), ...(enc.first ? [enc.first] : [])]) ids.add(id);
+    }
+  }
+  return [...ids].filter((id) => { const m = db.monsters?.[id]; return m && m.rank !== 'boss' && !m.unique; })
+    .sort((a, b) => label(db.monsters[a], a).localeCompare(label(db.monsters[b], b)));
+}
+
+/** The battle encounter a tracked monster comes from (this location's first, else anywhere in the zone). */
+export function quarryEncounter(db, state, monsterId) {
+  const zone = db.locations?.[state.location]?.zone;
+  const locs = [db.locations?.[state.location], ...Object.values(db.locations ?? {}).filter((l) => l.zone === zone)];
+  for (const loc of locs) for (const row of loc?.encounters ?? []) {
+    const enc = db.encounters?.[row.id];
+    if (enc?.type !== 'battle' || row.conditions?.length || enc.conditions?.length) continue;
+    if ([...monsterList(enc), ...encounterTable(db, enc).map((r) => r.id), enc.first].includes(monsterId)) return row.id;
+  }
+  return null;
+}
+
+/** Effect { "type": "trackQuarry" }: the tracked monster is found; its fight is queued (game.js starts it, led by it). */
+export function trackQuarry(ctx) {
+  const { db, state } = ctx;
+  const id = ctx.skillTarget;
+  const encId = id && quarryEncounter(db, state, id);
+  if (!encId) { ctx.log('The trail goes cold.', 'system'); return; }
+  state.trackedQuarry = { monster: id, encounter: encId };
+  ctx.log(`🐾 The trail leads to a ${label(db.monsters[id], id)}!`, 'special', { kind: 'monsters', id });
+  applyEffects(ctx, [{ type: 'startEncounter', encounter: encId }]);
 }
 
 // ---- Companions (summonCompanion) ----

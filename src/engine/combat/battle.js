@@ -27,7 +27,7 @@ import { assignStance, pickStartingStance, stanceFumble, stanceSources } from '.
 import { followerDied, partyDefeated, recordKill, recordUse, recordWin } from '../quests.js';
 import { equippedCharges, inventoryCharges, spendEquippedCharge, spendInventoryCharge, USE_COST, usableIn, useTarget } from '../itemUse.js';
 import { applyUseEffects } from './useItem.js';
-import { actionCost, creatureSheet, derive, rankOf, COMBAT_MP_REGEN_SHARE, DEFAULT_ATTACK, DEFEAT_HP_FRACTION, randAp } from './rules.js';
+import { actionCost, creatureSheet, derive, mobTypeOf, rankOf, COMBAT_MP_REGEN_SHARE, DEFAULT_ATTACK, DEFEAT_HP_FRACTION, randAp } from './rules.js';
 import { random } from '../rng.js';
 import { awardBattleXp, characterOf } from './experience.js';
 import { companionFalls, leaderOf, livingPcs, petIdsOf, memberByKey, mountOf, partyCompanions, partyPcs, partySize, pcKey, petMonster, reviveAll, homeLocation } from '../party.js';
@@ -63,6 +63,8 @@ function combatant(db, uid, side, kind, id, baseSheet, name, buffs = []) {
     behaviors: behaviorsOf(baseSheet),        // monsters/NPCs: their own (or null = the defaults); PCs/pets set below
     ap: 0,
     meleeTarget: null,                        // uid of the creature it advanced on (see actions.js)
+    mobType: kind === 'player' ? null : mobTypeOf(baseSheet), // for Nemesis skills (partySkills.js); PCs set below
+    ...(baseSheet.nemesis ? { nemesis: baseSheet.nemesis } : {}),
   };
   refreshCombatant(db, c); // sets derived, hp/maxHp, mp/maxMp, attack, procs (incl. buff procs)
   return c;
@@ -204,6 +206,7 @@ export function startBattle(ctx, { monsters = [], foes: extra = [], allies: help
     c.behaviors = behaviorsOf(pc, { pc: true }); // for auto-battle
     c.gearTags = gearTagsOf(db, pc);
     c.properName = true; // PCs are named: "Ash hits the Wolf"
+    c.mobType = db.races?.[pc.race]?.mobType ?? 'humanoid';
     dealCards(c, deckCounts(db, pc));
     c.hp = Math.min(pc.hp, c.maxHp);
     c.mp = Math.min(pc.mp, c.maxMp);
@@ -232,6 +235,7 @@ export function startBattle(ctx, { monsters = [], foes: extra = [], allies: help
   const npcCompanions = partyCompanions(state).filter((pc) => !pc.dead && !duel).map((pc) => {
     const c = combatant(db, `pc:${pc.id}`, 'player', 'player', pc.id, gearSheet(db, pc), pc.name, activeBuffs(db, pc));
     c.npcCompanion = true;
+    c.mobType = db.races?.[pc.race]?.mobType ?? 'humanoid';
     c.behaviors = companionBehaviorsOf(pc, db.companions?.[pc.template]);
     c.gearTags = gearTagsOf(db, pc);
     c.properName = true;

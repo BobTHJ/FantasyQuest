@@ -22,6 +22,7 @@ import { applyClasses, classBuffs } from './classes.js';
 import { returnCopyCharges, takeCopyCharges } from './itemUse.js';
 import { creatureSheet } from './combat/rules.js';
 import { loadoutError } from './gearLevel.js';
+import { nemesisOf, survivalOf } from './partySkills.js';
 
 // Pets (see party.js) are characters too: { isPet: true, template: <pet id>, stats: { level } }. Their base stats,
 // attack, cards and innate buffs come from their pet entry's "monster"; their slots from its "bodyType".
@@ -272,7 +273,16 @@ export function gearSheet(db, player) {
   // Dual wielding: a one-handed weapon in the main hand and a weapon in the off hand. The Basic Attack then strikes
   // with each, and cards that need "dual_wield" can be played (combat/actions.js).
   const offhandAttack = mainWeapon && offWeapon && !mainWeapon.twoHanded && !offWeapon.twoHanded ? { ...offWeapon.attack } : null;
-  return { ...base, ...out, attack, procs, ...(offhandAttack ? { offhandAttack } : {}) };
+  // Skills that work through the sheet (partySkills.js): Nemesis (+1% damage to and −1% damage from a mob type per level)
+  // and Survival (environmental debuffs hit 3% softer per level; buffs.js applyBuffs).
+  const skillParts = {};
+  if (!player.isPet) {
+    const nem = nemesisOf(db, player);
+    if (Object.keys(nem).length) skillParts.nemesis = nem;
+    const sv = survivalOf(db, player).soften;
+    if (sv > 0) skillParts.survivalSoften = sv;
+  }
+  return { ...base, ...out, attack, procs, ...(offhandAttack ? { offhandAttack } : {}), ...skillParts };
 }
 
 /** Is a character dual wielding (a one-handed weapon in the main hand and a weapon in the off hand)? */

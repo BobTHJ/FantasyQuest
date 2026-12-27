@@ -56,7 +56,8 @@
 //            pc.dead / pet.dead. A PC has 1 pet slot, plus class abilities' "petSlots" (Houndmaster 8: +1).
 
 import { discover, label } from './effects.js';
-import { creatureSheet, derive, PLAYER_START } from './combat/rules.js';
+import { ATTRIBUTES, creatureSheet, derive, PLAYER_START, primaryAttributes as primaryAttributesOf } from './combat/rules.js';
+import { ANIMAL_OTHER_PER_LEVEL, ANIMAL_PRIMARY_PER_LEVEL } from './partySkills.js';
 import { equip, handsFreedBy, playerSheet, slotLayout, fits } from './gear.js';
 import { createPiece } from './gearInstances.js';
 import { trainClass } from './classes.js';
@@ -662,6 +663,14 @@ export function syncParty(db, state) {
       for (const [classId, entry] of Object.entries(owner?.classes ?? {})) for (const ab of db.classes?.[classId]?.abilities ?? []) {
         const times = ab.petBonuses ? timesReceived(ab, entry.level ?? 0) : 0;
         if (times) pb.push({ label: `${owner.name}'s ${ab.name ?? db.classes[classId].name}`, bonuses: ab.petBonuses, times });
+      }
+      // Animal Handling (partySkills.js): +1 to the pet's three primary attributes and +0.5 to the other five per level.
+      const ah = owner ? skillLevel(db, owner, 'animal_handling').total : 0;
+      if (ah > 0) {
+        const tpl = db.monsters?.[db.pets?.[m.template]?.monster] ?? null;
+        const prim = primaryAttributesOf(tpl ? { ...tpl, attributes: { ...(tpl._raceAttributes ?? {}), ...(tpl.attributes ?? {}) } } : {});
+        const attributes = Object.fromEntries(Object.keys(ATTRIBUTES).map((k) => [k, prim.includes(k) ? ANIMAL_PRIMARY_PER_LEVEL : ANIMAL_OTHER_PER_LEVEL]));
+        pb.push({ label: `${owner.name}'s Animal Handling`, bonuses: { attributes }, times: ah });
       }
       if (pb.length) m.ownerBonuses = pb; else delete m.ownerBonuses;
     }
