@@ -55,5 +55,57 @@
         "label": "Leave it"
       }
     ]
+  },
+  {
+    "id": "ud_waystation_ledger",
+    "name": "The Waystation Ledger",
+    "icon": "📖",
+    "description": "A slab of slate on the Waystation wall where travellers scratch their names, with a Deepkin keeper's mark beside each.",
+    "text": "Deepkin names, mostly, in their tiny script, and a few dwarven runes from a century ago, and nothing since. Until now.",
+    "choices": [
+      {
+        "label": "Scratch the party's names (make this the party's Home)",
+        "conditions": [
+          {
+            "type": "not",
+            "conditions": [
+              {
+                "type": "atHome"
+              }
+            ]
+          },
+          {
+            "type": "reputation",
+            "faction": "deepkin",
+            "min": 1000
+          }
+        ],
+        "text": "The keeper adds her mark beside it, and points to a row of tiny bunks. The party will have to sleep folded.",
+        "effects": [
+          {
+            "type": "setHome"
+          }
+        ]
+      },
+      {
+        "label": "Ask to stay",
+        "conditions": [
+          {
+            "type": "not",
+            "conditions": [
+              {
+                "type": "reputation",
+                "faction": "deepkin",
+                "min": 1000
+              }
+            ]
+          }
+        ],
+        "text": "\"Friends of the Deepkin may stay,\" the keeper says, not unkindly. \"You are not yet.\""
+      },
+      {
+        "label": "Leave it"
+      }
+    ]
   }
 ]

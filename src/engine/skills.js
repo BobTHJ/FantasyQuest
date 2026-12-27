@@ -52,6 +52,7 @@
 //   used from the character's Skills tab. Effects are battle-style effects on the user (heal, addBuff…) or story
 //   effects (giveItem…), plus "summonCompanion" (calls a monster from this location to fight for the party).
 
+import { checkAll } from './conditions.js';
 import { encounterTable } from './mobTables.js';
 import { applyUseEffects } from './combat/useItem.js';
 import { classLevel, classPerks, timesReceived } from './classes.js';
@@ -430,6 +431,23 @@ export function masterworkKind(db, pattern) {
 }
 
 /**
+ * A crafting station (a location's "craftBonus"): { "skills": ["blacksmithing"], "level": 2, "masterwork": 0.04,
+ * "conditions"?: [...] } (only while they pass, e.g. the Great Forge while it is lit). Crafting those skills there adds
+ * the levels (better odds, and patterns a little above the crafter's skill) and the masterwork chance. A pattern with
+ * "station": "<location>" can only be made there (while the station's conditions pass).
+ */
+export function stationHere(db, state, locId = state?.location) {
+  if (state?.location !== locId) return false;
+  const cb = db.locations?.[locId]?.craftBonus;
+  return !cb?.conditions?.length || checkAll(state, cb.conditions, { db });
+}
+export function stationBonus(db, state, skillId) {
+  const cb = db.locations?.[state?.location]?.craftBonus;
+  if (!cb || !(cb.skills ?? []).includes(skillId) || !stationHere(db, state)) return { level: 0, masterwork: 0, name: null };
+  return { level: Number(cb.level ?? 0), masterwork: Number(cb.masterwork ?? 0), name: db.locations[state.location].name };
+}
+
+/**
  * The odds of one craft roll: { loss, keep, success, masterwork, plain } (loss + keep + success = 1; masterwork is the
  * part of success that comes out as a masterwork; plain = success − masterwork). above = skill level − pattern level.
  */
@@ -451,10 +469,12 @@ export function craftInfo(db, state, pc, patternId, chosen = []) {
   const pattern = patternOf(db, patternId);
   if (!pattern) return null;
   const skill = db.skills?.[pattern.skill];
-  const level = skillLevel(db, pc, pattern.skill).total;
+  const station = stationBonus(db, state, pattern.skill);
+  const level = skillLevel(db, pc, pattern.skill).total + station.level;
   const need = Math.max(1, Math.floor(Number(pattern.level ?? 1)));
   const above = level - need;
   const perk = craftPerks(db, pc, pattern.skill);
+  if (station.masterwork) perk.masterwork = Number(perk.masterwork ?? 0) + station.masterwork;
   // Components, counting chosen optional ones too (an item can be both).
   const needs = new Map();
   for (const c of pattern.components ?? []) needs.set(c.item, (needs.get(c.item) ?? 0) + Math.max(1, Number(c.count ?? 1)));
@@ -479,7 +499,8 @@ export function craftInfo(db, state, pc, patternId, chosen = []) {
   else if (!knowsRecipe(pc, patternId)) reason = `${pc?.name ?? 'They'} hasn't learned this recipe.`;
   else if (level <= 0) reason = `${pc?.name ?? 'They'} doesn't know ${label(skill)}.`;
   else if (missing.length) reason = 'Missing components.';
-  return { pattern, skill, level, need, odds, mwKind, lossChance: odds.loss, keepChance: odds.keep, chance, masterworkChance, extraChance, needs: [...needs].map(([item, n]) => ({ item, need: n, have: state.inventory[item] ?? 0 })), optional, missing, tu, free: cost.free, freeLeft: cost.left, baseTu: cost.baseTu, reason };
+  if (!reason && pattern.station && !stationHere(db, state, pattern.station)) reason = `Only at ${label(db.locations?.[pattern.station], pattern.station)}${db.locations?.[pattern.station]?.craftBonus?.conditions?.length ? ', while it is working' : ''}.`;
+  return { pattern, skill, level, station, need, odds, mwKind, lossChance: odds.loss, keepChance: odds.keep, chance, masterworkChance, extraChance, needs: [...needs].map(([item, n]) => ({ item, need: n, have: state.inventory[item] ?? 0 })), optional, missing, tu, free: cost.free, freeLeft: cost.left, baseTu: cost.baseTu, reason };
 }
 
 const RARITY_ORDER = Object.keys(RARITIES);

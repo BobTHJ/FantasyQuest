@@ -3522,6 +3522,7 @@ function craftOddsLine(info, note = null) {
     info.mwKind && el('span', { class: 'muted' }, ` (${pc(o.masterwork)} ${mw})`),
     el('span', { class: 'muted' }, ` · ${pc(o.keep)} fail, components kept`),
     o.loss > 0 && el('span', { class: 'odds-bad' }, ` · ${pc(o.loss)} fail, components lost`),
+    info.station?.level > 0 && el('div', { class: 'odds-good' }, `🔥 ${info.station.name}: +${info.station.level} skill${info.station.masterwork ? `, +${pc(info.station.masterwork)} masterwork` : ''}`),
     info.level < info.need && el('div', { class: 'odds-bad' }, `⚠ Above ${info.level > 0 ? 'their' : 'the'} skill (level ${info.level} of ${info.need}): every level short costs 10% success and risks the components.`),
     note && el('div', { class: 'muted' }, note));
 }

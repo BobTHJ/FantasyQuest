@@ -3885,5 +3885,3205 @@
         "label": "Let her go"
       }
     ]
+  },
+  {
+    "id": "ud_cw_crystal",
+    "type": "battle",
+    "icon": "💎",
+    "text": "A ringing note, rising: the crystal round the party is moving.",
+    "mobTable": [
+      "ud_crystal_warrens"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The ringing fades to a hum."
+      },
+      {
+        "type": "giveItem",
+        "item": "ud_song_crystal_shard",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "ud_cw_ledge_hunt",
+    "type": "battle",
+    "icon": "🦂",
+    "text": "Something has followed the party up out of the rift and into the Warrens.",
+    "mobTable": [
+      "ud_crystal_warrens",
+      "ud_chasm_dwellers"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "Quiet, apart from the hum."
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          2,
+          8
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_cw_gleam",
+    "type": "battle",
+    "icon": "👁️",
+    "text": "The crystals carry the party's lamplight for a mile in every direction, and something has seen it.",
+    "mobTable": [
+      "ud_gleamseekers"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The eyes go dark."
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          2,
+          9
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_cw_seam",
+    "type": "story",
+    "icon": "⛏️",
+    "text": "A seam of humming crystal in the gallery wall, ringing faintly as the lamps pass.",
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "mining",
+        "table": "ud_cw_seam",
+        "level": 19,
+        "text": "{Leader} chips crystal from the seam"
+      }
+    ]
+  },
+  {
+    "id": "ud_cw_quartz",
+    "type": "story",
+    "icon": "💠",
+    "text": "A bed of milky quartz where an old stream once ran.",
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "mining",
+        "table": "ud_cw_quartz",
+        "level": 18,
+        "text": "{Leader} pries quartz from the bed"
+      }
+    ]
+  },
+  {
+    "id": "ud_cw_moss",
+    "type": "story",
+    "icon": "🌿",
+    "text": "Tallow-moss growing thick where water seeps down through the crystal.",
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "herbalism",
+        "table": "ud_cw_moss",
+        "level": 18,
+        "text": "{Leader} scrapes the moss"
+      }
+    ]
+  },
+  {
+    "id": "ud_cw_old_gallery",
+    "type": "story",
+    "icon": "🏺",
+    "text": "A Deepkin gallery abandoned long ago, with tools still hanging on the wall.",
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "archaeology",
+        "table": "ud_cw_old_tools",
+        "level": 20,
+        "text": "{Leader} searches the old gallery"
+      }
+    ]
+  },
+  {
+    "id": "ud_cw_geode_cluster",
+    "type": "story",
+    "icon": "🟣",
+    "text": "A geode the size of a cart, cracked open, its inside a forest of purple points.",
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "mining",
+        "table": "ud_cw_geode",
+        "level": 21,
+        "text": "{Leader} cuts the best points free"
+      }
+    ]
+  },
+  {
+    "id": "ud_cw_shardfall",
+    "type": "storyChallenge",
+    "name": "Shardfall",
+    "icon": "🔪",
+    "text": "The hum rises to a whine, and the crystal ceiling begins to drop needles: long, thin and sharp as glass.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "ud_cw_shardfall_spot",
+        "type": "decision",
+        "name": "Spotted in the lamplight",
+        "conditions": [
+          {
+            "type": "lightBand",
+            "bands": [
+              "bright"
+            ]
+          }
+        ],
+        "text": "The lamps are bright enough to see it coming. The party could simply go round, though it would find nothing on the way.",
+        "options": [
+          {
+            "label": "🔆 Go round it",
+            "text": "In good light the cracked ceiling is plain to see. The party goes round by the far wall.",
+            "next": "ud_went_round"
+          },
+          {
+            "label": "Take it on anyway"
+          }
+        ]
+      },
+      {
+        "id": "ud_cw_shardfall_1",
+        "name": "Run for the gallery mouth",
+        "label": "Run for the gallery mouth",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Fast, and low.",
+        "onSuccess": {
+          "text": "Out from under, with a shower of needles behind."
+        },
+        "onFailure": {
+          "text": "A needle finds a shoulder."
+        }
+      },
+      {
+        "id": "ud_cw_shardfall_2",
+        "name": "Shields up",
+        "label": "Shields up",
+        "attribute": "constitution",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Weather it.",
+        "onSuccess": {
+          "text": "The needles ring off shields and packs."
+        },
+        "onFailure": {
+          "text": "Not every shield is big enough."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 0.5
+        },
+        {
+          "type": "giveItem",
+          "item": "ud_song_crystal_shard",
+          "count": 2
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            8,
+            14
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "ud_cw_hum",
+    "type": "storyChallenge",
+    "name": "The Rising Hum",
+    "icon": "🔊",
+    "text": "Every crystal in the gallery starts to sing the same note, louder and louder, until it is inside the skull.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "ud_cw_hum_spot",
+        "type": "decision",
+        "name": "Spotted in the lamplight",
+        "conditions": [
+          {
+            "type": "lightBand",
+            "bands": [
+              "bright"
+            ]
+          }
+        ],
+        "text": "The lamps are bright enough to see it coming. The party could simply go round, though it would find nothing on the way.",
+        "options": [
+          {
+            "label": "🔆 Go round it",
+            "text": "The lamplight shows the crystals beginning to tremble. The party backs out and finds another way.",
+            "next": "ud_went_round"
+          },
+          {
+            "label": "Take it on anyway"
+          }
+        ]
+      },
+      {
+        "id": "ud_cw_hum_1",
+        "name": "Hum back, off the note",
+        "label": "Hum back, off the note",
+        "attribute": "wisdom",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "A Deepkin trick: break the chord.",
+        "onSuccess": {
+          "text": "The hum falters, and stops."
+        },
+        "onFailure": {
+          "text": "The note swallows the humming whole."
+        }
+      },
+      {
+        "id": "ud_cw_hum_2",
+        "name": "Cover ears and push on",
+        "label": "Cover ears and push on",
+        "attribute": "constitution",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "It ends somewhere.",
+        "onSuccess": {
+          "text": "Through to the next gallery, ears ringing."
+        },
+        "onFailure": {
+          "text": "It goes on and on."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 0.5
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "addBuff",
+          "buff": "ud_crystal_headache",
+          "party": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "ud_cw_squeeze",
+    "type": "storyChallenge",
+    "name": "The Squeeze",
+    "icon": "🫸",
+    "text": "The only way on is a crack between two crystal walls, narrow enough to scrape a pack off.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "ud_cw_squeeze_1",
+        "name": "Go through sideways",
+        "label": "Go through sideways",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Breathe out.",
+        "onSuccess": {
+          "text": "Through, minus some buttons."
+        },
+        "onFailure": {
+          "text": "Stuck, for a long and frightening minute."
+        }
+      },
+      {
+        "id": "ud_cw_squeeze_2",
+        "name": "Pass the packs through first",
+        "label": "Pass the packs through first",
+        "attribute": "dexterity",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Lighter is easier.",
+        "onSuccess": {
+          "text": "Packs first, then people."
+        },
+        "onFailure": {
+          "text": "A pack wedges in the middle."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 0.5
+        },
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": [
+            1,
+            6
+          ]
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            4,
+            10
+          ]
+        },
+        {
+          "type": "spendTu",
+          "amount": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "ud_cw_sound",
+    "type": "story",
+    "icon": "👂",
+    "text": "In the Warrens sound carries for miles through the crystal. Faint voices come from somewhere: a song, a quarrel, a pick striking.",
+    "choices": [
+      {
+        "label": "Whisper and pass on",
+        "text": "Nothing hears.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Call out",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 2,
+                "text": "Far off, a Deepkin voice calls back, curious.",
+                "effects": [
+                  {
+                    "type": "reputation",
+                    "faction": "deepkin",
+                    "amount": 20
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "Something that is not Deepkin answers, and comes.",
+                "effects": [
+                  {
+                    "type": "startEncounter",
+                    "encounter": "ud_cw_crystal"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_cw_message",
+    "type": "story",
+    "icon": "💬",
+    "text": "A crystal pillar has been tapped by Deepkin miners into a message-stone: knock on it and it plays back the last thing knocked into it.",
+    "choices": [
+      {
+        "label": "Knock and listen",
+        "text": "\"…seam's run out in the fourth gallery. Moving to the sixth. Kesk.\" Or that is what it seems to mean.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Knock a greeting into it",
+        "text": "Somebody, eventually, will hear it.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "deepkin",
+            "amount": 15
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_cw_miner",
+    "type": "story",
+    "icon": "⛏️",
+    "text": "A Deepkin miner sits on an upturned bucket, eating something grey. \"Kesk,\" he says, tapping his chest. \"I sell. You buy. Crystal, oil, picks.\"",
+    "choices": [
+      {
+        "label": "Trade with him"
+      },
+      {
+        "label": "Walk on"
+      }
+    ],
+    "npc": "ud_kesk_miner"
+  },
+  {
+    "id": "ud_cw_camp",
+    "type": "story",
+    "icon": "⛺",
+    "text": "A dry chamber where the crystal hum is soft and steady, like rain on a roof.",
+    "choices": [
+      {
+        "label": "Make camp (2 TU)",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 2
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 4,
+                "text": "{Party} sleeps in shifts, lamp shuttered low, and wakes rested.",
+                "effects": [
+                  {
+                    "type": "heal",
+                    "fraction": 0.6
+                  },
+                  {
+                    "type": "addBuff",
+                    "buff": "ud_slept_below",
+                    "party": true
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "Something finds the camp in the dark.",
+                "effects": [
+                  {
+                    "type": "heal",
+                    "fraction": 0.3
+                  },
+                  {
+                    "type": "startEncounter",
+                    "encounter": "ud_cw_night"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "A short rest with the lamp out",
+        "text": "{Party} sits in the pitch dark a while, listening, saving oil.",
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 0.2
+          }
+        ]
+      },
+      {
+        "label": "Keep moving"
+      }
+    ]
+  },
+  {
+    "id": "ud_cw_cracks",
+    "type": "battle",
+    "icon": "👂",
+    "text": "Out of the deep cracks between the galleries, where no light reaches, come the blind things.",
+    "mobTable": [
+      "ud_lightless"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "Back to the hum."
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          10,
+          22
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_cw_lightglass",
+    "type": "story",
+    "icon": "💠",
+    "text": "A pocket of lightglass, glowing faintly where the lamps have passed over it.",
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "mining",
+        "table": "ud_lightglass_vein",
+        "level": 23,
+        "text": "{Leader} cuts lightglass from the pocket"
+      }
+    ]
+  },
+  {
+    "id": "ud_cw_amethyst_vault",
+    "type": "story",
+    "icon": "🟣",
+    "text": "A chamber lined with amethyst from floor to ceiling, untouched.",
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "mining",
+        "table": "ud_cw_geode",
+        "level": 22,
+        "text": "{Leader} works the amethyst"
+      }
+    ]
+  },
+  {
+    "id": "ud_cw_collapse",
+    "type": "storyChallenge",
+    "name": "Resonance Collapse",
+    "icon": "💥",
+    "text": "A crystal pillar holding up the gallery is ringing itself to pieces. When it goes, the roof goes.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "ud_cw_collapse_spot",
+        "type": "decision",
+        "name": "Spotted in the lamplight",
+        "conditions": [
+          {
+            "type": "lightBand",
+            "bands": [
+              "bright"
+            ]
+          }
+        ],
+        "text": "The lamps are bright enough to see it coming. The party could simply go round, though it would find nothing on the way.",
+        "options": [
+          {
+            "label": "🔆 Go round it",
+            "text": "The lamplight shows the pillar shivering long before it goes. The party is well clear when it falls.",
+            "next": "ud_went_round"
+          },
+          {
+            "label": "Take it on anyway"
+          }
+        ]
+      },
+      {
+        "id": "ud_cw_collapse_1",
+        "name": "Shatter it safely",
+        "label": "Shatter it safely",
+        "attribute": "intelligence",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Strike the node, and it breaks clean.",
+        "onSuccess": {
+          "text": "One blow in the right place and the pillar falls apart gently."
+        },
+        "onFailure": {
+          "text": "The wrong place."
+        }
+      },
+      {
+        "id": "ud_cw_collapse_2",
+        "name": "Brace the roof",
+        "label": "Brace the roof",
+        "attribute": "strength",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Timber and backs.",
+        "onSuccess": {
+          "text": "Held long enough for everyone to get clear."
+        },
+        "onFailure": {
+          "text": "Not long enough."
+        }
+      },
+      {
+        "id": "ud_cw_collapse_3",
+        "name": "Run",
+        "label": "Run",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Leave the loot.",
+        "onSuccess": {
+          "text": "Clear, as the gallery comes down behind."
+        },
+        "onFailure": {
+          "text": "Nearly clear."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        },
+        {
+          "type": "giveItem",
+          "item": "ud_song_crystal_shard",
+          "count": 4
+        },
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": [
+            10,
+            20
+          ]
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            14,
+            22
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "ud_cw_mirror_maze",
+    "type": "storyChallenge",
+    "name": "The Mirror Gallery",
+    "icon": "🪞",
+    "text": "A gallery of polished crystal faces that throw the lamplight back a thousand times. Every way looks like the way on.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "ud_cw_mirror_maze_spot",
+        "type": "decision",
+        "name": "Spotted in the lamplight",
+        "conditions": [
+          {
+            "type": "lightBand",
+            "bands": [
+              "bright"
+            ]
+          }
+        ],
+        "text": "The lamps are bright enough to see it coming. The party could simply go round, though it would find nothing on the way.",
+        "options": [
+          {
+            "label": "🔆 Go round it",
+            "text": "Bright light makes the true passage glow differently. The party walks straight through.",
+            "next": "ud_went_round"
+          },
+          {
+            "label": "Take it on anyway"
+          }
+        ]
+      },
+      {
+        "id": "ud_cw_mirror_maze_1",
+        "name": "Follow the draught",
+        "label": "Follow the draught",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Air moves toward the exit.",
+        "onSuccess": {
+          "text": "Out, following a breath of air."
+        },
+        "onFailure": {
+          "text": "Round and round."
+        }
+      },
+      {
+        "id": "ud_cw_mirror_maze_2",
+        "name": "Shutter the lamps",
+        "label": "Shutter the lamps",
+        "attribute": "wisdom",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Without the light, the mirrors are just walls.",
+        "onSuccess": {
+          "text": "In the dark, the way is plain."
+        },
+        "onFailure": {
+          "text": "In the dark, everything is plain wall."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        },
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": [
+            10,
+            20
+          ]
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "spendTu",
+          "amount": 1
+        },
+        {
+          "type": "light",
+          "amount": -2
+        }
+      ]
+    }
+  },
+  {
+    "id": "ud_cw_tuning_fork",
+    "type": "storyChallenge",
+    "name": "The Singing Gallery",
+    "icon": "🎶",
+    "text": "A gallery where the crystals sing in chords. A Deepkin legend says that the right chord opens a hidden chamber.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "ud_cw_tuning_fork_1",
+        "name": "Find the chord",
+        "label": "Find the chord",
+        "attribute": "charisma",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Hum along.",
+        "onSuccess": {
+          "text": "The chord swells, and a crystal door slides open."
+        },
+        "onFailure": {
+          "text": "Wrong notes, and a headache."
+        }
+      },
+      {
+        "id": "ud_cw_tuning_fork_2",
+        "name": "Feel for the hollow",
+        "label": "Feel for the hollow",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "One wall sounds different.",
+        "onSuccess": {
+          "text": "There: behind the third pillar."
+        },
+        "onFailure": {
+          "text": "Every wall sounds the same."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        },
+        {
+          "type": "rollLoot",
+          "table": "ud_cw_cache"
+        },
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": [
+            10,
+            20
+          ]
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "addBuff",
+          "buff": "ud_crystal_headache",
+          "party": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "ud_cw_trapped_miners",
+    "type": "storyChallenge",
+    "name": "The Trapped Miners",
+    "icon": "⛏️",
+    "text": "Tapping from behind a fall of crystal: Deepkin miners, trapped in a gallery that came down.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "ud_cw_trapped_miners_1",
+        "name": "Dig them out",
+        "label": "Dig them out",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Shard by shard.",
+        "onSuccess": {
+          "text": "A hole, and small grey hands reaching through."
+        },
+        "onFailure": {
+          "text": "The fall shifts."
+        }
+      },
+      {
+        "id": "ud_cw_trapped_miners_2",
+        "name": "Find the weak point",
+        "label": "Find the weak point",
+        "attribute": "intelligence",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Crystal breaks along its grain.",
+        "onSuccess": {
+          "text": "One shard pulled and the whole heap slides aside."
+        },
+        "onFailure": {
+          "text": "The grain runs the wrong way."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        },
+        {
+          "type": "reputation",
+          "faction": "deepkin",
+          "amount": 80
+        },
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": [
+            10,
+            20
+          ]
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            8,
+            14
+          ]
+        },
+        {
+          "type": "reputation",
+          "faction": "deepkin",
+          "amount": 20
+        }
+      ]
+    }
+  },
+  {
+    "id": "ud_cw_miners_work",
+    "type": "story",
+    "icon": "🔨",
+    "text": "A Deepkin crew is working a seam with tiny silver hammers, tapping in rhythm, and they stop dead when the lamps appear.",
+    "choices": [
+      {
+        "label": "Lend a hand (1 TU)",
+        "text": "After an hour of tapping in time, they let the party keep a share.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "giveItem",
+            "item": "ud_song_crystal_shard",
+            "count": 3
+          },
+          {
+            "type": "reputation",
+            "faction": "deepkin",
+            "amount": 40
+          }
+        ]
+      },
+      {
+        "label": "Shutter the lamps and wait",
+        "text": "In the dark the tapping starts again. A small hand puts a crystal in {leader}'s.",
+        "effects": [
+          {
+            "type": "light",
+            "amount": -1
+          },
+          {
+            "type": "giveItem",
+            "item": "ud_song_crystal_shard",
+            "count": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "deepkin",
+            "amount": 50
+          }
+        ]
+      },
+      {
+        "label": "Walk on"
+      }
+    ]
+  },
+  {
+    "id": "ud_cw_singing_door",
+    "type": "story",
+    "icon": "🚪",
+    "text": "A round door of crystal set into the gallery wall, humming, with no handle at all.",
+    "choices": [
+      {
+        "label": "Hum the note it hums",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 1,
+                "text": "The door rolls aside on a small chamber, long sealed.",
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "ud_cw_cache"
+                  },
+                  {
+                    "type": "giveItem",
+                    "item": "gold",
+                    "count": [
+                      10,
+                      20
+                    ]
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "Nothing. The door hums on, smug.",
+                "effects": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave it"
+      }
+    ]
+  },
+  {
+    "id": "ud_cw_cache",
+    "type": "story",
+    "icon": "🗄️",
+    "text": "A niche cut into the crystal behind a hanging cloth: a Deepkin miner's cache.",
+    "choices": [
+      {
+        "label": "Dig it out (1 TU)",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "ud_cw_cache"
+                  },
+                  {
+                    "type": "giveItem",
+                    "item": "gold",
+                    "count": [
+                      10,
+                      25
+                    ]
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "The niche shatters as it's opened.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      8,
+                      16
+                    ]
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "ud_cw_cache"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave it be"
+      }
+    ]
+  },
+  {
+    "id": "ud_cw_geode_heart",
+    "type": "story",
+    "icon": "💎",
+    "text": "Deep inside a cracked geode the size of a house, a heart-crystal glowing like a coal.",
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "mining",
+        "table": "ud_cw_heart",
+        "level": 24,
+        "text": "{Leader} cuts into the heart of the geode"
+      }
+    ]
+  },
+  {
+    "id": "ud_cw_sleeping_colossus",
+    "type": "storyChallenge",
+    "name": "The Sleeping Colossus",
+    "icon": "💎",
+    "text": "A giant of crystal, kneeling, its head bowed, its chest a cluster of glowing gems. Asleep, perhaps. Perhaps not.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "ud_cw_sleeping_colossus_1",
+        "name": "Creep past it",
+        "label": "Creep past it",
+        "attribute": "agility",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Not a sound.",
+        "onSuccess": {
+          "text": "Past, and nothing stirs."
+        },
+        "onFailure": {
+          "text": "A crystal underfoot rings like a bell."
+        }
+      },
+      {
+        "id": "ud_cw_sleeping_colossus_2",
+        "name": "Pry a gem from its chest",
+        "label": "Pry a gem from its chest",
+        "attribute": "dexterity",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Just one.",
+        "onSuccess": {
+          "text": "One glowing gem, eased out."
+        },
+        "onFailure": {
+          "text": "It opens its eyes."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 2
+        },
+        {
+          "type": "giveItem",
+          "item": "ud_geode_heart_cut",
+          "count": 1
+        },
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": [
+            25,
+            45
+          ]
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "startEncounter",
+          "encounter": "ud_cw_colossus"
+        }
+      ]
+    }
+  },
+  {
+    "id": "ud_cw_hall_of_mirrors",
+    "type": "story",
+    "icon": "🔆",
+    "text": "A chamber of polished crystal that holds light like water in a bowl: the walls are still bright from some lamp that passed by days ago.",
+    "choices": [
+      {
+        "label": "Fill the lamps from the walls",
+        "text": "Every lamp drinks the stored light and burns white.",
+        "effects": [
+          {
+            "type": "light",
+            "amount": 6
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Rest in the light (1 TU)",
+        "text": "Warm, bright and safe for an hour.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "heal",
+            "fraction": 0.5
+          },
+          {
+            "type": "addBuff",
+            "buff": "ud_steady_nerves",
+            "party": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_cw_durnhallow_echo",
+    "type": "story",
+    "icon": "🔊",
+    "text": "In a dead-end gallery the crystals have caught a sound from a century ago and play it back over and over: dwarven voices, a horn, a great door booming shut, and then screaming.",
+    "choices": [
+      {
+        "label": "Listen to all of it",
+        "text": "At the end, under the screaming, a slow sound like something enormous breathing in. The crystals go silent. Nobody speaks for a while.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 2.5
+          }
+        ]
+      },
+      {
+        "label": "Record it in a crystal",
+        "text": "An echo-crystal, carefully tuned to catch it.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "ud_echo_record",
+            "count": 1
+          },
+          {
+            "type": "giveXp",
+            "scale": 1
+          }
+        ]
+      },
+      {
+        "label": "Leave quickly"
+      }
+    ]
+  },
+  {
+    "id": "ud_cw_miner_skeleton",
+    "type": "story",
+    "icon": "💀",
+    "text": "A Deepkin miner's bones in a collapsed side-gallery, still clutching a bag.",
+    "choices": [
+      {
+        "label": "Dig it out (1 TU)",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "ud_cw_heart"
+                  },
+                  {
+                    "type": "giveItem",
+                    "item": "gold",
+                    "count": [
+                      25,
+                      45
+                    ]
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "The gallery shifts as the bag comes free.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      8,
+                      16
+                    ]
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "ud_cw_heart"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave it be"
+      }
+    ]
+  },
+  {
+    "id": "ud_cw_colossus",
+    "type": "battle",
+    "icon": "💎",
+    "text": "The colossus rises, ringing like a cathedral bell.",
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "It falls apart into a heap of glowing crystal."
+      },
+      {
+        "type": "giveItem",
+        "item": "ud_geode_heart_cut",
+        "count": 2
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          30,
+          50
+        ]
+      }
+    ],
+    "fixed": true,
+    "monsters": [
+      {
+        "id": "ud_crystal_colossus",
+        "count": 1
+      },
+      {
+        "id": "ud_prism_wisp",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "ud_cw_night",
+    "type": "battle",
+    "icon": "🐜",
+    "text": "In the night the crystal mites come chewing.",
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "Quiet again."
+      }
+    ],
+    "fixed": true,
+    "monsters": [
+      {
+        "id": "ud_crystal_mite",
+        "count": 3
+      }
+    ]
+  },
+  {
+    "id": "ud_cw_dark_glow",
+    "type": "story",
+    "icon": "🌑",
+    "text": "With the lamps low, the Warrens come alive in a way they never do in the light: every crystal glows faintly from within, and the Deepkin marks on the walls show up like painted arrows.",
+    "choices": [
+      {
+        "label": "Follow the Deepkin marks",
+        "text": "They lead to a hidden stair and a Deepkin store, and an elder sitting in the dark who nods, approving.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "deepkin",
+            "amount": 60
+          },
+          {
+            "type": "giveItem",
+            "item": "ud_lamp_oil",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk on"
+      }
+    ]
+  },
+  {
+    "id": "ud_cw_vigil",
+    "type": "story",
+    "icon": "🕯️",
+    "text": "Wennow said the Lamp That Doesn't Go Out begins with a vigil: sit in the true dark until the dark stops being frightening. The Warrens hum. Something passes, close.",
+    "choices": [
+      {
+        "label": "Sit the vigil, lamp unlit (1 TU)",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "text": "Hours. The hum, the drip of water, a footstep that goes away. At the end, the dark is only dark.",
+                "effects": [
+                  {
+                    "type": "giveXp",
+                    "scale": 1
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "Something does not go away.",
+                "effects": [
+                  {
+                    "type": "startEncounter",
+                    "encounter": "ud_cr_followed"
+                  },
+                  {
+                    "type": "giveXp",
+                    "scale": 1
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_path_geode",
+    "type": "path",
+    "to": "ud_geode",
+    "text": "Deep in the Warrens, a Deepkin mark on the wall, and another, and another, all pointing one way: toward a great round wall of crystal with a door in it. The Geode."
+  },
+  {
+    "id": "ud_path_crystal_warrens",
+    "type": "path",
+    "to": "ud_crystal_warrens",
+    "text": "Beyond the last of the glowcaps the floor turns to crystal, and the crystal begins to hum: the way into the Crystal Warrens."
+  },
+  {
+    "id": "ud_ge_lamp_round",
+    "type": "story",
+    "icon": "🪔",
+    "text": "A Deepkin lamp-trimmer is working her way along a street of tiny lamps with a long pole, and is falling behind.",
+    "choices": [
+      {
+        "label": "Help trim the lamps (1 TU)",
+        "text": "An hour of wicks and oil. She pays in the city's own coin: a flask, and a good word.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "giveItem",
+            "item": "ud_lamp_oil",
+            "count": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "deepkin",
+            "amount": 30
+          }
+        ]
+      },
+      {
+        "label": "Walk on"
+      }
+    ]
+  },
+  {
+    "id": "ud_ge_haggle",
+    "type": "story",
+    "icon": "⚖️",
+    "text": "A stall-keeper offers {leader} a sealed clay pot for ten coins. \"Could be anything,\" she says. \"That's the fun.\"",
+    "choices": [
+      {
+        "label": "Buy the pot",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 10
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 2,
+                "text": "Glowcaps, pickled.",
+                "effects": [
+                  {
+                    "type": "giveItem",
+                    "item": "ud_glowcap",
+                    "count": 4
+                  }
+                ]
+              },
+              {
+                "weight": 2,
+                "text": "Lamp oil!",
+                "effects": [
+                  {
+                    "type": "giveItem",
+                    "item": "ud_lamp_oil",
+                    "count": 2
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "Old coins, a good handful.",
+                "effects": [
+                  {
+                    "type": "giveItem",
+                    "item": "gold",
+                    "count": [
+                      8,
+                      18
+                    ]
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "Nothing but sand. She laughs for a long time.",
+                "effects": []
+              }
+            ]
+          }
+        ],
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 10
+          }
+        ]
+      },
+      {
+        "label": "No thank you"
+      }
+    ]
+  },
+  {
+    "id": "ud_ge_gossip",
+    "type": "story",
+    "icon": "💬",
+    "text": "Deepkin crowd round the public well, talking in their pebble-quick tongue. They go quiet when the strangers come, then, slowly, start again.",
+    "choices": [
+      {
+        "label": "Listen politely",
+        "text": "Something about the tremors, something about a forager who came back humming, something about the price of oil.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          },
+          {
+            "type": "reputation",
+            "faction": "deepkin",
+            "amount": 10
+          }
+        ]
+      },
+      {
+        "label": "Ask about the city",
+        "text": "An old Deepkin answers at length. Very great length.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          },
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "deepkin",
+            "amount": 25
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_ge_terraces",
+    "type": "story",
+    "icon": "🍄",
+    "text": "Terraced mushroom farms climb the inside of the Geode, each ledge glowing a different colour.",
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "foraging",
+        "table": "ud_ge_farm",
+        "level": 18,
+        "text": "{Leader} helps with the harvest, and keeps a share"
+      }
+    ]
+  },
+  {
+    "id": "ud_ge_well",
+    "type": "story",
+    "icon": "🎣",
+    "text": "The city's deep well, where Deepkin let down long lines for blind fish.",
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "fishing",
+        "table": "ud_ge_well",
+        "level": 18,
+        "text": "{Leader} lets down a line"
+      }
+    ]
+  },
+  {
+    "id": "ud_ge_scraps",
+    "type": "story",
+    "icon": "💠",
+    "text": "Behind the crystal-cutters' row, a heap of offcuts that anyone may pick through.",
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "mining",
+        "table": "ud_ge_scraps",
+        "level": 18,
+        "text": "{Leader} sorts through the offcuts"
+      }
+    ]
+  },
+  {
+    "id": "ud_ge_children",
+    "type": "story",
+    "icon": "🧒",
+    "text": "Deepkin children are playing a game of tossing glowing caps into a pot, and they want a tall stranger to try.",
+    "choices": [
+      {
+        "label": "Have a go",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 1,
+                "text": "In! The children shriek with delight.",
+                "effects": [
+                  {
+                    "type": "reputation",
+                    "faction": "deepkin",
+                    "amount": 30
+                  },
+                  {
+                    "type": "giveXp",
+                    "scale": 0.5
+                  }
+                ]
+              },
+              {
+                "weight": 2,
+                "text": "Miles off. The children are very polite about it.",
+                "effects": [
+                  {
+                    "type": "reputation",
+                    "faction": "deepkin",
+                    "amount": 10
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Decline gently"
+      }
+    ]
+  },
+  {
+    "id": "ud_ge_hush",
+    "type": "story",
+    "icon": "🤫",
+    "text": "A gong sounds, once, and the whole city stops. Nobody moves; nobody speaks. The Hush Hour: the Deepkin listen to the deep.",
+    "choices": [
+      {
+        "label": "Stand still with them",
+        "text": "An hour of perfect silence. Far below, something very big turns over in its sleep. Then the city breathes and moves again.",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "ud_steady_nerves",
+            "party": true
+          },
+          {
+            "type": "reputation",
+            "faction": "deepkin",
+            "amount": 25
+          },
+          {
+            "type": "spendTu",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Keep walking",
+        "text": "Every eye in the city follows {leader}'s footsteps, in total silence. It is not a nice feeling.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "deepkin",
+            "amount": -30
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_ge_cart",
+    "type": "story",
+    "icon": "🛒",
+    "text": "A cart of crystal has jammed in the city gate, and a dozen small Deepkin are pushing it without moving it an inch.",
+    "choices": [
+      {
+        "label": "Put a shoulder to it",
+        "text": "It moves. The Deepkin cheer, in a whisper.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "deepkin",
+            "amount": 25
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Walk round"
+      }
+    ]
+  },
+  {
+    "id": "ud_ge_press",
+    "type": "story",
+    "icon": "🫗",
+    "text": "A Deepkin oil-presser turns a great screw over a vat of yellow moss. \"Bring moss, take oil,\" she says. \"Four for one.\"",
+    "choices": [
+      {
+        "label": "Trade 4 tallow-moss for a flask",
+        "text": "She weighs it, approves, and pours.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "ud_tallow_moss",
+            "count": 4
+          },
+          {
+            "type": "giveItem",
+            "item": "ud_lamp_oil",
+            "count": 1
+          }
+        ],
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "ud_tallow_moss",
+            "count": 4
+          }
+        ]
+      },
+      {
+        "label": "Not today"
+      }
+    ]
+  },
+  {
+    "id": "ud_ge_listener",
+    "type": "story",
+    "icon": "👂",
+    "text": "A Deepkin sits with his ear pressed to the bare rock of the Geode's floor, eyes closed. \"Listening,\" he whispers, without opening them. \"Always listening. Something is waking.\"",
+    "choices": [
+      {
+        "label": "Listen with him",
+        "text": "A long time later: a sound, far below, like a breath drawn in. He nods. \"You heard it too.\"",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 1
+          }
+        ]
+      },
+      {
+        "label": "Leave him to it"
+      }
+    ]
+  },
+  {
+    "id": "ud_ge_teahouse",
+    "type": "story",
+    "icon": "🍵",
+    "text": "A tiny teahouse cut into the crystal wall, three stools and a kettle. \"Mushroom tea,\" says the owner. \"Two coins. Sit.\"",
+    "choices": [
+      {
+        "label": "Sit and drink (2 gold, 1 TU)",
+        "text": "Earthy, warm, and somehow restful.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 2
+          },
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "heal",
+            "fraction": 0.4
+          }
+        ],
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "label": "No thanks"
+      }
+    ]
+  },
+  {
+    "id": "ud_ge_apprentice",
+    "type": "story",
+    "icon": "📜",
+    "text": "A shy young Deepkin apprentice is trying to work up the courage to speak to the tall strangers. In the end she just holds out a folded note: a map of a crystal seam.",
+    "choices": [
+      {
+        "label": "Take it and thank her",
+        "text": "She bolts, delighted.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "deepkin",
+            "amount": 20
+          },
+          {
+            "type": "giveItem",
+            "item": "ud_song_crystal_shard",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "label": "Smile and move on"
+      }
+    ]
+  },
+  {
+    "id": "ud_ge_patrol_home",
+    "type": "story",
+    "icon": "🫥",
+    "text": "A Deepkin patrol comes home through the gate, grey with rock dust, one of them limping.",
+    "choices": [
+      {
+        "label": "Offer a bandage",
+        "text": "The limping one takes it, surprised.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "linen_bandage",
+            "count": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "deepkin",
+            "amount": 35
+          }
+        ],
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "linen_bandage"
+          }
+        ]
+      },
+      {
+        "label": "Ask what they saw",
+        "text": "\"Tremors. A bridge gone on the Roads. Hummers in the Wilds.\" They walk on.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Step aside"
+      }
+    ]
+  },
+  {
+    "id": "ud_ge_lamp_lighting",
+    "type": "story",
+    "icon": "🏮",
+    "text": "At the turn of the Deepkin day, every family lights a lamp in its window, one after another, until the whole Geode glows.",
+    "choices": [
+      {
+        "label": "Watch",
+        "text": "It is very beautiful, and very quiet.",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "ud_steady_nerves",
+            "party": true
+          }
+        ]
+      },
+      {
+        "label": "Light a lamp of the party's own",
+        "text": "A Deepkin grandmother nods approvingly.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "deepkin",
+            "amount": 20
+          },
+          {
+            "type": "light",
+            "amount": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_ge_got_in",
+    "type": "battle",
+    "icon": "👁️",
+    "text": "Shouts, in whispers: a gleamseeker has got into the city, drawn by the lamps, and is putting them out one by one.",
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The city lamps come back on, street by street."
+      },
+      {
+        "type": "reputation",
+        "faction": "deepkin",
+        "amount": 80
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          10,
+          20
+        ]
+      }
+    ],
+    "fixed": true,
+    "monsters": [
+      {
+        "id": "ud_lamp_eater",
+        "count": 1
+      },
+      {
+        "id": "ud_gleam_moth",
+        "count": 2
+      }
+    ],
+    "noLightTable": true
+  },
+  {
+    "id": "ud_ge_goat",
+    "type": "storyChallenge",
+    "name": "The Runaway Tunnel-Goat",
+    "icon": "🐐",
+    "text": "A Deepkin tunnel-goat has bolted through the market, scattering stalls, and its owner is far too small to catch it.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "ud_ge_goat_1",
+        "name": "Corner it",
+        "label": "Corner it",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Herd it toward a wall.",
+        "onSuccess": {
+          "text": "Cornered, and very cross."
+        },
+        "onFailure": {
+          "text": "It goes through someone's legs."
+        }
+      },
+      {
+        "id": "ud_ge_goat_2",
+        "name": "Calm it",
+        "label": "Calm it",
+        "attribute": "charisma",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Slow, low voice.",
+        "onSuccess": {
+          "text": "It stops, and sniffs a hand."
+        },
+        "onFailure": {
+          "text": "It eats a sleeve."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "reputation",
+          "faction": "deepkin",
+          "amount": 60
+        },
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": [
+            10,
+            18
+          ]
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "reputation",
+          "faction": "deepkin",
+          "amount": 10
+        }
+      ]
+    }
+  },
+  {
+    "id": "ud_ge_moss_thief",
+    "type": "storyChallenge",
+    "name": "The Moss Thief",
+    "icon": "🏃",
+    "text": "A thief has grabbed a sack of tallow-moss from the press and is off through the alleys.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "ud_ge_moss_thief_1",
+        "name": "Chase",
+        "label": "Chase",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Small alleys, quick turns.",
+        "onSuccess": {
+          "text": "Caught, by the collar."
+        },
+        "onFailure": {
+          "text": "Lost, in a tunnel too small to follow."
+        }
+      },
+      {
+        "id": "ud_ge_moss_thief_2",
+        "name": "Cut him off",
+        "label": "Cut him off",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "The alleys all lead to the well.",
+        "onSuccess": {
+          "text": "Waiting at the well when he arrives."
+        },
+        "onFailure": {
+          "text": "He knows another way."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "reputation",
+          "faction": "deepkin",
+          "amount": 70
+        },
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": [
+            10,
+            20
+          ]
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "reputation",
+          "faction": "deepkin",
+          "amount": -10
+        }
+      ]
+    }
+  },
+  {
+    "id": "ud_ge_cracked_wall",
+    "type": "storyChallenge",
+    "name": "The Cracked Wall",
+    "icon": "🧱",
+    "text": "A section of the Geode's crystal wall has cracked in the last tremor, and shards are falling into a busy street.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "ud_ge_cracked_wall_spot",
+        "type": "decision",
+        "name": "Spotted in the lamplight",
+        "conditions": [
+          {
+            "type": "lightBand",
+            "bands": [
+              "bright"
+            ]
+          }
+        ],
+        "text": "The lamps are bright enough to see it coming. The party could simply go round, though it would find nothing on the way.",
+        "options": [
+          {
+            "label": "🔆 Go round it",
+            "text": "In good light the masons have already roped it off. The party helps them post warnings.",
+            "next": "ud_went_round"
+          },
+          {
+            "label": "Take it on anyway"
+          }
+        ]
+      },
+      {
+        "id": "ud_ge_cracked_wall_1",
+        "name": "Clear the street",
+        "label": "Clear the street",
+        "attribute": "charisma",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Everyone out, now.",
+        "onSuccess": {
+          "text": "The street empties a moment before the shards come down."
+        },
+        "onFailure": {
+          "text": "Not everyone listens."
+        }
+      },
+      {
+        "id": "ud_ge_cracked_wall_2",
+        "name": "Shore it up",
+        "label": "Shore it up",
+        "attribute": "strength",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Props and backs.",
+        "onSuccess": {
+          "text": "Held, until the Deepkin masons arrive."
+        },
+        "onFailure": {
+          "text": "It comes down anyway."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "reputation",
+          "faction": "deepkin",
+          "amount": 80
+        },
+        {
+          "type": "giveXp",
+          "scale": 1
+        },
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": [
+            10,
+            18
+          ]
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            10,
+            16
+          ]
+        },
+        {
+          "type": "reputation",
+          "faction": "deepkin",
+          "amount": 20
+        }
+      ]
+    }
+  },
+  {
+    "id": "ud_ge_riddle",
+    "type": "storyChallenge",
+    "name": "The Elder's Riddle",
+    "icon": "❓",
+    "text": "A very old Deepkin sits on a bench and asks every passer-by the same riddle: \"What grows when it eats, and dies when it drinks?\"",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "ud_ge_riddle_1",
+        "name": "Answer",
+        "label": "Answer",
+        "attribute": "intelligence",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Think.",
+        "onSuccess": {
+          "text": "\"Fire.\" She cackles, and gives {leader} a flask of oil."
+        },
+        "onFailure": {
+          "text": "\"Wrong,\" she says, happily."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "ud_lamp_oil",
+          "count": 1
+        },
+        {
+          "type": "giveXp",
+          "scale": 1
+        },
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": [
+            10,
+            15
+          ]
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": []
+    }
+  },
+  {
+    "id": "ud_ge_commission",
+    "type": "story",
+    "icon": "⚒️",
+    "text": "The city stonewright needs deep iron for new door-hinges and is offering a fair price.",
+    "choices": [
+      {
+        "label": "Sell 3 deep iron ore",
+        "text": "He weighs it twice and pays.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "ud_deep_iron_ore",
+            "count": 3
+          },
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": [
+              20,
+              25
+            ]
+          },
+          {
+            "type": "reputation",
+            "faction": "deepkin",
+            "amount": 40
+          }
+        ],
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "ud_deep_iron_ore",
+            "count": 3
+          }
+        ]
+      },
+      {
+        "label": "Not today"
+      }
+    ]
+  },
+  {
+    "id": "ud_ge_dark_game",
+    "type": "story",
+    "icon": "🎲",
+    "text": "In a back room lit by a single wick, Deepkin are playing a dice game in near-total darkness, by touch.",
+    "choices": [
+      {
+        "label": "Play a round (10 gold)",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 10
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 1,
+                "text": "A win, by feel.",
+                "effects": [
+                  {
+                    "type": "giveItem",
+                    "item": "gold",
+                    "count": [
+                      20,
+                      25
+                    ]
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "A loss. Somebody pats {leader} kindly on the arm.",
+                "effects": []
+              }
+            ]
+          }
+        ],
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 10
+          }
+        ]
+      },
+      {
+        "label": "Watch for a while",
+        "text": "A Deepkin game is mostly silence, broken by tiny clicks and sudden laughter.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_ge_shortage",
+    "type": "story",
+    "icon": "🫙",
+    "text": "The oil-press has run dry and the lamps on one street are going out one by one. Families stand in their doorways in the dark.",
+    "choices": [
+      {
+        "label": "Give them 2 flasks of oil",
+        "text": "The street comes back to light, lamp by lamp. The Deepkin will remember.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "ud_lamp_oil",
+            "count": 2
+          },
+          {
+            "type": "reputation",
+            "faction": "deepkin",
+            "amount": 100
+          }
+        ],
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "ud_lamp_oil",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "label": "Help gather moss for the press (2 TU)",
+        "text": "Two hours on the moss ledges, and the press turns again.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 2
+          },
+          {
+            "type": "reputation",
+            "faction": "deepkin",
+            "amount": 70
+          }
+        ]
+      },
+      {
+        "label": "Walk on"
+      }
+    ]
+  },
+  {
+    "id": "ud_ge_secret_door",
+    "type": "story",
+    "icon": "🚪",
+    "text": "A section of the Geode wall sounds hollow, and there are tiny scratches round it as if a door had been opened many times.",
+    "choices": [
+      {
+        "label": "Feel for the catch",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 2,
+                "text": "Click. A small store-room, forgotten.",
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "ud_cw_cache"
+                  },
+                  {
+                    "type": "giveItem",
+                    "item": "gold",
+                    "count": [
+                      10,
+                      20
+                    ]
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "A Deepkin opens it from the inside, very surprised, and closes it again.",
+                "effects": [
+                  {
+                    "type": "reputation",
+                    "faction": "deepkin",
+                    "amount": -10
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave it"
+      }
+    ]
+  },
+  {
+    "id": "ud_ge_sporewine",
+    "type": "story",
+    "icon": "🍷",
+    "text": "A Deepkin vintner is offering tastes of sporewine: thick, glowing, and said to be very good for you, or very bad.",
+    "choices": [
+      {
+        "label": "Try a cup",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 2,
+                "text": "Rich, warm, and it glows all the way down.",
+                "effects": [
+                  {
+                    "type": "addBuff",
+                    "buff": "ud_sporewine",
+                    "party": true
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "Too rich. The room spins.",
+                "effects": [
+                  {
+                    "type": "addBuff",
+                    "buff": "ud_spore_sick",
+                    "party": true
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Politely decline"
+      }
+    ]
+  },
+  {
+    "id": "ud_ge_elders_story",
+    "type": "story",
+    "icon": "📖",
+    "text": "An ancient Deepkin, so old her skin has gone almost clear, beckons {leader} over. \"You will want to know about Durnhallow,\" she says. \"Everyone does, in the end.\"",
+    "choices": [
+      {
+        "label": "Listen to all of it (1 TU)",
+        "text": "The dwarves dug too deep. Something answered. The Deepkin closed their doors and listened to the city die. \"We were afraid,\" she says. \"We still are. That is why we live.\" Under it all, a hint: the dead of Durnhallow still keep their forge, and the forge remembers its oath.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "giveXp",
+            "scale": 3
+          },
+          {
+            "type": "reputation",
+            "faction": "deepkin",
+            "amount": 150
+          }
+        ]
+      },
+      {
+        "label": "Thank her and go"
+      }
+    ]
+  },
+  {
+    "id": "ud_ge_heart_sings",
+    "type": "story",
+    "icon": "🎶",
+    "text": "For a moment the whole Geode rings like a struck bell, one long, pure note, and every Deepkin in the city stops and smiles.",
+    "choices": [
+      {
+        "label": "Stand in it",
+        "text": "The note goes through everything, and leaves the party feeling scoured clean.",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "ud_geode_song",
+            "party": true
+          },
+          {
+            "type": "light",
+            "amount": 10
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_ge_lightglass_lamp",
+    "type": "story",
+    "icon": "💡",
+    "text": "A Deepkin lamp-maker is selling a single lantern of lightglass, so finely made that its light seems to come from nowhere. \"Forty coins,\" she says. \"I'll not make another this year.\"",
+    "choices": [
+      {
+        "label": "Buy it (40 gold)",
+        "text": "It keeps the lamps of the party burning brighter.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 40
+          },
+          {
+            "type": "giveItem",
+            "item": "ud_lamp_oil",
+            "count": 3
+          },
+          {
+            "type": "giveItem",
+            "item": "ud_lightglass",
+            "count": 2
+          }
+        ],
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 40
+          }
+        ]
+      },
+      {
+        "label": "Admire it and move on"
+      }
+    ]
+  },
+  {
+    "id": "ud_ge_open_night",
+    "type": "story",
+    "icon": "🏛️",
+    "text": "The Hall of Listening has thrown open its doors for the one night a year the elders take questions from anyone, even strangers.",
+    "choices": [
+      {
+        "label": "Ask about the seals in the Maw",
+        "text": "The elders go quiet, then answer carefully, and at length. They seem to think better of the party for asking.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "deepkin",
+            "amount": 200
+          },
+          {
+            "type": "giveXp",
+            "scale": 1.5
+          }
+        ]
+      },
+      {
+        "label": "Ask about the old dwarven city",
+        "text": "They tell what they will. It is less than they know.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "deepkin",
+            "amount": 100
+          },
+          {
+            "type": "giveXp",
+            "scale": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_ge_vault_niche",
+    "type": "story",
+    "icon": "🗝️",
+    "text": "Behind a cracked panel in a disused alley, a forgotten vault niche of the old Deepkin.",
+    "choices": [
+      {
+        "label": "Dig it out (1 TU)",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "ud_ge_niche"
+                  },
+                  {
+                    "type": "giveItem",
+                    "item": "gold",
+                    "count": [
+                      25,
+                      45
+                    ]
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "The panel snaps shut on fingers.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      8,
+                      16
+                    ]
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "ud_ge_niche"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave it be"
+      }
+    ]
+  },
+  {
+    "id": "ud_hive_tracks",
+    "type": "story",
+    "icon": "👣",
+    "text": "Small Deepkin footprints in the moss, walking in a straight line, never stopping to forage, heading deeper into the Wilds. Beside them, a dropped basket.",
+    "choices": [
+      {
+        "label": "Follow them further (1 TU)",
+        "text": "The trail goes on, past where any forager would go alone.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_hive_ring",
+    "type": "story",
+    "icon": "🎶",
+    "text": "In a ring of tall white caps, six Deepkin foragers sit cross-legged, swaying, humming one long note together. A small white cap grows from the back of each neck. They smile, and don't look round.",
+    "choices": [
+      {
+        "label": "Cut them free",
+        "text": "{Leader} reaches for the first cap, and every forager in the ring turns at once.",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "ud_hive_ring_fight"
+          },
+          {
+            "type": "setFlag",
+            "flag": "ud_hive_marked"
+          }
+        ]
+      },
+      {
+        "label": "Lure them out with a bright light",
+        "text": "Every lamp turned up and held high, and the thralls turn toward it like flowers, and follow it, step by step, out of the ring. But something else sees the light too.",
+        "effects": [
+          {
+            "type": "light",
+            "amount": -4
+          },
+          {
+            "type": "startEncounter",
+            "encounter": "ud_hive_lure_fight"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_hive_ring_fight",
+    "type": "battle",
+    "icon": "🎶",
+    "text": "The thralls rise as one, still humming.",
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The thralls fall, unconscious, and the caps come away clean. They will live."
+      },
+      {
+        "type": "giveItem",
+        "item": "ud_thrall_cap",
+        "count": 2
+      }
+    ],
+    "fixed": true,
+    "monsters": [
+      {
+        "id": "ud_thrall_forager",
+        "count": 2
+      },
+      {
+        "id": "ud_thrall_hummer",
+        "count": 1
+      }
+    ],
+    "noLightTable": true
+  },
+  {
+    "id": "ud_hive_lure_fight",
+    "type": "battle",
+    "icon": "👁️",
+    "text": "Out of the dark, drawn by the light, come the gleamseekers.",
+    "mobTable": [
+      "ud_gleamseekers"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The thralls blink in the dark, humming more quietly now, and let themselves be led home."
+      },
+      {
+        "type": "giveItem",
+        "item": "ud_thrall_cap",
+        "count": 1
+      }
+    ],
+    "noLightTable": true
+  },
+  {
+    "id": "ud_hive_heart_fight",
+    "type": "battle",
+    "icon": "🧠",
+    "text": "The heart of the Wilds: a cavern of white threads, and in the middle, pulsing, a mound of glowing mycelium as big as a house with faces pressed into it. A hundred voices hum one word, which is the party's names.",
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The Hivemind tears and collapses, glowing white, then grey, then dark. Every thread in the cavern goes slack."
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          40,
+          70
+        ]
+      }
+    ],
+    "fixed": true,
+    "monsters": [
+      {
+        "id": "ud_hivemind",
+        "count": 1
+      },
+      {
+        "id": "ud_thrall_singer",
+        "count": 1
+      },
+      {
+        "id": "ud_thrall_husk",
+        "count": 1
+      }
+    ],
+    "noLightTable": true
+  },
+  {
+    "id": "ud_gw_sister",
+    "type": "story",
+    "icon": "🧣",
+    "text": "Far past the ring of caps, alone in a hollow, a small Deepkin in a red scarf sits humming at a wall of white threads. She smiles at {leader} as if she has been expecting {him}.",
+    "choices": [
+      {
+        "label": "Cut the cap away, gently",
+        "text": "She shrieks, and then sobs, and then clings.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "ud_thrall_cap",
+            "count": 1
+          },
+          {
+            "type": "giveXp",
+            "scale": 1
+          }
+        ]
+      },
+      {
+        "label": "Sing with her, off the note, until she stops",
+        "text": "It takes an hour. The humming falters, and stops, and she blinks at {leader} as if waking.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "giveXp",
+            "scale": 1.5
+          },
+          {
+            "type": "reputation",
+            "faction": "deepkin",
+            "amount": 40
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_gw_rot_grubs",
+    "type": "battle",
+    "icon": "🪱",
+    "text": "A hidden Deepkin farm, its mushroom beds heaving with fat white grubs, and the things that eat the grubs.",
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The farm is clear. The grub sacs pop like grapes."
+      },
+      {
+        "type": "giveItem",
+        "item": "ud_rot_grub_sac",
+        "count": 2
+      }
+    ],
+    "fixed": true,
+    "monsters": [
+      {
+        "id": "ud_puffcap_toad",
+        "count": 1
+      },
+      {
+        "id": "ud_spore_beetle",
+        "count": 2
+      }
+    ]
+  },
+  {
+    "id": "ud_cw_tuning",
+    "type": "storyChallenge",
+    "name": "Tuning the Drifting Crystal",
+    "icon": "🎼",
+    "text": "The drifting crystal is twice a man's height, singing its own wavering note while the galleries around it crack.",
+    "goal": {
+      "successes": 3,
+      "failures": 3,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "ud_cw_tuning_1",
+        "name": "Hum it back to the chord",
+        "label": "Hum it back to the chord",
+        "attribute": "charisma",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Gently, the way the Deepkin do.",
+        "onSuccess": {
+          "text": "It wavers toward the chord."
+        },
+        "onFailure": {
+          "text": "It swings the other way, louder."
+        }
+      },
+      {
+        "id": "ud_cw_tuning_2",
+        "name": "Chip the false facet",
+        "label": "Chip the false facet",
+        "attribute": "dexterity",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "One facet is singing wrong.",
+        "onSuccess": {
+          "text": "Tink. The false note stops."
+        },
+        "onFailure": {
+          "text": "Tink. Something else starts."
+        }
+      },
+      {
+        "id": "ud_cw_tuning_3",
+        "name": "Hold it still",
+        "label": "Hold it still",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Arms round it, damping the ring.",
+        "onSuccess": {
+          "text": "The ring dies under the party's hands."
+        },
+        "onFailure": {
+          "text": "It rings through everyone's bones."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        },
+        {
+          "type": "giveItem",
+          "item": "ud_song_crystal_shard",
+          "count": 3
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            10,
+            16
+          ]
+        },
+        {
+          "type": "addBuff",
+          "buff": "ud_crystal_headache",
+          "party": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "ud_cw_gleam_pack",
+    "type": "battle",
+    "icon": "👁️",
+    "text": "There: a line of drifting eyes, following the party's light through the crystal toward the Geode.",
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The last eye goes dark. The way to the Geode is quiet."
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          20,
+          35
+        ]
+      }
+    ],
+    "fixed": true,
+    "monsters": [
+      {
+        "id": "ud_gleam_warden",
+        "count": 1
+      },
+      {
+        "id": "ud_glimmer_eye",
+        "count": 1
+      },
+      {
+        "id": "ud_gleam_moth",
+        "count": 2
+      }
+    ],
+    "noLightTable": true
+  },
+  {
+    "id": "ud_cr_dropped_lantern",
+    "type": "story",
+    "icon": "🏮",
+    "text": "Something glints on the road: a small, beautifully made lantern, dropped and rolled against the wall, still faintly warm.",
+    "choices": [
+      {
+        "label": "Pick it up",
+        "text": "A maker's mark on the base. Someone in the Geode will know it.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "ud_dropped_lantern",
+            "count": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_cw_geode_shut",
+    "type": "story",
+    "icon": "🚪",
+    "text": "Deepkin marks on the walls lead to a great round wall of crystal with a door in it, shut. A small voice behind it says, in careful surface-tongue: \"Not yet. We do not know you. Help our people, and we will.\"",
+    "choices": [
+      {
+        "label": "Knock politely and go",
+        "text": "Nobody answers. But somebody heard.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "deepkin",
+            "amount": 10
+          }
+        ]
+      }
+    ]
   }
 ]

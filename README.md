@@ -1658,6 +1658,16 @@ A lightless world beneath the Boar's Teeth. Zone `underdeep` (level 21, indoors)
 - **The Deepkin** (`deepkin`, start −500): deep gnomes, the zone's one faction. **Deep Gnome** race (`unlock`: Deepkin Champion): `darkThreat` 0.5, +1 Mining and Jewelcrafting once trained (a race's `trainedSkillBonuses`/`skillBonuses` now count, skills.js).
 - **Monsters:** four tables, `ud_chasm_dwellers`, `ud_glowcap_fauna`, `ud_lightless` (Dark band; elite the Listener) and `ud_gleamseekers` (Bright band; elite the Gleam Warden); races bat, lightless, gleamseeker. Unique drops are crafting materials.
 
+### Underdeep — phase 2: the Deepkin
+
+- **Places:** **the Crystal Warrens** (5 from the Glowcap Wilds; humming crystal, Deepkin mining country) and **the Geode** (the Deepkin city, explorable and civilized: one fight among its 30, `lightBurn` 0). The way to the Geode is found in the Warrens only at Deepkin Neutral (0+; below that its door stays shut, and the connection has a reputation condition). Inside: **the Lantern Market** (Oil-Seller Fennet, Lamp-Elder Wennow, Crystalcutter Vimble, Stonewright Harl, Fishmonger Bree, Pip), **the Hall of Listening** (Elder Ombril, Mother Sorrel, Tamsk) and **the Waystation** (Sanctuary; Keeper Tull; the ledger sets Home at Deepkin Friendly).
+- **Deepkin standing:** Neutral opens the Geode; Friendly opens the Waystation as Home, the stonewright (Mining and Jewelcrafting, 40 gold a level), the Glow-beetle and the Lanternwright; Honored opens Vimble's lightglass and geode-heart crystals.
+- **The Hive That Dreams** (Elder Ombril): *Missing Foragers* (3 trails in the Wilds) → *The Hummers* (a ring of spore-thralls: cut them free, a fight that marks the party, or lure them out with 4 Light and fight the gleamseekers it draws) → *What the Spores Want* (Mother Sorrel: 4 bloom pollen, 2 thrall-caps; 3 Spore-Wards, then sold) → *The Heart of the Wilds* (boss **the Glowcap Hivemind**, level 22: Mycelial Ward trinket). A secret event (`ud_hive_regrows`) starts the storyline over 20 game days after the Hive burns (`ud_hive_burnings` record).
+- **Lanternwright** (5 levels; Deepkin Friendly and *The Lamp That Doesn't Go Out*: 2 lightglass, 3 rift phosphor and a vigil in the Warrens' Dark): Kindle the Lamps (Lamplit and +2 Light), Steady Flame (`lightFloor` +1 at 1/3/5), Glare of the Lamp, Trimmed Wicks (`lightSave` 0.2), Lamp-Ward, signature **Noonday** (Light to 10). Combat effect `partyLight` (procs.js): `{ "amount" }` or `{ "set" }`, the party's Light in a dark zone; Gleamseekers' *Douse the Lamps* takes 2.
+- **One-off quests:** The Dropped Lantern (found on the Chasm Roads), Oil for the Dark, A Lamp for Grandmother, The Mushroom Farmer's Blight, Echoes for Sale (an echo-crystal from the Warrens), Crystal Tuning, The Blind Fish Market, Shadows That Follow (a gleamseeker pack that comes in Bright light), The Hummer's Sister.
+- **Pets:** Glow-beetle (Wennow, 320 gold at Friendly; a pet template's `lightFloor` keeps the party's Light at 1+ while it is out), Rock-Mole (comes with the tremors, phase 5).
+- **Monsters:** `ud_crystal_warrens` (elite Crystal Colossus) and `ud_spore_thralls` (they flee below 25% HP; elite Hive Herald).
+
 ## Copper smithing and crafting pattern drops
 
 - **Forge** (room object in Dagny's smithy encounter `village_trainer_dagny`; encounters can now list `"objects"`, shown
