@@ -13018,5 +13018,2364 @@
         ]
       }
     ]
+  },
+  {
+    "id": "ud_maw_spawn",
+    "type": "battle",
+    "icon": "🪱",
+    "text": "The stone ribs of the Maw shiver, and wormspawn come boring out of them.",
+    "mobTable": [
+      "ud_wormspawn"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The holes they came from close up, slowly."
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          3,
+          10
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_maw_dwellers",
+    "type": "battle",
+    "icon": "🦂",
+    "text": "The hunters of the rift come down to the Maw to feed on what the worms leave.",
+    "mobTable": [
+      "ud_chasm_dwellers",
+      "ud_wormspawn"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "Quiet, except for the breathing of the stone."
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          3,
+          10
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_maw_blind",
+    "type": "battle",
+    "icon": "👂",
+    "text": "The Lightless gather where the Worm eats the light, and the party's lamps are the only light for a mile.",
+    "mobTable": [
+      "ud_lightless",
+      "ud_wormspawn"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The blind things fall back into the dark."
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          3,
+          10
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_maw_ribs",
+    "type": "story",
+    "icon": "⛏️",
+    "text": "A stone rib of the Maw, veined with ore that the Worm has pressed into it over ages.",
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "mining",
+        "table": "ud_maw_stone",
+        "level": 22,
+        "text": "{Leader} cuts ore from the rib"
+      }
+    ]
+  },
+  {
+    "id": "ud_maw_moss",
+    "type": "story",
+    "icon": "🌿",
+    "text": "Tallow-moss grows thick on the warm stone near the breathing vents.",
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "foraging",
+        "table": "ud_cr_forage",
+        "level": 21,
+        "text": "{Leader} scrapes the warm moss"
+      }
+    ]
+  },
+  {
+    "id": "ud_maw_ash",
+    "type": "story",
+    "icon": "⚱️",
+    "text": "Grey ash drifts from old Deepkin warden-fires.",
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "herbalism",
+        "table": "ud_bo_forage",
+        "level": 21,
+        "text": "{Leader} gathers the ash"
+      }
+    ]
+  },
+  {
+    "id": "ud_maw_ichor_pool",
+    "type": "story",
+    "icon": "🧪",
+    "text": "A pool of grey worm-ichor eating slowly into the stone.",
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "foraging",
+        "table": "ud_worm_ichor_drop",
+        "level": 23,
+        "text": "{Leader} skims ichor into a glass jar"
+      }
+    ]
+  },
+  {
+    "id": "ud_maw_old_bones",
+    "type": "story",
+    "icon": "🦴",
+    "text": "The bones of something huge, half-sunk in the floor of the Maw.",
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "archaeology",
+        "table": "ud_bo_grave",
+        "level": 22,
+        "text": "{Leader} digs among the great bones"
+      }
+    ]
+  },
+  {
+    "id": "ud_maw_breath",
+    "type": "storyChallenge",
+    "name": "The Maw Breathes In",
+    "icon": "🌬️",
+    "text": "The whole cavern draws in a breath. Air rushes past toward the depths, and everything loose goes with it.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "ud_maw_breath_spot",
+        "type": "decision",
+        "name": "Spotted in the lamplight",
+        "conditions": [
+          {
+            "type": "lightBand",
+            "bands": [
+              "bright"
+            ]
+          }
+        ],
+        "text": "The lamps are bright enough to see it coming. The party could simply go round, though it would find nothing on the way.",
+        "options": [
+          {
+            "label": "🔆 Go round it",
+            "text": "In good light the dust can be seen starting to move. The party gets behind a rib in time.",
+            "next": "ud_went_round"
+          },
+          {
+            "label": "Take it on anyway"
+          }
+        ]
+      },
+      {
+        "id": "ud_maw_breath_1",
+        "name": "Hold onto a rib",
+        "label": "Hold onto a rib",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Grab and hold.",
+        "onSuccess": {
+          "text": "Held, until it breathes out."
+        },
+        "onFailure": {
+          "text": "Dragged a dozen yards."
+        }
+      },
+      {
+        "id": "ud_maw_breath_2",
+        "name": "Get behind the ribs",
+        "label": "Get behind the ribs",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "There's shelter.",
+        "onSuccess": {
+          "text": "Behind the stone, out of the rush."
+        },
+        "onFailure": {
+          "text": "No shelter."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 0.5
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            8,
+            16
+          ]
+        },
+        {
+          "type": "light",
+          "amount": -2
+        }
+      ]
+    }
+  },
+  {
+    "id": "ud_maw_ribs_climb",
+    "type": "storyChallenge",
+    "name": "The Ribs",
+    "icon": "🧗",
+    "text": "The way down is a climb from rib to rib of living stone, and the stone is moving, very slowly.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "ud_maw_ribs_climb_spot",
+        "type": "decision",
+        "name": "Spotted in the lamplight",
+        "conditions": [
+          {
+            "type": "lightBand",
+            "bands": [
+              "bright"
+            ]
+          }
+        ],
+        "text": "The lamps are bright enough to see it coming. The party could simply go round, though it would find nothing on the way.",
+        "options": [
+          {
+            "label": "🔆 Go round it",
+            "text": "The ribs' rhythm is easy to see in good light. The party climbs between breaths.",
+            "next": "ud_went_round"
+          },
+          {
+            "label": "Take it on anyway"
+          }
+        ]
+      },
+      {
+        "id": "ud_maw_ribs_climb_1",
+        "name": "Climb",
+        "label": "Climb",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Hand to hand.",
+        "onSuccess": {
+          "text": "Down, rib by rib."
+        },
+        "onFailure": {
+          "text": "A rib shifts."
+        }
+      },
+      {
+        "id": "ud_maw_ribs_climb_2",
+        "name": "Time the movement",
+        "label": "Time the movement",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "It moves with the breath.",
+        "onSuccess": {
+          "text": "Between breaths."
+        },
+        "onFailure": {
+          "text": "Mid-breath."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 0.5
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            10,
+            16
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "ud_maw_vent",
+    "type": "storyChallenge",
+    "name": "The Hot Vent",
+    "icon": "♨️",
+    "text": "A vent of hot air from far below blocks the ledge, roaring.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "ud_maw_vent_1",
+        "name": "Dash through",
+        "label": "Dash through",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Quick.",
+        "onSuccess": {
+          "text": "Through, scorched."
+        },
+        "onFailure": {
+          "text": "Too slow."
+        }
+      },
+      {
+        "id": "ud_maw_vent_2",
+        "name": "Wait for it to drop",
+        "label": "Wait for it to drop",
+        "attribute": "wisdom",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "It breathes too.",
+        "onSuccess": {
+          "text": "It drops; through."
+        },
+        "onFailure": {
+          "text": "It doesn't."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 0.5
+        },
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": [
+            3,
+            9
+          ]
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            8,
+            14
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "ud_maw_warden_post",
+    "type": "story",
+    "icon": "🛡️",
+    "text": "An empty Deepkin warden-post: a stool, a cold lamp, and scratches on the wall counting days.",
+    "choices": [
+      {
+        "label": "Light the lamp",
+        "text": "For the next warden.",
+        "effects": [
+          {
+            "type": "light",
+            "amount": -1
+          },
+          {
+            "type": "reputation",
+            "faction": "deepkin",
+            "amount": 30
+          }
+        ]
+      },
+      {
+        "label": "Count the days",
+        "text": "The count stops in the middle of a line.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_maw_listen",
+    "type": "story",
+    "icon": "👂",
+    "text": "Here, the stone itself is warm, and if a hand is laid flat on it, there is a slow, vast beat.",
+    "choices": [
+      {
+        "label": "Listen",
+        "text": "A heartbeat, once a minute. Getting faster, perhaps.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 1
+          }
+        ]
+      },
+      {
+        "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "ud_maw_offering",
+    "type": "story",
+    "icon": "🕯️",
+    "text": "A ledge where the Deepkin have left offerings for the Worm: lamps, oil, coins, all untouched.",
+    "choices": [
+      {
+        "label": "Leave an offering",
+        "text": "A flask of oil, beside the others.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "ud_lamp_oil",
+            "count": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "deepkin",
+            "amount": 40
+          },
+          {
+            "type": "addBuff",
+            "buff": "ud_steady_nerves",
+            "party": true
+          }
+        ],
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "ud_lamp_oil"
+          }
+        ]
+      },
+      {
+        "label": "Take some coins",
+        "text": "The Deepkin will not like it.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": [
+              5,
+              10
+            ]
+          },
+          {
+            "type": "reputation",
+            "faction": "deepkin",
+            "amount": -50
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_maw_camp",
+    "type": "story",
+    "icon": "⛺",
+    "text": "A warden's alcove with a heavy door, cut into the side of the Maw.",
+    "choices": [
+      {
+        "label": "Make camp (2 TU)",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 2
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 4,
+                "text": "{Party} sleeps in shifts, lamp shuttered low, and wakes rested.",
+                "effects": [
+                  {
+                    "type": "heal",
+                    "fraction": 0.6
+                  },
+                  {
+                    "type": "addBuff",
+                    "buff": "ud_slept_below",
+                    "party": true
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "Something finds the camp in the dark.",
+                "effects": [
+                  {
+                    "type": "heal",
+                    "fraction": 0.3
+                  },
+                  {
+                    "type": "startEncounter",
+                    "encounter": "ud_maw_night"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "A short rest with the lamp out",
+        "text": "{Party} sits in the pitch dark a while, listening, saving oil.",
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 0.2
+          }
+        ]
+      },
+      {
+        "label": "Keep moving"
+      }
+    ]
+  },
+  {
+    "id": "ud_maw_brood",
+    "type": "battle",
+    "icon": "🪱",
+    "text": "The floor of the Maw splits, and a brood-father heaves up with its young.",
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The brood-father sinks back into the stone."
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          12,
+          24
+        ]
+      },
+      {
+        "type": "giveItem",
+        "item": "ud_worm_ichor",
+        "count": 2
+      }
+    ],
+    "fixed": true,
+    "monsters": [
+      {
+        "id": "ud_brood_father",
+        "count": 1
+      },
+      {
+        "id": "ud_wormling",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "ud_maw_deep_vein",
+    "type": "story",
+    "icon": "✨",
+    "text": "A vein of something pale and bright, pressed deep into the Maw's ribs.",
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "mining",
+        "table": "ud_lightglass_vein",
+        "level": 24,
+        "text": "{Leader} cuts the bright vein"
+      }
+    ]
+  },
+  {
+    "id": "ud_maw_seal_dust",
+    "type": "story",
+    "icon": "🔣",
+    "text": "The dust of old wardseals, swept into a heap by long-gone wardens.",
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "herbalism",
+        "table": "ud_bo_herbs",
+        "level": 23,
+        "text": "{Leader} sifts the seal-dust"
+      }
+    ]
+  },
+  {
+    "id": "ud_maw_quake",
+    "type": "storyChallenge",
+    "name": "The Floor Gives Way",
+    "icon": "🕳️",
+    "text": "A tremor, and the floor of the Maw opens beneath the party.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "ud_maw_quake_spot",
+        "type": "decision",
+        "name": "Spotted in the lamplight",
+        "conditions": [
+          {
+            "type": "lightBand",
+            "bands": [
+              "bright"
+            ]
+          }
+        ],
+        "text": "The lamps are bright enough to see it coming. The party could simply go round, though it would find nothing on the way.",
+        "options": [
+          {
+            "label": "🔆 Go round it",
+            "text": "The crack shows in good light before it opens.",
+            "next": "ud_went_round"
+          },
+          {
+            "label": "Take it on anyway"
+          }
+        ]
+      },
+      {
+        "id": "ud_maw_quake_1",
+        "name": "Leap clear",
+        "label": "Leap clear",
+        "attribute": "agility",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Now!",
+        "onSuccess": {
+          "text": "Clear, as the crack yawns."
+        },
+        "onFailure": {
+          "text": "Into the crack."
+        }
+      },
+      {
+        "id": "ud_maw_quake_2",
+        "name": "Grab hold",
+        "label": "Grab hold",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Anything.",
+        "onSuccess": {
+          "text": "Held."
+        },
+        "onFailure": {
+          "text": "Slipping."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        },
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": [
+            10,
+            20
+          ]
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            14,
+            22
+          ]
+        },
+        {
+          "type": "addBuff",
+          "buff": "ud_tremor_shaken",
+          "party": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "ud_maw_light_eater",
+    "type": "storyChallenge",
+    "name": "The Hungry Dark",
+    "icon": "🌑",
+    "text": "A patch of dark that eats the lamplight: every lamp dims as the party passes through it.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "ud_maw_light_eater_spot",
+        "type": "decision",
+        "name": "Spotted in the lamplight",
+        "conditions": [
+          {
+            "type": "lightBand",
+            "bands": [
+              "bright"
+            ]
+          }
+        ],
+        "text": "The lamps are bright enough to see it coming. The party could simply go round, though it would find nothing on the way.",
+        "options": [
+          {
+            "label": "🔆 Go round it",
+            "text": "Bright light pushes the hungry dark back. The party walks through.",
+            "next": "ud_went_round"
+          },
+          {
+            "label": "Take it on anyway"
+          }
+        ]
+      },
+      {
+        "id": "ud_maw_light_eater_1",
+        "name": "Run through",
+        "label": "Run through",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Fast.",
+        "onSuccess": {
+          "text": "Through, lamps guttering."
+        },
+        "onFailure": {
+          "text": "Too slow; the lamps die."
+        }
+      },
+      {
+        "id": "ud_maw_light_eater_2",
+        "name": "Shield the lamps",
+        "label": "Shield the lamps",
+        "attribute": "dexterity",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Close them in.",
+        "onSuccess": {
+          "text": "The flames survive."
+        },
+        "onFailure": {
+          "text": "They don't."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        },
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": [
+            10,
+            18
+          ]
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "light",
+          "amount": -5
+        }
+      ]
+    }
+  },
+  {
+    "id": "ud_maw_lost_warden",
+    "type": "storyChallenge",
+    "name": "The Lost Warden",
+    "icon": "🛡️",
+    "text": "A Deepkin warden is trapped on a ledge below, her lamp out, calling softly.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "ud_maw_lost_warden_1",
+        "name": "Climb down",
+        "label": "Climb down",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Carefully.",
+        "onSuccess": {
+          "text": "Down to her."
+        },
+        "onFailure": {
+          "text": "The ledge cracks."
+        }
+      },
+      {
+        "id": "ud_maw_lost_warden_2",
+        "name": "Lower a rope",
+        "label": "Lower a rope",
+        "attribute": "dexterity",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "She can climb.",
+        "onSuccess": {
+          "text": "Up she comes."
+        },
+        "onFailure": {
+          "text": "The rope swings wide."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "reputation",
+          "faction": "deepkin",
+          "amount": 120
+        },
+        {
+          "type": "giveXp",
+          "scale": 1
+        },
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": [
+            10,
+            20
+          ]
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            10,
+            16
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "ud_maw_old_seal",
+    "type": "story",
+    "icon": "🔣",
+    "text": "An old wardseal on the Maw wall, faded almost to nothing.",
+    "choices": [
+      {
+        "label": "Retrace it with seal-chalk",
+        "text": "The seal glows again, faintly.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "ud_seal_chalk",
+            "count": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "deepkin",
+            "amount": 100
+          },
+          {
+            "type": "giveXp",
+            "scale": 1
+          }
+        ],
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "ud_seal_chalk"
+          }
+        ]
+      },
+      {
+        "label": "Study it",
+        "text": "Deepkin and dwarven runes together. They worked on these side by side, once.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_maw_voice",
+    "type": "story",
+    "icon": "🗣️",
+    "text": "In the dark, a voice that sounds like a party member's, calling from below.",
+    "choices": [
+      {
+        "label": "Answer it",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 1,
+                "text": "Nothing answers back. Then the floor shakes.",
+                "effects": [
+                  {
+                    "type": "startEncounter",
+                    "encounter": "ud_maw_spawn"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "Silence. Everyone counts each other twice.",
+                "effects": [
+                  {
+                    "type": "giveXp",
+                    "scale": 1
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Don't answer",
+        "text": "It stops after a while.",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "ud_steady_nerves",
+            "party": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_maw_scale",
+    "type": "story",
+    "icon": "🪱",
+    "text": "A shed scale of the Worm, wedged in the ribs: grey, ridged, the size of a door.",
+    "choices": [
+      {
+        "label": "Chip a piece off",
+        "text": "It rings like iron.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "ud_deep_iron_ore",
+            "count": 3
+          },
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": [
+              10,
+              18
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave it"
+      }
+    ]
+  },
+  {
+    "id": "ud_maw_warden_cache",
+    "type": "story",
+    "icon": "🗄️",
+    "text": "A Deepkin warden's cache behind a seal-stone.",
+    "choices": [
+      {
+        "label": "Dig it out (1 TU)",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "ud_maw_cache"
+                  },
+                  {
+                    "type": "giveItem",
+                    "item": "gold",
+                    "count": [
+                      10,
+                      25
+                    ]
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "The seal-stone falls.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      8,
+                      16
+                    ]
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "ud_maw_cache"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave it be"
+      }
+    ]
+  },
+  {
+    "id": "ud_maw_heart_vein",
+    "type": "story",
+    "icon": "💎",
+    "text": "Deep in the Maw, a vein of gem-stone pressed so hard it glows.",
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "mining",
+        "table": "ud_cw_heart",
+        "level": 25,
+        "text": "{Leader} cuts into the glowing vein"
+      }
+    ]
+  },
+  {
+    "id": "ud_maw_dream",
+    "type": "story",
+    "icon": "💭",
+    "text": "The stone here is warm as skin. With a hand on it, the party could almost see what the Worm sees, in its sleep.",
+    "choices": [
+      {
+        "label": "Touch the stone and look",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 1,
+                "text": "A vision of the whole deep from below: every lamp a star, and the Worm hungry for all of them. The party comes back knowing more than it should.",
+                "effects": [
+                  {
+                    "type": "giveXp",
+                    "scale": 3
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "The Worm notices. Every lamp goes out, and something very heavy is very close.",
+                "effects": [
+                  {
+                    "type": "light",
+                    "amount": -10
+                  },
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      14,
+                      24
+                    ]
+                  },
+                  {
+                    "type": "giveXp",
+                    "scale": 2
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Don't"
+      }
+    ]
+  },
+  {
+    "id": "ud_maw_first_seal",
+    "type": "storyChallenge",
+    "name": "The First Seal",
+    "icon": "🔣",
+    "text": "The oldest wardseal of all, cut by dwarves and Deepkin together before Durnhallow fell, still holding.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "ud_maw_first_seal_1",
+        "name": "Read it",
+        "label": "Read it",
+        "attribute": "intelligence",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Old runes.",
+        "onSuccess": {
+          "text": "It names the Worm."
+        },
+        "onFailure": {
+          "text": "The runes swim."
+        }
+      },
+      {
+        "id": "ud_maw_first_seal_2",
+        "name": "Strengthen it",
+        "label": "Strengthen it",
+        "attribute": "wisdom",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Lay a hand on it and will it.",
+        "onSuccess": {
+          "text": "It flares bright."
+        },
+        "onFailure": {
+          "text": "Nothing."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 2
+        },
+        {
+          "type": "reputation",
+          "faction": "deepkin",
+          "amount": 200
+        },
+        {
+          "type": "reputation",
+          "faction": "greyhelm_dwarves",
+          "amount": 100
+        },
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": [
+            25,
+            40
+          ]
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            8,
+            14
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "ud_maw_offerings",
+    "type": "story",
+    "icon": "🕯️",
+    "text": "A heap of very old offerings at the edge of the Throat: lamps, crowns and weapons, left for the Worm.",
+    "choices": [
+      {
+        "label": "Dig it out (1 TU)",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "ud_maw_deep_cache"
+                  },
+                  {
+                    "type": "giveItem",
+                    "item": "gold",
+                    "count": [
+                      25,
+                      45
+                    ]
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "The heap shifts toward the Throat.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      8,
+                      16
+                    ]
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "ud_maw_deep_cache"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave it be"
+      }
+    ]
+  },
+  {
+    "id": "ud_maw_god_bones",
+    "type": "story",
+    "icon": "🦴",
+    "text": "A ring of standing stones round a pit, and in the pit, bones of a size that makes no sense. Not the Worm. Something it ate.",
+    "choices": [
+      {
+        "label": "Climb down",
+        "text": "At the bottom, a tooth bigger than a dwarf, and a crown.",
+        "effects": [
+          {
+            "type": "rollLoot",
+            "table": "ud_maw_deep_cache"
+          },
+          {
+            "type": "giveXp",
+            "scale": 2
+          }
+        ]
+      },
+      {
+        "label": "Leave it"
+      }
+    ]
+  },
+  {
+    "id": "ud_maw_night",
+    "type": "battle",
+    "icon": "🪱",
+    "text": "In the night the wormlings come up through the floor.",
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "Quiet again."
+      }
+    ],
+    "fixed": true,
+    "monsters": [
+      {
+        "id": "ud_wormling",
+        "count": 3
+      }
+    ]
+  },
+  {
+    "id": "ud_path_seal_chamber",
+    "type": "path",
+    "to": "ud_seal_chamber",
+    "text": "A round chamber cut into the Maw wall, its walls covered in glowing seals: the Seal Chamber."
+  },
+  {
+    "id": "ud_path_worms_throat",
+    "type": "path",
+    "to": "ud_worms_throat",
+    "text": "At the bottom of the Maw, the stone ribs close in to a throat going down into heat and dark: the Worm's Throat."
+  },
+  {
+    "id": "ud_tremor",
+    "type": "story",
+    "icon": "🫨",
+    "text": "The stone heaves underfoot. Rock falls from above, dust everywhere, and the lamps swing wildly.",
+    "choices": [
+      {
+        "label": "Brace and ride it out",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 2,
+                "text": "It passes. Everyone is still standing.",
+                "effects": [
+                  {
+                    "type": "giveXp",
+                    "scale": 0.5
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "It throws everyone down.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      6,
+                      12
+                    ]
+                  },
+                  {
+                    "type": "addBuff",
+                    "buff": "ud_tremor_shaken",
+                    "party": true
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Run for open ground",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 1,
+                "text": "Clear of the falling rock, and in the dust a crack has opened on something glittering.",
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "ud_maw_stone"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "The open ground opens further.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      8,
+                      14
+                    ]
+                  },
+                  {
+                    "type": "light",
+                    "amount": -1
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_quake_spawn",
+    "type": "battle",
+    "icon": "🪱",
+    "text": "The tremor opens the floor, and wormspawn pour up out of the crack.",
+    "mobTable": [
+      "ud_wormspawn"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The crack closes over them."
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          10,
+          22
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_worm_choice",
+    "type": "story",
+    "icon": "🪱",
+    "text": "Down the Throat, into heat and dark, until the tunnel opens into a cavern that is not a cavern: it is the inside of something. And it is waking. A mouth wider than the Geode opens below, and every light in the world seems to lean toward it.",
+    "choices": [
+      {
+        "label": "Douse every lamp and go in dark",
+        "text": "In total darkness the Worm cannot see the party, but the blind things that serve it can.",
+        "effects": [
+          {
+            "type": "light",
+            "amount": -10
+          },
+          {
+            "type": "addBuff",
+            "buff": "ud_unseen",
+            "party": true
+          },
+          {
+            "type": "startEncounter",
+            "encounter": "ud_worm_fight_dark"
+          }
+        ]
+      },
+      {
+        "label": "Blaze every lamp and go in bright",
+        "text": "Every lamp burns white. The Worm turns all its hunger on the light, and on the party, but fire and light burn it.",
+        "effects": [
+          {
+            "type": "light",
+            "amount": 10
+          },
+          {
+            "type": "addBuff",
+            "buff": "ud_blazing",
+            "party": true
+          },
+          {
+            "type": "startEncounter",
+            "encounter": "ud_worm_fight_bright"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_worm_fight_dark",
+    "type": "battle",
+    "icon": "🪱",
+    "text": "In the dark, the Worm Below rises, blind, and the Lightless come with it.",
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The Worm Below shrieks, a sound that shakes the whole deep, and sinks back down its throat. The tremors stop. It will sleep, for a while."
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          80,
+          100
+        ]
+      },
+      {
+        "type": "rollLoot",
+        "table": "ud_gear"
+      },
+      {
+        "type": "setZoneState",
+        "zone": "underdeep",
+        "state": "still",
+        "then": "stirring",
+        "days": 10
+      },
+      {
+        "type": "record",
+        "record": "ud_worm_turned"
+      },
+      {
+        "type": "questProgress",
+        "quest": "ud_worm_wakes",
+        "goal": 1
+      },
+      {
+        "type": "reputation",
+        "faction": "deepkin",
+        "amount": 500
+      }
+    ],
+    "fixed": true,
+    "monsters": [
+      {
+        "id": "ud_worm_below",
+        "count": 1
+      },
+      {
+        "id": "ud_blind_hunter",
+        "count": 1
+      },
+      {
+        "id": "ud_feeler",
+        "count": 1
+      }
+    ],
+    "noLightTable": true
+  },
+  {
+    "id": "ud_worm_fight_bright",
+    "type": "battle",
+    "icon": "🪱",
+    "text": "In a blaze of lamplight, the Worm Below rises toward the light, mouth wide.",
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The Worm Below shrieks, a sound that shakes the whole deep, and sinks back down its throat. The tremors stop. It will sleep, for a while."
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          80,
+          100
+        ]
+      },
+      {
+        "type": "rollLoot",
+        "table": "ud_gear"
+      },
+      {
+        "type": "setZoneState",
+        "zone": "underdeep",
+        "state": "still",
+        "then": "stirring",
+        "days": 10
+      },
+      {
+        "type": "record",
+        "record": "ud_worm_turned"
+      },
+      {
+        "type": "questProgress",
+        "quest": "ud_worm_wakes",
+        "goal": 1
+      },
+      {
+        "type": "reputation",
+        "faction": "deepkin",
+        "amount": 500
+      }
+    ],
+    "fixed": true,
+    "monsters": [
+      {
+        "id": "ud_worm_below",
+        "count": 1
+      },
+      {
+        "id": "ud_wormling",
+        "count": 2
+      }
+    ],
+    "noLightTable": true
+  },
+  {
+    "id": "ud_cw_mole_cavein",
+    "type": "storyChallenge",
+    "name": "A Mole in the Cave-In",
+    "icon": "🦫",
+    "text": "A tremor has brought a gallery down, and under the rubble something is squeaking: a rock-mole, its back leg pinned.",
+    "goal": {
+      "successes": 1,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "ud_cw_mole_cavein_1",
+        "name": "Lift the rock",
+        "label": "Lift the rock",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Gently.",
+        "onSuccess": {
+          "text": "It squirms free and sits blinking at {leader}."
+        },
+        "onFailure": {
+          "text": "The rock settles further."
+        }
+      },
+      {
+        "id": "ud_cw_mole_cavein_2",
+        "name": "Dig it out",
+        "label": "Dig it out",
+        "attribute": "dexterity",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Round the leg.",
+        "onSuccess": {
+          "text": "Free."
+        },
+        "onFailure": {
+          "text": "More rubble comes down."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "gainPet",
+          "pet": "rock_mole"
+        },
+        {
+          "type": "giveXp",
+          "scale": 1
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            6,
+            12
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "ud_worm_shard_find",
+    "type": "story",
+    "icon": "🔣",
+    "text": "A tremor, and in the dust afterward, a glowing chip of chalk-stone: a wardseal shard, shaken loose from somewhere far below.",
+    "choices": [
+      {
+        "label": "Pick it up",
+        "text": "It is warm.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "ud_wardseal_shard",
+            "count": 1
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_worm_road_walk",
+    "type": "storyChallenge",
+    "name": "The Wardens' Road",
+    "icon": "🛡️",
+    "text": "A Deepkin warden, Nett, leads the way down a road of steps cut into the rift wall, nine explores down, to the Maw. Things come up the road to meet them.",
+    "goal": {
+      "successes": 2,
+      "failures": 3,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "ud_worm_road_walk_1",
+        "name": "Guard her back",
+        "label": "Guard her back",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Listen behind.",
+        "onSuccess": {
+          "text": "A hunter turned away before it struck."
+        },
+        "onFailure": {
+          "text": "Something reaches her."
+        }
+      },
+      {
+        "id": "ud_worm_road_walk_2",
+        "name": "Keep the lamps going",
+        "label": "Keep the lamps going",
+        "attribute": "wisdom",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Oil, wicks, care.",
+        "onSuccess": {
+          "text": "Light all the way down."
+        },
+        "onFailure": {
+          "text": "A lamp dies."
+        }
+      },
+      {
+        "id": "ud_worm_road_walk_3",
+        "name": "Carry her the last stretch",
+        "label": "Carry her the last stretch",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "She's hurt.",
+        "onSuccess": {
+          "text": "Into the Maw, together."
+        },
+        "onFailure": {
+          "text": "Both fall."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        },
+        {
+          "type": "text",
+          "text": "At the bottom, the Maw: stone ribs, breathing. Nett touches the wall. \"Home,\" she says, without any love at all."
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            10,
+            18
+          ]
+        },
+        {
+          "type": "light",
+          "amount": -2
+        }
+      ]
+    }
+  },
+  {
+    "id": "ud_maw_what_sleeps",
+    "type": "story",
+    "icon": "💭",
+    "text": "Where the Gardener's roots break through the Maw wall, they are pale and dead, and they all point down. Following them with a lamp, at the very end, there is a carving the dwarves and the Deepkin made together: a worm, eating the sun.",
+    "choices": [
+      {
+        "label": "Read the carving",
+        "text": "A blind god of the deep earth that eats light. The more light below, the hungrier it gets. The more it eats, the closer it comes to waking.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_pim_chart_chasm_roads",
+    "type": "story",
+    "icon": "🗺️",
+    "text": "A good vantage over the Chasm Roads, and Pim's blank chart-sheet. It takes an hour of sighting, pacing and drawing.",
+    "choices": [
+      {
+        "label": "Chart it (1 TU)",
+        "text": "The Chasm Roads, on paper at last.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "setFlag",
+            "flag": "ud_charted_chasm_roads"
+          },
+          {
+            "type": "questProgress",
+            "quest": "ud_pim_map_the_dark",
+            "goal": 1
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_pim_chart_glowcap_wilds",
+    "type": "story",
+    "icon": "🗺️",
+    "text": "A good vantage over the Glowcap Wilds, and Pim's blank chart-sheet. It takes an hour of sighting, pacing and drawing.",
+    "choices": [
+      {
+        "label": "Chart it (1 TU)",
+        "text": "The Glowcap Wilds, on paper at last.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "setFlag",
+            "flag": "ud_charted_glowcap_wilds"
+          },
+          {
+            "type": "questProgress",
+            "quest": "ud_pim_map_the_dark",
+            "goal": 1
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_pim_chart_crystal_warrens",
+    "type": "story",
+    "icon": "🗺️",
+    "text": "A good vantage over the Crystal Warrens, and Pim's blank chart-sheet. It takes an hour of sighting, pacing and drawing.",
+    "choices": [
+      {
+        "label": "Chart it (1 TU)",
+        "text": "The Crystal Warrens, on paper at last.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "setFlag",
+            "flag": "ud_charted_crystal_warrens"
+          },
+          {
+            "type": "questProgress",
+            "quest": "ud_pim_map_the_dark",
+            "goal": 1
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_pim_chart_geode",
+    "type": "story",
+    "icon": "🗺️",
+    "text": "A good vantage over the Geode, and Pim's blank chart-sheet. It takes an hour of sighting, pacing and drawing.",
+    "choices": [
+      {
+        "label": "Chart it (1 TU)",
+        "text": "The Geode, on paper at last.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "setFlag",
+            "flag": "ud_charted_geode"
+          },
+          {
+            "type": "questProgress",
+            "quest": "ud_pim_map_the_dark",
+            "goal": 1
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_pim_chart_lightless_sea",
+    "type": "story",
+    "icon": "🗺️",
+    "text": "A good vantage over the Lightless Sea, and Pim's blank chart-sheet. It takes an hour of sighting, pacing and drawing.",
+    "choices": [
+      {
+        "label": "Chart it (1 TU)",
+        "text": "The Lightless Sea, on paper at last.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "setFlag",
+            "flag": "ud_charted_lightless_sea"
+          },
+          {
+            "type": "questProgress",
+            "quest": "ud_pim_map_the_dark",
+            "goal": 1
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_pim_chart_durnhallow",
+    "type": "story",
+    "icon": "🗺️",
+    "text": "A good vantage over Durnhallow, and Pim's blank chart-sheet. It takes an hour of sighting, pacing and drawing.",
+    "choices": [
+      {
+        "label": "Chart it (1 TU)",
+        "text": "Durnhallow, on paper at last.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "setFlag",
+            "flag": "ud_charted_durnhallow"
+          },
+          {
+            "type": "questProgress",
+            "quest": "ud_pim_map_the_dark",
+            "goal": 1
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_pim_chart_bone_orchards",
+    "type": "story",
+    "icon": "🗺️",
+    "text": "A good vantage over the Bone Orchards, and Pim's blank chart-sheet. It takes an hour of sighting, pacing and drawing.",
+    "choices": [
+      {
+        "label": "Chart it (1 TU)",
+        "text": "The Bone Orchards, on paper at last.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "setFlag",
+            "flag": "ud_charted_bone_orchards"
+          },
+          {
+            "type": "questProgress",
+            "quest": "ud_pim_map_the_dark",
+            "goal": 1
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_pim_chart_maw",
+    "type": "story",
+    "icon": "🗺️",
+    "text": "A good vantage over the Maw, and Pim's blank chart-sheet. It takes an hour of sighting, pacing and drawing.",
+    "choices": [
+      {
+        "label": "Chart it (1 TU)",
+        "text": "The Maw, on paper at last.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "setFlag",
+            "flag": "ud_charted_maw"
+          },
+          {
+            "type": "questProgress",
+            "quest": "ud_pim_map_the_dark",
+            "goal": 1
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_pim_tide_chart",
+    "type": "story",
+    "icon": "🌊",
+    "text": "The Black Tide heaves round the boat. Pim stands in the bow with her chart-board, drawing furiously as islets that weren't there yesterday rise out of the black water.",
+    "choices": [
+      {
+        "label": "Keep the boat steady for her (1 TU)",
+        "text": "An hour on the heaving sea. The chart is finished.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "giveXp",
+            "scale": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_pim_throat",
+    "type": "story",
+    "icon": "🧭",
+    "text": "At the lip of the Worm's Throat, Pim sits cross-legged with her board on her knees and draws, very carefully, the thing nobody has ever drawn. The stone breathes. She doesn't stop.",
+    "choices": [
+      {
+        "label": "Stand guard while she draws",
+        "text": "Nothing comes. Perhaps it didn't notice; perhaps it let her.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_ev_bloom_gather",
+    "type": "story",
+    "icon": "🌼",
+    "text": "Every cap in the Wilds is in full bloom, and the air is gold with pollen.",
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "herbalism",
+        "table": "ud_gw_bloom",
+        "level": 19,
+        "text": "{Leader} gathers bloom pollen"
+      }
+    ]
+  },
+  {
+    "id": "ud_ev_bloom_light",
+    "type": "story",
+    "icon": "✨",
+    "text": "The Glowcap Bloom lights the Wilds like noon. Lamps are hardly needed.",
+    "choices": [
+      {
+        "label": "Fill the lamps from the bloom",
+        "text": "Jars of glowing pollen in every lamp.",
+        "effects": [
+          {
+            "type": "light",
+            "amount": 6
+          }
+        ]
+      },
+      {
+        "label": "Breathe it in",
+        "text": "Sweet, golden, dizzying.",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "ud_dreaming",
+            "party": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_ev_lantern_night",
+    "type": "story",
+    "icon": "🏮",
+    "text": "Lantern Night in the Geode: every Deepkin family hangs a lantern for the dead, and the whole city glows like a jewel.",
+    "choices": [
+      {
+        "label": "Hang a lantern with them",
+        "text": "One more light in the city.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "deepkin",
+            "amount": 80
+          },
+          {
+            "type": "addBuff",
+            "buff": "ud_lantern_night",
+            "party": true
+          }
+        ]
+      },
+      {
+        "label": "Watch from the gate",
+        "text": "It is very beautiful.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_ev_lost_lantern",
+    "type": "story",
+    "icon": "🏮",
+    "text": "A festival lantern, blown away from the Geode on Lantern Night, glowing in a crack in the dark.",
+    "choices": [
+      {
+        "label": "Retrieve it",
+        "text": "Its little light is still burning.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "ud_lost_festival_lantern",
+            "count": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_ev_sporefall",
+    "type": "story",
+    "icon": "🌫️",
+    "text": "Sporefall: the air is thick with drifting spores, settling on everything like snow.",
+    "choices": [
+      {
+        "label": "Harvest the spores",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "ud_spore_dust",
+            "count": 4
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 2,
+                "effects": []
+              },
+              {
+                "weight": 1,
+                "text": "Too much, breathed too deep.",
+                "effects": [
+                  {
+                    "type": "addBuff",
+                    "buff": "ud_spore_sick",
+                    "party": true
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Cover faces and push through",
+        "text": "Through, coughing.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ud_ev_sporefall_thralls",
+    "type": "battle",
+    "icon": "🎶",
+    "text": "Out of the sporefall, humming, come the Hive's newest thralls.",
+    "mobTable": [
+      "ud_spore_thralls"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "They fall, and the caps come away clean."
+      },
+      {
+        "type": "giveItem",
+        "item": "ud_thrall_cap",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "ud_ev_migration",
+    "type": "story",
+    "icon": "🦌",
+    "text": "The Shadow Migration: a herd of pale, eyeless grazers flowing along the Chasm Roads, hundreds of them, in silence.",
+    "choices": [
+      {
+        "label": "Hunt them",
+        "text": "The herd breaks around the party, and the predators that follow it come for the hunters.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "ud_blind_fish",
+            "count": 2
+          },
+          {
+            "type": "startEncounter",
+            "encounter": "ud_cr_dwellers"
+          }
+        ]
+      },
+      {
+        "label": "Hide and let them pass",
+        "text": "An hour of pale bodies flowing past in silence. When they're gone, the Roads are clean of hunters for a while.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "addBuff",
+            "buff": "ud_steady_nerves",
+            "party": true
+          },
+          {
+            "type": "giveXp",
+            "scale": 1
+          }
+        ]
+      }
+    ]
   }
 ]

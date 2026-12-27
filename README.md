@@ -1690,6 +1690,17 @@ A lightless world beneath the Boar's Teeth. Zone `underdeep` (level 21, indoors)
 - **One-offs:** Blind Watch, Bone-Ash for the Warden, Deep Wine (Vintner Glum), The Gleaming Thief (the thief's ledger in the Warrens, then oil buyers in the Isaborne Sewers), Sealed Vault of the Elders (Close Ally).
 - **Monsters:** `ud_bone_orchards` (elite Orchard Warden).
 
+### Underdeep — phase 5: the Worm
+
+- **The Maw** (explorable, 30 encounters; 9 from the Chasm Roads after *The Wardens' Road*, 5 from the Bone Orchards after the Gardener), with the Seal Chamber and the Worm's Throat.
+- **Zone states (the Worm cycle):** **Still** → **Stirring** (10 game days after *The Wardens' Road* or after the Worm is driven back; tremor encounters everywhere) → **Quaking** (10 more; wormspawn in every cavern; the Geode only opens to Friendly) → **The Worm Wakes** (5 more; every Explore burns 2 Light, `lightBurn` on the state). Each state's `onEnter` sets the timer to the next one. Renewing a wardseal (Seal Chamber: 1 seal-chalk, 2 Light; `ud_seals_renewed`) resets Stirring's timer, or pushes Quaking back to Stirring. In The Worm Wakes the Throat opens: go in **dark** (Light 0, *Unseen*, the Lightless guard it) or **bright** (Light 10, *Blazing Lamps*: +3 fire and light), and fight **the Worm Below** (28 boss, *Swallow the Light* sets Light to 0). Driving it back resets to Still (`ud_worm_turned`).
+- **The Worm Below** (Ombril): The Tremors (3 tremor shards) → The Wardens' Road (a challenge down to the Maw; starts the cycle) → Renew the Seals (a free seal-chalk) → What Sleeps (needs the Gardener felled: a carving of a worm eating the sun) → The Worm Wakes.
+- **Pim Tallowmere** (companion, the Waystation): *Map the Dark* (Honored; chart all 8 caverns: an Eyeless Bat) → *The Far Shore Survey* (during the Black Tide) → *The Edge of the Map* (Close Ally; draw the Worm's Throat): she joins.
+- **Events:** the Glowcap Bloom (random, 3 days: no Light burns in the Wilds, an event's `lightBurn`), the Lantern Night (Mistwane, 2 days: half-price shops, *Lantern Night Lost*), Sporefall (random; twice as likely if the Hive marked the party), the Shadow Migration (random, Chasm Roads), the Black Tide (phase 3).
+- **Rock-Mole:** a cave-in in the Warrens while the deep stirs (once).
+- **26 achievements** (`achievements/underdeep.json`) and **9 talents** (Dark-Adjusted, Steady Flame, Lamplighter's Reserve, Sound Sleeper, Ropework, Sporeproof, Gleam-Shy, Deep Lungs, Worm-Wise).
+- **Monsters:** `ud_wormspawn` (elite Wormspawn Brood-Father). **Back-fill:** tougher variants in the Boar's Teeth (Undercroft Deep-Ghoul 21, Iron Tusk Warlord 22, Elder Yeti 22, Frost Revenant 23).
+
 ## Copper smithing and crafting pattern drops
 
 - **Forge** (room object in Dagny's smithy encounter `village_trainer_dagny`; encounters can now list `"objects"`, shown

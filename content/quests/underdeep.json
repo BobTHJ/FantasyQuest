@@ -1527,6 +1527,11 @@
       {
         "type": "record",
         "record": "ud_gardener_cycles"
+      },
+      {
+        "type": "openPath",
+        "from": "ud_bone_orchards",
+        "to": "ud_maw"
       }
     ]
   },
@@ -1984,6 +1989,425 @@
       {
         "type": "giveXp",
         "scale": 3
+      }
+    ]
+  },
+  {
+    "category": "The Worm Below",
+    "id": "ud_worm_tremors",
+    "name": "The Tremors",
+    "icon": "🫨",
+    "conditions": [
+      {
+        "type": "reputation",
+        "faction": "deepkin",
+        "min": 0
+      }
+    ],
+    "description": "The tremors are getting worse. Elder Ombril wants a shard of a cracked wardseal, from wherever the tremors are worst.",
+    "offerText": "\"Every year the stone shakes a little more. Bring me a seal-shard. I need to hear it.\"",
+    "completeText": "Ombril holds the shard to his ear for a long time. \"Cracked from below,\" he says. \"It is pushing.\"",
+    "goals": [
+      {
+        "type": "encounter",
+        "encounter": "ud_worm_shard_find",
+        "count": 3,
+        "text": "Ride out three tremors and find a cracked wardseal shard (any cavern, as the deep shakes)"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 1.5
+      },
+      {
+        "type": "reputation",
+        "faction": "deepkin",
+        "amount": 80
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          15,
+          25
+        ]
+      }
+    ]
+  },
+  {
+    "category": "The Worm Below",
+    "id": "ud_worm_road",
+    "name": "The Wardens' Road",
+    "icon": "🛡️",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "ud_worm_tremors",
+        "status": "done"
+      }
+    ],
+    "description": "Go down the Wardens' Road with a Deepkin warden to the Maw, where the seals are.",
+    "offerText": "\"A warden goes down. You go with her. Bring her back.\"",
+    "completeText": "\"She is back. Good.\" Ombril breathes out. \"Now you know the way to the Maw.\"",
+    "goals": [
+      {
+        "type": "win",
+        "encounter": "ud_worm_road_walk",
+        "count": 1,
+        "text": "Walk the Wardens' Road down from the Chasm Roads to the Maw"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 2.5
+      },
+      {
+        "type": "reputation",
+        "faction": "deepkin",
+        "amount": 150
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          25,
+          40
+        ]
+      },
+      {
+        "type": "openPath",
+        "from": "ud_chasm_roads",
+        "to": "ud_maw"
+      },
+      {
+        "type": "if",
+        "conditions": [
+          {
+            "type": "zoneState",
+            "zone": "underdeep",
+            "states": [
+              "still"
+            ]
+          }
+        ],
+        "then": [
+          {
+            "type": "setZoneState",
+            "zone": "underdeep",
+            "state": "still",
+            "then": "stirring",
+            "days": 10
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "category": "The Worm Below",
+    "id": "ud_worm_seals",
+    "name": "Renew the Seals",
+    "icon": "🔣",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "ud_worm_road",
+        "status": "done"
+      }
+    ],
+    "description": "Renew a wardseal in the Seal Chamber of the Maw. Seal-chalk is made by scribes from bone-ash and lightglass.",
+    "offerText": "\"Every seal renewed is a day the Worm sleeps.\"",
+    "completeText": "\"Good. Keep doing it. We always have.\"",
+    "goals": [
+      {
+        "type": "progress",
+        "count": 1,
+        "text": "Renew a wardseal in the Seal Chamber (needs Seal-Chalk)"
+      }
+    ],
+    "onAccept": [
+      {
+        "type": "giveItem",
+        "item": "ud_seal_chalk",
+        "count": 1
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 2
+      },
+      {
+        "type": "reputation",
+        "faction": "deepkin",
+        "amount": 150
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          25,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "category": "The Worm Below",
+    "id": "ud_worm_what_sleeps",
+    "name": "What Sleeps",
+    "icon": "💭",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "ud_worm_seals",
+        "status": "done"
+      },
+      {
+        "type": "quest",
+        "quest": "ud_gs_gardener",
+        "status": "done"
+      }
+    ],
+    "description": "The Gardener's roots reached down to the Worm. Something in the Orchards, or the Maw, knows what it is.",
+    "offerText": "\"We do not know what it is. We only know it hungers.\" Ombril looks at the party. \"Find out.\"",
+    "completeText": "Ombril listens, and is quiet a long while. \"A god. A blind god that eats light. And we have been feeding it our lamps.\" He laughs, very softly. \"Of course we have.\"",
+    "goals": [
+      {
+        "type": "encounter",
+        "encounter": "ud_maw_what_sleeps",
+        "count": 1,
+        "text": "Find out what sleeps in the Maw"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 3
+      },
+      {
+        "type": "reputation",
+        "faction": "deepkin",
+        "amount": 200
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          30,
+          50
+        ]
+      }
+    ]
+  },
+  {
+    "category": "The Worm Below",
+    "id": "ud_worm_wakes",
+    "name": "The Worm Wakes",
+    "icon": "🪱",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "ud_worm_what_sleeps",
+        "status": "done"
+      }
+    ],
+    "description": "When the deep reaches The Worm Wakes, go down the Worm's Throat and drive it back.",
+    "offerText": "\"When it wakes, someone must go down to it. We never have. We hide.\" Ombril stands. \"Not this time.\"",
+    "completeText": "\"The stone is still.\" Every elder in the Hall is crying, quietly. \"It will wake again. But now we know it can be turned.\"",
+    "goals": [
+      {
+        "type": "progress",
+        "count": 1,
+        "text": "Drive back the Worm Below in the Worm's Throat (when the deep reaches The Worm Wakes)"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 5
+      },
+      {
+        "type": "reputation",
+        "faction": "deepkin",
+        "amount": 500
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          80,
+          100
+        ]
+      }
+    ]
+  },
+  {
+    "category": "Pim's Maps",
+    "id": "ud_pim_map_the_dark",
+    "name": "Map the Dark",
+    "icon": "🗺️",
+    "conditions": [
+      {
+        "type": "reputation",
+        "faction": "deepkin",
+        "min": 3000
+      }
+    ],
+    "description": "Pim wants every one of the eight great caverns of the Underdeep charted properly. Take her chart-sheets and fill one in each.",
+    "offerText": "\"Eight caverns. Eight sheets. Fill them in. Accurately. I will know if you guess.\"",
+    "completeText": "Pim lays the eight sheets out on the Waystation floor and kneels over them, beaming. \"Look at that.\" She presses a small cage into {leader}'s hands. \"He found the way when I was lost. He'll do the same for you.\"",
+    "goals": [
+      {
+        "type": "progress",
+        "count": 8,
+        "text": "Chart each of the eight great caverns (the Chasm Roads, the Glowcap Wilds, the Crystal Warrens, the Geode, the Lightless Sea, Durnhallow, the Bone Orchards, the Maw)"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 3
+      },
+      {
+        "type": "reputation",
+        "faction": "deepkin",
+        "amount": 250
+      },
+      {
+        "type": "giveItem",
+        "item": "eyeless_bat_cage",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "category": "Pim's Maps",
+    "id": "ud_pim_far_shore",
+    "name": "The Far Shore Survey",
+    "icon": "🌊",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "ud_pim_map_the_dark",
+        "status": "done"
+      }
+    ],
+    "description": "Pim wants to chart the Lightless Sea during the Black Tide, when its secrets wash up.",
+    "offerText": "\"When the Sea heaves, it shows things it hides the rest of the time. I want them on the map.\"",
+    "completeText": "Pim's chart of the Black Tide is wet, smudged and magnificent.",
+    "goals": [
+      {
+        "type": "encounter",
+        "encounter": "ud_pim_tide_chart",
+        "count": 1,
+        "text": "Chart the Lightless Sea during the Black Tide, with Pim"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 3
+      },
+      {
+        "type": "reputation",
+        "faction": "deepkin",
+        "amount": 250
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          35,
+          50
+        ]
+      }
+    ]
+  },
+  {
+    "category": "Pim's Maps",
+    "id": "ud_pim_edge",
+    "name": "The Edge of the Map",
+    "icon": "🧭",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "ud_pim_far_shore",
+        "status": "done"
+      },
+      {
+        "type": "reputation",
+        "faction": "deepkin",
+        "min": 5000
+      }
+    ],
+    "description": "Pim wants to draw the one thing the elders have never let anyone draw: the Worm's Throat.",
+    "offerText": "\"The elders say nobody draws the Throat. The elders say a lot of things.\" She grins. \"Coming?\"",
+    "completeText": "Pim finishes the last line of the map, the Throat at the bottom of it, and rolls it up. \"There. All of it.\" She looks at the party. \"Now I want to see the rest of the world. Can I come with you?\"",
+    "goals": [
+      {
+        "type": "encounter",
+        "encounter": "ud_pim_throat",
+        "count": 1,
+        "text": "Take Pim to draw the Worm's Throat (the Maw)"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 4
+      },
+      {
+        "type": "reputation",
+        "faction": "deepkin",
+        "amount": 300
+      },
+      {
+        "type": "gainCompanion",
+        "companion": "pim"
+      }
+    ]
+  },
+  {
+    "category": "Underdeep",
+    "id": "ud_lantern_night_lost",
+    "name": "Lantern Night Lost",
+    "icon": "🏮",
+    "conditions": [
+      {
+        "type": "event",
+        "event": "ud_lantern_night"
+      }
+    ],
+    "description": "The festival wind has blown lanterns out of the Geode into the dark. Find three before Lantern Night ends.",
+    "offerText": "\"Three lanterns blew away! Three! Grandmother's was one of them!\"",
+    "completeText": "Pip hangs the lanterns back up, one by one, and the street is whole again.",
+    "goals": [
+      {
+        "type": "gather",
+        "item": "ud_lost_festival_lantern",
+        "count": 3,
+        "text": "Find 3 lost festival lanterns (the Chasm Roads, the Crystal Warrens)"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 1
+      },
+      {
+        "type": "reputation",
+        "faction": "deepkin",
+        "amount": 80
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          15,
+          25
+        ]
       }
     ]
   }

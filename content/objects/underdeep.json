@@ -786,5 +786,186 @@
         "label": "Leave it"
       }
     ]
+  },
+  {
+    "id": "ud_sc_seals",
+    "name": "The Wardseals",
+    "icon": "🔣",
+    "description": "Seals of glowing chalk covering every wall of the chamber, Deepkin and dwarven runes together, many of them cracked.",
+    "text": "The seals hold the Worm's sleep. Each one needs renewing, again and again.",
+    "choices": [
+      {
+        "label": "Renew a wardseal (1 seal-chalk, 2 Light)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "ud_seal_chalk"
+          },
+          {
+            "type": "zoneState",
+            "zone": "underdeep",
+            "states": [
+              "still",
+              "stirring",
+              "quaking"
+            ]
+          }
+        ],
+        "text": "{Leader} retraces a cracked seal in fresh chalk, and it flares, and the stone underfoot goes still, for a while.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "ud_seal_chalk",
+            "count": 1
+          },
+          {
+            "type": "light",
+            "amount": -2
+          },
+          {
+            "type": "reputation",
+            "faction": "deepkin",
+            "amount": 60
+          },
+          {
+            "type": "record",
+            "record": "ud_seals_renewed"
+          },
+          {
+            "type": "questProgress",
+            "quest": "ud_worm_seals",
+            "goal": 1
+          },
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "zoneState",
+                "zone": "underdeep",
+                "states": [
+                  "quaking"
+                ]
+              }
+            ],
+            "then": [
+              {
+                "type": "setZoneState",
+                "zone": "underdeep",
+                "state": "stirring",
+                "then": "quaking",
+                "days": 10
+              },
+              {
+                "type": "text",
+                "text": "The quaking eases. The deep is only Stirring now."
+              }
+            ],
+            "else": [
+              {
+                "type": "if",
+                "conditions": [
+                  {
+                    "type": "zoneState",
+                    "zone": "underdeep",
+                    "states": [
+                      "stirring"
+                    ]
+                  }
+                ],
+                "then": [
+                  {
+                    "type": "setZoneState",
+                    "zone": "underdeep",
+                    "state": "stirring",
+                    "then": "quaking",
+                    "days": 10
+                  },
+                  {
+                    "type": "text",
+                    "text": "The stirring will hold off a while longer."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Renew a wardseal",
+        "conditions": [
+          {
+            "type": "lacksItem",
+            "item": "ud_seal_chalk"
+          }
+        ],
+        "text": "Without seal-chalk the seals can't be renewed. (Scribing; Pattern-Keeper Moll has the pattern.)"
+      },
+      {
+        "label": "Leave them"
+      }
+    ]
+  },
+  {
+    "id": "ud_wt_maw",
+    "name": "The Worm's Throat",
+    "icon": "🕳️",
+    "description": "The throat of the Maw: a tunnel of ribbed stone going down into heat and dark, breathing.",
+    "text": "Far below, something very large shifts.",
+    "choices": [
+      {
+        "label": "Go down to the Worm",
+        "conditions": [
+          {
+            "type": "zoneState",
+            "zone": "underdeep",
+            "states": [
+              "worm_wakes"
+            ]
+          },
+          {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "quest",
+                "quest": "ud_worm_wakes",
+                "status": "active"
+              },
+              {
+                "type": "quest",
+                "quest": "ud_worm_wakes",
+                "status": "done"
+              }
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "ud_worm_choice"
+          }
+        ]
+      },
+      {
+        "label": "Go down to the Worm",
+        "conditions": [
+          {
+            "type": "not",
+            "conditions": [
+              {
+                "type": "zoneState",
+                "zone": "underdeep",
+                "states": [
+                  "worm_wakes"
+                ]
+              }
+            ]
+          }
+        ],
+        "text": "The Worm sleeps. The throat is narrow and hot, and goes nowhere a living thing can follow."
+      },
+      {
+        "label": "Leave it"
+      }
+    ]
   }
 ]

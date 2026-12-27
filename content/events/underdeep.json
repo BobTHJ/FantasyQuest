@@ -175,5 +175,227 @@
         "quest": "ud_gs_gardener"
       }
     ]
+  },
+  {
+    "id": "ud_glowcap_bloom",
+    "name": "The Glowcap Bloom",
+    "icon": "🌼",
+    "zones": [
+      "underdeep"
+    ],
+    "days": 3,
+    "cooldownDays": 25,
+    "triggers": [
+      {
+        "type": "random",
+        "chance": 0.12,
+        "conditions": [
+          {
+            "type": "discovered",
+            "kind": "locations",
+            "id": "ud_glowcap_wilds"
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "type": "discovered",
+        "kind": "locations",
+        "id": "ud_glowcap_wilds"
+      }
+    ],
+    "startText": "The Glowcap Wilds are in bloom: every cap glowing gold, and Light burns not at all there.",
+    "endText": "The Glowcap Bloom fades to green.",
+    "description": "A few days each game month the Glowcap Wilds bloom: no Light burns there, and bloom pollen is everywhere.",
+    "lightBurn": {
+      "ud_glowcap_wilds": 0
+    },
+    "places": {
+      "ud_glowcap_wilds": {
+        "encounters": [
+          {
+            "id": "ud_ev_bloom_gather",
+            "weight": 18
+          },
+          {
+            "id": "ud_ev_bloom_light",
+            "weight": 12
+          }
+        ],
+        "description": "Every cap glows gold; the air is thick with pollen."
+      }
+    }
+  },
+  {
+    "id": "ud_lantern_night",
+    "name": "The Lantern Night",
+    "icon": "🏮",
+    "zones": [
+      "underdeep"
+    ],
+    "days": 2,
+    "triggers": [
+      {
+        "type": "season",
+        "months": [
+          "mistwane"
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "type": "discovered",
+        "kind": "locations",
+        "id": "ud_geode"
+      }
+    ],
+    "startText": "Lantern Night in the Geode: the Deepkin hang lanterns for their dead.",
+    "endText": "Lantern Night is over; the lanterns come down.",
+    "description": "Once a year in Mistwane the Deepkin hang lanterns for their dead: lamp oil half price, a festival, and lost lanterns to find.",
+    "priceFactor": 0.5,
+    "places": {
+      "ud_geode": {
+        "encounters": [
+          {
+            "id": "ud_ev_lantern_night",
+            "weight": 18
+          }
+        ],
+        "description": "Lanterns in every window, and the whole Geode glowing."
+      },
+      "ud_chasm_roads": {
+        "encounters": [
+          {
+            "id": "ud_ev_lost_lantern",
+            "weight": 18,
+            "conditions": [
+              {
+                "type": "quest",
+                "quest": "ud_lantern_night_lost",
+                "status": "active"
+              }
+            ]
+          }
+        ]
+      },
+      "ud_crystal_warrens": {
+        "encounters": [
+          {
+            "id": "ud_ev_lost_lantern",
+            "weight": 18,
+            "conditions": [
+              {
+                "type": "quest",
+                "quest": "ud_lantern_night_lost",
+                "status": "active"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ud_sporefall",
+    "name": "Sporefall",
+    "icon": "🌫️",
+    "zones": [
+      "underdeep"
+    ],
+    "days": 2,
+    "cooldownDays": 15,
+    "triggers": [
+      {
+        "type": "random",
+        "chance": 0.05,
+        "conditions": [
+          {
+            "type": "discovered",
+            "kind": "locations",
+            "id": "ud_glowcap_wilds"
+          }
+        ],
+        "modifiers": [
+          {
+            "conditions": [
+              {
+                "type": "flag",
+                "flag": "ud_hive_marked"
+              }
+            ],
+            "factor": 2
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "type": "discovered",
+        "kind": "locations",
+        "id": "ud_glowcap_wilds"
+      }
+    ],
+    "startText": "Sporefall: the fungal caverns are breathing out their spores.",
+    "endText": "The sporefall settles.",
+    "description": "Random: spores fall like snow in the fungal caverns (more often if the Hive has marked the party): spore-sickness, spore harvests and new thralls.",
+    "places": {
+      "ud_glowcap_wilds": {
+        "encounters": [
+          {
+            "id": "ud_ev_sporefall",
+            "weight": 18
+          },
+          {
+            "id": "ud_ev_sporefall_thralls",
+            "weight": 12
+          }
+        ]
+      },
+      "ud_bone_orchards": {
+        "encounters": [
+          {
+            "id": "ud_ev_sporefall",
+            "weight": 18
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ud_shadow_migration",
+    "name": "The Shadow Migration",
+    "icon": "🦌",
+    "zones": [
+      "underdeep"
+    ],
+    "days": 2,
+    "cooldownDays": 20,
+    "triggers": [
+      {
+        "type": "random",
+        "chance": 0.04,
+        "conditions": [
+          {
+            "type": "discovered",
+            "kind": "locations",
+            "id": "ud_chasm_roads"
+          }
+        ]
+      }
+    ],
+    "startText": "The Shadow Migration: pale herds are moving along the Chasm Roads.",
+    "endText": "The herds have passed.",
+    "description": "Random: herds of eyeless grazers cross the Chasm Roads. Hunt them, or hide and let them pass.",
+    "places": {
+      "ud_chasm_roads": {
+        "encounters": [
+          {
+            "id": "ud_ev_migration",
+            "weight": 18
+          }
+        ]
+      }
+    }
   }
 ]
