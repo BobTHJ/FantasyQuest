@@ -2192,6 +2192,11 @@ with a food buff), weapons, shields, armour, jewelry, and tools that raise a ski
 Waxed Fishing Waders, Hunter's Bracers, Herbalist's Silk Gloves). There are twelve new buffs for them in
 `content/buffs/core.json`.
 
+**Attribute draughts** (`content/items/attribute_draughts.json`): one rare potion per attribute, +5 to it for one hour
+(buffs `draught_<attribute>`): Ogre-Blood (STR), Hare-Foot (AGI), Steady-Hand (DEX), Oak-Heart (CON), Sage-Mind (INT),
+Still-Water (WIS), Silver-Tongue (CHA) and Hawk-Eye (PER). Each has a level 4 Alchemy pattern (`pattern_<attribute>_draught`:
+two of one herb, one each of two others and a Glass Vial), sold by Ezroth for 120 gold and in the alchemy pattern table.
+
 
 ### Recipe expansion (113 recipes, 16 gathering spots)
 - **New recipes** (patterns in `content/items/skills.json`, results in `gear.json` / `consumables.json`), each also in
