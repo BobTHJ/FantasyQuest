@@ -1,4 +1,4 @@
-import { SHAPES } from '../engine/talents.js';
+import { THEMES } from '../engine/talents.js';
 // What the editor form shows for each content kind.
 // Field types: text, textarea, number, bool, select, ref (pick one id), refList (pick several),
 // json (raw JSON for effects/conditions), list (repeatable group of sub-fields).
@@ -1150,11 +1150,11 @@ KIND_FIELDS.achievements = [
   { ...KIND_FIELDS.quests.find((f) => f.key === 'rewards'), help: 'Given when it is earned. Usually { "type": "unlockTalent", "talent": … }.' },
 ];
 
-// Talents (talents.js): party-wide bonuses, shapes fitted into a talent grid (3×3, up to 6×6 with "talentGrid" rewards).
+// Talents (talents.js): party-wide bonuses, switched on within a budget of talent points (rarer costs more).
 KIND_FIELDS.talents = [
   ID, NAME, ICON, DESC,
-  { key: 'rarity', label: 'Rarity', type: 'select', options: Object.keys(RARITIES), placeholder: 'common', help: 'Its size in the talent grid: one block per rarity level (common 1 … legendary 5). Rarer talents should be stronger.' },
-  { key: 'shape', label: 'Shape', type: 'select', options: ['', ...Object.keys(SHAPES)], help: 'Its shape in the talent grid, with as many blocks as its rarity: mono (1); domino (2); i3, l3 (3); i4, o4, t4, s4, z4, l4, j4 (4); i5, plus, t5, u5, v5, w5, l5, p5, z5, y5, n5, f5 (5). Blank = the default for its rarity.' },
+  { key: 'rarity', label: 'Rarity', type: 'select', options: Object.keys(RARITIES), placeholder: 'common', help: 'Its cost in talent points: common 1, uncommon 2, rare 3, epic 5, legendary 8. Rarer talents should be stronger.' },
+  { key: 'themes', label: 'Themes', type: 'json', rows: 1, placeholder: '["might"]', help: `One theme (a few talents have two): ${Object.keys(THEMES).join(', ')}. Active talents of a theme add up to resonance tiers.` },
   {
     key: 'bonuses', label: 'Bonuses (every party member)', type: 'group', columns: 2,
     fields: [

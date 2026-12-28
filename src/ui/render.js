@@ -41,7 +41,7 @@ import { DAMAGE_KEYS, DAMAGE_STATS, DAMAGE_TYPES, damageLabel, damageRows, modsF
 import { describeGoal, describeRewards, describeTimeLimit, goalProgress, goalTarget, isReady, repeatMode, repeatNote, timeLeft, turnInNpcs } from '../engine/quests.js';
 import { label } from '../engine/effects.js';
 import { ACH_CATEGORIES, ACH_DIFFICULTIES, achRarity, achievementFraction, achievementPoints, achievementProgress, achievementTotals, describeAchievementRewards, isEarned } from '../engine/achievements.js';
-import { activeTalents, cellsAt, isUnlocked, occupied, rotated, shapeOf, talentGrid, talentState, unlockedTalents } from '../engine/talents.js';
+import { THEMES, activeResonance, chosenTalents, costOf, isResonance, isUnlocked, pointsUsed, resonanceTiers, talentBudget, talentState, themeCounts, themesOf, unlockedTalents } from '../engine/talents.js';
 import { rarityOf } from '../engine/rarity.js';
 import { discoveredIds } from '../engine/state.js';
 import { el, setNarrator } from './dom.js';
@@ -4387,82 +4387,69 @@ function talentSummary(db, id) {
 /** Achievements that unlock a talent. */
 const talentSources = (db, id) => Object.values(db.achievements ?? {}).filter((a) => (a.rewards ?? []).some((e) => e.type === 'unlockTalent' && e.talent === id));
 
-/** The talent being placed in the grid (picked from the list, turned with Rotate): { id, rot } or null. */
-let talentPick = null;
-
-/** A small drawing of a talent's shape (in its rotation). */
-function shapeMini(t, rot = 0, color = '#888') {
-  const cells = rotated(shapeOf(t), rot);
-  const rows = Math.max(...cells.map(([r]) => r)) + 1; const cols = Math.max(...cells.map(([, c]) => c)) + 1;
-  const on = new Set(cells.map(([r, c]) => `${r},${c}`));
-  return el('div', { class: 'shape-mini', style: `grid-template-columns: repeat(${cols}, 10px)`, 'aria-hidden': 'true' },
-    Array.from({ length: rows * cols }, (_, i) => el('span', { class: on.has(`${Math.floor(i / cols)},${i % cols}`) ? 'on' : '', style: on.has(`${Math.floor(i / cols)},${i % cols}`) ? `background: ${color}` : '' })));
-}
+// Filters on the Talents screen.
+let talentTheme = 'all';
+let talentShow = 'all'; // all | active | off | locked
 
 function talentsPanel(game, edit, nav) {
   const { db, state } = game;
-  const grid = talentGrid(db, state);
-  const active = activeTalents(db, state);
-  const unlocked = unlockedTalents(db, state);
-  const idle = unlocked.filter((id) => !active.includes(id));
-  const locked = Object.keys(db.talents ?? {}).filter((id) => !isUnlocked(state, id));
   const busy = Boolean(state.battle);
+  const budget = talentBudget(db, state);
+  const chosen = chosenTalents(db, state);
+  const used = pointsUsed(db, state);
+  const left = budget - used;
+  const counts = themeCounts(db, state);
+  const reached = new Set(activeResonance(db, state));
+  const tiers = resonanceTiers(db);
+  const trimmed = (talentState(state).trimmed ?? []).filter((id) => db.talents[id]);
   const act = (fn) => { const err = fn(); if (err) alertLine(err); nav.refresh(); };
-  if (talentPick && !unlocked.includes(talentPick.id)) talentPick = null;
-  const rarity = (t) => rarityOf(t);
-  const card = (id, controls, cls = '') => {
-    const t = db.talents[id];
-    const picking = talentPick?.id === id;
-    return sitem(el('div', { class: `talent-card ${cls}${picking ? ' picking' : ''}`, style: `border-color: ${rarity(t).color}` },
+  const all = Object.keys(db.talents ?? {}).filter((id) => !isResonance(db.talents[id]));
+  const ids = all
+    .filter((id) => talentTheme === 'all' || themesOf(db.talents[id]).includes(talentTheme))
+    .filter((id) => talentShow === 'all' || (talentShow === 'active' ? chosen.includes(id) : talentShow === 'off' ? isUnlocked(state, id) && !chosen.includes(id) : !isUnlocked(state, id)))
+    .sort((x, y) => (chosen.includes(y) - chosen.includes(x)) || (isUnlocked(state, y) - isUnlocked(state, x)) || costOf(db.talents[y]) - costOf(db.talents[x]));
+  const themeChip = (th) => el('span', { class: 'talent-theme', title: THEMES[th].blurb }, `${THEMES[th].icon} ${THEMES[th].label}`);
+  const row = (id) => {
+    const t = db.talents[id]; const r = rarityOf(t);
+    const on = chosen.includes(id); const unlocked = isUnlocked(state, id);
+    const cost = costOf(t);
+    let control;
+    if (!unlocked) {
+      const src = talentSources(db, id);
+      control = el('span', { class: 'muted small-text' }, `🔒 ${src.length ? src.map((a) => (a.hidden && !isEarned(state, a.id) ? 'a secret achievement' : `🏆 ${label(a, a.id)}`)).join(' or ') : 'Not yet available'}`);
+    } else if (on) control = el('button', { class: 'small active', disabled: busy, 'aria-pressed': 'true', onclick: () => act(() => game.deactivateTalent(id)) }, '✔ On');
+    else control = el('button', { class: 'small', disabled: busy || cost > left, 'aria-pressed': 'false', title: cost > left ? `Needs ${cost} points; ${left} free` : 'Switch it on', onclick: () => act(() => game.activateTalent(id)) }, 'Switch on');
+    return sitem(el('div', { class: `talent-card${on ? ' active' : ''}${unlocked ? '' : ' locked'}`, style: `border-color: ${r.color}` },
       el('div', { class: 'talent-head' }, el('span', { class: 'talent-icon', 'aria-hidden': 'true' }, t.icon ?? '✨'),
-        el('b', {}, label(t, id)), el('span', { class: 'rarity small-text', style: `color: ${rarity(t).color}` }, ` ${rarity(t).label}`),
-        shapeMini(t, picking ? talentPick.rot : 0, rarity(t).color)),
+        el('b', {}, label(t, id)), el('span', { class: 'rarity small-text', style: `color: ${r.color}` }, ` ${r.label}`),
+        el('span', { class: 'talent-cost', title: 'Talent points' }, `${cost} pt${cost === 1 ? '' : 's'}`)),
+      el('div', { class: 'talent-themes' }, themesOf(t).map(themeChip)),
       el('div', { class: 'small-text' }, talentSummary(db, id)),
-      controls && el('div', { class: 'talent-controls' }, controls),
+      el('div', { class: 'talent-controls' }, control),
       edit && editButton(() => edit('talents', id))));
   };
-  // The grid: each cell shows the talent covering it; while placing, a click puts the talent's top-left there.
-  const owner = occupied(db, state);
-  const placed = talentState(state).placed;
-  const first = new Map(placed.map((p) => [p.id, cellsAt(db.talents[p.id] ?? {}, p.r, p.c, p.rot).sort((x, y) => x[0] - y[0] || x[1] - y[1])[0]?.join(',')]));
-  const gridEl = el('div', { class: `talent-board${talentPick ? ' placing' : ''}`, style: `grid-template-columns: repeat(${grid.cols}, 1fr)`, role: 'grid', 'aria-label': `Talent grid, ${grid.rows} by ${grid.cols}` },
-    Array.from({ length: grid.rows * grid.cols }, (_, i) => {
-      const r = Math.floor(i / grid.cols); const c = i % grid.cols;
-      const id = owner.get(`${r},${c}`); const t = id && db.talents[id];
-      const color = t ? rarity(t).color : null;
-      return el('button', { class: `talent-cell${t ? ' filled' : ''}`, disabled: busy, title: t ? label(t, id) : talentPick ? 'Place it here' : 'Empty',
-        style: color ? `background: ${color}33; border-color: ${color}` : '',
-        onclick: () => {
-          if (talentPick) { const p = talentPick; act(() => { const err = game.placeTalent(p.id, r, c, p.rot); if (!err) talentPick = null; return err; }); return; }
-          if (id) { talentPick = { id, rot: placed.find((p) => p.id === id)?.rot ?? 0 }; nav.refresh(); }
-        } }, t && first.get(id) === `${r},${c}` ? (t.icon ?? '✨') : '');
-    }));
-  const pickBar = talentPick && db.talents[talentPick.id] && el('div', { class: 'talent-pick-bar' },
-    el('span', {}, `Placing ${label(db.talents[talentPick.id], talentPick.id)}: click the grid cell for its top-left corner.`),
-    shapeMini(db.talents[talentPick.id], talentPick.rot, rarity(db.talents[talentPick.id]).color),
-    el('button', { class: 'small', onclick: () => { talentPick.rot = (talentPick.rot + 1) % 4; nav.refresh(); } }, '⟳ Rotate'),
-    active.includes(talentPick.id) && el('button', { class: 'small', disabled: busy, onclick: () => { const id = talentPick.id; talentPick = null; act(() => game.removeTalent(id)); } }, 'Remove from grid'),
-    el('button', { class: 'small', onclick: () => { talentPick = null; nav.refresh(); } }, 'Cancel'));
-  const used = [...owner.keys()].length;
+  const themeCounter = (th) => {
+    const mine = tiers.filter((x) => x.theme === th);
+    const next = mine.find((x) => counts[th] < x.count);
+    return el('button', { class: `talent-res${talentTheme === th ? ' active' : ''}`, 'aria-pressed': String(talentTheme === th), title: mine.map((x) => `${x.count}: ${x.talent.description}`).join('\n'),
+      onclick: () => { talentTheme = talentTheme === th ? 'all' : th; nav.refresh(); } },
+      el('span', {}, `${THEMES[th].icon} ${THEMES[th].label} `), el('b', {}, String(counts[th])),
+      el('span', { class: 'muted small-text' }, next ? ` / ${next.count}` : ' ✔'),
+      el('span', { class: 'res-pips', 'aria-hidden': 'true' }, mine.map((x) => el('span', { class: reached.has(x.id) ? 'on' : '' }))));
+  };
+  const show = (id, text) => el('button', { class: talentShow === id ? 'small active' : 'small', 'aria-pressed': String(talentShow === id), onclick: () => { talentShow = id; nav.refresh(); } }, text);
   return [
-    el('p', { class: 'muted small-text' }, `Talents are bonuses for the whole party: every character and pet in the party gets each talent in the grid. Each talent is a shape with one block per rarity level (common 1 … legendary 5). Fit as many as you can into the ${grid.rows}×${grid.rows === grid.cols ? grid.cols : grid.cols} grid; some achievements add rows and columns (up to 6×6). Pick a talent, turn it with Rotate, then click where its top-left corner goes${busy ? ' (not during a battle)' : ''}.`),
-    el('h3', {}, `Talent grid (${used}/${grid.rows * grid.cols} cells, ${active.length} talent${active.length === 1 ? '' : 's'})`),
-    pickBar, gridEl,
-    active.length > 0 && el('div', { class: 'talent-grid' }, active.map((id) => card(id, el('span', {},
-      el('button', { class: 'small', disabled: busy, onclick: () => act(() => game.rotateTalent(id)) }, '⟳ Rotate'), ' ',
-      el('button', { class: 'small', disabled: busy, onclick: () => { talentPick = { id, rot: placed.find((p) => p.id === id)?.rot ?? 0 }; nav.refresh(); } }, '✥ Move'), ' ',
-      el('button', { class: 'small', disabled: busy, onclick: () => act(() => game.removeTalent(id)) }, 'Remove')), 'active'))),
-    el('h3', {}, `Unlocked, not in the grid (${idle.length})`),
-    idle.length ? el('div', { class: 'talent-grid' }, idle.map((id) => card(id, el('span', {},
-      el('button', { class: 'small', disabled: busy, onclick: () => { talentPick = { id, rot: 0 }; nav.refresh(); } }, '✥ Place'), ' ',
-      el('button', { class: 'small', disabled: busy, onclick: () => act(() => game.activateTalent(id)) }, 'Auto-fit')))))
-      : el('p', { class: 'muted small-text' }, unlocked.length ? 'Every unlocked talent is in the grid.' : 'No talents yet.'),
-    locked.length > 0 && el('h3', {}, `Locked (${locked.length})`),
-    locked.length > 0 && el('div', { class: 'talent-grid' }, locked.map((id) => {
-      const src = talentSources(db, id);
-      const how = src.length ? src.map((a) => (a.hidden && !isEarned(state, a.id) ? 'a secret achievement' : `🏆 ${label(a, a.id)}`)).join(' or ') : 'Unknown';
-      return card(id, el('span', { class: 'muted small-text' }, `🔒 Unlocked by ${how}`), 'locked');
-    })),
+    el('p', { class: 'muted small-text' }, `Talents are bonuses for the whole party: every character and pet in the party gets each one that is switched on. Each costs talent points by rarity (common 1, uncommon 2, rare 3, epic 5, legendary 8). The budget grows with achievement points and a few achievements. Talents that share a theme add up to resonance bonuses at 3, 5 and 7.${busy ? ' (Not during a battle.)' : ''}`),
+    el('div', { class: 'talent-budget' },
+      el('div', {}, el('b', {}, `✨ ${used} / ${budget}`), el('span', { class: 'muted' }, ` talent points used · ${chosen.length} talent${chosen.length === 1 ? '' : 's'} on`)),
+      el('div', { class: 'meter talent-meter' }, el('div', { class: 'fill', style: `width: ${budget ? Math.min(100, Math.round((used / budget) * 100)) : 0}%` }))),
+    trimmed.length > 0 && el('p', { class: 'warn-line small-text' }, `The talent grid became a points budget. These didn't fit and were switched off: ${trimmed.map((id) => label(db.talents[id], id)).join(', ')}.`),
+    el('h3', {}, 'Resonance'),
+    el('div', { class: 'talent-res-row' }, Object.keys(THEMES).map(themeCounter)),
+    reached.size > 0 && el('ul', { class: 'small-text talent-res-list' }, [...reached].map((rid) => el('li', {}, `${db.talents[rid].icon ?? ''} ${db.talents[rid].description}`))),
+    el('div', { class: 'ach-filters' }, show('all', 'All'), show('active', 'On'), show('off', 'Off'), show('locked', 'Locked'),
+      talentTheme !== 'all' && el('button', { class: 'small', onclick: () => { talentTheme = 'all'; nav.refresh(); } }, `${THEMES[talentTheme].icon} ${THEMES[talentTheme].label} ✕`)),
+    ids.length ? el('div', { class: 'talent-grid' }, ids.map(row)) : el('p', { class: 'muted small-text' }, 'Nothing here.'),
   ];
 }
 

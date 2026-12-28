@@ -23,7 +23,7 @@ import { DIFFICULTIES } from './storyChallenge.js';
 import { HOOK_EVENTS } from './hooks.js';
 import { GOAL_TYPES, TIME_UNITS, turnInNpcs } from './quests.js';
 import { ACH_CATEGORIES, ACH_DIFFICULTIES, ACH_GOAL_TYPES } from './achievements.js';
-import { RARITY_SIZE, SHAPES } from './talents.js';
+import { THEMES } from './talents.js';
 import { objectQuestPool } from './roomObjects.js';
 import { isRank, RANK_VALUES, REP_MAX, REP_MIN } from './reputation.js';
 import { GEM_CUTS, SKILL_TYPES, stonesFor } from './skills.js';
@@ -1314,8 +1314,13 @@ export function validate(db, { onRef = null } = {}) {
   }
   for (const t of Object.values(db.talents ?? {})) {
     const at = where(t);
-    if (t.shape !== undefined && !SHAPES[t.shape]) errors.push(`${at}: "shape" should be one of ${Object.keys(SHAPES).join(', ')}`);
-    else if (t.shape && SHAPES[t.shape].length !== (RARITY_SIZE[t.rarity ?? 'common'] ?? 1)) errors.push(`${at}: a ${t.rarity ?? 'common'} talent is ${RARITY_SIZE[t.rarity ?? 'common']} block(s); the "${t.shape}" shape has ${SHAPES[t.shape].length}`);
+    for (const th of t.themes ?? []) if (!THEMES[th]) errors.push(`${at}: unknown theme "${th}" (one of ${Object.keys(THEMES).join(', ')})`);
+    if (t.resonance) {
+      if (!THEMES[t.resonance.theme]) errors.push(`${at}: resonance theme "${t.resonance.theme}" isn't one of ${Object.keys(THEMES).join(', ')}`);
+      if (!(Number(t.resonance.count) >= 1)) errors.push(`${at}: resonance "count" should be 1 or more`);
+      continue; // a resonance tier is never unlocked
+    }
+    if (!(t.themes ?? []).length) warnings.push(`${at}: no "themes" (one or two of ${Object.keys(THEMES).join(', ')}), so it adds to no resonance`);
     if (!t.bonuses && !t.skillBonuses && !t.trainedSkillBonuses && !t.freeSkillUses && !(t.procs ?? []).length) warnings.push(`${at}: gives nothing (add "bonuses", "skillBonuses" or "procs")`);
     for (const sk of Object.keys(t.skillBonuses ?? {})) ref(`${at} › skillBonuses`, 'skills', sk);
     if (!dbText().includes(`"type":"unlockTalent","talent":"${t.id}"`)) warnings.push(`${at}: nothing unlocks this talent (an "unlockTalent" effect, e.g. in an achievement's rewards)`);

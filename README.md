@@ -37,6 +37,7 @@ Your progress is kept in the browser, so you pick up where you left off. Use **N
 - **`content.test.mjs`**: every quest can be started and turned in, every quest-starting item can be found, every item
   a quest step needs in hand can be found (so handing it over in the quest test hides nothing), every location can be
   reached.
+- **`talents.test.mjs`**: the talent-point budget, costs, themes and resonance, and old grids converting.
 - **`titles.test.mjs`**: titles earned, worn and shown (and the auction house dropping made-up ones), trophies
   dropping, mounting and counting, and the wall's milestones and bonuses.
 - **`greenwood.test.mjs`** (the Greenwood and The Wild Hunt) and **`features.test.mjs`** (Story Challenge ease, the
@@ -3835,20 +3836,16 @@ There are 431 achievements:
 - **By zone:** 151 general, and 13–36 in each zone.
 - **Built by** `/tmp/ach/build.py`. Its table re-rates the original 104.
 
-**Talents** (✨; `content/talents/*.json`) are party-wide bonuses: `bonuses`, `skillBonuses`, `trainedSkillBonuses` and `procs`. Every character and pet in the party gets each talent in the grid (`syncParty` stamps `member.talents`; they're read by `gearSheet`, `bonusSources` and `skillLevel`).
-- **The talent grid:** each talent is a Tetris-like shape with one block per rarity level: common 1, uncommon 2, rare 3, epic 4, legendary 5.
-  - Its `shape` (talents.js `SHAPES`) has: mono; domino; i3 and l3; the tetrominoes i4, o4, t4, s4, z4, l4 and j4; and the pentominoes i5, plus, t5, u5, v5, w5, l5, p5, z5, y5, n5 and f5. Without one, it gets the default for its rarity.
-  - The validator checks the size against the rarity.
-  - The party starts with a 3×3 grid and fits as many talents as it can. A talent can be turned (4 rotations) and placed anywhere it fits without overlapping.
-- **Growing the grid:** the `talentGrid` effect (`{ "rows": 1 }` / `{ "columns": 1 }`) adds rows and columns, 3 of each at most (6×6). Six achievements give one:
-  - **Rows:** The Completionist (50 achievements), The Many Paths and Overachiever (150).
-  - **Columns:** Hero of the Realm (level 15), Champion of the People, and Hall of Fame (250).
-  - The older `talentSlot` effect adds a row, or a column once the rows are used up.
-- **Placement:** a newly unlocked talent goes straight into the grid if it fits anywhere. On the Talents page you pick a talent (✥ Place or ✥ Move), turn it with ⟳ Rotate and click the cell for its top-left corner; Auto-fit finds the first spot. You can't change talents during a battle.
-- **Save data:** `state.talents = { unlocked, placed: [{ id, r, c, rot }], extraRows, extraCols }`. Older saves' slotted talents are placed where they fit, and their extra slots become rows.
-- Locked talents show which achievement unlocks them. There are 110 talents: 21 common, 32 uncommon, 31 rare, 16 epic, 10 legendary.
+**Talents** (✨; `content/talents/*.json`, talents.js) are party-wide bonuses: `bonuses`, `skillBonuses`, `trainedSkillBonuses` and `procs`. Every character and pet in the party gets each talent that is switched on (`syncParty` stamps `member.talents`; they're read by `gearSheet`, `bonusSources` and `skillLevel`).
+- **Talent points:** each talent switched on costs points by rarity: common 1, uncommon 2, rare 3, epic 5, legendary 8. The budget starts at 8, grows by 1 for every 500 achievement points, and by 2 for each `talentGrid` reward (the older grid's `{ "rows": 1 }` / `{ "columns": 1 }` count alike). Six achievements give one: The Completionist, The Many Paths, Overachiever, Hero of the Realm, Champion of the People and Hall of Fame. The older `talentSlot` effect gives 2 points too.
+- **Themes and resonance:** every talent has one theme, a few have two (`themes`: might, guard, arcana, road, craft, fortune). Active talents of a theme add up: 3, 5 and 7 of them reach resonance tiers, talent entries with `"resonance": { "theme", "count" }` (`talents/resonance.json`, 18 tiers). A tier is never unlocked or chosen; while reached, it counts as an active talent for the party's bonuses.
+  - Might: +3% physical power · +5% crit chance · +25% crit damage. Guard: +4 max HP · +5% debuff resistance · 1 less physical damage per hit. Arcana: +4 max MP · +5% spell power · +2 MP regen.
+  - Road: +5% Explore counts twice · 10% Explores burn no Light · +10% flee and +5% more Explores counting twice. Craft: +1 to gathering skills · +3% luck · +1 to trained crafting skills. Fortune: +3% XP · +3% luck · +5% XP and +2% luck.
+- **The Talents page:** the budget bar, six resonance counters (click one to filter by its theme), filters (All, On, Off, Locked) and a card per talent with its cost, themes and a Switch on / ✔ On button. A newly unlocked talent is switched on at once if the points allow. No changes during a battle.
+- **Save data:** `state.talents = { unlocked, active: [ids], growth }`. Older saves' grids convert on first use: the rows and columns they'd added become `growth`, and the talents in the grid stay on while the budget allows (rarest switched off first, listed once on the Talents page as `trimmed`).
+- Locked talents show which achievement unlocks them. There are 128 talents: 21 common, 38 uncommon, 37 rare, 22 epic, 10 legendary; by theme 44 Guard, 37 Might, 22 Road, 14 Arcana, 12 Craft, 12 Fortune (13 with two themes).
 
-New conditions: `achievement` and `talent` (`active: true` to require it to be in the grid).
+New conditions: `achievement` and `talent` (`active: true` to require it to be switched on).
 
 ## Third-person narration and the party leader
 

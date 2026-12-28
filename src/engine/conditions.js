@@ -264,7 +264,7 @@ export const conditionTypes = {
   all: { check: (s, c, env) => checkAll(s, c.conditions, env) },
   not: { check: (s, c, env) => !checkAll(s, c.conditions, env) },
   // Achievements and talents (achievements.js, talents.js): { "type": "achievement", "achievement": "wolf_bane" },
-  // { "type": "talent", "talent": "pack_hunters", "active": true } (active: only while it's in the talent grid)
+  // { "type": "talent", "talent": "pack_hunters", "active": true } (active: only while it's switched on)
   // In battle: how many enemies have the creature (env.self, e.g. a proc's owner) as their melee target.
   // { "type": "meleeAttackers", "max": 1 } = not flanked (a duel); "min": 2 = surrounded.
   meleeAttackers: { check: (s, c, env) => { const me = env?.self; const b = s.battle; if (!me || !b) return false; const n = b.combatants.filter((x) => x.meleeTarget === me.uid && x.side !== me.side && x.hp > 0 && !x.fled).length; return (c.min == null || n >= c.min) && (c.max == null || n <= c.max); } },
