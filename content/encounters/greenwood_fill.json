@@ -1,0 +1,3410 @@
+[
+  {
+    "id": "forest_rutting_stag",
+    "type": "battle",
+    "icon": "🦌",
+    "text": "A stag with a rack like a dead tree crashes out of the bracken, bellowing. It's the rut, and {party} is standing in its glade.",
+    "mobTable": [
+      "forest_beasts"
+    ],
+    "provoked": true
+  },
+  {
+    "id": "forest_wasp_nest",
+    "type": "battle",
+    "icon": "🐝",
+    "text": "{Leader} steps on something papery. A grey nest the size of a barrel splits underfoot, and the air turns to angry buzzing.",
+    "mobTable": [
+      "bees_and_wasps"
+    ],
+    "provoked": true
+  },
+  {
+    "id": "forest_thornfang_footpads",
+    "type": "battle",
+    "icon": "🗡️",
+    "text": "Two figures in green hoods step onto the path ahead, and a third behind. Thornfang footpads, working the deer trails away from the main road.",
+    "mobTable": [
+      "thornfang_sneaks"
+    ]
+  },
+  {
+    "id": "forest_mushroom_patch",
+    "type": "story",
+    "icon": "🍄",
+    "text": "A ring of pale mushrooms in the leaf litter. Some are good eating, and some will have {leader} seeing the dead by nightfall.",
+    "choices": [
+      {
+        "label": "Pick carefully",
+        "text": "{Party} sorts the safe from the sorry, slowly.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "rollLoot",
+            "table": "forest_forage"
+          }
+        ]
+      },
+      {
+        "label": "Grab a handful",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "text": "A good haul, and nothing that bites back.",
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "forest_forage"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "One of them was not what it looked like. {Leader}'s stomach turns over.",
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "forest_forage"
+                  },
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      1,
+                      4
+                    ],
+                    "damageType": "poison"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave them"
+      }
+    ]
+  },
+  {
+    "id": "forest_fallen_trunk",
+    "type": "story",
+    "icon": "🪵",
+    "text": "A great pine has come down across the path, root and all. Climbing round it means bracken and bramble.",
+    "choices": [
+      {
+        "label": "Heave it aside",
+        "text": "{Party} rolls the trunk off the path and gets a good look at the timber while about it.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          },
+          {
+            "type": "addBuff",
+            "buff": "warmed_up",
+            "party": true
+          }
+        ]
+      },
+      {
+        "label": "Go round",
+        "text": "The long way, through the bramble.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "forest_bramble_berries",
+    "type": "story",
+    "icon": "🫐",
+    "text": "Brambles heavy with blackberries, so ripe they burst at a touch. The birds have hardly started on them.",
+    "choices": [
+      {
+        "label": "Eat your fill",
+        "text": "Purple fingers and a full belly.",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "well_fed",
+            "party": true
+          }
+        ]
+      },
+      {
+        "label": "Pick for later",
+        "text": "A hat full of berries for the pack.",
+        "effects": [
+          {
+            "type": "rollLoot",
+            "table": "forest_forage"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "forest_trappers_line",
+    "type": "story",
+    "icon": "🪤",
+    "text": "A line of snares and deadfalls along a game trail, each one marked with a knotted red thread. Two hold fresh catches.",
+    "choices": [
+      {
+        "label": "Take the catch",
+        "text": "Two good pelts. Whoever set the line will be cursing tonight.",
+        "effects": [
+          {
+            "type": "rollLoot",
+            "table": "beast_hides"
+          },
+          {
+            "type": "reputation",
+            "faction": "greenwood_village",
+            "amount": -5
+          }
+        ]
+      },
+      {
+        "label": "Reset the traps and leave a note",
+        "text": "{Party} resets each snare and leaves a note pinned with a twig: game's been bad up north, mind the wolves. Trappers talk in the village.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "greenwood_village",
+            "amount": 50
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "forest_stream_crossing",
+    "type": "storyChallenge",
+    "name": "The Swollen Stream",
+    "icon": "🌊",
+    "text": "Rain upriver has turned a trickle into a torrent. On the far bank, half buried in the mud, is a traveller's pack the water dropped there.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s0",
+        "name": "Find the Ford",
+        "label": "Find the Ford",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Where's it shallowest?",
+        "onSuccess": {
+          "text": "A line of pale stones, just under the water."
+        },
+        "onFailure": {
+          "text": "Nothing but brown water."
+        }
+      },
+      {
+        "id": "s1",
+        "name": "Wade Across",
+        "label": "Wade Across",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Lean into the current.",
+        "onSuccess": {
+          "text": "Across, soaked to the waist."
+        },
+        "onFailure": {
+          "text": "The current takes {leader}'s feet out."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "{Party} hauls the pack out of the mud: a merchant's spare purse and a few oddments.",
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": 14
+        },
+        {
+          "type": "rollLoot",
+          "table": "greenwood_finds"
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "Swept downstream and back to the near bank, half drowned.",
+      "effects": [
+        {
+          "type": "addBuff",
+          "buff": "soaked",
+          "party": true
+        },
+        {
+          "type": "hurt",
+          "amount": [
+            1,
+            3
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "forest_feral_dogs",
+    "type": "battle",
+    "icon": "🐕",
+    "text": "A pack of farm dogs gone wild since the Thornfang burned their farm. Lean, unafraid and circling.",
+    "mobTable": [
+      "feral_dogs"
+    ]
+  },
+  {
+    "id": "forest_old_shrine",
+    "type": "story",
+    "icon": "⛩️",
+    "text": "Under a cloak of ivy, a shrine older than the village: a stone doe with a basin at her feet, still holding rainwater. Offerings rot in the moss: beads, coins, a child's carved horse.",
+    "choices": [
+      {
+        "label": "Leave an offering and pray",
+        "text": "{Leader} leaves a few coins in the basin. The wood goes very quiet, and for a moment the whole party feels watched over.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 5,
+            "quiet": true
+          },
+          {
+            "type": "addBuff",
+            "buff": "pilgrims_blessing",
+            "party": true
+          },
+          {
+            "type": "reputation",
+            "faction": "greenwood_village",
+            "amount": 120
+          }
+        ],
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 5
+          }
+        ]
+      },
+      {
+        "label": "Dig beneath the basin",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 2,
+                "text": "Under the stone, wrapped in rotten leather: something old and very fine.",
+                "effects": [
+                  {
+                    "type": "giveItem",
+                    "item": "gold",
+                    "count": 30
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "rare_treasures"
+                  }
+                ]
+              },
+              {
+                "weight": 3,
+                "text": "Nothing but roots, and a creeping sense that the doe's eyes have turned. The rest of the day goes badly.",
+                "effects": [
+                  {
+                    "type": "addBuff",
+                    "buff": "unlucky",
+                    "party": true
+                  },
+                  {
+                    "type": "giveItem",
+                    "item": "gold",
+                    "count": 10
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave it be"
+      }
+    ]
+  },
+  {
+    "id": "forest_buried_strongbox",
+    "type": "storyChallenge",
+    "name": "The Peddler's Strongbox",
+    "icon": "📦",
+    "text": "A rotted cart lies in a ditch, its mule long gone. The peddler's map, still in a dead man's coat, marks an X under a lightning-split oak nearby.",
+    "goal": {
+      "successes": 3,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s0",
+        "name": "Read the Map",
+        "label": "Read the Map",
+        "attribute": "intelligence",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "The X, the oak, the stream: which oak?",
+        "onSuccess": {
+          "text": "That oak. Definitely that one."
+        },
+        "onFailure": {
+          "text": "Every oak looks split by lightning."
+        }
+      },
+      {
+        "id": "s1",
+        "name": "Dig",
+        "label": "Dig",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Roots, stones, and clay.",
+        "onSuccess": {
+          "text": "Iron rings against the spade."
+        },
+        "onFailure": {
+          "text": "Nothing but roots."
+        }
+      },
+      {
+        "id": "s2",
+        "name": "Spring the Lock",
+        "label": "Spring the Lock",
+        "attribute": "dexterity",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "The lock's rusted solid.",
+        "onSuccess": {
+          "text": "It gives with a crack."
+        },
+        "onFailure": {
+          "text": "The pick snaps off in the lock."
+        }
+      },
+      {
+        "id": "s3",
+        "name": "Keep Watch",
+        "label": "Keep Watch",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Someone else might know about this.",
+        "onSuccess": {
+          "text": "Nobody comes."
+        },
+        "onFailure": {
+          "text": "Someone is coming."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The strongbox holds a peddler's savings and the one piece of stock he never sold.",
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": 35
+        },
+        {
+          "type": "rollLoot",
+          "table": "greenwood_finds_gear"
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "Thornfang voices on the path. {Party} backs off with nothing but blisters.",
+      "effects": [
+        {
+          "type": "spendTu",
+          "amount": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "forest_fae_wedding",
+    "type": "story",
+    "icon": "🧚",
+    "text": "Tiny lights in a moonlit glade and music that no fiddle ever made: a fae wedding. The guests turn, all at once, to look at {party}.",
+    "choices": [
+      {
+        "label": "Join the dance",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 1,
+                "text": "The dance goes on for an hour or a year. {Party} comes back to the glade at dawn with pockets full of strange gifts.",
+                "effects": [
+                  {
+                    "type": "addBuff",
+                    "buff": "lucky",
+                    "party": true
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "fae_essences"
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "curious_trinkets"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "The dance goes on for an hour or a year. {Party} wakes in the bracken, dizzy, with nothing to show for it.",
+                "effects": [
+                  {
+                    "type": "spendTu",
+                    "amount": 2
+                  },
+                  {
+                    "type": "addBuff",
+                    "buff": "dazed",
+                    "party": true
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Bow and leave a gift",
+        "text": "{Leader} leaves a few coins on a toadstool. A tiny bride curtsies. Fortune smiles, a little.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 5,
+            "quiet": true
+          },
+          {
+            "type": "addBuff",
+            "buff": "lucky",
+            "party": true
+          }
+        ],
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 5
+          }
+        ]
+      },
+      {
+        "label": "Back away quietly"
+      }
+    ]
+  },
+  {
+    "id": "forest_grandmother_oak",
+    "type": "story",
+    "icon": "🌳",
+    "text": "Grandmother Oak, the villagers call her: the oldest tree in the Greenwood, so broad that ten folk couldn't ring her. Crows nest in her crown, and crows steal.",
+    "choices": [
+      {
+        "label": "Rest beneath her",
+        "text": "Out of the wind, among her roots, {party} sleeps like children.",
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 1
+          },
+          {
+            "type": "addBuff",
+            "buff": "warmed_up",
+            "party": true
+          }
+        ]
+      },
+      {
+        "label": "Climb to the crows' hoard",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "text": "A crows' hoard: buttons, rings, a lost coin purse and one fine piece of jewellery.",
+                "effects": [
+                  {
+                    "type": "giveItem",
+                    "item": "gold",
+                    "count": 30
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "greenwood_finds_gear"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "A branch snaps. {Leader} falls the last twenty feet.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      6,
+                      12
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "village_loose_goat",
+    "type": "story",
+    "icon": "🐐",
+    "text": "Old Wenna's goat is loose again, and eating the shrine's flowers. Wenna is shouting from her doorway.",
+    "choices": [
+      {
+        "label": "Catch the goat",
+        "text": "After a chase round the green that half the village stops to watch, {party} hands the goat back.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "greenwood_village",
+            "amount": 15
+          },
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "label": "Leave it to Wenna"
+      }
+    ]
+  },
+  {
+    "id": "village_fence_mending",
+    "type": "story",
+    "icon": "🪚",
+    "text": "A storm has flattened a stretch of the sheep fold's fence. The shepherd boy is trying to hold it up with one hand and the sheep in with the other.",
+    "choices": [
+      {
+        "label": "Help mend it",
+        "text": "An hour with mallet and stakes, and the fold is sound again.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "greenwood_village",
+            "amount": 25
+          }
+        ]
+      },
+      {
+        "label": "Walk on"
+      }
+    ]
+  },
+  {
+    "id": "village_flagon_tale",
+    "type": "story",
+    "icon": "🍺",
+    "text": "At a table outside the Rusty Flagon, a pedlar is telling the old story of the Greenwood's first settlers to anyone who'll buy him a drink.",
+    "choices": [
+      {
+        "label": "Buy him a drink",
+        "text": "The pedlar tells it well: where the first village stood, and why nobody digs there.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 2,
+            "quiet": true
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ],
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "label": "Buy the whole table a round",
+        "text": "The table cheers {party}'s name, and the village remembers it.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 8,
+            "quiet": true
+          },
+          {
+            "type": "reputation",
+            "faction": "greenwood_village",
+            "amount": 35
+          }
+        ],
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 8
+          }
+        ]
+      },
+      {
+        "label": "Walk past"
+      }
+    ]
+  },
+  {
+    "id": "village_washing_day",
+    "type": "story",
+    "icon": "🧺",
+    "text": "Washing day at the pond: every line in the village is sagging, and a gust has dumped half of Ilse's sheets in the mud.",
+    "choices": [
+      {
+        "label": "Help rewash them",
+        "text": "Wet to the elbows, but Ilse sends {party} off with bread and cheese.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "greenwood_village",
+            "amount": 15
+          },
+          {
+            "type": "addBuff",
+            "buff": "well_fed",
+            "party": true
+          }
+        ]
+      },
+      {
+        "label": "Leave them to it"
+      }
+    ]
+  },
+  {
+    "id": "village_whetstone_boy",
+    "type": "story",
+    "icon": "🔪",
+    "text": "A boy with a whetstone and a bucket offers to put an edge on any blade in the village for a copper.",
+    "choices": [
+      {
+        "label": "Pay the boy",
+        "text": "He's better at it than he looks. Every blade in the party comes back sharp.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 1,
+            "quiet": true
+          },
+          {
+            "type": "addBuff",
+            "buff": "rallied",
+            "party": true
+          }
+        ],
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "label": "No thanks"
+      }
+    ]
+  },
+  {
+    "id": "village_baking_day",
+    "type": "story",
+    "icon": "🍞",
+    "text": "Baking day: the smell of the village ovens fills the green, and Bess is selling loaves hot from the fire.",
+    "choices": [
+      {
+        "label": "Buy a loaf for everyone",
+        "text": "Hot bread and butter on the green.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 2,
+            "quiet": true
+          },
+          {
+            "type": "addBuff",
+            "buff": "well_fed",
+            "party": true
+          }
+        ],
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "label": "Just enjoy the smell"
+      }
+    ]
+  },
+  {
+    "id": "village_boundary_stone",
+    "type": "story",
+    "icon": "🪨",
+    "text": "Two farmers are shouting over a boundary stone that moved in the night, each swearing the other moved it. A crowd is gathering.",
+    "choices": [
+      {
+        "label": "Settle it fairly",
+        "text": "{Leader} paces the old line from the shrine records and puts the stone back where it belongs. Both farmers grumble, which means it's fair.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "greenwood_village",
+            "amount": 70
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Fetch Father Komen",
+        "text": "Komen sorts it out with a story and a blessing, and remembers who fetched him.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "greenwood_village",
+            "amount": 45
+          }
+        ]
+      },
+      {
+        "label": "Stay out of it"
+      }
+    ]
+  },
+  {
+    "id": "village_tinker_wagon",
+    "type": "story",
+    "icon": "🛒",
+    "text": "A tinker's wagon painted with stars has stopped by the shrine, and its owner is selling sealed boxes. \"Every box different, every box a wonder. Twenty-five gold, and no peeking.\"",
+    "choices": [
+      {
+        "label": "Buy a box (25 gold)",
+        "text": "{Leader} pries it open.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 25,
+            "quiet": true
+          },
+          {
+            "type": "rollLoot",
+            "table": "curious_trinkets"
+          }
+        ],
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 25
+          }
+        ]
+      },
+      {
+        "label": "Haggle for gossip instead",
+        "text": "The tinker has been everywhere and tells it all for free.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.8
+          }
+        ]
+      },
+      {
+        "label": "Pass"
+      }
+    ]
+  },
+  {
+    "id": "village_well_glint",
+    "type": "storyChallenge",
+    "name": "Something in the Well",
+    "icon": "🪣",
+    "text": "Something gleams at the bottom of the village well, deep under the water. The children swear it's a crown.",
+    "goal": {
+      "successes": 3,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s0",
+        "name": "Climb Down",
+        "label": "Climb Down",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Slick stones and a long drop.",
+        "onSuccess": {
+          "text": "Down to the waterline."
+        },
+        "onFailure": {
+          "text": "{Leader} slips and catches the rope just in time."
+        }
+      },
+      {
+        "id": "s1",
+        "name": "Hold Your Breath",
+        "label": "Hold Your Breath",
+        "attribute": "constitution",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Into the black, cold water.",
+        "onSuccess": {
+          "text": "Down to the bottom."
+        },
+        "onFailure": {
+          "text": "Up for air, gasping."
+        }
+      },
+      {
+        "id": "s2",
+        "name": "Find It",
+        "label": "Find It",
+        "attribute": "perception",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Mud and murk.",
+        "onSuccess": {
+          "text": "Fingers close on metal."
+        },
+        "onFailure": {
+          "text": "Only stones."
+        }
+      },
+      {
+        "id": "s3",
+        "name": "Climb Out",
+        "label": "Climb Out",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "A long climb, wet through.",
+        "onSuccess": {
+          "text": "Out, and into the sunlight."
+        },
+        "onFailure": {
+          "text": "Back down the wall, twice."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "Not a crown, but a lost chain of real silver and a purse that some long-ago bride dropped on her way to the shrine.",
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": 30
+        },
+        {
+          "type": "rollLoot",
+          "table": "greenwood_finds_gear"
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "{Leader} comes up blue with cold and empty-handed.",
+      "effects": [
+        {
+          "type": "addBuff",
+          "buff": "soaked",
+          "party": true
+        },
+        {
+          "type": "addBuff",
+          "buff": "chilled",
+          "party": true
+        },
+        {
+          "type": "hurt",
+          "amount": [
+            2,
+            6
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "village_old_soldier",
+    "type": "story",
+    "icon": "🎖️",
+    "text": "An old soldier sits on the bench outside the shrine, polishing a sword nobody has drawn in forty years. He fought the Thornfang's grandfathers, he says, and nobody listens any more.",
+    "choices": [
+      {
+        "label": "Listen to his stories",
+        "text": "The afternoon goes by. At the end he presses something into {leader}'s hands. \"I'm too old to carry it. You aren't.\"",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "greenwood_village",
+            "amount": 120
+          },
+          {
+            "type": "rollLoot",
+            "table": "greenwood_finds_gear"
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Make an excuse"
+      }
+    ]
+  },
+  {
+    "id": "village_midsummer_fire",
+    "type": "story",
+    "icon": "🔥",
+    "text": "A bonfire on the green for no reason but a warm night. The young folk are daring each other to leap it.",
+    "choices": [
+      {
+        "label": "Leap the fire",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "text": "Over the flames, to a roar from the crowd. The village will talk about it all summer.",
+                "effects": [
+                  {
+                    "type": "reputation",
+                    "faction": "greenwood_village",
+                    "amount": 150
+                  },
+                  {
+                    "type": "addBuff",
+                    "buff": "lucky",
+                    "party": true
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "Over the flames, nearly. A singed cloak and a roar of laughter.",
+                "effects": [
+                  {
+                    "type": "reputation",
+                    "faction": "greenwood_village",
+                    "amount": 100
+                  },
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      2,
+                      6
+                    ],
+                    "damageType": "fire"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Watch from the edge",
+        "text": "Warm hands and good company.",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "warmed_up",
+            "party": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "village_pond_ring",
+    "type": "story",
+    "icon": "💍",
+    "text": "Something gold lies in the shallows of the village pond: a ring, old and heavy. Old Maud has been searching for her mother's ring for thirty years.",
+    "choices": [
+      {
+        "label": "Take it to Old Maud",
+        "text": "Maud weeps, and then insists on paying, and will not hear no.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "greenwood_village",
+            "amount": 150
+          },
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 25
+          }
+        ]
+      },
+      {
+        "label": "Keep it",
+        "text": "It's a fine ring, and nobody saw.",
+        "effects": [
+          {
+            "type": "rollLoot",
+            "table": "curious_trinkets"
+          },
+          {
+            "type": "reputation",
+            "faction": "greenwood_village",
+            "amount": -40
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tg_scarecrow_drill",
+    "type": "storyChallenge",
+    "name": "Scarecrow Drill",
+    "icon": "🎯",
+    "text": "Holt has set up a row of straw scarecrows. \"Ten cuts each, clean ones. Go.\"",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s0",
+        "name": "Cut",
+        "label": "Cut",
+        "attribute": "strength",
+        "difficulty": "easy",
+        "who": "choose",
+        "text": "Ten cuts, clean ones.",
+        "onSuccess": {
+          "text": "Straw everywhere. Holt grunts, which is praise."
+        },
+        "onFailure": {
+          "text": "Holt winces."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "\"Again tomorrow,\" Holt says.",
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 0.5
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "\"Again,\" Holt says. \"Now.\"",
+      "effects": [
+        {
+          "type": "addBuff",
+          "buff": "dazed",
+          "party": false
+        }
+      ]
+    }
+  },
+  {
+    "id": "tg_water_run",
+    "type": "story",
+    "icon": "🪣",
+    "text": "The trough by the stables is empty, and the well is at the far end of the green. The recruits are drawing straws.",
+    "choices": [
+      {
+        "label": "Carry the water",
+        "text": "Twenty trips with two buckets. Holt nods approvingly.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "greenwood_village",
+            "amount": 15
+          },
+          {
+            "type": "addBuff",
+            "buff": "warmed_up",
+            "party": true
+          }
+        ]
+      },
+      {
+        "label": "Let the recruits do it"
+      }
+    ]
+  },
+  {
+    "id": "tg_knot_test",
+    "type": "story",
+    "icon": "🪢",
+    "text": "Holt is testing recruits on knots: bowline, hitch, sheepshank. Half of them have tied themselves to the fence.",
+    "choices": [
+      {
+        "label": "Take the test",
+        "text": "{Leader} ties all six without looking. Holt tells the recruits to watch and learn.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          },
+          {
+            "type": "reputation",
+            "faction": "greenwood_village",
+            "amount": 10
+          }
+        ]
+      },
+      {
+        "label": "Help untie the recruits",
+        "text": "Laughing, the recruits get loose.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "greenwood_village",
+            "amount": 15
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tg_latrine_slime",
+    "type": "battle",
+    "icon": "🫧",
+    "text": "Something has been living in the old latrine pit at the back of the green, and it has finally grown big enough to climb out.",
+    "mobTable": [
+      "oozes"
+    ],
+    "provoked": true
+  },
+  {
+    "id": "tg_stretching",
+    "type": "story",
+    "icon": "🤸",
+    "text": "Early-morning stretches on the dewy grass, with Holt counting and the recruits groaning.",
+    "choices": [
+      {
+        "label": "Join in",
+        "text": "Loose, warm and ready for the day.",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "warmed_up",
+            "party": true
+          }
+        ]
+      },
+      {
+        "label": "Skip it"
+      }
+    ]
+  },
+  {
+    "id": "tg_horse_lesson",
+    "type": "storyChallenge",
+    "name": "Riding Lesson",
+    "icon": "🐴",
+    "text": "The guild's one horse is a bad-tempered grey called Biscuit, and Holt wants someone to ride her round the green without falling off.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s0",
+        "name": "Calm Her",
+        "label": "Calm Her",
+        "attribute": "wisdom",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "A soft hand and softer words.",
+        "onSuccess": {
+          "text": "Biscuit's ears come forward."
+        },
+        "onFailure": {
+          "text": "Biscuit bites."
+        }
+      },
+      {
+        "id": "s1",
+        "name": "Ride",
+        "label": "Ride",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Round the green, at a trot.",
+        "onSuccess": {
+          "text": "Round and back, in style."
+        },
+        "onFailure": {
+          "text": "Off, into the mud."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "Round the green and back. The recruits cheer, and Holt hands over the bet he lost.",
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": 12
+        },
+        {
+          "type": "reputation",
+          "faction": "greenwood_village",
+          "amount": 40
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "Biscuit wins. The recruits will remember it for years.",
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            1,
+            4
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "tg_night_watch",
+    "type": "story",
+    "icon": "🌙",
+    "text": "The guild sentry has a fever, and someone has to walk the green's fence through the night.",
+    "choices": [
+      {
+        "label": "Take the watch",
+        "text": "A long, cold night, and nothing comes. Holt notices who stood it.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "greenwood_village",
+            "amount": 60
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Get some sleep"
+      }
+    ]
+  },
+  {
+    "id": "tg_armoury_cleaning",
+    "type": "story",
+    "icon": "🧽",
+    "text": "Holt has ordered the armoury racks cleaned, and the recruits have vanished. Old gear, rust and cobwebs fill the place.",
+    "choices": [
+      {
+        "label": "Clean the racks",
+        "text": "An afternoon of oil and rags. Holt lets {party} keep a piece the guild won't miss.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "rollLoot",
+            "table": "common_gear"
+          },
+          {
+            "type": "reputation",
+            "faction": "greenwood_village",
+            "amount": 20
+          }
+        ]
+      },
+      {
+        "label": "Leave it"
+      }
+    ]
+  },
+  {
+    "id": "tg_hive_swarm",
+    "type": "battle",
+    "icon": "🐝",
+    "text": "The hive behind the armoury has swarmed, and the swarm has decided the training dummies are an enemy. So is anyone near them.",
+    "mobTable": [
+      "bees_and_wasps"
+    ],
+    "provoked": true
+  },
+  {
+    "id": "tg_masterclass",
+    "type": "storyChallenge",
+    "name": "Holt's Masterclass",
+    "icon": "⚔️",
+    "text": "Once a season Holt runs his masterclass: everything he learned in thirty years of soldiering, in one afternoon, at full pace. Most recruits don't finish it.",
+    "goal": {
+      "successes": 4,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s0",
+        "name": "Footwork",
+        "label": "Footwork",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Feet before blades.",
+        "onSuccess": {
+          "text": "Light as a dancer."
+        },
+        "onFailure": {
+          "text": "Tangled."
+        }
+      },
+      {
+        "id": "s1",
+        "name": "Shield Line",
+        "label": "Shield Line",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Hold the line against three recruits.",
+        "onSuccess": {
+          "text": "The line holds."
+        },
+        "onFailure": {
+          "text": "The line breaks."
+        }
+      },
+      {
+        "id": "s2",
+        "name": "Read the Field",
+        "label": "Read the Field",
+        "attribute": "perception",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Where will the enemy come from?",
+        "onSuccess": {
+          "text": "{Leader} calls it before Holt does."
+        },
+        "onFailure": {
+          "text": "Wrong flank."
+        }
+      },
+      {
+        "id": "s3",
+        "name": "Command",
+        "label": "Command",
+        "attribute": "charisma",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Lead the recruits in a charge.",
+        "onSuccess": {
+          "text": "The recruits follow as one."
+        },
+        "onFailure": {
+          "text": "The recruits scatter."
+        }
+      },
+      {
+        "id": "s4",
+        "name": "Last Bout",
+        "label": "Last Bout",
+        "attribute": "strength",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "One bout against Holt himself.",
+        "onSuccess": {
+          "text": "Holt goes down, and laughs."
+        },
+        "onFailure": {
+          "text": "Holt doesn't go down."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "Holt shakes {leader}'s hand in front of the whole guild. \"Thirty years. Nobody's done it clean.\" He pays out the purse he keeps for it.",
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 2
+        },
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": 30
+        },
+        {
+          "type": "reputation",
+          "faction": "greenwood_village",
+          "amount": 150
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "\"Close,\" Holt says. \"Next season.\"",
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 0.5
+        },
+        {
+          "type": "addBuff",
+          "buff": "dazed",
+          "party": false
+        }
+      ]
+    }
+  },
+  {
+    "id": "tg_knights_visit",
+    "type": "story",
+    "icon": "🛡️",
+    "text": "A knight of the King's Guard has stopped on the green to water her horse. She looks the recruits over and offers a bout to anyone brave enough.",
+    "choices": [
+      {
+        "label": "Take the bout",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 1,
+                "text": "A clean touch on the knight's shoulder. She laughs, and gives {leader} her spare dagger as a forfeit.",
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "uncommon_gear"
+                  },
+                  {
+                    "type": "reputation",
+                    "faction": "greenwood_village",
+                    "amount": 100
+                  }
+                ]
+              },
+              {
+                "weight": 2,
+                "text": "The knight's blade taps {leader}'s helm three times before {leader} sees it move.",
+                "effects": [
+                  {
+                    "type": "addBuff",
+                    "buff": "dazed",
+                    "party": false
+                  },
+                  {
+                    "type": "giveXp",
+                    "scale": 0.6
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Ask about the King's Road",
+        "text": "She talks about the valley and its roads.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tg_post_hole_cache",
+    "type": "story",
+    "icon": "⛏️",
+    "text": "Digging a new post for the archery butts, the recruits' spade strikes iron: an old militia strongbox, buried and forgotten.",
+    "choices": [
+      {
+        "label": "Open it with the recruits",
+        "text": "Old pay, never collected, and a fine piece of gear. Holt says the dead don't need it.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 40
+          },
+          {
+            "type": "rollLoot",
+            "table": "uncommon_gear"
+          }
+        ]
+      },
+      {
+        "label": "Hand it to Holt",
+        "text": "Holt opens it in front of the recruits and splits the pay among them. The guild won't forget.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "greenwood_village",
+            "amount": 200
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tg_wolf_on_green",
+    "type": "battle",
+    "icon": "🐺",
+    "text": "A grey wolf has followed the smell of the cookhouse onto the green, and its pack is behind it. The recruits are up the fence.",
+    "mobTable": [
+      "wolf_pack"
+    ],
+    "threatFactor": 1.5,
+    "onVictory": [
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 25
+      },
+      {
+        "type": "reputation",
+        "faction": "greenwood_village",
+        "amount": 80
+      }
+    ]
+  },
+  {
+    "id": "tg_holts_medal",
+    "type": "story",
+    "icon": "🏅",
+    "text": "Holt sits alone on the bench at dusk, turning a medal over in his fingers. It's the first time anyone has seen him still.",
+    "choices": [
+      {
+        "label": "Sit with him",
+        "text": "He tells the story of the medal: a bridge, a night, eleven friends. At the end he squeezes {leader}'s shoulder. \"Look after your own. That's all of it.\"",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "greenwood_village",
+            "amount": 120
+          },
+          {
+            "type": "addBuff",
+            "buff": "rallied",
+            "party": true
+          }
+        ]
+      },
+      {
+        "label": "Leave him be"
+      }
+    ]
+  },
+  {
+    "id": "cave_rat_nest",
+    "type": "battle",
+    "icon": "🐀",
+    "text": "A nest of rats in the cave's food store, fat on stolen grain and not inclined to share.",
+    "mobTable": [
+      "rat_pack"
+    ],
+    "provoked": true
+  },
+  {
+    "id": "cave_drip_slime",
+    "type": "battle",
+    "icon": "🫧",
+    "text": "The drip from the cave roof has been feeding something in the dark. It slides down the wall towards {party}'s torchlight.",
+    "mobTable": [
+      "oozes"
+    ],
+    "provoked": true
+  },
+  {
+    "id": "cave_spore_grotto",
+    "type": "battle",
+    "icon": "🍄",
+    "text": "A side grotto choked with pale fungus. The fungus breathes out, and stands up.",
+    "mobTable": [
+      "living_plants"
+    ],
+    "provoked": true
+  },
+  {
+    "id": "cave_weapon_rack",
+    "type": "story",
+    "icon": "🗡️",
+    "text": "A Thornfang weapons rack, half empty. The bandits took the best, but not all of it.",
+    "choices": [
+      {
+        "label": "Take something",
+        "text": "A blade the bandits won't miss until they need it.",
+        "effects": [
+          {
+            "type": "rollLoot",
+            "table": "common_gear"
+          }
+        ]
+      },
+      {
+        "label": "Break the rest",
+        "text": "Snapped spears and bent swords: fewer for the next raid.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "greenwood_village",
+            "amount": 15
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cave_stolen_grain",
+    "type": "story",
+    "icon": "🌾",
+    "text": "Sacks of grain with Greenwood farm marks, stolen in the last raid.",
+    "choices": [
+      {
+        "label": "Chalk them for the village",
+        "text": "{Leader} marks every sack. The village will send a cart.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "greenwood_village",
+            "amount": 25
+          }
+        ]
+      },
+      {
+        "label": "Sell a sack on the quiet",
+        "text": "A few coins from a fence in the Flagon. Nobody needs to know.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 6
+          },
+          {
+            "type": "reputation",
+            "faction": "greenwood_village",
+            "amount": -5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cave_banked_fire",
+    "type": "story",
+    "icon": "🔥",
+    "text": "A bandit cookfire, banked with ash. The duty roster for the week is pinned to a post beside it.",
+    "choices": [
+      {
+        "label": "Warm up",
+        "text": "Warm hands at last.",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "warmed_up",
+            "party": true
+          }
+        ]
+      },
+      {
+        "label": "Read the roster",
+        "text": "Who's on watch, when. Useful.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cave_narrow_squeeze",
+    "type": "storyChallenge",
+    "name": "The Narrow Squeeze",
+    "icon": "🕳️",
+    "text": "A crack in the rock, just wide enough to squeeze through. Something glints on the other side.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s0",
+        "name": "Squeeze Through",
+        "label": "Squeeze Through",
+        "attribute": "agility",
+        "difficulty": "easy",
+        "who": "choose",
+        "text": "Breathe out and push.",
+        "onSuccess": {
+          "text": "Through."
+        },
+        "onFailure": {
+          "text": "Stuck, briefly."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "A bandit's hidden purse, tucked in the crack.",
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": 6
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "{Leader} backs out with a scraped shoulder.",
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            1,
+            3
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "cave_drunk_guard",
+    "type": "story",
+    "icon": "🍶",
+    "text": "A Thornfang guard snoring against a barrel, an empty jug in his lap and his purse in plain sight.",
+    "choices": [
+      {
+        "label": "Tie him up for the village",
+        "text": "Trussed like a goose. Sergeant Holt will collect him.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "greenwood_village",
+            "amount": 50
+          },
+          {
+            "type": "reputation",
+            "faction": "thornfang_bandits",
+            "amount": -20
+          }
+        ]
+      },
+      {
+        "label": "Lift his purse",
+        "text": "He doesn't stir.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 15
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cave_fezzin_letters",
+    "type": "story",
+    "icon": "📜",
+    "text": "A bundle of letters in Fezzin's spidery hand, tied with string, hidden behind a loose stone.",
+    "choices": [
+      {
+        "label": "Read them",
+        "text": "Gossip, grudges and a rough map of the Thornfang's hideouts.",
+        "effects": [
+          {
+            "type": "rollLoot",
+            "table": "thornfang_map_fragments"
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Take them to the guild hall",
+        "text": "The guild captain will want these.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "greenwood_village",
+            "amount": 60
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cave_miners_grave",
+    "type": "battle",
+    "icon": "💀",
+    "text": "The bandits dug into an old miner's grave while widening a tunnel. Whatever they woke has been waiting for the next person to come past.",
+    "mobTable": [
+      "restless_dead"
+    ],
+    "provoked": true
+  },
+  {
+    "id": "cave_fezzin_stash",
+    "type": "storyChallenge",
+    "name": "Fezzin's Stash",
+    "icon": "💰",
+    "text": "Behind a false wall, Fezzin keeps the take he doesn't share. The wall is trapped, the lock is good, and the guards are close.",
+    "goal": {
+      "successes": 3,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s0",
+        "name": "Find the Catch",
+        "label": "Find the Catch",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "There's a seam in the rock.",
+        "onSuccess": {
+          "text": "Click."
+        },
+        "onFailure": {
+          "text": "Just rock."
+        }
+      },
+      {
+        "id": "s1",
+        "name": "Disarm the Trap",
+        "label": "Disarm the Trap",
+        "attribute": "dexterity",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "A tripwire, and a jar of something.",
+        "onSuccess": {
+          "text": "Disarmed."
+        },
+        "onFailure": {
+          "text": "The jar wobbles."
+        }
+      },
+      {
+        "id": "s2",
+        "name": "Pick the Lock",
+        "label": "Pick the Lock",
+        "attribute": "dexterity",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "A good lock, oiled.",
+        "onSuccess": {
+          "text": "Open."
+        },
+        "onFailure": {
+          "text": "The pick slips."
+        }
+      },
+      {
+        "id": "s3",
+        "name": "Stay Quiet",
+        "label": "Stay Quiet",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Guards are passing.",
+        "onSuccess": {
+          "text": "They pass by."
+        },
+        "onFailure": {
+          "text": "A guard stops and listens."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "Fezzin's private take: coin, and the pick of the gang's contraband.",
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": 40
+        },
+        {
+          "type": "rollLoot",
+          "table": "thornfang_contraband"
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "The jar breaks. Choking smoke, and running feet.",
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            4,
+            10
+          ],
+          "damageType": "poison"
+        },
+        {
+          "type": "addBuff",
+          "buff": "poisoned",
+          "party": false
+        }
+      ]
+    }
+  },
+  {
+    "id": "cave_ransomed_son",
+    "type": "story",
+    "icon": "⛓️",
+    "text": "A young man in a fine torn coat is chained in a side cave: a Kedric merchant's son, held for ransom these three weeks.",
+    "choices": [
+      {
+        "label": "Free him",
+        "text": "He kisses {leader}'s hand and swears his father will hear of it. On the way out he presses his signet ring on {leader}.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "greenwood_village",
+            "amount": 200
+          },
+          {
+            "type": "rollLoot",
+            "table": "curious_trinkets"
+          }
+        ]
+      },
+      {
+        "label": "Leave him for the ransom"
+      }
+    ]
+  },
+  {
+    "id": "cave_black_lake",
+    "type": "story",
+    "icon": "🌑",
+    "text": "A still black lake deep in the cave, and on a rock in the middle something pale glows: a lantern, still lit after who knows how long.",
+    "choices": [
+      {
+        "label": "Swim out",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 1,
+                "text": "Freezing, but the lantern was sitting on a dead smuggler's hoard.",
+                "effects": [
+                  {
+                    "type": "giveItem",
+                    "item": "gold",
+                    "count": 30
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "rare_treasures"
+                  },
+                  {
+                    "type": "addBuff",
+                    "buff": "chilled",
+                    "party": true
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "The water is colder than death. {Leader} turns back halfway, shaking.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      4,
+                      10
+                    ],
+                    "damageType": "frost"
+                  },
+                  {
+                    "type": "addBuff",
+                    "buff": "chilled",
+                    "party": true
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave it"
+      }
+    ]
+  },
+  {
+    "id": "cave_captains_cellar",
+    "type": "story",
+    "icon": "🍷",
+    "text": "The captain's private cellar: a dozen bottles of fine Kedric red, stolen from a merchant's cart.",
+    "choices": [
+      {
+        "label": "Drink a bottle",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 2,
+                "text": "Very fine. Fortune feels close.",
+                "effects": [
+                  {
+                    "type": "addBuff",
+                    "buff": "lucky",
+                    "party": true
+                  },
+                  {
+                    "type": "heal",
+                    "fraction": 0.5
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "Not all of it was wine.",
+                "effects": [
+                  {
+                    "type": "addBuff",
+                    "buff": "poisoned",
+                    "party": false
+                  },
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      2,
+                      6
+                    ],
+                    "damageType": "poison"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Carry the bottles out to sell",
+        "text": "A fence in Kedric pays well for good wine and asks nothing.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 35
+          },
+          {
+            "type": "spendTu",
+            "amount": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cem_rattling_bones",
+    "type": "battle",
+    "icon": "💀",
+    "text": "A grave heaves, and a skeleton pulls itself up out of the earth by the headstone, jaw clacking.",
+    "mobTable": [
+      "skeletons"
+    ]
+  },
+  {
+    "id": "cem_grave_eaters",
+    "type": "battle",
+    "icon": "🧟",
+    "text": "Something is crouched over an open grave, eating. It looks up.",
+    "mobTable": [
+      "ghouls_and_corpses"
+    ]
+  },
+  {
+    "id": "cem_body_snatchers",
+    "type": "battle",
+    "icon": "⚰️",
+    "text": "Lanterns among the graves, and men with spades and a handcart. Body snatchers, and they don't want witnesses.",
+    "mobTable": [
+      "grave_robbers"
+    ]
+  },
+  {
+    "id": "cem_ossuary_rats",
+    "type": "battle",
+    "icon": "🐀",
+    "text": "The chapel's ossuary is crawling: rats the size of cats, living fat among the bones.",
+    "mobTable": [
+      "rat_pack"
+    ],
+    "provoked": true
+  },
+  {
+    "id": "cem_grave_wolves",
+    "type": "battle",
+    "icon": "🐺",
+    "text": "Starving wolves are digging at a fresh grave, and they turn on {party} rather than give up the meal.",
+    "mobTable": [
+      "starving_wolves"
+    ]
+  },
+  {
+    "id": "cem_grave_flowers",
+    "type": "story",
+    "icon": "🌸",
+    "text": "Pale grave flowers grow thick over the oldest plots, the kind herbwives pay for.",
+    "choices": [
+      {
+        "label": "Gather them",
+        "text": "{Party} picks carefully between the stones.",
+        "effects": [
+          {
+            "type": "rollLoot",
+            "table": "graveyard_herbs"
+          }
+        ]
+      },
+      {
+        "label": "Leave the dead their flowers"
+      }
+    ]
+  },
+  {
+    "id": "cem_toppled_stone",
+    "type": "story",
+    "icon": "🪦",
+    "text": "A headstone has toppled face-down into the grass.",
+    "choices": [
+      {
+        "label": "Set it upright",
+        "text": "The name is still readable: a Greenwood woodcutter, a hundred years dead. Someone in the village will be glad.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "greenwood_village",
+            "amount": 15
+          }
+        ]
+      },
+      {
+        "label": "Read the old graves around it",
+        "text": "Names, dates, and a history of the village in stone.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cem_mourner",
+    "type": "story",
+    "icon": "🖤",
+    "text": "A widow kneels at a new grave, talking quietly to her husband as if he were in the next room.",
+    "choices": [
+      {
+        "label": "Sit with her a while",
+        "text": "She tells {party} about him. At the end she manages a smile.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "greenwood_village",
+            "amount": 25
+          }
+        ]
+      },
+      {
+        "label": "Leave her in peace"
+      }
+    ]
+  },
+  {
+    "id": "cem_chapel_candles",
+    "type": "story",
+    "icon": "🕯️",
+    "text": "Inside the roofless chapel, a rack of stubby candles and a box for coppers. A few still burn.",
+    "choices": [
+      {
+        "label": "Light a candle (1 gold)",
+        "text": "{Leader} lights one for the Greenwood's dead. The chapel feels a little warmer.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 1,
+            "quiet": true
+          },
+          {
+            "type": "addBuff",
+            "buff": "pilgrims_blessing",
+            "party": true
+          }
+        ],
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "cem_open_grave",
+    "type": "story",
+    "icon": "🕳️",
+    "text": "An open grave, the coffin smashed and empty. Something in the dirt at the bottom catches the light.",
+    "choices": [
+      {
+        "label": "Climb down and search",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "text": "Grave goods the robbers dropped.",
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "cemetery_dig"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "The side of the grave caves in on {leader}.",
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "cemetery_dig"
+                  },
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      1,
+                      4
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave it"
+      }
+    ]
+  },
+  {
+    "id": "cem_crow_council",
+    "type": "story",
+    "icon": "🐦‍⬛",
+    "text": "A dozen crows on a dozen headstones, all watching the same patch of ground.",
+    "choices": [
+      {
+        "label": "Look where they're looking",
+        "text": "A dead traveller's purse, half buried.",
+        "effects": [
+          {
+            "type": "rollLoot",
+            "table": "coin_purse"
+          }
+        ]
+      },
+      {
+        "label": "Scatter them",
+        "text": "A black cloud and a great deal of complaint.",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "rallied",
+            "party": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cem_bent_fence",
+    "type": "storyChallenge",
+    "name": "The Old Railings",
+    "icon": "🪝",
+    "text": "The rusted railings round the old plots have bent shut over the gate. Beyond, the oldest graves still have their grave goods.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s0",
+        "name": "Bend the Bars",
+        "label": "Bend the Bars",
+        "attribute": "strength",
+        "difficulty": "easy",
+        "who": "choose",
+        "text": "Rust flakes and iron groans.",
+        "onSuccess": {
+          "text": "Wide enough."
+        },
+        "onFailure": {
+          "text": "The bars hold."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "Among the old plots: coins left on the eyes of the dead, long ago.",
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": 6
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "{Leader} scrapes a hand on the rust.",
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            1,
+            3
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "cem_mist_bank",
+    "type": "story",
+    "icon": "🌫️",
+    "text": "The ground mist rises without warning, thick as wool. {Party} can't see the next headstone.",
+    "choices": [
+      {
+        "label": "Wait for it to clear",
+        "text": "Huddled together until the mist thins.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Push on through",
+        "text": "Cold to the bone, but through.",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "chilled",
+            "party": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cem_sextons_shed",
+    "type": "story",
+    "icon": "🏚️",
+    "text": "The sexton's shed, empty since the old sexton died. His tools still hang on their pegs.",
+    "choices": [
+      {
+        "label": "Search the shed",
+        "text": "Among the spades: a few things he'd put by.",
+        "effects": [
+          {
+            "type": "rollLoot",
+            "table": "common_gear"
+          }
+        ]
+      },
+      {
+        "label": "Leave it"
+      }
+    ]
+  },
+  {
+    "id": "cem_fallen_bell",
+    "type": "story",
+    "icon": "🔔",
+    "text": "The chapel bell lies cracked in the grass where it fell, its rope still tied to the clapper.",
+    "choices": [
+      {
+        "label": "Ring it",
+        "text": "A dull, cracked clang rolls across the graves, and the earth answers.",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "cemetery_undead"
+          }
+        ]
+      },
+      {
+        "label": "Leave it silent"
+      }
+    ]
+  },
+  {
+    "id": "cem_gravestone_rubbing",
+    "type": "story",
+    "icon": "📜",
+    "text": "A gravestone carved with a map of the Greenwood as it was two hundred years ago, the village a tiny square.",
+    "choices": [
+      {
+        "label": "Study the map",
+        "text": "Old paths, and where they ran.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "cem_lost_dog",
+    "type": "story",
+    "icon": "🐕",
+    "text": "A thin hound lies on a grave, guarding it. It thumps its tail at {party} but won't leave.",
+    "choices": [
+      {
+        "label": "Share some food",
+        "text": "It eats, licks {leader}'s hand, and lies back down. A friend for the day.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "greenwood_village",
+            "amount": 10
+          },
+          {
+            "type": "addBuff",
+            "buff": "rallied",
+            "party": true
+          }
+        ]
+      },
+      {
+        "label": "Leave it"
+      }
+    ]
+  },
+  {
+    "id": "cem_wild_apples",
+    "type": "story",
+    "icon": "🍎",
+    "text": "An old apple tree grows in the middle of the cemetery, heavy with fruit nobody dares pick.",
+    "choices": [
+      {
+        "label": "Pick some",
+        "text": "Sweet and sharp. Nothing bad happens, this time.",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "well_fed",
+            "party": true
+          }
+        ]
+      },
+      {
+        "label": "Leave them"
+      }
+    ]
+  },
+  {
+    "id": "cem_carrion_beetles",
+    "type": "battle",
+    "icon": "🪲",
+    "text": "The ground between the graves is moving: carrion beetles, a carpet of them, and something bigger underneath.",
+    "mobTable": [
+      "crawling_insects"
+    ],
+    "provoked": true
+  },
+  {
+    "id": "cem_wailing_woman",
+    "type": "battle",
+    "icon": "👻",
+    "text": "A grey woman drifts between the stones, wailing for a child. When she sees {party}, the wail becomes a scream.",
+    "mobTable": [
+      "wailing_spirits"
+    ]
+  },
+  {
+    "id": "cem_lost_soul",
+    "type": "story",
+    "icon": "👤",
+    "text": "A faint, confused ghost of an old man keeps walking the same row of graves. \"I can't find mine,\" he says. \"I had a name once.\"",
+    "choices": [
+      {
+        "label": "Help him find his grave",
+        "text": "Row by row, stone by stone, until he stops by a mossy one and smiles, and is gone.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.6
+          },
+          {
+            "type": "reputation",
+            "faction": "greenwood_village",
+            "amount": 60
+          }
+        ]
+      },
+      {
+        "label": "Leave him walking"
+      }
+    ]
+  },
+  {
+    "id": "cem_family_crypt",
+    "type": "storyChallenge",
+    "name": "The Ashgrove Crypt",
+    "icon": "🏛️",
+    "text": "A family crypt, its door sealed with a rusted lock and a stone that hasn't moved in fifty years.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s0",
+        "name": "Shift the Stone",
+        "label": "Shift the Stone",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Put a shoulder to it.",
+        "onSuccess": {
+          "text": "It grinds aside."
+        },
+        "onFailure": {
+          "text": "It won't move."
+        }
+      },
+      {
+        "id": "s1",
+        "name": "Pick the Lock",
+        "label": "Pick the Lock",
+        "attribute": "dexterity",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Old iron, rusted.",
+        "onSuccess": {
+          "text": "Open."
+        },
+        "onFailure": {
+          "text": "The pick sticks."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "Inside: the old family's grave goods, untouched.",
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": 15
+        },
+        {
+          "type": "rollLoot",
+          "table": "cemetery_dig"
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "The crypt keeps its secrets.",
+      "effects": []
+    }
+  },
+  {
+    "id": "cem_robbers_cache",
+    "type": "story",
+    "icon": "🧰",
+    "text": "A sack hidden under a slab: grave goods, and a body snatcher's tools.",
+    "choices": [
+      {
+        "label": "Keep what's in it",
+        "text": "Grave goods, but the dead aren't using them.",
+        "effects": [
+          {
+            "type": "rollLoot",
+            "table": "uncommon_gear"
+          },
+          {
+            "type": "reputation",
+            "faction": "greenwood_village",
+            "amount": -10
+          }
+        ]
+      },
+      {
+        "label": "Give it to Father Komen",
+        "text": "Komen will see it all reburied, and he'll remember.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "greenwood_village",
+            "amount": 70
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cem_komen_vigil",
+    "type": "story",
+    "icon": "🙏",
+    "text": "Father Komen is keeping vigil among the graves with a lantern and a book of prayers.",
+    "choices": [
+      {
+        "label": "Keep vigil with him",
+        "text": "A long, quiet night of prayers. Komen blesses each of {party} at dawn.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "greenwood_village",
+            "amount": 60
+          },
+          {
+            "type": "addBuff",
+            "buff": "pilgrims_blessing",
+            "party": true
+          }
+        ]
+      },
+      {
+        "label": "Leave him to it"
+      }
+    ]
+  },
+  {
+    "id": "cem_riddle_epitaph",
+    "type": "storyChallenge",
+    "name": "The Riddling Epitaph",
+    "icon": "🗿",
+    "text": "A tomb with a riddle for an epitaph: \"What I was, I am; what I had, I hid; look where I look.\" The statue on top gazes at an urn.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s0",
+        "name": "Work It Out",
+        "label": "Work It Out",
+        "attribute": "intelligence",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Look where the statue looks.",
+        "onSuccess": {
+          "text": "The urn."
+        },
+        "onFailure": {
+          "text": "The statue."
+        }
+      },
+      {
+        "id": "s1",
+        "name": "Open the Urn",
+        "label": "Open the Urn",
+        "attribute": "dexterity",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Carefully.",
+        "onSuccess": {
+          "text": "The lid lifts."
+        },
+        "onFailure": {
+          "text": "The lid cracks."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "Under the ashes, a pouch of old coins.",
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": 15
+        },
+        {
+          "type": "giveXp",
+          "scale": 0.5
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "Only ashes.",
+      "effects": []
+    }
+  },
+  {
+    "id": "cem_chapel_owl",
+    "type": "battle",
+    "icon": "🦉",
+    "text": "An owl as big as a child has made its nest in the chapel rafters, and it takes {party}'s lantern for a rival.",
+    "mobTable": [
+      "forest_raptors"
+    ],
+    "provoked": true
+  },
+  {
+    "id": "cem_will_o_wisp",
+    "type": "story",
+    "icon": "✨",
+    "text": "A pale light bobs between the graves, beckoning.",
+    "choices": [
+      {
+        "label": "Follow it",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 1,
+                "text": "It leads to a forgotten grave and fades over it. Something is buried shallow there.",
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "cemetery_dig"
+                  },
+                  {
+                    "type": "giveItem",
+                    "item": "gold",
+                    "count": 10
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "It leads into a sunken, flooded grave, and goes out.",
+                "effects": [
+                  {
+                    "type": "addBuff",
+                    "buff": "soaked",
+                    "party": true
+                  },
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      1,
+                      4
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Ignore it"
+      }
+    ]
+  },
+  {
+    "id": "cem_digging_hound",
+    "type": "story",
+    "icon": "🐶",
+    "text": "A farm dog is digging furiously at an old grave, tail going like a flag.",
+    "choices": [
+      {
+        "label": "Call it off",
+        "text": "The dog's owner thanks {party} for sparing the family's grandfather.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "greenwood_village",
+            "amount": 40
+          }
+        ]
+      },
+      {
+        "label": "Let it dig",
+        "text": "The dog turns up a rusted box, and runs off with a bone.",
+        "effects": [
+          {
+            "type": "rollLoot",
+            "table": "cemetery_dig"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cem_knights_tomb",
+    "type": "storyChallenge",
+    "name": "The Knight's Tomb",
+    "icon": "⚔️",
+    "text": "Under the chapel floor, a stair leads down to the tomb of a knight who held the Greenwood against the first Thornfang. The door is sealed, and the dead guard it.",
+    "goal": {
+      "successes": 4,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s0",
+        "name": "Find the Stair",
+        "label": "Find the Stair",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "A draught from under the altar.",
+        "onSuccess": {
+          "text": "A trapdoor."
+        },
+        "onFailure": {
+          "text": "Only stone."
+        }
+      },
+      {
+        "id": "s1",
+        "name": "Break the Seal",
+        "label": "Break the Seal",
+        "attribute": "strength",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "An old wax seal and an iron bar.",
+        "onSuccess": {
+          "text": "The seal splits."
+        },
+        "onFailure": {
+          "text": "It holds."
+        }
+      },
+      {
+        "id": "s2",
+        "name": "Pass the Guardians",
+        "label": "Pass the Guardians",
+        "attribute": "agility",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Stone knights line the passage, swords raised.",
+        "onSuccess": {
+          "text": "Past without a sound."
+        },
+        "onFailure": {
+          "text": "A stone sword falls."
+        }
+      },
+      {
+        "id": "s3",
+        "name": "Speak the Words",
+        "label": "Speak the Words",
+        "attribute": "wisdom",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Words carved over the tomb door.",
+        "onSuccess": {
+          "text": "The door opens."
+        },
+        "onFailure": {
+          "text": "The door stays shut."
+        }
+      },
+      {
+        "id": "s4",
+        "name": "Take Only What's Offered",
+        "label": "Take Only What's Offered",
+        "attribute": "wisdom",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "His sword, his shield, his gold.",
+        "onSuccess": {
+          "text": "The right choice."
+        },
+        "onFailure": {
+          "text": "A greedy hand."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The knight's own offering to whoever came after: his purse, and a piece of his gear.",
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": 40
+        },
+        {
+          "type": "rollLoot",
+          "table": "greenwood_finds_gear"
+        },
+        {
+          "type": "rollLoot",
+          "table": "rare_treasures"
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "Stone grinds, and the dead knight's guards turn their heads. {Party} gets out with bruises.",
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            4,
+            10
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "cem_chapel_reliquary",
+    "type": "story",
+    "icon": "⛪",
+    "text": "A loose flagstone under the chapel altar hides a reliquary: a silver box, and the finger bone of some forgotten saint.",
+    "choices": [
+      {
+        "label": "Take the silver",
+        "text": "Silver is silver.",
+        "effects": [
+          {
+            "type": "rollLoot",
+            "table": "rare_treasures"
+          },
+          {
+            "type": "addBuff",
+            "buff": "unlucky",
+            "party": true
+          },
+          {
+            "type": "reputation",
+            "faction": "greenwood_village",
+            "amount": -50
+          }
+        ]
+      },
+      {
+        "label": "Take it to Father Komen",
+        "text": "Komen weeps. He had heard of the relic all his life. The whole village will hear of it.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "greenwood_village",
+            "amount": 250
+          },
+          {
+            "type": "addBuff",
+            "buff": "pilgrims_blessing",
+            "party": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cem_dead_watch",
+    "type": "battle",
+    "icon": "🪖",
+    "text": "The old Dead Watch rises at midnight: a captain and his men, still keeping the cemetery against intruders after two hundred years.",
+    "mobTable": [
+      "restless_dead"
+    ],
+    "threatFactor": 2,
+    "onVictory": [
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 30
+      },
+      {
+        "type": "rollLoot",
+        "table": "greenwood_finds_gear"
+      }
+    ]
+  },
+  {
+    "id": "cem_moonlit_dance",
+    "type": "story",
+    "icon": "🌕",
+    "text": "Under the full moon, the dead are dancing between the stones: pale figures in their grave clothes, to music no one living plays.",
+    "choices": [
+      {
+        "label": "Join the dance",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 1,
+                "text": "A dance with a laughing dead girl, and at the end she slips something into {leader}'s hand.",
+                "effects": [
+                  {
+                    "type": "addBuff",
+                    "buff": "lucky",
+                    "party": true
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "spirit_essences"
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "curious_trinkets"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "Cold hands, colder feet. {Party} wakes at dawn on the grass, aching.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      4,
+                      10
+                    ],
+                    "damageType": "frost"
+                  },
+                  {
+                    "type": "addBuff",
+                    "buff": "chilled",
+                    "party": true
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Watch from the gate",
+        "text": "A thing few living people have seen.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cem_sextons_ledger",
+    "type": "story",
+    "icon": "📒",
+    "text": "The old sexton's ledger, in his shed under a loose board: every burial for fifty years, and one entry in red ink. \"Buried with his gold. God forgive us.\"",
+    "choices": [
+      {
+        "label": "Dig where the ledger says",
+        "text": "The miser was buried with his gold, exactly as written.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 45
+          },
+          {
+            "type": "rollLoot",
+            "table": "greenwood_finds_gear"
+          }
+        ]
+      },
+      {
+        "label": "Leave the miser his gold"
+      }
+    ]
+  },
+  {
+    "id": "gw_runaway_recruit",
+    "type": "story",
+    "icon": "🏃",
+    "text": "Huddled under a fallen oak, shivering and red-eyed: Piers, the runaway recruit.",
+    "choices": [
+      {
+        "label": "Talk him round",
+        "text": "{Leader} sits with him a long while and tells him about the first time {leader} was afraid. In the end, Piers stands up. \"All right. All right, I'll go back.\"",
+        "effects": [
+          {
+            "type": "questProgress",
+            "quest": "holt_runaway_recruit"
+          }
+        ]
+      },
+      {
+        "label": "Leave him a while longer"
+      }
+    ],
+    "conditions": [
+      {
+        "type": "questGoal",
+        "quest": "holt_runaway_recruit"
+      }
+    ]
+  },
+  {
+    "id": "gw_mara_cart",
+    "type": "storyChallenge",
+    "name": "Mara's Cart",
+    "icon": "🛒",
+    "text": "Mara's cart lies on its side in the ditch, one wheel off, the carter sitting on a sack with a twisted ankle. Boars have been at the grain.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s0",
+        "name": "Drive Off the Boars",
+        "label": "Drive Off the Boars",
+        "attribute": "strength",
+        "difficulty": "easy",
+        "who": "choose",
+        "text": "Shouts and a waved branch.",
+        "onSuccess": {
+          "text": "The boars bolt."
+        },
+        "onFailure": {
+          "text": "A boar stands its ground."
+        }
+      },
+      {
+        "id": "s1",
+        "name": "Right the Cart",
+        "label": "Right the Cart",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Shoulders to the bed.",
+        "onSuccess": {
+          "text": "Up on its wheels."
+        },
+        "onFailure": {
+          "text": "It slides back into the ditch."
+        }
+      },
+      {
+        "id": "s2",
+        "name": "Fix the Wheel",
+        "label": "Fix the Wheel",
+        "attribute": "intelligence",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "A pin, a wedge and some rope.",
+        "onSuccess": {
+          "text": "The wheel holds."
+        },
+        "onFailure": {
+          "text": "The pin snaps."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The cart creaks back onto the road with its carter aboard, and Mara's goods are moving again.",
+      "effects": [
+        {
+          "type": "questProgress",
+          "quest": "mara_late_cart"
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "Not yet. {Party} will have to try again.",
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            1,
+            3
+          ]
+        }
+      ]
+    },
+    "conditions": [
+      {
+        "type": "questGoal",
+        "quest": "mara_late_cart"
+      }
+    ]
+  },
+  {
+    "id": "cem_nameless_grave",
+    "type": "story",
+    "icon": "🪦",
+    "text": "A grave with a blank stone, its name worn away by two hundred winters. Moss fills where the letters were.",
+    "choices": [
+      {
+        "label": "Trace the letters and check the registers",
+        "text": "Under the moss, the shallow ghost of a name. {Leader} writes it down.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "questProgress",
+            "quest": "gurrin_nameless_graves"
+          }
+        ]
+      },
+      {
+        "label": "Leave it"
+      }
+    ],
+    "conditions": [
+      {
+        "type": "questGoal",
+        "quest": "gurrin_nameless_graves"
+      }
+    ]
+  }
+]

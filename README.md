@@ -290,7 +290,7 @@ An NPC with **`"teachesSkills"`** (`src/engine/skillTraining.js`; NPC editor →
   least one level in (class levels don't count as trained). The Prospector's Pebble, "of the Craftsman", Master
   Crafters and Bountiful Harvest work this way.
 
-**Greenwood Village's trainers** each have their own encounter (weight 1 each, so one turns up now and then):
+**Greenwood Village's trainers** each have their own encounter (uncommon, weight 4 each, so one turns up now and then):
 
 | Trainer | Teaches |
 |---|---|
@@ -1817,6 +1817,27 @@ usable only at the Woodcutters' Camp; taking the job opens the path there).
 **Woodcutters' Camp** (`woodcutters_camp`, Greenwood, found by exploring the forest): Foreman Ashgrove, and a
 Lumberjacking gathering point (`woodcutters_timber`: amber resin and living wood).
 
+## The Greenwood brought up to the zone guide
+
+The original Greenwood (level 1) now meets the zone construction guide. None of this needs an unlock.
+
+- **Five explorable areas, 30+ always-on encounters each:** the Greenwood Forest, Greenwood Village, the Training Ground,
+  Thornfang's Cave and, newly explorable, the **Woodland Cemetery**. Each list has 15 common (weight 16), 10 uncommon
+  (weight 4) and 5 rare (weight 1) encounters; the Cemetery has 18 common. The new ones (86 of them) are in
+  `content/encounters/greenwood_fill.json`: wasp nests, footpads, a fae wedding, Grandmother Oak, the village well, Holt's
+  masterclass, Fezzin's private stash, the Dead Watch, the Knight's Tomb and more. Rare ones pay 25–50 gold or a rare roll,
+  common ones a little gold, a buff or a common item. No two always-on fights in one area roll the same monster table.
+- **Story weights:** the conditional quest, state and event encounters in these areas were scaled up to match (about 2× the
+  always-on average), and so were the Greenwood zone states' encounter rows (×4).
+- **The Woodland Cemetery** keeps its arrival battle, now only when arriving from the Forest (`"from": ["forest"]`). Its room
+  objects (the Oldest Graves, and the event and Grey Blight objects) moved to a new non-explorable sub-location, **the Old
+  Chapel** (`cemetery_old_chapel`).
+- **Five more one-off quests** (`content/quests/greenwood_fill.json`): Timber for the Footbridge (Osric, 4 Ash Logs),
+  The Runaway Recruit (Sergeant Holt, find Piers in the Forest), Mara's Late Cart (Mara, a story challenge on the forest
+  road), Names for the Nameless (Gurrin, three nameless graves in the Cemetery) and Wolves at the Woodpile (Foreman
+  Ashgrove, 3 wolves).
+- The Faire wrestling bout no longer narrates in the second person.
+
 ## Late-game Greenwood: the city's storylines reach the forest
 
 Three forest encounters only appear once the party has **discovered all four city districts** (Palace, Docks, Slums
@@ -1851,7 +1872,7 @@ New content: monster `corpse_carter`, item `tribute_ledger`, quest `tribute_ledg
 
 ## Forest spirits (Greenwood Forest)
 
-`forest_spirits` is a battle in the Greenwood Forest (weight 2) built from the threat table, mixing:
+`forest_spirits` is a battle in the Greenwood Forest (common, weight 16) built from the `fey_folk` table. The treants below now come with the Strangling Briars fight (`living_plants`), so no two always-on Forest fights share a table. Its monsters:
 
 | Monster | Race / mob type | Level | Notes |
 |---|---|---|---|
