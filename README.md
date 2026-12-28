@@ -23,6 +23,25 @@ Your progress is kept in the browser, so you pick up where you left off. Use **N
 | `npm run dev`      | Play while you edit                                       |
 | `npm run validate` | Check all content for typos and broken links between ids  |
 | `npm run build`    | Validate, then build a finished game into `dist/`         |
+| `npm test`         | Play the game automatically and check nothing broke (about 40 seconds) |
+
+### Tests (`tests/`)
+
+`npm test` runs every `tests/*.test.mjs` file. They load the content and play the real game engine:
+- **`quests.test.mjs`** takes every quest, works each goal through whatever content advances it (an encounter, an
+  object, an NPC, a location's hook, a fight, a faction stat), and turns it in.
+- **`encounters.test.mjs`** plays every encounter through where it's found (fights, Story Challenges, scenes) and checks
+  nothing is left stuck open.
+- **`content.test.mjs`**: every quest can be started and turned in, every quest-starting item can be found, every
+  location can be reached.
+- **`greenwood.test.mjs`** (the Greenwood and The Wild Hunt) and **`features.test.mjs`** (Story Challenge ease, the
+  attribute draughts, Midnight at the King's bed once a game day, no "the" before named creatures in the combat log).
+
+The quest and encounter sweeps keep a **baseline** (`tests/baseline/`): the quests and encounters that worked last time
+(505 of 531 quests and all 3,554 encounters when it was recorded). Anything on that list that stops working fails the
+test, by name, with the reason. A few quests can't be finished by the automatic player yet (escorts, and goals that
+need a particular item in hand at a particular object); they're simply not on the list. When new content works,
+`npm test -- --update` records it. `npm test -- greenwood` runs only the files whose names contain "greenwood".
 
 ## Writing content: names and descriptions
 
