@@ -5,6 +5,7 @@
 // To add a new effect type, add an entry here (and to schemas/common.schema.json).
 // `refs` lists the content it points at, so the validator can catch typos.
 
+import { mountTrophy } from './trophies.js';
 import { connectionOpen, connectionsOf } from './travel.js';
 import { skyChart } from './drift.js';
 import { changeLight } from './light.js';
@@ -46,6 +47,11 @@ const me = (ctx) => ctx.pc ?? leaderOf(ctx.state); // story effects on "the hero
 const you = (ctx, youText, theyText) => theyText.replace('{name}', me(ctx).name); // everyone is named (third person)
 
 export const effectTypes = {
+  // The Trophy Wall (trophies.js): { "type": "mountTrophy", "item": "bloodmane_skull" }
+  mountTrophy: {
+    apply: (ctx, e) => mountTrophy(ctx, e.item),
+    refs: (e) => [['items', e.item]],
+  },
   text: {
     apply: (ctx, e) => ctx.log(e.text, e.style ?? 'narration'),
   },
@@ -714,6 +720,7 @@ export function describeEffects(db, effects = [], { state = null, quest = false 
       case 'setWaypoint': out.push({ text: 'Sets a waypoint here', tone: 'good' }); break;
       case 'giveMasterwork': out.push({ text: `Gain a Masterwork ${label(db.items?.[e.item], e.item)}`, icon: { kind: 'items', id: e.item }, tone: 'good' }); break;
       case 'giveItem': out.push({ text: `Gain ${label(db.items?.[e.item], e.item)}${times(e.count)}`, icon: { kind: 'items', id: e.item }, tone: 'good' }); break;
+      case 'mountTrophy': out.push({ text: `Mount ${label(db.items?.[e.item], e.item)} on the Trophy Wall`, icon: { kind: 'items', id: e.item }, tone: 'good' }); break;
       case 'takeItem': out.push({ text: `Lose ${label(db.items?.[e.item], e.item)}${times(e.count)}`, icon: { kind: 'items', id: e.item }, tone: 'bad' }); break;
       case 'rollLoot': out.push({ text: `Loot: ${label(db.lootTables?.[e.table], 'a random find')}${times(e.rolls)}`, tone: 'good' }); break;
       case 'giveXp': {

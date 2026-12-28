@@ -37,6 +37,8 @@ Your progress is kept in the browser, so you pick up where you left off. Use **N
 - **`content.test.mjs`**: every quest can be started and turned in, every quest-starting item can be found, every item
   a quest step needs in hand can be found (so handing it over in the quest test hides nothing), every location can be
   reached.
+- **`titles.test.mjs`**: titles earned, worn and shown (and the auction house dropping made-up ones), trophies
+  dropping, mounting and counting, and the wall's milestones and bonuses.
 - **`greenwood.test.mjs`** (the Greenwood and The Wild Hunt) and **`features.test.mjs`** (Story Challenge ease, the
   attribute draughts, Midnight at the King's bed once a game day, no "the" before named creatures in the combat log).
 
@@ -1131,7 +1133,23 @@ Nestor's people (`content/monsters/nestors_bandits.json`): Enforcer, Knife-Artis
     contracts need the `guild_rank_silver` / `guild_rank_gold` flags. Daily boards only pick quests whose conditions pass.
   - **Ranks**: Halvard offers **Silver Rank** at 8 contracts (Silver Guild Badge) and **Gold Rank** at 20 (Gold Guild
     Badge). These quests have no goals: accept and hand in. A quest's `goals` may now be an empty list.
-  - **Trophy Wall**: mount a Pristine Wolf Pelt, Heartwood Core, Lucky Fish or Greymaw Fang once each (+150 Guild, 30 gold).
+  - **Trophy Wall** (`"trophyWall": true`, trophies.js): 36 trophies, each mounted once with the `mountTrophy` effect (takes
+    the item, sets `trophy_<item>`, records a brass plate with the leader's name and title in `state.trophyPlates`).
+    Looking at the wall lists the plates, the count and the empty hooks by zone (a trophy item's `trophyZone`).
+    - **The four hunting trophies** (Pristine Wolf Pelt, Heartwood Core, Lucky Fish, Greymaw's Fang) as before: +150 Guild, 30 gold.
+    - **32 boss trophies** (`items/trophies.json`, item type `trophy`, tradeable): a 1-in-8 drop (`extraLoot` chance 0.125,
+      tables `trophy_drop_<item>`) from each zone's great bosses: the Pale Hart, Grumblebark, Grimbark, the Briar Queen,
+      the Antlered King and the First Huntsman (The Wild Hunt); Old Snapjaw, the Pale King, Saltbones; the Rat King;
+      Bloodmane, Brokkar, Ithnar, Verdigrax Ascendant; the Glass Wyrm, Mother of Storms, the Sphinx, Solithra Ascendant;
+      the Grey Stag, Old Gnarl, Ommoroth Unbound; the Glacier Drake, Isskara, the Hollow King; Ssarra, Vharzul, the
+      Unbound; the Thunderwing, the Sky Leviathan; the Crystal Wyrm, the Lightless Leviathan, the Worm Below.
+    - **Rewards by zone:** Greenwood and Isaborne +150 Guild and 30 gold; the Endless Dungeon, Kedric Valley and the
+      Saltreach +250 and 100; the Elderwild and the Boar's Teeth +400 and 250; the Hellscar, the Sundered Steppe and the
+      Underdeep +600 and 500.
+    - **Milestones** (achievements with titles): Trophy Hunter (the four hunting trophies: Giant Slayers), Big-Game
+      Hunter (10: talent Big-Game Hunters, +10% gold from bosses), Monster Hunter (20: Monster Hunters, +5% damage
+      against bosses), Master of the Hunt (30: Masters of the Hunt, 10% off at the Adventurers' Guild), Keeper of the
+      Wall (all 36: the Guildmaster's Medal, a unique trinket, +1 to every attribute).
 - **Merchant's Guild**: Guildmistress Odile sells the **Trading License** (60 gold). **Hannelore the Provisioner** (a
   Trade District stall) uses `priceFactions: ["merchants_guild"]` so Guild reputation lowers her prices, sells better
   stock at Friendly/Honored, and buys at 65% instead of 50% from a party holding the licence (`licensedSellRate`).
@@ -3794,10 +3812,24 @@ whole month).
 
 **Zone rule:** every new zone comes with 20–30 achievements (`zone` set) and 8–10 talents.
 
-There are 377 achievements:
-- **By rarity:** 22 common, 108 uncommon, 154 rare, 69 epic, 24 legendary.
-- **By category:** 149 combat, 74 story, 50 exploration, 45 crafting, 35 reputation, 24 character.
-- **By zone:** 144 general, and 13–36 in each zone.
+**Titles** (titles.js): short honours shown after the party leader's name, **Ash, Trophy Hunter**.
+- **From achievements:** an achievement's `title` field (65 carry one, from Paragon and Kingslayer to Huntmaster and
+  Keeper of the Wall). Earning it unlocks the title; saves that already have the achievement get it at once.
+- **From Champion standing:** reaching Champion with a faction unlocks "Champion of <faction>" ("Champion of the
+  Deepkin"). A faction whose own Champion achievement has a title gives that one instead (Merchant Prince, Hero of the
+  Greenwood, Company Man, Hero of the Front, Keeper of the Well). Factions reached are kept in `state.champions`, so a
+  title stays earned if the standing falls.
+- **Wearing one:** the 🎖️ Title picker on the Achievements screen (`state.title`; None is fine). It shows on the party
+  screen, room leaderboards, the auction house (seller and high bidder) and the Trophy Wall's plates.
+- **Keeping it honest:** `npm run validate` also writes `server/titles.json` (scripts/titles.mjs), the game's list of
+  titles. The auction house server (`setValidTitles`, auction.js) drops any title not on it.
+- **New bonus keys** for the wall's rewards (bonuses.js): `bossDamage` (more damage against bosses), `bossGold` (more
+  gold from bosses' loot) and `guildDiscount` (off the Adventurers' Guild's prices).
+
+There are 430 achievements:
+- **By rarity:** 24 common, 118 uncommon, 176 rare, 83 epic, 29 legendary.
+- **By category:** 159 combat, 105 story, 57 exploration, 45 crafting, 39 reputation, 25 character.
+- **By zone:** 150 general, and 13–36 in each zone.
 - **Built by** `/tmp/ach/build.py`. Its table re-rates the original 104.
 
 **Talents** (✨; `content/talents/*.json`) are party-wide bonuses: `bonuses`, `skillBonuses`, `trainedSkillBonuses` and `procs`. Every character and pet in the party gets each talent in the grid (`syncParty` stamps `member.talents`; they're read by `gearSheet`, `bonusSources` and `skillLevel`).

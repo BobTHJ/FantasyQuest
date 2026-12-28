@@ -22,6 +22,7 @@
 // Save data: state.shops = { npc id: { item id: number bought } } (for limited stock), and
 // state.shopDays = { npc id: { day: "2026-12-09", stock: { item id: count }, bought: { item id: count } } } (today's wares).
 
+import { partyBest } from './luck.js';
 import { checkAll } from './conditions.js';
 import { discover, label } from './effects.js';
 import { trimCharges } from './itemUse.js';
@@ -95,7 +96,8 @@ export const isSellable = (item) => Boolean(item) && !isCurrency(item) && item.t
 // A shop can also take other factions' standing into account: "priceFactions": ["merchants_guild"] (each multiplies).
 export function priceFactor(db, state, npc) {
   const factions = [npc?.faction, ...(npc?.shop?.priceFactions ?? [])].filter((f, i, a) => f && db.factions?.[f] && a.indexOf(f) === i);
-  return factions.reduce((m, f) => m * (PRICE_BY_RANK[rankOf(reputationOf(db, state, f)).id] ?? 1), 1) * statePriceFactor(db, state) * eventPriceFactor(db, state); // and the zone's state and events
+  const guild = npc?.faction === 'adventurers_guild' ? 1 - Math.min(0.5, partyBest(db, state, 'guildDiscount')) : 1; // "guildDiscount" bonus
+  return factions.reduce((m, f) => m * (PRICE_BY_RANK[rankOf(reputationOf(db, state, f)).id] ?? 1), 1) * statePriceFactor(db, state) * eventPriceFactor(db, state) * guild; // and the zone's state and events
 }
 
 /** The rate a shop buys at: its sellRate, or a better one with a licence: "licensedSellRate": { "item", "rate" }. */

@@ -67,6 +67,8 @@ import { burnLight, lightBand, lightHere, lightOf } from './light.js';
 import { lockOdds, pathfindingBonus, trackOdds } from './partySkills.js';
 import { ensurePortraits } from './portraits.js';
 import { repairQuests } from './quests.js';
+import { currentTitle, earnedTitles, setTitle, titledName } from './titles.js';
+import { trophyWallText } from './trophies.js';
 
 /** Basic discoveries: chance per Explore = Explores here since the last discovery ÷ this (398 ≈ 25 Explores on average). */
 const DISCOVERY_RAMP = 398;
@@ -249,7 +251,8 @@ export function createGame(db, initialState, { onChange } = {}) {
     discover(ctx, 'objects', objId, { quiet: true });
     ctx.log(`» ${label(obj, objId)}`, 'choice');
     ctx.log(obj.text ?? obj.description ?? `{Leader} looks over the ${label(obj, objId)}.`, 'narration', { kind: 'objects', id: objId });
-    if (obj.leaderboard) ctx.log(leaderboardText(obj.leaderboard, state, state.player?.name ?? 'The party'), 'narration');
+    if (obj.leaderboard) ctx.log(leaderboardText(obj.leaderboard, state, titledName(db, state)), 'narration');
+    if (obj.trophyWall) ctx.log(trophyWallText(db, state, obj), 'narration');
     openObjectScene(objId, from);
     commit();
   }
@@ -1752,6 +1755,15 @@ export function createGame(db, initialState, { onChange } = {}) {
     acceptQuest: accept,
     completeQuest: complete,
     abandonQuest: abandon,
+    // ---- Titles (titles.js) ----
+    /** The titles the party has earned: [{ id, title, from }]. */
+    titles: () => earnedTitles(db, state),
+    /** The title worn now (its text), or null. */
+    title: () => currentTitle(db, state),
+    /** Wear a title by its id (null: none). Returns an error, or null. */
+    setTitle: (id) => talentAction(() => setTitle(db, state, id)),
+    /** The leader's name with the title worn: "Ash, Trophy Hunter". */
+    titledName: (name) => titledName(db, state, name),
     activateTalent: (id) => talentAction(() => activateTalent(db, state, id)),
     deactivateTalent: (id) => talentAction(() => deactivateTalent(db, state, id)),
     swapTalent: (outId, inId) => talentAction(() => swapTalent(db, state, outId, inId)),

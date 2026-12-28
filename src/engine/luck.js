@@ -20,6 +20,12 @@ export function partyLuck(db, state) {
   return Math.max(0, ...pcs.map((pc) => luckOf(db, pc)));
 }
 
+/** The party's best value of a derived bonus (bossGold, guildDiscount…), among its living characters. */
+export function partyBest(db, state, key) {
+  const pcs = state.companions ? livingPcs(state) : [state.player];
+  return Math.max(0, ...pcs.map((pc) => Number(derive(playerSheet(db, pc))[key] ?? 0)));
+}
+
 /** Roll a loot call with luck; drops.lucky is set when luck gave the extra roll. */
 export function rollLucky(db, call, luck, state = null) {
   return rollLootCall(db, call, random, luck, state);

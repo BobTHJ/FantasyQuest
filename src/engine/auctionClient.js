@@ -14,7 +14,7 @@ export function createAuctionClient(game, storeOrPromise = null) {
     view: { loading: true, listings: [], mail: [], now: Date.now(), error: null, message: null },
     get kind() { return store?.kind ?? null; },
     get canWrite() { return Boolean(store?.canWrite); },
-    me: () => playerOf(game.state),
+    me: () => ({ ...playerOf(game.state), title: game.title?.() ?? undefined }), // the title worn (titles.js) shows on listings
     async open() {
       opening ??= Promise.resolve(storeOrPromise ?? openAuctionStore()).then((s) => { store = s; return s; });
       return opening;

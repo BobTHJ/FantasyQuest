@@ -52,6 +52,7 @@ import { ATTRIBUTES, creatureSheet, derive, MONSTER_RANKS, describeAttribute, fo
 import { xpProgress } from '../engine/combat/experience.js';
 import { createEditor } from '../admin/editor.js';
 import { contentBrowser } from '../admin/browser.js';
+import { withTitle } from '../engine/titles.js';
 import { closesAt, HOUSE_CUT, minBid, sellerShare, auctionables, goldOf, MAX_LISTINGS } from '../engine/auction.js';
 import { createAuctionClient } from '../engine/auctionClient.js';
 import { applyModifiers, MODIFIER_CHANCE, SECOND_MODIFIER_CHANCE, SHOP_MODIFIER_CHANCE } from '../engine/gearModifiers.js';
@@ -3212,9 +3213,9 @@ function auctionView(game, auction, view, close) {
     const it = auctionItem(db, l.item);
     return el('li', { class: 'entry-top' }, it.pic,
       el('div', { class: 'grow' },
-        el('div', { class: 'entry-name' }, it.name, el('span', { class: 'muted small-text' }, ` · from ${l.seller.name}`)),
+        el('div', { class: 'entry-name' }, it.name, el('span', { class: 'muted small-text' }, ` · from ${withTitle(l.seller.name, l.seller.title)}`)),
         el('div', { class: 'small-text' },
-          l.high ? [`Highest bid: `, money(l.high.amount), ` by ${l.high.pid === me ? 'the party' : l.high.name} · ${l.bids} bid${l.bids === 1 ? '' : 's'}`] : ['No bids yet · starts at ', money(l.startPrice)]),
+          l.high ? [`Highest bid: `, money(l.high.amount), ` by ${l.high.pid === me ? 'the party' : withTitle(l.high.name, l.high.title)} · ${l.bids} bid${l.bids === 1 ? '' : 's'}`] : ['No bids yet · starts at ', money(l.startPrice)]),
         el('div', { class: 'muted small-text' }, `The gavel falls in ${untilText(left(l))} unless someone bids.`),
         note, it.details),
       controls);
@@ -4014,6 +4015,7 @@ function partyPanel(g, edit, nav) {
       ? 'The party is at a Sanctuary: choose its leader here, and which characters and companions (with their pets) come along. Those left behind wait at Home, where PCs can run errands.'
       : 'The leader can be changed, and characters can join or leave the party, at any Sanctuary. Errands can be given from anywhere.'),
     el('p', { class: 'muted small-text' }, `👑 ${leader.name} leads the party: the story follows ${leader.name}, and checks that don't say who use ${leader.name}.`),
+    g.title() && el('p', { class: 'muted small-text' }, `🎖️ Known abroad as ${g.titledName()}. The title is chosen on the Achievements screen.`),
     el('h3', {}, 'In the party'),
     el('ul', { class: 'entries members' }, pcs.map((pc) => memberRow(g, pc, [
       pc === leader && el('span', { class: 'leader-badge', title: 'Party leader' }, '👑 Leader'),
@@ -4307,6 +4309,7 @@ function achievementsPanel(game, edit, nav) {
       el('div', {}, el('b', {}, `🏆 ${tot.earned} / ${tot.total}`), el('span', { class: 'muted' }, ' achievements earned')),
       el('div', {}, el('b', {}, `⭐ ${tot.points}`), el('span', { class: 'muted' }, ` / ${tot.maxPoints} points`)),
       el('div', { class: 'meter ach-meter' }, el('div', { class: 'fill', style: `width: ${tot.total ? Math.round((tot.earned / tot.total) * 100) : 0}%` }))),
+    titlePicker(game, nav),
     el('div', { class: 'tabs', role: 'tablist' }, tab('all', 'All'),
       Object.entries(ACH_CATEGORIES).map(([id, c]) => { const t = achievementTotals(db, state, id); return tab(id, `${c.icon} ${c.label} ${t.earned}/${t.total}`); })),
     achTab !== 'all' && el('p', { class: 'muted small-text' }, ACH_CATEGORIES[achTab]?.blurb),
@@ -4317,6 +4320,20 @@ function achievementsPanel(game, edit, nav) {
     ids.length ? el('ul', { class: 'entries ach-list' }, ids.map((id) => achievementRow(game, id, edit)))
       : el('p', { class: 'muted' }, achFilter === 'earned' ? 'None earned here yet.' : 'Nothing here.'),
   ];
+}
+
+// The title worn after the leader's name (titles.js): every earned title, or none.
+function titlePicker(game, nav) {
+  const titles = game.titles();
+  const worn = game.state.title ?? '';
+  return el('div', { class: 'ach-title-picker' },
+    el('label', {}, el('b', {}, '🎖️ Title '),
+      titles.length
+        ? el('select', { 'aria-label': 'Title', onchange: (e) => { game.setTitle(e.target.value || null); nav.refresh(); } },
+          el('option', { value: '', selected: !worn }, 'None'),
+          titles.map((t) => el('option', { value: t.id, selected: worn === t.id, title: `From ${t.from}` }, t.title)))
+        : el('span', { class: 'muted' }, 'None earned yet. Some achievements, and Champion standing with a faction, grant one.')),
+    el('span', { class: 'muted small-text' }, ` Shown as ${game.titledName()} on leaderboards, the auction house and the Trophy Wall.`));
 }
 
 function achievementRow(game, id, edit) {
@@ -4337,6 +4354,7 @@ function achievementRow(game, id, edit) {
         el('span', { class: 'muted small-text' }, ` ${cat?.icon ?? ''} ${cat?.label ?? a.category} · ⭐ ${achievementPoints(a)}`),
         earned && el('span', { class: 'ach-earned' }, ` ✔ Earned ${new Date(state.achievements[id].at ?? Date.now()).toLocaleDateString()}`)),
       el('div', { class: 'entry-desc' }, secret ? 'Keep exploring. Some things are only found by those who look.' : a.description),
+      !secret && a.title && el('div', { class: 'small-text' }, '🎖️ Title: ', el('b', {}, a.title), earned ? '' : el('span', { class: 'muted' }, ' (when earned)')),
       goals.length > 0 && !earned && el('ul', { class: 'goal-list' }, goals.map((g) => el('li', { class: g.done ? 'done' : '' },
         el('span', { class: 'goal-check' }, g.done ? '☑' : '☐'), ' ', g.text,
         g.need > 1 && el('span', { class: 'muted' }, ` ${g.have.toLocaleString('en-US')}/${g.need.toLocaleString('en-US')}`),

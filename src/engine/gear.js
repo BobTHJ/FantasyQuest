@@ -36,6 +36,7 @@ export const ITEM_TYPES = {
   crafting:   { label: 'Crafting materials', icon: '🧵' },
   pattern:    { label: 'Patterns',           icon: '📐' },
   quest:      { label: 'Quest items',        icon: '📜' },
+  trophy:     { label: 'Trophies',           icon: '🏆' },
   misc:       { label: 'Other',              icon: '📦' },
 };
 export const DEFAULT_ITEM_TYPE = 'misc';

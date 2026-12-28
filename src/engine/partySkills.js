@@ -123,7 +123,8 @@ export function nemesisOf(db, pc) {
 export function nemesisMultiplier(attacker, defender) {
   const dealt = Number(attacker?.nemesis?.[defender?.mobType] ?? 0);
   const guard = Number(defender?.nemesis?.[attacker?.mobType] ?? 0);
-  return Math.max(0, (1 + dealt) * (1 - guard));
+  const boss = defender?.rank === 'boss' ? Number(attacker?.derived?.bossDamage ?? 0) : 0; // "bossDamage" bonus
+  return Math.max(0, (1 + dealt) * (1 - guard) * (1 + boss));
 }
 
 /** A combatant's mob type, for Nemesis: a monster's own type (or its race's), a PC's race's. */

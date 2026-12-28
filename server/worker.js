@@ -24,7 +24,9 @@
 // Object for the auction book. Settings (wrangler.toml [vars] / secrets): APP_URL, ADMIN_EMAILS (comma separated),
 // MAIL_FROM and the secret RESEND_API_KEY (password-reset email through Resend; without them, resets are by admin link).
 
-import { cancelListing, mailFor, placeBid, postListing, settleListings, takeMail } from '../src/engine/auction.js';
+import { cancelListing, mailFor, placeBid, postListing, setValidTitles, settleListings, takeMail } from '../src/engine/auction.js';
+import TITLES from './titles.json'; // every title in the game (scripts/titles.mjs writes it at each build)
+setValidTitles(TITLES);
 
 const SESSION_COOKIE = 'fq_session';
 const SESSION_DAYS = 30;

@@ -21,7 +21,7 @@ import { behaviorsOf, chooseByBehaviors, companionBehaviorsOf, DEFAULT_BEHAVIORS
 import { buildDeck, countList, creatureDeck, deckCounts, draw, DRAW_PER_ROUND, HAND_START, playCard } from './deck.js';
 import { applyKillReputation, applyZoneKillReputation } from '../reputation.js';
 import { recordRemains } from '../skills.js';
-import { noteLuck, partyLuck, rollLucky } from '../luck.js';
+import { noteLuck, partyBest, partyLuck, rollLucky } from '../luck.js';
 import { rollBreakage } from '../gearInstances.js';
 import { assignStance, pickStartingStance, stanceFumble, stanceSources } from './stances.js';
 import { followerDied, partyDefeated, recordKill, recordUse, recordWin } from '../quests.js';
@@ -706,6 +706,7 @@ function finish(ctx, outcome) {
     awardBattleXp(ctx, battle);
     settleFallen();
     const location = db.locations[state.location];
+    const bossGold = partyBest(db, state, 'bossGold');
     for (const c of battle.combatants) {
       if (c.side !== 'enemy' || c.hp > 0 || c.summoned) continue; // summoned mid-battle: no loot
       const monster = db[c.kind]?.[c.id];
@@ -713,6 +714,7 @@ function finish(ctx, outcome) {
       // Loot: its own table, its mob type's table, and the zone's table (each with its own chance).
       for (const call of monsterLootCalls(db, monster, location, state, c.baseSheet?.level ?? monster?.level)) {
         const drops = rollLucky(db, call, luck, state); // the party's best Luck
+        if (c.rank === 'boss' && bossGold > 0) for (const d of drops) if (d.item === 'gold') d.count = Math.round(d.count * (1 + bossGold)); // "bossGold" bonus
         noteLuck(ctx, drops.lucky);
         giveDrops(ctx, drops);
       }

@@ -36,6 +36,7 @@
 //   achievements { count, category? }                 other achievements earned
 //   condition    { conditions: [...], text }          anything a condition can test
 // Any goal can have "text" to replace its description.
+// title: optional: the title earning it unlocks ("Trophy Hunter"; titles.js), shown after the leader's name.
 //
 // Save data: state.achievements = { id: { at: timestamp } }; state.wins = { encounter id: n } (all-time).
 
@@ -47,6 +48,7 @@ import { RANKS, boundValue, rankOf, reputationOf } from './reputation.js';
 import { RARITIES } from './rarity.js';
 import { skillLevel } from './skills.js';
 import { statValue } from './factionStats.js';
+import { noteChampions } from './titles.js';
 
 export const ACH_CATEGORIES = {
   character:   { label: 'Character',   icon: '🧍', blurb: 'Levels, gear, classes and skills' },
@@ -282,6 +284,7 @@ export const describeAchievementRewards = (db, a) => describeEffects(db, a?.rewa
 export function checkAchievements(ctx) {
   const { db, state } = ctx;
   const got = [];
+  noteChampions(db, state); // Champion titles stay earned (titles.js)
   for (let pass = 0; pass < 5; pass++) {
     let more = false;
     for (const a of Object.values(db.achievements ?? {})) {
@@ -289,6 +292,7 @@ export function checkAchievements(ctx) {
       if (!achievementProgress(db, state, a.id).every((g) => g.done)) continue;
       (state.achievements ??= {})[a.id] = { at: Date.now() };
       ctx.log(`🏆 Achievement earned: ${label(a, a.id)}${a.description ? ` — ${a.description}` : ''}`, 'achievement', { kind: 'achievements', id: a.id });
+      if (a.title) ctx.log(`🎖️ New title: ${a.title}. Wear it from the Achievements screen.`, 'achievement', { kind: 'achievements', id: a.id });
       if (a.rewards?.length) applyEffects(ctx, a.rewards);
       got.push(a.id);
       more = true;

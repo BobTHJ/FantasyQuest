@@ -179,6 +179,9 @@ export function derive(sheet) {
     lightFloor: Number(mods.lightFloor ?? 0),                    // Light can't burn below this (light.js)
     lightSave: Number(mods.lightSave ?? 0),                      // chance an Explore burns no Light (light.js)
     darkThreat: Number(mods.darkThreat ?? 0),
+    bossDamage: Number(mods.bossDamage ?? 0),                    // more damage against bosses (partySkills.js nemesisMultiplier)
+    bossGold: Number(mods.bossGold ?? 0),                        // more gold from bosses' loot (battle.js)
+    guildDiscount: Number(mods.guildDiscount ?? 0),              // off the Adventurers' Guild's prices (shop.js)
     challengeEase: Number(mods.challengeEase ?? 0),              // Story Challenge targets lowered by this (storyChallenge.js)                    // cut to the Dark band's extra threat (light.js)
     exploreBonus: Number(mods.exploreBonus ?? 0),                // chance an Explore counts twice toward travel                            // added to encounter threat rolls (threat.js)
     // Per damage type: bonus, multiplier, resistance, reduction. Wisdom adds magical resistance:

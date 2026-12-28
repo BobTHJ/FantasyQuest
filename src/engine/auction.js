@@ -50,6 +50,14 @@ const mail = (book, m) => { book.mail[m.id] = m; };
 const itemText = (item) => `${item.name ?? item.id}${item.count > 1 ? ` ×${item.count}` : ''}`;
 
 /** Post a listing. Returns { listing } or { error }. */
+// Titles shown with names (titles.js). The server sets the game's list (setValidTitles); a title not in it is dropped.
+let validTitles = null;
+export function setValidTitles(list) { validTitles = list ? new Set(list) : null; }
+const titleOf = (who) => {
+  const t = typeof who?.title === 'string' ? who.title.slice(0, 60) : '';
+  return t && (!validTitles || validTitles.has(t)) ? t : undefined;
+};
+
 export function postListing(book, { seller, item, startPrice }, now, id = newId()) {
   const price = int(startPrice);
   if (!seller?.pid) return { error: 'Unknown seller.' };
@@ -57,7 +65,7 @@ export function postListing(book, { seller, item, startPrice }, now, id = newId(
   if (!item?.id || !(int(item.count) >= 1)) return { error: 'Nothing to sell.' };
   const mine = Object.values(book.listings).filter((l) => l.seller.pid === seller.pid).length;
   if (mine >= MAX_LISTINGS) return { error: `A character can only have ${MAX_LISTINGS} auctions open at once.` };
-  const listing = { id, seller: { pid: seller.pid, name: String(seller.name ?? '?').slice(0, 40) }, item, startPrice: price, high: null, bids: 0, postedAt: now };
+  const listing = { id, seller: { pid: seller.pid, name: String(seller.name ?? '?').slice(0, 40), title: titleOf(seller) }, item, startPrice: price, high: null, bids: 0, postedAt: now };
   book.listings[id] = listing;
   return { listing };
 }
@@ -79,7 +87,7 @@ export function placeBid(book, listingId, bidder, amount, have, now) {
   if (charge > int(have)) return { error: `That needs ${charge} gold.` };
   if (l.high && !own) mail(book, { id: `${l.id}-r${l.high.at}-${l.high.pid}`.slice(0, 190), to: l.high.pid, at: now, gold: l.high.amount,
     text: `Outbid on ${itemText(l.item)}: ${l.high.amount} gold returned.` });
-  l.high = { pid: bidder.pid, name: String(bidder.name ?? '?').slice(0, 40), amount, at: now };
+  l.high = { pid: bidder.pid, name: String(bidder.name ?? '?').slice(0, 40), title: titleOf(bidder), amount, at: now };
   l.bids = (l.bids ?? 0) + 1;
   return { charge, listing: l };
 }
