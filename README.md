@@ -3809,6 +3809,9 @@ whole month).
   - **legendary** (50): an extreme feat, such as everything of a kind or cycles of a whole storyline.
   - Older content's easy, medium and hard are read as common, uncommon and rare.
 - **Kill goals** also take `family` (a monster family) and `monsters` (a list).
+- **Masterworker** (crafting, rare): craft a masterwork item. Crafting a true masterwork (a "Masterwork …", not a
+  "+1 charge") adds to the record `masterworks_crafted` (skills.js); the goal is that record. Masterworks made before
+  the record existed don't count.
 
 **Zone rule:** every new zone comes with 20–30 achievements (`zone` set) and 8–10 talents.
 
@@ -3826,10 +3829,10 @@ whole month).
 - **New bonus keys** for the wall's rewards (bonuses.js): `bossDamage` (more damage against bosses), `bossGold` (more
   gold from bosses' loot) and `guildDiscount` (off the Adventurers' Guild's prices).
 
-There are 430 achievements:
-- **By rarity:** 24 common, 118 uncommon, 176 rare, 83 epic, 29 legendary.
-- **By category:** 159 combat, 105 story, 57 exploration, 45 crafting, 39 reputation, 25 character.
-- **By zone:** 150 general, and 13–36 in each zone.
+There are 431 achievements:
+- **By rarity:** 24 common, 118 uncommon, 177 rare, 83 epic, 29 legendary.
+- **By category:** 159 combat, 105 story, 57 exploration, 46 crafting, 39 reputation, 25 character.
+- **By zone:** 151 general, and 13–36 in each zone.
 - **Built by** `/tmp/ach/build.py`. Its table re-rates the original 104.
 
 **Talents** (✨; `content/talents/*.json`) are party-wide bonuses: `bonuses`, `skillBonuses`, `trainedSkillBonuses` and `procs`. Every character and pet in the party gets each talent in the grid (`syncParty` stamps `member.talents`; they're read by `gearSheet`, `bonusSources` and `skillLevel`).

@@ -1,5 +1,5 @@
 // Game-wide features: Story Challenge ease, attribute draughts, once-a-night challenges, the combat log.
-import { db, ok, done, at2, mk, settle, placesOf } from './lib.mjs';
+import { db, ok, done, at2, mk, settle, placesOf, inv } from './lib.mjs';
 
 // ---- Story Challenge ease (gear, buffs) ----
 {
@@ -39,4 +39,17 @@ for (const f of ['radiant_order', 'azure_conclave', 'gilded_chamber']) {
   const log = JSON.stringify(g.state.log ?? []);
   ok(log.includes('Bloodmane') && !/\b[Tt]he Bloodmane\b/.test(log), 'named creatures have no "the" in the combat log');
 }
+// ---- Masterworker: crafting a masterwork (not a plain craft, nor a "+1 charge") earns it ----
+{
+  const S = await import(new URL('../src/engine/skills.js', import.meta.url));
+  const pid = 'pattern_rift_iron_blade'; const pat = db.items[pid].pattern;
+  const setup = () => { const g = mk(); const pc = g.state.player; pc.recipes = [pid]; pc.skills = { ...(pc.skills ?? {}), blacksmithing: 10 }; for (const c of pat.components) g.state.inventory[c.item] = c.count; return [g, pc]; };
+  const has = (g, id) => Object.keys(g.state.inventory).some((k) => k === id || k.startsWith(`${id}#`)); // gear pieces are "id#n"
+  const [p, ppc] = setup(); const odds = S.craftInfo(db, p.state, ppc, pid).odds;
+  p.withSave((ctx) => S.craft(ctx, ppc, pid, [], () => (odds.masterwork + odds.success) / 2));
+  ok(has(p, 'rift_iron_blade') && !p.state.achievements?.masterworker, 'a plain craft does not earn Masterworker');
+  const [m, mpc] = setup(); m.withSave((ctx) => S.craft(ctx, mpc, pid, [], () => 0));
+  ok(has(m, 'rift_iron_blade~mw') && m.state.achievements?.masterworker, 'crafting a masterwork earns Masterworker');
+}
+
 done();

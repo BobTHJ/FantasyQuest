@@ -65,6 +65,7 @@ import { trimCharges } from './itemUse.js';
 import { creatureSheet, derive, rankOf } from './combat/rules.js';
 import { monsterList } from './encounters.js';
 import { random } from './rng.js';
+import { record } from './records.js';
 import { deadMembers, partyMembers } from './party.js';
 import { playerSheet } from './gear.js';
 import { isGranted, removeBuff } from './buffs.js';
@@ -676,6 +677,7 @@ export function craft(ctx, pc, patternId, chosen = [], rng = random) {
   const used = info.optional.filter((o) => o.on);
   const id = craftedVariant(db, state, info.pattern.result, used.filter(changesResult), masterwork, info.pattern); // odds-only extras make the plain item
   const extra = info.extraChance > 0 && rng() < info.extraChance; // a class perk: one more from the same materials
+  if (masterwork && info.mwKind !== 'charge') record(state, 'masterworks_crafted', 1); // a true masterwork (not just a charge): the Masterworker achievement
   const count = Math.max(1, Math.floor(Number(info.pattern.count ?? 1))) + (extra ? 1 : 0);
   state.inventory[id] = (state.inventory[id] ?? 0) + count;
   // Optional components with "modifier" give gear that modifier ("Leather Cap of the Wolf").
