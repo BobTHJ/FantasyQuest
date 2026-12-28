@@ -4686,11 +4686,14 @@ Jacari of the Greenwood Logging Company stops the party in the Trade District (`
 3. **The Missing Edge:** Espin shows the **Mushroom Circle** (the spell's anchor); study it.
 4. **The Archmage's Escort:** Archmage Velloran Quist joins; hold the circle while she casts (a story challenge, then
    the circle's fae and treant defenders), which opens the path from the Mushroom Circle to **the Verge** and sends
-   Jacari away; then escort her back to the GLC Office, where Clerk Pemberton pays and starts Frontier Camp. If the
+   Jacari away. A GLC crew arrives and takes her back to Isaborne (she leaves the party, so nothing can fail the quest
+   after that); Clerk Pemberton at the GLC Office pays and starts Frontier Camp. If the
    Greenwood is in the Briar Court state, the Court ambushes the escort harder and costs 1500 reputation.
 
-**Places:** the Verge (entry), the **GLC Frontier Camp** (Sanctuary; Home on the Bunkhouse Roll once Frontier Camp is
-done; Foreman Bram Hollis, Jacari, Quartermaster Dabney's store, the cookfire), the Elder Groves, the Sawpit Clearing
+**Places:** the Verge (entry), the **GLC Frontier Camp**: a stockade yard (the Heartwood broker, in some Elderwild
+states) with four places off it: **Jacari's Tent** (Jacari, his tent), **the Foreman's Tent** (Bram Hollis, the Company
+Books), **the Company Store** (Quartermaster Dabney) and **the Visitors' Camp** (Sanctuary: the cookfire, and Home on the
+Bunkhouse Roll once Frontier Camp is done; a Home at the old camp moves here), the Elder Groves, the Sawpit Clearing
 (work a shift: 1 TU) and the First Heartwood.
 
 **The GLC:** the Greenwood Logging Co. faction has **home zones** (its standing rises past Neutral only in the

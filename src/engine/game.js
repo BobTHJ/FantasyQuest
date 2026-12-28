@@ -1469,6 +1469,7 @@ export function createGame(db, initialState, { onChange } = {}) {
     if (!state.player) state.player = newPlayer(db); // saves from before combat existed
     ensurePortraits(db, state); // characters from before portraits get a random one for their race and gender
     repairQuests(db, state); // quests changed so they can't fail late (the Archmage's Escort)
+    if (state.home === 'ew_frontier_camp') state.home = 'ew_fc_visitors_camp'; // the camp's bunkhouse moved to its Visitors' Camp
     // "Homeward, Apprentice" was folded into "Ezroth's Missing Apprentice" (find her, then walk her home).
     const homeward = state.quests?.ezroth_apprentice_homeward;
     if (homeward) {
