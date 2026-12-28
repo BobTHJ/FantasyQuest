@@ -1938,6 +1938,23 @@ Niche** (`kingmound_niche`: Barrow Warden Oswy, the Empty Bier).
 - **Achievements and talents:** 20 achievements in `achievements/wild_hunt.json` (marked with the expansion) and six
   talents (Hunter's Mark, Fen-Footed, Barrow-Blessed, Ley-Sight, Horn of the Hunt, Legend of the Wild Hunt).
 
+**Events and the hidden quest line (The Wild Hunt).**
+- **Three events** (`events/wild_hunt.json`, marked with the expansion):
+  - **The Hunt in Full Cry:** a 3% daily chance once the Lodge is open (never once the Hunt is bound, nor during the
+    Hunter's Moon), 3 days, 20 days' cooldown, prices +5%: the whole Hunt on the Road (1.5× threat, rich spoils),
+    trampled camps, hoofbeats in the Forest by day, barred doors in the Village.
+  - **The Flood-Tide:** a wet Seedtide or Blossomrun (like the Wolf Winter's weather trigger), 7 days, for parties who
+    have seen Hollowmere, never on a drained mere: the eel run, high water, the old drowned, the mere-wife riding the current.
+  - **The Barrow Wake:** five days in Mistwane once the Barrow Door is open: the dead's procession (1.5× threat) and feast
+    tables in the Barrow Halls, the King's court and his queens' dance in the Kingmound, lanterns on the Woodland
+    Cemetery's graves.
+- **The hidden quest line, The Riderless Mare:** the **Bridle of Mist** (`gw_mist_bridle`, `startsQuest`) is a rare drop
+  from the Hunt's outriders (2%) and huntsmen (5%), and never drops again once the mare is tamed or while one is carried.
+  Having it starts **A Bridle of Mist** (find the riderless grey mare on the Old Hunt Road at night), which starts
+  **Gentling the Mist-Mare** (cut three moon-reeds on Hollowmere at night, then a 7-step, 5-success challenge on the Road
+  at night). Both complete by themselves (`autoComplete`). The reward is unique: **the Mist-Mare's Bridle** (epic trinket:
+  +2 AGI, +3% dodge, +5% Explore counts twice, −3 Story Challenge difficulty), and the achievement The Riderless Mare.
+
 ## Late-game Greenwood: the city's storylines reach the forest
 
 Three forest encounters only appear once the party has **discovered all four city districts** (Palace, Docks, Slums
@@ -3987,8 +4004,9 @@ the party) with **no outside healing** (`"noOutsideHealing": true`: no healing i
   must be the day's champion on a day with that rule) earns **Undisputed** (500 gold): a very long grind by design.
 - Isaborne Trade District → Market Square (Hannelore), City Garrison (Wanted Posters); the Guild Hall → the Sword & Stein (Big Mags, Guild Register, Kestrel, Brother Anselm).
 - Isaborne Docks → Bait Shack (Barnaby Hook), Warehouse Nine Door.
-- Sea Caves → Tunnel Mouth (Smugglers' Tunnel), Weed Curtain (Drowned Grotto gate). The Rusty Crow's back room is reached
-  only through the Tunnel Mouth (the tunnel opens a route between the two), not straight from the Sea Caves.
+- Sea Caves → Tunnel Mouth (Smugglers' Tunnel), Weed Curtain (Drowned Grotto gate). From the Sea Caves, the Rusty Crow's back room
+  is reached only through the Tunnel Mouth; once the tunnel is followed, the back room also has a one-way route straight
+  back to the Sea Caves.
 - The Encampment → Central Fire (Hizard, Amira the Far-Trader; Hizard's antivenom is delivered here).
 - The Plague Pits → the Sealed Door; Corvane's Hideaway (Magister Corvane; found at 5 clues).
 - Greenwood Village → Marta's Cottage (Marta; her tonic is delivered here).

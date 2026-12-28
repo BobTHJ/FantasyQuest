@@ -6676,5 +6676,684 @@
       "gw_wild_hunt"
     ],
     "provoked": true
+  },
+  {
+    "id": "hfc_full_cry",
+    "type": "battle",
+    "icon": "🏇",
+    "text": "The Hunt in full cry: every horn sounding at once, riders and hounds pouring down the old road at a gallop, and nothing to do but stand.",
+    "mobTable": [
+      "gw_wild_hunt"
+    ],
+    "provoked": false,
+    "threatFactor": 1.5,
+    "onVictory": [
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 30
+      },
+      {
+        "type": "rollLoot",
+        "table": "greenwood_finds_gear"
+      },
+      {
+        "type": "rollLoot",
+        "table": "spirit_essences"
+      }
+    ]
+  },
+  {
+    "id": "hfc_trampled_camp",
+    "type": "story",
+    "icon": "⛺",
+    "text": "A traveller's camp trampled flat in the night, the fire scattered, the owners gone. Hoofprints everywhere, and a purse in the ashes.",
+    "choices": [
+      {
+        "label": "Search the camp",
+        "text": "Coins and a few things worth keeping.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 15
+          },
+          {
+            "type": "rollLoot",
+            "table": "common_gear"
+          }
+        ]
+      },
+      {
+        "label": "Follow the hoofprints a way",
+        "text": "North, then nowhere. The cold in them stings the fingers.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          },
+          {
+            "type": "addBuff",
+            "buff": "chilled",
+            "party": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hfc_hoofbeats",
+    "type": "story",
+    "icon": "🌫️",
+    "text": "Hoofbeats in broad daylight, close and getting closer, though the path is empty.",
+    "choices": [
+      {
+        "label": "Stand aside and wait",
+        "text": "Something cold rides past. The leaves stir in its wake, then settle.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Keep walking",
+        "text": "A blast of cold, and the sound of laughter.",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "chilled",
+            "party": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hfc_barred_doors",
+    "type": "story",
+    "icon": "🚪",
+    "text": "Every door in the village is barred by sundown, antlers chalked on the shutters, and nobody answers a knock.",
+    "choices": [
+      {
+        "label": "Help the last farmer get his flock in",
+        "text": "Just before dark. He presses a coin and a pie on {party}.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "greenwood_village",
+            "amount": 60
+          },
+          {
+            "type": "addBuff",
+            "buff": "well_fed",
+            "party": true
+          }
+        ]
+      },
+      {
+        "label": "Find somewhere to sleep"
+      }
+    ]
+  },
+  {
+    "id": "ft_eel_run",
+    "type": "story",
+    "icon": "🐟",
+    "text": "The spring flood has brought the eels up the channels in thousands: the water boils with them, and the Reedfolk are out with every net they own.",
+    "choices": [
+      {
+        "label": "Fish the run with them",
+        "text": "Baskets of eels, and the Reedfolk's thanks.",
+        "effects": [
+          {
+            "type": "rollLoot",
+            "table": "pond_fish"
+          },
+          {
+            "type": "rollLoot",
+            "table": "pond_fish"
+          },
+          {
+            "type": "reputation",
+            "faction": "greenwood_village",
+            "amount": 60
+          }
+        ]
+      },
+      {
+        "label": "Watch from the bank"
+      }
+    ]
+  },
+  {
+    "id": "ft_high_water",
+    "type": "storyChallenge",
+    "name": "High Water",
+    "icon": "🌊",
+    "text": "The flood-tide has drowned the stepping logs and the firm paths. Hollowmere is a lake, waist-deep and rising.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s0",
+        "name": "Find the Old Banks",
+        "label": "Find the Old Banks",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Where the ground used to be.",
+        "onSuccess": {
+          "text": "Under the water, a firm ridge."
+        },
+        "onFailure": {
+          "text": "Only mud."
+        }
+      },
+      {
+        "id": "s1",
+        "name": "Wade",
+        "label": "Wade",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Against the current.",
+        "onSuccess": {
+          "text": "Across."
+        },
+        "onFailure": {
+          "text": "Swept off the ridge."
+        }
+      },
+      {
+        "id": "s2",
+        "name": "Keep the Packs Dry",
+        "label": "Keep the Packs Dry",
+        "attribute": "dexterity",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Arms up.",
+        "onSuccess": {
+          "text": "Dry."
+        },
+        "onFailure": {
+          "text": "Soaked."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "Across, and a drowned chest the flood rolled up onto a hummock.",
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": 20
+        },
+        {
+          "type": "rollLoot",
+          "table": "greenwood_finds"
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "Soaked through and half drowned.",
+      "effects": [
+        {
+          "type": "addBuff",
+          "buff": "soaked",
+          "party": true
+        },
+        {
+          "type": "hurt",
+          "amount": [
+            2,
+            6
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "ft_flood_drowned",
+    "type": "battle",
+    "icon": "💀",
+    "text": "The flood has lifted the old drowned out of the deep peat, and they walk the high water looking for the living.",
+    "mobTable": [
+      "drowned_dead"
+    ],
+    "provoked": false,
+    "onVictory": [
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 15
+      }
+    ]
+  },
+  {
+    "id": "ft_mere_wife_bath",
+    "type": "story",
+    "icon": "🌊",
+    "text": "The mere-wife is out on the flood, laughing like a girl, riding the current between the reed islands.",
+    "choices": [
+      {
+        "label": "Wave to her",
+        "text": "She waves back, and the water round {party} goes warm and kind.",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "pilgrims_blessing",
+            "party": true
+          }
+        ]
+      },
+      {
+        "label": "Keep your head down"
+      }
+    ]
+  },
+  {
+    "id": "bw_wake_procession",
+    "type": "battle",
+    "icon": "⚰️",
+    "text": "The Barrow Wake: the barrow dead walk in procession through the halls, lanterns in their bony hands, and anyone in their way is a guest at their feast.",
+    "mobTable": [
+      "gw_barrow_dead"
+    ],
+    "provoked": false,
+    "threatFactor": 1.5,
+    "onVictory": [
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 30
+      },
+      {
+        "type": "rollLoot",
+        "table": "undead_remains"
+      },
+      {
+        "type": "rollLoot",
+        "table": "greenwood_finds_gear"
+      }
+    ]
+  },
+  {
+    "id": "bw_feast_tables",
+    "type": "story",
+    "icon": "🍷",
+    "text": "Long tables set in a barrow hall, with grave-goods for plates and dust for wine. Empty chairs wait for the dead.",
+    "choices": [
+      {
+        "label": "Leave an offering at the head of the table",
+        "text": "The cold eases, and a cup slides towards {leader} full of old coins.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 20
+          },
+          {
+            "type": "addBuff",
+            "buff": "pilgrims_blessing",
+            "party": true
+          }
+        ]
+      },
+      {
+        "label": "Sit down and eat",
+        "text": "Nothing to eat but dust, and the chairs turn to look.",
+        "effects": [
+          {
+            "type": "hurt",
+            "amount": [
+              3,
+              8
+            ],
+            "damageType": "dark"
+          },
+          {
+            "type": "addBuff",
+            "buff": "unlucky",
+            "party": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "bw_kings_feast",
+    "type": "story",
+    "icon": "👑",
+    "text": "At the Kingmound's heart, the first Antlered King's court feasts in silence around his bier, and a place is laid for a living guest.",
+    "choices": [
+      {
+        "label": "Take the guest's place",
+        "text": "An hour among the dead. At the end the King's cupbearer pours something gold into {leader}'s hands.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "rollLoot",
+            "table": "rare_treasures"
+          },
+          {
+            "type": "giveXp",
+            "scale": 1
+          }
+        ]
+      },
+      {
+        "label": "Bow and back away",
+        "text": "The court nods, and turns back to its feast.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "greenwood_village",
+            "amount": 40
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "bw_queens_dance",
+    "type": "story",
+    "icon": "👸",
+    "text": "The King's queens dance in a ring in the dark, pale and slow, and hold out their hands.",
+    "choices": [
+      {
+        "label": "Join the dance",
+        "text": "Cold hands, and a cold kiss on the brow. A blessing, of a kind.",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "lucky",
+            "party": true
+          },
+          {
+            "type": "rollLoot",
+            "table": "spirit_essences"
+          }
+        ]
+      },
+      {
+        "label": "Watch from the doorway"
+      }
+    ]
+  },
+  {
+    "id": "bw_grave_lanterns",
+    "type": "story",
+    "icon": "🏮",
+    "text": "Lanterns on every grave in the Woodland Cemetery, lit by no living hand, for the Barrow Wake.",
+    "choices": [
+      {
+        "label": "Walk the rows and say the names",
+        "text": "Every lantern burns a little brighter as {party} passes.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "greenwood_village",
+            "amount": 80
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Leave the dead their night"
+      }
+    ]
+  },
+  {
+    "id": "ohr_hq_grey_mare",
+    "type": "story",
+    "icon": "🐴",
+    "text": "Moonlight on the old road, and a grey mare standing riderless in the middle of it, mist curling off her flanks. Her eyes find the bridle in {leader}'s pack.",
+    "choices": [
+      {
+        "label": "Hold out the bridle",
+        "text": "She sniffs it, snorts, and wheels away north towards Hollowmere, looking back once as if to say: follow.",
+        "effects": [
+          {
+            "type": "questProgress",
+            "quest": "gw_hq_bridle"
+          }
+        ]
+      },
+      {
+        "label": "Let her be"
+      }
+    ],
+    "conditions": [
+      {
+        "type": "questGoal",
+        "quest": "gw_hq_bridle"
+      },
+      {
+        "type": "timeOfDay",
+        "times": [
+          "night"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hm_hq_moon_reeds",
+    "type": "story",
+    "icon": "🌙",
+    "text": "Moon-reeds, the Reedfolk call them: silver stalks that grow only where the moonlight lies on Hollowmere's still water, and the only feed a mist-horse will take.",
+    "choices": [
+      {
+        "label": "Cut a bundle by moonlight",
+        "text": "Cold and silver in the hands.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "questProgress",
+            "quest": "gw_hq_gentle",
+            "goal": 1
+          }
+        ]
+      },
+      {
+        "label": "Leave them"
+      }
+    ],
+    "conditions": [
+      {
+        "type": "questGoal",
+        "quest": "gw_hq_gentle",
+        "goal": 1
+      },
+      {
+        "type": "timeOfDay",
+        "times": [
+          "night"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ohr_hq_gentling",
+    "type": "storyChallenge",
+    "name": "Gentling the Mist-Mare",
+    "icon": "🐴",
+    "text": "The grey mare waits on the old road under the moon, the moon-reeds' scent on the air. She won't come to anyone who grabs.",
+    "goal": {
+      "successes": 5,
+      "failures": 3,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s0",
+        "name": "Approach Slowly",
+        "label": "Approach Slowly",
+        "attribute": "wisdom",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Low, quiet, no sudden moves.",
+        "onSuccess": {
+          "text": "She stays."
+        },
+        "onFailure": {
+          "text": "She backs away."
+        }
+      },
+      {
+        "id": "s1",
+        "name": "Offer the Reeds",
+        "label": "Offer the Reeds",
+        "attribute": "charisma",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Hand flat, reeds on the palm.",
+        "onSuccess": {
+          "text": "She eats."
+        },
+        "onFailure": {
+          "text": "She snorts and turns."
+        }
+      },
+      {
+        "id": "s2",
+        "name": "Breathe With Her",
+        "label": "Breathe With Her",
+        "attribute": "wisdom",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Her breath is cold as frost.",
+        "onSuccess": {
+          "text": "{Leader}'s breath fogs with hers."
+        },
+        "onFailure": {
+          "text": "The cold bites."
+        }
+      },
+      {
+        "id": "s3",
+        "name": "Slip on the Bridle",
+        "label": "Slip on the Bridle",
+        "attribute": "dexterity",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Gently, over her ears.",
+        "onSuccess": {
+          "text": "It settles."
+        },
+        "onFailure": {
+          "text": "She tosses her head."
+        }
+      },
+      {
+        "id": "s4",
+        "name": "Hold On",
+        "label": "Hold On",
+        "attribute": "constitution",
+        "difficulty": "extreme",
+        "who": "choose",
+        "text": "She bolts down the road.",
+        "onSuccess": {
+          "text": "{Leader} holds on."
+        },
+        "onFailure": {
+          "text": "Thrown."
+        }
+      },
+      {
+        "id": "s5",
+        "name": "Ride the Road",
+        "label": "Ride the Road",
+        "attribute": "agility",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "The waystones flash past.",
+        "onSuccess": {
+          "text": "She runs true."
+        },
+        "onFailure": {
+          "text": "She swerves into the trees."
+        }
+      },
+      {
+        "id": "s6",
+        "name": "Bring Her Back",
+        "label": "Bring Her Back",
+        "attribute": "wisdom",
+        "difficulty": "extreme",
+        "who": "choose",
+        "text": "She wants to run forever.",
+        "onSuccess": {
+          "text": "She slows, and stops."
+        },
+        "onFailure": {
+          "text": "She won't stop."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The mist-mare stands quiet under {leader}'s hand, then melts into mist, and the mist into the bridle. When {leader} shakes the bridle, she is there again.",
+      "effects": [
+        {
+          "type": "questProgress",
+          "quest": "gw_hq_gentle",
+          "goal": 2
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "The mare throws {leader} into the bracken and is gone. She'll come back another night.",
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            4,
+            10
+          ]
+        }
+      ]
+    },
+    "conditions": [
+      {
+        "type": "questGoal",
+        "quest": "gw_hq_gentle",
+        "goal": 2
+      },
+      {
+        "type": "timeOfDay",
+        "times": [
+          "night"
+        ]
+      }
+    ]
   }
 ]
