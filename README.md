@@ -4136,7 +4136,17 @@ Three ways to use a secret:
 - **Hand it back** to the faction it's about, at its own Audience: no Exposure, +400 reputation with that faction and −25 Suspicion with it. It completes the evidence quest too.
 
 **The Empty Throne:**
-- When two factions are discredited, the third offers **The Empty Throne** (`throne_<faction>`). It has three steps in its Audience room: a challenge, a fight, and the King's last night.
+- When two factions are discredited, the third offers **The Empty Throne**: a chain of three quests from its contact
+  (Orrin Vale, Magister Selwyn or Prelate Maudra), each sending the party to where the step happens:
+
+  | Faction | 1 (a challenge) | 2 (a fight) | 3 (`throne_<faction>`) |
+  |---|---|---|---|
+  | Gilded Chamber | The Palace Guard: Captain Hollis at the Palace Gates | Clear the Palace: the Guest Wing, Palace Courtyard | The King's Last Night: the Royal Infirmary |
+  | Azure Conclave | Silence the Preachers: an encounter in the Trade District | The Binding Wards: the Cellar Stair, Palace Courtyard | The King's Last Night: the Royal Infirmary |
+  | Radiant Order | Rally the Faithful: an encounter in the Slums | Purge the Magisterium: the Wardens' Hall, Magisterium Tower | The King's Last Night: the Royal Infirmary |
+
+  Steps 1 and 2 pay 40 and 50 gold, 150 and 200 reputation; a save with an old one-quest Empty Throne in progress
+  starts its chain again from the top.
 - Turning it in kills the King and moves the city to that faction's state.
 - Discredit all three instead and **Nestor's coup** (`city_nestors_coup`) brings Anarchy.
 

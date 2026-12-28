@@ -553,6 +553,16 @@ export function noteProgress(ctx) {
  * gets it back, ready to turn in at the GLC office.
  */
 export function repairQuests(db, state) {
+  // The Empty Throne quests became three-quest chains (the party goes out to each step instead of choosing it in an
+  // audience room). A save with one of the old three-goal quests still active starts that chain again from the top.
+  for (const f of ['gilded_chamber', 'azure_conclave', 'radiant_order']) {
+    const tid = `throne_${f}`;
+    const tq = state.quests?.[tid];
+    if (tq?.status === 'active' && (tq.progress?.length ?? 0) !== (db.quests?.[tid]?.goals?.length ?? 0)) {
+      delete state.quests[tid];
+      for (const n of [1, 2, 3]) delete state.flags?.[`${tid}_step${n}`];
+    }
+  }
   const id = 'ew_archmage_escort';
   const quest = db.quests?.[id];
   const q = state.quests?.[id];
