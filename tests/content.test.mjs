@@ -1,5 +1,5 @@
 // Content-wide rules that the validator doesn't cover.
-import { db, ok, done, Q } from './lib.mjs';
+import { db, ok, done, Q, sources, pathConditions } from './lib.mjs';
 // Every quest can be started: an NPC or object offers it, an effect starts it, or an item starts it.
 const offered = new Set(Object.values(db.npcs).flatMap((n) => [...(n.offersQuests ?? []), ...(n.dailyQuests?.quests ?? [])]));
 const objs = JSON.stringify(db.objects); for (const id of Object.keys(db.quests)) if (objs.includes(`"${id}"`)) offered.add(id); // room objects (notice boards, daily quests)
@@ -26,4 +26,22 @@ const seen = new Set([start, ...moved, ...Object.keys(db.locations).filter((l) =
 while (stack.length) for (const n of edges[stack.pop()] ?? []) if (!seen.has(n)) { seen.add(n); stack.push(n); }
 const cut = Object.keys(db.locations).filter((l) => !seen.has(l));
 ok(cut.length === 0, `every location can be reached${cut.length ? `: not ${cut.join(', ')}` : ''}`);
+
+// Every item that a quest step needs in hand (the quest test hands it over) can be found in the game: a loot table, a
+// shop, a monster, a gathering table, a pattern, or an effect that gives it.
+const givable = new Set();
+const give = (x, under) => {
+  if (Array.isArray(x)) return x.forEach((y) => give(y, under));
+  if (!x || typeof x !== 'object') return;
+  if (!under && typeof x.item === 'string' && !['hasItem', 'lacksItem', 'takeItem', 'gather', 'deliver', 'use'].includes(x.type)) givable.add(x.item);
+  if (typeof x.result === 'string') givable.add(x.result);
+  for (const [k, v] of Object.entries(x)) give(v, under || k === 'conditions' || k === 'if' || k === 'goals');
+};
+for (const k of Object.keys(db)) give(db[k], false);
+const needed = new Map();
+for (const id of Object.keys(db.quests)) for (const src of sources((o) => o.type === 'questProgress' && o.quest === id))
+  for (const conds of pathConditions(db[src.kind][src.id], (o) => o.type === 'questProgress' && o.quest === id))
+    for (const c of conds.flatMap((c) => (c.type === 'any' || c.type === 'all' ? c.conditions ?? [] : [c]))) if (c.type === 'hasItem' && c.item !== 'gold') needed.set(c.item, id);
+const unfindable = [...needed].filter(([item]) => !givable.has(item)).map(([item, q]) => `${item} (${q})`);
+ok(unfindable.length === 0, `every item a quest step needs can be found (${needed.size} items)${unfindable.length ? `: not ${unfindable.join(', ')}` : ''}`);
 done();

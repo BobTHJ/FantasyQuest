@@ -12,6 +12,7 @@ const { createGame } = await engine('game.js');
 const { newState } = await engine('state.js');
 export const Q = await engine('quests.js');
 export const EV = await engine('events.js');
+const { checkCondition } = await engine('conditions.js');
 
 async function list(d) { const o = []; for (const e of await readdir(d, { withFileTypes: true })) { const f = path.join(d, e.name); if (e.isDirectory()) o.push(...await list(f)); else if (f.endsWith('.json')) o.push(f); } return o; }
 const files = [];
@@ -103,13 +104,61 @@ export const placesOf = (kind, id) => placeIndex[kind]?.[id] ?? [];
 /** A location for an encounter: one that lists it, else any location of the same zone as `near`. */
 export const placeFor = (kind, id, near = null) => placesOf(kind, id)[0] ?? near ?? Object.keys(db.locations)[0];
 
+
+// ---- Meeting a step's conditions the way a real player would have ----
+/** The conditions on the way to every effect matching `test` inside a piece of content (its own, a choice's, an "if"'s). */
+export function pathConditions(def, test) {
+  const out = [];
+  const walk = (x, conds) => {
+    if (Array.isArray(x)) return x.forEach((y) => walk(y, conds));
+    if (!x || typeof x !== 'object') return;
+    const here = [...conds, ...(Array.isArray(x.conditions) ? x.conditions : []), ...(Array.isArray(x.if) ? x.if : [])];
+    if (test(x)) out.push(here);
+    for (const [k, v] of Object.entries(x)) if (k !== 'conditions' && k !== 'if' && k !== 'else') walk(v, here);
+  };
+  walk(def, []);
+  return out;
+}
+const BIG = 1e9;
+/** Set the party up so each condition holds: items in the bag, flags, standing, quest states, zone states, a new day. */
+export function meet(g, conds = []) {
+  const s = g.state; const env = { db };
+  for (const c of conds) {
+    if (!c || checkCondition(s, c, env)) continue;
+    switch (c.type) {
+      case 'hasItem': s.inventory[c.item] = (s.inventory[c.item] ?? 0) + Number(c.count ?? 1); break;
+      case 'lacksItem': delete s.inventory[c.item]; break;
+      case 'flag': s.flags[c.flag] = true; break;
+      case 'notFlag': delete s.flags[c.flag]; break;
+      case 'reputation': (s.reputation ??= {})[c.faction] = c.min != null ? BIG : -BIG; break;
+      case 'quest': if ((c.status ?? 'done') === 'done') s.quests[c.quest] = { status: 'done', times: 1 }; else if (c.status === 'none') delete s.quests[c.quest]; else if (c.status === 'active') s.quests[c.quest] = { status: 'active', progress: (db.quests[c.quest]?.goals ?? []).map(() => 0), times: 0 }; break;
+      case 'factionStat': ((s.factionStats ??= {})[c.faction] ??= {})[c.stat] = { value: Number(c.min ?? c.max ?? 0), at: Date.now() }; break;
+      case 'zoneState': (s.zoneStates ??= {})[c.zone ?? db.locations[s.location]?.zone] = { id: c.states[0], at: Date.now() }; break;
+      case 'notSeenToday': delete s.seenOn?.[c.encounter]; break;
+      case 'notDoneToday': delete s.today?.[c.key]; break;
+      case 'visited': (s.visits ??= {})[c.location] = Number(c.count ?? 1); break;
+      case 'seen': s.seen[c.encounter] = Number(c.count ?? 1); break;
+      case 'hasFollower': (s.party.followers ??= []).includes(c.npc) || s.party.followers.push(c.npc); break;
+      case 'atLocation': s.location = c.location; break;
+      case 'all': meet(g, c.conditions); break;
+      case 'any': for (const x of c.conditions ?? []) { meet(g, [x]); if (checkCondition(s, c, env)) break; } break;
+      default: break; // time of day, the moon, "not" … left as they are
+    }
+  }
+}
+/** A new game day: once-a-day encounters and choices can be done again. */
+export const nextDay = (g) => { g.state.seenOn = {}; g.state.today = {}; };
+
 // ---- Driving a quest ----
 // goal numbers in questProgress effects count from 1; without one, the first open progress goal
 const mentions = (q, goal) => (o) => o.type === 'questProgress' && o.quest === q && (o.goal == null || goal == null || Number(o.goal) === goal + 1);
-const holds = (q) => (choice) => JSON.stringify(choice).includes(`"quest":"${q}"`);
 
 /** Run one encounter (or object, or NPC) at its place and play it through, preferring choices that touch quest `q`. */
-export function runSource(g, src, q = null) {
+export function runSource(g, src, q = null, target = null) {
+  // target: the effect being aimed for (default: a questProgress for q); its conditions are met first, and choices
+  // that lead to it are preferred
+  target ??= q ? (o) => o.type === 'questProgress' && o.quest === q : null;
+  if (target && src.kind !== 'factions') for (const conds of pathConditions(db[src.kind][src.id], target)) meet(g, conds.filter((c) => !(c.type === 'questGoal' && c.quest === q)));
   const loc = placeFor(src.kind, src.id, g.state.location);
   g.state.location = loc; g.state.scene = null; g.state.battle = null;
   if (src.kind === 'encounters') g.startEncounter(src.id);
@@ -120,11 +169,12 @@ export function runSource(g, src, q = null) {
   else if (src.kind === 'items') { g.state.inventory[src.id] = (g.state.inventory[src.id] ?? 0) + 1; g.useItem?.(src.id); }
   else if (src.kind === 'factions') { // a faction stat's onGain: raise the stat the way the content does
     for (const st of db.factions[src.id].stats ?? []) if (JSON.stringify(st.onGain ?? '').includes(`"${q}"`))
-      for (const x of sources((o) => o.type === 'factionStat' && o.faction === src.id && o.stat === st.id && Number(o.amount) > 0).filter((x) => x.kind !== 'factions').slice(0, 12)) runSource(g, x, q);
+      { const raise = (o) => o.type === 'factionStat' && o.faction === src.id && o.stat === st.id && Number(o.amount) > 0;
+        for (const x of sources(raise).filter((x) => x.kind !== 'factions').slice(0, 12)) runSource(g, x, q, raise); }
     return true;
   }
   else return false;
-  settle(g, q ? holds(q) : null);
+  settle(g, target ? (choice) => pathConditions(choice, target).length > 0 : null);
   return true;
 }
 /** Battle encounters that field a monster (by its mob tables or a fixed line-up). */
@@ -143,12 +193,13 @@ export function driveQuest(id, { attr = 400 } = {}) {
   g.state.quests[id] = { status: 'active', progress: (quest.goals ?? []).map(() => 0), times: 0 };
   const left = () => { const p = Q.goalProgress(db, g.state, id); return (quest.goals ?? []).map((x, i) => i).filter((i) => p[i] < Q.goalTarget(quest.goals[i])); };
   const home = placesOf('npcs', Q.turnInNpcs(db, id)[0])[0] ?? Object.keys(db.locations)[0];
+  for (const goal of quest.goals ?? []) if (goal.type === 'escort') (g.state.party.followers ??= []).includes(goal.npc) || g.state.party.followers.push(goal.npc); // as accepting it does
   for (let round = 0; round < 60 && left().length && g.state.quests[id]?.status === 'active'; round++) {
     const i = quest.inOrder ? left()[0] : left()[round % left().length]; const goal = quest.goals[i];
     const before = JSON.stringify(Q.goalProgress(db, g.state, id));
-    g.state.location = home;
+    g.state.location = home; if (round) nextDay(g);
     switch (goal.type) {
-      case 'progress': { const s = sources(mentions(id, i)); if (!s.length) return `goal ${i + 1} (progress): nothing in the content advances it`; for (const x of s) runSource(g, x, id); break; }
+      case 'progress': { const s = sources(mentions(id, i)); if (!s.length) return `goal ${i + 1} (progress): nothing in the content advances it`; for (const x of s) { runSource(g, x, id); if (g.state.quests[id]?.status !== 'active' || JSON.stringify(Q.goalProgress(db, g.state, id)) !== before) break; } break; }
       case 'gather': g.state.inventory[goal.item] = (g.state.inventory[goal.item] ?? 0) + Q.goalTarget(goal); break;
       case 'kill': {
         const es = goal.monster ? encountersWith(goal.monster) : [];
@@ -162,7 +213,7 @@ export function driveQuest(id, { attr = 400 } = {}) {
         runSource(g, { kind: 'encounters', id: goal.encounter }, id); break; }
       case 'deliver': g.state.inventory[goal.item] = (g.state.inventory[goal.item] ?? 0) + Q.goalTarget(goal); g.state.location = goal.location; Q.deliver(ctx, id, i); break;
       case 'use': g.state.inventory[goal.item] = (g.state.inventory[goal.item] ?? 0) + Q.goalTarget(goal); if (goal.location) g.state.location = goal.location; g.useItem?.(goal.item); if (JSON.stringify(Q.goalProgress(db, g.state, id)) === before) Q.recordUse(db, g.state, goal.item); break;
-      case 'escort': g.state.location = goal.to; Q.checkEscorts(ctx); break;
+      case 'escort': g.goTo(goal.to); Q.checkEscorts(ctx); break;
       default: return `goal ${i + 1}: unknown type ${goal.type}`;
     }
     g.state.scene = null; g.state.battle = null;
