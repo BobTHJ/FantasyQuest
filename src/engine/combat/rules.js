@@ -178,7 +178,8 @@ export function derive(sheet) {
     healingAbsorption: Math.max(-1, Number(mods.healingAbsorption ?? 0)), // healing received: heals on this creature × (1 + this)                          // bonus healing: heals this creature gives are × (1 + this)
     lightFloor: Number(mods.lightFloor ?? 0),                    // Light can't burn below this (light.js)
     lightSave: Number(mods.lightSave ?? 0),                      // chance an Explore burns no Light (light.js)
-    darkThreat: Number(mods.darkThreat ?? 0),                    // cut to the Dark band's extra threat (light.js)
+    darkThreat: Number(mods.darkThreat ?? 0),
+    challengeEase: Number(mods.challengeEase ?? 0),              // Story Challenge targets lowered by this (storyChallenge.js)                    // cut to the Dark band's extra threat (light.js)
     exploreBonus: Number(mods.exploreBonus ?? 0),                // chance an Explore counts twice toward travel                            // added to encounter threat rolls (threat.js)
     // Per damage type: bonus, multiplier, resistance, reduction. Wisdom adds magical resistance:
     // +0.1% per point above 20 (−0.1% per point below).

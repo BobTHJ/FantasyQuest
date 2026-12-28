@@ -954,7 +954,7 @@ function storyChallengeView(game) {
           ? el('button', { onclick: () => go(null) }, `${verb} (nobody else can: it fails)`)
           : who.map((w) => el('button', { class: who.length === 1 ? 'primary' : '', onclick: () => go(w.key) },
             who.length === 1 && w.key === 'p' ? verb : `${verb}: ${w.name}`,
-            el('span', { class: 'cost' }, `${attrShort(attribute)} ${w.value} · ${pct(w.chance)}`))),
+            el('span', { class: 'cost', title: w.ease ? `${w.name}'s target is ${w.target} (−${w.ease} Story Challenge difficulty)` : null }, `${attrShort(attribute)} ${w.value}${w.ease ? ` · −${w.ease}` : ''} · ${pct(w.chance)}`))),
         who.length > 1 && el('span', { class: 'muted small-text' }, step.different ? 'Someone who hasn\'t done an earlier step.' : 'Choose who does this.'),
         who.length === 1 && step.who === 'highest' && el('span', { class: 'muted small-text' }, `Highest ${attrShort(attribute)} in the party.`),
         who.length === 1 && step.who === 'lowest' && el('span', { class: 'muted small-text' }, `Lowest ${attrShort(attribute)} in the party.`),

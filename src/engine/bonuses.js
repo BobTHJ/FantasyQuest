@@ -31,10 +31,11 @@ import { addDamageMods, describeDamageMods } from './combat/damageTypes.js';
 //   lightFloor     Light can't burn below this (light.js; the party's best)
 //   lightSave      chance an Explore burns no Light (light.js; the party's best)
 //   darkThreat     cuts the Dark band's extra threat by this share (light.js; the party leader's)
+//   challengeEase  lowers this character's Story Challenge targets by this many points (5 = a target of 80 becomes 75)
 //   damageTypes  per damage type: { "fire": { "bonus", "multiplier", "resistance", "reduction" } } (see combat/damageTypes.js)
 
 export const MOD_KEYS = ['accuracy', 'dodge', 'damage', 'critChance', 'critDamage', 'critResist', 'critAvoidance', 'luck', 'xpGain', 'threat', 'fleeChance', 'handSize', 'exploreBonus', 'healing', 'healingAbsorption',
-  'initiative', 'apPerRound', 'physicalPower', 'spellPower', 'physicalResist', 'magicResist', 'hpRegen', 'mpRegen', 'lightFloor', 'lightSave', 'darkThreat'];
+  'initiative', 'apPerRound', 'physicalPower', 'spellPower', 'physicalResist', 'magicResist', 'hpRegen', 'mpRegen', 'lightFloor', 'lightSave', 'darkThreat', 'challengeEase'];
 
 export const emptyMods = () => Object.fromEntries(MOD_KEYS.map((k) => [k, 0]));
 
@@ -84,6 +85,7 @@ export function describeBonusParts(b = {}, times = 1, shortNames = {}) {
   if (b.lightFloor) parts.push(`Light never below ${b.lightFloor * times}`);
   if (b.lightSave) parts.push(`${pct(b.lightSave * times)} chance an Explore burns no Light`);
   if (b.darkThreat) parts.push(`${pct(-b.darkThreat * times)} extra threat in the Dark`);
+  if (b.challengeEase) parts.push(`−${Math.round(b.challengeEase * times)} to Story Challenge difficulty`);
   if (b.threat) parts.push(`${b.threat * times > 0 ? '+' : '−'}${Math.abs(b.threat * times)} Threat (${b.threat > 0 ? 'more' : 'fewer'} enemies)`);
   parts.push(...describeDamageMods(b.damageTypes, times));
   return parts;

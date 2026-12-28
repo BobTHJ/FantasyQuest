@@ -795,6 +795,12 @@ A **Story Challenge** (encounter type `storyChallenge`, engine in `src/engine/st
 succeeds or fails as a whole. Each step is an **attribute check: 5d20 + the attribute, meeting or beating a target number**.
 An average character (attribute 20) rolls about 72.
 
+**Easing a challenge (`challengeEase`):** a bonus key (bonuses.js) that lowers that character's own targets by its value: the
+**Riddler's Knot** trinket (−5; the Huntsman's Lodge, curious trinkets), the **Lorekeeper's Medallion** (−10 and +1 WIS; rare
+treasures), **Clear-Head Tea** (the **Clear Head** buff, −5 for 30 minutes; sold at the Lodge, Stiltwick, the Millwheel Inn
+and by Mara) and the Bard's **Lore of the Old Songs** (−2 at Bard levels 2 and 4). The step shows each character's eased
+chance, and the log shows the eased target (e.g. `vs 75 (80 − 5)`).
+
 | Target | Difficulty | Named value |
 |---|---|---|
 | 20–50 | Easy | `"easy"` = 35 |
@@ -4218,7 +4224,8 @@ Three ways to use a secret:
   All three are very difficult, as zone-state quests should be: step 1 is an 8-step challenge needing 6 successes
   before 3 setbacks (Difficult to Heroically Difficult checks); step 2's fight is at double threat (`"threatFactor": 2`
   on the encounter, threat.js); and the last night is a 7-step challenge (5 successes before 3 setbacks) at the King's
-  bed before the deed itself, tried again another night on a failure.
+  bed before the deed itself, tried again another night on a failure: it can be tried once per game day (`oncePerDay`,
+  and the Royal Infirmary's choice needs `notSeenToday`; after a try it reads "not again tonight").
   Steps 1 and 2 pay 40 and 50 gold, 150 and 200 reputation; a save with an old one-quest Empty Throne in progress
   starts its chain again from the top.
 - Turning it in kills the King and moves the city to that faction's state.

@@ -104,6 +104,11 @@ export function attributeOf(db, who, attribute) {
   return derive(playerSheet(db, who)).attributes[attribute] ?? 0;
 }
 
+/** How many points this character's gear, buffs, class and talents take off Story Challenge targets ("challengeEase"). */
+export function challengeEaseOf(db, who) {
+  return Math.max(0, Number(derive(playerSheet(db, who)).challengeEase ?? 0));
+}
+
 const stepsOf = (enc) => enc?.steps ?? [];
 const goalOf = (enc) => enc?.goal ?? {};
 
@@ -252,7 +257,9 @@ export function stepOptions(ctx, run) {
   }
   let who = pcs.map((pc) => {
     const value = attributeOf(db, pc, attr);
-    return { key: keyOf(state, pc), name: pc.name, value, chance: successChance(value, target) };
+    const ease = challengeEaseOf(db, pc);
+    const mine = Math.max(0, target - ease); // their own target, after their challengeEase
+    return { key: keyOf(state, pc), name: pc.name, value, ease, target: mine, chance: successChance(value, mine) };
   });
   const mode = step.who ?? 'leader';
   if (mode === 'highest' || mode === 'lowest') {
@@ -283,7 +290,8 @@ export function attemptStep(ctx, run, key = null) {
   const pick = opts.who.find((w) => w.key === key) ?? (opts.who.length === 1 ? opts.who[0] : null);
   if (!pick && opts.who.length) return false; // has to choose someone
   const short = ATTRIBUTES[opts.attribute]?.short ?? opts.attribute;
-  const result = { step: step.id ?? null, name: step.name ?? 'Step', attribute: opts.attribute, target: opts.target, difficulty: difficultyName(opts.target) };
+  const target = pick?.target ?? opts.target; // the picked character's own target (their challengeEase taken off)
+  const result = { step: step.id ?? null, name: step.name ?? 'Step', attribute: opts.attribute, target, difficulty: difficultyName(target) };
 
   if (!pick) {
     Object.assign(result, { who: null, whoName: 'Nobody', auto: true, success: false });
@@ -291,9 +299,9 @@ export function attemptStep(ctx, run, key = null) {
   } else {
     const rolls = Array.from({ length: DICE }, () => 1 + Math.floor(random() * SIDES));
     const total = rolls.reduce((s, r) => s + r, 0) + pick.value;
-    Object.assign(result, { who: pick.key, whoName: pick.name, rolls, bonus: pick.value, total, success: total >= opts.target });
+    Object.assign(result, { who: pick.key, whoName: pick.name, rolls, bonus: pick.value, total, success: total >= target });
     if (step.id) run.used[step.id] = pick.key;
-    ctx.log(`${step.name ?? 'Step'}: ${pick.name} (${short} ${pick.value}) rolls ${rolls.join('+')} + ${pick.value} = ${total} vs ${opts.target} (${result.difficulty}): ${result.success ? 'success!' : 'failure.'}`,
+    ctx.log(`${step.name ?? 'Step'}: ${pick.name} (${short} ${pick.value}) rolls ${rolls.join('+')} + ${pick.value} = ${total} vs ${target}${pick.ease ? ` (${opts.target} − ${pick.ease})` : ''} (${result.difficulty}): ${result.success ? 'success!' : 'failure.'}`,
       result.success ? 'challenge-success' : 'challenge-fail');
   }
   const out = (result.success ? step.onSuccess : step.onFailure) ?? {};
