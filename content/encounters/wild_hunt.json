@@ -1,0 +1,2008 @@
+[
+  {
+    "id": "gw_hunt_tracks_ch",
+    "type": "storyChallenge",
+    "name": "Tracks Too Large",
+    "icon": "🐾",
+    "text": "Tobin's paw prints lead off the deer trail: pale, deep and far too big, running in a straight line as if the trees weren't there.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s0",
+        "name": "Read the Trail",
+        "label": "Read the Trail",
+        "attribute": "perception",
+        "difficulty": "easy",
+        "who": "choose",
+        "text": "Where do they go?",
+        "onSuccess": {
+          "text": "Straight north, towards the Singing Stone."
+        },
+        "onFailure": {
+          "text": "Lost in the leaf litter."
+        }
+      },
+      {
+        "id": "s1",
+        "name": "Keep Up",
+        "label": "Keep Up",
+        "attribute": "constitution",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Miles of bracken.",
+        "onSuccess": {
+          "text": "Still on the trail."
+        },
+        "onFailure": {
+          "text": "{Leader} stops, winded."
+        }
+      },
+      {
+        "id": "s2",
+        "name": "Find the End",
+        "label": "Find the End",
+        "attribute": "wisdom",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "They stop here. Why?",
+        "onSuccess": {
+          "text": "At the Singing Stone, the tracks walk straight into the rock."
+        },
+        "onFailure": {
+          "text": "Nothing but trampled ground."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The tracks walk straight into the Singing Stone, and stop.",
+      "effects": [
+        {
+          "type": "questProgress",
+          "quest": "gw_hunt_tracks"
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "The trail is lost. {Party} will have to pick it up again.",
+      "effects": []
+    },
+    "conditions": [
+      {
+        "type": "questGoal",
+        "quest": "gw_hunt_tracks"
+      }
+    ]
+  },
+  {
+    "id": "gw_hunt_stone_ch",
+    "type": "storyChallenge",
+    "name": "What the Stone Remembers",
+    "icon": "🪨",
+    "text": "The Singing Stone hums under {leader}'s hand. Ezroth said to listen with the ear against it, and not to stop when it gets cold.",
+    "goal": {
+      "successes": 3,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s0",
+        "name": "Listen",
+        "label": "Listen",
+        "attribute": "wisdom",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "The hum, and under it something else.",
+        "onSuccess": {
+          "text": "Hoofbeats, deep in the stone."
+        },
+        "onFailure": {
+          "text": "Only the hum."
+        }
+      },
+      {
+        "id": "s1",
+        "name": "Hold On",
+        "label": "Hold On",
+        "attribute": "constitution",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "The stone is getting cold. Very cold.",
+        "onSuccess": {
+          "text": "{Leader} holds on."
+        },
+        "onFailure": {
+          "text": "{Leader} jerks away, numb."
+        }
+      },
+      {
+        "id": "s2",
+        "name": "Follow the Sound",
+        "label": "Follow the Sound",
+        "attribute": "intelligence",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Which way do the hoofbeats run?",
+        "onSuccess": {
+          "text": "North and east, along a line."
+        },
+        "onFailure": {
+          "text": "The sound fades."
+        }
+      },
+      {
+        "id": "s3",
+        "name": "Hear the Horns",
+        "label": "Hear the Horns",
+        "attribute": "wisdom",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "And then, very far away: horns.",
+        "onSuccess": {
+          "text": "Horns, and a voice naming the road."
+        },
+        "onFailure": {
+          "text": "{Leader} hears only a ringing."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "Horns in the stone, and a road: the Hunt's road, running north and east through the deep wood.",
+      "effects": [
+        {
+          "type": "questProgress",
+          "quest": "gw_hunt_stone"
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "The stone goes silent. Try again another time.",
+      "effects": [
+        {
+          "type": "addBuff",
+          "buff": "chilled",
+          "party": true
+        }
+      ]
+    },
+    "conditions": [
+      {
+        "type": "questGoal",
+        "quest": "gw_hunt_stone"
+      }
+    ]
+  },
+  {
+    "id": "forest_path_old_hunt_road",
+    "type": "path",
+    "to": "old_hunt_road",
+    "conditions": [
+      {
+        "type": "any",
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "gw_hunt_road",
+            "goal": 1
+          },
+          {
+            "type": "flag",
+            "flag": "gw_hunt_unlocked"
+          }
+        ]
+      }
+    ],
+    "text": "Under a bank of ferns the ground drops away into a sunken road, paved with stones older than any in the village and lined with grey standing stones carved with antlers: the Old Hunt Road."
+  },
+  {
+    "id": "ohr_waystone_vigil",
+    "type": "battle",
+    "icon": "🔥",
+    "text": "{Party} lights the waystone's old brazier as the sun goes down. At midnight the horns sound, and the Hunt's outriders come down the road at a gallop, straight for the light.",
+    "mobTable": [
+      "gw_wild_hunt"
+    ],
+    "provoked": true,
+    "onVictory": [
+      {
+        "type": "questProgress",
+        "quest": "gw_hunt_road",
+        "goal": 2
+      }
+    ],
+    "conditions": [
+      {
+        "type": "questGoal",
+        "quest": "gw_hunt_road",
+        "goal": 2
+      }
+    ]
+  },
+  {
+    "id": "ohr_hunt_outriders",
+    "type": "battle",
+    "icon": "🏇",
+    "text": "Hoofbeats with no horses: a pair of the Hunt's outriders come down the road through the fog, spears lowered.",
+    "mobTable": [
+      "gw_wild_hunt"
+    ]
+  },
+  {
+    "id": "ohr_loose_hounds",
+    "type": "battle",
+    "icon": "🐕",
+    "text": "Pale hounds, loose from the Hunt and hungry, and wolves following in their wake for the scraps.",
+    "mobTable": [
+      "gw_hunt_hounds"
+    ]
+  },
+  {
+    "id": "ohr_elk_herd",
+    "type": "battle",
+    "icon": "🫎",
+    "text": "A herd of giant elk is crossing the road, and the bull doesn't like the look of {party}.",
+    "mobTable": [
+      "gw_deepwood_beasts"
+    ],
+    "provoked": true
+  },
+  {
+    "id": "ohr_wolf_pack",
+    "type": "battle",
+    "icon": "🐺",
+    "text": "Grey wolves of the deep wood, following the Hunt's trail for what it leaves behind.",
+    "mobTable": [
+      "wolf_pack"
+    ]
+  },
+  {
+    "id": "ohr_boar_sounder",
+    "type": "battle",
+    "icon": "🐗",
+    "text": "A sounder of boars has dug the road into a wallow, and they won't share it.",
+    "mobTable": [
+      "boar_sounder"
+    ],
+    "provoked": true
+  },
+  {
+    "id": "ohr_thornfang_scouts",
+    "type": "battle",
+    "icon": "🗡️",
+    "text": "Thornfang scouts are mapping the old road for Nettle, and they don't want company.",
+    "mobTable": [
+      "thornfang_gang"
+    ]
+  },
+  {
+    "id": "ohr_raptor_roost",
+    "type": "battle",
+    "icon": "🦉",
+    "text": "Something huge roosts in the oak over the road. It drops on {party} with a scream.",
+    "mobTable": [
+      "forest_raptors"
+    ],
+    "provoked": true
+  },
+  {
+    "id": "ohr_waking_roots",
+    "type": "battle",
+    "icon": "🌳",
+    "text": "The roots across the road heave and stand: the old wood itself, angry at the Hunt's passing and at anyone on its road.",
+    "mobTable": [
+      "living_plants"
+    ],
+    "provoked": true
+  },
+  {
+    "id": "ohr_waystone",
+    "type": "story",
+    "icon": "🪨",
+    "text": "A grey waystone carved with antlers, an iron brazier cold on its top. Ash says someone lit it, not long ago.",
+    "choices": [
+      {
+        "label": "Relight the brazier",
+        "text": "The fire catches, and the road feels a little safer.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "addBuff",
+            "buff": "rallied",
+            "party": true
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Read the carvings",
+        "text": "Old runes: the Hunt's stations, counted down the road.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ohr_hoofprints",
+    "type": "story",
+    "icon": "🐾",
+    "text": "Hoofprints in the mud, cloven and huge, running both ways at once.",
+    "choices": [
+      {
+        "label": "Study them",
+        "text": "{Leader} learns something about how the Hunt rides.",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "keen_eyes",
+            "party": true
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "ohr_abandoned_camp",
+    "type": "story",
+    "icon": "⛺",
+    "text": "A hunters' camp, abandoned in a hurry: bedrolls, a cold pot, and a spear left standing in the ground.",
+    "choices": [
+      {
+        "label": "Search the camp",
+        "text": "Supplies, and a few coins.",
+        "effects": [
+          {
+            "type": "rollLoot",
+            "table": "coin_purse"
+          },
+          {
+            "type": "rollLoot",
+            "table": "common_gear"
+          }
+        ]
+      },
+      {
+        "label": "Leave it as it is"
+      }
+    ]
+  },
+  {
+    "id": "ohr_milestone",
+    "type": "story",
+    "icon": "🗿",
+    "text": "An ancient milestone, its numbers long worn away. Someone has scratched fresh marks: a count of nights.",
+    "choices": [
+      {
+        "label": "Read the marks",
+        "text": "Seven nights since the Hunt last rode here.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Add a mark of your own",
+        "text": "{Party}'s mark joins the others.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "greenwood_village",
+            "amount": 10
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ohr_old_growth",
+    "type": "story",
+    "icon": "🌲",
+    "text": "A great fallen oak of the old wood lies along the road, sound to the heart.",
+    "choices": [
+      {
+        "label": "Cut what you can carry",
+        "text": "Old-growth timber, worth its weight.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "rollLoot",
+            "table": "old_growth_timber"
+          }
+        ]
+      },
+      {
+        "label": "Climb over it"
+      }
+    ]
+  },
+  {
+    "id": "ohr_clear_spring",
+    "type": "story",
+    "icon": "💧",
+    "text": "A clear spring wells up between two waystones, cold and sweet.",
+    "choices": [
+      {
+        "label": "Drink and rest",
+        "text": "{Party} drinks deep and rests a while.",
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 0.5
+          },
+          {
+            "type": "addBuff",
+            "buff": "warmed_up",
+            "party": true
+          }
+        ]
+      },
+      {
+        "label": "Fill the waterskins and go on"
+      }
+    ]
+  },
+  {
+    "id": "ohr_herb_bank",
+    "type": "story",
+    "icon": "🌿",
+    "text": "A bank of deep-wood herbs grows along the road's edge where the sun reaches.",
+    "choices": [
+      {
+        "label": "Gather",
+        "text": "{Party} gathers carefully.",
+        "effects": [
+          {
+            "type": "rollLoot",
+            "table": "deep_forest_forage"
+          }
+        ]
+      },
+      {
+        "label": "Leave them"
+      }
+    ]
+  },
+  {
+    "id": "ohr_starving_pack",
+    "type": "battle",
+    "icon": "🐺",
+    "text": "Thin, mad-eyed wolves, driven off their hunting grounds by the Hunt and starving.",
+    "mobTable": [
+      "starving_wolves"
+    ]
+  },
+  {
+    "id": "ohr_lost_pilgrims",
+    "type": "story",
+    "icon": "🧎",
+    "text": "Three pilgrims from Isaborne have lost their way on the old road and are huddled round a waystone, terrified.",
+    "choices": [
+      {
+        "label": "Guide them back to the forest",
+        "text": "An hour's walk, and the pilgrims press their offering-coins on {party}.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 15
+          },
+          {
+            "type": "reputation",
+            "faction": "greenwood_village",
+            "amount": 50
+          }
+        ]
+      },
+      {
+        "label": "Point the way and go on",
+        "text": "They thank {party}, uncertainly.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "greenwood_village",
+            "amount": 10
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ohr_broken_cart",
+    "type": "storyChallenge",
+    "name": "The Hunter's Cart",
+    "icon": "🛒",
+    "text": "A hunter's game cart lies on its side, axle snapped, with a stag's carcass still roped to it. Its owner is nowhere.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s0",
+        "name": "Lift the Cart",
+        "label": "Lift the Cart",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Shoulders to it.",
+        "onSuccess": {
+          "text": "Up."
+        },
+        "onFailure": {
+          "text": "It won't budge."
+        }
+      },
+      {
+        "id": "s1",
+        "name": "Splint the Axle",
+        "label": "Splint the Axle",
+        "attribute": "intelligence",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "A branch and rope.",
+        "onSuccess": {
+          "text": "It'll hold."
+        },
+        "onFailure": {
+          "text": "It snaps."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The cart rolls again. In its toolbox, the hunter's purse and his best knife.",
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": 18
+        },
+        {
+          "type": "rollLoot",
+          "table": "common_gear"
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "No good. {Party} takes the meat at least.",
+      "effects": [
+        {
+          "type": "rollLoot",
+          "table": "beast_meat"
+        }
+      ]
+    }
+  },
+  {
+    "id": "ohr_fae_ward",
+    "type": "story",
+    "icon": "🌹",
+    "text": "A ring of briar roses grown across the road in a perfect circle: a Briar Court ward against the Hunt.",
+    "choices": [
+      {
+        "label": "Step around it",
+        "text": "The roses turn to follow {party}, but let them pass.",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "lucky",
+            "party": true
+          }
+        ]
+      },
+      {
+        "label": "Pick a rose",
+        "text": "A rose of the Briar Court. The thorns bite.",
+        "effects": [
+          {
+            "type": "hurt",
+            "amount": [
+              2,
+              6
+            ]
+          },
+          {
+            "type": "rollLoot",
+            "table": "fae_essences"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ohr_fallen_bridge",
+    "type": "storyChallenge",
+    "name": "The Fallen Bridge",
+    "icon": "🌉",
+    "text": "The road's old stone bridge has fallen into the ravine. The other side is a long jump, or a long climb.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s0",
+        "name": "Climb Down",
+        "label": "Climb Down",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Down the ravine wall.",
+        "onSuccess": {
+          "text": "Down safely."
+        },
+        "onFailure": {
+          "text": "A slip and a slide."
+        }
+      },
+      {
+        "id": "s1",
+        "name": "Cross the Stream",
+        "label": "Cross the Stream",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Fast and cold.",
+        "onSuccess": {
+          "text": "Across."
+        },
+        "onFailure": {
+          "text": "Soaked."
+        }
+      },
+      {
+        "id": "s2",
+        "name": "Climb Up",
+        "label": "Climb Up",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "The far wall.",
+        "onSuccess": {
+          "text": "Up and over."
+        },
+        "onFailure": {
+          "text": "Back down."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "Across, and in a crack of the far wall a hunter's cache: arrows, coins, a charm.",
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": 15
+        },
+        {
+          "type": "rollLoot",
+          "table": "greenwood_finds"
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "{Party} goes the long way round.",
+      "effects": [
+        {
+          "type": "spendTu",
+          "amount": 1
+        },
+        {
+          "type": "addBuff",
+          "buff": "soaked",
+          "party": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "ohr_lodge_hunter",
+    "type": "story",
+    "icon": "🏹",
+    "text": "A young hunter from the old Lodge families, {name}, is waiting by a waystone with a bow and a bedroll. \"I heard the Lodge was open again. I want to hunt the Hunt. Take me along?\"",
+    "choices": [
+      {
+        "label": "Welcome {them} to the party",
+        "text": "{name} grins and falls in.",
+        "effects": [
+          {
+            "type": "recruitStranger",
+            "level": 0
+          }
+        ]
+      },
+      {
+        "label": "Send {them} to Fenwick",
+        "text": "{name} nods and heads for the Lodge.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "greenwood_village",
+            "amount": 20
+          }
+        ]
+      }
+    ],
+    "stranger": true
+  },
+  {
+    "id": "ohr_hunters_grave",
+    "type": "story",
+    "icon": "🪦",
+    "text": "A cairn of stones by the road with a rusted spear thrust into it: a hunter of the old Lodge, buried where he fell.",
+    "choices": [
+      {
+        "label": "Add a stone",
+        "text": "{Party} adds a stone to the cairn and stands a moment.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "greenwood_village",
+            "amount": 40
+          },
+          {
+            "type": "addBuff",
+            "buff": "rallied",
+            "party": true
+          }
+        ]
+      },
+      {
+        "label": "Take the spear",
+        "text": "A fine old spear, still sound. The dead don't need it.",
+        "effects": [
+          {
+            "type": "rollLoot",
+            "table": "uncommon_gear"
+          },
+          {
+            "type": "reputation",
+            "faction": "greenwood_village",
+            "amount": -20
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ohr_snare_line",
+    "type": "story",
+    "icon": "🪤",
+    "text": "Somebody has strung a line of snares across the road at ankle height. Thornfang work, or a poacher's.",
+    "choices": [
+      {
+        "label": "Cut them",
+        "text": "Every snare cut. One of them held a rabbit.",
+        "effects": [
+          {
+            "type": "rollLoot",
+            "table": "beast_meat"
+          },
+          {
+            "type": "reputation",
+            "faction": "greenwood_village",
+            "amount": 20
+          }
+        ]
+      },
+      {
+        "label": "Leave them"
+      }
+    ]
+  },
+  {
+    "id": "ohr_hunt_passes",
+    "type": "storyChallenge",
+    "name": "The Hunt Passes",
+    "icon": "👻",
+    "text": "Horns, close. The Hunt is coming down the road, and there is nowhere to go but the ditch.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s0",
+        "name": "Hide",
+        "label": "Hide",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Into the ditch, faces down.",
+        "onSuccess": {
+          "text": "Hidden."
+        },
+        "onFailure": {
+          "text": "A twig snaps."
+        }
+      },
+      {
+        "id": "s1",
+        "name": "Keep Still",
+        "label": "Keep Still",
+        "attribute": "wisdom",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Hooves pass inches away.",
+        "onSuccess": {
+          "text": "Still as stone."
+        },
+        "onFailure": {
+          "text": "Someone gasps."
+        }
+      },
+      {
+        "id": "s2",
+        "name": "Wait It Out",
+        "label": "Wait It Out",
+        "attribute": "constitution",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "The cold, and the long wait.",
+        "onSuccess": {
+          "text": "The horns fade."
+        },
+        "onFailure": {
+          "text": "The cold gets in."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The Hunt passes without seeing {party}. Something dropped from a rider's belt: a pouch of old coin.",
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": 20
+        },
+        {
+          "type": "giveXp",
+          "scale": 0.5
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "A hound's head turns. {Party} runs for it, and the Hunt's cold follows.",
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            4,
+            10
+          ],
+          "damageType": "dark"
+        },
+        {
+          "type": "addBuff",
+          "buff": "chilled",
+          "party": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "ohr_ghost_horse",
+    "type": "story",
+    "icon": "🐴",
+    "text": "A grey horse made of mist stands riderless by the road, its reins trailing.",
+    "choices": [
+      {
+        "label": "Take the reins",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 1,
+                "text": "It carries {party} a mile down the road in a breath, then melts away.",
+                "effects": [
+                  {
+                    "type": "addBuff",
+                    "buff": "lucky",
+                    "party": true
+                  },
+                  {
+                    "type": "giveXp",
+                    "scale": 0.5
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "It bolts, dragging {leader} through the briars.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      3,
+                      8
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Let it be"
+      }
+    ]
+  },
+  {
+    "id": "ohr_kings_waystone",
+    "type": "storyChallenge",
+    "name": "The King's Waystone",
+    "icon": "👑",
+    "text": "The tallest waystone on the road, carved with a crowned skull of antlers, its brazier cracked. Something is buried at its foot, under a curse.",
+    "goal": {
+      "successes": 4,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s0",
+        "name": "Read the Curse",
+        "label": "Read the Curse",
+        "attribute": "intelligence",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Old runes, older magic.",
+        "onSuccess": {
+          "text": "A curse on thieves, not on the faithful."
+        },
+        "onFailure": {
+          "text": "Gibberish."
+        }
+      },
+      {
+        "id": "s1",
+        "name": "Offer Respect",
+        "label": "Offer Respect",
+        "attribute": "wisdom",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Bow to the Antlered King's stone.",
+        "onSuccess": {
+          "text": "The cold eases."
+        },
+        "onFailure": {
+          "text": "The cold deepens."
+        }
+      },
+      {
+        "id": "s2",
+        "name": "Dig",
+        "label": "Dig",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Under the stone.",
+        "onSuccess": {
+          "text": "A chest, sealed with wax."
+        },
+        "onFailure": {
+          "text": "Rock."
+        }
+      },
+      {
+        "id": "s3",
+        "name": "Break the Seal",
+        "label": "Break the Seal",
+        "attribute": "dexterity",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Wax and bronze.",
+        "onSuccess": {
+          "text": "Open."
+        },
+        "onFailure": {
+          "text": "The seal holds."
+        }
+      },
+      {
+        "id": "s4",
+        "name": "Leave the Rest",
+        "label": "Leave the Rest",
+        "attribute": "wisdom",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Take only what's offered.",
+        "onSuccess": {
+          "text": "The right share."
+        },
+        "onFailure": {
+          "text": "A greedy hand."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "A king's offering to the Hunt, a thousand years old: gold and one fine piece.",
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": 45
+        },
+        {
+          "type": "rollLoot",
+          "table": "rare_treasures"
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "The curse bites. {Party} leaves with nothing and a chill that won't shake.",
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            6,
+            12
+          ],
+          "damageType": "dark"
+        },
+        {
+          "type": "addBuff",
+          "buff": "unlucky",
+          "party": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "ohr_ruined_lodge",
+    "type": "story",
+    "icon": "🏚️",
+    "text": "The ruins of an older hunting lodge, before the one Fenwick keeps: roofless walls, a hearth with a tree growing in it, and a cellar door.",
+    "choices": [
+      {
+        "label": "Search the cellar",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 2,
+                "text": "The old lodge's strongroom: trophies, coin and an heirloom bow.",
+                "effects": [
+                  {
+                    "type": "giveItem",
+                    "item": "gold",
+                    "count": 35
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "uncommon_gear"
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "greenwood_finds_gear"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "A nest of adders in the dark.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      4,
+                      10
+                    ],
+                    "damageType": "poison"
+                  },
+                  {
+                    "type": "giveItem",
+                    "item": "gold",
+                    "count": 15
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave the old lodge in peace"
+      }
+    ]
+  },
+  {
+    "id": "ohr_white_stag",
+    "type": "story",
+    "icon": "🦌",
+    "text": "A white stag with silver antlers steps onto the road, looks at {party}, and waits.",
+    "choices": [
+      {
+        "label": "Follow it",
+        "text": "It leads {party} to a glade where the grass is warm and a treasure lies in the moss.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "rollLoot",
+            "table": "rare_treasures"
+          },
+          {
+            "type": "addBuff",
+            "buff": "lucky",
+            "party": true
+          }
+        ]
+      },
+      {
+        "label": "Bow to it",
+        "text": "It bows back, and is gone. The day goes well.",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "pilgrims_blessing",
+            "party": true
+          },
+          {
+            "type": "reputation",
+            "faction": "greenwood_village",
+            "amount": 120
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ohr_huntsmans_cache",
+    "type": "story",
+    "icon": "🎯",
+    "text": "A hollow under a waystone, lined with oilcloth: a huntsman's cache, untouched since the Lodge emptied forty years ago.",
+    "choices": [
+      {
+        "label": "Open it",
+        "text": "Arrows, a purse, a hunting horn, and something better.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 30
+          },
+          {
+            "type": "rollLoot",
+            "table": "greenwood_finds_gear"
+          },
+          {
+            "type": "rollLoot",
+            "table": "curious_trinkets"
+          }
+        ]
+      },
+      {
+        "label": "Leave it for the Lodge",
+        "text": "Fenwick will want to know. The Lodge's families will remember.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "greenwood_village",
+            "amount": 200
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ohr_star_shard",
+    "type": "story",
+    "icon": "🌠",
+    "text": "A shard of the fallen star lies in a scorched crater by the road, still warm. The ley lines bend around it.",
+    "choices": [
+      {
+        "label": "Take it",
+        "text": "Heavy, warm, humming. Ezroth would pay for this, or anyone.",
+        "effects": [
+          {
+            "type": "rollLoot",
+            "table": "rare_treasures"
+          },
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 25
+          }
+        ]
+      },
+      {
+        "label": "Draw on its power",
+        "text": "The light runs up {leader}'s arms.",
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 1
+          },
+          {
+            "type": "addBuff",
+            "buff": "lucky",
+            "party": true
+          },
+          {
+            "type": "giveXp",
+            "scale": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "gw_hounds_on_wind",
+    "type": "story",
+    "icon": "🌬️",
+    "text": "Faint and far: hounds baying on the wind, in the middle of a still afternoon.",
+    "choices": [
+      {
+        "label": "Listen",
+        "text": "They're running north and east. Along the old road.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Hurry on"
+      }
+    ],
+    "conditions": [
+      {
+        "type": "flag",
+        "flag": "gw_hunt_unlocked"
+      }
+    ]
+  },
+  {
+    "id": "gw_rider_horn",
+    "type": "story",
+    "icon": "📯",
+    "text": "A rider's horn lies in the bracken, cracked and frosted though the day is warm.",
+    "choices": [
+      {
+        "label": "Take it",
+        "text": "Cold as ice. Fenwick might know whose it was.",
+        "effects": [
+          {
+            "type": "rollLoot",
+            "table": "spirit_essences"
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Leave it"
+      }
+    ],
+    "conditions": [
+      {
+        "type": "flag",
+        "flag": "gw_hunt_unlocked"
+      }
+    ]
+  },
+  {
+    "id": "gw_company_surveyors",
+    "type": "story",
+    "icon": "📐",
+    "text": "Company surveyors with chains and stakes, marking a line north towards Hollowmere. \"Drainage,\" their leader says. \"Progress.\"",
+    "choices": [
+      {
+        "label": "Ask what they're draining",
+        "text": "Hollowmere, the fen in the north wood. The Reedfolk live there. Not for long, he says.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Pull up their stakes when they've gone",
+        "text": "A morning's work undone.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "greenwood_village",
+            "amount": 30
+          },
+          {
+            "type": "reputation",
+            "faction": "greenwood_logging_co",
+            "amount": -30
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "type": "flag",
+        "flag": "gw_hunt_unlocked"
+      }
+    ]
+  },
+  {
+    "id": "gw_thorn_wardens",
+    "type": "story",
+    "icon": "🌹",
+    "text": "Two of the Briar Court's thorn-wardens, armoured in bark, block the path. \"The Hunt rides,\" one says. \"Is the mortal for the Hunt or against it?\"",
+    "choices": [
+      {
+        "label": "Against it",
+        "text": "The wardens bow, and leave a gift on the path.",
+        "effects": [
+          {
+            "type": "rollLoot",
+            "table": "fae_essences"
+          },
+          {
+            "type": "addBuff",
+            "buff": "lucky",
+            "party": true
+          }
+        ]
+      },
+      {
+        "label": "Say nothing and go round",
+        "text": "The wardens watch {party} all the way.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "type": "flag",
+        "flag": "gw_hunt_unlocked"
+      }
+    ]
+  },
+  {
+    "id": "gw_hunt_kill",
+    "type": "story",
+    "icon": "🦌",
+    "text": "A stag torn apart by hounds, its blood frozen on the leaves though the day is warm.",
+    "choices": [
+      {
+        "label": "Butcher what's left",
+        "text": "Good meat, and cold already.",
+        "effects": [
+          {
+            "type": "rollLoot",
+            "table": "beast_meat"
+          },
+          {
+            "type": "rollLoot",
+            "table": "beast_hides"
+          }
+        ]
+      },
+      {
+        "label": "Leave it"
+      }
+    ],
+    "conditions": [
+      {
+        "type": "flag",
+        "flag": "gw_hunt_unlocked"
+      }
+    ]
+  },
+  {
+    "id": "gw_stray_pale_hounds",
+    "type": "battle",
+    "icon": "🐕",
+    "text": "Pale hounds that strayed from the Hunt, hunting the village's forest alone.",
+    "mobTable": [
+      "gw_hunt_hounds"
+    ],
+    "conditions": [
+      {
+        "type": "flag",
+        "flag": "gw_hunt_unlocked"
+      }
+    ]
+  },
+  {
+    "id": "gw_v_tobin_hunt",
+    "type": "story",
+    "npc": "tobin",
+    "pacing": "immediate",
+    "icon": "🏹",
+    "text": "Tobin waves {party} over to his smokehouse steps, a clay cast of an enormous paw print in his hands.",
+    "choices": [
+      {
+        "label": "Leave"
+      }
+    ],
+    "conditions": [
+      {
+        "type": "any",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "gw_hunt_dream",
+            "status": "active"
+          },
+          {
+            "type": "quest",
+            "quest": "gw_hunt_tracks",
+            "status": "active"
+          },
+          {
+            "type": "all",
+            "conditions": [
+              {
+                "type": "quest",
+                "quest": "gw_hunt_dream",
+                "status": "done"
+              },
+              {
+                "type": "not",
+                "conditions": [
+                  {
+                    "type": "quest",
+                    "quest": "gw_hunt_tracks",
+                    "status": "done"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "gw_v_marked_doors",
+    "type": "story",
+    "icon": "🚪",
+    "text": "Someone has chalked antlers on half the doors in the village overnight. Nobody admits to it.",
+    "choices": [
+      {
+        "label": "Ask around",
+        "text": "Old Maud did it. Her grandmother said it keeps the Hunt from taking you.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Help Maud chalk the rest",
+        "text": "Maud is delighted.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "greenwood_village",
+            "amount": 40
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "type": "flag",
+        "flag": "gw_hunt_unlocked"
+      }
+    ]
+  },
+  {
+    "id": "gw_v_nightmares",
+    "type": "story",
+    "icon": "😨",
+    "text": "A farmer's wife is telling the well-queue about her dream: white hounds at the window, and horns.",
+    "choices": [
+      {
+        "label": "Tell her about the Lodge",
+        "text": "She looks a little less afraid.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "greenwood_village",
+            "amount": 25
+          }
+        ]
+      },
+      {
+        "label": "Keep walking"
+      }
+    ],
+    "conditions": [
+      {
+        "type": "flag",
+        "flag": "gw_hunt_unlocked"
+      }
+    ]
+  },
+  {
+    "id": "gw_v_company_recruiter",
+    "type": "story",
+    "icon": "📜",
+    "text": "A Company recruiter on a barrel is offering good pay for labourers at Hollowmere. \"Dig a ditch, drain a bog, get rich!\"",
+    "choices": [
+      {
+        "label": "Heckle him",
+        "text": "The crowd laughs. The recruiter doesn't.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "greenwood_village",
+            "amount": 30
+          },
+          {
+            "type": "reputation",
+            "faction": "greenwood_logging_co",
+            "amount": -20
+          }
+        ]
+      },
+      {
+        "label": "Ask about the pay",
+        "text": "Good pay. Suspiciously good.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "type": "flag",
+        "flag": "gw_hunt_unlocked"
+      }
+    ]
+  },
+  {
+    "id": "gw_v_elders_argue",
+    "type": "story",
+    "icon": "🗣️",
+    "text": "The village elders are arguing on the green: pay the Hunt a tithe, as in the old stories, or fight it?",
+    "choices": [
+      {
+        "label": "Speak for fighting",
+        "text": "Some cheer. Some look away.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "greenwood_village",
+            "amount": 50
+          }
+        ]
+      },
+      {
+        "label": "Speak for the tithe",
+        "text": "Old Maud nods. The young folk don't.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "greenwood_village",
+            "amount": 20
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "type": "flag",
+        "flag": "gw_hunt_unlocked"
+      }
+    ]
+  },
+  {
+    "id": "gw_v_lost_lamb",
+    "type": "story",
+    "icon": "🐑",
+    "text": "A shepherd boy is crying: half his flock ran off in the night towards the north wood, and the dogs with them.",
+    "choices": [
+      {
+        "label": "Go and look",
+        "text": "Three lambs in a thicket, and a dog with a torn ear. The rest are gone.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "greenwood_village",
+            "amount": 50
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Promise to keep an eye out"
+      }
+    ],
+    "conditions": [
+      {
+        "type": "flag",
+        "flag": "gw_hunt_unlocked"
+      }
+    ]
+  },
+  {
+    "id": "gw_t_spear_line",
+    "type": "storyChallenge",
+    "name": "Spear Line",
+    "icon": "🔱",
+    "text": "Holt has the recruits in a spear line, and wants someone to ride at them on Biscuit to see if they hold.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s0",
+        "name": "Charge",
+        "label": "Charge",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Biscuit at a gallop.",
+        "onSuccess": {
+          "text": "The line holds, just."
+        },
+        "onFailure": {
+          "text": "Biscuit refuses."
+        }
+      },
+      {
+        "id": "s1",
+        "name": "Pull Up",
+        "label": "Pull Up",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Rein in before the spears.",
+        "onSuccess": {
+          "text": "A clean stop."
+        },
+        "onFailure": {
+          "text": "A tumble into the mud."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The line held. Holt is grimly pleased.",
+      "effects": [
+        {
+          "type": "reputation",
+          "faction": "greenwood_village",
+          "amount": 50
+        },
+        {
+          "type": "giveXp",
+          "scale": 0.5
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "Holt sighs. \"Again.\"",
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            1,
+            4
+          ]
+        }
+      ]
+    },
+    "conditions": [
+      {
+        "type": "flag",
+        "flag": "gw_hunt_unlocked"
+      }
+    ]
+  },
+  {
+    "id": "gw_t_lodge_scout",
+    "type": "story",
+    "icon": "🏹",
+    "text": "A scout from the Huntsman's Lodge is on the green, looking for archers. Holt is pretending not to mind.",
+    "choices": [
+      {
+        "label": "Show off your aim",
+        "text": "The scout nods. \"Fenwick will hear of you.\"",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "greenwood_village",
+            "amount": 30
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Leave them to it"
+      }
+    ],
+    "conditions": [
+      {
+        "type": "flag",
+        "flag": "gw_hunt_unlocked"
+      }
+    ]
+  },
+  {
+    "id": "gw_t_holt_hunt",
+    "type": "story",
+    "icon": "🎖️",
+    "text": "Holt, sharpening a boar spear he hasn't used in years. \"My grandfather saw the Hunt,\" he says. \"Spears, not swords. Long ones.\"",
+    "choices": [
+      {
+        "label": "Ask for his grandfather's story",
+        "text": "Long spears, and fire, and never run.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 1
+          }
+        ]
+      },
+      {
+        "label": "Nod and go on"
+      }
+    ],
+    "conditions": [
+      {
+        "type": "flag",
+        "flag": "gw_hunt_unlocked"
+      }
+    ]
+  },
+  {
+    "id": "gw_t_shaken_recruit",
+    "type": "story",
+    "icon": "😰",
+    "text": "A recruit who stood night watch swears he saw white hounds on the far side of the fence.",
+    "choices": [
+      {
+        "label": "Walk the fence with him",
+        "text": "Prints in the mud. Big ones. He wasn't dreaming.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          },
+          {
+            "type": "reputation",
+            "faction": "greenwood_village",
+            "amount": 20
+          }
+        ]
+      },
+      {
+        "label": "Tell him to sleep it off"
+      }
+    ],
+    "conditions": [
+      {
+        "type": "flag",
+        "flag": "gw_hunt_unlocked"
+      }
+    ]
+  },
+  {
+    "id": "gw_t_hounds_at_fence",
+    "type": "battle",
+    "icon": "🐕",
+    "text": "Pale hounds at the training-ground fence, and the recruits backing away with their practice swords.",
+    "mobTable": [
+      "gw_hunt_hounds"
+    ],
+    "conditions": [
+      {
+        "type": "flag",
+        "flag": "gw_hunt_unlocked"
+      }
+    ]
+  },
+  {
+    "id": "gw_c_opened_below",
+    "type": "story",
+    "icon": "🕳️",
+    "text": "Three graves opened from below, the soil pushed up and out. Whatever was in them walked north.",
+    "choices": [
+      {
+        "label": "Follow the trail a little way",
+        "text": "North and east, towards the old road.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Fill them in",
+        "text": "A grim hour's work.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "greenwood_village",
+            "amount": 40
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "type": "flag",
+        "flag": "gw_hunt_unlocked"
+      }
+    ]
+  },
+  {
+    "id": "gw_c_antler_dead",
+    "type": "battle",
+    "icon": "☠️",
+    "text": "Dead with antlers bound to their skulls rise from a forgotten row of graves: riders of the first Hunt.",
+    "mobTable": [
+      "gw_barrow_dead"
+    ],
+    "conditions": [
+      {
+        "type": "flag",
+        "flag": "gw_hunt_unlocked"
+      }
+    ]
+  },
+  {
+    "id": "gw_c_barrow_robbers",
+    "type": "battle",
+    "icon": "⛏️",
+    "text": "Thornfang diggers with lanterns and a barrow map, opening the old graves for grave-gold.",
+    "mobTable": [
+      "gw_barrow_robbers"
+    ],
+    "conditions": [
+      {
+        "type": "flag",
+        "flag": "gw_hunt_unlocked"
+      }
+    ]
+  },
+  {
+    "id": "gw_c_rider_grave",
+    "type": "story",
+    "icon": "🪦",
+    "text": "A grave marked with a stone horse's head: a rider of the Hunt, the epitaph says, who came home.",
+    "choices": [
+      {
+        "label": "Leave a coin",
+        "text": "A small cold breath of thanks.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 1,
+            "quiet": true
+          },
+          {
+            "type": "addBuff",
+            "buff": "pilgrims_blessing",
+            "party": true
+          }
+        ],
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "label": "Move on"
+      }
+    ],
+    "conditions": [
+      {
+        "type": "flag",
+        "flag": "gw_hunt_unlocked"
+      }
+    ]
+  },
+  {
+    "id": "gw_c_horn_in_mist",
+    "type": "story",
+    "icon": "📯",
+    "text": "A horn sounds once in the cemetery mist, very close, and then the mist is empty.",
+    "choices": [
+      {
+        "label": "Search the mist",
+        "text": "A spill of old silver coins where the rider stood.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 12
+          }
+        ]
+      },
+      {
+        "label": "Get out of the mist"
+      }
+    ],
+    "conditions": [
+      {
+        "type": "flag",
+        "flag": "gw_hunt_unlocked"
+      }
+    ]
+  }
+]

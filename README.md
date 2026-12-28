@@ -1049,13 +1049,12 @@ so pick with Herbalism first.
 ## The Woodland Cemetery (A Ghastly Surprise)
 
 - **A Ghastly Surprise** (Father Komen, once the party is Friendly with Greenwood Village): find the Woodland Cemetery in the
-  Greenwood Forest and investigate. Goal: win the `cemetery_undead` battle. Rewards 40 gold, 10 XP, 2 Healing Draughts,
+  Greenwood Forest and investigate. Goal: win any fight in the Cemetery (a `progress` goal that every Cemetery battle's
+  `onVictory` advances). Rewards 40 gold, 10 XP, 2 Healing Draughts,
   +250 Greenwood Village.
 - While the quest is active (or once it's done) exploring the forest can find `forest_path_woodland_cemetery`, opening a
-  route of distance 4. The **Woodland Cemetery** isn't explorable; an `enter` hook with
-  `{ "type": "startEncounter", "encounter": "cemetery_undead" }` starts a threat-built battle every time the party
-  arrives, so it can be revisited for more fights. (`startEncounter` now works from location hooks and story choices
-  as well as items.)
+  route of distance 4. The **Woodland Cemetery** is explorable (see "The Greenwood brought up to the zone guide"); there is
+  no arrival fight any more. `cemetery_undead` is still started by ringing the fallen chapel bell.
 - **Undead** (new mob type): +50% poison and +25% dark resistance, −50% light and −25% fire. Grave Dust and Bone Fragments
   (60%); Essence collecting gives Grave Dust or a rare Spectral Essence. Races: Skeleton, Risen Corpse, Spirit (spirits also
   drop Ectoplasm).
@@ -1829,7 +1828,7 @@ The original Greenwood (level 1) now meets the zone construction guide. None of 
   common ones a little gold, a buff or a common item. No two always-on fights in one area roll the same monster table.
 - **Story weights:** the conditional quest, state and event encounters in these areas were scaled up to match (about 2× the
   always-on average), and so were the Greenwood zone states' encounter rows (×4).
-- **The Woodland Cemetery** keeps its arrival battle, now only when arriving from the Forest (`"from": ["forest"]`). Its room
+- **The Woodland Cemetery** has no arrival battle any more (A Ghastly Surprise finishes on the first fight won there). Its room
   objects (the Oldest Graves, and the event and Grey Blight objects) moved to a new non-explorable sub-location, **the Old
   Chapel** (`cemetery_old_chapel`).
 - **Five more one-off quests** (`content/quests/greenwood_fill.json`): Timber for the Footbridge (Osric, 4 Ash Logs),
@@ -1837,6 +1836,38 @@ The original Greenwood (level 1) now meets the zone construction guide. None of 
   road), Names for the Nameless (Gurrin, three nameless graves in the Cemetery) and Wolves at the Woodpile (Foreman
   Ashgrove, 3 wolves).
 - The Faire wrestling bout no longer narrates in the second person.
+
+## Greenwood: The Wild Hunt (expansion, level 6)
+
+The Greenwood's first expansion (proposal: the "Greenwood expansion proposal" doc). It is aimed at level 6 parties, five
+levels above the original Greenwood, and leaves all the level 1 content as it was. Content files: `monsters/wild_hunt.json`,
+`encounters/wild_hunt.json`, `quests/wild_hunt.json`, `npcs/wild_hunt.json`, `locations/wild_hunt.json` (plus the Wild Hunt
+families in `monsterFamilies/core.json` and tables in `mobTables/core.json`).
+
+**The lead-in, The Hunter's Moon** (no party-level gate: its giver sits in a level 6 zone):
+1. **The Huntswarden's Dream:** Old Fenwick (`huntswarden_fenwick`, the Millwheel Inn, Derrick's Mill) sends the party to
+   Tobin. Tobin's quest scene (`gw_v_tobin_hunt`, Greenwood Village, `"pacing": "immediate"`) turns it in.
+2. **Tracks Too Large** (Tobin): a 2-success story challenge in the Forest (`gw_hunt_tracks_ch`).
+3. **What the Stone Remembers** (Ezroth): a 3-success challenge at the Singing Stone (`gw_hunt_stone_ch`).
+4. **The Road Under the Leaves** (Ezroth): find the **Old Hunt Road** (`forest_path_old_hunt_road`), win the waystone vigil
+   (`ohr_waystone_vigil`, the Wild Hunt's outriders) and report to **Huntswarden Fenwick** at the **Huntsman's Lodge**. This
+   sets `gw_hunt_unlocked`, which opens the expansion's encounters in the old areas; old Fenwick leaves the inn.
+
+**New places:** the **Old Hunt Road** (`old_hunt_road`, explorable, 30 always-on encounters at 16/4/1, no two fights on the
+same table, old-growth timber and deep-forest foraging) and the **Huntsman's Lodge** (`huntsmans_lodge`, a sanctuary:
+Fenwick teaches Tracking and Animal Handling; Hester Vane sells spears, bows, hides and charms). A Lodge hunter on the Road
+(`ohr_lodge_hunter`) can join the party as a recruit.
+
+**In the old areas** (behind `gw_hunt_unlocked`): 6 encounters in the Forest, 5 in the Village, 5 at the Training Ground and
+5 in the Woodland Cemetery: stray pale hounds, chalked doors, Company surveyors, Holt's spear lines, antler-crowned dead and
+Thornfang barrow-diggers.
+
+**Monsters (levels 5–8, six families):** the Wild Hunt (Pale Hound, Hunt Mastiff, Hunt Outrider, Horn-Caller, elite
+Huntsman of the Hunt), Deep-Wood Beasts (Giant Elk, Old-Wood Stag, Black Boar, Deep-Wood Lynx, elite Elk King), Barrow
+Dead, Hollowmere Fen creatures, Company Dam Crews and Slate's Grave-Robbers; tables `gw_wild_hunt`, `gw_hunt_hounds`,
+`gw_deepwood_beasts`, `gw_barrow_dead`, `gw_barrow_robbers`, `gw_fen_creatures`, `gw_fen_waters`, `gw_dam_crews`. The
+Greenwood's existing tables already reach level 8 or more (wolf_pack, boar_sounder, restless_dead, thornfang_gang and the
+rest), so the old areas have level 6 foes without any change to what a level 1 party meets.
 
 ## Late-game Greenwood: the city's storylines reach the forest
 
