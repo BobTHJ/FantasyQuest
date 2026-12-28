@@ -534,6 +534,8 @@ export function validate(db, { onRef = null } = {}) {
     for (const x of Object.values(db[kind] ?? {})) {
       if (x.maze) { for (const g of x.maze.guides ?? []) ref(`${where(x)} › maze`, 'items', g?.item); if (x.maze.skill && !db.skills?.[x.maze.skill]) errors.push(`${where(x)} › maze: unknown skill "${x.maze.skill}"`); }
       if (x.gathering === undefined) continue;
+      // Explorable places gather through encounters ("<loc>_gather_…", a story encounter with "gathering"), not directly.
+      if (kind === 'locations' && x.explorable !== false) errors.push(`${where(x)}: an explorable location can't have "gathering" itself: put it in a gathering encounter in its table (like forest_gather_forage), or mark the place "explorable": false`);
       if (!Array.isArray(x.gathering)) { errors.push(`${where(x)}: "gathering" should be a list`); continue; }
       x.gathering.forEach((g, i) => {
         const at = `${where(x)} › gathering ${i + 1}`;
