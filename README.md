@@ -3862,8 +3862,9 @@ stars on a shared starfield. Built by `scripts/gen_feats.py` (run it from the re
   Pathmaster, Ghost Step (AP on every dodge), Motherlode, Master Artisan, Field Alchemist, Silver Tongue, Fortune's
   Favourite, Golden Touch; between regions Juggernaut, Lightwarden (the party heals at every battle's start), Blink,
   Wayfarer's Kit, Treasure Seeker and Gambler.
-- **Feat points:** 1 per character level, for any star. Each class has a `featRegion` and gives 1 point for that region
-  every 3 class levels. **Star-Charts** (6 epic consumables, one per region, `featPoint` effect) give 1 more region
+- **Feat points:** 1 per character level, for any star. Each class has a `featRegion` (one region, or two for classes
+  with good crossover: 30 of the 50, such as Paladin Guard/Arcana or Rogue Fortune/Road) and gives 1 point every 3
+  class levels; a two-region class alternates, the first region first (level 3, 9…; the second at 6, 12…). **Star-Charts** (6 epic consumables, one per region, `featPoint` effect) give 1 more region
   point each: global drops in `rare_treasures` at the weight of its epics (0.2), with no limit. Region points pay for
   their region's stars first; the rest comes from the generic points.
 - **Lighting** a star needs a lit neighbour (the Origin is always lit) and the points; the tab shows the cheapest path

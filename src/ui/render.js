@@ -2090,7 +2090,7 @@ function featsTab(g, edit) {
   }
   const litList = litStars(db, pc).map((id) => stars[id]);
   return el('div', { class: 'sheet feats' },
-    el('p', { class: 'muted small-text' }, `Feats are this character's own. Each level gives a feat point for any star; classes give points for their region every 3 class levels, and rare Star-Charts give one more. A star can be lit when it touches a lit star. Keystones, at ring 4, between the regions and at the edge, change how a character fights${busy ? ' (not during a battle)' : ''}.`),
+    el('p', { class: 'muted small-text' }, `Feats are this character's own. Each level gives a feat point for any star; classes give a point for their region every 3 class levels (a class with two regions alternates), and rare Star-Charts give one more. A star can be lit when it touches a lit star. Keystones, at ring 4, between the regions and at the edge, change how a character fights${busy ? ' (not during a battle)' : ''}.`),
     el('div', { class: 'feat-points' },
       el('span', { class: 'feat-region-chip' }, '✨ Any star ', el('b', {}, String(info.left.generic)), el('span', { class: 'muted' }, ` / ${info.earned.generic}`)),
       Object.keys(THEMES).map(regionChip)),

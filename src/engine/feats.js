@@ -9,7 +9,8 @@
 // FEAT POINTS (per character):
 //   - generic: 1 per character level; spent on any star.
 //   - by region: a class with "featRegion" gives 1 point for that region every REGION_STEP class levels
-//     (level 3, 6, 9…); a Star-Chart ("featPoint" effect: { "type": "featPoint", "region": "arcana" }) gives 1 more.
+//     (level 3, 6, 9…); a class with two regions ("featRegion": ["might", "guard"]) alternates between them, the first
+//     region first; a Star-Chart ("featPoint" effect: { "type": "featPoint", "region": "arcana" }) gives 1 more.
 //     Region points pay for stars of that region first; what they can't cover comes out of the generic points.
 // LIGHTING: a star can be lit when it touches a lit star (the Origin is always lit) and the points cover it.
 // DIMMING: an outer star (one whose loss leaves every other lit star connected) can be dimmed for gold
@@ -26,6 +27,8 @@ export const RESET_GOLD = 25;
 export const ORIGIN = 'origin';
 
 export const featStar = (db, id) => db.feats?.[id];
+/** A class's feat regions: "featRegion" is one region or a list (they take turns giving points). */
+export const classRegions = (cls) => (Array.isArray(cls?.featRegion) ? cls.featRegion : cls?.featRegion ? [cls.featRegion] : []);
 /** The regions a star's cost can be paid from. */
 export const starRegions = (s) => (s?.regions?.length ? s.regions : s?.region ? [s.region] : []);
 
@@ -46,8 +49,9 @@ export function featPoints(db, pc) {
   const generic = Math.max(0, Math.floor(Number(pc?.stats?.level ?? 1)));
   const regions = Object.fromEntries(Object.keys(THEMES).map((r) => [r, 0]));
   for (const [cid, entry] of Object.entries(pc?.classes ?? {})) {
-    const r = db.classes?.[cid]?.featRegion;
-    if (r && regions[r] != null) regions[r] += Math.floor(Number(entry?.level ?? 0) / REGION_STEP);
+    const rs = classRegions(db.classes?.[cid]).filter((r) => regions[r] != null);
+    const n = Math.floor(Number(entry?.level ?? 0) / REGION_STEP);
+    for (let k = 0; k < n && rs.length; k++) regions[rs[k % rs.length]] += 1; // two regions: they take turns (level 3 the first, 6 the second…)
   }
   for (const [r, n] of Object.entries(pc?.feats?.charts ?? {})) if (regions[r] != null) regions[r] += Math.max(0, Math.floor(Number(n) || 0));
   return { generic, regions };
@@ -189,7 +193,7 @@ export function autoLight(db, pc) {
   const pts = featPoints(db, pc);
   const region = Object.entries(pts.regions).sort((a, b) => b[1] - a[1])[0]?.[1] > 0
     ? Object.entries(pts.regions).sort((a, b) => b[1] - a[1])[0][0]
-    : db.classes?.[Object.keys(pc.classes ?? {})[0]]?.featRegion ?? 'might';
+    : classRegions(db.classes?.[Object.keys(pc.classes ?? {})[0]])[0] ?? 'might';
   let lit = 0;
   for (let guard = 0; guard < 60; guard++) {
     const keys = Object.values(db.feats).filter((s) => s.kind === 'keystone' && starRegions(s).includes(region) && !litStars(db, pc).includes(s.id));

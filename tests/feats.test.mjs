@@ -12,7 +12,7 @@ const keys = stars.filter((s) => s.kind === 'keystone');
 ok(stars.length >= 150 && Math.max(...stars.map((s) => s.ring)) === 7, `a big sky: ${stars.length} stars on 7 rings`);
 ok(keys.length === 24 && new Set(keys.map((k) => k.name)).size === 24, '24 different keystones');
 ok(keys.every((k) => /Drawback/.test(k.description ?? '')), 'every keystone names its drawback');
-ok(Object.values(db.classes).every((c) => c.featRegion), 'every class has a feat region');
+ok(Object.values(db.classes).every((c) => F.classRegions(c).length >= 1 && F.classRegions(c).length <= 2), 'every class has one or two feat regions');
 const charts = Object.values(db.items).filter((i) => i.id.startsWith('star_chart_'));
 ok(charts.length === 6 && charts.every((c) => c.rarity === 'epic'), 'six epic Star-Charts, one per region');
 ok(charts.every((c) => db.lootTables.rare_treasures.entries.some((e) => e.item === c.id && e.weight === 0.2)) && db.lootTables.rare_treasures.global, 'Star-Charts are global drops, as rare as an epic from the rare-treasure table');
@@ -21,16 +21,19 @@ const hero = (level = 6, classes = { warrior: 6 }) => { const g = mk(); g.state.
 {
   const g = hero(6, { warrior: 6, mage: 3 }); const pc = g.state.player;
   const p = F.featPoints(db, pc);
-  ok(p.generic === 6 && p.regions.might === 2 && p.regions.arcana === 1, 'points: 1 per level (6), and per class region every 3 class levels (Might 2, Arcana 1)');
+  ok(p.generic === 6 && p.regions.might === 1 && p.regions.guard === 1 && p.regions.arcana === 1, 'points: 1 per level (6); a two-region class alternates (Warrior 6: Might 1, Guard 1); Mage 3: Arcana 1');
+  const q = F.featPoints(db, { stats: { level: 9 }, classes: { paladin: { level: 9 } } });
+  ok(q.regions.guard === 2 && q.regions.arcana === 1, 'Paladin 9: Guard at 3 and 9, Arcana at 6');
   const far = stars.find((s) => s.ring === 3 && s.region === 'might');
   ok(F.lightError(db, pc, far.id) === 'It must touch a lit star.', 'a star must touch a lit one');
   const first = stars.find((s) => s.ring === 1 && s.region === 'might');
   ok(g.lightStar(first.id) === null, 'a ring-1 star next to the Origin lights');
   const left = g.featInfo().left;
-  ok(left.regions.might === 1 && left.generic === 6, 'a Might star is paid from Might points first');
+  ok(left.regions.might === 0 && left.generic === 6, 'a Might star is paid from Might points first');
   const guard1 = stars.find((s) => s.ring === 1 && s.region === 'guard');
-  g.lightStar(guard1.id);
-  ok(g.featInfo().left.generic === 5, 'a star of another region comes out of the generic points');
+  const fort1 = stars.find((s) => s.ring === 1 && s.region === 'fortune');
+  g.lightStar(guard1.id); g.lightStar(fort1.id);
+  ok(g.featInfo().left.regions.guard === 0 && g.featInfo().left.generic === 5, 'a Guard star uses the Guard point; a Fortune star comes out of the generic points');
 }
 { // a keystone: the path, the bonus, the drawback
   const g = hero(20, { warrior: 20 }); const pc = g.state.player;

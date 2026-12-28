@@ -1335,7 +1335,7 @@ export function validate(db, { onRef = null } = {}) {
       while (stack.length) for (const n of stars[stack.pop()]?.links ?? []) if (stars[n] && !seen.has(n)) { seen.add(n); stack.push(n); }
       for (const id of Object.keys(stars)) if (!seen.has(id)) errors.push(`${where(stars[id])}: can't be reached from the Origin`);
     }
-    for (const c of Object.values(db.classes ?? {})) if (c.featRegion && !THEMES[c.featRegion]) errors.push(`${where(c)}: unknown featRegion "${c.featRegion}"`);
+    for (const c of Object.values(db.classes ?? {})) for (const r of [c.featRegion ?? []].flat()) if (!THEMES[r]) errors.push(`${where(c)}: unknown featRegion "${r}"`);
   }
   for (const t of Object.values(db.talents ?? {})) {
     const at = where(t);
