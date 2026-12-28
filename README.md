@@ -174,8 +174,8 @@ without them (pets aside).
   - **Quick interactions** (a short scene with a choice or two): uncommon; common in civilized areas.
   - **NPC encounters** (a shopkeeper, trainer or quest giver, or a scene with a named NPC via `"npc"`): common on roads
     and in cities, uncommon or rare elsewhere.
-  - **Camp spots** (wild areas): uncommon, about one per area. Make camp (TU for a good rest, with a small chance of a
-    night visitor from the area's fights) or a short rest.
+  - **Camp spots** (wild areas): uncommon, about one per area. Make camp (**1 TU**, half the cost of resting anywhere,
+    with a small chance of a night visitor from the area's fights) or a short rest.
   - **Caches** (wild areas): rare. Something hidden, with a small risk in getting it out.
   - **Lore and landmarks:** rarely on their own; normally wrapped into a story challenge or quick interaction so they
     still *do* something.
@@ -2129,8 +2129,17 @@ The example is the Training Ground's **Sparring Match**: the Drill Instructor of
 - Older saves had party-wide TU; it moves onto the player.
 
 **Resting:**
-- **💤 Rest** next to Explore rests the whole party: it costs **1 TU from each character** (all must have it) and fully
-  heals everyone, escorted NPCs and companions included.
+- **💤 Rest** next to Explore rests the whole party: it costs **2 TU from each character** (all must have it) and fully
+  heals everyone, escorted NPCs and companions included. A camp spot encounter's "Make camp" is the cheaper rest (1 TU).
+
+**TU are never taken by surprise.** TU will be something players can buy more of, so content must not drain them
+without warning:
+- An encounter or object choice that costs time says so with `"tu": N` on the choice. The button shows the cost
+  ("Make camp · 1 TU"), the leader pays it up front, and the choice is refused when they don't have enough.
+  Don't write "(1 TU)" in the label: the button adds it.
+- Hazards (rockfalls, mazes, tides, getting lost) cost HP, items, buffs or a fight, never TU.
+- The old `spendTu` effect is refused by the validator anywhere in content. (In the Dec 2026 review, 407 choices that
+  quietly spent TU got an up-front `"tu"` cost and 56 hidden losses in hazards and outcomes were removed.)
 - Each character can also **rest alone** from their character page, using the Rest button by their TU. That heals only them.
 - In a location marked **Sanctuary** (a checkbox in the location editor, or `"sanctuary": true`), resting is **free**,
   and a 🛡️ badge shows by the location name. Sanctuaries: the Rusty Flagon (Greenwood), Mother Brindle's Soup Kitchen and
@@ -4986,8 +4995,6 @@ Storm-Elk Calf is defined; its event comes in phase 3.
 
 **More threat tables:** Briar fae, Enclave druids and Alithar wardens (7 each, 1 elite, 3 unique drops; kills cost the
 faction's standing). Druid wardens attack Company friends on the Tors, and sentinels attack them on the Canopy Road.
-
-The `spendTu` effect (`{ "type": "spendTu", "amount": 1 }`) costs the leader TU without blocking, up to what they have.
 
 **Phase 3: the conflict.**
 - **Storylines** (each faction's last quest, the traitor reveal, comes with the Sleeper in phase 4):

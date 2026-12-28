@@ -9,7 +9,7 @@ export { dayKey, weekKey } from './calendar.js'; // "today" and "this week" are 
 
 export const TU_MAX = 30;
 export const TU_PER_GAME_DAY = 6;
-export const REST_COST = 1;
+export const REST_COST = 2; // a campsite encounter's "Make camp" costs 1 TU, so camping out is the cheaper rest
 export const MS_PER_TU = GAME_DAY_MS / TU_PER_GAME_DAY;
 
 // Timebending: a character's "tuBonus" (their Timebending level, kept up to date by syncParty) raises their TU cap by

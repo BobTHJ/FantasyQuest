@@ -849,7 +849,12 @@ function actionButtons(game, open) {
     const ready = q.turnIns.filter((id) => isReady(db, state, id)).length;
     const questNote = ready ? `✔ ${ready} ready` : q.offers.length ? `${q.offers.length} new` : 'in progress';
     return [
-      ...state.scene.choices.map((choice, i) => el('button', { onclick: () => game.choose(i) }, choice.label)),
+      ...state.scene.choices.map((choice, i) => {
+        const tu = Math.max(0, Number(choice.tu ?? 0)); // a choice's TU cost is always on its button, paid by the leader
+        const short = tu > 0 && Math.floor(game.leader()?.tu ?? 0) < tu;
+        return el('button', { onclick: () => game.choose(i), class: short ? 'short-tu' : null, title: tu ? `Costs the party leader ${tu} TU${short ? ' (not enough right now)' : ''}` : null },
+          choice.label, tu > 0 && el('span', { class: 'cost' }, `${tu} TU`));
+      }),
       // Talking to a class trainer: open their training screen.
       trainer && el('button', { class: 'trainer-btn', onclick: open.trainer },
         '🎓 Train', el('span', { class: 'cost' }, `${points} level point${points === 1 ? '' : 's'}`)),

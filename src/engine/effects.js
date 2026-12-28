@@ -322,8 +322,8 @@ export const effectTypes = {
   },
   // Start an encounter once the current action is done (e.g. from using an item):
   // { "type": "startEncounter", "encounter": "watch_tower_gorgoroth" }
-  // Lose time: the party leader spends TU (as many as they have, up to the amount): { "type": "spendTu", "amount": 1 }
-  // (a time-slip in the Briar Realm, an hour lost answering questions). Unlike a choice's "tu", it never blocks.
+  // Lose time: the party leader spends TU (as many as they have, up to the amount): { "type": "spendTu", "amount": 1 }.
+  // Not allowed in content (the validator refuses it): TU are never taken without warning. Use a choice's "tu" cost.
   spendTu: {
     apply: (ctx, e) => {
       const who = leaderOf(ctx.state); if (!who) return;

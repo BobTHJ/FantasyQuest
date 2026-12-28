@@ -1396,6 +1396,13 @@ export function validate(db, { onRef = null } = {}) {
   // Two always-on fights in one explorable area that roll on the same monsters are really one fight: give each its own
   // pool (its own mob table(s); a boss "first" also makes it distinct).
   for (const [locId, groups] of Object.entries(sameFights(db))) for (const ids of groups) warnings.push(`locations (${locId}): fights ${ids.join(', ')} roll on the same monsters; give each its own mob table`);
+  // TU are never taken by surprise: an encounter or object that costs time says so up front, as a choice's "tu" cost
+  // (shown on its button, refused when the leader is short). The old "spendTu" effect is not allowed in content.
+  for (const kind of Object.keys(db)) for (const x of Object.values(db[kind] ?? {})) {
+    let hit = false; const walk = (y) => { if (hit) return; if (Array.isArray(y)) y.forEach(walk); else if (y && typeof y === 'object') { if (y.type === 'spendTu') hit = true; else Object.values(y).forEach(walk); } };
+    walk(x);
+    if (hit) errors.push(`${where(x)}: "spendTu" takes TU without warning: put the cost on the choice instead ("tu": 1), so its button shows it`);
+  }
   return { errors, warnings, notes: varietyNotes(db) };
 }
 
