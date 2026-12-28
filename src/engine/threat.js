@@ -4,7 +4,7 @@
 //   1. Threat = the party's levels: every living PC + half the levels of every living pet and NPC ally (escorts,
 //      called creatures), rounded down. Then a DIFFICULTY roll scales it (DIFFICULTIES): an easy fight half the time
 //      (50–95% of the party's levels), a medium one 35% of the time (95–105%), a hard one 15% of the time (105–150%),
-//      rounded to the nearest whole number. Plus the encounter's "threatBonus", the party's gear/buff "threat" and the
+//      rounded to the nearest whole number, times the encounter's "threatFactor" (default 1). Plus its "threatBonus", the party's gear/buff "threat" and the
 //      Endless Dungeon's depth. At least 1. The breakdown is shown in the log when the battle starts.
 //   2. Roll the table for a monster. A monster costs its base level (at least 1) × its rank's threat factor
 //      (normal 1, elite 2, boss 5). If it costs more than the threat left, discard it and roll again among cheaper
@@ -90,7 +90,8 @@ export function generateMonsters(db, state, enc, rng = random) {
   const rows = [...encounterTable(db, enc), ...(encounterTable(db, enc).length ? lightRows(db, state, enc) : [])].filter((r) => db.monsters?.[r.id] && (r.weight ?? 1) > 0);
   const pt = partyThreat(db, state);
   const difficulty = rollDifficulty(rng);
-  const scaled = Math.round(pt.total * difficulty.factor);
+  // "threatFactor" on the encounter (e.g. 2 for a zone-state quest's fight): the party's share is multiplied after the roll.
+  const scaled = Math.round(pt.total * difficulty.factor * Math.max(0.1, Number(enc.threatFactor ?? 1)));
   const b = { ...pt, total0: pt.total, difficulty, scaled, bonus: Number(enc.threatBonus ?? 0), gear: partyGearThreat(db, state), depth: dungeonThreat(db, state), dark: lightThreat(db, state, scaled) };
   // Stealth (partySkills.js): every living party member's Stealth takes 1% per level off the threat.
   const sneak = stealthCut(db, state);

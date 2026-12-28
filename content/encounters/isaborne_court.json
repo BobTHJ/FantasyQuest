@@ -2665,41 +2665,131 @@
     "icon": "💂",
     "text": "Captain Hollis commands the Palace Guard. The Chamber wants his men looking the other way on the night.",
     "goal": {
-      "successes": 1,
-      "failures": 2,
+      "successes": 6,
+      "failures": 3,
       "successLabel": "Success",
       "failureLabel": "Setbacks",
       "whenStepsRunOut": "failure"
     },
     "steps": [
       {
-        "id": "gold",
+        "id": "purse",
         "name": "Offer the Chamber's gold",
         "label": "Offer the Chamber's gold",
         "attribute": "charisma",
-        "difficulty": "average",
+        "difficulty": "difficult",
         "who": "choose",
         "text": "Every man has his price.",
         "onSuccess": {
-          "text": "Hollis pockets the purse without looking at it."
+          "text": "Hollis weighs the purse, and doesn't refuse it."
         },
         "onFailure": {
           "text": "\"I'm not for sale.\""
         }
       },
       {
-        "id": "threat",
+        "id": "debts",
         "name": "Remind him of his debts",
         "label": "Remind him of his debts",
         "attribute": "intelligence",
-        "difficulty": "average",
+        "difficulty": "difficult",
         "who": "choose",
         "text": "The Chamber holds his family's notes.",
         "onSuccess": {
-          "text": "He goes pale, and nods."
+          "text": "He goes pale."
         },
         "onFailure": {
-          "text": "He calls for his sergeant."
+          "text": "He laughs it off."
+        }
+      },
+      {
+        "id": "sergeants",
+        "name": "Win over his sergeants",
+        "label": "Win over his sergeants",
+        "attribute": "charisma",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "A captain is only as loyal as the men under him.",
+        "onSuccess": {
+          "text": "The sergeants start to nod along."
+        },
+        "onFailure": {
+          "text": "A sergeant reports the offer to Hollis."
+        }
+      },
+      {
+        "id": "rota",
+        "name": "Rewrite the duty rota",
+        "label": "Rewrite the duty rota",
+        "attribute": "dexterity",
+        "difficulty": "extreme",
+        "who": "choose",
+        "text": "A forged rota, slipped into the guardroom ledger.",
+        "onSuccess": {
+          "text": "The night watch is now three men short."
+        },
+        "onFailure": {
+          "text": "A clerk sees the forgery."
+        }
+      },
+      {
+        "id": "staredown",
+        "name": "Stare him down",
+        "label": "Stare him down",
+        "attribute": "wisdom",
+        "difficulty": "extreme",
+        "who": "choose",
+        "text": "Hollis tries to read {leader}'s face for a bluff.",
+        "onSuccess": {
+          "text": "Hollis looks away first."
+        },
+        "onFailure": {
+          "text": "\"You're bluffing.\""
+        }
+      },
+      {
+        "id": "loyalists",
+        "name": "Deal with the King's loyalists",
+        "label": "Deal with the King's loyalists",
+        "attribute": "strength",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Two old guardsmen swear they'll stand at the door whatever happens.",
+        "onSuccess": {
+          "text": "They're sent on a long errand to the coast."
+        },
+        "onFailure": {
+          "text": "They refuse to budge."
+        }
+      },
+      {
+        "id": "oath",
+        "name": "Make him swear it",
+        "label": "Make him swear it",
+        "attribute": "charisma",
+        "difficulty": "extreme",
+        "who": "choose",
+        "text": "On his sword, before witnesses who can't talk.",
+        "onSuccess": {
+          "text": "Hollis swears."
+        },
+        "onFailure": {
+          "text": "He won't swear."
+        }
+      },
+      {
+        "id": "nerve",
+        "name": "Hold his nerve on the day",
+        "label": "Hold his nerve on the day",
+        "attribute": "constitution",
+        "difficulty": "heroic",
+        "who": "choose",
+        "text": "Hollis's hands are shaking. He needs someone at his side until it's over.",
+        "onSuccess": {
+          "text": "He holds."
+        },
+        "onFailure": {
+          "text": "He nearly bolts to the King."
         }
       }
     ],
@@ -2722,7 +2812,7 @@
     "type": "battle",
     "icon": "⚔️",
     "provoked": true,
-    "text": "The guest wing doors come open. Conclave wardens and Order zealots reach for their weapons. The Chamber wants them gone.",
+    "text": "The guest wing doors come open. Conclave wardens and Order zealots reach for their weapons. The Chamber wants them gone. They are many, and they are ready.",
     "onVictory": [
       {
         "type": "text",
@@ -2736,7 +2826,8 @@
     "mobTable": [
       "azure_conclave",
       "radiant_order"
-    ]
+    ],
+    "threatFactor": 2
   },
   {
     "id": "throne_gilded_chamber_3",
@@ -2771,8 +2862,8 @@
     "icon": "🔇",
     "text": "In the Trade District, the Order's street preachers stand on their boxes, warning the crowd against a magister's rule. The Conclave wants them quiet.",
     "goal": {
-      "successes": 1,
-      "failures": 2,
+      "successes": 6,
+      "failures": 3,
       "successLabel": "Success",
       "failureLabel": "Setbacks",
       "whenStepsRunOut": "failure"
@@ -2783,7 +2874,7 @@
         "name": "Out-argue them",
         "label": "Out-argue them",
         "attribute": "intelligence",
-        "difficulty": "average",
+        "difficulty": "difficult",
         "who": "choose",
         "text": "In the square, in front of everyone.",
         "onSuccess": {
@@ -2798,14 +2889,104 @@
         "name": "Buy them off",
         "label": "Buy them off",
         "attribute": "charisma",
-        "difficulty": "average",
+        "difficulty": "difficult",
         "who": "choose",
         "text": "The Conclave pays well for silence.",
         "onSuccess": {
-          "text": "One by one, the preachers go home."
+          "text": "One by one, the loudest go home."
         },
         "onFailure": {
           "text": "A preacher spits on the coins."
+        }
+      },
+      {
+        "id": "heckle",
+        "name": "Heckle the firebrand",
+        "label": "Heckle the firebrand",
+        "attribute": "wisdom",
+        "difficulty": "extreme",
+        "who": "choose",
+        "text": "The loudest of them is a born speaker.",
+        "onSuccess": {
+          "text": "He loses his thread and stammers."
+        },
+        "onFailure": {
+          "text": "He turns the heckling into a sermon."
+        }
+      },
+      {
+        "id": "boxes",
+        "name": "Take away their boxes",
+        "label": "Take away their boxes",
+        "attribute": "strength",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "No box, no pulpit.",
+        "onSuccess": {
+          "text": "The boxes go in the canal."
+        },
+        "onFailure": {
+          "text": "A crowd forms to defend them."
+        }
+      },
+      {
+        "id": "illusion",
+        "name": "A small illusion",
+        "label": "A small illusion",
+        "attribute": "intelligence",
+        "difficulty": "extreme",
+        "who": "choose",
+        "text": "A sign in the sky, courtesy of the Conclave.",
+        "onSuccess": {
+          "text": "The crowd scatters, unsettled."
+        },
+        "onFailure": {
+          "text": "The illusion flickers out, and they laugh."
+        }
+      },
+      {
+        "id": "guard",
+        "name": "Call the Watch on them",
+        "label": "Call the Watch on them",
+        "attribute": "charisma",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "The Watch can always find a by-law.",
+        "onSuccess": {
+          "text": "Two preachers are marched off."
+        },
+        "onFailure": {
+          "text": "The Watch is on the Order's side."
+        }
+      },
+      {
+        "id": "slip",
+        "name": "Slip away from the mob",
+        "label": "Slip away from the mob",
+        "attribute": "dexterity",
+        "difficulty": "extreme",
+        "who": "choose",
+        "text": "The faithful have noticed {party}.",
+        "onSuccess": {
+          "text": "{Party} vanishes into the market."
+        },
+        "onFailure": {
+          "text": "{Party} is chased three streets."
+        }
+      },
+      {
+        "id": "last",
+        "name": "Silence the last of them",
+        "label": "Silence the last of them",
+        "attribute": "constitution",
+        "difficulty": "heroic",
+        "who": "choose",
+        "text": "One old woman will not stop, however long it takes.",
+        "onSuccess": {
+          "text": "At midnight, even she goes home."
+        },
+        "onFailure": {
+          "text": "At dawn she is still going."
         }
       }
     ],
@@ -2828,7 +3009,7 @@
     "type": "battle",
     "icon": "🔯",
     "provoked": true,
-    "text": "Down the cellar stair, the Chamber's guards look up from their dice. The binding wards have to be charged right here, past them.",
+    "text": "Down the cellar stair, the Chamber's guards look up from their dice. The binding wards have to be charged right here, past them. They are many, and they are ready.",
     "onVictory": [
       {
         "type": "text",
@@ -2841,7 +3022,8 @@
     ],
     "mobTable": [
       "gilded_chamber"
-    ]
+    ],
+    "threatFactor": 2
   },
   {
     "id": "throne_azure_conclave_3",
@@ -2876,8 +3058,8 @@
     "icon": "🙏",
     "text": "In the Slums, the Order is loved best. Hierophant Hale needs these streets full of believers when the moment comes.",
     "goal": {
-      "successes": 1,
-      "failures": 2,
+      "successes": 6,
+      "failures": 3,
       "successLabel": "Success",
       "failureLabel": "Setbacks",
       "whenStepsRunOut": "failure"
@@ -2888,9 +3070,9 @@
         "name": "Preach",
         "label": "Preach",
         "attribute": "charisma",
-        "difficulty": "average",
+        "difficulty": "difficult",
         "who": "choose",
-        "text": "From the Temple steps.",
+        "text": "From the steps of a Slums shrine.",
         "onSuccess": {
           "text": "The crowd kneels."
         },
@@ -2903,7 +3085,7 @@
         "name": "Hand out alms",
         "label": "Hand out alms",
         "attribute": "wisdom",
-        "difficulty": "average",
+        "difficulty": "difficult",
         "who": "choose",
         "text": "Bread for the faithful.",
         "onSuccess": {
@@ -2911,6 +3093,96 @@
         },
         "onFailure": {
           "text": "A scuffle over the bread."
+        }
+      },
+      {
+        "id": "heal",
+        "name": "Heal the sick",
+        "label": "Heal the sick",
+        "attribute": "wisdom",
+        "difficulty": "extreme",
+        "who": "choose",
+        "text": "Fever in the tenements. The Order's name is on every lip that's cured.",
+        "onSuccess": {
+          "text": "The fever breaks. Word spreads."
+        },
+        "onFailure": {
+          "text": "Nothing helps."
+        }
+      },
+      {
+        "id": "urchins",
+        "name": "Win the urchins",
+        "label": "Win the urchins",
+        "attribute": "charisma",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "The street children carry news faster than any bell.",
+        "onSuccess": {
+          "text": "Magpie's flock runs the word everywhere."
+        },
+        "onFailure": {
+          "text": "The urchins steal the bread and run."
+        }
+      },
+      {
+        "id": "nestor",
+        "name": "Keep Nestor's men away",
+        "label": "Keep Nestor's men away",
+        "attribute": "strength",
+        "difficulty": "extreme",
+        "who": "choose",
+        "text": "Nestor's bruisers don't like crowds they didn't gather.",
+        "onSuccess": {
+          "text": "They back off."
+        },
+        "onFailure": {
+          "text": "A fight breaks out."
+        }
+      },
+      {
+        "id": "vigil",
+        "name": "Lead the night vigil",
+        "label": "Lead the night vigil",
+        "attribute": "constitution",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Candles all night in the rain.",
+        "onSuccess": {
+          "text": "Dawn, and nobody has left."
+        },
+        "onFailure": {
+          "text": "The rain wins."
+        }
+      },
+      {
+        "id": "march",
+        "name": "Lead the march to the palace gate",
+        "label": "Lead the march to the palace gate",
+        "attribute": "dexterity",
+        "difficulty": "extreme",
+        "who": "choose",
+        "text": "Hundreds of believers, through narrow streets.",
+        "onSuccess": {
+          "text": "The march arrives in good order."
+        },
+        "onFailure": {
+          "text": "A crush in an alley. People are hurt."
+        }
+      },
+      {
+        "id": "hold",
+        "name": "Hold them ready",
+        "label": "Hold them ready",
+        "attribute": "charisma",
+        "difficulty": "heroic",
+        "who": "choose",
+        "text": "They have to stay ready, and quiet, until the signal.",
+        "onSuccess": {
+          "text": "They wait."
+        },
+        "onFailure": {
+          "text": "They start to drift home."
         }
       }
     ],
@@ -2933,7 +3205,7 @@
     "type": "battle",
     "icon": "🔥",
     "provoked": true,
-    "text": "The Wardens' Hall falls silent as the Order's people come in. The Magisterium's most dangerous wardens raise their shields.",
+    "text": "The Wardens' Hall falls silent as the Order's people come in. The Magisterium's most dangerous wardens raise their shields. They are many, and they are ready.",
     "onVictory": [
       {
         "type": "text",
@@ -2946,7 +3218,8 @@
     ],
     "mobTable": [
       "azure_conclave"
-    ]
+    ],
+    "threatFactor": 2
   },
   {
     "id": "throne_radiant_order_3",
@@ -3148,5 +3421,392 @@
         "label": "Not now"
       }
     ]
+  },
+  {
+    "id": "throne_gilded_chamber_night",
+    "type": "storyChallenge",
+    "name": "Keep the Door",
+    "icon": "🕯️",
+    "text": "The Royal Infirmary, at midnight. A guard outside, a physician asleep in a chair, and the King's rattling breath. Nobody can come in before the Chancellor is done.",
+    "goal": {
+      "successes": 5,
+      "failures": 3,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "physician",
+        "name": "Keep the physician asleep",
+        "label": "Keep the physician asleep",
+        "attribute": "dexterity",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Morcant's assistant stirs in his chair.",
+        "onSuccess": {
+          "text": "He sleeps on."
+        },
+        "onFailure": {
+          "text": "He sits up, blinking."
+        }
+      },
+      {
+        "id": "knock",
+        "name": "Turn away the knock at the door",
+        "label": "Turn away the knock at the door",
+        "attribute": "charisma",
+        "difficulty": "extreme",
+        "who": "choose",
+        "text": "A servant with the King's night draught.",
+        "onSuccess": {
+          "text": "The servant goes away."
+        },
+        "onFailure": {
+          "text": "The servant insists."
+        }
+      },
+      {
+        "id": "patrol",
+        "name": "Avoid the patrol",
+        "label": "Avoid the patrol",
+        "attribute": "dexterity",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Boots in the corridor, on a round nobody bribed.",
+        "onSuccess": {
+          "text": "The boots pass by."
+        },
+        "onFailure": {
+          "text": "A lantern at the door."
+        }
+      },
+      {
+        "id": "steady",
+        "name": "Keep steady",
+        "label": "Keep steady",
+        "attribute": "wisdom",
+        "difficulty": "extreme",
+        "who": "choose",
+        "text": "The King opens his eyes and looks at {leader}.",
+        "onSuccess": {
+          "text": "{leader} doesn't look away."
+        },
+        "onFailure": {
+          "text": "{leader}'s hands shake."
+        }
+      },
+      {
+        "id": "door",
+        "name": "Hold the door",
+        "label": "Hold the door",
+        "attribute": "strength",
+        "difficulty": "extreme",
+        "who": "choose",
+        "text": "Someone is pushing on it.",
+        "onSuccess": {
+          "text": "It stays shut."
+        },
+        "onFailure": {
+          "text": "It opens an inch."
+        }
+      },
+      {
+        "id": "quiet",
+        "name": "Keep it quiet",
+        "label": "Keep it quiet",
+        "attribute": "constitution",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "It takes a long time.",
+        "onSuccess": {
+          "text": "Not a sound gets out."
+        },
+        "onFailure": {
+          "text": "A cry, quickly stifled."
+        }
+      },
+      {
+        "id": "dawn",
+        "name": "Clear the room before dawn",
+        "label": "Clear the room before dawn",
+        "attribute": "intelligence",
+        "difficulty": "heroic",
+        "who": "choose",
+        "text": "Every sign has to be gone before the physicians come.",
+        "onSuccess": {
+          "text": "Nothing is left to find."
+        },
+        "onFailure": {
+          "text": "Something is left behind."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The night holds.",
+      "next": "throne_gilded_chamber_3"
+    },
+    "onFailure": {
+      "text": "Too much went wrong. It will have to be another night.",
+      "effects": []
+    }
+  },
+  {
+    "id": "throne_azure_conclave_night",
+    "type": "storyChallenge",
+    "name": "Hold the Binding",
+    "icon": "🕯️",
+    "text": "The Royal Infirmary, at midnight. The binding sigil burns on the old man's chest. Marrow needs it held steady, and the room kept quiet, until his last words.",
+    "goal": {
+      "successes": 5,
+      "failures": 3,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "physician",
+        "name": "Keep the physician asleep",
+        "label": "Keep the physician asleep",
+        "attribute": "dexterity",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Morcant's assistant stirs in his chair.",
+        "onSuccess": {
+          "text": "He sleeps on."
+        },
+        "onFailure": {
+          "text": "He sits up, blinking."
+        }
+      },
+      {
+        "id": "knock",
+        "name": "Turn away the knock at the door",
+        "label": "Turn away the knock at the door",
+        "attribute": "charisma",
+        "difficulty": "extreme",
+        "who": "choose",
+        "text": "A servant with the King's night draught.",
+        "onSuccess": {
+          "text": "The servant goes away."
+        },
+        "onFailure": {
+          "text": "The servant insists."
+        }
+      },
+      {
+        "id": "patrol",
+        "name": "Avoid the patrol",
+        "label": "Avoid the patrol",
+        "attribute": "dexterity",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Boots in the corridor, on a round nobody bribed.",
+        "onSuccess": {
+          "text": "The boots pass by."
+        },
+        "onFailure": {
+          "text": "A lantern at the door."
+        }
+      },
+      {
+        "id": "steady",
+        "name": "Keep steady",
+        "label": "Keep steady",
+        "attribute": "wisdom",
+        "difficulty": "extreme",
+        "who": "choose",
+        "text": "The King opens his eyes and looks at {leader}.",
+        "onSuccess": {
+          "text": "{leader} doesn't look away."
+        },
+        "onFailure": {
+          "text": "{leader}'s hands shake."
+        }
+      },
+      {
+        "id": "door",
+        "name": "Hold the door",
+        "label": "Hold the door",
+        "attribute": "strength",
+        "difficulty": "extreme",
+        "who": "choose",
+        "text": "Someone is pushing on it.",
+        "onSuccess": {
+          "text": "It stays shut."
+        },
+        "onFailure": {
+          "text": "It opens an inch."
+        }
+      },
+      {
+        "id": "quiet",
+        "name": "Keep it quiet",
+        "label": "Keep it quiet",
+        "attribute": "constitution",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "It takes a long time.",
+        "onSuccess": {
+          "text": "Not a sound gets out."
+        },
+        "onFailure": {
+          "text": "A cry, quickly stifled."
+        }
+      },
+      {
+        "id": "dawn",
+        "name": "Clear the room before dawn",
+        "label": "Clear the room before dawn",
+        "attribute": "intelligence",
+        "difficulty": "heroic",
+        "who": "choose",
+        "text": "Every sign has to be gone before the physicians come.",
+        "onSuccess": {
+          "text": "Nothing is left to find."
+        },
+        "onFailure": {
+          "text": "Something is left behind."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The night holds.",
+      "next": "throne_azure_conclave_3"
+    },
+    "onFailure": {
+      "text": "Too much went wrong. It will have to be another night.",
+      "effects": []
+    }
+  },
+  {
+    "id": "throne_radiant_order_night",
+    "type": "storyChallenge",
+    "name": "The Long Prayer",
+    "icon": "🕯️",
+    "text": "The Royal Infirmary, at midnight. Hale kneels by the bed and begins. The prayer must not be broken, whoever comes knocking.",
+    "goal": {
+      "successes": 5,
+      "failures": 3,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "physician",
+        "name": "Keep the physician asleep",
+        "label": "Keep the physician asleep",
+        "attribute": "dexterity",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Morcant's assistant stirs in his chair.",
+        "onSuccess": {
+          "text": "He sleeps on."
+        },
+        "onFailure": {
+          "text": "He sits up, blinking."
+        }
+      },
+      {
+        "id": "knock",
+        "name": "Turn away the knock at the door",
+        "label": "Turn away the knock at the door",
+        "attribute": "charisma",
+        "difficulty": "extreme",
+        "who": "choose",
+        "text": "A servant with the King's night draught.",
+        "onSuccess": {
+          "text": "The servant goes away."
+        },
+        "onFailure": {
+          "text": "The servant insists."
+        }
+      },
+      {
+        "id": "patrol",
+        "name": "Avoid the patrol",
+        "label": "Avoid the patrol",
+        "attribute": "dexterity",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Boots in the corridor, on a round nobody bribed.",
+        "onSuccess": {
+          "text": "The boots pass by."
+        },
+        "onFailure": {
+          "text": "A lantern at the door."
+        }
+      },
+      {
+        "id": "steady",
+        "name": "Keep steady",
+        "label": "Keep steady",
+        "attribute": "wisdom",
+        "difficulty": "extreme",
+        "who": "choose",
+        "text": "The King opens his eyes and looks at {leader}.",
+        "onSuccess": {
+          "text": "{leader} doesn't look away."
+        },
+        "onFailure": {
+          "text": "{leader}'s hands shake."
+        }
+      },
+      {
+        "id": "door",
+        "name": "Hold the door",
+        "label": "Hold the door",
+        "attribute": "strength",
+        "difficulty": "extreme",
+        "who": "choose",
+        "text": "Someone is pushing on it.",
+        "onSuccess": {
+          "text": "It stays shut."
+        },
+        "onFailure": {
+          "text": "It opens an inch."
+        }
+      },
+      {
+        "id": "quiet",
+        "name": "Keep it quiet",
+        "label": "Keep it quiet",
+        "attribute": "constitution",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "It takes a long time.",
+        "onSuccess": {
+          "text": "Not a sound gets out."
+        },
+        "onFailure": {
+          "text": "A cry, quickly stifled."
+        }
+      },
+      {
+        "id": "dawn",
+        "name": "Clear the room before dawn",
+        "label": "Clear the room before dawn",
+        "attribute": "intelligence",
+        "difficulty": "heroic",
+        "who": "choose",
+        "text": "Every sign has to be gone before the physicians come.",
+        "onSuccess": {
+          "text": "Nothing is left to find."
+        },
+        "onFailure": {
+          "text": "Something is left behind."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The night holds.",
+      "next": "throne_radiant_order_3"
+    },
+    "onFailure": {
+      "text": "Too much went wrong. It will have to be another night.",
+      "effects": []
+    }
   }
 ]

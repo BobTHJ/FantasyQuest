@@ -4145,6 +4145,10 @@ Three ways to use a secret:
   | Azure Conclave | Silence the Preachers: an encounter in the Trade District | The Binding Wards: the Cellar Stair, Palace Courtyard | The King's Last Night: the Royal Infirmary |
   | Radiant Order | Rally the Faithful: an encounter in the Slums | Purge the Magisterium: the Wardens' Hall, Magisterium Tower | The King's Last Night: the Royal Infirmary |
 
+  All three are very difficult, as zone-state quests should be: step 1 is an 8-step challenge needing 6 successes
+  before 3 setbacks (Difficult to Heroically Difficult checks); step 2's fight is at double threat (`"threatFactor": 2`
+  on the encounter, threat.js); and the last night is a 7-step challenge (5 successes before 3 setbacks) at the King's
+  bed before the deed itself, tried again another night on a failure.
   Steps 1 and 2 pay 40 and 50 gold, 150 and 200 reputation; a save with an old one-quest Empty Throne in progress
   starts its chain again from the top.
 - Turning it in kills the King and moves the city to that faction's state.
