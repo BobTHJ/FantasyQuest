@@ -1869,6 +1869,24 @@ Dead, Hollowmere Fen creatures, Company Dam Crews and Slate's Grave-Robbers; tab
 Greenwood's existing tables already reach level 8 or more (wolf_pack, boar_sounder, restless_dead, thornfang_gang and the
 rest), so the old areas have level 6 foes without any change to what a level 1 party meets.
 
+**Hollowmere (phase 3).** Found from the Old Hunt Road (`ohr_path_hollowmere`). **Hollowmere** (`hollowmere`, explorable,
+30 always-on at 16/4/1, fishing and fen herbs; entering sets `gw_seen_hollowmere`) and **Stiltwick** (`stiltwick`, the
+Reedfolk's stilt village, a sanctuary: Elder Maudlin Reed teaches Survival and Fishing, Corwen Ash trades; the **Deep Pool**
+room object). Surveyor Thatcher of the Company stands at the Woodcutters' Camp once the expansion is open.
+- **The Drowning Question** (main storyline, medium to difficult): Strangers at Stiltwick (help three Reedfolk) → Thatcher's
+  Survey (a 3-success challenge walking the drainage line) → The Mere-Wife's Price (a 4-success Difficult trial on her
+  island, then the hag coven at 1.5× threat) → **Dam or Flood** (`hm_dam_choice`, only while the Greenwood is in the Quiet
+  Wood or Regrowing): break the dam with the mere-wife (a 2× threat fight with the dam crews) or tell Stiltwick to move (a
+  4-success challenge with Extreme checks). Either way sets `gw_reed_oath`, needed for the finale.
+- **Zone states** (new, marked `"expansion": "The Wild Hunt"`): **The Drowned Wood** (dam broken: the fen spreads into the
+  Forest, prices +10%) and **The Drained Mere** (dam finished: mudflats and peat crews, the wisps, eel trade and Corwen gone,
+  prices −5%). Each returns to the Quiet Wood after 10 game days, or sooner through Maudlin Reed. They can only start from
+  the Quiet Wood or Regrowing, and hide nothing a level 1 quest needs.
+- **One-offs:** Eel Traps and Will-o'-Wisp Lantern (Corwen; the lantern is the **Wisp Lantern** pet), The Peat-Cutter's Boots
+  (Thatcher), The Mere's Song (Hedda in the Village, gathered on Hollowmere while the mere-wife sings; a scene in the Village
+  brings her to the party once they've been to Hollowmere) and An Otter's Debt (Maudlin; the **Fen Otter** pet).
+- **Rare boss Mother Reedfang:** a rare Hollowmere find gives a **Golden Eel**; thrown into the Deep Pool it calls her.
+
 ## Late-game Greenwood: the city's storylines reach the forest
 
 Three forest encounters only appear once the party has **discovered all four city districts** (Palace, Docks, Slums
