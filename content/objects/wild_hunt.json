@@ -56,5 +56,108 @@
         "label": "Leave"
       }
     ]
+  },
+  {
+    "id": "gw_ironjaw_wallow",
+    "name": "The Wallow",
+    "icon": "🐗",
+    "description": "Old Ironjaw's wallow: churned black mud, the stink of boar, and tusk-gouges on every tree.",
+    "choices": [
+      {
+        "label": "Scatter the Truffle Bait",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gw_truffle_bait",
+            "count": 1
+          }
+        ],
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gw_truffle_bait",
+            "count": 1
+          }
+        ],
+        "next": "ironjaw_charge"
+      },
+      {
+        "label": "Leave"
+      }
+    ]
+  },
+  {
+    "id": "gw_last_waystone",
+    "name": "The Last Waystone",
+    "icon": "🪨",
+    "description": "The last waystone of the Old Hunt Road, beside the Lodge's gate, taller than the rest and crowned with a stone stag.",
+    "choices": [
+      {
+        "label": "Sound the five broken horns",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gw_first_riders_horn",
+            "count": 5
+          }
+        ],
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gw_first_riders_horn",
+            "count": 5
+          }
+        ],
+        "next": "first_huntsman_call"
+      },
+      {
+        "label": "Blow the Horn: bind the Hunt",
+        "conditions": [
+          {
+            "type": "zoneState",
+            "zone": "greenwood",
+            "states": [
+              "hunters_moon"
+            ]
+          }
+        ],
+        "text": "One long note. The Hunt fades back into its sleep, and the Greenwood is quiet.",
+        "effects": [
+          {
+            "type": "setZoneState",
+            "zone": "greenwood",
+            "state": "quiet_wood"
+          }
+        ]
+      },
+      {
+        "label": "Sound the Horn: call the Hunt",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "gw_horn_kept"
+          },
+          {
+            "type": "zoneState",
+            "zone": "greenwood",
+            "states": [
+              "quiet_wood",
+              "regrowing"
+            ]
+          }
+        ],
+        "text": "The Horn's call rolls through the deep wood, and far off the Hunt answers its master.",
+        "effects": [
+          {
+            "type": "setZoneState",
+            "zone": "greenwood",
+            "state": "hunters_moon"
+          }
+        ]
+      },
+      {
+        "label": "Leave"
+      }
+    ]
   }
 ]

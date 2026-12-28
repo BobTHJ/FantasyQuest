@@ -1914,6 +1914,30 @@ Niche** (`kingmound_niche`: Barrow Warden Oswy, the Empty Bier).
 - **One-offs:** Grave Rubbings (Gurrin) and Thieves' Cache (Fenwick), both in the Barrow Halls.
 - **Rare boss the Barrow Thane:** a rare find in the Halls gives **the Thane's Signet**; placed on the Empty Bier, it wakes him.
 
+**The finale and the rest (phases 5 and 6).**
+- **The Antlered King** (main storyline, Fenwick; needs `gw_reed_oath` and `gw_hunting_horn`): The Waystones (a 7-step
+  challenge, 5 successes, Difficult to Extreme) → Ride Before the Hunt (the vanguard at 2× threat) → The Antlered King
+  (an 8-step challenge, 6 successes before 3 setbacks, Difficult to Heroic, chaining straight into the boss fight at 1.5×
+  threat) → **The Horn's Choice** (`ohr_ak_horn_choice`, immediate): blow the Horn to bind the Hunt (no state change,
+  `gw_hunt_bound`) or keep it (`gw_horn_kept`, only from the Quiet Wood or Regrowing) and the Greenwood enters **The
+  Hunter's Moon** (new state, `"expansion": "The Wild Hunt"`: night hunts on the Road and in the Forest, the village's
+  tithe, prices +5%). The **Last Waystone** at the Lodge binds or calls the Hunt again whenever its master likes.
+- **The Lodge's Ledger** (Fenwick): trail-signs on the Road, the lost hunters' last camp in Hollowmere and Corran, a
+  huntsman of the Hunt (1.5× threat). It unlocks the **Huntmaster** class (Fenwick trains it: Hunter's Mark, +PER/AGI,
+  Old Lodge Lore (−5 Story Challenge difficulty), Snare Trap, hit and crit, and a Run Down signature with another −5).
+- **Thorns Against Antlers** (the Thorn Envoy at the Mushroom Circle): thorn-gifts at three rose wards, the Hunt-ward
+  (a 3-success challenge) and the duel of courts; Briar Court reputation and a Thornknot Charm.
+- **The Ley Wound** (Ezroth): measure three waystones, 3 Ley Crystals, the star's trail, then heal the wound (a 4-success
+  challenge) or seal it (storm spirits at 1.5× threat); unlocks the Ley-Sight talent.
+- **One-offs:** The Missing Herd (Hester Vane), Marked Doors (Father Komen, through a Village scene), Spear Lines
+  (Sergeant Holt, a Training Ground scene), Lost on the Road, Ironjaw's Trail and A Pup Left Behind (the **Hunt Pup**
+  pet) (Fenwick) and The Broken Horn (Gurrin).
+- **Rare and hidden bosses:** **Old Ironjaw** (Ironjaw's Trail opens his wallow, `ironjaws_wallow`; Truffle Bait used
+  there calls him; Hester sells more bait) and the hidden **First Huntsman** (five Broken Rider's Horns, each a once-ever
+  rare find on the Road, in Hollowmere, the Barrow Halls, the Kingmound and the Forest, sounded at the Last Waystone).
+- **Achievements and talents:** 20 achievements in `achievements/wild_hunt.json` (marked with the expansion) and six
+  talents (Hunter's Mark, Fen-Footed, Barrow-Blessed, Ley-Sight, Horn of the Hunt, Legend of the Wild Hunt).
+
 ## Late-game Greenwood: the city's storylines reach the forest
 
 Three forest encounters only appear once the party has **discovered all four city districts** (Palace, Docks, Slums
