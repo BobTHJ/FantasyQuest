@@ -22,6 +22,7 @@
 //   - its rarity is rolled (AWARD_RARITY_WEIGHTS), falling back to a commoner one when nothing fits;
 //   - its gear level is at most the companion's level + 2 (at least the lowest level available);
 //   - every socket gets a random gem that fits it, and it has AWARD_MODIFIER_CHANCE of one modifier (or two).
+//   With several slots of that type (rings, trinkets) it goes in an empty one, else it's weighed against the weakest.
 //   They put it on only if it scores higher than what's in that slot (companionGearScore), and within their
 //   encumbrance and arcana limits; the old piece is discarded. A piece they don't want is discarded too.
 //
@@ -168,9 +169,13 @@ export function awardCompanionGear(ctx, pc, rng = random) {
   const { db, state } = ctx;
   const slots = slotLayout(db, pc);
   if (!slots.length) return null;
-  const slot = slots[Math.floor(rng() * slots.length)];
-  const piece = rollAwardGear(db, state, pc, slot, rng);
+  const rolled = slots[Math.floor(rng() * slots.length)];
+  const piece = rollAwardGear(db, state, pc, rolled, rng);
   if (!piece) return null;
+  // Several slots of this type (rings, trinkets): an empty one first, else the one holding the weakest piece.
+  const same = slots.filter((x) => x.type === rolled.type);
+  const slot = same.find((x) => !pc.equipment?.[x.id])
+    ?? same.reduce((a, b) => (companionGearScore(db, pc, pc.equipment?.[b.id], state) < companionGearScore(db, pc, pc.equipment?.[a.id], state) ? b : a));
   const current = pc.equipment?.[slot.id] ?? null;
   const freed = handsFreedBy(db, pc, db.items[piece], slot);
   const better = companionGearScore(db, pc, piece, state) > companionGearScore(db, pc, current, state);

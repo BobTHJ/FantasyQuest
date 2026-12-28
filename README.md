@@ -2699,7 +2699,8 @@ in `src/engine/party.js` and `src/engine/companions.js`.
   - **Gear:** a companion gets a random piece of gear on each level up, and a 3% chance after each won battle it fought
     in. The piece fits one of its slots, has a rolled rarity (Common 55, Uncommon 28, Rare 12, Epic 4, Legendary 1,
     falling back to commoner when nothing fits) and a gear level of at most its level + 2; every socket gets a random
-    gem that fits, and there's a 35% chance of a modifier (sometimes two). It puts the piece on only if it scores higher
+    gem that fits, and there's a 35% chance of a modifier (sometimes two). With several slots of that type (rings,
+    trinkets) the piece goes in an empty one, else it's weighed against the weakest. It puts the piece on only if it scores higher
     than what's in that slot and stays within its encumbrance and arcana limits; the old piece is thrown away, and so is
     a piece it doesn't want.
   - **Score** = gear level × (1 + 0.25 × rarity step: Common 0 … Legendary 4) + 2 × the piece's bonus to its primary
