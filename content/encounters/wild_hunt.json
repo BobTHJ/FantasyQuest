@@ -3739,5 +3739,1427 @@
       "gw_fen_waters"
     ],
     "provoked": true
+  },
+  {
+    "id": "bh_risen_riders",
+    "type": "battle",
+    "icon": "☠️",
+    "text": "Antler-crowned dead rise from their niches as {party}'s lantern passes.",
+    "mobTable": [
+      "gw_barrow_dead"
+    ]
+  },
+  {
+    "id": "bh_robber_crew",
+    "type": "battle",
+    "icon": "⛏️",
+    "text": "Slate's diggers, working by lantern light, and they don't want witnesses.",
+    "mobTable": [
+      "gw_barrow_robbers"
+    ]
+  },
+  {
+    "id": "bh_bone_niche",
+    "type": "battle",
+    "icon": "💀",
+    "text": "Skeletons climb out of the burial niches along the wall.",
+    "mobTable": [
+      "skeletons"
+    ]
+  },
+  {
+    "id": "bh_barrow_rats",
+    "type": "battle",
+    "icon": "🐀",
+    "text": "The barrow's rats have grown fat on grave offerings.",
+    "mobTable": [
+      "rat_pack"
+    ],
+    "provoked": true
+  },
+  {
+    "id": "bh_carved_wall",
+    "type": "story",
+    "icon": "🗿",
+    "text": "A wall carved with the Hunt: riders, hounds, a crowned king, and a horn.",
+    "choices": [
+      {
+        "label": "Study it",
+        "text": "The Hunt's story, cut in stone.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "bh_iron_vein",
+    "type": "story",
+    "icon": "⛏️",
+    "text": "A seam of dark iron in the barrow wall, worked once and abandoned.",
+    "choices": [
+      {
+        "label": "Chip some out",
+        "text": "Barrow iron: dark, heavy and cold.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "giveItem",
+            "item": "gw_barrow_iron",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "label": "Leave it"
+      }
+    ]
+  },
+  {
+    "id": "bh_spilled_sack",
+    "type": "story",
+    "icon": "⚱️",
+    "text": "A robber's sack, dropped and spilled: cups, rings, arrowheads.",
+    "choices": [
+      {
+        "label": "Take the coins",
+        "text": "Coins only. The rest belongs here.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 8
+          }
+        ]
+      },
+      {
+        "label": "Put it all back",
+        "text": "The barrow seems quieter.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "greenwood_village",
+            "amount": 20
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "bh_carrion_crawlers",
+    "type": "battle",
+    "icon": "🪲",
+    "text": "Carrion beetles boil out of a broken coffin.",
+    "mobTable": [
+      "crawling_insects"
+    ],
+    "provoked": true
+  },
+  {
+    "id": "bh_ghoul_feast",
+    "type": "battle",
+    "icon": "🧟",
+    "text": "Ghouls have found the robbers' dead, and they want more.",
+    "mobTable": [
+      "ghouls_and_corpses"
+    ]
+  },
+  {
+    "id": "bh_collapsed_passage",
+    "type": "storyChallenge",
+    "name": "The Collapsed Passage",
+    "icon": "🪨",
+    "text": "The passage ahead has fallen in. Beyond it, lantern light.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s0",
+        "name": "Shift the Rubble",
+        "label": "Shift the Rubble",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Stone by stone.",
+        "onSuccess": {
+          "text": "A gap."
+        },
+        "onFailure": {
+          "text": "It shifts and settles."
+        }
+      },
+      {
+        "id": "s1",
+        "name": "Squeeze Through",
+        "label": "Squeeze Through",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Tight.",
+        "onSuccess": {
+          "text": "Through."
+        },
+        "onFailure": {
+          "text": "Stuck."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "Through, into a robbers' store.",
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": 18
+        },
+        {
+          "type": "giveItem",
+          "item": "gw_barrow_iron",
+          "count": 1
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "Back the long way.",
+      "effects": [
+        {
+          "type": "spendTu",
+          "amount": 1
+        },
+        {
+          "type": "hurt",
+          "amount": [
+            2,
+            6
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "bh_offering_bowl",
+    "type": "story",
+    "icon": "🥣",
+    "text": "A stone bowl of offerings at a riders' tomb, still full after centuries.",
+    "choices": [
+      {
+        "label": "Leave a coin of your own",
+        "text": "The cold eases.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 2,
+            "quiet": true
+          },
+          {
+            "type": "addBuff",
+            "buff": "pilgrims_blessing",
+            "party": true
+          }
+        ],
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "label": "Take one",
+        "text": "A very old coin. The cold deepens.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 10
+          },
+          {
+            "type": "addBuff",
+            "buff": "unlucky",
+            "party": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "bh_robbers_camp",
+    "type": "story",
+    "icon": "🔥",
+    "text": "A robbers' camp in a side tomb: bedrolls, a cold fire, a half-written letter to Nettle.",
+    "choices": [
+      {
+        "label": "Read the letter",
+        "text": "Slate means to cheat Nettle of half.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Search the camp",
+        "text": "Supplies and a purse.",
+        "effects": [
+          {
+            "type": "rollLoot",
+            "table": "thornfang_loot"
+          },
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 12
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "bh_thanes_signet",
+    "type": "story",
+    "icon": "💍",
+    "text": "In the dust of a looted tomb, something gleams: a heavy signet with an antlered crown.",
+    "choices": [
+      {
+        "label": "Take it",
+        "text": "The signet is ice-cold. The barrow seems to hold its breath.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "gw_thanes_signet",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "label": "Leave it"
+      }
+    ]
+  },
+  {
+    "id": "bh_riddle_door",
+    "type": "storyChallenge",
+    "name": "The Riddle Door",
+    "icon": "🚪",
+    "text": "A sealed door carved with a riddle in the old tongue, and a treasure room beyond.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s0",
+        "name": "Read the Riddle",
+        "label": "Read the Riddle",
+        "attribute": "intelligence",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Old words.",
+        "onSuccess": {
+          "text": "The answer: a horn."
+        },
+        "onFailure": {
+          "text": "Gibberish."
+        }
+      },
+      {
+        "id": "s1",
+        "name": "Speak the Answer",
+        "label": "Speak the Answer",
+        "attribute": "wisdom",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "In the old tongue.",
+        "onSuccess": {
+          "text": "The door grinds open."
+        },
+        "onFailure": {
+          "text": "Silence."
+        }
+      },
+      {
+        "id": "s2",
+        "name": "Mind the Trap",
+        "label": "Mind the Trap",
+        "attribute": "agility",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "The floor shifts.",
+        "onSuccess": {
+          "text": "Safe."
+        },
+        "onFailure": {
+          "text": "The floor drops."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "A rider's treasure room, untouched.",
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": 40
+        },
+        {
+          "type": "rollLoot",
+          "table": "rare_treasures"
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "Darts from the walls.",
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            6,
+            12
+          ],
+          "damageType": "poison"
+        }
+      ]
+    }
+  },
+  {
+    "id": "bh_huntsmans_tomb",
+    "type": "story",
+    "icon": "🏹",
+    "text": "The tomb of a huntsman of the first Hunt, his black bow still in his hands.",
+    "choices": [
+      {
+        "label": "Take the bow",
+        "text": "It comes away in {leader}'s hands, and the huntsman's skull turns.",
+        "effects": [
+          {
+            "type": "rollLoot",
+            "table": "greenwood_finds_gear"
+          },
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 30
+          },
+          {
+            "type": "addBuff",
+            "buff": "unlucky",
+            "party": true
+          }
+        ]
+      },
+      {
+        "label": "Bow and leave",
+        "text": "{Party} bows to the huntsman.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "greenwood_village",
+            "amount": 150
+          },
+          {
+            "type": "addBuff",
+            "buff": "lucky",
+            "party": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "km_kings_riders",
+    "type": "battle",
+    "icon": "☠️",
+    "text": "The King's own riders, still in their places around his mound.",
+    "mobTable": [
+      "gw_barrow_dead"
+    ]
+  },
+  {
+    "id": "km_wailing_queens",
+    "type": "battle",
+    "icon": "👻",
+    "text": "The King's wives wail in the dark, and their wailing has teeth.",
+    "mobTable": [
+      "wailing_spirits"
+    ]
+  },
+  {
+    "id": "km_bone_hounds",
+    "type": "battle",
+    "icon": "🦴",
+    "text": "The King's hounds, bones bound with old magic, still running.",
+    "mobTable": [
+      "bone_hounds"
+    ]
+  },
+  {
+    "id": "km_grave_ooze",
+    "type": "battle",
+    "icon": "🫧",
+    "text": "Something that was once a funeral feast seeps across the floor.",
+    "mobTable": [
+      "oozes"
+    ],
+    "provoked": true
+  },
+  {
+    "id": "km_kings_frieze",
+    "type": "story",
+    "icon": "🗿",
+    "text": "A frieze of the Antlered King: the hunt that never ended, and the horn that ended it.",
+    "choices": [
+      {
+        "label": "Study it",
+        "text": "The horn bound him once. It can again.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "km_cold_spring",
+    "type": "story",
+    "icon": "💧",
+    "text": "A spring in the mound, ice-cold, said to be the King's own well.",
+    "choices": [
+      {
+        "label": "Drink",
+        "text": "Cold enough to stop the heart, then warm.",
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 0.5
+          },
+          {
+            "type": "addBuff",
+            "buff": "chilled",
+            "party": true
+          }
+        ]
+      },
+      {
+        "label": "Leave it"
+      }
+    ]
+  },
+  {
+    "id": "km_iron_doors",
+    "type": "story",
+    "icon": "🚪",
+    "text": "Great iron doors stand open, their bars torn out by something from inside.",
+    "choices": [
+      {
+        "label": "Gather the iron",
+        "text": "Barrow iron, heavy and cold.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "giveItem",
+            "item": "gw_barrow_iron",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "label": "Go through"
+      }
+    ]
+  },
+  {
+    "id": "km_restless_court",
+    "type": "battle",
+    "icon": "💀",
+    "text": "The King's court rises: thanes, priests, cupbearers.",
+    "mobTable": [
+      "restless_dead"
+    ]
+  },
+  {
+    "id": "km_hunt_ghosts",
+    "type": "battle",
+    "icon": "🐕",
+    "text": "Pale hounds of the Hunt, sleeping in the mound, wake.",
+    "mobTable": [
+      "gw_hunt_hounds"
+    ]
+  },
+  {
+    "id": "km_burial_maze",
+    "type": "storyChallenge",
+    "name": "The Burial Maze",
+    "icon": "🌀",
+    "text": "The mound's passages turn and turn back, built to lose robbers.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s0",
+        "name": "Mark the Way",
+        "label": "Mark the Way",
+        "attribute": "intelligence",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Chalk on every turn.",
+        "onSuccess": {
+          "text": "Marked."
+        },
+        "onFailure": {
+          "text": "The chalk is gone."
+        }
+      },
+      {
+        "id": "s1",
+        "name": "Follow the Draught",
+        "label": "Follow the Draught",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Air moves somewhere.",
+        "onSuccess": {
+          "text": "That way."
+        },
+        "onFailure": {
+          "text": "Nowhere."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "Out, and into a forgotten side tomb.",
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": 20
+        },
+        {
+          "type": "rollLoot",
+          "table": "greenwood_finds"
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "Lost for hours.",
+      "effects": [
+        {
+          "type": "spendTu",
+          "amount": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "km_niche_offerings",
+    "type": "story",
+    "icon": "⚱️",
+    "text": "A niche of offerings to the King: gold cups and silver arrowheads.",
+    "choices": [
+      {
+        "label": "Take a cup",
+        "text": "Gold is gold.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 15
+          },
+          {
+            "type": "addBuff",
+            "buff": "unlucky",
+            "party": true
+          }
+        ]
+      },
+      {
+        "label": "Leave them",
+        "text": "The mound grows quieter.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "greenwood_village",
+            "amount": 30
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "km_dead_robber",
+    "type": "story",
+    "icon": "💀",
+    "text": "A robber who got this far, fifty years ago, still holding a sack.",
+    "choices": [
+      {
+        "label": "Search him",
+        "text": "His last haul.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 18
+          },
+          {
+            "type": "rollLoot",
+            "table": "common_gear"
+          }
+        ]
+      },
+      {
+        "label": "Leave him"
+      }
+    ]
+  },
+  {
+    "id": "km_kings_treasury",
+    "type": "storyChallenge",
+    "name": "The King's Treasury",
+    "icon": "👑",
+    "text": "Behind the mound's heart, the King's treasury: a vault of grave gold, guarded by traps older than the village.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s0",
+        "name": "Find the Catch",
+        "label": "Find the Catch",
+        "attribute": "perception",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "A hidden plate.",
+        "onSuccess": {
+          "text": "Click."
+        },
+        "onFailure": {
+          "text": "Nothing."
+        }
+      },
+      {
+        "id": "s1",
+        "name": "Disarm",
+        "label": "Disarm",
+        "attribute": "dexterity",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Blades in the walls.",
+        "onSuccess": {
+          "text": "Still."
+        },
+        "onFailure": {
+          "text": "Blades!"
+        }
+      },
+      {
+        "id": "s2",
+        "name": "Choose Wisely",
+        "label": "Choose Wisely",
+        "attribute": "wisdom",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Take only a share.",
+        "onSuccess": {
+          "text": "A fair share."
+        },
+        "onFailure": {
+          "text": "A greedy hand."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "A share of the King's gold.",
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": 50
+        },
+        {
+          "type": "rollLoot",
+          "table": "rare_treasures"
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "The blades find {leader}.",
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            8,
+            14
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "km_queens_tomb",
+    "type": "story",
+    "icon": "👸",
+    "text": "The tomb of the King's queen, her crown laid on her breast, her face peaceful.",
+    "choices": [
+      {
+        "label": "Kiss her hand",
+        "text": "A cold breath of thanks, and a blessing.",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "pilgrims_blessing",
+            "party": true
+          },
+          {
+            "type": "reputation",
+            "faction": "greenwood_village",
+            "amount": 150
+          }
+        ]
+      },
+      {
+        "label": "Take the crown",
+        "text": "The cold comes down like a hand.",
+        "effects": [
+          {
+            "type": "rollLoot",
+            "table": "rare_treasures"
+          },
+          {
+            "type": "hurt",
+            "amount": [
+              6,
+              12
+            ],
+            "damageType": "dark"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "km_kings_hound",
+    "type": "story",
+    "icon": "🐕",
+    "text": "The King's favourite hound, a white ghost, lies at the mound's heart and lifts its head.",
+    "choices": [
+      {
+        "label": "Kneel to it",
+        "text": "It sniffs {leader}'s hand and lies back down. Something lies at its paws.",
+        "effects": [
+          {
+            "type": "rollLoot",
+            "table": "greenwood_finds_gear"
+          },
+          {
+            "type": "addBuff",
+            "buff": "lucky",
+            "party": true
+          }
+        ]
+      },
+      {
+        "label": "Back away"
+      }
+    ]
+  },
+  {
+    "id": "gw_c_diggers_night",
+    "type": "battle",
+    "icon": "⛏️",
+    "text": "Lanterns among the graves at midnight: Slate's diggers, a barrow map pinned to a headstone.",
+    "mobTable": [
+      "gw_barrow_robbers"
+    ],
+    "provoked": true,
+    "onVictory": [
+      {
+        "type": "giveItem",
+        "item": "gw_barrow_map",
+        "count": 1
+      }
+    ],
+    "conditions": [
+      {
+        "type": "questGoal",
+        "quest": "gw_bk_diggers"
+      }
+    ]
+  },
+  {
+    "id": "ohr_barrow_door",
+    "type": "storyChallenge",
+    "name": "The Barrow Door",
+    "icon": "🚪",
+    "text": "Off the road, under a hill, a stone carved with antlers that isn't a waystone. Behind it, cold.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s0",
+        "name": "Find the Door",
+        "label": "Find the Door",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Antlers on a stone.",
+        "onSuccess": {
+          "text": "There."
+        },
+        "onFailure": {
+          "text": "Only waystones."
+        }
+      },
+      {
+        "id": "s1",
+        "name": "Clear the Earth",
+        "label": "Clear the Earth",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Roots and earth.",
+        "onSuccess": {
+          "text": "The door stands clear."
+        },
+        "onFailure": {
+          "text": "It slides back."
+        }
+      },
+      {
+        "id": "s2",
+        "name": "Speak the Words",
+        "label": "Speak the Words",
+        "attribute": "wisdom",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Gurrin's words, exactly.",
+        "onSuccess": {
+          "text": "The stone rolls aside."
+        },
+        "onFailure": {
+          "text": "Wrong."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "The barrow door rolls open.",
+      "effects": [
+        {
+          "type": "questProgress",
+          "quest": "gw_bk_barrow_door"
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "The door stays shut.",
+      "effects": []
+    },
+    "conditions": [
+      {
+        "type": "questGoal",
+        "quest": "gw_bk_barrow_door"
+      }
+    ]
+  },
+  {
+    "id": "bh_slates_dig",
+    "type": "story",
+    "icon": "⛏️",
+    "text": "Deep in the Barrow Halls, Slate's crew has broken through to the Kingmound's passage. Slate turns, knives already out. \"Well. Gurrin's errand-runners.\"",
+    "choices": [
+      {
+        "label": "Fight Slate",
+        "text": "Slate grins and comes in fast.",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "bh_slate_fight"
+          }
+        ]
+      },
+      {
+        "label": "Take them in for Sergeant Holt",
+        "text": "{Leader} steps forward.",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "bh_slate_arrest"
+          }
+        ]
+      },
+      {
+        "label": "Let them run, for a share",
+        "text": "Slate laughs, throws over a purse and runs.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": 40
+          },
+          {
+            "type": "reputation",
+            "faction": "greenwood_village",
+            "amount": -60
+          },
+          {
+            "type": "reputation",
+            "faction": "thornfang_bandits",
+            "amount": 60
+          },
+          {
+            "type": "questProgress",
+            "quest": "gw_bk_halls"
+          },
+          {
+            "type": "setFlag",
+            "flag": "gw_slate_ran"
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "type": "questGoal",
+        "quest": "gw_bk_halls"
+      }
+    ],
+    "pacing": "immediate"
+  },
+  {
+    "id": "bh_slate_fight",
+    "type": "battle",
+    "icon": "🗡️",
+    "text": "Slate and his best knives, in the dark of the barrow.",
+    "mobTable": [
+      "gw_barrow_robbers"
+    ],
+    "provoked": true,
+    "onVictory": [
+      {
+        "type": "questProgress",
+        "quest": "gw_bk_halls"
+      },
+      {
+        "type": "setFlag",
+        "flag": "gw_slate_dead"
+      },
+      {
+        "type": "reputation",
+        "faction": "greenwood_village",
+        "amount": 100
+      }
+    ],
+    "first": "gw_slate",
+    "threatFactor": 1.5
+  },
+  {
+    "id": "bh_slate_arrest",
+    "type": "storyChallenge",
+    "name": "Slate's Surrender",
+    "icon": "⛓️",
+    "text": "Slate and five knives against {party}, in the dark. Make them give up without a fight.",
+    "goal": {
+      "successes": 3,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s0",
+        "name": "Stare Him Down",
+        "label": "Stare Him Down",
+        "attribute": "charisma",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Hold his eyes.",
+        "onSuccess": {
+          "text": "He blinks first."
+        },
+        "onFailure": {
+          "text": "He grins."
+        }
+      },
+      {
+        "id": "s1",
+        "name": "Show the Dead",
+        "label": "Show the Dead",
+        "attribute": "wisdom",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Point at what's waking behind him.",
+        "onSuccess": {
+          "text": "His crew goes pale."
+        },
+        "onFailure": {
+          "text": "Nobody looks."
+        }
+      },
+      {
+        "id": "s2",
+        "name": "Offer Terms",
+        "label": "Offer Terms",
+        "attribute": "charisma",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Holt's cells, not a grave.",
+        "onSuccess": {
+          "text": "Knives drop."
+        },
+        "onFailure": {
+          "text": "More knives."
+        }
+      },
+      {
+        "id": "s3",
+        "name": "Keep Them Moving",
+        "label": "Keep Them Moving",
+        "attribute": "constitution",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "A long walk to the village.",
+        "onSuccess": {
+          "text": "No one runs."
+        },
+        "onFailure": {
+          "text": "One runs."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "Slate and his crew walk out of the barrow with their hands tied. Holt will be delighted.",
+      "effects": [
+        {
+          "type": "questProgress",
+          "quest": "gw_bk_halls"
+        },
+        {
+          "type": "setFlag",
+          "flag": "gw_slate_jailed"
+        },
+        {
+          "type": "reputation",
+          "faction": "greenwood_village",
+          "amount": 200
+        },
+        {
+          "type": "reputation",
+          "faction": "thornfang_bandits",
+          "amount": -100
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "Slate laughs, and the knives come out.",
+      "effects": [
+        {
+          "type": "startEncounter",
+          "encounter": "bh_slate_fight"
+        }
+      ]
+    }
+  },
+  {
+    "id": "km_kings_guard",
+    "type": "battle",
+    "icon": "👑",
+    "text": "At the Kingmound's heart, the first Antlered King lies on his bier with his horn on his breast, and his keeper and riders rise to guard him.",
+    "mobTable": [
+      "gw_barrow_dead"
+    ],
+    "provoked": true,
+    "first": "gw_barrow_keeper",
+    "threatFactor": 2,
+    "onVictory": [
+      {
+        "type": "giveItem",
+        "item": "gw_antler_horn",
+        "count": 1
+      },
+      {
+        "type": "setFlag",
+        "flag": "gw_hunting_horn"
+      },
+      {
+        "type": "questProgress",
+        "quest": "gw_bk_kingmound"
+      }
+    ],
+    "conditions": [
+      {
+        "type": "questGoal",
+        "quest": "gw_bk_kingmound"
+      }
+    ]
+  },
+  {
+    "id": "bh_stolen_sack",
+    "type": "story",
+    "icon": "⚱️",
+    "text": "A robbers' sack stuffed behind a coffin: cups, rings and arrowheads that belong to the dead.",
+    "choices": [
+      {
+        "label": "Take it for Oswy",
+        "text": "The sack is heavy with grave goods.",
+        "effects": [
+          {
+            "type": "questProgress",
+            "quest": "gw_gg_stolen"
+          }
+        ]
+      },
+      {
+        "label": "Leave it"
+      }
+    ],
+    "conditions": [
+      {
+        "type": "questGoal",
+        "quest": "gw_gg_stolen"
+      }
+    ]
+  },
+  {
+    "id": "km_empty_niche",
+    "type": "story",
+    "icon": "🪦",
+    "text": "An empty burial niche, its owner's name carved above it.",
+    "choices": [
+      {
+        "label": "Lay the goods back, with the words",
+        "text": "The niche seems to sigh.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "questProgress",
+            "quest": "gw_gg_rebury"
+          }
+        ]
+      },
+      {
+        "label": "Not yet"
+      }
+    ],
+    "conditions": [
+      {
+        "type": "questGoal",
+        "quest": "gw_gg_rebury"
+      }
+    ]
+  },
+  {
+    "id": "gw_c_last_thief",
+    "type": "battle",
+    "icon": "💍",
+    "text": "A thin, grinning corpse with a ring on its finger rises from a pauper's grave, and its friends rise with it.",
+    "mobTable": [
+      "grave_robbers"
+    ],
+    "provoked": true,
+    "threatFactor": 1.5,
+    "onVictory": [
+      {
+        "type": "questProgress",
+        "quest": "gw_gg_last_thief"
+      }
+    ],
+    "conditions": [
+      {
+        "type": "questGoal",
+        "quest": "gw_gg_last_thief"
+      }
+    ]
+  },
+  {
+    "id": "bh_carving_rubbing",
+    "type": "story",
+    "icon": "📜",
+    "text": "A clear panel of carvings, untouched by the robbers.",
+    "choices": [
+      {
+        "label": "Make a rubbing",
+        "text": "Charcoal on paper: the Hunt rides across the page.",
+        "effects": [
+          {
+            "type": "spendTu",
+            "amount": 1
+          },
+          {
+            "type": "questProgress",
+            "quest": "gw_bh_rubbings"
+          }
+        ]
+      },
+      {
+        "label": "Leave it"
+      }
+    ],
+    "conditions": [
+      {
+        "type": "questGoal",
+        "quest": "gw_bh_rubbings"
+      }
+    ]
+  },
+  {
+    "id": "bh_hidden_cache",
+    "type": "storyChallenge",
+    "name": "Slate's Cache",
+    "icon": "💰",
+    "text": "Fenwick's hint: a false wall near the robbers' camp.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "s0",
+        "name": "Find the Wall",
+        "label": "Find the Wall",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Fresh mortar.",
+        "onSuccess": {
+          "text": "Here."
+        },
+        "onFailure": {
+          "text": "Old stone."
+        }
+      },
+      {
+        "id": "s1",
+        "name": "Open It",
+        "label": "Open It",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Pry and pull.",
+        "onSuccess": {
+          "text": "Open."
+        },
+        "onFailure": {
+          "text": "Stuck."
+        }
+      }
+    ],
+    "onSuccess": {
+      "text": "Slate's private haul.",
+      "effects": [
+        {
+          "type": "questProgress",
+          "quest": "gw_bh_thieves_cache"
+        }
+      ]
+    },
+    "onFailure": {
+      "text": "Not yet.",
+      "effects": []
+    },
+    "conditions": [
+      {
+        "type": "questGoal",
+        "quest": "gw_bh_thieves_cache"
+      }
+    ]
+  },
+  {
+    "id": "km_thane_wakes",
+    "type": "battle",
+    "icon": "👑",
+    "text": "The signet clicks onto the empty bier's carved hand. Stone grinds. The Barrow Thane sits up, and draws his sword.",
+    "mobTable": [
+      "gw_barrow_dead"
+    ],
+    "provoked": true,
+    "first": "gw_barrow_thane"
+  },
+  {
+    "id": "gw_v_dagny_spear",
+    "type": "story",
+    "npc": "dagny",
+    "icon": "🔨",
+    "text": "Dagny the Smith is at her forge door, turning a long spear-blank over in her hands. \"Holt says long spears for the Hunt. Want to help me make the best one this village ever saw?\"",
+    "choices": [
+      {
+        "label": "Leave"
+      }
+    ],
+    "conditions": [
+      {
+        "type": "flag",
+        "flag": "gw_hunt_unlocked"
+      },
+      {
+        "type": "not",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "gw_ai_antler",
+            "status": "done"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "bh_path_kingmound",
+    "type": "path",
+    "to": "kingmound",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "gw_bk_halls",
+        "status": "done"
+      }
+    ],
+    "text": "Past Slate's dig, the passage drops into a great domed hall of earth and stone: the Kingmound."
   }
 ]

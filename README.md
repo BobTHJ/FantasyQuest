@@ -1893,6 +1893,23 @@ room object). Surveyor Thatcher of the Company stands at the Woodcutters' Camp o
   brings her to the party once they've been to Hollowmere) and An Otter's Debt (Maudlin; the **Fen Otter** pet).
 - **Rare boss Mother Reedfang:** a rare Hollowmere find gives a **Golden Eel**; thrown into the Deep Pool it calls her.
 
+**The Antler Barrows (phase 4).** A two-stage dungeon off the Old Hunt Road, each stage an explorable area with 15
+always-on encounters (7 common, 5 uncommon, 3 rare): **the Barrow Halls** (`barrow_halls`, opened by The Barrow Door's
+`openPath`) and **the Kingmound** (`kingmound`, found from the Halls once The Barrow Halls is done), with **the Warden's
+Niche** (`kingmound_niche`: Barrow Warden Oswy, the Empty Bier).
+- **The Barrow Kings** (main storyline, Gurrin): Diggers by Night (a fight with Slate's diggers in the Woodland Cemetery
+  drops the Barrow Map) → The Barrow Door (a challenge on the Old Hunt Road) → The Barrow Halls (Slate's dig, an
+  immediate scene: fight Slate (boss, 1.5× threat), take his crew in for Holt (a 3-success Difficult challenge; failing
+  it starts the fight) or let them run for a share) → The Kingmound (the King's keeper and riders at 2× threat; gives
+  **The Antlered King's Horn** and `gw_hunting_horn`, needed for the finale).
+- **Grave Goods** (side chain, Barrow Warden Oswy): three sacks in the Halls, three niches in the Kingmound, and the last
+  thief in the Woodland Cemetery (1.5× threat). It unlocks the **Barrow Warden** class (Oswy trains it: Hold the Line,
+  +CON/HP, 15% dark resistance, Shield Wall, +10% light damage, a Taunt signature).
+- **Antler and Iron** (Dagny, through a scene in the Village): 2 Giant Elk Antlers (the elk's new drop), 3 Barrow Iron (the
+  Barrows) and a Heartwood Core make the **Hunter's Long Spear**.
+- **One-offs:** Grave Rubbings (Gurrin) and Thieves' Cache (Fenwick), both in the Barrow Halls.
+- **Rare boss the Barrow Thane:** a rare find in the Halls gives **the Thane's Signet**; placed on the Empty Bier, it wakes him.
+
 ## Late-game Greenwood: the city's storylines reach the forest
 
 Three forest encounters only appear once the party has **discovered all four city districts** (Palace, Docks, Slums
