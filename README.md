@@ -3809,14 +3809,14 @@ whole month).
   - **legendary** (50): an extreme feat, such as everything of a kind or cycles of a whole storyline.
   - Older content's easy, medium and hard are read as common, uncommon and rare.
 - **Kill goals** also take `family` (a monster family) and `monsters` (a list).
-- **Masterworker** (crafting, rare): craft a masterwork item. Crafting a true masterwork (a "Masterwork …", not a
+- **Masterworker** (crafting, rare; title Masterworker): craft a masterwork item. Crafting a true masterwork (a "Masterwork …", not a
   "+1 charge") adds to the record `masterworks_crafted` (skills.js); the goal is that record. Masterworks made before
   the record existed don't count.
 
 **Zone rule:** every new zone comes with 20–30 achievements (`zone` set) and 8–10 talents.
 
 **Titles** (titles.js): short honours shown after the party leader's name, **Ash, Trophy Hunter**.
-- **From achievements:** an achievement's `title` field (65 carry one, from Paragon and Kingslayer to Huntmaster and
+- **From achievements:** an achievement's `title` field (66 carry one, from Paragon and Kingslayer to Huntmaster and
   Keeper of the Wall). Earning it unlocks the title; saves that already have the achievement get it at once.
 - **From Champion standing:** reaching Champion with a faction unlocks "Champion of <faction>" ("Champion of the
   Deepkin"). A faction whose own Champion achievement has a title gives that one instead (Merchant Prince, Hero of the
