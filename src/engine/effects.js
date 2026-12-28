@@ -5,6 +5,7 @@
 // To add a new effect type, add an entry here (and to schemas/common.schema.json).
 // `refs` lists the content it points at, so the validator can catch typos.
 
+import { addFeatPoint } from './feats.js';
 import { mountTrophy } from './trophies.js';
 import { connectionOpen, connectionsOf } from './travel.js';
 import { skyChart } from './drift.js';
@@ -47,6 +48,8 @@ const me = (ctx) => ctx.pc ?? leaderOf(ctx.state); // story effects on "the hero
 const you = (ctx, youText, theyText) => theyText.replace('{name}', me(ctx).name); // everyone is named (third person)
 
 export const effectTypes = {
+  // A feat point for one region of the starfield (feats.js; Star-Charts): { "type": "featPoint", "region": "arcana" }
+  featPoint: { apply: (ctx, e) => addFeatPoint(ctx, me(ctx), e.region) },
   // The Trophy Wall (trophies.js): { "type": "mountTrophy", "item": "bloodmane_skull" }
   mountTrophy: {
     apply: (ctx, e) => mountTrophy(ctx, e.item),
@@ -720,6 +723,7 @@ export function describeEffects(db, effects = [], { state = null, quest = false 
       case 'setWaypoint': out.push({ text: 'Sets a waypoint here', tone: 'good' }); break;
       case 'giveMasterwork': out.push({ text: `Gain a Masterwork ${label(db.items?.[e.item], e.item)}`, icon: { kind: 'items', id: e.item }, tone: 'good' }); break;
       case 'giveItem': out.push({ text: `Gain ${label(db.items?.[e.item], e.item)}${times(e.count)}`, icon: { kind: 'items', id: e.item }, tone: 'good' }); break;
+      case 'featPoint': out.push({ text: `+1 feat point for ${({ might: 'Might', guard: 'Guard', arcana: 'Arcana', road: 'Road', craft: 'Craft', fortune: 'Fortune' })[e.region] ?? e.region} stars`, tone: 'good' }); break;
       case 'mountTrophy': out.push({ text: `Mount ${label(db.items?.[e.item], e.item)} on the Trophy Wall`, icon: { kind: 'items', id: e.item }, tone: 'good' }); break;
       case 'takeItem': out.push({ text: `Lose ${label(db.items?.[e.item], e.item)}${times(e.count)}`, icon: { kind: 'items', id: e.item }, tone: 'bad' }); break;
       case 'rollLoot': out.push({ text: `Loot: ${label(db.lootTables?.[e.table], 'a random find')}${times(e.rolls)}`, tone: 'good' }); break;

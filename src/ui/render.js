@@ -53,6 +53,7 @@ import { xpProgress } from '../engine/combat/experience.js';
 import { createEditor } from '../admin/editor.js';
 import { contentBrowser } from '../admin/browser.js';
 import { withTitle } from '../engine/titles.js';
+import { dimCost, dimError, lightError, litStars, starRegions } from '../engine/feats.js';
 import { closesAt, HOUSE_CUT, minBid, sellerShare, auctionables, goldOf, MAX_LISTINGS } from '../engine/auction.js';
 import { createAuctionClient } from '../engine/auctionClient.js';
 import { applyModifiers, MODIFIER_CHANCE, SECOND_MODIFIER_CHANCE, SHOP_MODIFIER_CHANCE } from '../engine/gearModifiers.js';
@@ -1894,6 +1895,7 @@ const PC_TABS = [
   { id: 'summary', label: '🧍 Summary', render: (g) => characterSheet(g) },
   { id: 'equipment', label: '🛡️ Equipment', render: (g) => el('div', { class: 'sheet' }, equipmentSection(g).slice(1)) },
   { id: 'skills', label: '📘 Skills', pcOnly: true, render: (g, edit, view) => skillsTab(g, edit, view) },
+  { id: 'feats', label: '🌟 Feats', pcOnly: true, render: (g, edit) => featsTab(g, edit) },
   { id: 'behaviors', label: '🧠 Behaviors', render: (g, edit, view) => behaviorsTab(g, view?.pc ?? 'p') },
   { id: 'deck', label: '🃏 Deck', render: (g, edit) => (Object.keys(g.deckInfo().available).length
     ? deckEditor(g, edit)
@@ -2005,6 +2007,103 @@ function characterView(gameIn, view, edit, setTab, close, switchTo) {
     locked && companionBanner(gameIn, p),
     el('div', { class: 'scroll-area' }, locked ? readOnly(tab.render(game, edit, view)) : tab.render(game, edit, view)),
   );
+}
+
+// ---- Feats (feats.js): the character's starfield ----
+const SVG_NS = 'http://www.w3.org/2000/svg';
+/** An SVG element: sv('circle', { cx: 1 }, …children); "on…" props are listeners. */
+function sv(tag, props = {}, ...children) {
+  const n = document.createElementNS(SVG_NS, tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (k.startsWith('on')) n.addEventListener(k.slice(2), v);
+    else if (v != null && v !== false) n.setAttribute(k, v);
+  }
+  for (const c of children.flat(Infinity)) if (c != null && c !== false) n.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  return n;
+}
+const REGION_COLOR = { might: '#e8604c', guard: '#5aa9ff', arcana: '#b77cff', road: '#6fcf97', craft: '#e0b44c', fortune: '#f5c542' };
+let featSel = null;   // the star picked on the map
+let featZoom = 1;     // 1 = whole sky, 2 = closer (scrolls)
+
+function featsTab(g, edit) {
+  const { db, state } = g;
+  const pc = g.pc ?? state.player;
+  const stars = db.feats ?? {};
+  if (!stars.origin) return el('p', { class: 'muted' }, 'No starfield in this game yet.');
+  const info = g.featInfo();
+  const lit = new Set(['origin', ...litStars(db, pc)]);
+  const sel = featSel && stars[featSel] ? stars[featSel] : null;
+  const path = sel && !lit.has(sel.id) ? g.featPath(sel.id) : null;
+  const onPath = new Set(path?.stars ?? []);
+  const busy = Boolean(state.battle);
+  const act = (fn) => { const err = fn(); if (err) alertLine(err); refreshView(); };
+  const refreshView = () => g.refresh?.() ?? g.withSave(() => {});
+  const color = (s) => REGION_COLOR[starRegions(s)[0]] ?? '#ccc';
+  // Points: generic, then each region (left / earned).
+  const regionChip = (r) => el('span', { class: 'feat-region-chip', style: `border-color: ${REGION_COLOR[r]}` },
+    `${THEMES[r].icon} ${THEMES[r].label} `, el('b', {}, String(info.left.regions[r])), el('span', { class: 'muted' }, ` / ${info.earned.regions[r]}`));
+  // The map.
+  const R = 470;
+  const linkEls = []; const done = new Set();
+  for (const s of Object.values(stars)) for (const l of s.links ?? []) {
+    const key = [s.id, l].sort().join('|'); if (done.has(key) || !stars[l]) continue; done.add(key);
+    const t = stars[l]; const both = lit.has(s.id) && lit.has(l); const path2 = (onPath.has(s.id) || lit.has(s.id)) && (onPath.has(l) || lit.has(l)) && (onPath.has(s.id) || onPath.has(l));
+    linkEls.push(sv('line', { x1: s.x, y1: s.y, x2: t.x, y2: t.y, class: both ? 'feat-link lit' : path2 ? 'feat-link path' : 'feat-link' }));
+  }
+  const starEl = (s) => {
+    const isLit = lit.has(s.id); const can = !isLit && !lightError(db, pc, s.id); const c = color(s);
+    const cls = `feat-star ${s.kind}${isLit ? ' lit' : can ? ' can' : ''}${onPath.has(s.id) ? ' path' : ''}${sel?.id === s.id ? ' sel' : ''}`;
+    const pick = () => { featSel = s.id; refreshView(); };
+    const title = sv('title', {}, `${s.name}${s.kind === 'origin' ? '' : ` · ${s.cost} pt${s.cost === 1 ? '' : 's'}`}: ${s.description ?? ''}`);
+    if (s.kind === 'keystone') {
+      const r = 13;
+      return sv('path', { d: `M${s.x} ${s.y - r}L${s.x + r} ${s.y}L${s.x} ${s.y + r}L${s.x - r} ${s.y}Z`, class: cls, style: `--c: ${c}`, onclick: pick }, title);
+    }
+    return sv('circle', { cx: s.x, cy: s.y, r: s.kind === 'origin' ? 12 : s.kind === 'notable' ? 8 : 5, class: cls, style: `--c: ${c}`, onclick: pick }, title);
+  };
+  const regionLabels = Object.keys(THEMES).map((r, i) => {
+    const a = (i * 60 - 90) * Math.PI / 180;
+    return sv('text', { x: Math.cos(a) * (R - 12), y: Math.sin(a) * (R - 12) + 5, class: 'feat-region-label', 'text-anchor': 'middle', fill: REGION_COLOR[r] }, `${THEMES[r].label}`);
+  });
+  const map = sv('svg', { viewBox: `${-R} ${-R} ${2 * R} ${2 * R}`, class: 'feat-map', role: 'img', 'aria-label': 'The starfield', style: `width: ${featZoom * 100}%` },
+    [1, 2, 3, 4, 5, 6, 7].map((k) => sv('circle', { cx: 0, cy: 0, r: k * 62, class: 'feat-ring' })),
+    linkEls, regionLabels, Object.values(stars).map(starEl));
+  // The picked star.
+  let panel = el('p', { class: 'muted small-text' }, 'Pick a star on the map to see what it gives. Stars that can be lit now glow; a far star shows the cheapest path to it.');
+  if (sel) {
+    const isLit = lit.has(sel.id);
+    const err = isLit ? null : lightError(db, pc, sel.id);
+    const dimErr = isLit && sel.id !== 'origin' ? dimError(db, state, pc, sel.id) : null;
+    panel = el('div', { class: 'feat-panel', style: `border-color: ${color(sel)}` },
+      el('div', { class: 'talent-head' }, el('span', { class: 'talent-icon', 'aria-hidden': 'true' }, sel.icon ?? '⭐'), el('b', {}, sel.name),
+        sel.kind !== 'origin' && el('span', { class: 'muted small-text' }, ` ${sel.kind === 'keystone' ? 'Keystone' : sel.kind === 'notable' ? 'Notable star' : 'Star'} · ${starRegions(sel).map((r) => THEMES[r]?.label).join(' / ')} · ring ${sel.ring}`),
+        sel.kind !== 'origin' && el('span', { class: 'talent-cost' }, `${sel.cost} pt${sel.cost === 1 ? '' : 's'}`)),
+      el('div', {}, sel.description ?? ''),
+      isLit ? el('div', { class: 'talent-controls' }, el('span', { class: 'log-reward' }, '✔ Lit '),
+        sel.id !== 'origin' && el('button', { class: 'small', disabled: busy || Boolean(dimErr) || null, title: dimErr ?? '', onclick: () => act(() => g.dimStar(sel.id)) }, `Dim (${dimCost(db, sel.id)} gold)`),
+        dimErr && sel.id !== 'origin' && el('span', { class: 'muted small-text' }, ` ${dimErr}`))
+        : el('div', { class: 'talent-controls' },
+          el('button', { class: 'small primary', disabled: busy || Boolean(err) || null, onclick: () => act(() => g.lightStar(sel.id)) }, `Light it (${sel.cost} pt${sel.cost === 1 ? '' : 's'})`),
+          err && el('span', { class: 'muted small-text' }, ` ${err}`),
+          path && path.stars.length > 1 && el('div', { class: 'small-text' }, `Path: ${path.stars.length} stars, ${path.cost} points in all (${path.stars.map((id) => stars[id].name).join(' → ')}).`)),
+      edit && editButton(() => edit('feats', sel.id)));
+  }
+  const litList = litStars(db, pc).map((id) => stars[id]);
+  return el('div', { class: 'sheet feats' },
+    el('p', { class: 'muted small-text' }, `Feats are this character's own. Each level gives a feat point for any star; classes give points for their region every 3 class levels, and rare Star-Charts give one more. A star can be lit when it touches a lit star. Keystones, at ring 4, between the regions and at the edge, change how a character fights${busy ? ' (not during a battle)' : ''}.`),
+    el('div', { class: 'feat-points' },
+      el('span', { class: 'feat-region-chip' }, '✨ Any star ', el('b', {}, String(info.left.generic)), el('span', { class: 'muted' }, ` / ${info.earned.generic}`)),
+      Object.keys(THEMES).map(regionChip)),
+    el('div', { class: 'feat-tools' },
+      el('button', { class: featZoom === 1 ? 'small active' : 'small', onclick: () => { featZoom = 1; refreshView(); } }, 'Whole sky'),
+      el('button', { class: featZoom === 2 ? 'small active' : 'small', onclick: () => { featZoom = 2; refreshView(); } }, 'Closer')),
+    el('div', { class: 'feat-map-wrap' }, map),
+    panel,
+    el('h3', {}, `Lit stars (${litList.length})`),
+    litList.length ? el('ul', { class: 'small-text feat-lit-list' }, litList.map((s) => el('li', {}, el('button', { class: 'link', onclick: () => { featSel = s.id; refreshView(); } }, `${s.icon ?? ''} ${s.name}`), ` — ${s.description}`)))
+      : el('p', { class: 'muted small-text' }, 'None yet: start next to the Origin, in the middle.'),
+    litList.length > 0 && el('button', { class: 'small', disabled: busy || null, onclick: () => { if (confirm(`Dim every star${info.resetCost ? ` for ${info.resetCost} gold` : ' (free, this once)'}?`)) act(() => g.resetFeats()); } },
+      `Reset all${info.resetCost ? ` (${info.resetCost} gold)` : ' (free once)'}`));
 }
 
 /** What a companion is and how it grows, above each of its tabs. */

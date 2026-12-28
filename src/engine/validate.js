@@ -1312,6 +1312,31 @@ export function validate(db, { onRef = null } = {}) {
       checkCards(`${tat} › actions`, t?.actions);
     });
   }
+  // ---- Feats (feats.js): the starfield ----
+  {
+    const stars = db.feats ?? {};
+    if (Object.keys(stars).length && !stars.origin) errors.push('feats: the starfield needs a star with id "origin"');
+    for (const s of Object.values(stars)) {
+      const at = where(s);
+      if (!['origin', 'minor', 'notable', 'keystone'].includes(s.kind)) errors.push(`${at}: "kind" should be origin, minor, notable or keystone`);
+      if (s.id !== 'origin') {
+        for (const r of s.regions ?? [s.region]) if (!THEMES[r]) errors.push(`${at}: unknown region "${r}"`);
+        if (!(Number(s.cost) >= 1)) errors.push(`${at}: "cost" should be 1 or more`);
+        if (!s.description) warnings.push(`${at}: no description`);
+      }
+      for (const l of s.links ?? []) {
+        if (!stars[l]) errors.push(`${at}: links to an unknown star "${l}"`);
+        else if (!(stars[l].links ?? []).includes(s.id)) errors.push(`${at}: links to "${l}", which doesn't link back`);
+      }
+      for (const sk of Object.keys({ ...(s.skillBonuses ?? {}), ...(s.trainedSkillBonuses ?? {}) })) ref(`${at} › skillBonuses`, 'skills', sk);
+    }
+    if (stars.origin) {
+      const seen = new Set(['origin']); const stack = ['origin'];
+      while (stack.length) for (const n of stars[stack.pop()]?.links ?? []) if (stars[n] && !seen.has(n)) { seen.add(n); stack.push(n); }
+      for (const id of Object.keys(stars)) if (!seen.has(id)) errors.push(`${where(stars[id])}: can't be reached from the Origin`);
+    }
+    for (const c of Object.values(db.classes ?? {})) if (c.featRegion && !THEMES[c.featRegion]) errors.push(`${where(c)}: unknown featRegion "${c.featRegion}"`);
+  }
   for (const t of Object.values(db.talents ?? {})) {
     const at = where(t);
     for (const th of t.themes ?? []) if (!THEMES[th]) errors.push(`${at}: unknown theme "${th}" (one of ${Object.keys(THEMES).join(', ')})`);

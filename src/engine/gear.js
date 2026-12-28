@@ -13,6 +13,7 @@
 // (e.g. for a non-humanoid race), and the addGearSlot effect gives a player extra slots.
 
 import { memberTalents } from './talents.js';
+import { memberFeats } from './feats.js';
 import { activeSetTiers } from './itemSets.js';
 import { copyDamageMods, damageLabel, UNARMED_DAMAGE_TYPE } from './combat/damageTypes.js';
 import { describeProc } from './combat/procs.js';
@@ -252,6 +253,11 @@ export function gearSheet(db, player) {
   for (const t of memberTalents(db, player)) {
     addBonuses(out, t.bonuses);
     for (const proc of t.procs ?? []) procs.push({ ...proc, source: t.name ?? t.id });
+  }
+  // The character's own lit feats (feats.js).
+  for (const f of memberFeats(db, player)) {
+    addBonuses(out, f.bonuses);
+    for (const proc of f.procs ?? []) procs.push({ ...proc, source: f.name ?? f.id });
   }
   const slots = slotLayout(db, player);
   for (const [slotId, itemId] of Object.entries(player.equipment ?? {})) {

@@ -37,6 +37,8 @@ Your progress is kept in the browser, so you pick up where you left off. Use **N
 - **`content.test.mjs`**: every quest can be started and turned in, every quest-starting item can be found, every item
   a quest step needs in hand can be found (so handing it over in the quest test hides nothing), every location can be
   reached.
+- **`feats.test.mjs`**: the starfield, feat points, lighting, dimming and resetting, keystone bonuses and procs on the
+  sheet, Star-Charts, and companions choosing their own.
 - **`talents.test.mjs`**: the talent-point budget, costs, themes and resonance, and old grids converting.
 - **`titles.test.mjs`**: titles earned, worn and shown (and the auction house dropping made-up ones), trophies
   dropping, mounting and counting, and the wall's milestones and bonuses.
@@ -3846,6 +3848,30 @@ There are 431 achievements:
 - Locked talents show which achievement unlocks them. There are 128 talents: 21 common, 38 uncommon, 37 rare, 22 epic, 10 legendary; by theme 44 Guard, 37 Might, 22 Road, 14 Arcana, 12 Craft, 12 Fortune (13 with two themes).
 
 New conditions: `achievement` and `talent` (`active: true` to require it to be switched on).
+
+**Feats** (🌟 Feats tab on each character; `content/feats/starfield.json`, feats.js): each character's own bonuses, lit as
+stars on a shared starfield. Built by `scripts/gen_feats.py` (run it from the repo root).
+- **The sky:** 163 stars on 7 rings around the Origin, in six regions (the talent themes: Might, Guard, Arcana, Road,
+  Craft, Fortune). 102 minor stars (1 point: +1 attribute, +2 HP, +1% hit…), 36 notable stars (2 points: named, larger
+  bonuses) and 24 keystones: one per region on ring 4 (4 points), two per region on ring 7 (6 points), and six between
+  neighbouring regions on ring 6 (6 points, payable from either region). Links run between neighbouring rings, along
+  rings, and across region borders on rings 2 and 5. The validator checks every star reaches the Origin.
+- **Keystones** change how a character fights, each with a drawback: Duelist's Edge, Berserker (frenzy at half HP),
+  Executioner (AP and healing on every kill), Thornwall (hits hurt the attacker), Bulwark, Undying (heals and turns to
+  Ironskin at half HP), Mana Tide (MP every round), Spellweaver, Elemental Lord (kills burst on every enemy), Quickstep,
+  Pathmaster, Ghost Step (AP on every dodge), Motherlode, Master Artisan, Field Alchemist, Silver Tongue, Fortune's
+  Favourite, Golden Touch; between regions Juggernaut, Lightwarden (the party heals at every battle's start), Blink,
+  Wayfarer's Kit, Treasure Seeker and Gambler.
+- **Feat points:** 1 per character level, for any star. Each class has a `featRegion` and gives 1 point for that region
+  every 3 class levels. **Star-Charts** (6 epic consumables, one per region, `featPoint` effect) give 1 more region
+  point each: global drops in `rare_treasures` at the weight of its epics (0.2), with no limit. Region points pay for
+  their region's stars first; the rest comes from the generic points.
+- **Lighting** a star needs a lit neighbour (the Origin is always lit) and the points; the tab shows the cheapest path
+  to any star and its cost. **Dimming** an outer star costs 10 gold × cost × ring; a full reset is free once per
+  character, then 25 gold per point spent. Not during a battle.
+- **Companions** pick their own: towards the nearest keystone of their strongest region (`autoLight`, after every action).
+- Lit stars' `bonuses`, `procs`, `skillBonuses` and `trainedSkillBonuses` go on the character's sheet beside gear,
+  buffs and talents. Save data: `pc.feats = { lit, charts, resets }`.
 
 ## Third-person narration and the party leader
 

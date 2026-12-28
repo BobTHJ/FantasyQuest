@@ -69,6 +69,7 @@ import { ensurePortraits } from './portraits.js';
 import { repairQuests } from './quests.js';
 import { currentTitle, earnedTitles, setTitle, titledName } from './titles.js';
 import { trophyWallText } from './trophies.js';
+import { autoLight, dimStar, featPoints, featPointsLeft, lightStar, pathTo, resetCost, resetFeats } from './feats.js';
 
 /** Basic discoveries: chance per Explore = Explores here since the last discovery ÷ this (398 ≈ 25 Explores on average). */
 const DISCOVERY_RAMP = 398;
@@ -122,6 +123,7 @@ export function createGame(db, initialState, { onChange } = {}) {
     if (!state.creating && !state.battle) checkQuestItems(ctx, { acceptQuest, completeQuest, isReady }); // items that start quests; quests that complete by themselves
     noteProgress(ctx); // "Quest: Defeat Wolf 2/3", "… is ready to turn in"
     if (!state.creating) { checkAchievements(ctx); syncParty(db, state); checkRaceUnlocks(ctx); } // achievements can unlock talents
+    if (!state.creating && !state.battle) for (const c of Object.values(state.companions ?? {})) if (c?.npc) autoLight(db, c); // companions pick their own feats (feats.js)
     save(state);
     onChange?.();
   }
@@ -1400,6 +1402,11 @@ export function createGame(db, initialState, { onChange } = {}) {
     const view = Object.create(api, { pc: { value: pc, enumerable: true } });
     Object.assign(view, {
       pcKey: keyOf(state, pc),
+      featInfo: () => api.featInfo(pc),
+      lightStar: (id) => api.lightStar(id, pc),
+      dimStar: (id) => api.dimStar(id, pc),
+      resetFeats: () => api.resetFeats(pc),
+      featPath: (id) => api.featPath(id, pc),
       skillLevel: (id) => api.skillLevel(id, pc),
       knownSkills: () => api.knownSkills(pc),
       skillTrainingOptions: () => api.skillTrainingOptions(pc),
@@ -1755,6 +1762,13 @@ export function createGame(db, initialState, { onChange } = {}) {
     acceptQuest: accept,
     completeQuest: complete,
     abandonQuest: abandon,
+    // ---- Feats (feats.js): each character's starfield ----
+    /** A character's feat points: { earned: { generic, regions }, left: { generic, regions } }. */
+    featInfo: (pc = state.player) => ({ earned: featPoints(db, pc), left: featPointsLeft(db, pc), resetCost: resetCost(db, pc) }),
+    lightStar: (id, pc = state.player) => talentAction(() => lightStar(db, state, pc, id)),
+    dimStar: (id, pc = state.player) => talentAction(() => dimStar(db, state, pc, id)),
+    resetFeats: (pc = state.player) => talentAction(() => resetFeats(db, state, pc)),
+    featPath: (id, pc = state.player) => pathTo(db, pc, id),
     // ---- Titles (titles.js) ----
     /** The titles the party has earned: [{ id, title, from }]. */
     titles: () => earnedTitles(db, state),
