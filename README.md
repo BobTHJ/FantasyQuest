@@ -3875,7 +3875,8 @@ stars on a shared starfield. Built by `scripts/gen_feats.py` (run it from the re
   class levels; a two-region class alternates, the first region first (level 3, 9…; the second at 6, 12…). **Star-Charts** (6 epic consumables, one per region, `featPoint` effect) give 1 more region
   point each: global drops in `rare_treasures` at the weight of its epics (0.2), with no limit. Region points pay for
   their region's stars first; the rest comes from the generic points.
-- **Lighting** a star needs a lit neighbour (the Origin is always lit) and the points; the tab shows the cheapest path
+- **Lighting** a star needs a lit neighbour (the Origin is always lit) and the points. Hovering a star shows a card
+  tooltip (its feat, drawback, ranks, and whether it can be lit or how far it is); the tab shows the cheapest path
   to any star and its cost. **Dimming** an outer star costs 10 gold × cost × ring; a full reset is free once per
   character, then 25 gold per point spent. Not during a battle.
 - **Companions** pick their own: towards the nearest keystone of their strongest region (`autoLight`, after every action).

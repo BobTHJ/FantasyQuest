@@ -2042,6 +2042,39 @@ function featsTab(g, edit) {
   // Points: generic, then each region (left / earned).
   const regionChip = (r) => el('span', { class: 'feat-region-chip', style: `border-color: ${REGION_COLOR[r]}` },
     `${THEMES[r].icon} ${THEMES[r].label} `, el('b', {}, String(info.left.regions[r])), el('span', { class: 'muted' }, ` / ${info.earned.regions[r]}`));
+  // The card tooltip on hover (like the game's other tooltips): what the feat does, its rank, and whether it can be lit.
+  const tip = el('div', { class: 'item-pop feat-pop', role: 'tooltip' });
+  const kindName = (s) => (s.kind === 'keystone' ? 'Keystone' : s.kind === 'notable' ? 'Notable feat' : s.kind === 'origin' ? 'The Origin' : 'Feat');
+  const fillTip = (s) => {
+    const isLit = lit.has(s.id);
+    const [main, drawback] = String(s.description ?? '').split(/\s*Drawback:\s*/);
+    const [text, ranksNote] = main.split(/\s*Ranks:\s*/);
+    const err = isLit || s.kind === 'origin' ? null : lightError(db, pc, s.id);
+    const p = !isLit && s.kind !== 'origin' ? g.featPath(s.id) : null;
+    const rank = isLit ? starRank(db, pc, s.id) : 0;
+    tip.style.borderColor = color(s);
+    tip.replaceChildren(...[
+      el('div', { class: 'tip-title', style: `color: ${color(s)}` }, `${s.icon ?? '⭐'} ${s.name}`),
+      el('div', { class: 'tip-text muted' }, [kindName(s), s.kind !== 'origin' && starRegions(s).map((r) => THEMES[r]?.label).join(' / '), s.ring && `ring ${s.ring}`, s.kind !== 'origin' && `${s.cost} pt${s.cost === 1 ? '' : 's'}`].filter(Boolean).join(' · ')),
+      el('div', { class: 'tip-text' }, text),
+      drawback && el('div', { class: 'tip-text feat-drawback' }, `⚠️ Drawback: ${drawback}`),
+      rankMax(s) > 1 && el('div', { class: 'tip-text muted' }, `⬆️ Levels up to rank ${rankMax(s)} (${rankCost(s)} pt${rankCost(s) === 1 ? '' : 's'} a rank): each rank gives the bonus again.${isLit ? ` Now rank ${rank}.` : ''}`),
+      el('div', { class: `tip-text ${isLit ? 'log-reward' : err ? 'muted' : 'log-reward'}` },
+        s.kind === 'origin' ? 'Always lit: every path starts here.'
+          : isLit ? `✔ Lit${rank > 1 ? ` (rank ${rank})` : ''}`
+          : !err ? '✨ Can be lit now. Tap to choose.'
+          : p && p.stars.length > 1 ? `🧭 ${p.stars.length} stars away: ${p.cost} points to reach. Tap for the path.` : `🔒 ${err}`)].filter(Boolean)); // (replaceChildren would print a false)
+  };
+  const placeTip = (e) => {
+    const pad = 14, r = tip.getBoundingClientRect();
+    let x = e.clientX + pad, y = e.clientY + pad;
+    if (x + r.width > window.innerWidth - 8) x = Math.max(8, e.clientX - pad - r.width);
+    if (y + r.height > window.innerHeight - 8) y = Math.max(8, e.clientY - pad - r.height);
+    tip.style.left = `${x}px`; tip.style.top = `${y}px`;
+  };
+  const showTip = (s, e) => { if (e.pointerType === 'touch') return; fillTip(s); tip.classList.add('open'); placeTip(e); };
+  const moveTip = (e) => { if (tip.classList.contains('open')) placeTip(e); };
+  const hideTip = () => tip.classList.remove('open');
   // The map.
   const R = 470;
   const linkEls = []; const done = new Set();
@@ -2053,17 +2086,18 @@ function featsTab(g, edit) {
   const starEl = (s) => {
     const isLit = lit.has(s.id); const can = !isLit && !lightError(db, pc, s.id); const c = color(s);
     const cls = `feat-star ${s.kind}${isLit ? ' lit' : can ? ' can' : ''}${onPath.has(s.id) ? ' path' : ''}${sel?.id === s.id ? ' sel' : ''}`;
-    const pick = () => { featSel = s.id; refreshView(); };
-    const rk = isLit && rankMax(s) > 1 ? ` · rank ${starRank(db, pc, s.id)}/${rankMax(s)}` : '';
-    const title = sv('title', {}, `${s.icon ?? ''} ${s.name}${s.kind === 'origin' ? '' : ` · ${s.cost} pt${s.cost === 1 ? '' : 's'}`}${rk}\n${s.description ?? ''}`);
+    const pickNow = () => { featSel = s.id; hideTip(); refreshView(); };
+    const pick = pickNow;
+    const title = null; // the card tooltip (showTip) replaces the browser's own
+    const hover = { onpointerenter: (e) => showTip(s, e), onpointermove: (e) => moveTip(e), onpointerleave: hideTip };
     if (s.kind === 'keystone') {
       const r = 13;
-      return sv('g', { onclick: pick, class: 'feat-star-g' }, sv('path', { d: `M${s.x} ${s.y - r}L${s.x + r} ${s.y}L${s.x} ${s.y + r}L${s.x - r} ${s.y}Z`, class: cls, style: `--c: ${c}` }, title),
+      return sv('g', { onclick: pick, class: 'feat-star-g', ...hover }, sv('path', { d: `M${s.x} ${s.y - r}L${s.x + r} ${s.y}L${s.x} ${s.y + r}L${s.x - r} ${s.y}Z`, class: cls, style: `--c: ${c}` }, title),
         sv('text', { x: s.x, y: s.y + 5, 'text-anchor': 'middle', class: 'feat-star-icon' }, s.icon ?? ''));
     }
-    if (s.kind === 'notable') return sv('g', { onclick: pick, class: 'feat-star-g' }, sv('circle', { cx: s.x, cy: s.y, r: 9, class: cls, style: `--c: ${c}` }, title),
+    if (s.kind === 'notable') return sv('g', { onclick: pick, class: 'feat-star-g', ...hover }, sv('circle', { cx: s.x, cy: s.y, r: 9, class: cls, style: `--c: ${c}` }, title),
       sv('text', { x: s.x, y: s.y + 4, 'text-anchor': 'middle', class: 'feat-star-icon small' }, s.icon ?? ''));
-    return sv('circle', { cx: s.x, cy: s.y, r: s.kind === 'origin' ? 12 : s.kind === 'notable' ? 8 : 5, class: cls, style: `--c: ${c}`, onclick: pick }, title);
+    return sv('circle', { cx: s.x, cy: s.y, r: s.kind === 'origin' ? 12 : s.kind === 'notable' ? 8 : 5, class: cls, style: `--c: ${c}`, onclick: pick, ...hover }, title);
   };
   const regionLabels = Object.keys(THEMES).map((r, i) => {
     const a = (i * 60 - 90) * Math.PI / 180;
@@ -2073,7 +2107,7 @@ function featsTab(g, edit) {
     [1, 2, 3, 4, 5, 6, 7].map((k) => sv('circle', { cx: 0, cy: 0, r: k * 62, class: 'feat-ring' })),
     linkEls, regionLabels, Object.values(stars).map(starEl));
   // The picked star.
-  let panel = el('p', { class: 'muted small-text' }, 'Pick a star on the map to see what it gives. Stars that can be lit now glow; a far star shows the cheapest path to it.');
+  let panel = el('p', { class: 'muted small-text' }, 'Hover a star for its card; tap one to choose it. Stars that can be lit now glow, and a far star shows the cheapest path to it.');
   if (sel) {
     const isLit = lit.has(sel.id);
     const err = isLit ? null : lightError(db, pc, sel.id);
@@ -2103,7 +2137,7 @@ function featsTab(g, edit) {
     el('div', { class: 'feat-tools' },
       el('button', { class: featZoom === 1 ? 'small active' : 'small', onclick: () => { featZoom = 1; refreshView(); } }, 'Whole sky'),
       el('button', { class: featZoom === 2 ? 'small active' : 'small', onclick: () => { featZoom = 2; refreshView(); } }, 'Closer')),
-    el('div', { class: 'feat-map-wrap' }, map),
+    el('div', { class: 'feat-map-wrap', onscroll: hideTip }, map), tip,
     panel,
     el('h3', {}, `Lit stars (${litList.length})`),
     litList.length ? el('ul', { class: 'small-text feat-lit-list' }, litList.map((s) => el('li', {}, el('button', { class: 'link', onclick: () => { featSel = s.id; refreshView(); } }, `${s.icon ?? ''} ${s.name}${rankMax(s) > 1 ? ` ${starRank(db, pc, s.id)}/${rankMax(s)}` : ''}`), ` — ${s.description}`)))
