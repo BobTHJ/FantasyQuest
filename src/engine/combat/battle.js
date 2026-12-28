@@ -131,7 +131,7 @@ function makeFoes(db, monsters, extra = [], prefix = 'm') {
     const foe = combatant(db, `${prefix}${i}`, 'enemy', kind, id, creatureSheet(m, { rng: random, level }), name, grantedBuffs(m, { innate: true }));
     foe.gearTags = gearTagsOf(db, null, m);
     if (m.rank && rank !== rankOf(null)) foe.rank = m.rank; // elite / boss
-    if (m.rank === 'boss' || m.unique) foe.properName = true;  // "Old Greymaw attacks", not "The Old Greymaw"
+    if (m.properName ?? (m.rank === 'boss' || m.unique)) foe.properName = true;  // "Old Greymaw attacks", not "The Old Greymaw"
     dealCards(foe, creatureDeck(m), rank.extraHand);
     // A monster that rides ("rides": "<monster id>": a clan rider's horse) comes with its mount, which carries it
     // like a player's: the rider starts Mounted and is thrown when the mount falls.
@@ -504,8 +504,10 @@ function landWindUp(ctx, battle, actor) {
 }
 
 // Wording for stance messages ("You stumble…", "The Grey Wolf stumbles…"). "You" is the main character.
+// Named creatures (people, party members and pets, bosses, uniques) never take "the".
+export const isNamed = (c) => Boolean(c && (c.kind === 'npcs' || c.properName || c.kind === 'player' || c.uid === 'p' || c.side === 'player'));
 const NAMES = {
-  subject: (c) => (c.kind === 'npcs' || c.properName ? c.name : `The ${c.name}`),
+  subject: (c) => (isNamed(c) ? c.name : `The ${c.name}`),
   verb: (c, you, they) => they,
 };
 
@@ -529,7 +531,7 @@ function perform(ctx, actor, actionId, targetUid) {
     const spent = where === 'slot' ? spendEquippedCharge(ctx.db, ctx.state, key, pc) : spendInventoryCharge(ctx.db, ctx.state, itemId);
     if (!spent.ok) return;
     ctx.tagNextLog = { ap: cost, apLeft: actor.ap };
-    const onWho = target && target !== actor ? ` on the ${target.name}` : '';
+    const onWho = target && target !== actor ? ` on ${isNamed(target) ? '' : 'the '}${target.name}` : '';
     ctx.log(`${NAMES.subject(actor)} ${NAMES.verb(actor, 'use', 'uses')} the ${item.name ?? itemId}${onWho}.${useNote(item, spent)}`, 'special', { kind: 'items', id: itemId });
     ctx.tagNextLog = null;
     // A Potionmaker's potions work better in their hands (class perk "potionPotency"): heals and MP restores scale up.
@@ -555,7 +557,7 @@ function perform(ctx, actor, actionId, targetUid) {
       // A telegraphed attack: it winds up now and lands on the user's next turn, unless it's interrupted (Dazed,
       // knocked Prone) or the target gets out of its reach in the meantime.
       actor.windingUp = { action: def.id, target: target?.uid ?? null, round: battle.round };
-      ctx.log(`⚠ ${NAMES.subject(actor)} ${typeof def.windUp === 'string' ? def.windUp : `gathers itself for ${def.name}`}${target && target !== actor ? ` (aimed at ${target.side === 'player' ? target.name : `the ${target.name}`})` : ''}…`, 'special');
+      ctx.log(`⚠ ${NAMES.subject(actor)} ${typeof def.windUp === 'string' ? def.windUp : `gathers itself for ${def.name}`}${target && target !== actor ? ` (aimed at ${isNamed(target) ? target.name : `the ${target.name}`})` : ''}…`, 'special');
     } else if (!stanceFumble(ctx, actor, NAMES)) performSpecial(ctx, battle, actor, def, target);
     ctx.tagNextLog = null;
   } else if (actionId === 'wait') {
@@ -604,7 +606,7 @@ export function useNote(item, spent) {
 
 export function logExpired(ctx, c, x) {
   const name = ctx.db.buffs?.[x.id]?.name ?? x.id;
-  const who = c.kind === 'npcs' || c.properName ? `${c.name}'s` : `The ${c.name}'s`;
+  const who = isNamed(c) ? `${c.name}'s` : `The ${c.name}'s`;
   ctx.log(x.gone ? `${who} ${name} wears off.` : `${who} ${name} weakens (−${x.lost} stack${x.lost === 1 ? '' : 's'}).`, 'buff');
 }
 

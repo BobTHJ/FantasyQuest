@@ -795,6 +795,10 @@ A **Story Challenge** (encounter type `storyChallenge`, engine in `src/engine/st
 succeeds or fails as a whole. Each step is an **attribute check: 5d20 + the attribute, meeting or beating a target number**.
 An average character (attribute 20) rolls about 72.
 
+**Names in the combat log:** named creatures never take "the": party members, pets and companions, NPCs, bosses and
+monsters marked `"unique"` or `"properName": true` (the Pit champions, bounty marks and other named elites). A generic boss
+can opt out with `"properName": false` (the Goblin Warchief, the Bone Warden). `isNamed` in `combat/battle.js`.
+
 **Easing a challenge (`challengeEase`):** a bonus key (bonuses.js) that lowers that character's own targets by its value: the
 **Riddler's Knot** trinket (−5; the Huntsman's Lodge, curious trinkets), the **Lorekeeper's Medallion** (−10 and +1 WIS; rare
 treasures), **Clear-Head Tea** (the **Clear Head** buff, −5 for 30 minutes; sold at the Lodge, Stiltwick, the Millwheel Inn
@@ -3959,7 +3963,8 @@ the party) with **no outside healing** (`"noOutsideHealing": true`: no healing i
   must be the day's champion on a day with that rule) earns **Undisputed** (500 gold): a very long grind by design.
 - Isaborne Trade District → Market Square (Hannelore), City Garrison (Wanted Posters); the Guild Hall → the Sword & Stein (Big Mags, Guild Register, Kestrel, Brother Anselm).
 - Isaborne Docks → Bait Shack (Barnaby Hook), Warehouse Nine Door.
-- Sea Caves → Tunnel Mouth (Smugglers' Tunnel), Weed Curtain (Drowned Grotto gate).
+- Sea Caves → Tunnel Mouth (Smugglers' Tunnel), Weed Curtain (Drowned Grotto gate). The Rusty Crow's back room is reached
+  only through the Tunnel Mouth (the tunnel opens a route between the two), not straight from the Sea Caves.
 - The Encampment → Central Fire (Hizard, Amira the Far-Trader; Hizard's antivenom is delivered here).
 - The Plague Pits → the Sealed Door; Corvane's Hideaway (Magister Corvane; found at 5 clues).
 - Greenwood Village → Marta's Cottage (Marta; her tonic is delivered here).

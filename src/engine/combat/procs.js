@@ -54,7 +54,7 @@ const SHORT_TRIGGER = { death: 'on death', crit: 'on a crit', bloodied: 'at half
 
 const round2 = (x) => Math.round(x * 100) / 100;
 const isPlayer = (c) => c.uid === 'p' || (!c.kind && c.side === 'player'); // the main character ("you")
-const named = (c) => c.kind === 'npcs' || c.properName || isPlayer(c);
+const named = (c) => c.kind === 'npcs' || c.properName || isPlayer(c) || c?.side === 'player';
 const theName = (c) => (named(c) ? c.name : `the ${c.name}`);
 const TheName = (c) => (named(c) ? c.name : `The ${c.name}`);
 const verb = (c, you, they) => they;

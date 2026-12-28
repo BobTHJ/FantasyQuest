@@ -74,7 +74,7 @@ export const isFlanked = (battle, t) => meleeAttackers(battle, t).length >= 2;
 
 // Everyone is named in the third person: PCs, pets and named NPCs need no article ("Ash hits the Wolf A").
 const onPartySide = (c) => c.side === 'player';
-const the = (c, cap) => (c.kind === 'npcs' || c.properName || c.uid === 'p' ? c.name : `${cap ? 'The' : 'the'} ${c.name}`);
+const the = (c, cap) => (c.kind === 'npcs' || c.properName || c.uid === 'p' || c.kind === 'player' || c.side === 'player' ? c.name : `${cap ? 'The' : 'the'} ${c.name}`);
 const subject = (c) => the(c, true);
 const object = (c) => the(c);
 const possessive = (c) => `${the(c, true)}'s`;
