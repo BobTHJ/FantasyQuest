@@ -68,4 +68,53 @@ const hero = (level = 6, classes = { warrior: 6 }) => { const g = mk(); g.state.
   ok(lit.length >= 4 && lit.every((s) => F.starRegions(s).includes('arcana') || s.ring <= 1), `a companion lights its own stars, in its class's region (${lit.length})`);
   ok(F.payFor(db, comp, F.litStars(db, comp)).ok, 'within its points');
 }
+// ---- Named feats: conditional abilities and ranks ----
+const regular = stars.filter((s) => s.kind === 'minor' || s.kind === 'notable');
+ok(new Set(stars.map((s) => s.name)).size === stars.length, 'every star has its own name');
+ok(regular.every((s) => s.icon && s.description && (s.bonuses || s.procs || s.challengeAttributes || s.onExplore || s.onDoubleExplore || s.gatherExtra || s.skillBonuses || s.trainedSkillBonuses)), 'every feat has an icon, a description and an effect');
+ok(regular.filter((s) => s.rank).length >= 80, `many feats level up (${regular.filter((s) => s.rank).length})`);
+const byName = (n) => stars.find((s) => s.name === n);
+const lightTo = (g, id) => { for (const x of g.featPath(id).stars) { const e = g.lightStar(x); if (e) return e; } return null; };
+{ // ranks
+  const g = hero(20, { warrior: 20 }); const pc = g.state.player;
+  const drills = byName('Weapon Drills');
+  ok(lightTo(g, drills.id) === null, 'Weapon Drills lit');
+  const pp1 = derive(playerSheet(db, pc)).damageMultiplier;
+  const left = g.featInfo().left;
+  ok(g.rankUpStar(drills.id) === null && F.starRank(db, pc, drills.id) === 2, 'a lit feat goes up a rank');
+  const pp2 = derive(playerSheet(db, pc)).damageMultiplier;
+  ok(Math.abs(pp2 - pp1 - 0.02) < 1e-9, 'rank 2 gives the bonus again (+2% physical power more)');
+  const left2 = g.featInfo().left; ok((left.generic + left.regions.might + left.regions.guard) - (left2.generic + left2.regions.might + left2.regions.guard) === 1, 'the rank costs a point');
+  for (let i = 0; i < 10; i++) g.rankUpStar(drills.id);
+  ok(F.starRank(db, pc, drills.id) === 5 && /highest rank/.test(F.rankError(db, pc, drills.id)), 'up to its highest rank (5)');
+  g.state.inventory.gold = 5000; g.dimStar(drills.id);
+  ok(F.starRank(db, pc, drills.id) === 4, 'dimming a ranked feat lowers it one rank');
+  const fearsome = byName('Fearsome'); lightTo(g, fearsome.id);
+  ok(F.litStars(db, pc).includes(fearsome.id) && /no ranks/.test(F.rankError(db, pc, fearsome.id) ?? ''), 'a feat without ranks cannot be raised');
+}
+{ // "+1 STR for each enemy", at battle start
+  const g = hero(20, { warrior: 20 }); const pc = g.state.player;
+  lightTo(g, byName('Outnumbered').id);
+  g.state.location = 'old_hunt_road'; g.startEncounter('ohr_hunt_outriders');
+  const foes = g.state.battle.combatants.filter((c) => c.side !== 'player' && c.hp > 0).length;
+  const me = g.state.battle.combatants.find((c) => c.side === 'player');
+  const st = (me.buffs ?? []).find((b) => b.id === 'feat_str')?.stacks ?? 0;
+  ok(foes > 0 && st === foes, `Outnumbered: +1 STR per enemy at battle start (${foes} enemies, ${st} stacks)`);
+}
+{ // Story Challenges only
+  const { attributeOf } = await import(path.join(ROOT, 'src/engine/storyChallenge.js'));
+  const g = hero(20, { mage: 20 }); const pc = g.state.player;
+  const before = attributeOf(db, pc, 'intelligence'); const sheet = derive(playerSheet(db, pc)).attributes.intelligence;
+  lightTo(g, byName('Scholar').id);
+  ok(attributeOf(db, pc, 'intelligence') === before + 3 && derive(playerSheet(db, pc)).attributes.intelligence === sheet, 'Scholar: +3 INT in Story Challenges only');
+}
+{ // finds after an Explore
+  const g = hero(20, { rogue: 20 }); const pc = g.state.player;
+  lightTo(g, byName('Treasure Nose').id);
+  const rolled = []; const real = Math.random; Math.random = () => 0;
+  F.exploreFinds({ db, log() {} }, [pc], true, (t) => rolled.push(t)); F.exploreFinds({ db, log() {} }, [pc], false, (t) => rolled.push(t));
+  Math.random = real;
+  ok(rolled.includes('feat_cache') && rolled.filter((t) => t === 'feat_cache').length === 1, 'Treasure Nose: a cache only when an Explore counts twice');
+}
+
 done();

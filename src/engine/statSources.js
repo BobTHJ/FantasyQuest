@@ -44,7 +44,7 @@ export function bonusSources(db, who) {
   for (const { tier, label } of activeSetTiers(db, who)) if (tier.bonuses) out.push({ label: `${label} set`, bonuses: tier.bonuses, times: 1 });
   for (const b of who?.ownerBonuses ?? []) out.push({ label: b.label, bonuses: b.bonuses, times: b.times });
   for (const t of memberTalents(db, who)) if (t.bonuses) out.push({ label: `${t.name ?? t.id} (talent)`, bonuses: t.bonuses, times: 1 });
-  for (const f of memberFeats(db, who)) if (f.bonuses) out.push({ label: `${f.name ?? f.id} (feat)`, bonuses: f.bonuses, times: 1 });
+  for (const { star, rank } of memberFeats(db, who)) if (star.bonuses) out.push({ label: `${star.name ?? star.id}${rank > 1 ? ` ${rank}` : ''} (feat)`, bonuses: star.bonuses, times: rank });
   for (const b of activeBuffs(db, who)) {
     const def = db.buffs?.[b.id];
     if (!def?.bonuses) continue;

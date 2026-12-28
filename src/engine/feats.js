@@ -3,7 +3,13 @@
 // A star: { "id", "name", "kind": "origin" | "minor" | "notable" | "keystone", "region": "might" (one of the six
 //   talent themes), "regions"?: ["might", "guard"] (a keystone between two regions: either region's points pay),
 //   "ring": 1…7, "x", "y" (map position, the Origin at 0,0), "cost", "links": [star ids], "description",
-//   "bonuses"?, "skillBonuses"?, "trainedSkillBonuses"?, "procs"? }
+//   "bonuses"?, "skillBonuses"?, "trainedSkillBonuses"?, "procs"? (a proc's "perRank": "chance" (default) or "amount"),
+//   "challengeAttributes"?: { "intelligence": 3 } (added to that attribute in Story Challenge rolls only),
+//   "onExplore"? / "onDoubleExplore"?: { "chance": 0.03, "table": "feat_cache" } (after any Explore / one that counts
+//   twice: a chance to roll that loot table), "gatherExtra"?: 0.05 (a chance of one more of what is gathered),
+//   "rank"?: { "max": 3, "cost": 1 } (feats that level up: each rank past the first costs "cost" more points and gives
+//   the whole bonus again — bonuses ×rank, a proc's chance ×rank (or its amounts and buff stacks, "perRank": "amount"),
+//   challenge attributes, explore and gather chances ×rank) }
 // Every star but the Origin must connect back to it; links run both ways.
 //
 // FEAT POINTS (per character):
@@ -16,7 +22,7 @@
 // DIMMING: an outer star (one whose loss leaves every other lit star connected) can be dimmed for gold
 //   (DIM_GOLD × cost × ring). A full reset is free once per character, then RESET_GOLD per point spent.
 //
-// Save data (on each PC): pc.feats = { lit: [star ids], charts: { region: n }, resets: n }.
+// Save data (on each PC): pc.feats = { lit: [star ids], charts: { region: n }, resets: n, ranks: { id: n } } (rank 1 if absent).
 
 import { label } from './effects.js';
 import { THEMES } from './talents.js';
@@ -38,11 +44,19 @@ export function featState(pc) {
   f.lit = Array.isArray(f.lit) ? f.lit : [];
   f.charts ??= {};
   f.resets ??= 0;
+  f.ranks ??= {};
   return f;
 }
 /** Lit star ids (the Origin not counted), those that still exist. */
 export const litStars = (db, pc) => (pc?.feats?.lit ?? []).filter((id) => id !== ORIGIN && db.feats?.[id]);
 const isLit = (db, pc, id) => id === ORIGIN || litStars(db, pc).includes(id);
+
+/** A lit star's rank (1 … its max). */
+export const starRank = (db, pc, id) => (litStars(db, pc).includes(id) ? Math.max(1, Math.min(rankMax(db.feats[id]), Number(pc.feats?.ranks?.[id] ?? 1))) : 0);
+export const rankMax = (s) => Math.max(1, Math.floor(Number(s?.rank?.max ?? 1)));
+export const rankCost = (s) => Math.max(1, Math.floor(Number(s?.rank?.cost ?? s?.cost ?? 1)));
+/** What a lit star costs in all, with its ranks. */
+const spentOn = (db, pc, s, extraRank = 0) => Number(s.cost ?? 1) + (Math.max(1, Number(pc.feats?.ranks?.[s.id] ?? 1)) - 1 + extraRank) * rankCost(s);
 
 /** A character's feat points: { generic, regions: { might: n, … } } (earned, before spending). */
 export function featPoints(db, pc) {
@@ -61,14 +75,14 @@ export function featPoints(db, pc) {
  * How a set of stars is paid for: region points first (single-region stars, then two-region keystones from
  * whichever region has more left), the rest from generic points. { ok, generic: used, regions: { r: used }, left }.
  */
-export function payFor(db, pc, ids) {
+export function payFor(db, pc, ids, extra = {}) {
   const pts = featPoints(db, pc);
   const regionLeft = { ...pts.regions };
   const regionsUsed = Object.fromEntries(Object.keys(pts.regions).map((r) => [r, 0]));
   let generic = 0;
   const stars = ids.map((id) => db.feats?.[id]).filter((s) => s && s.id !== ORIGIN);
   const pay = (s, rs) => {
-    let cost = Number(s.cost ?? 1);
+    let cost = spentOn(db, pc, s, extra[s.id] ?? 0);
     for (const r of [...rs].sort((a, b) => (regionLeft[b] ?? 0) - (regionLeft[a] ?? 0))) {
       const take = Math.min(cost, Math.max(0, regionLeft[r] ?? 0));
       regionLeft[r] -= take; regionsUsed[r] += take; cost -= take;
@@ -90,6 +104,24 @@ export function lightError(db, pc, id) {
   if (isLit(db, pc, id)) return 'Already lit.';
   if (!(s.links ?? []).some((l) => isLit(db, pc, l))) return 'It must touch a lit star.';
   if (!payFor(db, pc, [...litStars(db, pc), id]).ok) return `Not enough feat points: it costs ${s.cost ?? 1}.`;
+  return null;
+}
+
+/** Why a lit star can't go up a rank now, or null. */
+export function rankError(db, pc, id) {
+  const s = db.feats?.[id];
+  if (!s || !litStars(db, pc).includes(id)) return 'Light it first.';
+  if (starRank(db, pc, id) >= rankMax(s)) return rankMax(s) > 1 ? 'Already at its highest rank.' : 'This feat has no ranks.';
+  if (!payFor(db, pc, litStars(db, pc), { [id]: 1 }).ok) return `Not enough feat points: the next rank costs ${rankCost(s)}.`;
+  return null;
+}
+/** Raise a lit star a rank. */
+export function rankUp(db, state, pc, id) {
+  if (state.battle) return "Feats can't be changed during a battle.";
+  const err = rankError(db, pc, id);
+  if (err) return err;
+  const f = featState(pc);
+  f.ranks[id] = starRank(db, pc, id) + 1;
   return null;
 }
 
@@ -115,7 +147,7 @@ export const dimCost = (db, id) => { const s = db.feats?.[id]; return s ? DIM_GO
 export function dimError(db, state, pc, id) {
   if (state.battle) return "Feats can't be changed during a battle.";
   if (!litStars(db, pc).includes(id)) return 'That star is not lit.';
-  if (!connectedWithout(db, pc, id)) return 'Other lit stars depend on it: dim the outer ones first.';
+  if ((pc.feats?.ranks?.[id] ?? 1) <= 1 && !connectedWithout(db, pc, id)) return 'Other lit stars depend on it: dim the outer ones first.';
   if ((state.inventory?.gold ?? 0) < dimCost(db, id)) return `It costs ${dimCost(db, id)} gold to dim.`;
   return null;
 }
@@ -125,13 +157,15 @@ export function dimStar(db, state, pc, id) {
   if (err) return err;
   state.inventory.gold -= dimCost(db, id);
   if (!state.inventory.gold) delete state.inventory.gold;
-  featState(pc).lit = featState(pc).lit.filter((x) => x !== id);
+  const f = featState(pc);
+  if ((f.ranks[id] ?? 1) > 1) { f.ranks[id] -= 1; return null; } // a ranked feat dims one rank at a time
+  f.lit = f.lit.filter((x) => x !== id); delete f.ranks[id];
   return null;
 }
 /** What a full reset costs now (free the first time). */
 export function resetCost(db, pc) {
   if (!(pc?.feats?.resets > 0)) return 0;
-  return RESET_GOLD * litStars(db, pc).reduce((s, id) => s + Number(db.feats[id].cost ?? 1), 0);
+  return RESET_GOLD * litStars(db, pc).reduce((s, id) => s + spentOn(db, pc, db.feats[id]), 0);
 }
 /** Dim every star. Returns an error, or null. */
 export function resetFeats(db, state, pc) {
@@ -141,7 +175,7 @@ export function resetFeats(db, state, pc) {
   if ((state.inventory?.gold ?? 0) < cost) return `A reset costs ${cost} gold.`;
   if (cost) { state.inventory.gold -= cost; if (!state.inventory.gold) delete state.inventory.gold; }
   const f = featState(pc);
-  f.lit = []; f.resets += 1;
+  f.lit = []; f.ranks = {}; f.resets += 1;
   return null;
 }
 
@@ -168,8 +202,41 @@ export function pathTo(db, pc, id) {
   return { stars, cost: dist.get(id) };
 }
 
-/** Lit star definitions on a character (for its sheet: bonuses, skill bonuses, procs). */
-export const memberFeats = (db, who) => litStars(db, who).map((id) => db.feats[id]);
+/** Lit stars on a character with their ranks: [{ star, rank }] (for its sheet: bonuses ×rank, skill bonuses, procs). */
+export const memberFeats = (db, who) => litStars(db, who).map((id) => ({ star: db.feats[id], rank: starRank(db, who, id) }));
+
+/** A star's procs at a rank: the chance ×rank (capped at 1), or with "perRank": "amount" the amounts and buff stacks. */
+export function rankedProcs(star, rank = 1) {
+  return (star?.procs ?? []).map((p) => {
+    if (rank <= 1) return { ...p, source: star.name ?? star.id };
+    if (p.perRank === 'amount') {
+      const scale = (a) => (Array.isArray(a) ? a.map((x) => Number(x) * rank) : a == null ? a : Number(a) * rank);
+      return { ...p, source: star.name ?? star.id, effects: (p.effects ?? []).map((e) => (e.type === 'addBuff' ? { ...e, stacks: Number(e.stacks ?? 1) * rank } : { ...e, amount: scale(e.amount) })) };
+    }
+    return { ...p, source: star.name ?? star.id, chance: Math.min(1, Number(p.chance ?? 1) * rank) };
+  });
+}
+
+/** The sum of a number field over a character's lit stars, ×rank ("gatherExtra"); for an object field, one key of it. */
+export function featSum(db, pc, field, key = null) {
+  let n = 0;
+  for (const { star, rank } of memberFeats(db, pc)) {
+    const v = key ? star[field]?.[key] : star[field];
+    if (typeof v === 'number') n += v * rank;
+  }
+  return n;
+}
+
+/** After an Explore: each character's lit "onExplore" (and, when it counted twice, "onDoubleExplore") stars may find something. */
+export function exploreFinds(ctx, pcs, doubled, roll) {
+  for (const pc of pcs) for (const { star, rank } of memberFeats(ctx.db, pc)) {
+    for (const hook of [star.onExplore, doubled ? star.onDoubleExplore : null]) {
+      if (!hook?.table || Math.random() >= Number(hook.chance ?? 0) * rank) continue;
+      ctx.log(`${star.icon ?? '✨'} ${star.name}: ${pc.name} spots something.`, 'reward');
+      roll(hook.table);
+    }
+  }
+}
 
 /** Give a character a region feat point (a Star-Chart). */
 export function addFeatPoint(ctx, pc, region) {

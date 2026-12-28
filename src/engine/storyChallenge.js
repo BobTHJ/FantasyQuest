@@ -43,6 +43,7 @@
 // (± on every later step), "skip" (skip the next N steps), "skipTo" (a step id), "end": "success" | "failure"
 // (ends the challenge now), "next" (an encounter id: ends the challenge without its own outcome and goes there) }.
 
+import { featSum } from './feats.js';
 import { applyEffects, describeEffects } from './effects.js';
 import { checkAll } from './conditions.js';
 import { playerSheet } from './gear.js';
@@ -101,7 +102,8 @@ export function successChance(bonus, target) {
 
 /** A character's attribute right now (gear, buffs and class bonuses included). */
 export function attributeOf(db, who, attribute) {
-  return derive(playerSheet(db, who)).attributes[attribute] ?? 0;
+  // Feats that help only in Story Challenges ("challengeAttributes", feats.js)
+  return (derive(playerSheet(db, who)).attributes[attribute] ?? 0) + featSum(db, who, 'challengeAttributes', attribute);
 }
 
 /** How many points this character's gear, buffs, class and talents take off Story Challenge targets ("challengeEase"). */

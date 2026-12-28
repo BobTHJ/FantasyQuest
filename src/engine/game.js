@@ -19,7 +19,8 @@ import { triggerProcs } from './combat/procs.js';
 import { grantedBuffs, isGranted, tickBuffs } from './buffs.js';
 import { connectionOpen, connectionsOf } from './travel.js';
 import { accrueTime, msUntilNextTu, newParty, newTu, REST_COST, spendTu, TU_MAX, tuMaxOf } from './time.js';
-import { applyEffects, discover, label } from './effects.js';
+import { applyEffects, discover, giveDrops, label } from './effects.js';
+import { rollLootCall } from './loot.js';
 import { recallTarget, waypointBlocker } from './recall.js';
 import { enchant as enchantPiece, enchantInfo, enchantTargets, registerCraftedModifiers } from './enchanting.js';
 import { runHooks } from './hooks.js';
@@ -69,7 +70,7 @@ import { ensurePortraits } from './portraits.js';
 import { repairQuests } from './quests.js';
 import { currentTitle, earnedTitles, setTitle, titledName } from './titles.js';
 import { trophyWallText } from './trophies.js';
-import { autoLight, dimStar, featPoints, featPointsLeft, lightStar, pathTo, resetCost, resetFeats } from './feats.js';
+import { exploreFinds, rankUp, autoLight, dimStar, featPoints, featPointsLeft, lightStar, pathTo, resetCost, resetFeats } from './feats.js';
 
 /** Basic discoveries: chance per Explore = Explores here since the last discovery ÷ this (398 ≈ 25 Explores on average). */
 const DISCOVERY_RAMP = 398;
@@ -384,6 +385,7 @@ export function createGame(db, initialState, { onChange } = {}) {
     (state.explored ??= {})[state.location] = (state.explored[state.location] ?? 0) + 1; // the Archive's Places
     state.log = []; // each Explore starts on a clean screen
     if (madeGoodTime) ctx.log('🧭 {Party} makes good time: this Explore counts twice toward travel distances.', 'system');
+    exploreFinds(ctx, pcsOf(state), madeGoodTime, (table) => giveDrops(ctx, rollLootCall(db, { table }, random, 0, state))); // feats (feats.js)
     state.remains = null; // the last battle's remains are left behind
     if (!regenTick()) { commit(); return; } // collapsed (e.g. poison) — woke up somewhere else
     burnLight(ctx); // dark zones: the lamps burn down (light.js)
@@ -1405,6 +1407,7 @@ export function createGame(db, initialState, { onChange } = {}) {
       featInfo: () => api.featInfo(pc),
       lightStar: (id) => api.lightStar(id, pc),
       dimStar: (id) => api.dimStar(id, pc),
+      rankUpStar: (id) => api.rankUpStar(id, pc),
       resetFeats: () => api.resetFeats(pc),
       featPath: (id) => api.featPath(id, pc),
       skillLevel: (id) => api.skillLevel(id, pc),
@@ -1767,6 +1770,7 @@ export function createGame(db, initialState, { onChange } = {}) {
     featInfo: (pc = state.player) => ({ earned: featPoints(db, pc), left: featPointsLeft(db, pc), resetCost: resetCost(db, pc) }),
     lightStar: (id, pc = state.player) => talentAction(() => lightStar(db, state, pc, id)),
     dimStar: (id, pc = state.player) => talentAction(() => dimStar(db, state, pc, id)),
+    rankUpStar: (id, pc = state.player) => talentAction(() => rankUp(db, state, pc, id)),
     resetFeats: (pc = state.player) => talentAction(() => resetFeats(db, state, pc)),
     featPath: (id, pc = state.player) => pathTo(db, pc, id),
     // ---- Titles (titles.js) ----

@@ -3852,10 +3852,18 @@ New conditions: `achievement` and `talent` (`active: true` to require it to be s
 **Feats** (🌟 Feats tab on each character; `content/feats/starfield.json`, feats.js): each character's own bonuses, lit as
 stars on a shared starfield. Built by `scripts/gen_feats.py` (run it from the repo root).
 - **The sky:** 163 stars on 7 rings around the Origin, in six regions (the talent themes: Might, Guard, Arcana, Road,
-  Craft, Fortune). 102 minor stars (1 point: +1 attribute, +2 HP, +1% hit…), 36 notable stars (2 points: named, larger
-  bonuses) and 24 keystones: one per region on ring 4 (4 points), two per region on ring 7 (6 points), and six between
-  neighbouring regions on ring 6 (6 points, payable from either region). Links run between neighbouring rings, along
-  rings, and across region borders on rings 2 and 5. The validator checks every star reaches the Origin.
+  Craft, Fortune): 102 minor feats (1 point), 36 notable feats (2 points) and 24 keystones: one per region on ring 4
+  (4 points), two per region on ring 7 (6 points), and six between neighbouring regions on ring 6 (6 points, payable
+  from either region). Links run between neighbouring rings, along rings, and across region borders on rings 2 and 5.
+  The validator checks every star reaches the Origin, and that every star's name is its own.
+- **Feats** (`scripts/feat_library.py`): every minor and notable star is a named feat with its own icon and description,
+  mostly unusual or conditional: "+1 STR for each enemy at the start of a battle" (`addBuff` with `"perEnemy": true`
+  on battle-long buffs, `buffs/feats.json`), "+3 INT in Story Challenges" (`challengeAttributes`), "a 10% chance to
+  find a cache when an Explore counts twice" (`onDoubleExplore` / `onExplore` with a loot table, `lootTables/feats.json`),
+  "a 5% chance of one more when gathering" (`gatherExtra`), and procs on kills, crits, dodges, half HP and every round.
+- **Ranks:** 113 feats level up (`"rank": { "max", "cost" }`): once lit, each rank costs more points and gives the whole
+  bonus again (bonuses ×rank; a proc's chance ×rank, or with `"perRank": "amount"` its amounts and buff stacks;
+  challenge attributes, explore and gather chances ×rank). Dimming a ranked feat lowers it one rank at a time.
 - **Keystones** change how a character fights, each with a drawback: Duelist's Edge, Berserker (frenzy at half HP),
   Executioner (AP and healing on every kill), Thornwall (hits hurt the attacker), Bulwark, Undying (heals and turns to
   Ironskin at half HP), Mana Tide (MP every round), Spellweaver, Elemental Lord (kills burst on every enemy), Quickstep,

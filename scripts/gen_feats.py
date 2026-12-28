@@ -68,6 +68,10 @@ DRAW = {  # drawbacks not in the bonus blocks above
  'ks_prospector': {'physicalPower': -0.05}, 'ks_artisan': {'xpGain': -0.05}, 'ks_field_alchemist': {'spellPower': -0.1},
  'ks_silver_tongue': {'accuracy': -0.03}, 'ks_fortunes_favourite': {'critAvoidance': -0.05},
 }
+KICON = {'ks_duelist': '🤺', 'ks_berserker': '🪓', 'ks_executioner': '💀', 'ks_thornwall': '🌵', 'ks_bulwark': '🏰', 'ks_undying': '♾️',
+ 'ks_mana_tide': '🌊', 'ks_spellweaver': '🕸️', 'ks_elemental_lord': '🌋', 'ks_quickstep': '⚡', 'ks_pathmaster': '🧭', 'ks_ghost_step': '👻',
+ 'ks_prospector': '⛏️', 'ks_artisan': '🛠️', 'ks_field_alchemist': '⚗️', 'ks_silver_tongue': '🗣️', 'ks_fortunes_favourite': '🍀', 'ks_golden_touch': '👑',
+ 'ks_juggernaut': '🦏', 'ks_lightwarden': '🌅', 'ks_blink': '✨', 'ks_wayfarer': '🎒', 'ks_treasure_seeker': '💰', 'ks_gambler': '🎲'}
 HYBRID = [  # between region i and i+1, on ring 6
  ('ks_juggernaut', 'Juggernaut', ('might', 'guard'), {'hp': 12, 'physicalPower': 0.12, 'damageTypes': {'physical': {'reduction': 1}}, 'dodge': -0.12, 'initiative': -2}, None, '+12 max HP, +12% physical power and 1 less physical damage per hit. Drawback: −12% dodge and −2 AP at battle start.'),
  ('ks_lightwarden', 'Lightwarden', ('guard', 'arcana'), {'healing': 0.25, 'magicResist': 0.15, 'physicalPower': -0.1}, [P('Lightwarden', 'battleStart', [{'type': 'heal', 'amount': [4, 6], 'target': 'allies'}])], 'Heals 25% more, +15% magic debuff resistance, and every battle opens with 4–6 healing for the whole party. Drawback: −10% physical power.'),
@@ -110,26 +114,19 @@ for ri, reg in enumerate(REG):
             s = {'id': f'{reg}_{ring}_{k + 1}', 'region': reg, 'ring': ring, 'x': x, 'y': y, 'kind': kind, 'links': []}
             row.append(s); stars.append(s)
         by[(reg, ring)] = row
-# fill in the stars' bonuses
+# fill in the stars: the feat library (feat_library.py) for minor and notable stars, the keystones as before
+import sys; sys.path.insert(0, __import__('os').path.dirname(__import__('os').path.abspath(__file__)))
+from feat_library import LIB, BUFFS, TABLES
 for reg in REG:
     keys = iter(KEY[reg])
+    minors = iter(LIB[reg]['minor']); notables = iter(LIB[reg]['notable'])
     for ring in range(1, RINGS + 1):
         for s in by[(reg, ring)]:
-            if s['kind'] == 'minor':
-                opts = MINOR[reg]; m = opts[mi[reg] % len(opts)]; mi[reg] += 1
-                if m is None:  # Craft: a skill
-                    if (mi[reg] // 2) % 2 == 0: sk = GATHER[(mi[reg] // 2) % len(GATHER)]; s['skillBonuses'] = {sk: 1}; s['description'] = f'+1 {sk.capitalize()}'
-                    else: sk = CRAFTS[(mi[reg] // 2) % len(CRAFTS)]; s['trainedSkillBonuses'] = {sk: 1}; s['description'] = f'+1 {sk.capitalize()} (if trained)'
-                else: s['bonuses'] = m[0]; s['description'] = m[1]
-                s['name'] = f'{RN[reg]} Star'; s['cost'] = 1
-            elif s['kind'] == 'notable':
-                nm, b, text = NOTABLE[reg][ni[reg] % len(NOTABLE[reg])]; ni[reg] += 1
-                s['name'] = nm; s['cost'] = 2; s['description'] = text
-                if b: s['bonuses'] = b
-                if nm in NOTABLE_SKILLS:
-                    sb, tb = NOTABLE_SKILLS[nm]
-                    if sb: s['skillBonuses'] = sb
-                    if tb: s['trainedSkillBonuses'] = tb
+            if s['kind'] in ('minor', 'notable'):
+                f = next(minors if s['kind'] == 'minor' else notables)
+                s.update(json.loads(json.dumps(f)))
+                s['cost'] = 1 if s['kind'] == 'minor' else 2
+                if 'rank' in s: s['rank'].setdefault('cost', s['cost'])
             else:
                 kid, nm, kring, b, procs, text = next(keys)
                 assert kring == ring, (kid, ring)
@@ -140,7 +137,10 @@ for reg in REG:
                     sb, tb = KEY_SKILLS[kid]
                     if sb: s['skillBonuses'] = sb
                     if tb: s['trainedSkillBonuses'] = tb
-            s['icon'] = RI[reg] if s['kind'] != 'keystone' else '🌟'
+                s['icon'] = KICON.get(kid, '🌟')
+    assert next(minors, None) is None and next(notables, None) is None, reg
+save('content/buffs/feats.json', BUFFS)
+save('content/lootTables/feats.json', TABLES)
 # links: ring 1 to the Origin; each star to the nearest one or two of the ring inside; neighbours along a ring
 def ang(s): return (math.degrees(math.atan2(s['y'], s['x'])) + 90) % 360
 def adiff(a, b): d = abs(a - b) % 360; return min(d, 360 - d)
@@ -168,7 +168,7 @@ for i, reg in enumerate(REG):
 for i, (kid, nm, (ra, rb), b, procs, text) in enumerate(HYBRID):
     a0 = REG.index(ra) * 60 + 30
     x, y = xy(a0, 6.35)
-    s = {'id': kid, 'name': nm, 'kind': 'keystone', 'region': ra, 'regions': [ra, rb], 'ring': 6, 'x': x, 'y': y, 'cost': 6, 'icon': '🌟', 'links': [], 'description': text, 'bonuses': b}
+    s = {'id': kid, 'name': nm, 'kind': 'keystone', 'region': ra, 'regions': [ra, rb], 'ring': 6, 'x': x, 'y': y, 'cost': 6, 'icon': KICON[kid], 'links': [], 'description': text, 'bonuses': b}
     if procs: s['procs'] = procs
     if kid in HYB_SKILLS:
         sb, tb = HYB_SKILLS[kid]

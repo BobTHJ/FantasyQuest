@@ -36,15 +36,30 @@
       "might_2_2",
       "origin"
     ],
-    "bonuses": {
-      "attributes": {
-        "strength": 1
-      }
+    "name": "Outnumbered",
+    "icon": "🗡️",
+    "description": "At the start of a battle: +1 STR for each enemy in it, for the battle. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 3,
+      "cost": 1
     },
-    "description": "+1 STR",
-    "name": "Might Star",
-    "cost": 1,
-    "icon": "⚔️"
+    "procs": [
+      {
+        "name": "Outnumbered",
+        "on": "battleStart",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "feat_str",
+            "stacks": 1,
+            "target": "self",
+            "perEnemy": true
+          }
+        ],
+        "perRank": "amount"
+      }
+    ],
+    "cost": 1
   },
   {
     "id": "might_1_2",
@@ -59,15 +74,17 @@
       "might_2_3",
       "origin"
     ],
-    "bonuses": {
-      "attributes": {
-        "dexterity": 1
-      }
+    "name": "Weapon Drills",
+    "icon": "🏋️",
+    "description": "+2% physical power. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 5,
+      "cost": 1
     },
-    "description": "+1 DEX",
-    "name": "Might Star",
-    "cost": 1,
-    "icon": "⚔️"
+    "bonuses": {
+      "physicalPower": 0.02
+    },
+    "cost": 1
   },
   {
     "id": "might_2_1",
@@ -81,13 +98,30 @@
       "might_1_1",
       "might_3_1"
     ],
-    "bonuses": {
-      "accuracy": 0.01
+    "name": "Duelist's Footing",
+    "icon": "🤺",
+    "description": "At the start of a battle: +1 DEX for each enemy in it, for the battle. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 3,
+      "cost": 1
     },
-    "description": "+1% hit chance",
-    "name": "Might Star",
-    "cost": 1,
-    "icon": "⚔️"
+    "procs": [
+      {
+        "name": "Duelist's Footing",
+        "on": "battleStart",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "feat_dex",
+            "stacks": 1,
+            "target": "self",
+            "perEnemy": true
+          }
+        ],
+        "perRank": "amount"
+      }
+    ],
+    "cost": 1
   },
   {
     "id": "might_2_2",
@@ -101,14 +135,32 @@
       "might_1_2",
       "might_3_2"
     ],
-    "name": "Weapon Master",
-    "cost": 2,
-    "description": "+5% physical power, +1% hit chance",
-    "bonuses": {
-      "physicalPower": 0.05,
-      "accuracy": 0.01
+    "name": "Whirlwind",
+    "icon": "🌀",
+    "description": "Attacks have a 10% chance to also hit every enemy for 2–4 slashing damage. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 2,
+      "cost": 2
     },
-    "icon": "⚔️"
+    "procs": [
+      {
+        "name": "Whirlwind",
+        "on": "attack",
+        "effects": [
+          {
+            "type": "damage",
+            "amount": [
+              2,
+              4
+            ],
+            "damageType": "slashing",
+            "target": "enemies"
+          }
+        ],
+        "chance": 0.1
+      }
+    ],
+    "cost": 2
   },
   {
     "id": "might_2_3",
@@ -122,13 +174,29 @@
       "might_1_2",
       "might_3_3"
     ],
-    "bonuses": {
-      "critChance": 0.02
+    "name": "Bloodlust",
+    "icon": "🩸",
+    "description": "Each kill: +1 STR for the rest of the battle. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 3,
+      "cost": 1
     },
-    "description": "+2% crit chance",
-    "name": "Might Star",
-    "cost": 1,
-    "icon": "⚔️"
+    "procs": [
+      {
+        "name": "Bloodlust",
+        "on": "kill",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "feat_str",
+            "stacks": 1,
+            "target": "self"
+          }
+        ],
+        "perRank": "amount"
+      }
+    ],
+    "cost": 1
   },
   {
     "id": "might_3_1",
@@ -142,13 +210,17 @@
       "might_3_2",
       "might_4_1"
     ],
-    "bonuses": {
-      "physicalPower": 0.02
+    "name": "Arena Veteran",
+    "icon": "🏟️",
+    "description": "+2 STR in Story Challenges. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 3,
+      "cost": 1
     },
-    "description": "+2% physical power",
-    "name": "Might Star",
-    "cost": 1,
-    "icon": "⚔️"
+    "challengeAttributes": {
+      "strength": 2
+    },
+    "cost": 1
   },
   {
     "id": "might_3_2",
@@ -164,13 +236,24 @@
       "might_3_3",
       "might_4_2"
     ],
-    "name": "Keen Eye",
-    "cost": 2,
-    "description": "+5% crit chance",
-    "bonuses": {
-      "critChance": 0.05
-    },
-    "icon": "⚔️"
+    "name": "Fearsome",
+    "icon": "👹",
+    "description": "At the start of a battle, every enemy is Cowed: −1 STR and −1 DEX for the battle.",
+    "procs": [
+      {
+        "name": "Fearsome",
+        "on": "battleStart",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "feat_cowed",
+            "stacks": 1,
+            "target": "enemies"
+          }
+        ]
+      }
+    ],
+    "cost": 2
   },
   {
     "id": "might_3_3",
@@ -184,15 +267,29 @@
       "might_3_2",
       "might_4_4"
     ],
-    "bonuses": {
-      "attributes": {
-        "strength": 1
-      }
+    "name": "Opening Gambit",
+    "icon": "♟️",
+    "description": "At the start of a battle: +3% crit chance for the battle. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 3,
+      "cost": 1
     },
-    "description": "+1 STR",
-    "name": "Might Star",
-    "cost": 1,
-    "icon": "⚔️"
+    "procs": [
+      {
+        "name": "Opening Gambit",
+        "on": "battleStart",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "feat_crit",
+            "stacks": 1,
+            "target": "self"
+          }
+        ],
+        "perRank": "amount"
+      }
+    ],
+    "cost": 1
   },
   {
     "id": "might_4_1",
@@ -205,15 +302,28 @@
       "might_3_1",
       "might_5_1"
     ],
-    "bonuses": {
-      "attributes": {
-        "dexterity": 1
-      }
+    "name": "Momentum",
+    "icon": "💨",
+    "description": "A critical hit has a 50% chance to give +1 AP. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 2,
+      "cost": 1
     },
-    "description": "+1 DEX",
-    "name": "Might Star",
-    "cost": 1,
-    "icon": "⚔️"
+    "procs": [
+      {
+        "name": "Momentum",
+        "on": "crit",
+        "effects": [
+          {
+            "type": "gainAp",
+            "amount": 1,
+            "target": "self"
+          }
+        ],
+        "chance": 0.5
+      }
+    ],
+    "cost": 1
   },
   {
     "id": "might_4_2",
@@ -226,16 +336,30 @@
       "might_3_2",
       "might_5_2"
     ],
-    "name": "Heavy Hand",
-    "cost": 2,
-    "description": "+1 weapon damage, +1 STR",
-    "bonuses": {
-      "damage": 1,
-      "attributes": {
-        "strength": 1
+    "name": "Blood for Blood",
+    "icon": "🩸",
+    "description": "When hit: a 20% chance to heal 2 HP and gain +1 STR for the rest of the battle.",
+    "procs": [
+      {
+        "name": "Blood for Blood",
+        "on": "damaged",
+        "effects": [
+          {
+            "type": "heal",
+            "amount": 2,
+            "target": "self"
+          },
+          {
+            "type": "addBuff",
+            "buff": "feat_str",
+            "stacks": 1,
+            "target": "self"
+          }
+        ],
+        "chance": 0.2
       }
-    },
-    "icon": "⚔️"
+    ],
+    "cost": 2
   },
   {
     "id": "ks_duelist",
@@ -256,7 +380,7 @@
       "critChance": 0.04,
       "dodge": -0.04
     },
-    "icon": "🌟"
+    "icon": "🤺"
   },
   {
     "id": "might_4_4",
@@ -269,13 +393,28 @@
       "might_3_3",
       "might_5_4"
     ],
-    "bonuses": {
-      "accuracy": 0.01
+    "name": "Second Swing",
+    "icon": "🔁",
+    "description": "A miss has a 30% chance to give back 1 AP. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 2,
+      "cost": 1
     },
-    "description": "+1% hit chance",
-    "name": "Might Star",
-    "cost": 1,
-    "icon": "⚔️"
+    "procs": [
+      {
+        "name": "Second Swing",
+        "on": "miss",
+        "effects": [
+          {
+            "type": "gainAp",
+            "amount": 1,
+            "target": "self"
+          }
+        ],
+        "chance": 0.3
+      }
+    ],
+    "cost": 1
   },
   {
     "id": "might_5_1",
@@ -291,13 +430,17 @@
       "might_5_2",
       "might_6_1"
     ],
-    "bonuses": {
-      "critChance": 0.02
+    "name": "Giant's Bane",
+    "icon": "🪓",
+    "description": "+3% damage against bosses. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 3,
+      "cost": 1
     },
-    "description": "+2% crit chance",
-    "name": "Might Star",
-    "cost": 1,
-    "icon": "⚔️"
+    "bonuses": {
+      "bossDamage": 0.03
+    },
+    "cost": 1
   },
   {
     "id": "might_5_2",
@@ -313,13 +456,32 @@
       "might_6_2",
       "might_6_3"
     ],
-    "bonuses": {
-      "physicalPower": 0.02
+    "name": "Riposte",
+    "icon": "↩️",
+    "description": "After dodging a blow, strikes back for 2–3 slashing damage. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 3,
+      "cost": 1
     },
-    "description": "+2% physical power",
-    "name": "Might Star",
-    "cost": 1,
-    "icon": "⚔️"
+    "procs": [
+      {
+        "name": "Riposte",
+        "on": "dodge",
+        "effects": [
+          {
+            "type": "damage",
+            "amount": [
+              2,
+              3
+            ],
+            "damageType": "slashing",
+            "target": "other"
+          }
+        ],
+        "perRank": "amount"
+      }
+    ],
+    "cost": 1
   },
   {
     "id": "might_5_3",
@@ -335,13 +497,23 @@
       "might_6_3",
       "might_6_4"
     ],
-    "name": "Killing Blow",
-    "cost": 2,
-    "description": "+20% crit damage",
-    "bonuses": {
-      "critDamage": 0.2
-    },
-    "icon": "⚔️"
+    "name": "Relentless",
+    "icon": "🏃",
+    "description": "Each kill gives +2 AP.",
+    "procs": [
+      {
+        "name": "Relentless",
+        "on": "kill",
+        "effects": [
+          {
+            "type": "gainAp",
+            "amount": 2,
+            "target": "self"
+          }
+        ]
+      }
+    ],
+    "cost": 2
   },
   {
     "id": "might_5_4",
@@ -357,15 +529,28 @@
       "might_5_3",
       "might_6_5"
     ],
-    "bonuses": {
-      "attributes": {
-        "strength": 1
-      }
+    "name": "Coup de Grâce",
+    "icon": "💀",
+    "description": "Each kill heals 2 HP. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 3,
+      "cost": 1
     },
-    "description": "+1 STR",
-    "name": "Might Star",
-    "cost": 1,
-    "icon": "⚔️"
+    "procs": [
+      {
+        "name": "Coup de Grâce",
+        "on": "kill",
+        "effects": [
+          {
+            "type": "heal",
+            "amount": 2,
+            "target": "self"
+          }
+        ],
+        "perRank": "amount"
+      }
+    ],
+    "cost": 1
   },
   {
     "id": "might_6_1",
@@ -379,15 +564,29 @@
       "might_6_2",
       "might_7_1"
     ],
-    "bonuses": {
-      "attributes": {
-        "dexterity": 1
-      }
+    "name": "Last Stand",
+    "icon": "🛡️",
+    "description": "At half HP: +8% physical power for the rest of the battle. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 3,
+      "cost": 1
     },
-    "description": "+1 DEX",
-    "name": "Might Star",
-    "cost": 1,
-    "icon": "⚔️"
+    "procs": [
+      {
+        "name": "Last Stand",
+        "on": "bloodied",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "feat_power",
+            "stacks": 2,
+            "target": "self"
+          }
+        ],
+        "perRank": "amount"
+      }
+    ],
+    "cost": 1
   },
   {
     "id": "might_6_2",
@@ -402,13 +601,28 @@
       "might_6_1",
       "might_6_3"
     ],
-    "name": "Battle Rhythm",
-    "cost": 2,
-    "description": "+0.25 AP each round",
-    "bonuses": {
-      "apPerRound": 0.25
-    },
-    "icon": "⚔️"
+    "name": "Exploit Weakness",
+    "icon": "🔍",
+    "description": "Critical hits heal 2 HP and give +1 AP.",
+    "procs": [
+      {
+        "name": "Exploit Weakness",
+        "on": "crit",
+        "effects": [
+          {
+            "type": "heal",
+            "amount": 2,
+            "target": "self"
+          },
+          {
+            "type": "gainAp",
+            "amount": 1,
+            "target": "self"
+          }
+        ]
+      }
+    ],
+    "cost": 2
   },
   {
     "id": "might_6_3",
@@ -424,13 +638,29 @@
       "might_6_4",
       "might_7_3"
     ],
-    "bonuses": {
-      "accuracy": 0.01
+    "name": "Red Mist",
+    "icon": "😡",
+    "description": "When hit: a 15% chance of +1 STR for the rest of the battle. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 3,
+      "cost": 1
     },
-    "description": "+1% hit chance",
-    "name": "Might Star",
-    "cost": 1,
-    "icon": "⚔️"
+    "procs": [
+      {
+        "name": "Red Mist",
+        "on": "damaged",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "feat_str",
+            "stacks": 1,
+            "target": "self"
+          }
+        ],
+        "chance": 0.15
+      }
+    ],
+    "cost": 1
   },
   {
     "id": "might_6_4",
@@ -445,14 +675,18 @@
       "might_6_3",
       "might_6_5"
     ],
-    "name": "Steel Nerve",
-    "cost": 2,
-    "description": "+3% hit chance, −2% to crits against",
-    "bonuses": {
-      "accuracy": 0.03,
-      "critAvoidance": 0.02
+    "name": "Titan Slayer",
+    "icon": "⚔️",
+    "description": "+6% damage against bosses and +2% crit chance. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 2,
+      "cost": 2
     },
-    "icon": "⚔️"
+    "bonuses": {
+      "bossDamage": 0.06,
+      "critChance": 0.02
+    },
+    "cost": 2
   },
   {
     "id": "might_6_5",
@@ -466,13 +700,29 @@
       "might_6_4",
       "might_7_5"
     ],
-    "bonuses": {
-      "critChance": 0.02
+    "name": "War Cry",
+    "icon": "📣",
+    "description": "At the start of a battle: the whole party gains +1 STR for the battle. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 2,
+      "cost": 1
     },
-    "description": "+2% crit chance",
-    "name": "Might Star",
-    "cost": 1,
-    "icon": "⚔️"
+    "procs": [
+      {
+        "name": "War Cry",
+        "on": "battleStart",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "feat_str",
+            "stacks": 1,
+            "target": "allies"
+          }
+        ],
+        "perRank": "amount"
+      }
+    ],
+    "cost": 1
   },
   {
     "id": "might_7_1",
@@ -485,13 +735,32 @@
       "ks_berserker",
       "might_6_1"
     ],
-    "bonuses": {
-      "physicalPower": 0.02
+    "name": "Hunter's Mark",
+    "icon": "🎯",
+    "description": "Hits have a 6% chance to deal 2–4 extra piercing damage. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 3,
+      "cost": 1
     },
-    "description": "+2% physical power",
-    "name": "Might Star",
-    "cost": 1,
-    "icon": "⚔️"
+    "procs": [
+      {
+        "name": "Hunter's Mark",
+        "on": "hit",
+        "effects": [
+          {
+            "type": "damage",
+            "amount": [
+              2,
+              4
+            ],
+            "damageType": "piercing",
+            "target": "other"
+          }
+        ],
+        "chance": 0.06
+      }
+    ],
+    "cost": 1
   },
   {
     "id": "ks_berserker",
@@ -527,7 +796,7 @@
         ]
       }
     ],
-    "icon": "🌟"
+    "icon": "🪓"
   },
   {
     "id": "might_7_3",
@@ -541,15 +810,28 @@
       "ks_executioner",
       "might_6_3"
     ],
-    "bonuses": {
-      "attributes": {
-        "strength": 1
-      }
+    "name": "War Drummer",
+    "icon": "🥁",
+    "description": "Each round of battle: a 10% chance of +1 AP. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 3,
+      "cost": 1
     },
-    "description": "+1 STR",
-    "name": "Might Star",
-    "cost": 1,
-    "icon": "⚔️"
+    "procs": [
+      {
+        "name": "War Drummer",
+        "on": "round",
+        "effects": [
+          {
+            "type": "gainAp",
+            "amount": 1,
+            "target": "self"
+          }
+        ],
+        "chance": 0.1
+      }
+    ],
+    "cost": 1
   },
   {
     "id": "ks_executioner",
@@ -591,7 +873,7 @@
         ]
       }
     ],
-    "icon": "🌟"
+    "icon": "💀"
   },
   {
     "id": "might_7_5",
@@ -604,15 +886,20 @@
       "ks_executioner",
       "might_6_5"
     ],
-    "bonuses": {
-      "attributes": {
-        "dexterity": 1
-      }
+    "name": "Steady Aim",
+    "icon": "🏹",
+    "description": "+2 DEX in Story Challenges and +1% hit chance. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 2,
+      "cost": 1
     },
-    "description": "+1 DEX",
-    "name": "Might Star",
-    "cost": 1,
-    "icon": "⚔️"
+    "challengeAttributes": {
+      "dexterity": 2
+    },
+    "bonuses": {
+      "accuracy": 0.01
+    },
+    "cost": 1
   },
   {
     "id": "guard_1_1",
@@ -627,13 +914,30 @@
       "guard_2_2",
       "origin"
     ],
-    "bonuses": {
-      "hp": 2
+    "name": "Shield Wall",
+    "icon": "🛡️",
+    "description": "At the start of a battle: +1 CON for each enemy in it, for the battle. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 3,
+      "cost": 1
     },
-    "description": "+2 max HP",
-    "name": "Guard Star",
-    "cost": 1,
-    "icon": "🛡️"
+    "procs": [
+      {
+        "name": "Shield Wall",
+        "on": "battleStart",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "feat_con",
+            "stacks": 1,
+            "target": "self",
+            "perEnemy": true
+          }
+        ],
+        "perRank": "amount"
+      }
+    ],
+    "cost": 1
   },
   {
     "id": "guard_1_2",
@@ -648,15 +952,17 @@
       "guard_2_3",
       "origin"
     ],
-    "bonuses": {
-      "attributes": {
-        "constitution": 1
-      }
+    "name": "Toughened",
+    "icon": "💪",
+    "description": "+2 max HP. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 5,
+      "cost": 1
     },
-    "description": "+1 CON",
-    "name": "Guard Star",
-    "cost": 1,
-    "icon": "🛡️"
+    "bonuses": {
+      "hp": 2
+    },
+    "cost": 1
   },
   {
     "id": "guard_2_1",
@@ -670,13 +976,29 @@
       "guard_3_1",
       "might_2_3"
     ],
-    "bonuses": {
-      "dodge": 0.01
+    "name": "Sidestep",
+    "icon": "🦶",
+    "description": "At the start of a battle: +2% dodge for the battle. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 3,
+      "cost": 1
     },
-    "description": "+1% dodge",
-    "name": "Guard Star",
-    "cost": 1,
-    "icon": "🛡️"
+    "procs": [
+      {
+        "name": "Sidestep",
+        "on": "battleStart",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "feat_dodge",
+            "stacks": 1,
+            "target": "self"
+          }
+        ],
+        "perRank": "amount"
+      }
+    ],
+    "cost": 1
   },
   {
     "id": "guard_2_2",
@@ -690,17 +1012,32 @@
       "guard_1_2",
       "guard_3_2"
     ],
-    "name": "Iron Hide",
-    "cost": 2,
-    "description": "1 less physical damage per hit",
-    "bonuses": {
-      "damageTypes": {
-        "physical": {
-          "reduction": 1
-        }
+    "name": "Undaunted",
+    "icon": "🦁",
+    "description": "At half HP: heals 8–12 HP and takes 1 less physical damage per hit for the rest of the battle.",
+    "procs": [
+      {
+        "name": "Undaunted",
+        "on": "bloodied",
+        "effects": [
+          {
+            "type": "heal",
+            "amount": [
+              8,
+              12
+            ],
+            "target": "self"
+          },
+          {
+            "type": "addBuff",
+            "buff": "feat_ward",
+            "stacks": 1,
+            "target": "self"
+          }
+        ]
       }
-    },
-    "icon": "🛡️"
+    ],
+    "cost": 2
   },
   {
     "id": "guard_2_3",
@@ -714,13 +1051,31 @@
       "guard_1_2",
       "guard_3_3"
     ],
-    "bonuses": {
-      "physicalResist": 0.03
+    "name": "Second Wind",
+    "icon": "🌬️",
+    "description": "At half HP: heals 4–6 HP. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 3,
+      "cost": 1
     },
-    "description": "+3% physical debuff resistance",
-    "name": "Guard Star",
-    "cost": 1,
-    "icon": "🛡️"
+    "procs": [
+      {
+        "name": "Second Wind",
+        "on": "bloodied",
+        "effects": [
+          {
+            "type": "heal",
+            "amount": [
+              4,
+              6
+            ],
+            "target": "self"
+          }
+        ],
+        "perRank": "amount"
+      }
+    ],
+    "cost": 1
   },
   {
     "id": "guard_3_1",
@@ -734,13 +1089,17 @@
       "guard_3_2",
       "guard_4_1"
     ],
-    "bonuses": {
-      "magicResist": 0.03
+    "name": "Hold the Line",
+    "icon": "🚩",
+    "description": "+2 CON in Story Challenges. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 3,
+      "cost": 1
     },
-    "description": "+3% magic debuff resistance",
-    "name": "Guard Star",
-    "cost": 1,
-    "icon": "🛡️"
+    "challengeAttributes": {
+      "constitution": 2
+    },
+    "cost": 1
   },
   {
     "id": "guard_3_2",
@@ -756,13 +1115,32 @@
       "guard_4_2",
       "ks_thornwall"
     ],
-    "name": "Stalwart",
-    "cost": 2,
-    "description": "+6 max HP",
-    "bonuses": {
-      "hp": 6
+    "name": "Retaliation",
+    "icon": "⚡",
+    "description": "When hit: a 25% chance to strike back for 3–5 bludgeoning damage. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 2,
+      "cost": 2
     },
-    "icon": "🛡️"
+    "procs": [
+      {
+        "name": "Retaliation",
+        "on": "damaged",
+        "effects": [
+          {
+            "type": "damage",
+            "amount": [
+              3,
+              5
+            ],
+            "damageType": "bludgeoning",
+            "target": "other"
+          }
+        ],
+        "chance": 0.25
+      }
+    ],
+    "cost": 2
   },
   {
     "id": "guard_3_3",
@@ -776,13 +1154,17 @@
       "guard_3_2",
       "guard_4_4"
     ],
-    "bonuses": {
-      "hp": 2
+    "name": "Thick-Skulled",
+    "icon": "🧠",
+    "description": "Critical hits against it do 10% less. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 3,
+      "cost": 1
     },
-    "description": "+2 max HP",
-    "name": "Guard Star",
-    "cost": 1,
-    "icon": "🛡️"
+    "bonuses": {
+      "critResist": 0.1
+    },
+    "cost": 1
   },
   {
     "id": "guard_4_1",
@@ -795,15 +1177,29 @@
       "guard_3_1",
       "guard_5_1"
     ],
-    "bonuses": {
-      "attributes": {
-        "constitution": 1
-      }
+    "name": "Brace",
+    "icon": "🧱",
+    "description": "When hit: a 10% chance of +1 CON for the rest of the battle. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 3,
+      "cost": 1
     },
-    "description": "+1 CON",
-    "name": "Guard Star",
-    "cost": 1,
-    "icon": "🛡️"
+    "procs": [
+      {
+        "name": "Brace",
+        "on": "damaged",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "feat_con",
+            "stacks": 1,
+            "target": "self"
+          }
+        ],
+        "chance": 0.1
+      }
+    ],
+    "cost": 1
   },
   {
     "id": "guard_4_2",
@@ -816,13 +1212,24 @@
       "guard_3_2",
       "guard_5_2"
     ],
-    "name": "Light on Their Feet",
-    "cost": 2,
-    "description": "+3% dodge",
-    "bonuses": {
-      "dodge": 0.03
-    },
-    "icon": "🛡️"
+    "name": "Phalanx",
+    "icon": "🏛️",
+    "description": "At the start of a battle: the whole party takes 1 less physical damage per hit for the battle.",
+    "procs": [
+      {
+        "name": "Phalanx",
+        "on": "battleStart",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "feat_ward",
+            "stacks": 1,
+            "target": "allies"
+          }
+        ]
+      }
+    ],
+    "cost": 2
   },
   {
     "id": "ks_thornwall",
@@ -859,7 +1266,7 @@
         ]
       }
     ],
-    "icon": "🌟"
+    "icon": "🌵"
   },
   {
     "id": "guard_4_4",
@@ -872,13 +1279,28 @@
       "guard_3_3",
       "guard_5_4"
     ],
-    "bonuses": {
-      "dodge": 0.01
+    "name": "Patient Defender",
+    "icon": "⏳",
+    "description": "Each round of battle: heals 1 HP. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 3,
+      "cost": 1
     },
-    "description": "+1% dodge",
-    "name": "Guard Star",
-    "cost": 1,
-    "icon": "🛡️"
+    "procs": [
+      {
+        "name": "Patient Defender",
+        "on": "round",
+        "effects": [
+          {
+            "type": "heal",
+            "amount": 1,
+            "target": "self"
+          }
+        ],
+        "perRank": "amount"
+      }
+    ],
+    "cost": 1
   },
   {
     "id": "guard_5_1",
@@ -894,13 +1316,17 @@
       "ks_juggernaut",
       "might_5_4"
     ],
-    "bonuses": {
-      "physicalResist": 0.03
+    "name": "Unshaken",
+    "icon": "🗿",
+    "description": "+5% resistance to physical debuffs (stuns, bleeds, poisons). Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 3,
+      "cost": 1
     },
-    "description": "+3% physical debuff resistance",
-    "name": "Guard Star",
-    "cost": 1,
-    "icon": "🛡️"
+    "bonuses": {
+      "physicalResist": 0.05
+    },
+    "cost": 1
   },
   {
     "id": "guard_5_2",
@@ -916,13 +1342,17 @@
       "guard_6_2",
       "guard_6_3"
     ],
-    "bonuses": {
-      "magicResist": 0.03
+    "name": "Spellward",
+    "icon": "🔰",
+    "description": "+5% resistance to magical debuffs (curses, charms, fear). Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 3,
+      "cost": 1
     },
-    "description": "+3% magic debuff resistance",
-    "name": "Guard Star",
-    "cost": 1,
-    "icon": "🛡️"
+    "bonuses": {
+      "magicResist": 0.05
+    },
+    "cost": 1
   },
   {
     "id": "guard_5_3",
@@ -938,17 +1368,17 @@
       "guard_6_4",
       "ks_thornwall"
     ],
-    "name": "Warded",
-    "cost": 2,
-    "description": "+8% magic resistance",
+    "name": "Iron Hide",
+    "icon": "🧲",
+    "description": "1 less physical damage from every hit.",
     "bonuses": {
       "damageTypes": {
-        "magical": {
-          "resistance": 0.08
+        "physical": {
+          "reduction": 1
         }
       }
     },
-    "icon": "🛡️"
+    "cost": 2
   },
   {
     "id": "guard_5_4",
@@ -964,13 +1394,29 @@
       "guard_6_5",
       "ks_lightwarden"
     ],
-    "bonuses": {
-      "hp": 2
+    "name": "Iron Resolve",
+    "icon": "🪨",
+    "description": "At half HP: 1 less physical damage from every hit for the rest of the battle. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 2,
+      "cost": 1
     },
-    "description": "+2 max HP",
-    "name": "Guard Star",
-    "cost": 1,
-    "icon": "🛡️"
+    "procs": [
+      {
+        "name": "Iron Resolve",
+        "on": "bloodied",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "feat_ward",
+            "stacks": 1,
+            "target": "self"
+          }
+        ],
+        "perRank": "amount"
+      }
+    ],
+    "cost": 1
   },
   {
     "id": "guard_6_1",
@@ -984,15 +1430,32 @@
       "guard_6_2",
       "guard_7_1"
     ],
-    "bonuses": {
-      "attributes": {
-        "constitution": 1
-      }
+    "name": "Spiked Mail",
+    "icon": "📌",
+    "description": "When hit: a 15% chance to hurt the attacker for 1–3 piercing damage. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 3,
+      "cost": 1
     },
-    "description": "+1 CON",
-    "name": "Guard Star",
-    "cost": 1,
-    "icon": "🛡️"
+    "procs": [
+      {
+        "name": "Spiked Mail",
+        "on": "damaged",
+        "effects": [
+          {
+            "type": "damage",
+            "amount": [
+              1,
+              3
+            ],
+            "damageType": "piercing",
+            "target": "other"
+          }
+        ],
+        "chance": 0.15
+      }
+    ],
+    "cost": 1
   },
   {
     "id": "guard_6_2",
@@ -1007,13 +1470,28 @@
       "guard_6_3",
       "ks_bulwark"
     ],
-    "name": "Thick Skin",
-    "cost": 2,
-    "description": "Crits against do 20% less",
-    "bonuses": {
-      "critResist": 0.2
-    },
-    "icon": "🛡️"
+    "name": "Deflect",
+    "icon": "✋",
+    "description": "A dodge heals 2 HP and gives +1 AP.",
+    "procs": [
+      {
+        "name": "Deflect",
+        "on": "dodge",
+        "effects": [
+          {
+            "type": "heal",
+            "amount": 2,
+            "target": "self"
+          },
+          {
+            "type": "gainAp",
+            "amount": 1,
+            "target": "self"
+          }
+        ]
+      }
+    ],
+    "cost": 2
   },
   {
     "id": "guard_6_3",
@@ -1029,13 +1507,29 @@
       "guard_6_4",
       "guard_7_3"
     ],
-    "bonuses": {
-      "dodge": 0.01
+    "name": "Guardian",
+    "icon": "🤝",
+    "description": "At the start of a battle: the whole party gains +2 max HP for the battle. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 2,
+      "cost": 1
     },
-    "description": "+1% dodge",
-    "name": "Guard Star",
-    "cost": 1,
-    "icon": "🛡️"
+    "procs": [
+      {
+        "name": "Guardian",
+        "on": "battleStart",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "feat_guard",
+            "stacks": 1,
+            "target": "allies"
+          }
+        ],
+        "perRank": "amount"
+      }
+    ],
+    "cost": 1
   },
   {
     "id": "guard_6_4",
@@ -1050,14 +1544,18 @@
       "guard_6_5",
       "ks_undying"
     ],
-    "name": "Second Breath",
-    "cost": 2,
-    "description": "+2 HP regen, +10% healing received",
-    "bonuses": {
-      "hpRegen": 2,
-      "healingAbsorption": 0.1
+    "name": "Stalwart Heart",
+    "icon": "❤️",
+    "description": "+8 max HP and +5% healing received. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 2,
+      "cost": 2
     },
-    "icon": "🛡️"
+    "bonuses": {
+      "hp": 8,
+      "healingAbsorption": 0.05
+    },
+    "cost": 2
   },
   {
     "id": "guard_6_5",
@@ -1071,13 +1569,17 @@
       "guard_6_4",
       "guard_7_5"
     ],
-    "bonuses": {
-      "physicalResist": 0.03
+    "name": "Battle-Scarred",
+    "icon": "🩹",
+    "description": "+5% healing received from every heal. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 3,
+      "cost": 1
     },
-    "description": "+3% physical debuff resistance",
-    "name": "Guard Star",
-    "cost": 1,
-    "icon": "🛡️"
+    "bonuses": {
+      "healingAbsorption": 0.05
+    },
+    "cost": 1
   },
   {
     "id": "guard_7_1",
@@ -1090,13 +1592,17 @@
       "guard_6_1",
       "ks_bulwark"
     ],
-    "bonuses": {
-      "magicResist": 0.03
+    "name": "Stubborn",
+    "icon": "🐂",
+    "description": "+2 WIS in Story Challenges. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 3,
+      "cost": 1
     },
-    "description": "+3% magic debuff resistance",
-    "name": "Guard Star",
-    "cost": 1,
-    "icon": "🛡️"
+    "challengeAttributes": {
+      "wisdom": 2
+    },
+    "cost": 1
   },
   {
     "id": "ks_bulwark",
@@ -1122,7 +1628,7 @@
       },
       "apPerRound": -1
     },
-    "icon": "🌟"
+    "icon": "🏰"
   },
   {
     "id": "guard_7_3",
@@ -1136,13 +1642,17 @@
       "ks_bulwark",
       "ks_undying"
     ],
-    "bonuses": {
-      "hp": 2
+    "name": "Outlast",
+    "icon": "⛺",
+    "description": "+1 HP recovered with every Explore and journey. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 3,
+      "cost": 1
     },
-    "description": "+2 max HP",
-    "name": "Guard Star",
-    "cost": 1,
-    "icon": "🛡️"
+    "bonuses": {
+      "hpRegen": 1
+    },
+    "cost": 1
   },
   {
     "id": "ks_undying",
@@ -1185,7 +1695,7 @@
         ]
       }
     ],
-    "icon": "🌟"
+    "icon": "♾️"
   },
   {
     "id": "guard_7_5",
@@ -1198,15 +1708,18 @@
       "guard_6_5",
       "ks_undying"
     ],
-    "bonuses": {
-      "attributes": {
-        "constitution": 1
-      }
+    "name": "Ironbound",
+    "icon": "🔗",
+    "description": "+1 max HP and +1% dodge. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 5,
+      "cost": 1
     },
-    "description": "+1 CON",
-    "name": "Guard Star",
-    "cost": 1,
-    "icon": "🛡️"
+    "bonuses": {
+      "hp": 1,
+      "dodge": 0.01
+    },
+    "cost": 1
   },
   {
     "id": "arcana_1_1",
@@ -1221,13 +1734,30 @@
       "arcana_2_2",
       "origin"
     ],
-    "bonuses": {
-      "mp": 2
+    "name": "Arcane Swell",
+    "icon": "🔮",
+    "description": "At the start of a battle: +1 INT for each enemy in it, for the battle. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 3,
+      "cost": 1
     },
-    "description": "+2 max MP",
-    "name": "Arcana Star",
-    "cost": 1,
-    "icon": "🔮"
+    "procs": [
+      {
+        "name": "Arcane Swell",
+        "on": "battleStart",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "feat_int",
+            "stacks": 1,
+            "target": "self",
+            "perEnemy": true
+          }
+        ],
+        "perRank": "amount"
+      }
+    ],
+    "cost": 1
   },
   {
     "id": "arcana_1_2",
@@ -1242,15 +1772,17 @@
       "arcana_2_3",
       "origin"
     ],
-    "bonuses": {
-      "attributes": {
-        "intelligence": 1
-      }
+    "name": "Arcane Reserve",
+    "icon": "🫙",
+    "description": "+3 max MP. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 5,
+      "cost": 1
     },
-    "description": "+1 INT",
-    "name": "Arcana Star",
-    "cost": 1,
-    "icon": "🔮"
+    "bonuses": {
+      "mp": 3
+    },
+    "cost": 1
   },
   {
     "id": "arcana_2_1",
@@ -1264,15 +1796,30 @@
       "arcana_3_1",
       "guard_2_3"
     ],
-    "bonuses": {
-      "attributes": {
-        "wisdom": 1
-      }
+    "name": "Focus",
+    "icon": "🧘",
+    "description": "At the start of a battle: +1 WIS for each enemy in it, for the battle. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 2,
+      "cost": 1
     },
-    "description": "+1 WIS",
-    "name": "Arcana Star",
-    "cost": 1,
-    "icon": "🔮"
+    "procs": [
+      {
+        "name": "Focus",
+        "on": "battleStart",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "feat_wis",
+            "stacks": 1,
+            "target": "self",
+            "perEnemy": true
+          }
+        ],
+        "perRank": "amount"
+      }
+    ],
+    "cost": 1
   },
   {
     "id": "arcana_2_2",
@@ -1286,13 +1833,27 @@
       "arcana_1_2",
       "arcana_3_2"
     ],
-    "name": "Deep Well",
-    "cost": 2,
-    "description": "+6 max MP",
-    "bonuses": {
-      "mp": 6
-    },
-    "icon": "🔮"
+    "name": "Arc Flash",
+    "icon": "⛈️",
+    "description": "Critical hits deal 3–5 shock damage to every enemy.",
+    "procs": [
+      {
+        "name": "Arc Flash",
+        "on": "crit",
+        "effects": [
+          {
+            "type": "damage",
+            "amount": [
+              3,
+              5
+            ],
+            "damageType": "shock",
+            "target": "enemies"
+          }
+        ]
+      }
+    ],
+    "cost": 2
   },
   {
     "id": "arcana_2_3",
@@ -1306,13 +1867,17 @@
       "arcana_3_3",
       "road_2_1"
     ],
-    "bonuses": {
-      "spellPower": 0.02
+    "name": "Scholar",
+    "icon": "📚",
+    "description": "+3 INT in Story Challenges. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 3,
+      "cost": 1
     },
-    "description": "+2% spell power",
-    "name": "Arcana Star",
-    "cost": 1,
-    "icon": "🔮"
+    "challengeAttributes": {
+      "intelligence": 3
+    },
+    "cost": 1
   },
   {
     "id": "arcana_3_1",
@@ -1326,13 +1891,28 @@
       "arcana_3_2",
       "arcana_4_1"
     ],
-    "bonuses": {
-      "healing": 0.03
+    "name": "Battle Meditation",
+    "icon": "🕯️",
+    "description": "At the start of a battle: regains 3 MP. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 3,
+      "cost": 1
     },
-    "description": "+3% healing",
-    "name": "Arcana Star",
-    "cost": 1,
-    "icon": "🔮"
+    "procs": [
+      {
+        "name": "Battle Meditation",
+        "on": "battleStart",
+        "effects": [
+          {
+            "type": "restoreMp",
+            "amount": 3,
+            "target": "self"
+          }
+        ],
+        "perRank": "amount"
+      }
+    ],
+    "cost": 1
   },
   {
     "id": "arcana_3_2",
@@ -1348,13 +1928,23 @@
       "arcana_4_2",
       "ks_mana_tide"
     ],
-    "name": "Spellcraft",
-    "cost": 2,
-    "description": "+5% spell power",
-    "bonuses": {
-      "spellPower": 0.05
-    },
-    "icon": "🔮"
+    "name": "Arcane Battery",
+    "icon": "🔋",
+    "description": "Each round of battle: regains 1 MP.",
+    "procs": [
+      {
+        "name": "Arcane Battery",
+        "on": "round",
+        "effects": [
+          {
+            "type": "restoreMp",
+            "amount": 1,
+            "target": "self"
+          }
+        ]
+      }
+    ],
+    "cost": 2
   },
   {
     "id": "arcana_3_3",
@@ -1368,13 +1958,28 @@
       "arcana_3_2",
       "arcana_4_4"
     ],
-    "bonuses": {
-      "mp": 2
+    "name": "Mana Spring",
+    "icon": "💧",
+    "description": "Each round of battle: a 25% chance to regain 1 MP. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 3,
+      "cost": 1
     },
-    "description": "+2 max MP",
-    "name": "Arcana Star",
-    "cost": 1,
-    "icon": "🔮"
+    "procs": [
+      {
+        "name": "Mana Spring",
+        "on": "round",
+        "effects": [
+          {
+            "type": "restoreMp",
+            "amount": 1,
+            "target": "self"
+          }
+        ],
+        "chance": 0.25
+      }
+    ],
+    "cost": 1
   },
   {
     "id": "arcana_4_1",
@@ -1387,15 +1992,17 @@
       "arcana_3_1",
       "arcana_5_1"
     ],
-    "bonuses": {
-      "attributes": {
-        "intelligence": 1
-      }
+    "name": "Sage",
+    "icon": "🦉",
+    "description": "+3 WIS in Story Challenges. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 3,
+      "cost": 1
     },
-    "description": "+1 INT",
-    "name": "Arcana Star",
-    "cost": 1,
-    "icon": "🔮"
+    "challengeAttributes": {
+      "wisdom": 3
+    },
+    "cost": 1
   },
   {
     "id": "arcana_4_2",
@@ -1408,13 +2015,26 @@
       "arcana_3_2",
       "arcana_5_2"
     ],
-    "name": "Flowing Mana",
-    "cost": 2,
-    "description": "+2 MP regen",
-    "bonuses": {
-      "mpRegen": 2
-    },
-    "icon": "🔮"
+    "name": "Circle of Mending",
+    "icon": "⭕",
+    "description": "At the start of a battle: the whole party heals 3–5 HP.",
+    "procs": [
+      {
+        "name": "Circle of Mending",
+        "on": "battleStart",
+        "effects": [
+          {
+            "type": "heal",
+            "amount": [
+              3,
+              5
+            ],
+            "target": "allies"
+          }
+        ]
+      }
+    ],
+    "cost": 2
   },
   {
     "id": "ks_mana_tide",
@@ -1447,7 +2067,7 @@
         ]
       }
     ],
-    "icon": "🌟"
+    "icon": "🌊"
   },
   {
     "id": "arcana_4_4",
@@ -1460,15 +2080,28 @@
       "arcana_3_3",
       "arcana_5_4"
     ],
-    "bonuses": {
-      "attributes": {
-        "wisdom": 1
-      }
+    "name": "Siphon",
+    "icon": "🌀",
+    "description": "Each kill restores 2 MP. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 3,
+      "cost": 1
     },
-    "description": "+1 WIS",
-    "name": "Arcana Star",
-    "cost": 1,
-    "icon": "🔮"
+    "procs": [
+      {
+        "name": "Siphon",
+        "on": "kill",
+        "effects": [
+          {
+            "type": "restoreMp",
+            "amount": 2,
+            "target": "self"
+          }
+        ],
+        "perRank": "amount"
+      }
+    ],
+    "cost": 1
   },
   {
     "id": "arcana_5_1",
@@ -1484,13 +2117,29 @@
       "guard_5_4",
       "ks_lightwarden"
     ],
-    "bonuses": {
-      "spellPower": 0.02
+    "name": "Spellsurge",
+    "icon": "⚡",
+    "description": "Each kill: +4% spell power for the rest of the battle. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 3,
+      "cost": 1
     },
-    "description": "+2% spell power",
-    "name": "Arcana Star",
-    "cost": 1,
-    "icon": "🔮"
+    "procs": [
+      {
+        "name": "Spellsurge",
+        "on": "kill",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "feat_spell",
+            "stacks": 1,
+            "target": "self"
+          }
+        ],
+        "perRank": "amount"
+      }
+    ],
+    "cost": 1
   },
   {
     "id": "arcana_5_2",
@@ -1506,13 +2155,17 @@
       "arcana_6_2",
       "arcana_6_3"
     ],
-    "bonuses": {
-      "healing": 0.03
+    "name": "Healer's Touch",
+    "icon": "🌿",
+    "description": "+5% healing from its heals and potions. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 3,
+      "cost": 1
     },
-    "description": "+3% healing",
-    "name": "Arcana Star",
-    "cost": 1,
-    "icon": "🔮"
+    "bonuses": {
+      "healing": 0.05
+    },
+    "cost": 1
   },
   {
     "id": "arcana_5_3",
@@ -1528,13 +2181,29 @@
       "arcana_6_4",
       "ks_mana_tide"
     ],
-    "name": "Mender",
-    "cost": 2,
-    "description": "+10% healing",
-    "bonuses": {
-      "healing": 0.1
-    },
-    "icon": "🔮"
+    "name": "Mind over Matter",
+    "icon": "🧠",
+    "description": "At half HP: regains 3 MP and gains +8% spell power for the rest of the battle.",
+    "procs": [
+      {
+        "name": "Mind over Matter",
+        "on": "bloodied",
+        "effects": [
+          {
+            "type": "restoreMp",
+            "amount": 3,
+            "target": "self"
+          },
+          {
+            "type": "addBuff",
+            "buff": "feat_spell",
+            "stacks": 2,
+            "target": "self"
+          }
+        ]
+      }
+    ],
+    "cost": 2
   },
   {
     "id": "arcana_5_4",
@@ -1550,13 +2219,32 @@
       "ks_blink",
       "road_5_1"
     ],
-    "bonuses": {
-      "mp": 2
+    "name": "Hex",
+    "icon": "🪄",
+    "description": "Hits have a 6% chance to deal 2–4 extra force damage. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 3,
+      "cost": 1
     },
-    "description": "+2 max MP",
-    "name": "Arcana Star",
-    "cost": 1,
-    "icon": "🔮"
+    "procs": [
+      {
+        "name": "Hex",
+        "on": "hit",
+        "effects": [
+          {
+            "type": "damage",
+            "amount": [
+              2,
+              4
+            ],
+            "damageType": "force",
+            "target": "other"
+          }
+        ],
+        "chance": 0.06
+      }
+    ],
+    "cost": 1
   },
   {
     "id": "arcana_6_1",
@@ -1570,15 +2258,28 @@
       "arcana_6_2",
       "arcana_7_1"
     ],
-    "bonuses": {
-      "attributes": {
-        "intelligence": 1
-      }
+    "name": "Spell Shield",
+    "icon": "🔷",
+    "description": "At half HP: regains 4 MP. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 2,
+      "cost": 1
     },
-    "description": "+1 INT",
-    "name": "Arcana Star",
-    "cost": 1,
-    "icon": "🔮"
+    "procs": [
+      {
+        "name": "Spell Shield",
+        "on": "bloodied",
+        "effects": [
+          {
+            "type": "restoreMp",
+            "amount": 4,
+            "target": "self"
+          }
+        ],
+        "perRank": "amount"
+      }
+    ],
+    "cost": 1
   },
   {
     "id": "arcana_6_2",
@@ -1593,17 +2294,18 @@
       "arcana_6_3",
       "ks_spellweaver"
     ],
-    "name": "Elemental Focus",
-    "cost": 2,
-    "description": "+6% magic damage",
-    "bonuses": {
-      "damageTypes": {
-        "magical": {
-          "multiplier": 0.06
-        }
-      }
+    "name": "Deep Well",
+    "icon": "🌊",
+    "description": "+6 max MP and +1 MP recovered with every Explore and journey. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 2,
+      "cost": 2
     },
-    "icon": "🔮"
+    "bonuses": {
+      "mp": 6,
+      "mpRegen": 1
+    },
+    "cost": 2
   },
   {
     "id": "arcana_6_3",
@@ -1619,15 +2321,28 @@
       "arcana_6_4",
       "arcana_7_3"
     ],
-    "bonuses": {
-      "attributes": {
-        "wisdom": 1
-      }
+    "name": "Ward of Echoes",
+    "icon": "🔊",
+    "description": "When hit: a 15% chance to regain 1 MP. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 3,
+      "cost": 1
     },
-    "description": "+1 WIS",
-    "name": "Arcana Star",
-    "cost": 1,
-    "icon": "🔮"
+    "procs": [
+      {
+        "name": "Ward of Echoes",
+        "on": "damaged",
+        "effects": [
+          {
+            "type": "restoreMp",
+            "amount": 1,
+            "target": "self"
+          }
+        ],
+        "chance": 0.15
+      }
+    ],
+    "cost": 1
   },
   {
     "id": "arcana_6_4",
@@ -1642,17 +2357,17 @@
       "arcana_6_5",
       "ks_elemental_lord"
     ],
-    "name": "Clear Mind",
-    "cost": 2,
-    "description": "+1 INT, +1 WIS, +3% magic debuff resistance",
-    "bonuses": {
-      "attributes": {
-        "intelligence": 1,
-        "wisdom": 1
-      },
-      "magicResist": 0.03
+    "name": "Loremaster",
+    "icon": "📖",
+    "description": "+4 INT and +2 WIS in Story Challenges, and −1 Story Challenge difficulty.",
+    "challengeAttributes": {
+      "intelligence": 4,
+      "wisdom": 2
     },
-    "icon": "🔮"
+    "bonuses": {
+      "challengeEase": 1
+    },
+    "cost": 2
   },
   {
     "id": "arcana_6_5",
@@ -1666,13 +2381,21 @@
       "arcana_6_4",
       "arcana_7_5"
     ],
-    "bonuses": {
-      "spellPower": 0.02
+    "name": "Elemental Study",
+    "icon": "🔥",
+    "description": "+3% magic damage. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 3,
+      "cost": 1
     },
-    "description": "+2% spell power",
-    "name": "Arcana Star",
-    "cost": 1,
-    "icon": "🔮"
+    "bonuses": {
+      "damageTypes": {
+        "magical": {
+          "multiplier": 0.03
+        }
+      }
+    },
+    "cost": 1
   },
   {
     "id": "arcana_7_1",
@@ -1685,13 +2408,17 @@
       "arcana_6_1",
       "ks_spellweaver"
     ],
-    "bonuses": {
-      "healing": 0.03
+    "name": "Spell Practice",
+    "icon": "📜",
+    "description": "+2% spell power. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 5,
+      "cost": 1
     },
-    "description": "+3% healing",
-    "name": "Arcana Star",
-    "cost": 1,
-    "icon": "🔮"
+    "bonuses": {
+      "spellPower": 0.02
+    },
+    "cost": 1
   },
   {
     "id": "ks_spellweaver",
@@ -1713,7 +2440,7 @@
       "mp": 10,
       "hp": -10
     },
-    "icon": "🌟"
+    "icon": "🕸️"
   },
   {
     "id": "arcana_7_3",
@@ -1727,13 +2454,18 @@
       "ks_elemental_lord",
       "ks_spellweaver"
     ],
-    "bonuses": {
-      "mp": 2
+    "name": "Visionary",
+    "icon": "✴️",
+    "description": "+2 INT and +1 WIS in Story Challenges. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 2,
+      "cost": 1
     },
-    "description": "+2 max MP",
-    "name": "Arcana Star",
-    "cost": 1,
-    "icon": "🔮"
+    "challengeAttributes": {
+      "intelligence": 2,
+      "wisdom": 1
+    },
+    "cost": 1
   },
   {
     "id": "ks_elemental_lord",
@@ -1775,7 +2507,7 @@
         ]
       }
     ],
-    "icon": "🌟"
+    "icon": "🌋"
   },
   {
     "id": "arcana_7_5",
@@ -1788,15 +2520,21 @@
       "arcana_6_5",
       "ks_elemental_lord"
     ],
+    "name": "Mana Ward",
+    "icon": "💠",
+    "description": "+3% magic resistance. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 3,
+      "cost": 1
+    },
     "bonuses": {
-      "attributes": {
-        "intelligence": 1
+      "damageTypes": {
+        "magical": {
+          "resistance": 0.03
+        }
       }
     },
-    "description": "+1 INT",
-    "name": "Arcana Star",
-    "cost": 1,
-    "icon": "🔮"
+    "cost": 1
   },
   {
     "id": "road_1_1",
@@ -1811,15 +2549,30 @@
       "road_2_1",
       "road_2_2"
     ],
-    "bonuses": {
-      "attributes": {
-        "agility": 1
-      }
+    "name": "Swift Start",
+    "icon": "🏃",
+    "description": "At the start of a battle: +1 AGI for each enemy in it, for the battle. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 3,
+      "cost": 1
     },
-    "description": "+1 AGI",
-    "name": "Road Star",
-    "cost": 1,
-    "icon": "🥾"
+    "procs": [
+      {
+        "name": "Swift Start",
+        "on": "battleStart",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "feat_agi",
+            "stacks": 1,
+            "target": "self",
+            "perEnemy": true
+          }
+        ],
+        "perRank": "amount"
+      }
+    ],
+    "cost": 1
   },
   {
     "id": "road_1_2",
@@ -1834,15 +2587,17 @@
       "road_2_2",
       "road_2_3"
     ],
-    "bonuses": {
-      "attributes": {
-        "perception": 1
-      }
+    "name": "Fleet-Footed",
+    "icon": "👟",
+    "description": "+2% chance an Explore counts twice toward travel. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 5,
+      "cost": 1
     },
-    "description": "+1 PER",
-    "name": "Road Star",
-    "cost": 1,
-    "icon": "🥾"
+    "bonuses": {
+      "exploreBonus": 0.02
+    },
+    "cost": 1
   },
   {
     "id": "road_2_1",
@@ -1856,13 +2611,30 @@
       "road_1_1",
       "road_3_1"
     ],
-    "bonuses": {
-      "exploreBonus": 0.02
+    "name": "Keen Senses",
+    "icon": "👃",
+    "description": "At the start of a battle: +1 PER for each enemy in it, for the battle. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 2,
+      "cost": 1
     },
-    "description": "+2% chance an Explore counts twice",
-    "name": "Road Star",
-    "cost": 1,
-    "icon": "🥾"
+    "procs": [
+      {
+        "name": "Keen Senses",
+        "on": "battleStart",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "feat_per",
+            "stacks": 1,
+            "target": "self",
+            "perEnemy": true
+          }
+        ],
+        "perRank": "amount"
+      }
+    ],
+    "cost": 1
   },
   {
     "id": "road_2_2",
@@ -1876,13 +2648,14 @@
       "road_1_2",
       "road_3_2"
     ],
-    "name": "Pathfinder",
-    "cost": 2,
-    "description": "+5% chance an Explore counts twice",
-    "bonuses": {
-      "exploreBonus": 0.05
+    "name": "Treasure Map",
+    "icon": "🗺️",
+    "description": "When an Explore counts twice: a 15% chance to find a rich cache.",
+    "onDoubleExplore": {
+      "chance": 0.15,
+      "table": "feat_cache_rich"
     },
-    "icon": "🥾"
+    "cost": 2
   },
   {
     "id": "road_2_3",
@@ -1896,13 +2669,18 @@
       "road_1_2",
       "road_3_3"
     ],
-    "bonuses": {
-      "initiative": 0.5
+    "name": "Hidden Paths",
+    "icon": "🌾",
+    "description": "When an Explore counts twice: a 10% chance to find something on the way (herbs, coin or salvage). Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 3,
+      "cost": 1
     },
-    "description": "+0.5 AP at battle start",
-    "name": "Road Star",
-    "cost": 1,
-    "icon": "🥾"
+    "onDoubleExplore": {
+      "chance": 0.1,
+      "table": "feat_wander"
+    },
+    "cost": 1
   },
   {
     "id": "road_3_1",
@@ -1916,13 +2694,18 @@
       "road_3_2",
       "road_4_1"
     ],
-    "bonuses": {
-      "lightSave": 0.03
+    "name": "Forager",
+    "icon": "🍄",
+    "description": "After any Explore: a 4% chance to find something to eat or forage. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 3,
+      "cost": 1
     },
-    "description": "+3% chance an Explore burns no Light",
-    "name": "Road Star",
-    "cost": 1,
-    "icon": "🥾"
+    "onExplore": {
+      "chance": 0.04,
+      "table": "feat_forage"
+    },
+    "cost": 1
   },
   {
     "id": "road_3_2",
@@ -1938,13 +2721,23 @@
       "road_3_3",
       "road_4_2"
     ],
-    "name": "Quick Start",
-    "cost": 2,
-    "description": "+1.5 AP at battle start",
-    "bonuses": {
-      "initiative": 1.5
-    },
-    "icon": "🥾"
+    "name": "Shadowstep",
+    "icon": "👻",
+    "description": "A dodge gives +1 AP.",
+    "procs": [
+      {
+        "name": "Shadowstep",
+        "on": "dodge",
+        "effects": [
+          {
+            "type": "gainAp",
+            "amount": 1,
+            "target": "self"
+          }
+        ]
+      }
+    ],
+    "cost": 2
   },
   {
     "id": "road_3_3",
@@ -1958,15 +2751,28 @@
       "road_3_2",
       "road_4_4"
     ],
-    "bonuses": {
-      "attributes": {
-        "agility": 1
-      }
+    "name": "Ambusher",
+    "icon": "🐍",
+    "description": "At the start of a battle: +1 AP. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 3,
+      "cost": 1
     },
-    "description": "+1 AGI",
-    "name": "Road Star",
-    "cost": 1,
-    "icon": "🥾"
+    "procs": [
+      {
+        "name": "Ambusher",
+        "on": "battleStart",
+        "effects": [
+          {
+            "type": "gainAp",
+            "amount": 1,
+            "target": "self"
+          }
+        ],
+        "perRank": "amount"
+      }
+    ],
+    "cost": 1
   },
   {
     "id": "road_4_1",
@@ -1979,15 +2785,17 @@
       "road_3_1",
       "road_5_1"
     ],
-    "bonuses": {
-      "attributes": {
-        "perception": 1
-      }
+    "name": "Escape Artist",
+    "icon": "🗝️",
+    "description": "+10% chance to flee a battle. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 3,
+      "cost": 1
     },
-    "description": "+1 PER",
-    "name": "Road Star",
-    "cost": 1,
-    "icon": "🥾"
+    "bonuses": {
+      "fleeChance": 0.1
+    },
+    "cost": 1
   },
   {
     "id": "road_4_2",
@@ -2000,14 +2808,30 @@
       "road_3_2",
       "road_5_2"
     ],
-    "name": "Lantern-Wise",
-    "cost": 2,
-    "description": "+8% Light saved, Light never burns below 1",
-    "bonuses": {
-      "lightSave": 0.08,
-      "lightFloor": 1
-    },
-    "icon": "🥾"
+    "name": "First In",
+    "icon": "🥇",
+    "description": "At the start of a battle: +2 AP, and +1 AGI for each enemy in it.",
+    "procs": [
+      {
+        "name": "First In",
+        "on": "battleStart",
+        "effects": [
+          {
+            "type": "gainAp",
+            "amount": 2,
+            "target": "self"
+          },
+          {
+            "type": "addBuff",
+            "buff": "feat_agi",
+            "stacks": 1,
+            "target": "self",
+            "perEnemy": true
+          }
+        ]
+      }
+    ],
+    "cost": 2
   },
   {
     "id": "ks_quickstep",
@@ -2028,7 +2852,7 @@
       "fleeChance": 0.25,
       "hp": -4
     },
-    "icon": "🌟"
+    "icon": "⚡"
   },
   {
     "id": "road_4_4",
@@ -2041,13 +2865,17 @@
       "road_3_3",
       "road_5_4"
     ],
-    "bonuses": {
-      "exploreBonus": 0.02
+    "name": "Scout's Eye",
+    "icon": "🔭",
+    "description": "+2 PER in Story Challenges. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 3,
+      "cost": 1
     },
-    "description": "+2% chance an Explore counts twice",
-    "name": "Road Star",
-    "cost": 1,
-    "icon": "🥾"
+    "challengeAttributes": {
+      "perception": 2
+    },
+    "cost": 1
   },
   {
     "id": "road_5_1",
@@ -2063,13 +2891,17 @@
       "road_5_2",
       "road_6_1"
     ],
-    "bonuses": {
-      "initiative": 0.5
+    "name": "Lamp-Keeper",
+    "icon": "🏮",
+    "description": "+5% chance an Explore burns no Light. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 3,
+      "cost": 1
     },
-    "description": "+0.5 AP at battle start",
-    "name": "Road Star",
-    "cost": 1,
-    "icon": "🥾"
+    "bonuses": {
+      "lightSave": 0.05
+    },
+    "cost": 1
   },
   {
     "id": "road_5_2",
@@ -2085,13 +2917,29 @@
       "road_6_2",
       "road_6_3"
     ],
-    "bonuses": {
-      "lightSave": 0.03
+    "name": "Evasion Training",
+    "icon": "🍃",
+    "description": "After a dodge: +1 AGI for the rest of the battle. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 2,
+      "cost": 1
     },
-    "description": "+3% chance an Explore burns no Light",
-    "name": "Road Star",
-    "cost": 1,
-    "icon": "🥾"
+    "procs": [
+      {
+        "name": "Evasion Training",
+        "on": "dodge",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "feat_agi",
+            "stacks": 1,
+            "target": "self"
+          }
+        ],
+        "perRank": "amount"
+      }
+    ],
+    "cost": 1
   },
   {
     "id": "road_5_3",
@@ -2107,14 +2955,18 @@
       "road_6_3",
       "road_6_4"
     ],
-    "name": "Slippery",
-    "cost": 2,
-    "description": "+10% flee chance, +1% dodge",
-    "bonuses": {
-      "fleeChance": 0.1,
-      "dodge": 0.01
+    "name": "Pathfinder",
+    "icon": "🧭",
+    "description": "+5% chance an Explore counts twice and +5% chance an Explore burns no Light. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 2,
+      "cost": 2
     },
-    "icon": "🥾"
+    "bonuses": {
+      "exploreBonus": 0.05,
+      "lightSave": 0.05
+    },
+    "cost": 2
   },
   {
     "id": "road_5_4",
@@ -2130,15 +2982,17 @@
       "road_5_3",
       "road_6_5"
     ],
-    "bonuses": {
-      "attributes": {
-        "agility": 1
-      }
+    "name": "Night Walker",
+    "icon": "🌙",
+    "description": "10% less extra threat in the dark. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 3,
+      "cost": 1
     },
-    "description": "+1 AGI",
-    "name": "Road Star",
-    "cost": 1,
-    "icon": "🥾"
+    "bonuses": {
+      "darkThreat": 0.1
+    },
+    "cost": 1
   },
   {
     "id": "road_6_1",
@@ -2152,15 +3006,17 @@
       "road_6_2",
       "road_7_1"
     ],
-    "bonuses": {
-      "attributes": {
-        "perception": 1
-      }
+    "name": "Nimble",
+    "icon": "🤸",
+    "description": "+2 AGI in Story Challenges. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 3,
+      "cost": 1
     },
-    "description": "+1 PER",
-    "name": "Road Star",
-    "cost": 1,
-    "icon": "🥾"
+    "challengeAttributes": {
+      "agility": 2
+    },
+    "cost": 1
   },
   {
     "id": "road_6_2",
@@ -2175,13 +3031,27 @@
       "road_6_1",
       "road_6_3"
     ],
-    "name": "Night Eyes",
-    "cost": 2,
-    "description": "20% less extra threat in the dark",
+    "name": "Slip Away",
+    "icon": "🌫️",
+    "description": "At half HP: +4% dodge for the rest of the battle; +15% flee chance always.",
     "bonuses": {
-      "darkThreat": 0.2
+      "fleeChance": 0.15
     },
-    "icon": "🥾"
+    "procs": [
+      {
+        "name": "Slip Away",
+        "on": "bloodied",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "feat_dodge",
+            "stacks": 2,
+            "target": "self"
+          }
+        ]
+      }
+    ],
+    "cost": 2
   },
   {
     "id": "road_6_3",
@@ -2197,13 +3067,20 @@
       "road_6_4",
       "road_7_3"
     ],
-    "bonuses": {
-      "exploreBonus": 0.02
+    "name": "Light Pack",
+    "icon": "🎒",
+    "description": "+1 AGI and +1% dodge. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 3,
+      "cost": 1
     },
-    "description": "+2% chance an Explore counts twice",
-    "name": "Road Star",
-    "cost": 1,
-    "icon": "🥾"
+    "bonuses": {
+      "attributes": {
+        "agility": 1
+      },
+      "dodge": 0.01
+    },
+    "cost": 1
   },
   {
     "id": "road_6_4",
@@ -2218,16 +3095,18 @@
       "road_6_3",
       "road_6_5"
     ],
-    "name": "Fleet",
-    "cost": 2,
-    "description": "+1 AGI, +1 PER",
-    "bonuses": {
-      "attributes": {
-        "agility": 1,
-        "perception": 1
-      }
+    "name": "Wanderer's Fortune",
+    "icon": "🎒",
+    "description": "After any Explore: a 6% chance to find herbs, coin or salvage. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 2,
+      "cost": 2
     },
-    "icon": "🥾"
+    "onExplore": {
+      "chance": 0.06,
+      "table": "feat_wander"
+    },
+    "cost": 2
   },
   {
     "id": "road_6_5",
@@ -2241,13 +3120,18 @@
       "road_6_4",
       "road_7_5"
     ],
-    "bonuses": {
-      "initiative": 0.5
+    "name": "Salvager",
+    "icon": "🔩",
+    "description": "After any Explore: a 5% chance to find useful salvage. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 3,
+      "cost": 1
     },
-    "description": "+0.5 AP at battle start",
-    "name": "Road Star",
-    "cost": 1,
-    "icon": "🥾"
+    "onExplore": {
+      "chance": 0.05,
+      "table": "feat_salvage"
+    },
+    "cost": 1
   },
   {
     "id": "road_7_1",
@@ -2260,13 +3144,28 @@
       "ks_pathmaster",
       "road_6_1"
     ],
-    "bonuses": {
-      "lightSave": 0.03
+    "name": "Hit and Run",
+    "icon": "🏹",
+    "description": "Hits have a 5% chance to give +1 AP. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 3,
+      "cost": 1
     },
-    "description": "+3% chance an Explore burns no Light",
-    "name": "Road Star",
-    "cost": 1,
-    "icon": "🥾"
+    "procs": [
+      {
+        "name": "Hit and Run",
+        "on": "hit",
+        "effects": [
+          {
+            "type": "gainAp",
+            "amount": 1,
+            "target": "self"
+          }
+        ],
+        "chance": 0.05
+      }
+    ],
+    "cost": 1
   },
   {
     "id": "ks_pathmaster",
@@ -2289,7 +3188,7 @@
       "darkThreat": 0.3,
       "threat": 1
     },
-    "icon": "🌟"
+    "icon": "🧭"
   },
   {
     "id": "road_7_3",
@@ -2303,15 +3202,18 @@
       "ks_pathmaster",
       "road_6_3"
     ],
-    "bonuses": {
-      "attributes": {
-        "agility": 1
-      }
+    "name": "Outrider",
+    "icon": "🐎",
+    "description": "+0.5 AP at the start of a battle and +5% flee chance. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 3,
+      "cost": 1
     },
-    "description": "+1 AGI",
-    "name": "Road Star",
-    "cost": 1,
-    "icon": "🥾"
+    "bonuses": {
+      "initiative": 0.5,
+      "fleeChance": 0.05
+    },
+    "cost": 1
   },
   {
     "id": "ks_ghost_step",
@@ -2346,7 +3248,7 @@
         ]
       }
     ],
-    "icon": "🌟"
+    "icon": "👻"
   },
   {
     "id": "road_7_5",
@@ -2359,15 +3261,18 @@
       "ks_ghost_step",
       "road_6_5"
     ],
-    "bonuses": {
-      "attributes": {
-        "perception": 1
-      }
+    "name": "Weather-Wise",
+    "icon": "☔",
+    "description": "+3% chance an Explore counts twice and 5% less extra threat in the dark. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 2,
+      "cost": 1
     },
-    "description": "+1 PER",
-    "name": "Road Star",
-    "cost": 1,
-    "icon": "🥾"
+    "bonuses": {
+      "exploreBonus": 0.03,
+      "darkThreat": 0.05
+    },
+    "cost": 1
   },
   {
     "id": "craft_1_1",
@@ -2382,13 +3287,17 @@
       "craft_2_2",
       "origin"
     ],
-    "skillBonuses": {
-      "mining": 1
+    "name": "Green Thumb",
+    "icon": "🌱",
+    "description": "+1 Herbalism. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 3,
+      "cost": 1
     },
-    "description": "+1 Mining",
-    "name": "Craft Star",
-    "cost": 1,
-    "icon": "⚒️"
+    "skillBonuses": {
+      "herbalism": 1
+    },
+    "cost": 1
   },
   {
     "id": "craft_1_2",
@@ -2403,13 +3312,17 @@
       "craft_2_3",
       "origin"
     ],
-    "bonuses": {
-      "luck": 0.01
+    "name": "Miner's Knack",
+    "icon": "⛏️",
+    "description": "+1 Mining. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 3,
+      "cost": 1
     },
-    "description": "+1% luck",
-    "name": "Craft Star",
-    "cost": 1,
-    "icon": "⚒️"
+    "skillBonuses": {
+      "mining": 1
+    },
+    "cost": 1
   },
   {
     "id": "craft_2_1",
@@ -2423,13 +3336,15 @@
       "craft_3_1",
       "road_2_3"
     ],
-    "trainedSkillBonuses": {
-      "blacksmithing": 1
+    "name": "Bountiful",
+    "icon": "🧺",
+    "description": "Gathering: a 5% chance of one more. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 4,
+      "cost": 1
     },
-    "description": "+1 Blacksmithing (if trained)",
-    "name": "Craft Star",
-    "cost": 1,
-    "icon": "⚒️"
+    "gatherExtra": 0.05,
+    "cost": 1
   },
   {
     "id": "craft_2_2",
@@ -2443,14 +3358,22 @@
       "craft_1_2",
       "craft_3_2"
     ],
-    "name": "Prospector",
-    "cost": 2,
-    "description": "+1 Mining, +1 Herbalism",
+    "name": "Master Gatherer",
+    "icon": "🧺",
+    "description": "+1 to every gathering skill. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 2,
+      "cost": 2
+    },
     "skillBonuses": {
       "mining": 1,
-      "herbalism": 1
+      "herbalism": 1,
+      "foraging": 1,
+      "lumberjacking": 1,
+      "fishing": 1,
+      "skinning": 1
     },
-    "icon": "⚒️"
+    "cost": 2
   },
   {
     "id": "craft_2_3",
@@ -2464,13 +3387,17 @@
       "craft_3_3",
       "fortune_2_1"
     ],
-    "bonuses": {
-      "luck": 0.01
+    "name": "Woodsman",
+    "icon": "🪓",
+    "description": "+1 Lumberjacking. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 3,
+      "cost": 1
     },
-    "description": "+1% luck",
-    "name": "Craft Star",
-    "cost": 1,
-    "icon": "⚒️"
+    "skillBonuses": {
+      "lumberjacking": 1
+    },
+    "cost": 1
   },
   {
     "id": "craft_3_1",
@@ -2484,13 +3411,17 @@
       "craft_3_2",
       "craft_4_1"
     ],
-    "skillBonuses": {
-      "foraging": 1
+    "name": "Smith's Arm",
+    "icon": "🔨",
+    "description": "+1 Blacksmithing (if trained). Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 3,
+      "cost": 1
     },
-    "description": "+1 Foraging",
-    "name": "Craft Star",
-    "cost": 1,
-    "icon": "⚒️"
+    "trainedSkillBonuses": {
+      "blacksmithing": 1
+    },
+    "cost": 1
   },
   {
     "id": "craft_3_2",
@@ -2507,14 +3438,23 @@
       "ks_prospector"
     ],
     "name": "Fine Hands",
-    "cost": 2,
-    "description": "+1 Blacksmithing, Leatherworking and Tailoring (if trained)",
+    "icon": "🧤",
+    "description": "+1 to every crafting skill it has trained. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 2,
+      "cost": 2
+    },
     "trainedSkillBonuses": {
+      "alchemy": 1,
       "blacksmithing": 1,
       "leatherworking": 1,
-      "tailoring": 1
+      "tailoring": 1,
+      "jewelcrafting": 1,
+      "carpentry": 1,
+      "cooking": 1,
+      "enchanting": 1
     },
-    "icon": "⚒️"
+    "cost": 2
   },
   {
     "id": "craft_3_3",
@@ -2528,13 +3468,17 @@
       "craft_3_2",
       "craft_4_4"
     ],
-    "trainedSkillBonuses": {
-      "tailoring": 1
+    "name": "Angler",
+    "icon": "🎣",
+    "description": "+1 Fishing. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 3,
+      "cost": 1
     },
-    "description": "+1 Tailoring (if trained)",
-    "name": "Craft Star",
-    "cost": 1,
-    "icon": "⚒️"
+    "skillBonuses": {
+      "fishing": 1
+    },
+    "cost": 1
   },
   {
     "id": "craft_4_1",
@@ -2547,13 +3491,17 @@
       "craft_3_1",
       "craft_5_1"
     ],
-    "bonuses": {
-      "luck": 0.01
+    "name": "Alembic Hands",
+    "icon": "⚗️",
+    "description": "+1 Alchemy (if trained). Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 3,
+      "cost": 1
     },
-    "description": "+1% luck",
-    "name": "Craft Star",
-    "cost": 1,
-    "icon": "⚒️"
+    "trainedSkillBonuses": {
+      "alchemy": 1
+    },
+    "cost": 1
   },
   {
     "id": "craft_4_2",
@@ -2566,13 +3514,13 @@
       "craft_3_2",
       "craft_5_2"
     ],
-    "name": "Lucky Strike",
-    "cost": 2,
-    "description": "+3% luck",
+    "name": "Field Medic",
+    "icon": "🩺",
+    "description": "Its heals, bandages and potions heal 15% more.",
     "bonuses": {
-      "luck": 0.03
+      "healing": 0.15
     },
-    "icon": "⚒️"
+    "cost": 2
   },
   {
     "id": "ks_prospector",
@@ -2600,7 +3548,7 @@
       "fishing": 2,
       "skinning": 2
     },
-    "icon": "🌟"
+    "icon": "⛏️"
   },
   {
     "id": "craft_4_4",
@@ -2613,13 +3561,17 @@
       "craft_3_3",
       "craft_5_4"
     ],
-    "skillBonuses": {
-      "fishing": 1
+    "name": "Skinner's Edge",
+    "icon": "🔪",
+    "description": "+1 Skinning. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 3,
+      "cost": 1
     },
-    "description": "+1 Fishing",
-    "name": "Craft Star",
-    "cost": 1,
-    "icon": "⚒️"
+    "skillBonuses": {
+      "skinning": 1
+    },
+    "cost": 1
   },
   {
     "id": "craft_5_1",
@@ -2635,13 +3587,18 @@
       "ks_wayfarer",
       "road_5_4"
     ],
-    "bonuses": {
-      "luck": 0.01
+    "name": "Steady Stitch",
+    "icon": "🧵",
+    "description": "+1 Tailoring and Leatherworking (if trained). Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 3,
+      "cost": 1
     },
-    "description": "+1% luck",
-    "name": "Craft Star",
-    "cost": 1,
-    "icon": "⚒️"
+    "trainedSkillBonuses": {
+      "tailoring": 1,
+      "leatherworking": 1
+    },
+    "cost": 1
   },
   {
     "id": "craft_5_2",
@@ -2657,13 +3614,17 @@
       "craft_6_2",
       "craft_6_3"
     ],
-    "trainedSkillBonuses": {
-      "carpentry": 1
+    "name": "Forager's Eye",
+    "icon": "🫐",
+    "description": "+1 Foraging. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 3,
+      "cost": 1
     },
-    "description": "+1 Carpentry (if trained)",
-    "name": "Craft Star",
-    "cost": 1,
-    "icon": "⚒️"
+    "skillBonuses": {
+      "foraging": 1
+    },
+    "cost": 1
   },
   {
     "id": "craft_5_3",
@@ -2679,14 +3640,14 @@
       "craft_6_4",
       "ks_prospector"
     ],
-    "name": "Kitchen Witch",
-    "cost": 2,
-    "description": "+1 Alchemy and Cooking (if trained)",
-    "trainedSkillBonuses": {
-      "alchemy": 1,
-      "cooking": 1
+    "name": "Abundance",
+    "icon": "🌾",
+    "description": "Gathering: a 10% chance of one more; +2% luck.",
+    "gatherExtra": 0.1,
+    "bonuses": {
+      "luck": 0.02
     },
-    "icon": "⚒️"
+    "cost": 2
   },
   {
     "id": "craft_5_4",
@@ -2702,13 +3663,18 @@
       "fortune_5_1",
       "ks_treasure_seeker"
     ],
-    "trainedSkillBonuses": {
-      "carpentry": 1
+    "name": "Herb-Wise",
+    "icon": "🌿",
+    "description": "After any Explore: a 5% chance to find herbs. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 3,
+      "cost": 1
     },
-    "description": "+1 Carpentry (if trained)",
-    "name": "Craft Star",
-    "cost": 1,
-    "icon": "⚒️"
+    "onExplore": {
+      "chance": 0.05,
+      "table": "feat_herbs"
+    },
+    "cost": 1
   },
   {
     "id": "craft_6_1",
@@ -2722,13 +3688,17 @@
       "craft_6_2",
       "craft_7_1"
     ],
-    "bonuses": {
-      "luck": 0.01
+    "name": "Gem Eye",
+    "icon": "💎",
+    "description": "+1 Jewelcrafting (if trained). Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 3,
+      "cost": 1
     },
-    "description": "+1% luck",
-    "name": "Craft Star",
-    "cost": 1,
-    "icon": "⚒️"
+    "trainedSkillBonuses": {
+      "jewelcrafting": 1
+    },
+    "cost": 1
   },
   {
     "id": "craft_6_2",
@@ -2743,17 +3713,14 @@
       "craft_6_3",
       "ks_artisan"
     ],
-    "name": "Woodwise",
-    "cost": 2,
-    "description": "+1 Lumberjacking, Foraging and Carpentry",
-    "skillBonuses": {
-      "lumberjacking": 1,
-      "foraging": 1
+    "name": "Salvage Expert",
+    "icon": "🛠️",
+    "description": "After any Explore: a 10% chance to find salvage or gems.",
+    "onExplore": {
+      "chance": 0.1,
+      "table": "feat_salvage_rich"
     },
-    "trainedSkillBonuses": {
-      "carpentry": 1
-    },
-    "icon": "⚒️"
+    "cost": 2
   },
   {
     "id": "craft_6_3",
@@ -2769,13 +3736,17 @@
       "craft_6_4",
       "craft_7_3"
     ],
-    "skillBonuses": {
-      "mining": 1
+    "name": "Hearth Cook",
+    "icon": "🍲",
+    "description": "+1 Cooking (if trained). Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 3,
+      "cost": 1
     },
-    "description": "+1 Mining",
-    "name": "Craft Star",
-    "cost": 1,
-    "icon": "⚒️"
+    "trainedSkillBonuses": {
+      "cooking": 1
+    },
+    "cost": 1
   },
   {
     "id": "craft_6_4",
@@ -2790,14 +3761,14 @@
       "craft_6_5",
       "ks_field_alchemist"
     ],
-    "name": "Gem-Cutter",
-    "cost": 2,
-    "description": "+1 Jewelcrafting and Enchanting (if trained)",
-    "trainedSkillBonuses": {
-      "jewelcrafting": 1,
-      "enchanting": 1
+    "name": "Inventor",
+    "icon": "💡",
+    "description": "+3 INT and +3 DEX in Story Challenges.",
+    "challengeAttributes": {
+      "intelligence": 3,
+      "dexterity": 3
     },
-    "icon": "⚒️"
+    "cost": 2
   },
   {
     "id": "craft_6_5",
@@ -2811,13 +3782,17 @@
       "craft_6_4",
       "craft_7_5"
     ],
-    "bonuses": {
-      "luck": 0.01
+    "name": "Deft Fingers",
+    "icon": "🖐️",
+    "description": "+2 DEX in Story Challenges. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 3,
+      "cost": 1
     },
-    "description": "+1% luck",
-    "name": "Craft Star",
-    "cost": 1,
-    "icon": "⚒️"
+    "challengeAttributes": {
+      "dexterity": 2
+    },
+    "cost": 1
   },
   {
     "id": "craft_7_1",
@@ -2830,13 +3805,17 @@
       "craft_6_1",
       "ks_artisan"
     ],
-    "trainedSkillBonuses": {
-      "enchanting": 1
+    "name": "Carpenter's Rule",
+    "icon": "📐",
+    "description": "+1 Carpentry (if trained). Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 3,
+      "cost": 1
     },
-    "description": "+1 Enchanting (if trained)",
-    "name": "Craft Star",
-    "cost": 1,
-    "icon": "⚒️"
+    "trainedSkillBonuses": {
+      "carpentry": 1
+    },
+    "cost": 1
   },
   {
     "id": "ks_artisan",
@@ -2866,7 +3845,7 @@
       "cooking": 3,
       "enchanting": 3
     },
-    "icon": "🌟"
+    "icon": "🛠️"
   },
   {
     "id": "craft_7_3",
@@ -2880,13 +3859,17 @@
       "ks_artisan",
       "ks_field_alchemist"
     ],
-    "skillBonuses": {
-      "foraging": 1
+    "name": "Runic Hand",
+    "icon": "✒️",
+    "description": "+1 Enchanting (if trained). Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 3,
+      "cost": 1
     },
-    "description": "+1 Foraging",
-    "name": "Craft Star",
-    "cost": 1,
-    "icon": "⚒️"
+    "trainedSkillBonuses": {
+      "enchanting": 1
+    },
+    "cost": 1
   },
   {
     "id": "ks_field_alchemist",
@@ -2908,7 +3891,7 @@
       "healingAbsorption": 0.15,
       "spellPower": -0.1
     },
-    "icon": "🌟"
+    "icon": "⚗️"
   },
   {
     "id": "craft_7_5",
@@ -2921,13 +3904,17 @@
       "craft_6_5",
       "ks_field_alchemist"
     ],
-    "bonuses": {
-      "luck": 0.01
+    "name": "Prospector's Luck",
+    "icon": "🪙",
+    "description": "+2% luck (more loot rolls). Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 3,
+      "cost": 1
     },
-    "description": "+1% luck",
-    "name": "Craft Star",
-    "cost": 1,
-    "icon": "⚒️"
+    "bonuses": {
+      "luck": 0.02
+    },
+    "cost": 1
   },
   {
     "id": "fortune_1_1",
@@ -2942,15 +3929,18 @@
       "fortune_2_2",
       "origin"
     ],
-    "bonuses": {
-      "attributes": {
-        "charisma": 1
-      }
+    "name": "Lucky Find",
+    "icon": "🪙",
+    "description": "After any Explore: a 5% chance to find a coin purse. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 3,
+      "cost": 1
     },
-    "description": "+1 CHA",
-    "name": "Fortune Star",
-    "cost": 1,
-    "icon": "🍀"
+    "onExplore": {
+      "chance": 0.05,
+      "table": "coin_purse"
+    },
+    "cost": 1
   },
   {
     "id": "fortune_1_2",
@@ -2965,13 +3955,17 @@
       "fortune_2_3",
       "origin"
     ],
-    "bonuses": {
-      "xpGain": 0.01
+    "name": "Quick Learner",
+    "icon": "📖",
+    "description": "+2% XP. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 5,
+      "cost": 1
     },
-    "description": "+1% XP",
-    "name": "Fortune Star",
-    "cost": 1,
-    "icon": "🍀"
+    "bonuses": {
+      "xpGain": 0.02
+    },
+    "cost": 1
   },
   {
     "id": "fortune_2_1",
@@ -2985,13 +3979,17 @@
       "fortune_1_1",
       "fortune_3_1"
     ],
-    "bonuses": {
-      "luck": 0.01
+    "name": "Smooth Talker",
+    "icon": "🗣️",
+    "description": "+3 CHA in Story Challenges. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 3,
+      "cost": 1
     },
-    "description": "+1% luck",
-    "name": "Fortune Star",
-    "cost": 1,
-    "icon": "🍀"
+    "challengeAttributes": {
+      "charisma": 3
+    },
+    "cost": 1
   },
   {
     "id": "fortune_2_2",
@@ -3005,13 +4003,26 @@
       "fortune_1_2",
       "fortune_3_2"
     ],
-    "name": "Charmed Life",
-    "cost": 2,
-    "description": "+3% luck",
-    "bonuses": {
-      "luck": 0.03
-    },
-    "icon": "🍀"
+    "name": "Plunderer",
+    "icon": "💎",
+    "description": "Kills: a 50% chance to lift 2–6 gold.",
+    "procs": [
+      {
+        "name": "Plunderer",
+        "on": "kill",
+        "effects": [
+          {
+            "type": "stealGold",
+            "amount": [
+              2,
+              6
+            ]
+          }
+        ],
+        "chance": 0.5
+      }
+    ],
+    "cost": 2
   },
   {
     "id": "fortune_2_3",
@@ -3025,13 +4036,30 @@
       "fortune_3_3",
       "might_2_1"
     ],
-    "bonuses": {
-      "challengeEase": 1
+    "name": "Pickpocket",
+    "icon": "🤏",
+    "description": "Kills: a 20% chance to lift 1–4 gold. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 3,
+      "cost": 1
     },
-    "description": "−1 Story Challenge difficulty",
-    "name": "Fortune Star",
-    "cost": 1,
-    "icon": "🍀"
+    "procs": [
+      {
+        "name": "Pickpocket",
+        "on": "kill",
+        "effects": [
+          {
+            "type": "stealGold",
+            "amount": [
+              1,
+              4
+            ]
+          }
+        ],
+        "chance": 0.2
+      }
+    ],
+    "cost": 1
   },
   {
     "id": "fortune_3_1",
@@ -3045,13 +4073,17 @@
       "fortune_3_2",
       "fortune_4_1"
     ],
-    "bonuses": {
-      "xpGain": 0.01
+    "name": "Charmed",
+    "icon": "🍀",
+    "description": "+1% luck (more loot rolls). Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 5,
+      "cost": 1
     },
-    "description": "+1% XP",
-    "name": "Fortune Star",
-    "cost": 1,
-    "icon": "🍀"
+    "bonuses": {
+      "luck": 0.01
+    },
+    "cost": 1
   },
   {
     "id": "fortune_3_2",
@@ -3067,13 +4099,16 @@
       "fortune_4_2",
       "ks_silver_tongue"
     ],
-    "name": "Quick Study",
-    "cost": 2,
-    "description": "+3% XP",
-    "bonuses": {
-      "xpGain": 0.03
+    "name": "Silver Voice",
+    "icon": "🎤",
+    "description": "+4 CHA in Story Challenges and −1 Story Challenge difficulty.",
+    "challengeAttributes": {
+      "charisma": 4
     },
-    "icon": "🍀"
+    "bonuses": {
+      "challengeEase": 1
+    },
+    "cost": 2
   },
   {
     "id": "fortune_3_3",
@@ -3087,15 +4122,18 @@
       "fortune_3_2",
       "fortune_4_4"
     ],
-    "bonuses": {
-      "attributes": {
-        "charisma": 1
-      }
+    "name": "Treasure Nose",
+    "icon": "👃",
+    "description": "When an Explore counts twice: a 10% chance to find a cache. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 3,
+      "cost": 1
     },
-    "description": "+1 CHA",
-    "name": "Fortune Star",
-    "cost": 1,
-    "icon": "🍀"
+    "onDoubleExplore": {
+      "chance": 0.1,
+      "table": "feat_cache"
+    },
+    "cost": 1
   },
   {
     "id": "fortune_4_1",
@@ -3108,13 +4146,17 @@
       "fortune_3_1",
       "fortune_5_1"
     ],
-    "bonuses": {
-      "xpGain": 0.01
+    "name": "Bounty Seeker",
+    "icon": "💰",
+    "description": "+5% gold from bosses. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 3,
+      "cost": 1
     },
-    "description": "+1% XP",
-    "name": "Fortune Star",
-    "cost": 1,
-    "icon": "🍀"
+    "bonuses": {
+      "bossGold": 0.05
+    },
+    "cost": 1
   },
   {
     "id": "fortune_4_2",
@@ -3127,16 +4169,17 @@
       "fortune_3_2",
       "fortune_5_2"
     ],
-    "name": "Silver Voice",
-    "cost": 2,
-    "description": "+2 CHA, −1 Story Challenge difficulty",
-    "bonuses": {
-      "attributes": {
-        "charisma": 2
-      },
-      "challengeEase": 1
+    "name": "Charmed Life",
+    "icon": "🍀",
+    "description": "+4% luck (more loot rolls). Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 2,
+      "cost": 2
     },
-    "icon": "🍀"
+    "bonuses": {
+      "luck": 0.04
+    },
+    "cost": 2
   },
   {
     "id": "ks_silver_tongue",
@@ -3159,7 +4202,7 @@
       },
       "accuracy": -0.03
     },
-    "icon": "🌟"
+    "icon": "🗣️"
   },
   {
     "id": "fortune_4_4",
@@ -3172,13 +4215,17 @@
       "fortune_3_3",
       "fortune_5_4"
     ],
-    "bonuses": {
-      "luck": 0.01
+    "name": "Persuasive",
+    "icon": "💬",
+    "description": "−1 Story Challenge difficulty. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 3,
+      "cost": 1
     },
-    "description": "+1% luck",
-    "name": "Fortune Star",
-    "cost": 1,
-    "icon": "🍀"
+    "bonuses": {
+      "challengeEase": 1
+    },
+    "cost": 1
   },
   {
     "id": "fortune_5_1",
@@ -3194,13 +4241,28 @@
       "fortune_6_1",
       "ks_treasure_seeker"
     ],
-    "bonuses": {
-      "challengeEase": 1
+    "name": "Fortune Favours",
+    "icon": "🌟",
+    "description": "At the start of a battle: a 25% chance of +1 AP. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 3,
+      "cost": 1
     },
-    "description": "−1 Story Challenge difficulty",
-    "name": "Fortune Star",
-    "cost": 1,
-    "icon": "🍀"
+    "procs": [
+      {
+        "name": "Fortune Favours",
+        "on": "battleStart",
+        "effects": [
+          {
+            "type": "gainAp",
+            "amount": 1,
+            "target": "self"
+          }
+        ],
+        "chance": 0.25
+      }
+    ],
+    "cost": 1
   },
   {
     "id": "fortune_5_2",
@@ -3216,13 +4278,30 @@
       "fortune_6_2",
       "fortune_6_3"
     ],
-    "bonuses": {
-      "xpGain": 0.01
+    "name": "Lucky Strike",
+    "icon": "🎲",
+    "description": "Critical hits have a 30% chance to lift 2–5 gold. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 2,
+      "cost": 1
     },
-    "description": "+1% XP",
-    "name": "Fortune Star",
-    "cost": 1,
-    "icon": "🍀"
+    "procs": [
+      {
+        "name": "Lucky Strike",
+        "on": "crit",
+        "effects": [
+          {
+            "type": "stealGold",
+            "amount": [
+              2,
+              5
+            ]
+          }
+        ],
+        "chance": 0.3
+      }
+    ],
+    "cost": 1
   },
   {
     "id": "fortune_5_3",
@@ -3238,13 +4317,14 @@
       "fortune_6_4",
       "ks_silver_tongue"
     ],
-    "name": "Haggler",
-    "cost": 2,
-    "description": "3% off at the Adventurers' Guild",
-    "bonuses": {
-      "guildDiscount": 0.03
+    "name": "Jackpot",
+    "icon": "🎰",
+    "description": "When an Explore counts twice: a 20% chance to find a rich cache.",
+    "onDoubleExplore": {
+      "chance": 0.2,
+      "table": "feat_cache_rich"
     },
-    "icon": "🍀"
+    "cost": 2
   },
   {
     "id": "fortune_5_4",
@@ -3260,15 +4340,17 @@
       "ks_gambler",
       "might_5_1"
     ],
-    "bonuses": {
-      "attributes": {
-        "charisma": 1
-      }
+    "name": "Bargainer",
+    "icon": "🤝",
+    "description": "3% off at the Adventurers' Guild. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 3,
+      "cost": 1
     },
-    "description": "+1 CHA",
-    "name": "Fortune Star",
-    "cost": 1,
-    "icon": "🍀"
+    "bonuses": {
+      "guildDiscount": 0.03
+    },
+    "cost": 1
   },
   {
     "id": "fortune_6_1",
@@ -3282,13 +4364,28 @@
       "fortune_6_2",
       "fortune_7_1"
     ],
-    "bonuses": {
-      "xpGain": 0.01
+    "name": "Born Lucky",
+    "icon": "🐇",
+    "description": "When hit: a 10% chance to heal 2 HP. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 3,
+      "cost": 1
     },
-    "description": "+1% XP",
-    "name": "Fortune Star",
-    "cost": 1,
-    "icon": "🍀"
+    "procs": [
+      {
+        "name": "Born Lucky",
+        "on": "damaged",
+        "effects": [
+          {
+            "type": "heal",
+            "amount": 2,
+            "target": "self"
+          }
+        ],
+        "chance": 0.1
+      }
+    ],
+    "cost": 1
   },
   {
     "id": "fortune_6_2",
@@ -3303,13 +4400,17 @@
       "fortune_6_3",
       "ks_fortunes_favourite"
     ],
-    "name": "Bounty Hunter",
-    "cost": 2,
-    "description": "+5% gold from bosses",
-    "bonuses": {
-      "bossGold": 0.05
+    "name": "Quick Study",
+    "icon": "🧠",
+    "description": "+4% XP. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 2,
+      "cost": 2
     },
-    "icon": "🍀"
+    "bonuses": {
+      "xpGain": 0.04
+    },
+    "cost": 2
   },
   {
     "id": "fortune_6_3",
@@ -3325,13 +4426,30 @@
       "fortune_6_4",
       "fortune_7_3"
     ],
-    "bonuses": {
-      "luck": 0.01
+    "name": "Gilded Nerve",
+    "icon": "👑",
+    "description": "At the start of a battle: +1 CHA for each enemy in it, for the battle (CHA resists magic). Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 2,
+      "cost": 1
     },
-    "description": "+1% luck",
-    "name": "Fortune Star",
-    "cost": 1,
-    "icon": "🍀"
+    "procs": [
+      {
+        "name": "Gilded Nerve",
+        "on": "battleStart",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "feat_cha",
+            "stacks": 1,
+            "target": "self",
+            "perEnemy": true
+          }
+        ],
+        "perRank": "amount"
+      }
+    ],
+    "cost": 1
   },
   {
     "id": "fortune_6_4",
@@ -3346,14 +4464,23 @@
       "fortune_6_5",
       "ks_golden_touch"
     ],
-    "name": "Lucky Break",
-    "cost": 2,
-    "description": "+2% crit chance, +2% luck",
-    "bonuses": {
-      "critChance": 0.02,
-      "luck": 0.02
-    },
-    "icon": "🍀"
+    "name": "Rallying Charm",
+    "icon": "🎺",
+    "description": "At the start of a battle: the whole party gains +1 AP.",
+    "procs": [
+      {
+        "name": "Rallying Charm",
+        "on": "battleStart",
+        "effects": [
+          {
+            "type": "gainAp",
+            "amount": 1,
+            "target": "allies"
+          }
+        ]
+      }
+    ],
+    "cost": 2
   },
   {
     "id": "fortune_6_5",
@@ -3367,13 +4494,18 @@
       "fortune_6_4",
       "fortune_7_5"
     ],
-    "bonuses": {
-      "challengeEase": 1
+    "name": "Storyteller",
+    "icon": "🎻",
+    "description": "+2 CHA and +2 WIS in Story Challenges. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 2,
+      "cost": 1
     },
-    "description": "−1 Story Challenge difficulty",
-    "name": "Fortune Star",
-    "cost": 1,
-    "icon": "🍀"
+    "challengeAttributes": {
+      "charisma": 2,
+      "wisdom": 2
+    },
+    "cost": 1
   },
   {
     "id": "fortune_7_1",
@@ -3386,13 +4518,18 @@
       "fortune_6_1",
       "ks_fortunes_favourite"
     ],
-    "bonuses": {
-      "xpGain": 0.01
+    "name": "Prosperity",
+    "icon": "🏺",
+    "description": "+1% XP and +1% luck. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 5,
+      "cost": 1
     },
-    "description": "+1% XP",
-    "name": "Fortune Star",
-    "cost": 1,
-    "icon": "🍀"
+    "bonuses": {
+      "xpGain": 0.01,
+      "luck": 0.01
+    },
+    "cost": 1
   },
   {
     "id": "ks_fortunes_favourite",
@@ -3414,7 +4551,7 @@
       "critChance": 0.05,
       "critAvoidance": -0.05
     },
-    "icon": "🌟"
+    "icon": "🍀"
   },
   {
     "id": "fortune_7_3",
@@ -3428,15 +4565,29 @@
       "ks_fortunes_favourite",
       "ks_golden_touch"
     ],
-    "bonuses": {
-      "attributes": {
-        "charisma": 1
-      }
+    "name": "Good Omens",
+    "icon": "🐦",
+    "description": "At the start of a battle: the whole party gains +1 CHA for the battle. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 2,
+      "cost": 1
     },
-    "description": "+1 CHA",
-    "name": "Fortune Star",
-    "cost": 1,
-    "icon": "🍀"
+    "procs": [
+      {
+        "name": "Good Omens",
+        "on": "battleStart",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "feat_cha",
+            "stacks": 1,
+            "target": "allies"
+          }
+        ],
+        "perRank": "amount"
+      }
+    ],
+    "cost": 1
   },
   {
     "id": "ks_golden_touch",
@@ -3474,7 +4625,7 @@
         "chance": 0.5
       }
     ],
-    "icon": "🌟"
+    "icon": "👑"
   },
   {
     "id": "fortune_7_5",
@@ -3487,13 +4638,30 @@
       "fortune_6_5",
       "ks_golden_touch"
     ],
-    "bonuses": {
-      "xpGain": 0.01
+    "name": "Lady Luck's Kiss",
+    "icon": "💋",
+    "description": "Dodges have a 25% chance to lift 1–3 gold. Ranks: each rank gives the bonus again.",
+    "rank": {
+      "max": 2,
+      "cost": 1
     },
-    "description": "+1% XP",
-    "name": "Fortune Star",
-    "cost": 1,
-    "icon": "🍀"
+    "procs": [
+      {
+        "name": "Lady Luck's Kiss",
+        "on": "dodge",
+        "effects": [
+          {
+            "type": "stealGold",
+            "amount": [
+              1,
+              3
+            ]
+          }
+        ],
+        "chance": 0.25
+      }
+    ],
+    "cost": 1
   },
   {
     "id": "ks_juggernaut",
@@ -3508,7 +4676,7 @@
     "x": 196.9,
     "y": -341.0,
     "cost": 6,
-    "icon": "🌟",
+    "icon": "🦏",
     "links": [
       "guard_5_1",
       "might_5_4"
@@ -3539,7 +4707,7 @@
     "x": 393.7,
     "y": 0.0,
     "cost": 6,
-    "icon": "🌟",
+    "icon": "🌅",
     "links": [
       "arcana_5_1",
       "guard_5_4"
@@ -3580,7 +4748,7 @@
     "x": 196.9,
     "y": 341.0,
     "cost": 6,
-    "icon": "🌟",
+    "icon": "✨",
     "links": [
       "arcana_5_4",
       "road_5_1"
@@ -3620,7 +4788,7 @@
     "x": -196.8,
     "y": 341.0,
     "cost": 6,
-    "icon": "🌟",
+    "icon": "🎒",
     "links": [
       "craft_5_1",
       "road_5_4"
@@ -3646,7 +4814,7 @@
     "x": -393.7,
     "y": 0.0,
     "cost": 6,
-    "icon": "🌟",
+    "icon": "💰",
     "links": [
       "craft_5_4",
       "fortune_5_1"
@@ -3678,7 +4846,7 @@
     "x": -196.9,
     "y": -341.0,
     "cost": 6,
-    "icon": "🌟",
+    "icon": "🎲",
     "links": [
       "fortune_5_4",
       "might_5_1"

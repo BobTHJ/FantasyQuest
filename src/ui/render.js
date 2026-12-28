@@ -53,7 +53,7 @@ import { xpProgress } from '../engine/combat/experience.js';
 import { createEditor } from '../admin/editor.js';
 import { contentBrowser } from '../admin/browser.js';
 import { withTitle } from '../engine/titles.js';
-import { dimCost, dimError, lightError, litStars, starRegions } from '../engine/feats.js';
+import { dimCost, dimError, lightError, litStars, rankCost, rankError, rankMax, starRank, starRegions } from '../engine/feats.js';
 import { closesAt, HOUSE_CUT, minBid, sellerShare, auctionables, goldOf, MAX_LISTINGS } from '../engine/auction.js';
 import { createAuctionClient } from '../engine/auctionClient.js';
 import { applyModifiers, MODIFIER_CHANCE, SECOND_MODIFIER_CHANCE, SHOP_MODIFIER_CHANCE } from '../engine/gearModifiers.js';
@@ -2054,11 +2054,15 @@ function featsTab(g, edit) {
     const isLit = lit.has(s.id); const can = !isLit && !lightError(db, pc, s.id); const c = color(s);
     const cls = `feat-star ${s.kind}${isLit ? ' lit' : can ? ' can' : ''}${onPath.has(s.id) ? ' path' : ''}${sel?.id === s.id ? ' sel' : ''}`;
     const pick = () => { featSel = s.id; refreshView(); };
-    const title = sv('title', {}, `${s.name}${s.kind === 'origin' ? '' : ` · ${s.cost} pt${s.cost === 1 ? '' : 's'}`}: ${s.description ?? ''}`);
+    const rk = isLit && rankMax(s) > 1 ? ` · rank ${starRank(db, pc, s.id)}/${rankMax(s)}` : '';
+    const title = sv('title', {}, `${s.icon ?? ''} ${s.name}${s.kind === 'origin' ? '' : ` · ${s.cost} pt${s.cost === 1 ? '' : 's'}`}${rk}\n${s.description ?? ''}`);
     if (s.kind === 'keystone') {
       const r = 13;
-      return sv('path', { d: `M${s.x} ${s.y - r}L${s.x + r} ${s.y}L${s.x} ${s.y + r}L${s.x - r} ${s.y}Z`, class: cls, style: `--c: ${c}`, onclick: pick }, title);
+      return sv('g', { onclick: pick, class: 'feat-star-g' }, sv('path', { d: `M${s.x} ${s.y - r}L${s.x + r} ${s.y}L${s.x} ${s.y + r}L${s.x - r} ${s.y}Z`, class: cls, style: `--c: ${c}` }, title),
+        sv('text', { x: s.x, y: s.y + 5, 'text-anchor': 'middle', class: 'feat-star-icon' }, s.icon ?? ''));
     }
+    if (s.kind === 'notable') return sv('g', { onclick: pick, class: 'feat-star-g' }, sv('circle', { cx: s.x, cy: s.y, r: 9, class: cls, style: `--c: ${c}` }, title),
+      sv('text', { x: s.x, y: s.y + 4, 'text-anchor': 'middle', class: 'feat-star-icon small' }, s.icon ?? ''));
     return sv('circle', { cx: s.x, cy: s.y, r: s.kind === 'origin' ? 12 : s.kind === 'notable' ? 8 : 5, class: cls, style: `--c: ${c}`, onclick: pick }, title);
   };
   const regionLabels = Object.keys(THEMES).map((r, i) => {
@@ -2076,11 +2080,13 @@ function featsTab(g, edit) {
     const dimErr = isLit && sel.id !== 'origin' ? dimError(db, state, pc, sel.id) : null;
     panel = el('div', { class: 'feat-panel', style: `border-color: ${color(sel)}` },
       el('div', { class: 'talent-head' }, el('span', { class: 'talent-icon', 'aria-hidden': 'true' }, sel.icon ?? '⭐'), el('b', {}, sel.name),
-        sel.kind !== 'origin' && el('span', { class: 'muted small-text' }, ` ${sel.kind === 'keystone' ? 'Keystone' : sel.kind === 'notable' ? 'Notable star' : 'Star'} · ${starRegions(sel).map((r) => THEMES[r]?.label).join(' / ')} · ring ${sel.ring}`),
+        sel.kind !== 'origin' && el('span', { class: 'muted small-text' }, ` ${sel.kind === 'keystone' ? 'Keystone' : sel.kind === 'notable' ? 'Notable feat' : 'Feat'} · ${starRegions(sel).map((r) => THEMES[r]?.label).join(' / ')} · ring ${sel.ring}`),
         sel.kind !== 'origin' && el('span', { class: 'talent-cost' }, `${sel.cost} pt${sel.cost === 1 ? '' : 's'}`)),
       el('div', {}, sel.description ?? ''),
-      isLit ? el('div', { class: 'talent-controls' }, el('span', { class: 'log-reward' }, '✔ Lit '),
-        sel.id !== 'origin' && el('button', { class: 'small', disabled: busy || Boolean(dimErr) || null, title: dimErr ?? '', onclick: () => act(() => g.dimStar(sel.id)) }, `Dim (${dimCost(db, sel.id)} gold)`),
+      !isLit && rankMax(sel) > 1 && el('div', { class: 'muted small-text' }, `Levels up: up to rank ${rankMax(sel)}, ${rankCost(sel)} point${rankCost(sel) === 1 ? '' : 's'} a rank once lit.`),
+      isLit ? el('div', { class: 'talent-controls' }, el('span', { class: 'log-reward' }, rankMax(sel) > 1 ? `✔ Lit · rank ${starRank(db, pc, sel.id)} of ${rankMax(sel)} ` : '✔ Lit '),
+        rankMax(sel) > 1 && starRank(db, pc, sel.id) < rankMax(sel) && el('button', { class: 'small primary', disabled: busy || Boolean(rankError(db, pc, sel.id)) || null, title: rankError(db, pc, sel.id) ?? '', onclick: () => act(() => g.rankUpStar(sel.id)) }, `Raise to rank ${starRank(db, pc, sel.id) + 1} (${rankCost(sel)} pt${rankCost(sel) === 1 ? '' : 's'})`), ' ',
+        sel.id !== 'origin' && el('button', { class: 'small', disabled: busy || Boolean(dimErr) || null, title: dimErr ?? '', onclick: () => act(() => g.dimStar(sel.id)) }, `${starRank(db, pc, sel.id) > 1 ? 'Lower a rank' : 'Dim'} (${dimCost(db, sel.id)} gold)`),
         dimErr && sel.id !== 'origin' && el('span', { class: 'muted small-text' }, ` ${dimErr}`))
         : el('div', { class: 'talent-controls' },
           el('button', { class: 'small primary', disabled: busy || Boolean(err) || null, onclick: () => act(() => g.lightStar(sel.id)) }, `Light it (${sel.cost} pt${sel.cost === 1 ? '' : 's'})`),
@@ -2090,7 +2096,7 @@ function featsTab(g, edit) {
   }
   const litList = litStars(db, pc).map((id) => stars[id]);
   return el('div', { class: 'sheet feats' },
-    el('p', { class: 'muted small-text' }, `Feats are this character's own. Each level gives a feat point for any star; classes give a point for their region every 3 class levels (a class with two regions alternates), and rare Star-Charts give one more. A star can be lit when it touches a lit star. Keystones, at ring 4, between the regions and at the edge, change how a character fights${busy ? ' (not during a battle)' : ''}.`),
+    el('p', { class: 'muted small-text' }, `Feats are this character's own. Each level gives a feat point for any star; classes give a point for their region every 3 class levels (a class with two regions alternates), and rare Star-Charts give one more. A star can be lit when it touches a lit star, and many feats level up: spend more points on a lit one to gain its bonus again. Keystones, at ring 4, between the regions and at the edge, change how a character fights${busy ? ' (not during a battle)' : ''}.`),
     el('div', { class: 'feat-points' },
       el('span', { class: 'feat-region-chip' }, '✨ Any star ', el('b', {}, String(info.left.generic)), el('span', { class: 'muted' }, ` / ${info.earned.generic}`)),
       Object.keys(THEMES).map(regionChip)),
@@ -2100,7 +2106,7 @@ function featsTab(g, edit) {
     el('div', { class: 'feat-map-wrap' }, map),
     panel,
     el('h3', {}, `Lit stars (${litList.length})`),
-    litList.length ? el('ul', { class: 'small-text feat-lit-list' }, litList.map((s) => el('li', {}, el('button', { class: 'link', onclick: () => { featSel = s.id; refreshView(); } }, `${s.icon ?? ''} ${s.name}`), ` — ${s.description}`)))
+    litList.length ? el('ul', { class: 'small-text feat-lit-list' }, litList.map((s) => el('li', {}, el('button', { class: 'link', onclick: () => { featSel = s.id; refreshView(); } }, `${s.icon ?? ''} ${s.name}${rankMax(s) > 1 ? ` ${starRank(db, pc, s.id)}/${rankMax(s)}` : ''}`), ` — ${s.description}`)))
       : el('p', { class: 'muted small-text' }, 'None yet: start next to the Origin, in the middle.'),
     litList.length > 0 && el('button', { class: 'small', disabled: busy || null, onclick: () => { if (confirm(`Dim every star${info.resetCost ? ` for ${info.resetCost} gold` : ' (free, this once)'}?`)) act(() => g.resetFeats()); } },
       `Reset all${info.resetCost ? ` (${info.resetCost} gold)` : ' (free once)'}`));

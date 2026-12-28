@@ -66,6 +66,7 @@ import { creatureSheet, derive, rankOf } from './combat/rules.js';
 import { monsterList } from './encounters.js';
 import { random } from './rng.js';
 import { record } from './records.js';
+import { featSum } from './feats.js';
 import { deadMembers, partyMembers } from './party.js';
 import { playerSheet } from './gear.js';
 import { isGranted, removeBuff } from './buffs.js';
@@ -126,7 +127,7 @@ export function skillLevel(db, pc, skillId) {
   const add = (src) => Number(src?.skillBonuses?.[skillId] ?? 0) + (trained ? Number(src?.trainedSkillBonuses?.[skillId] ?? 0) : 0);
   for (const id of Object.values(pc?.equipment ?? {})) gear += add(db.items?.[id]);
   for (const t of pc?.talents ?? []) gear += add(db.talents?.[t]); // party talents
-  for (const id of pc?.feats?.lit ?? []) gear += add(db.feats?.[id]); // the character's own feats
+  for (const id of pc?.feats?.lit ?? []) gear += add(db.feats?.[id]) * Math.max(1, Number(pc.feats.ranks?.[id] ?? 1)); // the character's own feats (×rank)
   for (const { tier } of activeSetTiers(db, pc)) gear += add(tier); // gear sets
   gear += add(db.races?.[pc?.race]); // a race's knack (Deep Gnomes: Mining and Jewelcrafting)
   return { learned, classes, gear, buff, total: Math.max(0, base + gear + buff) };
@@ -251,6 +252,8 @@ export function gather(ctx, pc, key) {
     if (more.length) { ctx.log(`🔆 In the lamplight ${pc.name} spots more.`, 'reward'); drops.push(...more); }
   }
   noteLuck(ctx, drops.lucky, pc === state.player ? null : pc.name);
+  const extraFind = featSum(db, pc, 'gatherExtra'); // feats: a chance of one more
+  if (drops.length && extraFind > 0 && Math.random() < extraFind) { drops.push({ ...drops[0], count: 1 }); ctx.log(`✨ ${pc.name}'s knack turns up one more.`, 'reward'); }
   if (drops.length) giveDrops(ctx, drops);
   else ctx.log(`${pc.name} finds nothing useful this time.`, 'system');
   if (option.point.effects?.length) applyEffects(ctx, option.point.effects); // e.g. count fellings (Grimbark)

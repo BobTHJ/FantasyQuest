@@ -1329,7 +1329,12 @@ export function validate(db, { onRef = null } = {}) {
         else if (!(stars[l].links ?? []).includes(s.id)) errors.push(`${at}: links to "${l}", which doesn't link back`);
       }
       for (const sk of Object.keys({ ...(s.skillBonuses ?? {}), ...(s.trainedSkillBonuses ?? {}) })) ref(`${at} › skillBonuses`, 'skills', sk);
+      for (const p of s.procs ?? []) for (const e of p.effects ?? []) if (e.buff) ref(`${at} › procs`, 'buffs', e.buff);
+      for (const k of ['onExplore', 'onDoubleExplore']) if (s[k]) ref(`${at} › ${k}`, 'lootTables', s[k].table);
+      for (const a of Object.keys(s.challengeAttributes ?? {})) if (!ATTRIBUTES[a]) errors.push(`${at}: unknown attribute "${a}" in challengeAttributes`);
+      if (s.rank && !(Number(s.rank.max) >= 2)) errors.push(`${at}: "rank.max" should be 2 or more`);
     }
+    { const names = Object.values(stars).map((x) => x.name); for (const n of new Set(names.filter((x, i) => names.indexOf(x) !== i))) warnings.push(`feats: more than one star is named "${n}"`); }
     if (stars.origin) {
       const seen = new Set(['origin']); const stack = ['origin'];
       while (stack.length) for (const n of stars[stack.pop()]?.links ?? []) if (stars[n] && !seen.has(n)) { seen.add(n); stack.push(n); }

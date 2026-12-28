@@ -217,7 +217,7 @@ export const PROC_EFFECTS = {
     },
   },
   addBuff: {
-    about: 'adds stacks of a buff/debuff: "buff", "stacks" (default target: self)',
+    about: 'adds stacks of a buff/debuff: "buff", "stacks", "perEnemy" (stacks × living enemies) (default target: self)',
     apply(ctx, battle, owner, other, e) {
       const who = pick(e, owner, other, 'self');
       if (!who || who.hp <= 0) return;
@@ -226,7 +226,10 @@ export const PROC_EFFECTS = {
         ctx.log(`${TheName(who)} ${verb(who, 'resist', 'resists')} ${def?.name ?? e.buff}!`, 'resist');
         return;
       }
-      const r = addBuff(ctx.db, (who.buffs ??= []), e.buff, Math.max(1, Number(e.stacks ?? 1)));
+      // "perEnemy": true → stacks × the living enemies of the owner (feats: "+1 STR for each enemy")
+      const foes = e.perEnemy ? battle.combatants.filter((c) => c.side !== owner.side && c.hp > 0 && !c.fled).length : 1;
+      if (!foes) return;
+      const r = addBuff(ctx.db, (who.buffs ??= []), e.buff, Math.max(1, Number(e.stacks ?? 1) * foes));
       if (!r.stacks) return;
       refreshCombatant(ctx.db, who);
       const name = ctx.db.buffs?.[e.buff]?.name ?? e.buff;
