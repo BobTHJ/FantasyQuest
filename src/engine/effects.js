@@ -25,7 +25,7 @@ import { gainCompanion, companionLeaves, gainPet, homeLocation, leaderOf, partyM
 import { recordMeal } from './foods.js';
 import { noteDroppedGear } from './gearModifiers.js';
 import { noteGot } from './ripening.js';
-import { acceptQuest, advanceQuest, failQuest } from './quests.js';
+import { acceptQuest, advanceQuest, endEscort, failQuest } from './quests.js';
 import { checkAll, itemMatches } from './conditions.js';
 import { accrueTime, dayKey, spendTu } from './time.js';
 import { setZoneState as setZoneStateNow, routeClosed, setZoneStateHooks } from './zoneStates.js';
@@ -655,6 +655,12 @@ export const effectTypes = {
     apply: (ctx, e) => { advanceQuest(ctx.db, ctx.state, e.quest, e.goal ?? null, e.amount ?? 1); },
     refs: (e) => [['quests', e.quest]],
   },
+  // Someone else takes over an escort: { "type": "endEscort", "quest": "ew_archmage_escort", "npc"?: "archmage_quist",
+  // "text"?: "…" }. The quest's escort goals for that NPC count as done and the NPC leaves the party (quests.js endEscort).
+  endEscort: {
+    apply: (ctx, e) => { endEscort(ctx, e.quest, e.npc ?? null, e.text ?? null); },
+    refs: (e) => [['quests', e.quest], ...(e.npc ? [['npcs', e.npc]] : [])],
+  },
   // Take on a quest straight away (no NPC needed): { "type": "startQuest", "quest": "lost_woodcutter" }
   // Fail an active quest (a mystery solved the other way, a bargain broken): { "type": "failQuest", "quest", "reason"? }
   failQuest: {
@@ -753,6 +759,7 @@ export function describeEffects(db, effects = [], { state = null, quest = false 
       case 'factionStat': { const d = statDef(db, e.faction, e.stat); out.push({ text: e.set != null ? `${d?.name ?? e.stat} with ${label(db.factions?.[e.faction], e.faction)} set to ${e.set}` : `${Number(e.amount) >= 0 ? '+' : ''}${e.amount} ${d?.name ?? e.stat} with ${label(db.factions?.[e.faction], e.faction)}`, tone: Number(e.amount) > 0 ? 'bad' : 'good', icon: { kind: 'factions', id: e.faction } }); break; }
       case 'setReputation': out.push({ text: `${label(db.factions?.[e.faction], e.faction)} reputation ${e.onlyIfHigher ? 'drops to' : 'set to'} ${e.value}`, tone: 'bad', icon: { kind: 'factions', id: e.faction } }); break;
       case 'convertItems': out.push({ text: `${label(db.items?.[e.from], e.from)} → ${label(db.items?.[e.to], e.to)}${e.max ? ` (up to ${e.max})` : ''}`, icon: { kind: 'items', id: e.to } }); break;
+      case 'endEscort': out.push({ text: `${label(db.npcs?.[e.npc], 'The escort')} is taken safely home`, icon: { kind: 'quests', id: e.quest } }); break;
       case 'questProgress': out.push({ text: `Advances ${label(db.quests?.[e.quest], e.quest)}`, icon: { kind: 'quests', id: e.quest } }); break;
       case 'startQuest': out.push({ text: `New quest: ${label(db.quests?.[e.quest], e.quest)}`, icon: { kind: 'quests', id: e.quest } }); break;
       case 'travel': out.push({ text: `Go to ${label(db.locations?.[e.location], e.location)}`, icon: { kind: 'locations', id: e.location } }); break;

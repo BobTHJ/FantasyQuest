@@ -483,6 +483,24 @@ export function checkEscorts(ctx) {
   });
 }
 
+/**
+ * An escort handed over early ({ "type": "endEscort", "quest", "npc", "text"? }): someone else takes the NPC on (a GLC
+ * crew sees the Archmage home). Their escort goals in that quest count as done and they leave the party, so nothing
+ * that happens afterwards can fail the quest.
+ */
+export function endEscort(ctx, questId, npcId, message) {
+  const { db, state } = ctx;
+  const q = state.quests?.[questId];
+  const quest = db.quests?.[questId];
+  if (!q || q.status !== 'active' || !quest) return;
+  (quest.goals ?? []).forEach((g, i) => { if (g.type === 'escort' && (!npcId || g.npc === npcId)) q.progress[i] = 1; });
+  for (const g of quest.goals ?? []) {
+    if (g.type === 'escort' && (!npcId || g.npc === npcId) && !stillEscorted(db, state, g.npc)) {
+      dropFollower(ctx, g.npc, message ?? `${label(db.npcs?.[g.npc], g.npc)} leaves the party in safe hands.`);
+    }
+  }
+}
+
 /** Is the NPC still needed by an unfinished escort goal? */
 function stillEscorted(db, state, npcId) {
   let needed = false;
@@ -526,4 +544,22 @@ export function noteProgress(ctx) {
     }
     q.ready = ready;
   }
+}
+
+/**
+ * Save repairs for quests whose content changed so they can no longer fail late. The Archmage's Escort used to need
+ * the party to walk Quist home after the counterspell, and failed if she fell on the way; now a GLC crew takes her
+ * once the Verge is open. A save where the Verge is open but the quest failed (or is still waiting on the walk home)
+ * gets it back, ready to turn in at the GLC office.
+ */
+export function repairQuests(db, state) {
+  const id = 'ew_archmage_escort';
+  const quest = db.quests?.[id];
+  const q = state.quests?.[id];
+  if (!quest || !q || !state.flags?.ew_elderwild_open) return;
+  if (q.status !== 'failed' && !(q.status === 'active' && (quest.goals ?? []).some((g, i) => (q.progress?.[i] ?? 0) < goalTarget(g)))) return;
+  state.quests[id] = { ...q, status: 'active', progress: (quest.goals ?? []).map((g) => goalTarget(g)), ready: true };
+  delete state.quests[id].seen;
+  const f = state.party?.followers ?? [];
+  if (f.includes('archmage_quist')) { state.party.followers = f.filter((x) => x !== 'archmage_quist'); delete state.party.followerHp?.archmage_quist; }
 }
