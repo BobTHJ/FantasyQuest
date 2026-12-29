@@ -197,16 +197,17 @@ for (const f of ['radiant_order', 'azure_conclave', 'gilded_chamber']) {
   { // "No change" slots, and saving again after changes
     const neck = layout.find((x) => x.type === 'neck').id;
     const amulet = pc.equipment[neck];
-    ok(!g.setLoadoutNoChange('Full kit', [head]), 'mark the head slot No change');
+    ok(!g.resaveLoadout('gear', 'Full kit', [head]), 're-save with the head slot unticked');
     g.unequipSlot(head); g.unequipSlot(neck);
     g.equipLoadout('Full kit');
-    ok(!pc.equipment[head] && pc.equipment[neck] === amulet, `No change: the head stays bare; the neck piece comes back (${pc.equipment[head]})`);
+    ok(!pc.equipment[head] && pc.equipment[neck] === amulet, `unticked: the head stays bare; the neck piece comes back (${pc.equipment[head]})`);
     g.equipItem(hat, head);
     const before = pc.gearLoadouts.find((x) => x.name === 'Full kit').slots[neck];
     g.unequipSlot(neck);
-    ok(!g.resaveLoadout('gear', 'Full kit'), 're-save from the gear worn now');
+    ok(!g.resaveLoadout('gear', 'Full kit'), 're-save from the gear worn now (boxes as they were)');
+    ok(!g.saveLoadout('gear', 'Hatless', [head]) && !pc.gearLoadouts.find((x) => x.name === 'Hatless').slots[head], 'a new loadout leaves unticked slots out');
     const lo = pc.gearLoadouts.find((x) => x.name === 'Full kit');
-    ok(before && !lo.slots[neck] && !lo.slots[head] && lo.keep.includes(head), `re-saved: the bare neck is out of it, the head is still No change (${JSON.stringify(lo.keep)})`);
+    ok(before && !lo.slots[neck] && !lo.slots[head] && lo.keep.includes(head), `re-saved: the bare neck is out of it, the head still left out (${JSON.stringify(lo.keep)})`);
     g.equipItem(amulet, neck);
   }
   const del = g.removeLoadout('gear', 'Full kit');

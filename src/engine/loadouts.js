@@ -3,8 +3,9 @@
 // ============================================================================
 //
 // GEAR LOADOUTS: pc.gearLoadouts = [{ name, slots: { slotId: pieceId }, keep: [slotId] }]: a character's equipment saved
-// under a name. Slots in "keep" are "No change": equipping the loadout leaves whatever is there (so are slots it has
-// nothing saved for). A loadout can be edited (which slots are No change) and saved again from the gear worn now.
+// under a name. The Equipment tab has an "Include slot in loadout" box on each slot; the unticked ones are saved in
+// "keep" and left out: equipping the loadout leaves whatever is in them (so are slots it has nothing saved for).
+// Re-saving a loadout saves the gear worn now with the boxes as they are.
 // Equipping one (game.js equipLoadout) puts each saved piece back in its slot: from the pack, or taken off another PC or
 // pet who's wearing it (not companions' own bound gear). Pieces that are gone (sold, broken up, bound to someone) are
 // reported as missing; slots the loadout left empty are left as they are.
@@ -74,12 +75,19 @@ function saveTo(list, name, entry) {
   return { error: null, name: n };
 }
 
-/** Save what the character wears now. Returns an error message or null. */
-export function saveGearLoadout(db, state, pc, name) {
+/** The worn gear in the included slots (not in `keep`), and the keep list to store. */
+function gearToSave(pc, keep) {
+  const off = new Set((keep ?? []).map(String));
+  const slots = Object.fromEntries(Object.entries(pc.equipment ?? {}).filter(([slot, id]) => id && !off.has(slot)));
+  return { slots, ...(off.size ? { keep: [...off] } : {}) };
+}
+
+/** Save what the character wears now (leaving out the slots in `keep`). Returns an error message or null. */
+export function saveGearLoadout(db, state, pc, name, keep = []) {
   if (!state.unlocks?.gearLoadouts) return `Gear loadouts open up once a character has something in ${GEAR_LOADOUT_SLOTS} slots.`;
-  const slots = Object.fromEntries(Object.entries(pc.equipment ?? {}).filter(([, id]) => id));
-  if (!Object.keys(slots).length) return 'Nothing is equipped to save.';
-  return saveTo((pc.gearLoadouts ??= []), name, { slots }).error;
+  const entry = gearToSave(pc, keep);
+  if (!Object.keys(entry.slots).length) return 'Nothing is equipped in the included slots.';
+  return saveTo((pc.gearLoadouts ??= []), name, entry).error;
 }
 
 /** Save the character's current deck. Returns an error message or null. */
@@ -97,23 +105,14 @@ export function loadoutsWith(state, pieceId) {
   return out;
 }
 
-/** Mark a loadout's slots as "No change" (keep: [slotIds]). Returns an error message or null. */
-export function setLoadoutKeep(pc, name, keep) {
+/** Save a loadout again from the gear worn now; `keep` = the slots left out (default: as it was). */
+export function resaveGearLoadout(db, state, pc, name, keep = null) {
   const lo = (pc.gearLoadouts ?? []).find((x) => x.name === name);
   if (!lo) return 'No loadout by that name.';
-  lo.keep = [...new Set((keep ?? []).map(String))];
-  if (!lo.keep.length) delete lo.keep;
-  return null;
-}
-
-/** Save a loadout again from the gear worn now, keeping its "No change" slots. Returns an error message or null. */
-export function resaveGearLoadout(db, state, pc, name) {
-  const lo = (pc.gearLoadouts ?? []).find((x) => x.name === name);
-  if (!lo) return 'No loadout by that name.';
-  const keep = new Set(lo.keep ?? []);
-  const slots = Object.fromEntries(Object.entries(pc.equipment ?? {}).filter(([slot, id]) => id && !keep.has(slot)));
-  if (!Object.keys(slots).length) return 'Nothing is equipped to save.';
-  lo.slots = slots;
+  const entry = gearToSave(pc, keep ?? lo.keep ?? []);
+  if (!Object.keys(entry.slots).length) return 'Nothing is equipped in the included slots.';
+  lo.slots = entry.slots;
+  if (entry.keep) lo.keep = entry.keep; else delete lo.keep;
   return null;
 }
 
