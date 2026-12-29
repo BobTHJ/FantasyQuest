@@ -2516,11 +2516,14 @@ and masterwork raise a piece's level.
 level 1, Kedric and Saltreach 2, the Elderwild 3, Boar's Teeth, Hellscar and the Steppe 4, the Underdeep 5. Global tables
 can hold gear of any level. How often each rarity turns up:
 - Common and Uncommon: the usual drops and shop stock.
-- Rare: infrequent. Up to 5% from a regular monster's own drop, 2% from global, mob-type and race tables, 5% from a zone's table.
-- Epic: very rare zone drops (1%), global 0.5%, or uncommonly from bosses (15–20%).
-- Legendary: the hardest fights and tasks in a zone (final bosses, achievement-gated shops), or 0.1–0.2% drops.
-In content terms: a monster's "_drop" call for a Rare is `"chance": 0.05`; a boss trophy call for
-an Epic is `"chance": 0.15`.
+- Rare: infrequent at shops and drops.
+- Epic: very rare zone drops, or uncommonly from bosses (15–20%). Epic gear and patterns can be sold only behind difficult
+  tasks (Close Ally or Champion with a faction, a major quest chain), and sparingly.
+- Legendary: the hardest fights and tasks in a zone, or extremely rare drops.
+In zone and global loot tables each rarity step is about 5× rarer as a random drop than the one below. Each zone's
+`*_finds_gear` table is weighted so the whole zone table (shared common/uncommon tables included) follows that; the
+global tables (`rare_treasures`, `elemental_sets`, `set_pieces_*`) are tuned together, per kill.
+A monster's own "_drop" call for a Rare is `"chance": 0.05`; a boss trophy call for an Epic is `"chance": 0.15`.
 
 **Material** (`"material"` on gear: metal, leather, wood, bone, cloth, or none for jewelry and trinkets):
 - Encumbrance = load level × the material's weight (metal 1, leather/wood/bone 0.6, cloth 0.3, none 0.2). The **load level**
