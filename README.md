@@ -3099,7 +3099,7 @@ Any item can have a **Use** ability:
 
   | `"to"` | Where | Item |
   |---|---|---|
-  | `home` | the party's Home | **Potion of Recall** (uncommon, 40 g: Aurelie Vance, Old Mother Hubb, Hearthmother Ulla) |
+  | `home` | the party's Home | **Potion of Recall** (uncommon, 40 g: Aurelie Vance, Old Mother Hubb, Hearthmother Ulla; and 1 in 50 humanoid enemies drop one: the humanoid mob type's `extraLoot`) |
   | `home`, in battle | escapes the fight to Home; everyone gets **Exhausted** (−2 STR/AGI/DEX/CON, 2 h). Not vs a boss or in a challenge (the scroll isn't spent) | **Scroll of Homecoming** (uncommon, 60 g, 6 AP: Aurelie, Hubb, Ulla) |
   | `bound` (`key`, `bindText`) | first use binds to the place (`state.boundPlaces`), later uses go back; the Equipment tab shows where | **Iuor's Pocketwatch** (rare trinket, curious trinkets; once a game day, 1 TU) |
   | `sanctuary` | the last Sanctuary visited (`state.lastSanctuary`) | **Waystone Shard** (uncommon, 25 g: Aurelie, Hannelore, Tibbs) |
