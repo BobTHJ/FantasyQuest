@@ -2506,11 +2506,21 @@ Engine change: a delivery whose effects start an encounter now starts it right a
 ## Gear level, material, encumbrance and arcana
 
 Every piece of gear has a **level**, worked out from what it gives (`src/engine/gearLevel.js`): each stat bonus, its attack, procs
-(chance × what they do), cards, stances and granted buffs add points. Level = points ÷ (3 × rarity factor), rounded up: each
-rarity step doubles the points allowed per level (Common 1, Uncommon 2, Rare 4…), so a level 1 Uncommon piece gives twice
-what a level 1 Common one does. Starting gear is about level 1–10; mid-to-late game gear should reach 100–300. Level is
+(chance × what they do), cards, stances and granted buffs add points. Level = points ÷ (3 × rarity factor), rounded up. The
+rarity factor is triangular: Common 1, Uncommon 2, Rare 3, Epic 6, Legendary 10, Mythical 15 (`RARITY_FACTORS`), so a level 1
+Uncommon piece gives twice what a level 1 Common one does, and a level 1 Legendary ten times. Starting gear is about level 1–10; mid-to-late game gear should reach 100–300. Level is
 information only: it's shown on the gear and sets its encumbrance, with no level needed to equip it. Gear modifiers, gems
 and masterwork raise a piece's level.
+
+**Zone gear** sits at about a quarter of the zone's level: round(zone level ÷ 4), at least 1. Greenwood and Isaborne gear is
+level 1, Kedric and Saltreach 2, the Elderwild 3, Boar's Teeth, Hellscar and the Steppe 4, the Underdeep 5. Global tables
+can hold gear of any level. How often each rarity turns up:
+- Common and Uncommon: the usual drops and shop stock.
+- Rare: infrequent. Up to 5% from a regular monster's own drop, 2% from global, mob-type and race tables, 5% from a zone's table.
+- Epic: very rare zone drops (1%), global 0.5%, or uncommonly from bosses (15–20%).
+- Legendary: the hardest fights and tasks in a zone (final bosses, achievement-gated shops), or 0.1–0.2% drops.
+In content terms: a monster's "_drop" call for a Rare is `"chance": 0.05`; a boss trophy call for
+an Epic is `"chance": 0.15`.
 
 **Material** (`"material"` on gear: metal, leather, wood, bone, cloth, or none for jewelry and trinkets):
 - Encumbrance = load level × the material's weight (metal 1, leather/wood/bone 0.6, cloth 0.3, none 0.2). The **load level**
@@ -2526,9 +2536,10 @@ and masterwork raise a piece's level.
 
 **Arcana** = the magical part of a piece's points (magic resistances and damage, MP, INT, spell cards, magical procs) in load levels (rarity at the same gentler rate).
 
-**Limits:** a character's equipped gear can't total more encumbrance than **¾ × (STR + CON)**, rounded down (+1 per level of the passive skill
-**Weightlifting**, taught by Sergeant Holt) or more arcana than **¾ × (CHA + WIS)**, rounded down (+1 per level of **Arcane Mastery**, taught by
-Hedda). Equipping something that would go over is refused. Someone already over (after losing STR, say) keeps their gear
+**Limits:** a character's equipped gear can't total more encumbrance than **½ × (STR + CON)**, rounded down, **+1 per character
+level** (+1 per level of the passive skill **Weightlifting**, taught by Sergeant Holt) or more arcana than **½ × (CHA + WIS)**,
+rounded down, **+1 per character level** (+1 per level of **Arcane Mastery**, taught by Hedda). The limits grow with level as
+well as attributes, so over-levelled gear stays out of reach until the character catches up. Equipping something that would go over is refused. Someone already over (after losing STR, say) keeps their gear
 and can still swap to something lighter. The character sheet's **Gear load** shows both, with what adds to them.
 
 ## Gear modifiers ("Flaming Rusty Sword", "Leather Cap of the Wolf")

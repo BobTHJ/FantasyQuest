@@ -3,8 +3,9 @@
 // ============================================================================
 //
 // LEVEL: every stat bonus, the weapon's attack, procs, cards, stances and buffs it grants add up to a score
-// (POINTS below). Level = score ÷ (POINTS_PER_LEVEL × RARITY_FACTOR), rounded up, at least 1. Each rarity step up
-// doubles the score allowed per level, so a level 1 Uncommon piece gives twice what a level 1 Common one does.
+// (POINTS below). Level = score ÷ (POINTS_PER_LEVEL × RARITY_FACTOR), rounded up, at least 1. Rarity factors are
+// Common 1, Uncommon 2, Rare 3, Epic 6, Legendary 10 (Mythical 15): a level 1 Uncommon piece gives twice what a level 1
+// Common one does, a level 1 Epic six times. Zone gear is about a quarter of the zone's level (Kedric, 6: level 1–2).
 // Level is information only (no level needed to equip it). Starting gear lands at about 1–10.
 //
 // MATERIAL (item "material": metal | leather | cloth | wood | bone | none): heavy gear is built for defense.
@@ -15,9 +16,9 @@
 // ENCUMBRANCE = load level × the material's encumbrance factor (metal heavy, leather medium, cloth light). The load
 //   level is the level with rarity growing +50% per step instead of doubling (loadRarityFactor), so rarer gear is
 //   lighter for its stats but not nearly weightless.
-//   A character's limit is ¾ × (STR + CON), rounded down (+1 per Weightlifting level).
+//   A character's limit is ½ × (STR + CON), rounded down, + their level (+1 per Weightlifting level).
 // ARCANA = the magical part of the score (magic damage/resistances, MP, INT, spell cards, magical procs) in load levels.
-//   A character's limit is ¾ × (CHA + WIS), rounded down (+1 per Arcane Mastery level).
+//   A character's limit is ½ × (CHA + WIS), rounded down, + their level (+1 per Arcane Mastery level).
 // Equipping something that would put a character over either limit is refused (gear.js).
 
 import { DAMAGE_TYPES } from './combat/damageTypes.js';
@@ -29,8 +30,9 @@ import { skillLevel } from './skills.js';
 export const POINTS_PER_LEVEL = 3;
 
 const rarityStep = (item) => Math.max(0, Object.keys(RARITIES).indexOf(item?.rarity ?? 'common'));
-/** Score multiplier per rarity step for the level: Common 1, Uncommon 2, Rare 4, Epic 8… */
-export const rarityFactor = (item) => 2 ** rarityStep(item);
+/** Score multiplier per rarity for the level: Common 1, Uncommon 2, Rare 3, Epic 6, Legendary 10, Mythical 15. */
+export const RARITY_FACTORS = [1, 2, 3, 6, 10, 15];
+export const rarityFactor = (item) => RARITY_FACTORS[rarityStep(item)] ?? RARITY_FACTORS.at(-1);
 /**
  * For encumbrance and arcana, rarity lightens the load at half that rate (+50% per step instead of doubling):
  * Common 1, Uncommon 1.5, Rare 2.25, Epic 3.375, Legendary ≈5.06, Mythical ≈7.59. So rarer gear packs more into
@@ -172,15 +174,17 @@ export function gearStats(db, item) {
 
 // ---- Limits ----
 
-/** The share of the two attributes that makes a limit: ¾ × (STR + CON) and ¾ × (CHA + WIS). */
-export const LIMIT_SHARE = 0.75;
+/** The share of the two attributes that makes a limit: ½ × (STR + CON) and ½ × (CHA + WIS); plus 1 per character level. */
+export const LIMIT_SHARE = 0.5;
+export const LIMIT_PER_LEVEL = 1;
+const levelPart = (pc) => LIMIT_PER_LEVEL * Math.max(0, Math.floor(Number(pc?.stats?.level ?? 0)));
 export const ENCUMBRANCE_SKILL = 'weightlifting';
 export const ARCANA_SKILL = 'arcane_mastery';
 
 /**
  * A character's encumbrance and arcana: { encumbrance: { used, limit }, arcana: { used, limit } }.
- * Limits: ¾ × (STR + CON) (+ Weightlifting level) and ¾ × (CHA + WIS) (+ Arcane Mastery level), rounded down,, from the character's current
- * attributes (gear, buffs and classes included).
+ * Limits: ½ × (STR + CON) and ½ × (CHA + WIS), rounded down, from the character's current attributes (gear, buffs and
+ * classes included), + their level, + their Weightlifting / Arcane Mastery level.
  */
 export function carryInfo(db, pc, sheet = playerSheet(db, pc)) {
   let enc = 0, arc = 0;
@@ -190,8 +194,8 @@ export function carryInfo(db, pc, sheet = playerSheet(db, pc)) {
   }
   const a = derive(sheet ?? {}).attributes ?? {}; // finished attributes (unset ones default to the average)
   return {
-    encumbrance: { used: enc, limit: Math.max(0, Math.floor(LIMIT_SHARE * (Number(a.strength ?? 0) + Number(a.constitution ?? 0))) + skillLevel(db, pc, ENCUMBRANCE_SKILL).total) },
-    arcana: { used: arc, limit: Math.max(0, Math.floor(LIMIT_SHARE * (Number(a.charisma ?? 0) + Number(a.wisdom ?? 0))) + skillLevel(db, pc, ARCANA_SKILL).total) },
+    encumbrance: { used: enc, limit: Math.max(0, Math.floor(LIMIT_SHARE * (Number(a.strength ?? 0) + Number(a.constitution ?? 0))) + levelPart(pc) + skillLevel(db, pc, ENCUMBRANCE_SKILL).total) },
+    arcana: { used: arc, limit: Math.max(0, Math.floor(LIMIT_SHARE * (Number(a.charisma ?? 0) + Number(a.wisdom ?? 0))) + levelPart(pc) + skillLevel(db, pc, ARCANA_SKILL).total) },
   };
 }
 
@@ -208,8 +212,8 @@ export function loadoutError(db, pc, newEquipment) {
   const who = pc.name ?? 'This character';
   const e = after.encumbrance, r = after.arcana;
   if (e.used > e.limit && e.used > before.encumbrance.used)
-    return `Too heavy: ${who} can carry ${e.limit} encumbrance (¾ × (STR + CON)${skillLevel(db, pc, ENCUMBRANCE_SKILL).total ? ' + Weightlifting' : ''}), and this would make it ${e.used}.`;
+    return `Too heavy: ${who} can carry ${e.limit} encumbrance (½ × (STR + CON) + level${skillLevel(db, pc, ENCUMBRANCE_SKILL).total ? ' + Weightlifting' : ''}), and this would make it ${e.used}.`;
   if (r.used > r.limit && r.used > before.arcana.used)
-    return `Too much magic: ${who} can bear ${r.limit} arcana (¾ × (CHA + WIS)${skillLevel(db, pc, ARCANA_SKILL).total ? ' + Arcane Mastery' : ''}), and this would make it ${r.used}.`;
+    return `Too much magic: ${who} can bear ${r.limit} arcana (½ × (CHA + WIS) + level${skillLevel(db, pc, ARCANA_SKILL).total ? ' + Arcane Mastery' : ''}), and this would make it ${r.used}.`;
   return null;
 }

@@ -59,7 +59,7 @@ import { dimCost, dimError, lightError, litStars, rankCost, rankError, rankMax, 
 import { closesAt, HOUSE_CUT, minBid, sellerShare, auctionables, goldOf, MAX_LISTINGS } from '../engine/auction.js';
 import { createAuctionClient } from '../engine/auctionClient.js';
 import { applyModifiers, MODIFIER_CHANCE, SECOND_MODIFIER_CHANCE, SHOP_MODIFIER_CHANCE } from '../engine/gearModifiers.js';
-import { ARCANA_SKILL, carryInfo, ENCUMBRANCE_SKILL, gearStats, MATERIALS, LIMIT_SHARE } from '../engine/gearLevel.js';
+import { ARCANA_SKILL, carryInfo, ENCUMBRANCE_SKILL, gearStats, MATERIALS, LIMIT_SHARE, LIMIT_PER_LEVEL } from '../engine/gearLevel.js';
 import { timeLeftText } from '../engine/ripening.js';
 import { updateTutorial, watchTutorial } from './tutorial.js';
 import { portraitImage } from '../engine/portraits.js';
@@ -2257,7 +2257,7 @@ function gearDetails(db, item, piece = null) {
   const mods = (item.modifiers ?? []).map((id) => db.gearModifiers?.[id]).filter(Boolean);
   const lv = gearStats(db, item);
   return el('div', { class: 'gear-details' },
-    lv && el('div', { class: 'gear-level', title: 'Level comes from its stats (higher rarity = more per level). Encumbrance counts against ¾ × (STR + CON), arcana against ¾ × (CHA + WIS).' },
+    lv && el('div', { class: 'gear-level', title: 'Level comes from its stats (higher rarity = more per level). Encumbrance counts against ½ × (STR + CON) + level, arcana against ½ × (CHA + WIS) + level.' },
       `Lv ${lv.level} · ${MATERIALS[lv.material]?.label ?? 'None'} · ⚖️ ${lv.encumbrance} encumbrance${lv.arcana ? ` · 🔮 ${lv.arcana} arcana` : ''}`),
     mods.length > 0 && el('div', { class: 'gear-mods' }, mods.map((m) => el('div', {},
       el('span', { class: 'gear-mod-name' }, `${m.icon ?? '🔮'} ${m.name ?? m.id}`), m.description ? ` · ${m.description}` : ''))),
@@ -2510,7 +2510,8 @@ function loadSection(db, p, sheet) {
     const tip = statTip(`${label}: ${used} / ${limit}`, [
       el('b', {}, 'From gear'), ...(lines.length ? lines : ['Nothing yet']),
       el('b', {}, 'Limit'), ...lim.map(([attr, short]) => [short, String(A[attr] ?? 0)]),
-      [`¾ × (${lim.map(([, short]) => short).join(' + ')})`, String(Math.floor(LIMIT_SHARE * lim.reduce((t, [attr]) => t + Number(A[attr] ?? 0), 0)))], skill ? [skillName, `+${skill}`] : null,
+      [`½ × (${lim.map(([, short]) => short).join(' + ')})`, String(Math.floor(LIMIT_SHARE * lim.reduce((t, [attr]) => t + Number(A[attr] ?? 0), 0)))],
+      ['Level', `+${LIMIT_PER_LEVEL * Math.max(0, Math.floor(Number(p.stats?.level ?? 0)))}`], skill ? [skillName, `+${skill}`] : null,
       `Gear that would go over the limit can't be equipped.`,
     ], `${used} / ${limit}`);
     return el('tr', tipRowAttrs(tip, over ? 'over-limit' : null, `${label}: what adds to it`),

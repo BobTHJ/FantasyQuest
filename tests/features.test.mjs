@@ -220,4 +220,21 @@ for (const f of ['radiant_order', 'azure_conclave', 'gilded_chamber']) {
   ok(!del && !pc.gearLoadouts.some((x) => x.name === 'Full kit'), `delete a loadout (${del} ${JSON.stringify(pc.gearLoadouts.map((x) => x.name))})`);
 }
 
+
+// ---- Gear levels and carry limits ----
+{
+  const { gearStats, carryInfo, RARITY_FACTORS } = await import('../src/engine/gearLevel.js');
+  ok(RARITY_FACTORS.slice(0, 5).join() === '1,2,3,6,10', `rarity factors are triangular (${RARITY_FACTORS})`);
+  const g = mk();
+  const pc = g.state.player;
+  Object.assign(pc.stats.attributes, { strength: 45, constitution: 29 });
+  pc.stats.level = 7;
+  const lim = carryInfo(db, pc);
+  ok(lim.encumbrance.limit === 37 + 7, `encumbrance = ½ × (45 + 29) + level 7 = 44 (${lim.encumbrance.limit})`);
+  // Zone gear sits near a quarter of the zone's level.
+  for (const [id, want] of [['ud_crystalweave_hood', 5], ['legion_scale', 4], ['rawhide_bracers', 1], ['zephyr_shawl', 2]]) {
+    ok(gearStats(db, db.items[id]).level === want, `${id} is level ${want} (${gearStats(db, db.items[id]).level})`);
+  }
+}
+
 done();
