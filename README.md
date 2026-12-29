@@ -1851,6 +1851,33 @@ A lightless world beneath the Boar's Teeth. Zone `underdeep` (level 21, indoors)
 - **26 achievements** (`achievements/underdeep.json`) and **9 talents** (Dark-Adjusted, Steady Flame, Lamplighter's Reserve, Sound Sleeper, Ropework, Sporeproof, Gleam-Shy, Deep Lungs, Worm-Wise).
 - **Monsters:** `ud_wormspawn` (elite Wormspawn Brood-Father). **Back-fill:** tougher variants in the Boar's Teeth (Undercroft Deep-Ghoul 21, Iron Tusk Warlord 22, Elder Yeti 22, Frost Revenant 23).
 
+## The Tidewrack Isles (Lv 18–28) — phase 1 (`content/*/tidewrack*.json`)
+
+A pirate archipelago across the western sea (zone `tidewrack`, level 22, gear level 6). Built in phases like the Underdeep.
+
+- **The way in, A Chart in Salt:** once the Brine Choir has been beaten (`brine_choir_ever_defeated`), Harbourmaster Quill
+  offers **A Chart in Salt** (show the Choir's sealskin chart at the South Quay), Captain Orla Venn asks **The Price of
+  Passage** (120 gold), then **The Western Run**: the **Western Berth** at the South Quay sails to **At Sea: The Gull's
+  Wager, Western Run** (explorable, 33 sea encounters, 3 Explores to either end). Making port at **Tidewrack Harbour**
+  finishes it; after that the berth and the Gull's Wager at the harbour sail either way for 40 gold.
+- **Act 1 begins:** **Port of No Crown** (register at the Captains' Hall) and **Asking After the Choir** (three rumours in
+  Port Tidewrack) lead into the Lanternfall storyline (phase 2).
+- **Places:** **Tidewrack Harbour** (Harbourmaster Doss, Old Hennet), **Port Tidewrack** (explorable, 30 always-on
+  encounters), its sub-locations the **Salted Lantern** (sanctuary; Bessa Crane, Sesk, Mags Fennimore; the cellar),
+  the **Captains' Hall** (Quartermaster Ysolde Brisk's Free Captains shop by standing; Captain Abel Vane) and the **Rope
+  Market** (Cutler Vey's gear, Mother Brack's tonics, Pellam Rook, Ada Marlowe); the **Wrackreef Shallows** (explorable,
+  30 always-on) with the **Wreck of the Marigold** (salvage, the sea chest) and the **Smugglers' Hole**.
+- **The Free Captains** (`free_captains`): the pirate faction that rules Port Tidewrack.
+- **Monsters:** seven families (Corsairs, Port Toughs, Reef Beasts, the Drowned, Wreckers, Sea Beasts, Storm-Wing Beasts),
+  40 monsters at Lv 18–25 fitted to the stat curve, and 14 mob tables; about 1 in 3 have a unique crafting drop.
+- **One-off quests:** Barnacle Bounty (weekly), The Salted Lantern's Cellar, Pressed into Service (a freed sailor can
+  join), The Bird Saw It, Debts in Brine, Tide Pool Tonics (weekly), Letters to the Hellscar (to Saltfang Landing) and
+  The Marigold's Manifest.
+- **Gear:** 34 zone pieces at gear levels 5–7 (13 at Cutler Vey's, 4 at the Captains' Hall by standing, the zone finds
+  table with each rarity about 5× rarer than the one below, and monster drops). New materials: driftwood, sailcloth,
+  sharkskin, red coral, seed pearls, brineweed, red anemones and 14 monster parts.
+- **Test:** `tests/tidewrack.test.mjs` plays the way in end to end.
+
 ## Copper smithing and crafting pattern drops
 
 - **Forge** (room object in Dagny's smithy encounter `village_trainer_dagny`; encounters can now list `"objects"`, shown

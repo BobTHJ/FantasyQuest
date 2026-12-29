@@ -1,0 +1,3114 @@
+[
+  {
+    "id": "tw_lantern_cellar_fight",
+    "type": "battle",
+    "icon": "🦀",
+    "text": "Down among the stove-in casks, in the smell of spilled rum, something big moves in the dark where the old smugglers' tunnel opens into the cellar: a reef crab the size of a table, and its brood.",
+    "mobTable": [
+      "tw_reef_crawlers"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The crab goes still among the broken casks. The tunnel behind it is just a tunnel again."
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          5,
+          12
+        ]
+      }
+    ],
+    "first": "tw_reef_crab"
+  },
+  {
+    "id": "tw_pt_quay_fishing",
+    "type": "story",
+    "icon": "🎣",
+    "text": "A quiet end of the fish quay, where the old men sit with lines over the edge and don't talk.",
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "fishing",
+        "table": "tw_quay_fishing",
+        "level": 19,
+        "text": "{Leader} sits down among them with a line"
+      }
+    ]
+  },
+  {
+    "id": "tw_pt_rope_walk",
+    "type": "story",
+    "icon": "🪢",
+    "text": "The long rope-walk behind the yards, littered with canvas ends, pitch-pots and offcuts nobody will miss.",
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "foraging",
+        "table": "tw_rope_walk",
+        "level": 19,
+        "text": "{Leader} picks through the yard scraps"
+      }
+    ]
+  },
+  {
+    "id": "tw_pt_shanty",
+    "type": "story",
+    "icon": "🎶",
+    "text": "A tavern door stands open on a roaring shanty, and the singers are short of a verse.",
+    "choices": [
+      {
+        "label": "Go in and sing one",
+        "text": "The verse is filthy and the room loves it.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          },
+          {
+            "type": "reputation",
+            "faction": "free_captains",
+            "amount": 15
+          }
+        ]
+      },
+      {
+        "label": "Stand the singers a round (8 gold)",
+        "text": "Friends for life, or at least for the night.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 8
+          },
+          {
+            "type": "reputation",
+            "faction": "free_captains",
+            "amount": 30
+          }
+        ],
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 8
+          }
+        ]
+      },
+      {
+        "label": "Walk on"
+      }
+    ]
+  },
+  {
+    "id": "tw_pt_fence",
+    "type": "story",
+    "icon": "🎩",
+    "text": "A man in a velvet coat leans in a doorway and catches {leader}'s eye. \"Something to sell? Something you'd rather not be seen selling?\"",
+    "choices": [
+      {
+        "label": "See what he has"
+      },
+      {
+        "label": "Walk on"
+      }
+    ],
+    "npc": "tw_slick_teodor"
+  },
+  {
+    "id": "tw_pt_fortune",
+    "type": "story",
+    "icon": "🔮",
+    "text": "An old woman under a patched awning, a fishbone necklace and a deck of greasy cards. \"Cross my palm, sailor, and I'll tell you how you drown.\"",
+    "choices": [
+      {
+        "label": "Cross her palm (5 gold)",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 5
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 2,
+                "text": "\"Not by water,\" she says, and seems surprised. \"Lucky.\"",
+                "effects": [
+                  {
+                    "type": "addBuff",
+                    "buff": "tw_lucky_sighting",
+                    "party": true
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "\"Five lights,\" she says. \"Four. Three.\" She won't say any more, and won't take the money back.",
+                "effects": [
+                  {
+                    "type": "giveXp",
+                    "scale": 0.5
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 5
+          }
+        ]
+      },
+      {
+        "label": "Laugh it off"
+      }
+    ]
+  },
+  {
+    "id": "tw_pt_arm_wrestle",
+    "type": "story",
+    "icon": "💪",
+    "text": "Outside a tavern, a stevedore with arms like cables is taking all comers at arm-wrestling, a gold piece a go.",
+    "choices": [
+      {
+        "label": "Take him on (5 gold)",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 5
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 1,
+                "text": "{Leader} slams his hand down and the crowd goes wild.",
+                "effects": [
+                  {
+                    "type": "giveItem",
+                    "item": "gold",
+                    "count": [
+                      10,
+                      15
+                    ]
+                  },
+                  {
+                    "type": "giveXp",
+                    "scale": 0.5
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "His hand moves like a capstan, and that's that.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      1,
+                      3
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 5
+          }
+        ]
+      },
+      {
+        "label": "Bet on the stevedore (5 gold)",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 5
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 2,
+                "effects": [
+                  {
+                    "type": "giveItem",
+                    "item": "gold",
+                    "count": [
+                      7,
+                      9
+                    ]
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "A newcomer beats him, and the bet goes with it.",
+                "effects": []
+              }
+            ]
+          }
+        ],
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 5
+          }
+        ]
+      },
+      {
+        "label": "Pass"
+      }
+    ]
+  },
+  {
+    "id": "tw_pt_hawker",
+    "type": "story",
+    "icon": "🍢",
+    "text": "A hawker with a brazier on a barrow is grilling fish on sticks, and the smell is irresistible.",
+    "choices": [
+      {
+        "label": "Buy a skewer each (4 gold)",
+        "text": "Hot, salty and gone in three bites.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 4
+          },
+          {
+            "type": "heal",
+            "fraction": 0.15
+          }
+        ],
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk on, hungry"
+      }
+    ]
+  },
+  {
+    "id": "tw_pt_auction",
+    "type": "story",
+    "icon": "📦",
+    "text": "On a crate in the square a captain's purser is auctioning prize cargo: sealed crates, sight unseen, to the highest bidder.",
+    "choices": [
+      {
+        "label": "Bid on a crate (25 gold)",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 25
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 2,
+                "text": "Bolts of good sailcloth and a cask of rum.",
+                "effects": [
+                  {
+                    "type": "giveItem",
+                    "item": "tw_sailcloth",
+                    "count": 3
+                  },
+                  {
+                    "type": "giveItem",
+                    "item": "tw_grog",
+                    "count": 2
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "A strongbox, still locked.",
+                "effects": [
+                  {
+                    "type": "giveItem",
+                    "item": "locked_chest_uncommon",
+                    "count": 1
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "Ballast. Rocks. The purser grins.",
+                "effects": []
+              }
+            ]
+          }
+        ],
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 25
+          }
+        ]
+      },
+      {
+        "label": "Watch the bidding",
+        "text": "Who has money in this port, and who is pretending.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "tw_pt_preacher",
+    "type": "story",
+    "icon": "📢",
+    "text": "A wild-eyed man on a barrel is shouting at the crowd in a cracked voice. \"The Father sleeps below! He dreams of us! When the lights go out, he will WAKE!\"",
+    "choices": [
+      {
+        "label": "Listen to him",
+        "text": "Lights, the Father, the tide coming in and never going out. The same words the Brine Choir sang in Isaborne.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Pull him off the barrel",
+        "text": "The crowd cheers. The Captains don't like that kind of talk in their port.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "free_captains",
+            "amount": 20
+          }
+        ]
+      },
+      {
+        "label": "Drop a coin in his hat (2 gold)",
+        "text": "He grabs {leader}'s wrist. \"You've been down there. You can hear him too.\"",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 2
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ],
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tw_pt_recruiter",
+    "type": "story",
+    "icon": "📜",
+    "text": "A captain's mate is recruiting on the quay with a table, a ledger and a barrel of grog. \"A day's work loading the Black Swan, and a day's pay. Sign here.\"",
+    "choices": [
+      {
+        "label": "Sign on for the day",
+        "text": "Hard work, a day's pay and a reputation for not shirking.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": [
+              6,
+              10
+            ]
+          },
+          {
+            "type": "reputation",
+            "faction": "free_captains",
+            "amount": 25
+          }
+        ],
+        "tu": 2
+      },
+      {
+        "label": "Not today"
+      }
+    ]
+  },
+  {
+    "id": "tw_pt_urchin",
+    "type": "story",
+    "icon": "🧒",
+    "text": "A barefoot urchin tugs {leader}'s sleeve. \"Run a message, carry a bag, show you round? Copper for a quick one, silver for a good one.\"",
+    "choices": [
+      {
+        "label": "Pay for a tour (3 gold)",
+        "text": "The urchin knows every alley and every shortcut, and who to avoid.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 3
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ],
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 3
+          }
+        ]
+      },
+      {
+        "label": "Give a coin and nothing else (1 gold)",
+        "text": "A grin, and the urchin is gone.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 1
+          },
+          {
+            "type": "addBuff",
+            "buff": "tw_lucky_sighting",
+            "party": true
+          }
+        ],
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold"
+          }
+        ]
+      },
+      {
+        "label": "Shoo the urchin off",
+        "text": "Later, a purse is a little lighter than it was.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tw_pt_dice_den",
+    "type": "story",
+    "icon": "🎲",
+    "text": "A low door, a smoky room, and the click of dice on wood.",
+    "choices": [
+      {
+        "label": "Play a hand (10 gold)",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 10
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 2,
+                "text": "The dice are kind tonight.",
+                "effects": [
+                  {
+                    "type": "giveItem",
+                    "item": "gold",
+                    "count": [
+                      18,
+                      22
+                    ]
+                  }
+                ]
+              },
+              {
+                "weight": 3,
+                "text": "The house always wins, here especially.",
+                "effects": []
+              }
+            ]
+          }
+        ],
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 10
+          }
+        ]
+      },
+      {
+        "label": "Watch the house cheat",
+        "text": "There: a thumb on the table, a die palmed. Worth knowing.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Back out"
+      }
+    ]
+  },
+  {
+    "id": "tw_pt_cartographer",
+    "type": "story",
+    "icon": "🗺️",
+    "text": "A mapmaker's stall, charts pinned under stones against the wind: the Isles, the reefs, the currents, all of them out of date.",
+    "choices": [
+      {
+        "label": "Study the charts (5 gold)",
+        "text": "Reefs, channels, the five great lights. {Leader} memorises what can be memorised.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 5
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ],
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 5
+          }
+        ]
+      },
+      {
+        "label": "Browse for free",
+        "text": "The mapmaker glares until {leader} moves on."
+      }
+    ]
+  },
+  {
+    "id": "tw_pt_duel_bet",
+    "type": "story",
+    "icon": "⚔️",
+    "text": "Two duellists in shirtsleeves circle each other in the square, and the crowd is laying bets.",
+    "choices": [
+      {
+        "label": "Bet on the old one (10 gold)",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 10
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 1,
+                "text": "Old and sly beats young and fast.",
+                "effects": [
+                  {
+                    "type": "giveItem",
+                    "item": "gold",
+                    "count": [
+                      22,
+                      26
+                    ]
+                  }
+                ]
+              },
+              {
+                "weight": 2,
+                "text": "Young and fast wins.",
+                "effects": []
+              }
+            ]
+          }
+        ],
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 10
+          }
+        ]
+      },
+      {
+        "label": "Bet on the young one (10 gold)",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 10
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 2,
+                "effects": [
+                  {
+                    "type": "giveItem",
+                    "item": "gold",
+                    "count": [
+                      13,
+                      15
+                    ]
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "Old and sly, after all.",
+                "effects": []
+              }
+            ]
+          }
+        ],
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 10
+          }
+        ]
+      },
+      {
+        "label": "Just watch",
+        "text": "Footwork worth learning.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tw_pt_gull_thief",
+    "type": "story",
+    "icon": "🐦",
+    "text": "A gull the size of a goose drops out of the sky and takes a fish straight out of a hawker's hand, and then eyes {leader}'s pack.",
+    "choices": [
+      {
+        "label": "Wave it off",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Throw something at it",
+        "text": "Missed, and it comes back angrier.",
+        "effects": [
+          {
+            "type": "hurt",
+            "amount": [
+              1,
+              3
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tw_pt_brawl",
+    "type": "battle",
+    "icon": "👊",
+    "text": "A tavern brawl spills out into the street, and someone swings at {leader} on the way past.",
+    "mobTable": [
+      "tw_port_toughs"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The brawlers pick themselves up and go back inside for another drink."
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          3,
+          10
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tw_pt_drunk_crew",
+    "type": "battle",
+    "icon": "🏴‍☠️",
+    "text": "A corsair crew fresh from a prize is roaring drunk in the lane, and decides the party is looking at them funny.",
+    "mobTable": [
+      "tw_port_corsairs"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The crew staggers off to find somebody easier."
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          8,
+          18
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tw_pt_rooftop_chase",
+    "type": "storyChallenge",
+    "name": "Rooftop Pickpocket",
+    "icon": "🏃",
+    "text": "A hand in {leader}'s pack, and a small figure going up a drainpipe with a purse.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "tw_pt_rooftop_chase_1",
+        "name": "Up the drainpipe after them",
+        "label": "Up the drainpipe after them",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Wet tiles, a long way down.",
+        "onSuccess": {
+          "text": "Onto the roof, close behind."
+        },
+        "onFailure": {
+          "text": "A tile slides out from under a boot."
+        }
+      },
+      {
+        "id": "tw_pt_rooftop_chase_2",
+        "name": "Cut through the alley below",
+        "label": "Cut through the alley below",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Where will they come down?",
+        "onSuccess": {
+          "text": "Right there, into {leader}'s arms."
+        },
+        "onFailure": {
+          "text": "Wrong alley."
+        }
+      },
+      {
+        "id": "tw_pt_rooftop_chase_3",
+        "name": "Leap the gap",
+        "label": "Leap the gap",
+        "attribute": "strength",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Six feet of nothing between two roofs.",
+        "onSuccess": {
+          "text": "Over, and a hand on the thief's collar."
+        },
+        "onFailure": {
+          "text": "Short, and into a pile of nets."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": [
+            12,
+            20
+          ]
+        },
+        {
+          "type": "giveXp",
+          "scale": 0.6
+        }
+      ],
+      "text": "The thief drops the purse and squirms free. The purse is fatter than it was."
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "takeItem",
+          "item": "gold",
+          "count": 10
+        }
+      ],
+      "text": "The thief is gone, and so is the purse."
+    }
+  },
+  {
+    "id": "tw_pt_rigged_game",
+    "type": "storyChallenge",
+    "name": "The Shell Game",
+    "icon": "🥜",
+    "text": "Three shells, one pea, and a dealer with hands like a magician's. A crowd of sailors keeps losing.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "tw_pt_rigged_game_1",
+        "name": "Watch the hands",
+        "label": "Watch the hands",
+        "attribute": "perception",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Fast, but not that fast.",
+        "onSuccess": {
+          "text": "There: the pea goes up the sleeve."
+        },
+        "onFailure": {
+          "text": "It moves too fast to follow."
+        }
+      },
+      {
+        "id": "tw_pt_rigged_game_2",
+        "name": "Read the dealer",
+        "label": "Read the dealer",
+        "attribute": "intelligence",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "He always glances left before a fake.",
+        "onSuccess": {
+          "text": "Every time."
+        },
+        "onFailure": {
+          "text": "He doesn't have a tell, or {leader} can't find it."
+        }
+      },
+      {
+        "id": "tw_pt_rigged_game_3",
+        "name": "Call him on it",
+        "label": "Call him on it",
+        "attribute": "charisma",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "In front of all these sailors.",
+        "onSuccess": {
+          "text": "The crowd turns on him, and he pays everyone back to save his skin."
+        },
+        "onFailure": {
+          "text": "He shrugs and the crowd shrugs with him."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": [
+            15,
+            25
+          ]
+        },
+        {
+          "type": "reputation",
+          "faction": "free_captains",
+          "amount": 40
+        },
+        {
+          "type": "giveXp",
+          "scale": 0.5
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "takeItem",
+          "item": "gold",
+          "count": 8
+        }
+      ]
+    }
+  },
+  {
+    "id": "tw_pt_tar_fire",
+    "type": "storyChallenge",
+    "name": "Fire in the Tar Yard",
+    "icon": "🔥",
+    "text": "A pitch-kettle boils over in a yard full of tar barrels and dry canvas, and the flames go up the side of a warehouse.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "tw_pt_tar_fire_1",
+        "name": "Form a bucket line",
+        "label": "Form a bucket line",
+        "attribute": "constitution",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Water from the harbour, hand to hand.",
+        "onSuccess": {
+          "text": "The near barrels are soaked."
+        },
+        "onFailure": {
+          "text": "Too slow, and a barrel goes up."
+        }
+      },
+      {
+        "id": "tw_pt_tar_fire_2",
+        "name": "Roll the barrels clear",
+        "label": "Roll the barrels clear",
+        "attribute": "strength",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Hot iron hoops and heavy pitch.",
+        "onSuccess": {
+          "text": "The rest of the barrels are clear."
+        },
+        "onFailure": {
+          "text": "One rolls back and burns a leg."
+        }
+      },
+      {
+        "id": "tw_pt_tar_fire_3",
+        "name": "Pull the canvas down",
+        "label": "Pull the canvas down",
+        "attribute": "dexterity",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Before the fire reaches the sail loft.",
+        "onSuccess": {
+          "text": "The canvas comes down, and the fire has nothing to climb."
+        },
+        "onFailure": {
+          "text": "The canvas catches as it falls."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "reputation",
+          "faction": "free_captains",
+          "amount": 80
+        },
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": [
+            10,
+            20
+          ]
+        },
+        {
+          "type": "giveXp",
+          "scale": 0.6
+        }
+      ],
+      "text": "The yard-master throws a purse at the party and a bucket of water over his own head."
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            10,
+            18
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "tw_pt_smugglers_crate",
+    "type": "story",
+    "icon": "📦",
+    "text": "A man with a crate and a nervous look. \"Carry this to the Rope Market for me, no questions, ten gold. The Captains' men are looking at me funny.\"",
+    "choices": [
+      {
+        "label": "Carry it",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "text": "Delivered, no questions asked, ten gold paid.",
+                "effects": [
+                  {
+                    "type": "giveItem",
+                    "item": "gold",
+                    "count": [
+                      10,
+                      10
+                    ]
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "The Captains' men stop {leader} with it. Rum, untaxed. A fine and a black mark.",
+                "effects": [
+                  {
+                    "type": "takeItem",
+                    "item": "gold",
+                    "count": 10
+                  },
+                  {
+                    "type": "reputation",
+                    "faction": "free_captains",
+                    "amount": -50
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Turn him in to the Captains' men",
+        "text": "He runs. The crate is untaxed rum, and the Captains are grateful.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "free_captains",
+            "amount": 50
+          },
+          {
+            "type": "giveItem",
+            "item": "tw_grog",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away"
+      }
+    ]
+  },
+  {
+    "id": "tw_pt_old_salt",
+    "type": "story",
+    "icon": "🧓",
+    "text": "An old sailor on a bollard, whittling, who looks like he has been sitting there since the port was built. \"New here? Sit. I'll tell you about the lights.\"",
+    "choices": [
+      {
+        "label": "Sit and listen",
+        "text": "\"Five great lights, older than the pirates, older than the merrow's queens. The Keepers tend them, and nobody bothers the Keepers. Lanternfall, the Reach, and three more out past the reef.\" He spits. \"Something under the sea doesn't like the light.\"",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.6
+          }
+        ]
+      },
+      {
+        "label": "Buy him a grog first (1 grog)",
+        "text": "He talks for an hour, and some of it might even be true. One thing is: the Lanternfall light has been guttering every night.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "tw_grog",
+            "count": 1
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.8
+          }
+        ],
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "tw_grog"
+          }
+        ]
+      },
+      {
+        "label": "Walk on"
+      }
+    ]
+  },
+  {
+    "id": "tw_pt_gallows",
+    "type": "story",
+    "icon": "🪢",
+    "text": "A crowd outside the Captains' Hall, a scaffold, and a man in irons who is very loudly not guilty.",
+    "choices": [
+      {
+        "label": "Watch the hanging",
+        "text": "Tidewrack justice is quick. The crowd disperses, thinking about what they've seen.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Work the crowd for purses",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 2,
+                "text": "Easy pickings while every eye is on the rope.",
+                "effects": [
+                  {
+                    "type": "giveItem",
+                    "item": "gold",
+                    "count": [
+                      10,
+                      20
+                    ]
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "A hand closes on {leader}'s wrist. The Captains' men don't like thieves at their hangings.",
+                "effects": [
+                  {
+                    "type": "reputation",
+                    "faction": "free_captains",
+                    "amount": -60
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave"
+      }
+    ]
+  },
+  {
+    "id": "tw_pt_lost_purse",
+    "type": "story",
+    "icon": "👛",
+    "text": "A purse lies in the gutter, fat with coin, a captain's mark stitched on it.",
+    "choices": [
+      {
+        "label": "Keep it",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": [
+              12,
+              20
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Return it to the Captains' Hall",
+        "text": "The captain is so astonished he buys the party a drink.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "free_captains",
+            "amount": 60
+          },
+          {
+            "type": "giveItem",
+            "item": "tw_grog",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "label": "Leave it"
+      }
+    ]
+  },
+  {
+    "id": "tw_pt_knife_game",
+    "type": "storyChallenge",
+    "name": "The Knife Game",
+    "icon": "🔪",
+    "text": "A sailor in the Salted Lantern's yard is playing the knife game, point between spread fingers, faster and faster, and challenging all comers for a gold piece a round.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "tw_pt_knife_game_1",
+        "name": "Match his rhythm",
+        "label": "Match his rhythm",
+        "attribute": "dexterity",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Tap, tap, tap.",
+        "onSuccess": {
+          "text": "Clean, and the crowd counts along."
+        },
+        "onFailure": {
+          "text": "A nick, and a bead of blood."
+        }
+      },
+      {
+        "id": "tw_pt_knife_game_2",
+        "name": "Go faster",
+        "label": "Go faster",
+        "attribute": "dexterity",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Faster than he dares.",
+        "onSuccess": {
+          "text": "A blur, and he throws up his hands."
+        },
+        "onFailure": {
+          "text": "Ow."
+        }
+      },
+      {
+        "id": "tw_pt_knife_game_3",
+        "name": "Keep a straight face",
+        "label": "Keep a straight face",
+        "attribute": "charisma",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Never let them see it hurts.",
+        "onSuccess": {
+          "text": "Calm as a priest."
+        },
+        "onFailure": {
+          "text": "A wince the whole yard sees."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": [
+            12,
+            20
+          ]
+        },
+        {
+          "type": "reputation",
+          "faction": "free_captains",
+          "amount": 40
+        },
+        {
+          "type": "giveXp",
+          "scale": 0.5
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            4,
+            8
+          ]
+        },
+        {
+          "type": "takeItem",
+          "item": "gold",
+          "count": 5
+        }
+      ]
+    }
+  },
+  {
+    "id": "tw_pt_hidden_stash",
+    "type": "story",
+    "icon": "🗝️",
+    "text": "A loose board in the floor of an empty net-loft, and under it something wrapped in oilcloth.",
+    "choices": [
+      {
+        "label": "Pull it out",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "tw_port_stash"
+                  },
+                  {
+                    "type": "giveItem",
+                    "item": "gold",
+                    "count": [
+                      20,
+                      40
+                    ]
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "Someone left a surprise for thieves: a rat-trap the size of a dinner plate.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      10,
+                      18
+                    ]
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "tw_port_stash"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "tu": 1
+      },
+      {
+        "label": "Leave it be"
+      }
+    ]
+  },
+  {
+    "id": "tw_pt_victory_feast",
+    "type": "story",
+    "icon": "🍖",
+    "text": "A captain back from a fat prize has bought every tavern on the waterfront for the night, and the whole port is invited.",
+    "choices": [
+      {
+        "label": "Join the feast",
+        "text": "Roast pig, rum, music, a fight or two and a sunrise nobody remembers.",
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 1.0
+          },
+          {
+            "type": "addBuff",
+            "buff": "tw_lucky_sighting",
+            "party": true
+          },
+          {
+            "type": "reputation",
+            "faction": "free_captains",
+            "amount": 120
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ],
+        "tu": 1
+      },
+      {
+        "label": "Work the feast for gossip",
+        "text": "Drunk sailors say everything. Grey singers on Gallows Key, a light going out, a captain who wants a chair.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 1.0
+          },
+          {
+            "type": "reputation",
+            "faction": "free_captains",
+            "amount": 40
+          }
+        ]
+      },
+      {
+        "label": "Get some sleep instead"
+      }
+    ]
+  },
+  {
+    "id": "tw_pt_alley_ambush",
+    "type": "battle",
+    "icon": "🗡️",
+    "text": "A dead-end alley, footsteps behind, and a man in a good coat stepping out in front. \"Somebody's paying for you, friend.\"",
+    "mobTable": [
+      "tw_alley_ambushers"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The gang boss's purse holds a note with the party's names on it, and a payment."
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          25,
+          45
+        ]
+      },
+      {
+        "type": "rollLoot",
+        "table": "tw_port_stash"
+      }
+    ],
+    "first": "tw_gang_boss"
+  },
+  {
+    "id": "tw_pt_treasure_map",
+    "type": "story",
+    "icon": "🗺️",
+    "text": "A drunk old sailor grabs {leader}'s arm and pushes a stained scrap of map into it. \"Ten gold and it's yours. X marks the spot, on the reef. I'm too old to dig.\"",
+    "choices": [
+      {
+        "label": "Buy the map (10 gold)",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 10
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 1,
+                "text": "Real, as it turns out: a buried tin on the reef full of coin and a pearl.",
+                "effects": [
+                  {
+                    "type": "giveItem",
+                    "item": "gold",
+                    "count": [
+                      25,
+                      45
+                    ]
+                  },
+                  {
+                    "type": "giveItem",
+                    "item": "black_pearl",
+                    "count": 1
+                  }
+                ]
+              },
+              {
+                "weight": 2,
+                "text": "The X is the middle of the harbour. The sailor is long gone.",
+                "effects": []
+              }
+            ]
+          }
+        ],
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 10
+          }
+        ]
+      },
+      {
+        "label": "Laugh and walk on"
+      }
+    ]
+  },
+  {
+    "id": "tw_pt_free_captain",
+    "type": "story",
+    "icon": "🦜",
+    "text": "A crowd parts in the street, and through it comes an old woman with a grey braid, a wooden hand and a dozen of her crew: Captain Salt-Annie, one of the Seven. She stops in front of {leader}.",
+    "choices": [
+      {
+        "label": "Bow, as is proper",
+        "text": "\"Manners. Rare, here.\" She nods. \"I'll remember you.\"",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "free_captains",
+            "amount": 150
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Ask her about the empty chair in the Hall",
+        "text": "\"Ambitious. Everyone wants that chair.\" She laughs. \"Come and see me when you've been here longer than a week.\"",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 1.0
+          }
+        ]
+      },
+      {
+        "label": "Get out of her way"
+      }
+    ],
+    "npc": "tw_salt_annie"
+  },
+  {
+    "id": "tw_pt_rumour_1",
+    "type": "story",
+    "icon": "🍺",
+    "text": "In the Salted Lantern's back room, a sailor off a Gallows Key sloop is drunk enough to talk. \"Grey singers. On the Key. Pay in Isaborne silver for sealskin by the bale, and they sing at night, out on the rocks.\"",
+    "choices": [
+      {
+        "label": "Buy him another and keep him talking",
+        "effects": [
+          {
+            "type": "questProgress",
+            "quest": "tw_port_of_no_crown_hall"
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tw_pt_rumour_2",
+    "type": "story",
+    "icon": "🪢",
+    "text": "A chandler on the rope-walk lowers her voice. \"Somebody's been buying lamp oil by the barrel and pouring it in the sea. Off Lanternfall. You tell me why.\"",
+    "choices": [
+      {
+        "label": "Thank her for it",
+        "effects": [
+          {
+            "type": "questProgress",
+            "quest": "tw_port_of_no_crown_hall"
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tw_pt_rumour_3",
+    "type": "story",
+    "icon": "🕯️",
+    "text": "An old Keeper, down from Lanternfall for supplies, is buying lamp-wicks in the market and looking grey. \"The Great Lantern gutters every night. Every night for a month. We've never seen it.\"",
+    "choices": [
+      {
+        "label": "Ask what it means",
+        "text": "\"It means trouble. That's all an old woman will say in a market.\"",
+        "effects": [
+          {
+            "type": "questProgress",
+            "quest": "tw_port_of_no_crown_hall"
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tw_pt_crimp_cellar",
+    "type": "battle",
+    "icon": "⛓️",
+    "text": "A grog-shop with its shutters down, and under it, behind a door with a big new lock, a cellar full of chained men and the gang that put them there.",
+    "mobTable": [
+      "tw_port_toughs"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The press-gang lies groaning among their own chains. Six men blink up at the light, a tall one with a red beard and a blue knitted cap among them."
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          10,
+          20
+        ]
+      },
+      {
+        "type": "startEncounter",
+        "encounter": "tw_pt_freed_sailor"
+      }
+    ],
+    "first": "tw_press_ganger"
+  },
+  {
+    "id": "tw_pt_freed_sailor",
+    "type": "story",
+    "icon": "🧢",
+    "text": "One of the freed men isn't Tam and isn't from the outer isles: a {race} {man} with a sailor's tattoos and no ship to go back to. \"I owe you. And I've nowhere to be.\"",
+    "choices": [
+      {
+        "label": "Offer {them} a place in the party",
+        "text": "{name} shakes {leader}'s hand. \"Deal. I can haul a rope and swing a belaying pin.\"",
+        "effects": [
+          {
+            "type": "recruitStranger",
+            "level": 0
+          }
+        ]
+      },
+      {
+        "label": "Wish {them} luck",
+        "text": "\"Luck. Right.\" {name} goes off to find a ship that pays.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      }
+    ],
+    "stranger": true
+  },
+  {
+    "id": "tw_pt_parrot_chase",
+    "type": "storyChallenge",
+    "name": "Catch Pip",
+    "icon": "🦜",
+    "text": "A flash of green on a roof-ridge, and a voice from above: \"Pieces of eight! Pieces of eight!\" Pip.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "tw_pt_parrot_chase_1",
+        "name": "Coax her down",
+        "label": "Coax her down",
+        "attribute": "charisma",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "A soft voice and a bit of biscuit.",
+        "onSuccess": {
+          "text": "She tilts her head and hops closer."
+        },
+        "onFailure": {
+          "text": "She swears at {leader}, colourfully."
+        }
+      },
+      {
+        "id": "tw_pt_parrot_chase_2",
+        "name": "Climb up after her",
+        "label": "Climb up after her",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Over the gutters and along the ridge.",
+        "onSuccess": {
+          "text": "Within arm's reach."
+        },
+        "onFailure": {
+          "text": "She flaps three roofs over."
+        }
+      },
+      {
+        "id": "tw_pt_parrot_chase_3",
+        "name": "Throw a net",
+        "label": "Throw a net",
+        "attribute": "dexterity",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "One chance before she bolts.",
+        "onSuccess": {
+          "text": "Got her!"
+        },
+        "onFailure": {
+          "text": "The net catches a chimney."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "tw_pip_parrot",
+          "count": 1
+        },
+        {
+          "type": "giveXp",
+          "scale": 0.5
+        }
+      ],
+      "text": "Pip is in a sack, swearing. Captain Vane will be pleased."
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            2,
+            6
+          ]
+        }
+      ],
+      "text": "Pip flaps off over the rooftops, laughing. She will be back on the ridge tomorrow."
+    }
+  },
+  {
+    "id": "tw_path_lantern",
+    "type": "path",
+    "to": "tw_salted_lantern",
+    "text": "Lanterns hung from a ship's stern rail, a carrack beached at the top of the street and built into a tavern: the Salted Lantern."
+  },
+  {
+    "id": "tw_path_hall",
+    "type": "path",
+    "to": "tw_captains_hall",
+    "text": "On the hill above the port, a long hall roofed with an upturned hull: the Captains' Hall."
+  },
+  {
+    "id": "tw_path_rope_market",
+    "type": "path",
+    "to": "tw_rope_market",
+    "text": "A long roof of sailcloth over the old rope-walk, and under it the noise of a market: the Rope Market."
+  },
+  {
+    "id": "tw_path_wrackreef",
+    "type": "path",
+    "to": "tw_wrackreef",
+    "text": "Past the last houses the hill drops to a beach, and beyond it miles of reef flats steam in the sun at low tide: the Wrackreef."
+  },
+  {
+    "id": "tw_wr_crawlers",
+    "type": "battle",
+    "icon": "🦀",
+    "text": "The coral heads all around start moving at once: claws, spines and shells, closing in.",
+    "mobTable": [
+      "tw_reef_crawlers"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "Shells crack, and the reef goes still."
+      }
+    ]
+  },
+  {
+    "id": "tw_wr_hunters",
+    "type": "battle",
+    "icon": "🦈",
+    "text": "Fins cut the shallows, circling closer with every pass. The tide has brought the hunters in.",
+    "mobTable": [
+      "tw_reef_hunters"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The water calms, and the fins are gone."
+      }
+    ]
+  },
+  {
+    "id": "tw_wr_drowned",
+    "type": "battle",
+    "icon": "🧟",
+    "text": "Figures rise out of a channel in the reef, water pouring off them, and a bell tolls somewhere under the surf.",
+    "mobTable": [
+      "tw_drowned_crew"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The drowned go back under the water."
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          4,
+          10
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tw_wr_wreckers",
+    "type": "battle",
+    "icon": "🪓",
+    "text": "Men with hatchets and boathooks come up out of a wreck, where they were waiting for whoever came to pick it over.",
+    "mobTable": [
+      "tw_wreckers"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The wreckers scatter across the flats, leaving their dead."
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          5,
+          12
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tw_wr_birds",
+    "type": "battle",
+    "icon": "🐦",
+    "text": "A cloud of seabirds comes off a sandbar in a screaming mass, and dives.",
+    "mobTable": [
+      "tw_reef_birds"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The birds settle back onto the sandbar, grumbling."
+      }
+    ]
+  },
+  {
+    "id": "tw_wr_tidepool",
+    "type": "story",
+    "icon": "🌿",
+    "text": "A string of tide pools in the reef, bright with weed, anemones and darting fish.",
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "herbalism",
+        "table": "tw_tidepool",
+        "level": 20,
+        "text": "{Leader} wades in among the pools"
+      }
+    ]
+  },
+  {
+    "id": "tw_wr_coral",
+    "type": "story",
+    "icon": "🪸",
+    "text": "A shelf of red coral just under the surface, branching like a winter forest.",
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "mining",
+        "table": "tw_coral_shelf",
+        "level": 21,
+        "text": "{Leader} breaks coral from the shelf"
+      }
+    ]
+  },
+  {
+    "id": "tw_wr_driftwood",
+    "type": "story",
+    "icon": "🪵",
+    "text": "A sandbar heaped with driftwood and wreckage from a hundred storms.",
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "lumberjacking",
+        "table": "tw_driftwood_pile",
+        "level": 19,
+        "text": "{Leader} sorts through the timber"
+      }
+    ]
+  },
+  {
+    "id": "tw_wr_fishing",
+    "type": "story",
+    "icon": "🎣",
+    "text": "A deep channel through the reef where the fish come and go with the tide.",
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "fishing",
+        "table": "tw_quay_fishing",
+        "level": 19,
+        "text": "{Leader} casts into the channel"
+      }
+    ]
+  },
+  {
+    "id": "tw_wr_salvage",
+    "type": "story",
+    "icon": "⚙️",
+    "text": "The bones of an old wreck stick up out of the sand, iron fittings rusting in the sun.",
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "archaeology",
+        "table": "tw_marigold_salvage",
+        "level": 20,
+        "text": "{Leader} digs through the wreck"
+      }
+    ]
+  },
+  {
+    "id": "tw_wr_stranded_dolphin",
+    "type": "story",
+    "icon": "🐬",
+    "text": "A young dolphin, stranded in a shrinking pool as the tide goes out, thrashing and clicking.",
+    "choices": [
+      {
+        "label": "Carry it to the channel",
+        "text": "Heavy, slippery and grateful. It turns once in the open water and is gone.",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "tw_lucky_sighting",
+            "party": true
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ],
+        "tu": 1
+      },
+      {
+        "label": "Leave it to the tide",
+        "text": "The tide will come back. Probably in time."
+      }
+    ]
+  },
+  {
+    "id": "tw_wr_rival_salvagers",
+    "type": "story",
+    "icon": "⛏️",
+    "text": "A pair of salvagers working a wreck look up, hands on their knives. \"Our wreck. Find your own.\"",
+    "choices": [
+      {
+        "label": "Trade with them",
+        "text": "They'll sell what they've found, at a price.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 12
+          },
+          {
+            "type": "rollLoot",
+            "table": "tw_marigold_salvage"
+          }
+        ],
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 12
+          }
+        ]
+      },
+      {
+        "label": "Leave them to it"
+      },
+      {
+        "label": "Take the wreck from them",
+        "text": "They back off, cursing. The wreck's yours, and so is their grudge.",
+        "effects": [
+          {
+            "type": "rollLoot",
+            "table": "tw_marigold_salvage"
+          },
+          {
+            "type": "reputation",
+            "faction": "free_captains",
+            "amount": -20
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tw_wr_hermit_crab",
+    "type": "story",
+    "icon": "💀",
+    "text": "A hermit crab has moved into a human skull, and is carrying it along the sand with great dignity.",
+    "choices": [
+      {
+        "label": "Let it go about its business",
+        "text": "It disappears under a ledge, skull and all.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Evict it",
+        "text": "The crab is very annoyed. The skull has a gold tooth.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": [
+              4,
+              8
+            ]
+          },
+          {
+            "type": "hurt",
+            "amount": [
+              1,
+              3
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tw_wr_tide_turns",
+    "type": "story",
+    "icon": "🌊",
+    "text": "The tide has turned, and the channels between the sandbars are filling fast.",
+    "choices": [
+      {
+        "label": "Hurry back to high ground",
+        "text": "In time, just, with the water at the knees.",
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 0.05
+          }
+        ],
+        "tu": 1
+      },
+      {
+        "label": "Wade on through the channel",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 2,
+                "text": "Waist-deep and cold, but through.",
+                "effects": []
+              },
+              {
+                "weight": 1,
+                "text": "The current takes {leader} off their feet and onto the coral.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      6,
+                      12
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tw_wr_shell_midden",
+    "type": "story",
+    "icon": "🐚",
+    "text": "A great heap of old shells in the dunes above the reef: generations of feasts by people who lived here before the pirates.",
+    "choices": [
+      {
+        "label": "Dig into it",
+        "text": "Shells, bones, a carved shell bead, and a sense of how old these Isles are.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          },
+          {
+            "type": "giveItem",
+            "item": "sea_shell",
+            "count": 3
+          }
+        ],
+        "tu": 1
+      },
+      {
+        "label": "Leave it"
+      }
+    ]
+  },
+  {
+    "id": "tw_wr_sucking_sand",
+    "type": "storyChallenge",
+    "name": "Sucking Sand",
+    "icon": "⏳",
+    "text": "The sand underfoot turns soft and grey, and suddenly {leader} is in it to the knees, and sinking.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "tw_wr_sucking_sand_1",
+        "name": "Spread out and lie flat",
+        "label": "Spread out and lie flat",
+        "attribute": "wisdom",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Don't struggle.",
+        "onSuccess": {
+          "text": "Flat on the surface, and slowly out."
+        },
+        "onFailure": {
+          "text": "Panic, and deeper."
+        }
+      },
+      {
+        "id": "tw_wr_sucking_sand_2",
+        "name": "Haul them out",
+        "label": "Haul them out",
+        "attribute": "strength",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Grab a hand and pull.",
+        "onSuccess": {
+          "text": "Out with a sucking pop."
+        },
+        "onFailure": {
+          "text": "The sand holds on."
+        }
+      },
+      {
+        "id": "tw_wr_sucking_sand_3",
+        "name": "Find solid ground",
+        "label": "Find solid ground",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Where the sand is ribbed and dry.",
+        "onSuccess": {
+          "text": "There, a rib of coral."
+        },
+        "onFailure": {
+          "text": "It all looks the same."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 0.6
+        },
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": [
+            5,
+            15
+          ]
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            10,
+            18
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "tw_wr_rising_tide",
+    "type": "storyChallenge",
+    "name": "The Tide Comes In",
+    "icon": "🌊",
+    "text": "The party is far out on the flats when the sea comes back over the reef, faster than anyone expected, and the sandbars are disappearing.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "tw_wr_rising_tide_1",
+        "name": "Run for the dunes",
+        "label": "Run for the dunes",
+        "attribute": "constitution",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Across the flats, splashing.",
+        "onSuccess": {
+          "text": "Ahead of the water."
+        },
+        "onFailure": {
+          "text": "The water is to the waist."
+        }
+      },
+      {
+        "id": "tw_wr_rising_tide_2",
+        "name": "Swim the channel",
+        "label": "Swim the channel",
+        "attribute": "strength",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "The current is fierce.",
+        "onSuccess": {
+          "text": "Across."
+        },
+        "onFailure": {
+          "text": "Swept along the reef."
+        }
+      },
+      {
+        "id": "tw_wr_rising_tide_3",
+        "name": "Find the highest rock",
+        "label": "Find the highest rock",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Something that stays dry.",
+        "onSuccess": {
+          "text": "A coral head, and a long wait."
+        },
+        "onFailure": {
+          "text": "Underwater by noon."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 0.6
+        },
+        {
+          "type": "rollLoot",
+          "table": "tw_reef_cache"
+        }
+      ],
+      "text": "On the way, something the tide brought in."
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            12,
+            18
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "tw_wr_rotten_deck",
+    "type": "storyChallenge",
+    "name": "The Rotten Deck",
+    "icon": "🛳️",
+    "text": "A wreck lies half on its side with its hold open and something gleaming down in the dark. The deck is grey and spongy with rot.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "tw_wr_rotten_deck_1",
+        "name": "Test every step",
+        "label": "Test every step",
+        "attribute": "wisdom",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Slow and careful.",
+        "onSuccess": {
+          "text": "Across the deck and down the ladder."
+        },
+        "onFailure": {
+          "text": "A plank gives."
+        }
+      },
+      {
+        "id": "tw_wr_rotten_deck_2",
+        "name": "Climb down the hull",
+        "label": "Climb down the hull",
+        "attribute": "agility",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Hand over hand on barnacles.",
+        "onSuccess": {
+          "text": "Into the hold."
+        },
+        "onFailure": {
+          "text": "The barnacles cut like knives."
+        }
+      },
+      {
+        "id": "tw_wr_rotten_deck_3",
+        "name": "Bring it up",
+        "label": "Bring it up",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Whatever it is, it's heavy.",
+        "onSuccess": {
+          "text": "Up and out."
+        },
+        "onFailure": {
+          "text": "It slips back into the dark."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "rollLoot",
+          "table": "tw_reef_cache"
+        },
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": [
+            10,
+            20
+          ]
+        },
+        {
+          "type": "giveXp",
+          "scale": 0.5
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            8,
+            15
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "tw_wr_camp",
+    "type": "story",
+    "icon": "🔥",
+    "text": "A dry hollow in the dunes above the reef, out of the wind, with a ring of blackened stones and the remains of somebody's driftwood fire.",
+    "choices": [
+      {
+        "label": "Make camp",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 4,
+                "text": "{Party} sleeps in shifts and wakes rested.",
+                "effects": [
+                  {
+                    "type": "heal",
+                    "fraction": 0.6
+                  },
+                  {
+                    "type": "addBuff",
+                    "buff": "tw_reef_rested",
+                    "party": true
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "Something finds the camp in the night.",
+                "effects": [
+                  {
+                    "type": "heal",
+                    "fraction": 0.3
+                  },
+                  {
+                    "type": "startEncounter",
+                    "encounter": "tw_wr_wreckers"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "tu": 1
+      },
+      {
+        "label": "A short rest",
+        "text": "{Party} sits a while and catches its breath.",
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 0.2
+          }
+        ]
+      },
+      {
+        "label": "Keep moving"
+      }
+    ]
+  },
+  {
+    "id": "tw_wr_false_light",
+    "type": "story",
+    "icon": "🏮",
+    "text": "At dusk a light appears on the outer reef where no light should be, swinging slowly, and far out a ship's lanterns turn toward it.",
+    "choices": [
+      {
+        "label": "Go after the wreckers",
+        "text": "Across the darkening reef toward the light.",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "tw_wr_wreckers_lamp"
+          }
+        ]
+      },
+      {
+        "label": "Light a fire on the dunes to warn the ship",
+        "text": "The ship sees two lights, hesitates and stands off. Somewhere out on the reef, someone curses.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "free_captains",
+            "amount": 60
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Stay out of it"
+      }
+    ]
+  },
+  {
+    "id": "tw_wr_wreckers_lamp",
+    "type": "battle",
+    "icon": "🏮",
+    "text": "The lamp-man and his crew turn on the party with hooks and hatchets.",
+    "mobTable": [
+      "tw_wreckers"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The false light goes out, and the ship sails safely past."
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          10,
+          20
+        ]
+      },
+      {
+        "type": "reputation",
+        "faction": "free_captains",
+        "amount": 50
+      }
+    ],
+    "first": "tw_wrecker_lampman"
+  },
+  {
+    "id": "tw_wr_corpse_ledger",
+    "type": "story",
+    "icon": "📓",
+    "text": "A drowned man lies wedged in the coral, a waterproof ledger still clutched in his arms.",
+    "choices": [
+      {
+        "label": "Take the ledger and his purse",
+        "text": "A ship's accounts, and a few coins he won't need.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": [
+              10,
+              20
+            ]
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Bury him above the tideline",
+        "text": "The ledger goes with him. Someone, somewhere, would want that.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          },
+          {
+            "type": "heal",
+            "fraction": 0.1
+          }
+        ],
+        "tu": 1
+      }
+    ]
+  },
+  {
+    "id": "tw_wr_pearl_beds",
+    "type": "story",
+    "icon": "🦪",
+    "text": "Oyster beds in the clear water behind the reef, an arm's length down, glinting.",
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "fishing",
+        "table": "tw_pearl_beds",
+        "level": 22,
+        "text": "{Leader} dives for oysters"
+      }
+    ]
+  },
+  {
+    "id": "tw_wr_shark_feed",
+    "type": "story",
+    "icon": "🦈",
+    "text": "Out on the reef edge the sharks are feeding on something big, the water boiling and red. Beside the feeding a cask from some wreck is floating, very near.",
+    "choices": [
+      {
+        "label": "Wait for them to finish",
+        "text": "An hour later the sharks are gone, and so is the cask.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ],
+        "tu": 1
+      },
+      {
+        "label": "Grab the cask while they're busy",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 2,
+                "text": "Hauled out before the sharks notice: good rum, sealed tight.",
+                "effects": [
+                  {
+                    "type": "giveItem",
+                    "item": "tw_grog",
+                    "count": 4
+                  },
+                  {
+                    "type": "giveItem",
+                    "item": "gold",
+                    "count": [
+                      8,
+                      15
+                    ]
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "One of them notices.",
+                "effects": [
+                  {
+                    "type": "startEncounter",
+                    "encounter": "tw_wr_hunters"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "tw_wr_trapped_diver",
+    "type": "storyChallenge",
+    "name": "The Trapped Diver",
+    "icon": "🤿",
+    "text": "A boy's head bobs in a gap in the reef, screaming: his foot is caught in the coral, and the tide is coming in.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "tw_wr_trapped_diver_1",
+        "name": "Hold his head up",
+        "label": "Hold his head up",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "The water's at his chin.",
+        "onSuccess": {
+          "text": "Up, and breathing."
+        },
+        "onFailure": {
+          "text": "A wave goes over them both."
+        }
+      },
+      {
+        "id": "tw_wr_trapped_diver_2",
+        "name": "Free the foot",
+        "label": "Free the foot",
+        "attribute": "dexterity",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Coral, and a twisted ankle.",
+        "onSuccess": {
+          "text": "The foot comes out."
+        },
+        "onFailure": {
+          "text": "Coral cuts, and still stuck."
+        }
+      },
+      {
+        "id": "tw_wr_trapped_diver_3",
+        "name": "Break the coral",
+        "label": "Break the coral",
+        "attribute": "strength",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "With a stone, with a knife, with anything.",
+        "onSuccess": {
+          "text": "It cracks, and he's free."
+        },
+        "onFailure": {
+          "text": "The coral is like iron."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "reputation",
+          "faction": "free_captains",
+          "amount": 70
+        },
+        {
+          "type": "giveXp",
+          "scale": 0.7
+        },
+        {
+          "type": "giveItem",
+          "item": "tw_seed_pearl",
+          "count": 1
+        }
+      ],
+      "text": "He crawls out onto the sand, coughing, and presses a pearl into {leader}'s hand. \"Was diving for it. You have it.\""
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            6,
+            12
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "tw_wr_bart",
+    "type": "story",
+    "icon": "🧔",
+    "text": "A man waves from an upturned boat on the dunes: grey beard to the waist, no shirt, a necklace of crab claws. \"Visitors! Come in, come in, mind the crabs!\"",
+    "choices": [
+      {
+        "label": "Trade with him"
+      },
+      {
+        "label": "Ask about the reef",
+        "text": "\"Five lights. Used to be you could see two from my boat. Now one goes dark some nights.\" He scratches. \"Something under the water is laughing.\"",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Wave and walk on"
+      }
+    ],
+    "npc": "tw_barnacle_bart"
+  },
+  {
+    "id": "tw_wr_cache",
+    "type": "story",
+    "icon": "🧰",
+    "text": "A sealed cask half-buried in the sand above the tideline, tarred and roped. Wreckers' cache, by the look of it.",
+    "choices": [
+      {
+        "label": "Dig it out",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "tw_reef_cache"
+                  },
+                  {
+                    "type": "giveItem",
+                    "item": "gold",
+                    "count": [
+                      25,
+                      45
+                    ]
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "A cottonmouth sea-snake was sleeping in the sand round the cask.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      10,
+                      18
+                    ]
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "tw_reef_cache"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "tu": 1
+      },
+      {
+        "label": "Leave it be"
+      }
+    ]
+  },
+  {
+    "id": "tw_wr_queen_of_shallows",
+    "type": "battle",
+    "icon": "🦈",
+    "text": "A fin as tall as a sail cuts the shallows, and the other fins scatter out of its way: the great hammerhead the salvagers call the Queen of the Shallows.",
+    "mobTable": [
+      "tw_queens_court"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The Queen sinks, slowly, into the channel. The salvagers will talk about this for years."
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          25,
+          40
+        ]
+      },
+      {
+        "type": "rollLoot",
+        "table": "tw_reef_cache"
+      }
+    ],
+    "first": "tw_hammerhead"
+  },
+  {
+    "id": "tw_wr_bosun_rises",
+    "type": "battle",
+    "icon": "⚓",
+    "text": "A bell tolls, deep under the reef, and up out of a channel walks a drowned bosun with an anchor chain on his arm and his whole crew behind him.",
+    "mobTable": [
+      "tw_bosuns_crew"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The bosun's bell goes silent, and the reef is only a reef again."
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          25,
+          40
+        ]
+      },
+      {
+        "type": "rollLoot",
+        "table": "tw_reef_cache"
+      }
+    ],
+    "first": "tw_drowned_bosun"
+  },
+  {
+    "id": "tw_wr_spawning",
+    "type": "story",
+    "icon": "🌕",
+    "text": "Under a full moon the whole reef is spawning: the water glows, clouds of pink and white rise from every coral head, and the oysters are open.",
+    "choices": [
+      {
+        "label": "Dive among the open oysters",
+        "text": "Pearl after pearl, glowing in the moonlit water.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "tw_seed_pearl",
+            "count": 3
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 1,
+                "effects": [
+                  {
+                    "type": "giveItem",
+                    "item": "black_pearl",
+                    "count": 1
+                  }
+                ]
+              },
+              {
+                "weight": 2,
+                "effects": []
+              }
+            ]
+          }
+        ],
+        "tu": 1
+      },
+      {
+        "label": "Just watch",
+        "text": "Something nobody forgets.",
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 0.5
+          },
+          {
+            "type": "addBuff",
+            "buff": "tw_lucky_sighting",
+            "party": true
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tw_wr_sunken_stone",
+    "type": "story",
+    "icon": "🗿",
+    "text": "At the bottom of a clear pool lies a carved stone, older than any pirate: five lights in a ring, and something with many arms in the middle, and a line of chains.",
+    "choices": [
+      {
+        "label": "Dive down and trace the carving",
+        "text": "Five lights, chains, a thing in the middle. And under it, worn almost away: a sixth mark, a throne with nobody on it.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 1.0
+          }
+        ],
+        "tu": 1
+      },
+      {
+        "label": "Leave it be",
+        "text": "Some things are better left at the bottom of pools."
+      }
+    ]
+  },
+  {
+    "id": "tw_wr_debtor",
+    "type": "story",
+    "icon": "🎣",
+    "text": "A thin fisherman with a mended net and a hunted look sees the party and knows at once who sent them. \"Rook. Sixty gold. I don't have it. I've a wife and three children and a boat with a hole in it.\"",
+    "choices": [
+      {
+        "label": "Take what he has, and his catch for the rest",
+        "text": "He gives it all, with his eyes on the sand. It comes to sixty, just, with the fish.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "tw_debt_purse",
+            "count": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "free_captains",
+            "amount": 20
+          }
+        ]
+      },
+      {
+        "label": "Pay it for him (60 gold)",
+        "text": "He stares at the purse, then at {leader}, then presses something into {leader}'s hand: two pearls he was saving for his daughter. \"Take them. Please.\"",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 60
+          },
+          {
+            "type": "giveItem",
+            "item": "tw_debt_purse",
+            "count": 1
+          },
+          {
+            "type": "giveItem",
+            "item": "tw_seed_pearl",
+            "count": 2
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.8
+          }
+        ],
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 60
+          }
+        ]
+      },
+      {
+        "label": "Leave him be, for now"
+      }
+    ]
+  },
+  {
+    "id": "tw_path_marigold",
+    "type": "path",
+    "to": "tw_marigold_wreck",
+    "text": "A big carrack lies on her side on the inner reef, her name still legible on the stern: Marigold."
+  },
+  {
+    "id": "tw_path_smugglers_hole",
+    "type": "path",
+    "to": "tw_smugglers_hole",
+    "text": "Under a coral shelf, a dark mouth in the rock, and on the sand in front of it the marks of casks being rolled: a smugglers' hole."
+  }
+]

@@ -1,0 +1,1652 @@
+[
+  {
+    "id": "tw_sea_boarders",
+    "type": "battle",
+    "icon": "🏴‍☠️",
+    "text": "A brig with no flag comes up fast out of the haze, grapnels already swinging. Corsairs, and they want the cargo.",
+    "mobTable": [
+      "tw_sea_raiders"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The boarders who can still swim go back over the side, and the brig sheers off."
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          4,
+          10
+        ]
+      },
+      {
+        "type": "rollLoot",
+        "table": "tw_sea_flotsam"
+      }
+    ],
+    "provoked": true
+  },
+  {
+    "id": "tw_sea_hunters_rise",
+    "type": "battle",
+    "icon": "🦈",
+    "text": "Something huge moves under the hull, and the water along the rail boils.",
+    "mobTable": [
+      "tw_sea_hunters"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The water goes red, then still."
+      }
+    ],
+    "provoked": true
+  },
+  {
+    "id": "tw_sea_birds",
+    "type": "battle",
+    "icon": "🐦",
+    "text": "A storm of seabirds comes screaming down on the deck, after the fish in the barrels and anyone standing near them.",
+    "mobTable": [
+      "tw_sea_flyers"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "Feathers everywhere, and the survivors wheel off downwind."
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          1,
+          5
+        ]
+      }
+    ],
+    "provoked": true
+  },
+  {
+    "id": "tw_sea_rail_fishing",
+    "type": "story",
+    "icon": "🎣",
+    "text": "The crew have lines over the rail, and a spare rod leans against the mast.",
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "fishing",
+        "table": "tw_rail_fishing",
+        "level": 20,
+        "text": "{Leader} drops a line over the side"
+      }
+    ]
+  },
+  {
+    "id": "tw_sea_driftwood",
+    "type": "story",
+    "icon": "🪵",
+    "text": "A raft of drifting timber from some old wreck bumps along the hull.",
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "lumberjacking",
+        "table": "tw_driftwood_pile",
+        "level": 19,
+        "text": "{Leader} gaffs the timber aboard"
+      }
+    ]
+  },
+  {
+    "id": "tw_sea_kelp_raft",
+    "type": "story",
+    "icon": "🌿",
+    "text": "A great raft of floating weed, thick with crabs and little fish, drifts past within reach of a boathook.",
+    "choices": [
+      {
+        "label": "Move on"
+      }
+    ],
+    "gathering": [
+      {
+        "skill": "herbalism",
+        "table": "tw_tidepool",
+        "level": 19,
+        "text": "{Leader} hooks the weed aboard"
+      }
+    ]
+  },
+  {
+    "id": "tw_sea_dice",
+    "type": "story",
+    "icon": "🎲",
+    "text": "Three of Venn's crew are dicing on an upturned bucket and wave {leader} over. \"Silver says you can't beat a sailor's luck.\"",
+    "choices": [
+      {
+        "label": "Play (10 gold)",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 10
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 1,
+                "text": "{Leader} rolls the sevens and scoops the pot.",
+                "effects": [
+                  {
+                    "type": "giveItem",
+                    "item": "gold",
+                    "count": [
+                      18,
+                      24
+                    ]
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "The crew's dice are kinder to the crew.",
+                "effects": []
+              }
+            ]
+          }
+        ],
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 10
+          }
+        ]
+      },
+      {
+        "label": "Watch, and learn their tricks",
+        "text": "Loaded dice, and not very well loaded.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Decline"
+      }
+    ]
+  },
+  {
+    "id": "tw_sea_galley",
+    "type": "story",
+    "icon": "🍲",
+    "text": "The ship's cook, a one-eyed woman with forearms like hams, is shorthanded in the galley and makes it clear that passengers peel potatoes.",
+    "choices": [
+      {
+        "label": "Help in the galley",
+        "text": "An hour of potatoes and fish heads, and a bowl of the result.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "tw_fish_stew",
+            "count": 1
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ],
+        "tu": 1
+      },
+      {
+        "label": "Lift a jug of grog while she isn't looking",
+        "text": "She is always looking.",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 1,
+                "text": "Got away with it.",
+                "effects": [
+                  {
+                    "type": "giveItem",
+                    "item": "tw_grog",
+                    "count": 2
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "A ladle across the knuckles, and no grog.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      2,
+                      5
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Find somewhere else to be"
+      }
+    ]
+  },
+  {
+    "id": "tw_sea_rigging_help",
+    "type": "story",
+    "icon": "🪢",
+    "text": "A sheet has fouled aloft and the mate is bawling for hands. The crew is thin on deck.",
+    "choices": [
+      {
+        "label": "Lend a hand on the lines",
+        "text": "Rope burns and a cheer from the mate.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          },
+          {
+            "type": "reputation",
+            "faction": "nestors_bandits",
+            "amount": 10
+          }
+        ],
+        "tu": 1
+      },
+      {
+        "label": "Stay out of the way"
+      }
+    ]
+  },
+  {
+    "id": "tw_sea_dolphins",
+    "type": "story",
+    "icon": "🐬",
+    "text": "A pod of dolphins comes racing along the bow wave, leaping and turning. The crew say it's luck, and nobody whistles.",
+    "choices": [
+      {
+        "label": "Watch them run",
+        "text": "They stay with the ship a good hour, and everyone feels lighter for it.",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "tw_lucky_sighting",
+            "party": true
+          }
+        ]
+      },
+      {
+        "label": "Toss them a fish",
+        "text": "One takes it from the air with a click that sounds a lot like thanks.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "harbour_mackerel",
+            "count": 1
+          },
+          {
+            "type": "addBuff",
+            "buff": "tw_lucky_sighting",
+            "party": true
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ],
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "harbour_mackerel"
+          }
+        ]
+      },
+      {
+        "label": "Get back to work"
+      }
+    ]
+  },
+  {
+    "id": "tw_sea_fishing_smack",
+    "type": "story",
+    "icon": "⛵",
+    "text": "A little fishing smack from the outer isles comes alongside, her skipper holding up a string of fish and a pouch that rattles.",
+    "choices": [
+      {
+        "label": "Buy fish (8 gold)",
+        "text": "Fresh from the net, still flapping.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 8
+          },
+          {
+            "type": "giveItem",
+            "item": "silver_sea_bass",
+            "count": 2
+          }
+        ],
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 8
+          }
+        ]
+      },
+      {
+        "label": "Buy the pouch of pearls (25 gold)",
+        "text": "Seed pearls, mostly. Mostly real.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 25
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "effects": [
+                  {
+                    "type": "giveItem",
+                    "item": "tw_seed_pearl",
+                    "count": 2
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "Two of them are glass.",
+                "effects": [
+                  {
+                    "type": "giveItem",
+                    "item": "tw_seed_pearl",
+                    "count": 1
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 25
+          }
+        ]
+      },
+      {
+        "label": "Wave them off"
+      }
+    ]
+  },
+  {
+    "id": "tw_sea_seasick",
+    "type": "story",
+    "icon": "🤢",
+    "text": "The swell has turned long and greasy, and the deck rises and falls like a slow breath. Somebody in the party is going green.",
+    "choices": [
+      {
+        "label": "Tough it out on deck",
+        "text": "Fresh air, the horizon, and a long miserable hour.",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "tw_seasick"
+          }
+        ]
+      },
+      {
+        "label": "Drink a brineweed tonic",
+        "text": "Salty, bitter and blessedly settling.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "tw_brineweed_tonic",
+            "count": 1
+          },
+          {
+            "type": "heal",
+            "fraction": 0.1
+          }
+        ],
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "tw_brineweed_tonic"
+          }
+        ]
+      },
+      {
+        "label": "Lie down below",
+        "text": "Worse, then better, then asleep.",
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 0.15
+          }
+        ],
+        "tu": 1
+      }
+    ]
+  },
+  {
+    "id": "tw_sea_whale_song",
+    "type": "story",
+    "icon": "🐋",
+    "text": "Through the hull, low and enormous, a sound like a cathedral organ: whales, singing somewhere below.",
+    "choices": [
+      {
+        "label": "Put an ear to the planks and listen",
+        "text": "It goes on a long time, and it sounds like it's about something.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Get some sleep while it lasts",
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 0.15
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tw_sea_venn_stories",
+    "type": "story",
+    "icon": "🏴‍☠️",
+    "text": "Captain Venn leans on the rail beside {leader} with a pipe and an hour to kill. \"You want to know about the Tidewrack? Everybody does, once.\"",
+    "choices": [
+      {
+        "label": "Ask about the Free Captains",
+        "text": "\"Seven of them. They vote, they duel, they hang each other. It works better than you'd think.\"",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Ask about the great lights",
+        "text": "\"Five lighthouses, older than anybody. The Keepers tend them. Pirates leave the Keepers alone. Even pirates.\"",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Ask what she's carrying",
+        "text": "\"Cargo.\" She smiles. \"Nice try.\"",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "nestors_bandits",
+            "amount": 10
+          }
+        ]
+      }
+    ],
+    "npc": "orla_venn"
+  },
+  {
+    "id": "tw_sea_ship_cat",
+    "type": "story",
+    "icon": "🐈",
+    "text": "The ship's cat, a scarred tom with half a tail, drops a dead rat at {leader}'s feet and sits back, waiting for praise.",
+    "choices": [
+      {
+        "label": "Praise the cat",
+        "text": "The cat accepts this as only fair, and follows {leader} around for the rest of the day. The crew call it a lucky sign.",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "tw_lucky_sighting",
+            "party": true
+          }
+        ]
+      },
+      {
+        "label": "Ignore it",
+        "text": "The cat stares. Later, a boot is found to be full of something unpleasant.",
+        "effects": [
+          {
+            "type": "hurt",
+            "amount": [
+              1,
+              2
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tw_sea_gull_steal",
+    "type": "story",
+    "icon": "🐦",
+    "text": "A gull lands on the rail, looks {leader} in the eye, and takes the ration biscuit out of {leader}'s hand.",
+    "choices": [
+      {
+        "label": "Chase it",
+        "text": "Round the mainmast, over a coil of rope, and flat on the deck while the crew roars.",
+        "effects": [
+          {
+            "type": "hurt",
+            "amount": [
+              1,
+              3
+            ]
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Let it go"
+      },
+      {
+        "label": "Throw it another",
+        "text": "Now there are eleven gulls.",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "tw_lucky_sighting"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tw_sea_bilge",
+    "type": "story",
+    "icon": "🪣",
+    "text": "The pumps are clanking and the bosun is short of backs. \"Bilge, passengers. Venn pays a tip for a dry hold.\"",
+    "choices": [
+      {
+        "label": "Work the pumps",
+        "text": "An hour of bilge water and a few coins for it.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": [
+              3,
+              8
+            ]
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ],
+        "tu": 1
+      },
+      {
+        "label": "Decline politely"
+      }
+    ]
+  },
+  {
+    "id": "tw_sea_squall",
+    "type": "storyChallenge",
+    "name": "Squall Line",
+    "icon": "⛈️",
+    "text": "A black line of cloud comes down on the ship from windward, rain and wind together, and the whole crew is on deck.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "tw_sea_squall_1",
+        "name": "Help reef the topsails",
+        "label": "Help reef the topsails",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Up the ratlines in the howling wind.",
+        "onSuccess": {
+          "text": "The sail comes in, and the ship stops heeling."
+        },
+        "onFailure": {
+          "text": "A wet rope burns through {leader}'s hands."
+        }
+      },
+      {
+        "id": "tw_sea_squall_2",
+        "name": "Hold the helm with the mate",
+        "label": "Hold the helm with the mate",
+        "attribute": "constitution",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "The wheel fights like a living thing.",
+        "onSuccess": {
+          "text": "Head to the wind, and she rides it."
+        },
+        "onFailure": {
+          "text": "The ship broaches, and green water comes over the rail."
+        }
+      },
+      {
+        "id": "tw_sea_squall_3",
+        "name": "Lash down the loose cargo",
+        "label": "Lash down the loose cargo",
+        "attribute": "dexterity",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Casks are breaking loose in the waist.",
+        "onSuccess": {
+          "text": "Every cask roped and tight."
+        },
+        "onFailure": {
+          "text": "A cask gets away and goes over the side."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 0.6
+        },
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": [
+            10,
+            20
+          ]
+        },
+        {
+          "type": "reputation",
+          "faction": "nestors_bandits",
+          "amount": 40
+        }
+      ],
+      "text": "The squall blows through, and Venn slaps {leader} on the back."
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            8,
+            16
+          ]
+        }
+      ],
+      "text": "The squall blows through and leaves everyone soaked and bruised."
+    }
+  },
+  {
+    "id": "tw_sea_man_overboard",
+    "type": "storyChallenge",
+    "name": "Man Overboard",
+    "icon": "🛟",
+    "text": "\"Man overboard!\" A deckhand went over in the swell, and is already falling astern.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "tw_sea_man_overboard_1",
+        "name": "Throw a line",
+        "label": "Throw a line",
+        "attribute": "dexterity",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "A coil of rope, and a long throw.",
+        "onSuccess": {
+          "text": "The line lands across him."
+        },
+        "onFailure": {
+          "text": "Short, and the swell takes him further."
+        }
+      },
+      {
+        "id": "tw_sea_man_overboard_2",
+        "name": "Dive in after him",
+        "label": "Dive in after him",
+        "attribute": "constitution",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Cold water and a long swim.",
+        "onSuccess": {
+          "text": "A grip on his collar, and the crew hauls them both in."
+        },
+        "onFailure": {
+          "text": "The cold knocks the breath out of {leader}."
+        }
+      },
+      {
+        "id": "tw_sea_man_overboard_3",
+        "name": "Spot him in the waves",
+        "label": "Spot him in the waves",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "A head, then nothing, then a head.",
+        "onSuccess": {
+          "text": "\"There! Off the quarter!\""
+        },
+        "onFailure": {
+          "text": "Lost him in the troughs."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 0.7
+        },
+        {
+          "type": "reputation",
+          "faction": "nestors_bandits",
+          "amount": 60
+        },
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": [
+            10,
+            20
+          ]
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            5,
+            10
+          ]
+        },
+        {
+          "type": "reputation",
+          "faction": "nestors_bandits",
+          "amount": -20
+        }
+      ]
+    }
+  },
+  {
+    "id": "tw_sea_flotsam",
+    "type": "story",
+    "icon": "📦",
+    "text": "A crate bobs past, low in the water, with the marks of a merchant house stencilled on its side.",
+    "choices": [
+      {
+        "label": "Gaff it aboard",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "text": "Heavy, sealed and dry inside.",
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "tw_sea_flotsam"
+                  },
+                  {
+                    "type": "giveItem",
+                    "item": "gold",
+                    "count": [
+                      5,
+                      15
+                    ]
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "Something with teeth was following the crate.",
+                "effects": [
+                  {
+                    "type": "startEncounter",
+                    "encounter": "tw_sea_hunters_rise"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "tu": 1
+      },
+      {
+        "label": "Let it go by"
+      }
+    ]
+  },
+  {
+    "id": "tw_sea_derelict",
+    "type": "storyChallenge",
+    "name": "The Drifting Hulk",
+    "icon": "🛳️",
+    "text": "A ship with no one at the helm wallows past, sails in rags. Venn heaves to and lets the party take a boat across, if it wants.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "tw_sea_derelict_1",
+        "name": "Climb aboard",
+        "label": "Climb aboard",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "A broken ladder and a slick hull.",
+        "onSuccess": {
+          "text": "Over the rail and on deck."
+        },
+        "onFailure": {
+          "text": "{Leader} slips and hangs by one hand."
+        }
+      },
+      {
+        "id": "tw_sea_derelict_2",
+        "name": "Search the cabins",
+        "label": "Search the cabins",
+        "attribute": "perception",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Doors banging in the swell.",
+        "onSuccess": {
+          "text": "A strongbox under the captain's bunk."
+        },
+        "onFailure": {
+          "text": "Nothing, and the hulk groans like it's settling."
+        }
+      },
+      {
+        "id": "tw_sea_derelict_3",
+        "name": "Get out before she sinks",
+        "label": "Get out before she sinks",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "The deck tilts under them.",
+        "onSuccess": {
+          "text": "Back in the boat with the box."
+        },
+        "onFailure": {
+          "text": "A rush of water, and the box goes down."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "rollLoot",
+          "table": "tw_sea_flotsam"
+        },
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": [
+            15,
+            25
+          ]
+        },
+        {
+          "type": "giveXp",
+          "scale": 0.6
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            6,
+            12
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "tw_sea_fog",
+    "type": "storyChallenge",
+    "name": "Fog Bank",
+    "icon": "🌫️",
+    "text": "The ship runs into a fog so thick the bow is invisible from the stern, and somewhere ahead, surf is booming on rocks.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "tw_sea_fog_1",
+        "name": "Listen for the surf",
+        "label": "Listen for the surf",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Which side is it on?",
+        "onSuccess": {
+          "text": "Starboard, and close. The helm goes over."
+        },
+        "onFailure": {
+          "text": "It seems to come from everywhere."
+        }
+      },
+      {
+        "id": "tw_sea_fog_2",
+        "name": "Take soundings with the lead",
+        "label": "Take soundings with the lead",
+        "attribute": "wisdom",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Fathoms and fathoms, then fewer.",
+        "onSuccess": {
+          "text": "Shoaling fast. \"Bring her about!\""
+        },
+        "onFailure": {
+          "text": "The line comes up with mud on it, and nobody can say what that means."
+        }
+      },
+      {
+        "id": "tw_sea_fog_3",
+        "name": "Climb up and look",
+        "label": "Climb up and look",
+        "attribute": "agility",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Above the fog, perhaps.",
+        "onSuccess": {
+          "text": "The masthead breaks clear, and there are the rocks."
+        },
+        "onFailure": {
+          "text": "Nothing up here but more fog."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 0.6
+        },
+        {
+          "type": "reputation",
+          "faction": "nestors_bandits",
+          "amount": 30
+        }
+      ],
+      "text": "The ship slides past the rocks with a cable's length to spare."
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            10,
+            16
+          ]
+        }
+      ],
+      "text": "The keel touches, once, with a sound nobody aboard will forget. She floats, but it takes hours to get her off."
+    }
+  },
+  {
+    "id": "tw_sea_waterspout",
+    "type": "storyChallenge",
+    "name": "Waterspout",
+    "icon": "🌪️",
+    "text": "A grey funnel walks across the sea toward the ship, sucking the water up into the cloud.",
+    "goal": {
+      "successes": 1,
+      "failures": 1,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "tw_sea_waterspout_1",
+        "name": "Help the crew bring her round",
+        "label": "Help the crew bring her round",
+        "attribute": "strength",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Every hand on the braces.",
+        "onSuccess": {
+          "text": "She swings off the wind just in time."
+        },
+        "onFailure": {
+          "text": "Too slow."
+        }
+      },
+      {
+        "id": "tw_sea_waterspout_2",
+        "name": "Lash yourselves down",
+        "label": "Lash yourselves down",
+        "attribute": "dexterity",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Rope round the waist, rope round the mast.",
+        "onSuccess": {
+          "text": "Tied fast."
+        },
+        "onFailure": {
+          "text": "A loose end, and a lot of loose water."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 0.6
+        },
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": [
+            5,
+            15
+          ]
+        }
+      ]
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            10,
+            18
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "tw_sea_bottle",
+    "type": "story",
+    "icon": "🍾",
+    "text": "A green bottle bobs alongside, corked and sealed with tar.",
+    "choices": [
+      {
+        "label": "Fish it out and open it",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 2,
+                "text": "Good rum, sealed by some sailor long dead.",
+                "effects": [
+                  {
+                    "type": "giveItem",
+                    "item": "tw_grog",
+                    "count": 2
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "A note: \"If found, tell Marta I tried.\" No name, no ship.",
+                "effects": [
+                  {
+                    "type": "giveXp",
+                    "scale": 0.5
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "A few coins and a lock of hair.",
+                "effects": [
+                  {
+                    "type": "giveItem",
+                    "item": "gold",
+                    "count": [
+                      5,
+                      12
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave it to the sea"
+      }
+    ]
+  },
+  {
+    "id": "tw_sea_rest_below",
+    "type": "story",
+    "icon": "🛏️",
+    "text": "The watch changes and the deck goes quiet. A spare hammock or two swings in the dark below decks.",
+    "choices": [
+      {
+        "label": "Make camp",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 4,
+                "text": "{Party} sleeps in shifts and wakes rested.",
+                "effects": [
+                  {
+                    "type": "heal",
+                    "fraction": 0.6
+                  },
+                  {
+                    "type": "addBuff",
+                    "buff": "tw_salt_rested",
+                    "party": true
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "Something finds the camp in the night.",
+                "effects": [
+                  {
+                    "type": "heal",
+                    "fraction": 0.3
+                  },
+                  {
+                    "type": "startEncounter",
+                    "encounter": "tw_sea_boarders"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "tu": 1
+      },
+      {
+        "label": "A short rest",
+        "text": "{Party} sits a while and catches its breath.",
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 0.2
+          }
+        ]
+      },
+      {
+        "label": "Keep moving"
+      }
+    ]
+  },
+  {
+    "id": "tw_sea_pearl_boat",
+    "type": "story",
+    "icon": "🤿",
+    "text": "A long canoe of outer-islanders, divers with weighted belts and baskets of shell, pulls alongside to trade.",
+    "choices": [
+      {
+        "label": "Trade for pearls (30 gold)",
+        "text": "Real ones, and the divers are proud of them.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 30
+          },
+          {
+            "type": "giveItem",
+            "item": "tw_seed_pearl",
+            "count": 2
+          }
+        ],
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 30
+          }
+        ]
+      },
+      {
+        "label": "Trade a healing draught for their best",
+        "text": "The oldest diver opens a tiny pouch.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "healing_draught",
+            "count": 1
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "effects": [
+                  {
+                    "type": "giveItem",
+                    "item": "tw_seed_pearl",
+                    "count": 2
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "effects": [
+                  {
+                    "type": "giveItem",
+                    "item": "black_pearl",
+                    "count": 1
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "healing_draught"
+          }
+        ]
+      },
+      {
+        "label": "Wave them on"
+      }
+    ]
+  },
+  {
+    "id": "tw_sea_ghost_light",
+    "type": "story",
+    "icon": "🕯️",
+    "text": "In the night watch a pale light moves on the water a long way off, keeping pace with the ship. The crew won't look at it.",
+    "choices": [
+      {
+        "label": "Ask Venn to close with it",
+        "text": "Venn swears and does it anyway. The light is a lantern on a wreck, and the wreck has a crew.",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "tw_sea_drowned_crew"
+          }
+        ]
+      },
+      {
+        "label": "Do as the crew does, and look away",
+        "text": "It is gone by dawn.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tw_sea_drowned_crew",
+    "type": "battle",
+    "icon": "🧟",
+    "text": "The drowned crew comes over the rail with the sea running out of their mouths.",
+    "mobTable": [
+      "tw_drowned_crew"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The dead go back into the water and stay there."
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          8,
+          18
+        ]
+      },
+      {
+        "type": "rollLoot",
+        "table": "tw_sea_flotsam"
+      }
+    ]
+  },
+  {
+    "id": "tw_sea_old_serpent",
+    "type": "battle",
+    "icon": "🐲",
+    "text": "The lookout screams. Off the bow, a head the size of a longboat rises out of the sea, scarred white with old harpoons.",
+    "mobTable": [
+      "tw_old_serpent_pod"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The old serpent sinks back into the deep with a sound like a sigh, and the sea goes calm."
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          20,
+          35
+        ]
+      },
+      {
+        "type": "rollLoot",
+        "table": "tw_sea_flotsam"
+      }
+    ],
+    "first": "tw_deepwater_serpent",
+    "provoked": true
+  },
+  {
+    "id": "tw_sea_sea_chest",
+    "type": "story",
+    "icon": "🧰",
+    "text": "A sea chest, tar-sealed and roped to a cask for a float, drifts across the ship's path. Someone meant it to be found.",
+    "choices": [
+      {
+        "label": "Haul it aboard",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "text": "Coins, a good knife, and an old captain's things.",
+                "effects": [
+                  {
+                    "type": "giveItem",
+                    "item": "gold",
+                    "count": [
+                      25,
+                      45
+                    ]
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "tw_finds_gear"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "The rope was a tripwire: the cask is full of powder, and the fuse was wet. Mostly.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      12,
+                      20
+                    ]
+                  },
+                  {
+                    "type": "giveItem",
+                    "item": "gold",
+                    "count": [
+                      15,
+                      30
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "tu": 1
+      },
+      {
+        "label": "Leave it alone"
+      }
+    ]
+  },
+  {
+    "id": "tw_sea_merrow",
+    "type": "story",
+    "icon": "🧜",
+    "text": "In the quiet after dawn, a head breaks the water off the quarter: a woman with blue-green skin, fin-ears and eyes like a seal's. She watches the ship, and watches {leader}, and doesn't seem to blink.",
+    "choices": [
+      {
+        "label": "Raise a hand to her",
+        "text": "She tilts her head, then raises a webbed hand back, and sinks without a ripple. Later, a seed pearl is found on the deck.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "tw_seed_pearl",
+            "count": 1
+          },
+          {
+            "type": "addBuff",
+            "buff": "tw_lucky_sighting",
+            "party": true
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Call the crew",
+        "text": "By the time the crew comes running there is nothing but sea. The old hands mutter about bad luck for a week.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tw_sea_castaway",
+    "type": "story",
+    "icon": "🛟",
+    "text": "A man clings to a spar in the middle of the open sea, burned brown, lips cracked, alive. \"Corsairs,\" he croaks. \"Took the ship. Took everything.\"",
+    "choices": [
+      {
+        "label": "Bring him aboard and look after him",
+        "text": "He sleeps a day, eats like three men and swears he will pay it back. In the Tidewrack, he does: a merchant's purse and a merchant's gratitude.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": [
+              30,
+              50
+            ]
+          },
+          {
+            "type": "reputation",
+            "faction": "free_captains",
+            "amount": 60
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.6
+          }
+        ]
+      },
+      {
+        "label": "Bring him aboard and ask what the corsairs took",
+        "text": "\"Silk, rum and a strongbox of mainland coin. Under Captain Sallow's flag.\" He spits.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.8
+          },
+          {
+            "type": "setFlag",
+            "flag": "tw_heard_of_sallow"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tw_sea_great_storm",
+    "type": "storyChallenge",
+    "name": "The Great Storm",
+    "icon": "🌊",
+    "text": "The sky goes the colour of a bruise, the glass drops like a stone, and Venn gives the order nobody wants to hear: \"All hands. All of them.\"",
+    "goal": {
+      "successes": 3,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "tw_sea_great_storm_1",
+        "name": "Fight the sails in",
+        "label": "Fight the sails in",
+        "attribute": "strength",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "The canvas is trying to tear the yards off.",
+        "onSuccess": {
+          "text": "In, and lashed."
+        },
+        "onFailure": {
+          "text": "A sail blows out with a crack like a cannon."
+        }
+      },
+      {
+        "id": "tw_sea_great_storm_2",
+        "name": "Man the pumps",
+        "label": "Man the pumps",
+        "attribute": "constitution",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "The sea comes in faster than it goes out.",
+        "onSuccess": {
+          "text": "The water in the hold steadies, then drops."
+        },
+        "onFailure": {
+          "text": "It keeps rising."
+        }
+      },
+      {
+        "id": "tw_sea_great_storm_3",
+        "name": "Steady the crew",
+        "label": "Steady the crew",
+        "attribute": "charisma",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "They are scared, and they have reason to be.",
+        "onSuccess": {
+          "text": "A shout, a joke, a hand on a shoulder. They hold."
+        },
+        "onFailure": {
+          "text": "Someone is crying in the forecastle."
+        }
+      },
+      {
+        "id": "tw_sea_great_storm_4",
+        "name": "Cut away the wreckage",
+        "label": "Cut away the wreckage",
+        "attribute": "dexterity",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "A broken spar is dragging the ship over.",
+        "onSuccess": {
+          "text": "Axe, rope, gone."
+        },
+        "onFailure": {
+          "text": "The spar swings and catches {leader}."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1.2
+        },
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": [
+            30,
+            50
+          ]
+        },
+        {
+          "type": "reputation",
+          "faction": "nestors_bandits",
+          "amount": 150
+        },
+        {
+          "type": "addBuff",
+          "buff": "tw_lucky_sighting",
+          "party": true
+        }
+      ],
+      "text": "The storm blows itself out at dawn. Venn opens a bottle of something old and pours a glass for every hand on deck, passengers included."
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            18,
+            28
+          ]
+        }
+      ],
+      "text": "The storm blows itself out at dawn, and leaves the Gull's Wager limping and everyone aboard half-drowned."
+    }
+  }
+]

@@ -1,0 +1,273 @@
+[
+  {
+    "id": "tw_harbour_berths",
+    "name": "The Gull's Wager",
+    "icon": "⛵",
+    "description": "Captain Venn's ship, tied up at the long quay when she's in port.",
+    "text": "The Gull's Wager rides at the long quay, her crew sprawled on the deck in the sun. Venn sails back east whenever there's a fare to be had.",
+    "choices": [
+      {
+        "label": "Sail east for Isaborne (40 gold)",
+        "text": "Venn pockets the coin and bawls at her crew. The Gull's Wager slips her lines.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 40
+          },
+          {
+            "type": "travel",
+            "location": "tw_sea_venn"
+          }
+        ],
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "tw_western_run",
+            "status": "done"
+          },
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 40
+          }
+        ]
+      },
+      {
+        "label": "Not today"
+      }
+    ]
+  },
+  {
+    "id": "tw_marigold_cabin",
+    "name": "The Marigold's Sea Chest",
+    "icon": "🧰",
+    "description": "A brass-bound sea chest in the flooded captain's cabin, its lock green with verdigris.",
+    "text": "The chest sits wedged under the captain's bunk, half in the water. The lock is green and swollen, but it is still a lock.",
+    "choices": [
+      {
+        "label": "Pick the lock (Lockpicking)",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "text": "The lock gives with a crunch of corrosion. Inside, wrapped in oilcloth: papers, a purse and a small brass compass.",
+                "effects": [
+                  {
+                    "type": "setFlag",
+                    "flag": "tw_marigold_chest_open"
+                  },
+                  {
+                    "type": "giveItem",
+                    "item": "tw_marigold_papers",
+                    "count": 1
+                  },
+                  {
+                    "type": "giveItem",
+                    "item": "gold",
+                    "count": [
+                      20,
+                      40
+                    ]
+                  },
+                  {
+                    "type": "rollLoot",
+                    "table": "tw_reef_cache"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "The pick snaps off in the swollen lock. It will take another try.",
+                "effects": []
+              }
+            ]
+          }
+        ],
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "tw_marigold_chest_open"
+          },
+          {
+            "type": "skill",
+            "skill": "lockpicking",
+            "min": 3
+          }
+        ],
+        "tu": 1
+      },
+      {
+        "label": "Lever it open with a pry bar",
+        "text": "The lid tears away with a shriek of brass, and seawater and paper come out together.",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "tw_marigold_chest_open"
+          },
+          {
+            "type": "giveItem",
+            "item": "tw_marigold_papers",
+            "count": 1
+          },
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": [
+              10,
+              20
+            ]
+          }
+        ],
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "tw_marigold_chest_open"
+          },
+          {
+            "type": "hasItem",
+            "item": "tw_salvage_pry_bar"
+          }
+        ],
+        "tu": 1
+      },
+      {
+        "label": "Leave it"
+      }
+    ]
+  },
+  {
+    "id": "tw_smugglers_casks",
+    "name": "The Smugglers' Casks",
+    "icon": "🛢️",
+    "description": "Casks stacked on a ledge above the high-water mark, branded with a skull and an anchor.",
+    "text": "A dozen casks on the ledge, branded with a skull and an anchor: Free Captains' mark. Rum, by the smell.",
+    "choices": [
+      {
+        "label": "Take a cask",
+        "text": "Heavy, sloshing and very much someone else's.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "tw_grog",
+            "count": 3
+          },
+          {
+            "type": "reputation",
+            "faction": "free_captains",
+            "amount": -25
+          },
+          {
+            "type": "markToday",
+            "key": "tw_casks"
+          }
+        ],
+        "conditions": [
+          {
+            "type": "notDoneToday",
+            "key": "tw_casks"
+          }
+        ]
+      },
+      {
+        "label": "Leave them"
+      }
+    ]
+  },
+  {
+    "id": "tw_lantern_cellar_door",
+    "name": "The Cellar Door",
+    "icon": "🚪",
+    "description": "A heavy trapdoor behind the Salted Lantern's bar, with a ring bolted to it.",
+    "text": "The trapdoor creaks open on a dark stair and a smell of rum, damp and something else.",
+    "choices": [
+      {
+        "label": "Go down into the cellar",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "tw_lantern_cellar_fight"
+          }
+        ],
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "tw_lantern_cellar",
+            "status": "active"
+          }
+        ]
+      },
+      {
+        "label": "Leave it shut"
+      }
+    ]
+  },
+  {
+    "id": "tw_south_berth_west",
+    "name": "The Western Berth",
+    "icon": "⛵",
+    "description": "A berth on the western side of the South Quay, where the Gull's Wager ties up for the run west.",
+    "text": "The Gull's Wager lies at the western berth, taking on water casks for the long run west.",
+    "choices": [
+      {
+        "label": "Sail west on the Gull's Wager",
+        "text": "Venn casts off on the evening tide, and Isaborne falls away astern.",
+        "effects": [
+          {
+            "type": "travel",
+            "location": "tw_sea_venn"
+          }
+        ],
+        "conditions": [
+          {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "quest",
+                "quest": "tw_western_run",
+                "status": "active"
+              },
+              {
+                "type": "quest",
+                "quest": "tw_western_run",
+                "status": "done"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Sail west on the Gull's Wager (40 gold)",
+        "text": "Venn takes the fare and casts off on the evening tide.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 40
+          },
+          {
+            "type": "travel",
+            "location": "tw_sea_venn"
+          }
+        ],
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "tw_western_run",
+            "status": "done"
+          },
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 40
+          }
+        ]
+      },
+      {
+        "label": "Not yet"
+      }
+    ]
+  }
+]

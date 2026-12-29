@@ -1,0 +1,555 @@
+[
+  {
+    "id": "tw_chart_in_salt",
+    "name": "A Chart in Salt",
+    "category": "A Chart in Salt",
+    "zone": "isaborne",
+    "icon": "🗺️",
+    "conditions": [
+      {
+        "type": "flag",
+        "flag": "brine_choir_ever_defeated"
+      }
+    ],
+    "description": "A Brine Choir cantor washed up under the Long Pier with a chart inked on sealskin sewn into his robe: a ring of isles far to the west, five lighthouses drawn round them, and one of the five crossed out in red. Harbourmaster Quill wants someone who knows those waters to look at it. Captain Orla Venn of the Gull's Wager sails anywhere for the right price.",
+    "offerText": "Quill spreads the sealskin on his desk with two fingers, as if it might bite. \"The Choir's chart. Five lights, one crossed out, and a ring of isles no honest captain sails to. Venn will know it. Venn knows every place honest captains don't go.\"",
+    "completeText": "Venn looks at the chart for a long time, chewing her lip. \"The Tidewrack. Pirates' isles, out past where the maps go blank. And those five marks are the great lights.\" She taps the red cross. \"That one's gone dark. Nobody told me.\"",
+    "onAccept": [
+      {
+        "type": "giveItem",
+        "item": "tw_salt_chart",
+        "count": 1
+      }
+    ],
+    "goals": [
+      {
+        "type": "deliver",
+        "item": "tw_salt_chart",
+        "location": "docks_south_quay",
+        "button": "🗺️ Show Captain Venn the chart",
+        "deliverText": "The captain takes the sealskin and turns it to the light.",
+        "text": "Show the Choir's chart at the South Quay"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 2
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          20,
+          30
+        ]
+      },
+      {
+        "type": "reputation",
+        "faction": "city_guard",
+        "amount": 100
+      }
+    ]
+  },
+  {
+    "id": "tw_price_of_passage",
+    "name": "The Price of Passage",
+    "category": "A Chart in Salt",
+    "zone": "isaborne",
+    "icon": "🪙",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "tw_chart_in_salt",
+        "status": "done"
+      }
+    ],
+    "description": "Venn will sail the party west to the Tidewrack, but the western run is long, the water is bad and the Free Captains charge her harbour dues. She wants 120 gold up front, for the provisions and the risk.",
+    "offerText": "\"West is a long way, and the Captains take a cut of every hull that comes into their harbour.\" Venn holds out a hand, palm up. \"A hundred and twenty. Up front. Then we sail.\"",
+    "completeText": "Venn weighs the purse without counting it, and tosses it to her purser. \"We sail on the evening tide. The berth on the western side of the South Quay.\"",
+    "goals": [
+      {
+        "type": "gather",
+        "item": "gold",
+        "count": 120,
+        "text": "Bring Captain Venn 120 gold for the passage"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 0.5
+      },
+      {
+        "type": "setFlag",
+        "flag": "tw_venn_west"
+      }
+    ]
+  },
+  {
+    "id": "tw_western_run",
+    "name": "The Western Run",
+    "category": "A Chart in Salt",
+    "icon": "⛵",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "tw_price_of_passage",
+        "status": "done"
+      }
+    ],
+    "description": "Sail west with Captain Venn on the Gull's Wager, from the western berth at the South Quay, across the open sea to the Tidewrack Isles. Report to the harbourmaster there: every ship that enters must.",
+    "offerText": "\"Three days of open water if the wind's kind. It won't be.\" Venn grins her gold tooth. \"Stay out from under my crew's feet, and if anything comes up out of the sea, kill it.\"",
+    "completeText": "Harbourmaster Doss writes the party's names in his log in a slow, square hand. \"Passengers of the Gull's Wager, out of Isaborne. Business?\" He doesn't wait for an answer. \"Business is the Captains' business, here. Welcome to the Tidewrack.\"",
+    "goals": [
+      {
+        "type": "progress",
+        "count": 1,
+        "text": "Sail west on the Gull's Wager and make port in the Tidewrack"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 3
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          20,
+          30
+        ]
+      },
+      {
+        "type": "reputation",
+        "faction": "free_captains",
+        "amount": 100
+      }
+    ],
+    "zone": "tidewrack"
+  },
+  {
+    "id": "tw_port_of_no_crown",
+    "name": "Port of No Crown",
+    "category": "Lights in the Dark",
+    "icon": "🏴‍☠️",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "tw_western_run",
+        "status": "done"
+      }
+    ],
+    "description": "Every new arrival in the Tidewrack is registered with the Captains' Hall, on the hill above the harbour. Doss has written out the party's tally: take it up to Quartermaster Brisk.",
+    "offerText": "Doss tears a strip from his log, scrawls on it and holds it out. \"Your tally. Take it up the hill to the Hall, to Quartermaster Brisk. If you're still here at sundown without it, the Captains will assume you're a spy.\"",
+    "completeText": "Brisk reads the tally twice and looks the party over with flat grey eyes. \"Isaborne. Nobody comes from Isaborne. You'd better have a reason.\"",
+    "onAccept": [
+      {
+        "type": "giveItem",
+        "item": "tw_harbour_tally",
+        "count": 1
+      }
+    ],
+    "goals": [
+      {
+        "type": "deliver",
+        "item": "tw_harbour_tally",
+        "location": "tw_captains_hall",
+        "button": "📒 Hand over the harbour tally",
+        "deliverText": "The quartermaster takes the tally.",
+        "text": "Take the harbour tally up to the Captains' Hall"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 1.5
+      },
+      {
+        "type": "reputation",
+        "faction": "free_captains",
+        "amount": 150
+      }
+    ],
+    "zone": "tidewrack"
+  },
+  {
+    "id": "tw_port_of_no_crown_hall",
+    "name": "Asking After the Choir",
+    "category": "Lights in the Dark",
+    "icon": "👂",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "tw_port_of_no_crown",
+        "status": "done"
+      }
+    ],
+    "description": "The Brine Choir's chart came from somewhere, and the Captains want to know where before anyone else does. Brisk wants the party to ask about Port Tidewrack: who has seen singers in grey, who has been buying sealskin, and why one of the great lights has gone dark.",
+    "offerText": "\"A Choir chart, here.\" Brisk's voice goes very quiet. \"The Captains don't like cults. Bad for trade. Ask around the port. Taverns, the rope-walk, the gutters. Find out who's been singing, and tell nobody but me.\"",
+    "completeText": "Brisk hears it all without a word, then shuts her ledger. \"Grey singers on Gallows Key. Sealskin bought by the bale. And the Lanternfall light guttering every night for a month.\" She stands. \"The Captains will want to hear this. Stay in port. We'll send for you.\"",
+    "goals": [
+      {
+        "type": "progress",
+        "count": 3,
+        "text": "Ask after the Brine Choir around Port Tidewrack"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 3
+      },
+      {
+        "type": "reputation",
+        "faction": "free_captains",
+        "amount": 250
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          30,
+          50
+        ]
+      },
+      {
+        "type": "setFlag",
+        "flag": "tw_act1_heard"
+      }
+    ],
+    "zone": "tidewrack"
+  },
+  {
+    "id": "tw_barnacle_bounty",
+    "category": "The Wrackreef",
+    "name": "Barnacle Bounty",
+    "icon": "🦀",
+    "repeatable": "weekly",
+    "faction": "free_captains",
+    "description": "The reef crabs on the Wrackreef have grown fat and bold on the salvage sites, and they cut divers' lines. Old Hennet pays a bounty on them.",
+    "offerText": "\"Crabs the size of cartwheels, and they've learned to cut a diving line. Eight of them, and I'll pay for every claw.\"",
+    "completeText": "Hennet counts the claws into a bucket. \"Good. That's eight fewer things down there that want me dead.\"",
+    "goals": [
+      {
+        "type": "kill",
+        "monster": "tw_reef_crab",
+        "count": 8
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          30,
+          45
+        ]
+      },
+      {
+        "type": "giveXp",
+        "scale": 1.5
+      },
+      {
+        "type": "reputation",
+        "faction": "free_captains",
+        "amount": 60
+      }
+    ],
+    "zone": "tidewrack"
+  },
+  {
+    "id": "tw_lantern_cellar",
+    "category": "Port Tidewrack",
+    "name": "The Salted Lantern's Cellar",
+    "icon": "🍺",
+    "description": "Something is getting into Bessa Crane's cellar from the old smugglers' tunnel underneath: rum casks stove in, a pot-boy bitten, and a noise at night like someone dragging a chain.",
+    "offerText": "\"Rats, I thought. Then the rats stopped coming up.\" Bessa jerks her head at the cellar door. \"Something ate them. Go down and see what, and get rid of it.\"",
+    "completeText": "Bessa looks at what the party drags up the cellar steps and pours three cups without being asked. \"On the house. Tonight. Don't get used to it.\"",
+    "goals": [
+      {
+        "type": "win",
+        "encounter": "tw_lantern_cellar_fight",
+        "count": 1,
+        "text": "Clear whatever is in the Salted Lantern's cellar"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          25,
+          40
+        ]
+      },
+      {
+        "type": "giveXp",
+        "scale": 2
+      },
+      {
+        "type": "giveItem",
+        "item": "tw_grog",
+        "count": 3
+      },
+      {
+        "type": "reputation",
+        "faction": "free_captains",
+        "amount": 50
+      }
+    ],
+    "zone": "tidewrack"
+  },
+  {
+    "id": "tw_pressed_into_service",
+    "category": "Port Tidewrack",
+    "name": "Pressed into Service",
+    "icon": "🧢",
+    "description": "Mags Fennimore's husband Tam went into Port Tidewrack to sell his catch and vanished. Most likely a crimp got him drunk and sold him to a press gang. Somewhere in the port, a crimp's cellar is full of men waiting for a ship.",
+    "offerText": "\"He doesn't drink. Not much. Not enough to forget his own name.\" Mags twists her apron in both hands. \"They say there's a crimp who sells men to the ships. Please.\"",
+    "completeText": "Mags doesn't say anything at all. She just holds on to Tam, red beard, blue cap and all, and the party goes back out into the street to give them a moment.",
+    "goals": [
+      {
+        "type": "win",
+        "encounter": "tw_pt_crimp_cellar",
+        "count": 1,
+        "text": "Find the crimp's cellar in Port Tidewrack and free the pressed men"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 2.5
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          10,
+          20
+        ]
+      },
+      {
+        "type": "giveItem",
+        "item": "tw_sailors_cap",
+        "count": 1
+      },
+      {
+        "type": "reputation",
+        "faction": "free_captains",
+        "amount": -100
+      }
+    ],
+    "zone": "tidewrack"
+  },
+  {
+    "id": "tw_bird_saw_it",
+    "category": "Port Tidewrack",
+    "name": "The Bird Saw It",
+    "icon": "🦜",
+    "description": "Captain Abel Vane is in irons for knifing his first mate, and will hang at the next full Hall. He swears his parrot Pip saw the real killer, and Pip has escaped somewhere into the rooftops of Port Tidewrack.",
+    "offerText": "\"Pip. Green, red tail, missing a toe. Says 'pieces of eight' and other things I won't repeat.\" Vane rattles his chains. \"Pip was on my shoulder. Pip saw.\"",
+    "completeText": "Pip sits on Vane's knee, preens, looks the Hall over with one eye, and says very clearly, \"Sallow did it. Sallow did it. Pieces of eight.\" Half the Hall laughs, and the other half goes very quiet. Captain Sallow is not in the Hall today.",
+    "goals": [
+      {
+        "type": "gather",
+        "item": "tw_pip_parrot",
+        "count": 1,
+        "text": "Catch Pip the parrot somewhere in Port Tidewrack and bring her to Captain Vane"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 2.5
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          40,
+          55
+        ]
+      },
+      {
+        "type": "reputation",
+        "faction": "free_captains",
+        "amount": 200
+      },
+      {
+        "type": "setFlag",
+        "flag": "tw_sallow_named"
+      }
+    ],
+    "zone": "tidewrack"
+  },
+  {
+    "id": "tw_debts_in_brine",
+    "category": "Port Tidewrack",
+    "name": "Debts in Brine",
+    "icon": "💰",
+    "description": "A reef fisherman called Cobb owes Pellam Rook sixty gold and has stopped coming into port. Rook wants it collected, one way or another. Cobb works the tide pools on the Wrackreef.",
+    "offerText": "\"Sixty gold, and three months late. Cobb fishes the Wrackreef.\" Rook smiles gently. \"Bring me the purse. How it gets filled is between you and him.\"",
+    "completeText": "Rook counts it twice, enters it in his ledger and hands back a cut. \"A pleasure doing business. I'll remember you, the next time someone's late.\"",
+    "goals": [
+      {
+        "type": "gather",
+        "item": "tw_debt_purse",
+        "count": 1,
+        "text": "Collect Cobb's debt on the Wrackreef and bring Rook the purse"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          25,
+          35
+        ]
+      },
+      {
+        "type": "giveXp",
+        "scale": 1.5
+      },
+      {
+        "type": "reputation",
+        "faction": "free_captains",
+        "amount": 80
+      }
+    ],
+    "zone": "tidewrack"
+  },
+  {
+    "id": "tw_tide_pool_tonics",
+    "category": "The Wrackreef",
+    "name": "Tide Pool Tonics",
+    "icon": "🧪",
+    "repeatable": "weekly",
+    "description": "Mother Brack brews her tonics from brineweed and the red anemones of the Wrackreef tide pools, and she's running short.",
+    "offerText": "\"Six fronds of brineweed and three of the red anemones, the ones that sting. Bring them fresh, and I'll brew you something for your trouble.\"",
+    "completeText": "Brack drops the anemones in a jar of seawater, where they open like flowers. \"Lovely. Here, and don't drink it all at once.\"",
+    "goals": [
+      {
+        "type": "gather",
+        "item": "tw_brineweed",
+        "count": 6
+      },
+      {
+        "type": "gather",
+        "item": "tw_sea_anemone",
+        "count": 3
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveItem",
+        "item": "tw_brineweed_tonic",
+        "count": 3
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          10,
+          20
+        ]
+      },
+      {
+        "type": "giveXp",
+        "scale": 1.5
+      }
+    ],
+    "zone": "tidewrack"
+  },
+  {
+    "id": "tw_letters_to_the_hellscar",
+    "category": "Port Tidewrack",
+    "name": "Letters to the Hellscar",
+    "icon": "✉️",
+    "conditions": [
+      {
+        "type": "visited",
+        "location": "saltfang_landing"
+      }
+    ],
+    "description": "Sesk the Exile has written letters home to the Ember Coast for years, and has never found a ship that sails south. The party knows the way to Saltfang Landing.",
+    "offerText": "Sesk unwraps a bundle of letters tied with a strip of hide, years of them. \"You have been to the Landing. The Landing has a board where letters wait. Will you carry mine?\"",
+    "completeText": "Sesk listens to every word about the Landing with his eyes closed. \"It still stands. Good.\" He presses something into {leader}'s hand: a scale, red as an ember.",
+    "onAccept": [
+      {
+        "type": "giveItem",
+        "item": "tw_exile_letters",
+        "count": 1
+      }
+    ],
+    "goals": [
+      {
+        "type": "deliver",
+        "item": "tw_exile_letters",
+        "location": "saltfang_landing",
+        "button": "✉️ Pin Sesk's letters to the Landing's board",
+        "deliverText": "The letters go up on the board among a hundred others, waiting for someone from the clans.",
+        "text": "Pin the letters to the board at Saltfang Landing"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveXp",
+        "scale": 2
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          30,
+          45
+        ]
+      },
+      {
+        "type": "reputation",
+        "faction": "saltfang_landing",
+        "amount": 150
+      }
+    ],
+    "zone": "tidewrack"
+  },
+  {
+    "id": "tw_marigold_manifest",
+    "category": "The Wrackreef",
+    "name": "The Marigold's Manifest",
+    "icon": "📃",
+    "description": "Ada Marlowe's husband went down with the Marigold on the inner reef, and the insurers in Isaborne won't pay without the ship's papers. They're in the captain's sea chest, in the wreck, under the tide.",
+    "offerText": "\"The papers are in his sea chest. Brass corners, a lock he was proud of.\" Ada's mouth twists. \"Nobody's got it open yet. A lockpick might, or a good pry bar.\"",
+    "completeText": "Ada smooths the wet pages flat on her counter, one by one, and stops at the last one with her husband's signature. \"Thank you. They'll pay now. They'll have to.\"",
+    "goals": [
+      {
+        "type": "gather",
+        "item": "tw_marigold_papers",
+        "count": 1,
+        "text": "Recover the papers from the Marigold's sea chest on the Wrackreef"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          45,
+          60
+        ]
+      },
+      {
+        "type": "giveXp",
+        "scale": 2
+      },
+      {
+        "type": "giveItem",
+        "item": "tw_wreckers_boots",
+        "count": 1
+      }
+    ],
+    "zone": "tidewrack"
+  }
+]
