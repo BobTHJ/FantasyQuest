@@ -54,6 +54,7 @@ import { createEditor } from '../admin/editor.js';
 import { contentBrowser } from '../admin/browser.js';
 import { withTitle } from '../engine/titles.js';
 import { forumView, newForum } from './forum.js';
+import { loadoutsWith } from '../engine/loadouts.js';
 import { dimCost, dimError, lightError, litStars, rankCost, rankError, rankMax, starRank, starRegions } from '../engine/feats.js';
 import { closesAt, HOUSE_CUT, minBid, sellerShare, auctionables, goldOf, MAX_LISTINGS } from '../engine/auction.js';
 import { createAuctionClient } from '../engine/auctionClient.js';
@@ -471,6 +472,7 @@ export function mountUI(root, game, { problems = { errors: [], warnings: [] }, a
   }
 
   function renderNow() {
+    popState = game.state;
     setNarrator((text) => narrate(game.state, text)); // {leader}, {he}, {party}… in content text
     const panels = PANELS.filter((p) => p.visible(game));
     if (view.type === 'panel' && !panels.some((p) => p.id === view.id)) view = { type: 'story' };
@@ -2289,7 +2291,7 @@ function loadoutBar(game, kind) {
   const inBattle = Boolean(game.state.battle);
   if (!list.some((x) => x.name === loadoutPick[key])) loadoutPick[key] = list[0]?.name;
   const run = (err) => { if (err) alertLine(err); };
-  return el('div', { class: 'loadout-bar small-text' },
+  return el('div', { class: 'loadout-bar small-text', 'data-kind': kind },
     el('span', { class: 'loadout-label' }, gear ? '🎒 Loadouts:' : '🃏 Saved decks:'),
     list.length ? [
       el('select', { onchange: (e) => { loadoutPick[key] = e.target.value; } }, list.map((x) => el('option', { value: x.name, selected: x.name === loadoutPick[key] || null }, x.name))),
@@ -3875,6 +3877,7 @@ function itemChip(db, id, { piece = null, wrap = false, extra = null } = {}) {
 }
 
 /** The tooltip body for an item (inside an .item-chip or a .gear-card): name, rarity, description and what it does. */
+let popState = null; // the game state, for tooltips that mention it (which gear loadouts a piece is in); set by render
 function itemPop(db, id, { piece = null, extra = null } = {}) {
   const item = db.items?.[id];
   const rarity = rarityOf(item);
@@ -3885,7 +3888,12 @@ function itemPop(db, id, { piece = null, extra = null } = {}) {
     el('div', { class: 'tip-text muted' }, `${rarity.label}${item.slot ? ` · ${item.slot.replace('_', ' ')}` : ''}`),
     piece?.broken && el('div', { class: 'broken-line' }, '💔 Broken: it gives nothing (bonuses, cards, attacks) until repaired.'),
     item.description && el('div', { class: 'tip-text' }, item.description),
-    details, extra);
+    details,
+    item.type === 'gear' && popState && (() => { // the gear loadouts (loadouts.js) this piece is part of
+      const sets = loadoutsWith(popState, id);
+      return sets.length ? el('div', { class: 'tip-text loadout-line' }, `🎒 In loadouts: ${sets.map((x) => `${x.name} (${x.who})`).join(', ')}`) : null;
+    })(),
+    extra);
 }
 
 /**

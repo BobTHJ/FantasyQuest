@@ -158,7 +158,7 @@ for (const f of ['radiant_order', 'azure_conclave', 'gilded_chamber']) {
   const fitting = (sl) => Object.values(db.items).find((it) => G.fits(it, sl) && !it.twoHanded && !(it.requires) && (it.level ?? 1) <= 1);
   pc.equipment = {};
   for (const sl of layout) { const it = fitting(sl); if (it) pc.equipment[sl.id] = it.id; }
-  const filled = L.allSlotsFilled(db, pc);
+  const filled = L.enoughGear(db, pc);
   g.state.inventory.gold = (g.state.inventory.gold ?? 0) + 1; g.giveXp?.(0); // any action commits
   g.saveLoadout('gear', 'x'); // (commits only on success)
   g.as('p').equipItem?.('nothing'); 
@@ -185,6 +185,14 @@ for (const f of ['radiant_order', 'azure_conclave', 'gilded_chamber']) {
     const info = g.deckInfo(); const first = Object.keys(info.deck)[0];
     g.setDeckCount(first, 0);
     ok(!g.loadDeck('All') && (g.deckInfo().deck[first] ?? 0) === info.deck[first], 'loading it puts the card back');
+  }
+  ok(L.loadoutsWith(g.state, hat).some((x) => x.name === 'Full kit' && x.who === pc.name), 'a piece knows which loadouts it is in');
+  { // 15 of 21 slots unlocks it; 14 doesn't.
+    const t = at2('guild_hall'); const q = t.state.player; q.equipment = {};
+    const sl = G.slotLayout(db, q); for (const x of sl.slice(0, 14)) { const it = fitting(x); if (it) q.equipment[x.id] = it.id; }
+    const n14 = L.filledSlots(db, q); const ctx2 = { db, state: t.state, log() {} }; L.checkLoadoutUnlocks(ctx2); const at14 = Boolean(t.state.unlocks?.gearLoadouts);
+    const x15 = sl.find((x) => !q.equipment[x.id] && fitting(x)); q.equipment[x15.id] = fitting(x15).id; L.checkLoadoutUnlocks(ctx2);
+    ok(n14 === 14 && !at14 && t.state.unlocks.gearLoadouts, `14 slots: still locked; 15: unlocked (${n14}, ${at14})`);
   }
   const del = g.removeLoadout('gear', 'Full kit');
   ok(!del && !pc.gearLoadouts.some((x) => x.name === 'Full kit'), `delete a loadout (${del} ${JSON.stringify(pc.gearLoadouts.map((x) => x.name))})`);

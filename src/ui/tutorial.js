@@ -3,6 +3,7 @@
 //   - "combat": the battle controls, at the party's first turn in a battle
 //   - "challenge": a story challenge's steps and odds, the first time one is on screen
 //   - "levelPoint": how to train a class, once the main character has a level point and no class
+//   - "gearLoadouts" / "deckLoadouts": the Equipment and Deck tabs' loadout bars, the first time each is on screen
 //   - "sheet": the character sheet's tabs, the first time a sheet is opened
 //   - "panel:<id>": a screen that just became available in the toolbar or the Menu (Inventory, Quests…)
 // What has been seen is kept in the save (state.tutorial.seen), so it follows the character to other devices.
@@ -39,6 +40,12 @@ export const TIP_GROUPS = {
   levelPoint: [
     { target: q('.creatures .creature.player'), title: '🎓 A level point!', text: 'Each level gives a level point to spend on a class. Find a trainer (they show 🎓 Trains …, like Guild Trainer Brenna in the Guild Hall) and Talk to them to train. Your first class brings new cards and bonuses.' },
   ],
+  gearLoadouts: [
+    { target: q('.loadout-bar[data-kind="gear"]'), title: '🎒 Gear loadouts', text: 'Save what this character wears as a named set, then put the whole set back on with Equip, from the pack or from whoever is wearing those pieces. Handy for a fighting kit and a gathering kit, say.' },
+  ],
+  deckLoadouts: [
+    { target: q('.loadout-bar[data-kind="deck"]'), title: '🃏 Saved decks', text: 'Save this deck under a name and Load it again later: a deck for bosses, one for crowds. Cards the character has lost since come in at fewer copies.' },
+  ],
   sheet: [
     { target: tab('Summary'), title: '🧍 Summary', text: 'Level, attributes and what they do, HP, MP and buffs. Hover or tap a value to see how it adds up.' },
     { target: tab('Equipment'), title: '🛡️ Equipment', text: 'What this character wears and wields. Equip, swap and repair gear here.' },
@@ -72,7 +79,13 @@ function dueTips(game, ctx) {
   const seen = tut.seen ?? {};
   const group = (name) => (seen[name] ? [] : TIP_GROUPS[name].map((tip, i) => ({ key: name, last: i === TIP_GROUPS[name].length - 1, tip })));
   const s = game.state;
-  if (ctx.view === 'character') return group('sheet');
+  if (ctx.view === 'character') {
+    const tabs = group('sheet').filter((d) => d.tip.target());
+    if (tabs.length) return group('sheet');
+    // Loadouts and saved decks, the first time their bar is on screen (once they unlock).
+    for (const name of ['gearLoadouts', 'deckLoadouts']) if (!seen[name] && TIP_GROUPS[name][0].target()) return group(name);
+    return [];
+  }
   if (ctx.view !== 'story' || ctx.popupOpen) return [];
   if (s.battle) return s.battle.turn && !s.battle.auto ? group('combat') : [];
   if (s.scene) return document.querySelector('.story-challenge .sc-who') ? group('challenge') : [];

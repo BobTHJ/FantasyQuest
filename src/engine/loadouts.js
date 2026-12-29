@@ -6,8 +6,8 @@
 // Equipping one (game.js equipLoadout) puts each saved piece back in its slot: from the pack, or taken off another PC or
 // pet who's wearing it (not companions' own bound gear). Pieces that are gone (sold, broken up, bound to someone) are
 // reported as missing; slots the loadout left empty are left as they are.
-// Unlocks for the party (state.unlocks.gearLoadouts) the first time a PC has every slot filled (an off hand held
-// by a two-handed weapon counts).
+// Unlocks for the party (state.unlocks.gearLoadouts) the first time a PC has GEAR_LOADOUT_SLOTS slots filled (15 of
+// the 21 a humanoid has; an off hand held by a two-handed weapon counts).
 //
 // DECK LOADOUTS: pc.deckLoadouts = [{ name, deck: { actionId: count } }]: a deck saved under a name. Loading one sets
 // the deck to it, with fewer copies of any card the character no longer has (and refused if that leaves too few cards).
@@ -20,15 +20,21 @@ import { availableActions, deckCounts } from './combat/deck.js';
 
 export const MAX_LOADOUTS = 8;
 export const DECK_LOADOUT_CARDS = 10;
+export const GEAR_LOADOUT_SLOTS = 15;
 const NAME_MAX = 30;
 
 /** Player characters (not pets, not NPC companions). */
 const pcsOf = (state) => [state.player, ...Object.values(state.companions ?? {}).filter((c) => c && !c.npc)].filter(Boolean);
 
-/** Every slot filled (an off hand held by a two-handed weapon counts as filled). */
-export function allSlotsFilled(db, pc) {
-  const layout = slotLayout(db, pc);
-  return layout.length > 0 && layout.every((s) => pc.equipment?.[s.id] || heldTwoHanded(db, pc, s));
+/** How many slots have something in them (an off hand held by a two-handed weapon counts as filled). */
+export function filledSlots(db, pc) {
+  return slotLayout(db, pc).filter((s) => pc.equipment?.[s.id] || heldTwoHanded(db, pc, s)).length;
+}
+
+/** Enough slots filled to unlock gear loadouts (GEAR_LOADOUT_SLOTS, or every slot of a smaller body). */
+export function enoughGear(db, pc) {
+  const n = slotLayout(db, pc).length;
+  return n > 0 && filledSlots(db, pc) >= Math.min(GEAR_LOADOUT_SLOTS, n);
 }
 
 /** How many special-action cards a character has (all copies). */
@@ -39,10 +45,10 @@ export function checkLoadoutUnlocks(ctx) {
   const { db, state } = ctx;
   const u = (state.unlocks ??= {});
   if (!u.gearLoadouts) {
-    const pc = pcsOf(state).find((p) => allSlotsFilled(db, p));
+    const pc = pcsOf(state).find((p) => enoughGear(db, p));
     if (pc) {
       u.gearLoadouts = true;
-      ctx.log(`🎒 New: Gear loadouts. ${pc.name} has something in every slot. On a character's Equipment tab, save their gear as a loadout, then put the whole set back on in one go.`, 'reward');
+      ctx.log(`🎒 New: Gear loadouts. ${pc.name} is well kitted out. On a character's Equipment tab, save their gear as a loadout, then put the whole set back on in one go.`, 'reward');
     }
   }
   if (!u.deckLoadouts) {
@@ -68,7 +74,7 @@ function saveTo(list, name, entry) {
 
 /** Save what the character wears now. Returns an error message or null. */
 export function saveGearLoadout(db, state, pc, name) {
-  if (!state.unlocks?.gearLoadouts) return 'Gear loadouts open up once a character has something in every slot.';
+  if (!state.unlocks?.gearLoadouts) return `Gear loadouts open up once a character has something in ${GEAR_LOADOUT_SLOTS} slots.`;
   const slots = Object.fromEntries(Object.entries(pc.equipment ?? {}).filter(([, id]) => id));
   if (!Object.keys(slots).length) return 'Nothing is equipped to save.';
   return saveTo((pc.gearLoadouts ??= []), name, { slots }).error;
@@ -80,6 +86,13 @@ export function saveDeckLoadout(db, state, pc, name) {
   const deck = { ...deckCounts(db, pc) };
   if (!Object.keys(deck).length) return 'The deck is empty.';
   return saveTo((pc.deckLoadouts ??= []), name, { deck }).error;
+}
+
+/** The gear loadouts a piece is in: [{ who (the character's name), name (the loadout's) }]. */
+export function loadoutsWith(state, pieceId) {
+  const out = [];
+  for (const pc of pcsOf(state)) for (const lo of pc.gearLoadouts ?? []) if (Object.values(lo.slots ?? {}).includes(pieceId)) out.push({ who: pc.name, name: lo.name });
+  return out;
 }
 
 /** Remove a saved loadout or deck by name. */

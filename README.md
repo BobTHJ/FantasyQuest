@@ -5191,7 +5191,9 @@ screens.
 whole set back on later with **Equip**. Each piece comes from the pack, or off another PC or pet wearing it (not a
 companion's own bound gear). Pieces that are gone (sold, salvaged) or won't fit are listed; slots the loadout left empty
 are left alone. The feature unlocks for the party (`state.unlocks.gearLoadouts`) the first time a PC has something in
-every slot (an off hand held by a two-handed weapon counts). **Saved decks** (the Deck tab): save a deck under a name and
+15 of their 21 slots (`GEAR_LOADOUT_SLOTS`; an off hand held by a two-handed weapon counts). A gear tooltip lists the
+loadouts the piece is in, and whose ("🎒 In loadouts: Tank (Ash), Gathering (Bo)"). A tutorial tip points at each bar
+the first time it's on screen. **Saved decks** (the Deck tab): save a deck under a name and
 **Load** it again; cards the character no longer has come in at fewer copies, and a deck below the minimum is refused.
 Unlocks (`state.unlocks.deckLoadouts`) the first time a PC has 10 or more cards. Up to 8 of each per character (saving
 under a taken name replaces it); stored as `pc.gearLoadouts` and `pc.deckLoadouts`. NPC companions and pets don't get them.
