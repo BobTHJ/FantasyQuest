@@ -53,6 +53,7 @@ import { xpProgress } from '../engine/combat/experience.js';
 import { createEditor } from '../admin/editor.js';
 import { contentBrowser } from '../admin/browser.js';
 import { withTitle } from '../engine/titles.js';
+import { forumView, newForum } from './forum.js';
 import { dimCost, dimError, lightError, litStars, rankCost, rankError, rankMax, starRank, starRegions } from '../engine/feats.js';
 import { closesAt, HOUSE_CUT, minBid, sellerShare, auctionables, goldOf, MAX_LISTINGS } from '../engine/auction.js';
 import { createAuctionClient } from '../engine/auctionClient.js';
@@ -348,6 +349,7 @@ function archivePanel(g, edit, nav) {
 export function mountUI(root, game, { problems = { errors: [], warnings: [] }, admin, initialView, flash, account = null } = {}) {
   let view = initialView ?? { type: 'story' };
   let menuOpen = false;
+  const forum = newForum(); // the forum page (Menu → 💬 Forum, online only): where it is and what it last loaded
   let inspecting = null; // roster key of the creature whose stats popup is open
   let inspectingBuff = null; // { key, index } of a buff whose detail popup is open
   let inspectingItem = null; // item id whose detail popup is open
@@ -443,7 +445,13 @@ export function mountUI(root, game, { problems = { errors: [], warnings: [] }, a
     const typing = document.activeElement?.classList?.contains('search-box') ? {
       key: document.activeElement.closest('[data-search-scope]')?.dataset.searchScope,
       start: document.activeElement.selectionStart, end: document.activeElement.selectionEnd } : null;
+    const writing = document.activeElement?.dataset?.forumField ? { // a forum box being typed in, likewise
+      key: document.activeElement.dataset.forumField, start: document.activeElement.selectionStart, end: document.activeElement.selectionEnd } : null;
     renderNow();
+    if (writing) {
+      const box = root.querySelector(`[data-forum-field="${CSS.escape(writing.key)}"]`);
+      if (box) { box.focus(); try { box.setSelectionRange(writing.start, writing.end); } catch { /* not a text box */ } }
+    }
     if (sameScreen && (view.type ?? 'story') !== 'story') {
       root.querySelectorAll('.scroll-area, .modal .scroll-area').forEach((n, i) => { if (scrolls[i] != null) n.scrollTop = scrolls[i]; });
       if (window.scrollY !== winY) window.scrollTo(0, winY);
@@ -467,7 +475,7 @@ export function mountUI(root, game, { problems = { errors: [], warnings: [] }, a
     let afterRender = null;
     const editFn = isAdmin() ? (kind, id) => edit(kind, id) : null;
 
-    if (game.creating && !['editor', 'browser', 'generator', 'settings'].includes(view.type)) main = creationView(game, editFn, creation);
+    if (game.creating && !['editor', 'browser', 'generator', 'settings', 'forum'].includes(view.type)) main = creationView(game, editFn, creation);
     else if (view.type === 'panel') main = panelView(panels.find((p) => p.id === view.id), editFn);
     else if (view.type === 'browser') main = browserView();
     else if (view.type === 'editor') main = editorView();
@@ -479,6 +487,7 @@ export function mountUI(root, game, { problems = { errors: [], warnings: [] }, a
     else if (view.type === 'questGiver') main = questGiverView(game, view, editFn, () => show({ type: 'story' }));
     else if (view.type === 'character') main = characterView(game, view, editFn, (tab) => { view.tab = tab; render(); }, () => show({ type: 'story' }), (pc) => show({ type: 'character', pc, tab: view.tab }));
     else if (view.type === 'fastTravel') main = fastTravelView(game, () => show({ type: 'story' }));
+    else if (view.type === 'forum') main = forumView(forum, () => show({ type: 'story' }), render);
     else {
       const story = storyView(game, editFn, inspect, {
         trainer: () => show({ type: 'trainer', npc: game.state.scene?.npc }),
@@ -605,6 +614,7 @@ export function mountUI(root, game, { problems = { errors: [], warnings: [] }, a
         newGameButton(),
         account && [
           el('hr'),
+          el('button', { class: view.type === 'forum' ? 'menu-item active' : 'menu-item', role: 'menuitem', onclick: () => { forum.loadedFor = null; show({ type: 'forum' }); } }, '💬 Forum'),
           el('div', { class: 'menu-heading menu-account' }, `👤 ${account.email}`),
           el('button', { class: 'menu-item', role: 'menuitem', onclick: () => { menuOpen = false; render(); changePasswordDialog(); } }, '🔑 Change password'),
           account.admin && el('button', { class: 'menu-item', role: 'menuitem', onclick: () => { menuOpen = false; render(); adminResetDialog(); } }, '🛠️ Reset link for a player'),

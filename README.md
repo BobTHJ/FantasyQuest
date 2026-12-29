@@ -251,6 +251,18 @@ which redeploys the public playtest server. (No API key is needed or used by the
 API key) to anyone, with **player accounts**. Players log in with an email and password, and their characters are saved
 to their account, so they can play from any device.
 
+- **💬 Forum** (Menu → 💬 Forum, for anyone logged in; `src/ui/forum.js`, the `/api/forum` routes, tables in
+  `server/migrations/0003_forum.sql`). Categories → topics → replies. Starting categories: **Game Updates** (only admins
+  start topics there; everyone can reply), **Bug Reports**, **Feedback**, **Gameplay Tips & Questions**, **Off Topic**.
+  Every post shows its author's **highest-level PC** (main character or recruited PC, any save; never NPC companions or
+  pets), with their **level** and the **title** their party wears (that PC's save first, else the most recently played
+  save; only a title actually earned there, checked with `server/title_ids.json`). These are fixed when the post is
+  made; the account's email is never shown. Admin posts carry a 🛡️ Admin badge. **Admins** can add categories (and
+  delete one with no topics showing), **close** or reopen a topic (closed: no more replies, except from admins),
+  **remove** or restore a topic (hidden from players) and remove or restore a single post (players see "removed by an
+  admin" in its place). Limits: titles 120 characters, posts 6,000; one post every 15 seconds and 30 an hour per account.
+  The forum works only on the playtest server (not `npm run dev`). It opens over character creation too, so a new
+  account can read it before making a character.
 - **Accounts:** register, log in, log out, change password (other devices are logged out). Passwords are stored as
   PBKDF2-SHA256 hashes (100,000 rounds, random salt). Sessions are a random token in an HttpOnly, Secure, SameSite=Lax
   cookie (30 days); only its SHA-256 is stored. Requests from other sites are refused. An email is locked out of

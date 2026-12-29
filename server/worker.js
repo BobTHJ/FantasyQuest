@@ -17,6 +17,7 @@
 //        save { kind, entry, file }, save-many { items }, delete { kind, id, file }, save-config { changes })
 //
 //   /api/saves …   the same API as the dev server's scripts/save-plugin.js, but each account has its own characters.
+//   /api/forum …   the forum (see "The forum" below): categories by admins, topics and replies by players.
 //   /api/auction … the same API as scripts/auction-plugin.js, run by one Durable Object (the AuctionHouse class below)
 //                  so changes happen one at a time; each character id (pid) belongs to the account that first used it.
 //
@@ -26,6 +27,7 @@
 
 import { cancelListing, mailFor, placeBid, postListing, setValidTitles, settleListings, takeMail } from '../src/engine/auction.js';
 import TITLES from './titles.json'; // every title in the game (scripts/titles.mjs writes it at each build)
+import TITLE_IDS from './title_ids.json'; // title id → { title, achievement | faction } (the same script)
 setValidTitles(TITLES);
 
 const SESSION_COOKIE = 'fq_session';
@@ -53,6 +55,7 @@ export default {
       const user = await currentUser(request, env);
       if (!user) return json({ ok: false, auth: true, error: 'Please log in.' }, 401);
       if (url.pathname === '/api/saves' || url.pathname.startsWith('/api/saves/')) return await saves(request, env, url, user);
+      if (url.pathname === '/api/forum' || url.pathname.startsWith('/api/forum/')) return await forum(request, env, url, user);
       if (url.pathname === '/api/auction' || url.pathname.startsWith('/api/auction/')) {
         const stub = env.AUCTION.get(env.AUCTION.idFromName('main'));
         const fwd = new Request(request.url, { method: request.method, headers: { 'Content-Type': 'application/json', 'X-User': String(user.id) }, body: request.method === 'POST' ? await request.text() : undefined });
@@ -380,6 +383,177 @@ async function saves(request, env, url, user) {
     }
   }
   throw fail(404, 'Unknown save request');
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// The forum. Everyone logged in reads and posts; admins make categories, close, remove (and restore) topics and posts.
+//
+//   GET  /api/forum                      -> { categories: [{ id, name, description, adminTopics, topics, posts, lastPostAt }], admin }
+//   GET  /api/forum/category/:id?page=N  -> { category, topics: [{ id, title, author, createdAt, lastPostAt, replies, closed, removed? }], page, pages }
+//   GET  /api/forum/topic/:id?page=N     -> { topic, category, posts: [{ id, body, createdAt, author, removed? }], page, pages }
+//   POST /api/forum/topic  { category, title, body }   -> { ok, topic }
+//   POST /api/forum/reply  { topic, body }             -> { ok, post, page }
+//   POST /api/forum/admin  { action, … }  (admins only): createCategory { name, description, adminTopics },
+//        deleteCategory { category } (only once it shows no topics), closeTopic { topic, closed }, removeTopic { topic, removed },
+//        removePost { post, removed }
+// An author is { name, level, title, admin, mine }: their highest-level PC (main character or recruited PC, any save)
+// and the title that party wears, as they were when they posted. Never the account's email.
+
+const FORUM_TOPICS_PAGE = 30;
+const FORUM_POSTS_PAGE = 40;
+const FORUM_TITLE_MAX = 120;
+const FORUM_BODY_MAX = 6000;
+const FORUM_GAP_MS = 15 * 1000;  // at most one post every 15 seconds…
+const FORUM_HOUR_MAX = 30;       // …and 30 an hour, per account
+
+/** The account's highest-level PC and the title its party wears: { name, level, title }. */
+async function forumIdentity(env, userId) {
+  const pc = await env.DB.prepare(`SELECT name, level, slot_id FROM (
+      SELECT json_extract(data, '$.player.name') AS name, CAST(json_extract(data, '$.player.stats.level') AS INTEGER) AS level, slot_id, updated_at
+        FROM saves WHERE user_id = ?1 AND slot_id != ?2
+      UNION ALL
+      SELECT json_extract(c.value, '$.name'), CAST(json_extract(c.value, '$.stats.level') AS INTEGER), s.slot_id, s.updated_at
+        FROM saves s, json_each(s.data, '$.companions') c
+        WHERE s.user_id = ?1 AND s.slot_id != ?2 AND json_type(c.value) = 'object'
+          AND COALESCE(json_extract(c.value, '$.npc'), 0) = 0 AND COALESCE(json_extract(c.value, '$.isPet'), 0) = 0
+    ) WHERE name IS NOT NULL ORDER BY level DESC, updated_at DESC LIMIT 1`).bind(userId, INDEX_SLOT).first();
+  // The title: the one that PC's party wears, else the one worn in the most recently played save. Only if earned there.
+  const rows = (await env.DB.prepare(`SELECT slot_id, json_extract(data, '$.title') AS t, json_extract(data, '$.achievements') AS a,
+      json_extract(data, '$.champions') AS c FROM saves WHERE user_id = ? AND slot_id != ? AND json_extract(data, '$.title') IS NOT NULL
+      ORDER BY updated_at DESC`).bind(userId, INDEX_SLOT).all()).results ?? [];
+  const earned = (r) => {
+    const def = TITLE_IDS[r.t];
+    if (!def) return null;
+    let got = {};
+    try { got = JSON.parse((def.achievement ? r.a : r.c) || '{}') ?? {}; } catch { return null; }
+    return got[def.achievement ?? def.faction] ? def.title : null;
+  };
+  const mineFirst = [...rows.filter((r) => r.slot_id === pc?.slot_id), ...rows.filter((r) => r.slot_id !== pc?.slot_id)];
+  let title = null;
+  for (const r of mineFirst) { title = earned(r); if (title) break; }
+  return { name: pc?.name ? String(pc.name).slice(0, 40) : null, level: pc ? Math.max(0, Number(pc.level ?? 0)) : null, title };
+}
+
+const forumText = (v, max, what) => {
+  const t = String(v ?? '').replace(/\r\n?/g, '\n').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, '').trim();
+  if (!t) throw fail(400, `Please write ${what}.`);
+  if (t.length > max) throw fail(400, `That ${what.replace(/^an? /, '')} is too long (at most ${max} characters).`);
+  return t;
+};
+const author = (r, userId) => ({ name: r.author_name ?? null, level: r.author_level ?? null, title: r.author_title ?? null, admin: Boolean(r.author_admin), mine: r.user_id === userId });
+const pageOf = (url) => Math.max(1, Math.floor(Number(url.searchParams.get('page')) || 1));
+
+async function forumThrottle(env, userId) {
+  const now = Date.now();
+  const r = await env.DB.prepare('SELECT MAX(created_at) AS last, SUM(created_at > ?) AS hour FROM forum_posts WHERE user_id = ?').bind(now - 3600000, userId).first();
+  if (r?.last && now - r.last < FORUM_GAP_MS) throw fail(429, 'Slow down a little: wait a few seconds between posts.');
+  if ((r?.hour ?? 0) >= FORUM_HOUR_MAX) throw fail(429, 'That\'s a lot of posts for one hour. Please wait a while.');
+}
+
+async function forum(request, env, url, user) {
+  const parts = url.pathname.split('/').filter(Boolean).slice(2); // [] | ['category', id] | ['topic', id] | ['topic'] | ['reply'] | ['admin']
+  const admin = await isAdminAsync(env, user);
+  const seeRemoved = admin ? 1 : 0;
+  if (request.method === 'GET' && parts.length === 0) {
+    const rows = (await env.DB.prepare(`SELECT c.id, c.name, c.description, c.admin_topics,
+        (SELECT COUNT(*) FROM forum_topics t WHERE t.category_id = c.id AND t.removed = 0) AS topics,
+        (SELECT COALESCE(SUM(t.replies + 1), 0) FROM forum_topics t WHERE t.category_id = c.id AND t.removed = 0) AS posts,
+        (SELECT MAX(t.last_post_at) FROM forum_topics t WHERE t.category_id = c.id AND t.removed = 0) AS last
+      FROM forum_categories c ORDER BY c.sort, c.id`).all()).results ?? [];
+    return json({ ok: true, admin, categories: rows.map((c) => ({ id: c.id, name: c.name, description: c.description, adminTopics: Boolean(c.admin_topics), topics: c.topics, posts: c.posts, lastPostAt: c.last })) });
+  }
+  if (request.method === 'GET' && parts[0] === 'category' && parts.length === 2) {
+    const cat = await env.DB.prepare('SELECT id, name, description, admin_topics FROM forum_categories WHERE id = ?').bind(Number(parts[1])).first();
+    if (!cat) throw fail(404, 'No such category.');
+    const n = (await env.DB.prepare('SELECT COUNT(*) AS n FROM forum_topics WHERE category_id = ? AND (removed = 0 OR ? = 1)').bind(cat.id, seeRemoved).first())?.n ?? 0;
+    const pages = Math.max(1, Math.ceil(n / FORUM_TOPICS_PAGE));
+    const page = Math.min(pageOf(url), pages);
+    const rows = (await env.DB.prepare(`SELECT t.id, t.title, t.user_id, t.created_at, t.last_post_at, t.replies, t.closed, t.removed,
+        p.author_name, p.author_level, p.author_title, p.author_admin
+      FROM forum_topics t LEFT JOIN forum_posts p ON p.id = (SELECT MIN(id) FROM forum_posts WHERE topic_id = t.id)
+      WHERE t.category_id = ? AND (t.removed = 0 OR ? = 1) ORDER BY t.last_post_at DESC LIMIT ? OFFSET ?`)
+      .bind(cat.id, seeRemoved, FORUM_TOPICS_PAGE, (page - 1) * FORUM_TOPICS_PAGE).all()).results ?? [];
+    return json({ ok: true, admin, page, pages,
+      category: { id: cat.id, name: cat.name, description: cat.description, adminTopics: Boolean(cat.admin_topics) },
+      topics: rows.map((t) => ({ id: t.id, title: t.title, author: author(t, user.id), createdAt: t.created_at, lastPostAt: t.last_post_at, replies: t.replies, closed: Boolean(t.closed), ...(t.removed ? { removed: true } : {}) })) });
+  }
+  if (request.method === 'GET' && parts[0] === 'topic' && parts.length === 2) {
+    const t = await env.DB.prepare('SELECT t.*, c.name AS cat_name FROM forum_topics t JOIN forum_categories c ON c.id = t.category_id WHERE t.id = ?').bind(Number(parts[1])).first();
+    if (!t || (t.removed && !admin)) throw fail(404, 'That topic is gone.');
+    const n = (await env.DB.prepare('SELECT COUNT(*) AS n FROM forum_posts WHERE topic_id = ?').bind(t.id).first())?.n ?? 0;
+    const pages = Math.max(1, Math.ceil(n / FORUM_POSTS_PAGE));
+    const page = url.searchParams.get('page') === 'last' ? pages : Math.min(pageOf(url), pages);
+    const rows = (await env.DB.prepare('SELECT * FROM forum_posts WHERE topic_id = ? ORDER BY id LIMIT ? OFFSET ?').bind(t.id, FORUM_POSTS_PAGE, (page - 1) * FORUM_POSTS_PAGE).all()).results ?? [];
+    return json({ ok: true, admin, page, pages,
+      category: { id: t.category_id, name: t.cat_name },
+      topic: { id: t.id, title: t.title, closed: Boolean(t.closed), replies: t.replies, createdAt: t.created_at, ...(t.removed ? { removed: true } : {}) },
+      // A removed post shows as removed to players (so a thread still reads in order); admins see what it said.
+      posts: rows.map((p) => ({ id: p.id, createdAt: p.created_at, author: author(p, user.id), body: p.removed && !admin ? '' : p.body, ...(p.removed ? { removed: true } : {}) })) });
+  }
+  if (request.method !== 'POST') throw fail(404, 'Unknown forum request');
+  const body = await readJson(request, 32 * 1024);
+  const now = Date.now();
+  if (parts[0] === 'topic' && parts.length === 1) {
+    const cat = await env.DB.prepare('SELECT id, admin_topics FROM forum_categories WHERE id = ?').bind(Number(body.category)).first();
+    if (!cat) throw fail(404, 'No such category.');
+    if (cat.admin_topics && !admin) throw fail(403, 'Only the game\'s admins start topics here. You can reply to theirs.');
+    const title = forumText(body.title, FORUM_TITLE_MAX, 'a title').replace(/\s+/g, ' ');
+    const text = forumText(body.body, FORUM_BODY_MAX, 'a message');
+    await forumThrottle(env, user.id);
+    const me = await forumIdentity(env, user.id);
+    const t = await env.DB.prepare('INSERT INTO forum_topics (category_id, user_id, title, created_at, last_post_at) VALUES (?, ?, ?, ?, ?) RETURNING id')
+      .bind(cat.id, user.id, title, now, now).first();
+    await env.DB.prepare('INSERT INTO forum_posts (topic_id, user_id, body, created_at, author_name, author_level, author_title, author_admin) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+      .bind(t.id, user.id, text, now, me.name, me.level, me.title, admin ? 1 : 0).run();
+    return json({ ok: true, topic: t.id });
+  }
+  if (parts[0] === 'reply' && parts.length === 1) {
+    const t = await env.DB.prepare('SELECT id, closed, removed FROM forum_topics WHERE id = ?').bind(Number(body.topic)).first();
+    if (!t || (t.removed && !admin)) throw fail(404, 'That topic is gone.');
+    if (t.closed && !admin) throw fail(403, 'This topic is closed.');
+    const text = forumText(body.body, FORUM_BODY_MAX, 'a message');
+    await forumThrottle(env, user.id);
+    const me = await forumIdentity(env, user.id);
+    const p = await env.DB.prepare('INSERT INTO forum_posts (topic_id, user_id, body, created_at, author_name, author_level, author_title, author_admin) VALUES (?, ?, ?, ?, ?, ?, ?, ?) RETURNING id')
+      .bind(t.id, user.id, text, now, me.name, me.level, me.title, admin ? 1 : 0).first();
+    await env.DB.prepare('UPDATE forum_topics SET replies = replies + 1, last_post_at = ? WHERE id = ?').bind(now, t.id).run();
+    return json({ ok: true, post: p.id });
+  }
+  if (parts[0] === 'admin' && parts.length === 1) {
+    if (!admin) throw fail(403, 'Admins only.');
+    switch (body.action) {
+      case 'createCategory': {
+        const name = forumText(body.name, 60, 'a name').replace(/\s+/g, ' ');
+        const description = String(body.description ?? '').trim().slice(0, 200);
+        const sort = ((await env.DB.prepare('SELECT MAX(sort) AS m FROM forum_categories').first())?.m ?? 0) + 1;
+        const c = await env.DB.prepare('INSERT INTO forum_categories (name, description, sort, admin_topics, created_at) VALUES (?, ?, ?, ?, ?) RETURNING id')
+          .bind(name, description, sort, body.adminTopics ? 1 : 0, now).first();
+        return json({ ok: true, category: c.id });
+      }
+      case 'deleteCategory': {
+        // Only once nothing shows in it: its removed topics (and their posts) go with it.
+        const id = Number(body.category);
+        const n = (await env.DB.prepare('SELECT COUNT(*) AS n FROM forum_topics WHERE category_id = ? AND removed = 0').bind(id).first())?.n ?? 0;
+        if (n) throw fail(400, 'Only an empty category can be deleted: remove its topics first.');
+        await env.DB.batch([
+          env.DB.prepare('DELETE FROM forum_posts WHERE topic_id IN (SELECT id FROM forum_topics WHERE category_id = ?)').bind(id),
+          env.DB.prepare('DELETE FROM forum_topics WHERE category_id = ?').bind(id),
+          env.DB.prepare('DELETE FROM forum_categories WHERE id = ?').bind(id)]);
+        return json({ ok: true });
+      }
+      case 'closeTopic':
+        await env.DB.prepare('UPDATE forum_topics SET closed = ? WHERE id = ?').bind(body.closed === false ? 0 : 1, Number(body.topic)).run();
+        return json({ ok: true });
+      case 'removeTopic':
+        await env.DB.prepare('UPDATE forum_topics SET removed = ? WHERE id = ?').bind(body.removed === false ? 0 : 1, Number(body.topic)).run();
+        return json({ ok: true });
+      case 'removePost':
+        await env.DB.prepare('UPDATE forum_posts SET removed = ? WHERE id = ?').bind(body.removed === false ? 0 : 1, Number(body.post)).run();
+        return json({ ok: true });
+      default: throw fail(400, 'Unknown forum action');
+    }
+  }
+  throw fail(404, 'Unknown forum request');
 }
 
 // ---------------------------------------------------------------------------------------------------------------
