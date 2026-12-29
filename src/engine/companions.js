@@ -95,10 +95,13 @@ export function classesToRoll(db, pc, classIds) {
     .sort((a, b) => TIER_ORDER.indexOf(a.tier) - TIER_ORDER.indexOf(b.tier));
 }
 
-/** The party arrived at a location: companions may train with a class trainer here. */
-export function companionsVisitTrainers(ctx, npcIds, rng = random) {
+/**
+ * The party arrived at a location: companions may train with a class trainer here. `classIds` = the classes the trainers
+ * here would teach the party right now (unlocked: the trainer's "trainsConditions" and the class's "conditions").
+ */
+export function companionsVisitTrainers(ctx, classIds, rng = random) {
   const { db, state } = ctx;
-  const teaches = [...new Set(npcIds.flatMap((id) => db.npcs?.[id]?.trains ?? []))];
+  const teaches = [...new Set(classIds)].filter((id) => db.classes?.[id]);
   if (!teaches.length) return;
   for (const pc of companionsIn(state)) {
     if (pc.dead || !(pc.levelPoints > 0)) continue;

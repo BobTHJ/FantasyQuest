@@ -294,6 +294,10 @@ millions of requests.
 
 ## Skill trainers
 
+**Training is in person.** A PC (or companion) can only train what the NPC would offer the party right now: the NPC
+must be present (their `"conditions"`), not hostile, and have unlocked it (`teachesSkills.conditions`; for classes
+`"trainsConditions"` and the class's `"conditions"`). PCs left at Home can't train with the party's trainer.
+
 An NPC with **`"teachesSkills"`** (`src/engine/skillTraining.js`; NPC editor → **Teaches skills**) teaches skills:
 ```json
 "teachesSkills": { "skills": ["skinning", "butchering"], "goldPerLevel": 15 }
@@ -2885,7 +2889,8 @@ in `src/engine/party.js` and `src/engine/companions.js`.
 - **Growing:** companions take a full share of XP and level up. Each has three **primary attributes**
   (`"primaryAttributes"`, else its three highest attributes); the editor ticks them like a monster's.
   - **Class trainers:** when the party arrives somewhere an NPC `"trains"` classes, each companion with level points
-    rolls once for each class taught there, by how the class's attribute points relate to its primaries:
+    rolls once for each class that trainer would teach the party right now (only unlocked classes: the trainer's
+    `"trainsConditions"` and the class's own `"conditions"` must pass, and the NPC must be around and not hostile), by how the class's attribute points relate to its primaries:
     **50%** if a fixed `"attribute"` grant is a primary (sure to raise one), **30%** if it only might (a `"from"` list
     holding a primary, or a `"random"` grant), **10%** if it can't. Sure classes roll first, then might, then can't; each
     success trains one level (one point) until the points run out. Each class is rolled **once per level the companion
@@ -3415,7 +3420,8 @@ City Guard, Adventurers' Guild), all at the **bottom** ("City Guard · daily & w
 by its category name. `"category"` is now only the storyline name (The White Hunt, The Dropped Letter…), shown on the
 quest's tooltip. Sections with active quests start open, with a counts line ("1 active · 2 done"); the others start
 closed. Taps are remembered on that device, and a search opens the sections it finds things in. The All / Active /
-Completed / Failed filters apply inside the sections. The validator requires a known zone, and a known faction when set.
+Completed / Failed filters apply inside the sections. The log opens on **Active** quests only; **All** or **Completed**
+shows the finished ones. The validator requires a known zone, and a known faction when set.
 (The zones and factions of the 531 existing quests were filled in from where each quest is offered, turned in and
 worked, and from the reputation its dailies pay.)
 The story log reports progress ("Wolf Cull: Defeat Wolf 2/3") and "… is ready to turn in to Old Man".

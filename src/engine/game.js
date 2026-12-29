@@ -154,7 +154,8 @@ export function createGame(db, initialState, { onChange } = {}) {
     runHooks(ctx, loc, 'enter', { from: from === id ? null : from }); // location event hooks (hooks.js)
     checkQuestZones(ctx); // quests that must stay in one zone
     checkEscorts(ctx); // escort quests whose destination this is
-    if (from !== id) companionsVisitTrainers(ctx, npcsHere()); // companions may train with a class trainer here (companions.js)
+    // Companions may train with a class trainer here (companions.js): only in classes those trainers would teach the party now.
+    if (from !== id) companionsVisitTrainers(ctx, [...new Set(npcsHere().flatMap((n) => npcServices(n).trains))]);
     startQueued(); // e.g. an enter hook with a "startEncounter" effect (monsters waiting at a cemetery)
   }
 
@@ -612,7 +613,8 @@ export function createGame(db, initialState, { onChange } = {}) {
    */
   function npcServices(id) {
     const npc = db.npcs?.[id];
-    if (!npc) return { trains: [], teaches: false, sells: false };
+    // Only what they'd offer the party in person: someone who isn't around yet (their "conditions") or is hostile offers nothing.
+    if (!npc || !checkAll(state, npc.conditions, { db }) || isHostile(db, state, npc)) return { trains: [], teaches: false, sells: false };
     const trains = npc.trains?.length && checkAll(state, npc.trainsConditions, { db })
       ? npc.trains.filter((c) => db.classes?.[c] && checkAll(state, db.classes[c].conditions, { db })) : [];
     const t = teacherOf(db, id);
@@ -917,6 +919,7 @@ export function createGame(db, initialState, { onChange } = {}) {
   const isHurt = (pc) => { const d = derive(playerSheet(db, pc)); return !pc.dead && (pc.hp < d.maxHp || pc.mp < d.maxMp); };
   /** A PC or pet from an id, roster key or object (default: the main character). */
   const who = (x) => (x == null ? leaderOf(state) : memberByKey(state, x)?.who ?? null); // no one named: the party leader
+  const inParty = (pc) => Boolean(pc) && partyPcs().includes(pc); // with the party (not left at Home)
   function healPc(pc) {
     const d = derive(playerSheet(db, pc));
     pc.hp = d.maxHp;
@@ -1080,8 +1083,9 @@ export function createGame(db, initialState, { onChange } = {}) {
     if (!pc || pc.isPet) return 'Pets can\'t train in classes.';
     if (companionLock(pc)) return `${pc.name} is a companion: they train on their own when the party visits a trainer.`;
     if (state.battle) return "There's no training during a battle.";
+    if (!inParty(pc)) return `${pc.name} isn't with the party: they train in person.`;
     const trainer = currentTrainer();
-    if (!trainer || !trainer.trains.includes(classId)) return 'This class needs a trainer.';
+    if (!trainer || !npcServices(trainer.id).trains.includes(classId)) return 'This class needs a trainer who will teach it.';
     const unmet = unmetRequirements(state, db.classes[classId]?.conditions, { db });
     if (unmet.length) return `Requires: ${unmet.join('; ')}.`;
     return trainBlocker(db, pc, classId);
@@ -1708,10 +1712,12 @@ export function createGame(db, initialState, { onChange } = {}) {
     // Skill trainers (skillTraining.js): the NPC being talked to, if they teach skills.
     skillTeacher: () => (state.scene?.npc && !state.battle && npcServices(state.scene.npc).teaches ? state.scene.npc : null),
     npcServices,
-    skillTrainingOptions: (pc = null) => (state.scene?.npc ? trainingOptions(db, state, who(pc), state.scene.npc) : []),
+    // Only from a teacher who would teach the party in person now, and only for PCs who are with the party.
+    skillTrainingOptions: (pc = null) => (state.scene?.npc && !state.battle && npcServices(state.scene.npc).teaches && inParty(who(pc)) ? trainingOptions(db, state, who(pc), state.scene.npc) : []),
     trainSkill: (skillId, pc = null, amount = null) => {
       if (companionLock(who(pc))) return companionLock(who(pc));
-      if (state.battle || !state.scene?.npc || !teacherOf(db, state.scene.npc)) return 'Talk to a skill trainer first.';
+      if (state.battle || !state.scene?.npc || !teacherOf(db, state.scene.npc) || !npcServices(state.scene.npc).teaches) return 'Talk to a skill trainer who will teach you first.';
+      if (!inParty(who(pc))) return `${who(pc)?.name ?? 'They'} isn't with the party: lessons are in person.`;
       return partyAction(() => trainSkill(ctx, who(pc), state.scene.npc, skillId, amount));
     },
     skillTraining: (pc = null) => trainingOf(who(pc)),

@@ -52,4 +52,31 @@ for (const f of ['radiant_order', 'azure_conclave', 'gilded_chamber']) {
   ok(has(m, 'rift_iron_blade~mw') && m.state.achievements?.masterworker, 'crafting a masterwork earns Masterworker');
 }
 
+// ---- Trainers teach only what they'd offer the party in person ----
+{
+  const P = await import('../src/engine/party.js');
+  const withCompanion = (loc) => {
+    const g = at2(loc);
+    const tpl = Object.values(db.companions)[0];
+    const c = P.createCompanion(db, g.state, tpl, { bound: true });
+    c.levelPoints = 5; c.trainChecks = {};
+    g.state.companions = { [c.id]: c }; g.state.party.members.push(c.id);
+    return [g, c];
+  };
+  // Aurelie Vance trains Potionmaker only once it's unlocked: a companion arriving at her shop doesn't roll for it.
+  const [g, c] = withCompanion('trade_crooked_alembic');
+  g.goTo('isaborne_trade'); g.goTo('trade_crooked_alembic');
+  ok(!('potionmaker' in c.trainChecks) && !c.classes?.potionmaker, 'a companion doesn\'t train in a class its trainer hasn\'t unlocked yet');
+  // Captain Brenna teaches Warrior (open) but not Scout (locked): only Warrior is on offer.
+  const [h, d] = withCompanion('guild_hall');
+  h.goTo('training_ground'); h.goTo('guild_hall');
+  ok('warrior' in d.trainChecks && !('scout' in d.trainChecks), 'a companion rolls only for the unlocked classes of a trainer here');
+  // A locked skill teacher: nothing on offer, and training is refused.
+  const t = at2(placesOf('npcs', 'runesmith_thora')[0]); t.state.inventory.gold = 9999; t.talkTo('runesmith_thora');
+  ok(!t.skillTrainingOptions().length && t.trainSkill('enchanting', null, 1), 'a skill teacher who hasn\'t unlocked a skill offers no lessons and refuses training');
+  // Once unlocked, the lesson is on offer.
+  t.state.quests.enchant_runes_old_way = { status: 'done', times: 1 };
+  ok(t.skillTrainingOptions().some((o) => o.skill === 'enchanting' && !o.reason), 'once the teacher unlocks it, the lesson is on offer');
+}
+
 done();

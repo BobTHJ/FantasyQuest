@@ -3014,7 +3014,7 @@ function questsPanel(game, edit, nav) {
     };
     return btn;
   };
-  const want = filterOf('quests');
+  const want = filterOf('quests', 'active'); // active quests by default; the filter buttons show completed or all
   const show = (k) => want === 'all' || want === k;
   const card = (id, opts) => sitem(questCard(game, id, opts));
   // Sections by zone (the zone the work happens in), the current zone first; daily and weekly faction work gets a
@@ -3052,7 +3052,7 @@ function questsPanel(game, edit, nav) {
   return withSearch('quests', 'Search quests', [
     show('active') && !active.length && el('p', { class: 'muted small-text' }, 'No active quests. People the party meets may have work.'),
     sections,
-  ], filterButtons('quests', [['all', 'All'], ['active', `Active (${active.length})`], ['done', `Completed (${done.length})`], ...(failed.length ? [['failed', `Failed (${failed.length})`]] : [])], nav));
+  ], filterButtons('quests', [['active', `Active (${active.length})`], ['all', 'All'], ['done', `Completed (${done.length})`], ...(failed.length ? [['failed', `Failed (${failed.length})`]] : [])], nav, 'active'));
 }
 
 // Quest log sections: open or closed per category, remembered on this device (default: open if it has active quests).
