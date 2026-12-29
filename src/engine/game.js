@@ -702,7 +702,7 @@ export function createGame(db, initialState, { onChange } = {}) {
     return {
       key: keyOf(state, m), kind: pet ? 'monsters' : 'player', id: pet ? (db.pets?.[m.template]?.monster ?? m.template) : (m === state.player ? MAIN_ID : m.id),
       name: m.name, side: 'player', level: d.level, hp: m.dead ? 0 : m.hp, maxHp: d.maxHp, mp: m.mp, maxMp: d.maxMp,
-      buffs: activeBuffs(db, m), controlled: !m.npc, companionNpc: Boolean(m.npc), pet: pet ? m.id : null, icon: pet ? null : m.icon,
+      buffs: activeBuffs(db, live(m)), controlled: !m.npc, companionNpc: Boolean(m.npc), pet: pet ? m.id : null, icon: pet ? null : m.icon,
       dead: Boolean(m.dead), status: m.dead ? '💀 Dead' : null,
       // TU, for the sidebar: player characters only (NPC companions and pets don't spend TU).
       tu: pet || m.npc ? null : { tu: Math.floor(m.tu ?? 0), max: tuMaxOf(m), nextIn: msUntilNextTu(m) },
@@ -1120,6 +1120,17 @@ export function createGame(db, initialState, { onChange } = {}) {
     withStandIn(p, run, { minHp: 1 });
   }
 
+  /**
+   * A character as they stand right now: in a battle, with their battle buffs (Braced, Bleeding…) in place of the stored
+   * ones, so the character sheet's numbers match the fight. Out of battle, the character itself.
+   */
+  function live(p) {
+    if (!state.battle || !p) return p;
+    const uid = p === state.player ? 'p' : keyOf(state, p);
+    const c = (state.battle.combatants ?? []).find((x) => x.uid === uid);
+    return c?.buffs ? { ...p, buffs: c.buffs.filter((b) => !isGranted(b)) } : p;
+  }
+
   /** A combatant-shaped stand-in for a PC or pet (procs and battle effects work on those). */
   function withStandIn(p, run, { minHp = 1 } = {}) {
     const sheet = playerSheet(db, p);
@@ -1446,7 +1457,8 @@ export function createGame(db, initialState, { onChange } = {}) {
       equipFrom: (id, slot, fromKey) => equipFrom(id, slot, pc, fromKey),
       equippedCharges: (slot) => equippedCharges(db, pc, slot),
       useEquipped: (slot) => useEquipped(slot, pc),
-      playerSheet: () => playerSheet(db, pc),
+      playerSheet: () => playerSheet(db, live(pc)),
+      live: () => live(pc),
       timeStatus: () => api.timeStatus(pc),
       trainingBlocker: (id) => trainingBlocker(id, pc),
       train: (id) => train(id, pc),
@@ -1804,7 +1816,9 @@ export function createGame(db, initialState, { onChange } = {}) {
     equipFrom,
     partyMembers: () => partyMembers(state),
     unequipSlot,
-    playerSheet: (pc = null) => playerSheet(db, who(pc)),
+    playerSheet: (pc = null) => playerSheet(db, live(who(pc))),
+    /** The character as they stand right now (battle buffs included): for the character sheet. */
+    live: (pc = null) => live(who(pc)),
     addBuff: (id, stacks = 1) => { applyEffects(ctx, [{ type: 'addBuff', buff: id, stacks }]); clampToMax(); commit(); }, // admin / console testing
     rest,
     sanctuaryReviveInfo,

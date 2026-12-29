@@ -2397,7 +2397,7 @@ function statChanges(db, before, after, addedId = null, removed = []) {
   const avg = (sh) => sh.attack?.damage ? (Number(sh.attack.damage[0]) + Number(sh.attack.damage[1])) / 2 : 0;
   if (atk(before) !== atk(after)) out.push({ label: 'Attack', from: atk(before), to: atk(after), tone: avg(after) > avg(before) ? 'better' : avg(after) < avg(before) ? 'worse' : '' });
   add('Damage', a.damageBonus, b.damageBonus, num, true, 'damage');
-  add('Accuracy', a.accuracy, b.accuracy, pct, true, 'accuracy'); add('Evasion', a.evasion, b.evasion, pct, true, 'dodge');
+  add('Accuracy', a.accuracy, b.accuracy, pct, true, 'accuracy'); add('Dodge', a.evasion, b.evasion, pct, true, 'dodge');
   add('Crit chance', a.critChance, b.critChance, pct, true, 'critChance'); add('Crit damage', a.critDamage, b.critDamage, (x) => `×${num(x)}`, true, 'critDamage');
   add('Crit resistance', a.critResist, b.critResist, pct, true, 'critResist'); add('Crit avoidance', a.critAvoidance, b.critAvoidance, pct, true, 'critAvoidance');
   add('Healing', a.healing, b.healing, pct, true, 'healing'); add('Healing received', a.healingAbsorption, b.healingAbsorption, pct, true, 'healingAbsorption');
@@ -2473,7 +2473,7 @@ function characterSheet(game) {
   return statSheet({
     portrait: memberPortrait(game, p),
     name: p.name, derived: d, hp: p.dead ? 0 : p.hp, mp: p.mp, attack: sheet.attack,
-    breakdown: statBreakdown(db, p),
+    breakdown: statBreakdown(db, game.live ? game.live() : p), // battle buffs included, like the numbers
     status: p.dead ? '💀 Dead' : null,
     description: p.isPet ? db.pets?.[p.template]?.description : db.companions?.[p.template]?.description,
     extraSections: [!p.isPet && classSection(game), buffSection(db, rosterRow?.buffs ?? [])],
