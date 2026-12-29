@@ -582,6 +582,11 @@ export function repairQuests(db, state) {
       for (const n of [1, 2, 3]) delete state.flags?.[`${tid}_step${n}`];
     }
   }
+  // Halward's Well is reached through the Dust Gate now (no more road ↔ well): a save that found the well from the road
+  // knows the gate too.
+  if ((state.seen?.sunward_path_well ?? 0) > 0 && !(state.seen?.sunward_path_dust_gate > 0) && db.encounters?.sunward_path_dust_gate) {
+    state.seen.sunward_path_dust_gate = 1;
+  }
   // Basic Training went from four named exercises to "any 4 different ones": an active save keeps what it had done.
   const bt = state.quests?.basic_training;
   if (bt?.status === 'active' && (bt.progress?.length ?? 0) === 4 && db.quests?.basic_training?.goals?.length === 1) {

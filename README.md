@@ -4592,7 +4592,7 @@ A warm, dry frontier south of the Kedric Valley, at levels 7–12. The Guard's b
 **Places:**
 | Explorable | Venues |
 |---|---|
-| The Sunward Road (7–8) | The Dust Gate (Captain Idris Hale), Sixfingers' Cave (Dagan Sixfingers) |
+| The Sunward Road (7–8) | The Dust Gate (Captain Idris Hale; the way through to Halward's Well: the road and the Well don't connect directly), Sixfingers' Cave (Dagan Sixfingers) |
 | Halward's Well (the oasis town) | Cistern Bazaar (Old Tamsin, Ishaq), Thirsty Jackal (Dunya; bounty board), Blue Tent (Consul Farah), Salt House (Factor Brennic Vane), Shrine of the Last Water (Lamplighter Ilyas), Strider Pens (Rakim Dune-Strider), the Great Well (Mother Ysolde; the Council Stone) |
 | The Scorchstone Badlands (8–9) | The Bone Spire (Gharrak the Laughing) |
 | The Glass Flats (9–10) | The Brine Works (Foreman Durna; war-golem; the deep shaft), the Mirage Market (event) |
