@@ -117,4 +117,33 @@ for (const f of ['radiant_order', 'azure_conclave', 'gilded_chamber']) {
   ok(R.leaderboardRows(board, st, 'Wren').map((r) => r.rank).join() === '1,2', 'offline: the party and the townsfolk, as before');
 }
 
+// ---- Errand: open lockboxes ----
+{
+  const E = await import('../src/engine/errands.js');
+  const g = at2('guild_hall');
+  const mkPc = (id, skills) => ({ ...structuredClone(g.state.player), id, name: id, skills, tu: 30, tuUpdatedAt: Date.now(), errand: undefined });
+  const kit = mkPc('pc_kit', { lockpicking: 5 }), dud = mkPc('pc_dud', {});
+  g.state.companions = { ...(g.state.companions ?? {}), pc_kit: kit, pc_dud: dud };
+  g.state.inventory.locked_chest_common = 2; (g.state.errandStash ??= { items: {}, dropped: {} }).items.locked_chest_common = 1;
+  const ctx = { db, state: g.state, log() {} };
+  ok(!E.errandChoices(db, g.state, dud).lockboxes.length && E.planErrand(db, g.state, dud, { type: 'lockboxes', item: 'locked_chest_common', count: 1 }).reason,
+    'no Lockpicking: no lockbox errand');
+  const ch = E.errandChoices(db, g.state, kit).lockboxes.find((o) => o.item === 'locked_chest_common');
+  ok(ch?.count === 3, `lists the chests in the stash and inventory (${ch?.count})`);
+  const spec = { type: 'lockboxes', item: 'locked_chest_common', count: 3 };
+  const plan = E.planErrand(db, g.state, kit, spec);
+  ok(!plan.reason && plan.work === 3 && !plan.location, `3 locks: 3 TU of work at Home (${plan.reason ?? plan.work})`);
+  ok(!E.startErrand(ctx, kit, spec) && !g.state.inventory.locked_chest_common && !g.state.errandStash.items.locked_chest_common, 'the chests go with them');
+  kit.errand.endsAt = Date.now() - 1;
+  E.checkErrands(ctx, () => 0.01); // every lock opens
+  const st = g.state.errandStash.items;
+  ok(!st.locked_chest_common && Object.keys(st).length > 0, `all 3 opened, the loot in the stash (${JSON.stringify(st)})`);
+  ok(/opened 3 of 3: [^.]+\. It waits/.test(kit.errandLog?.[0]?.text ?? ''), `the report says so (${kit.errandLog?.[0]?.text})`);
+  // Locks that hold come back.
+  g.state.inventory.locked_chest_common = 2; kit.tu = 30; kit.tuUpdatedAt = Date.now(); delete kit.errand;
+  const again = E.startErrand(ctx, kit, { type: 'lockboxes', item: 'locked_chest_common', count: 2 }); if (again) console.log('start:', again); kit.errand.endsAt = Date.now() - 1;
+  E.checkErrands(ctx, () => 0.999);
+  ok(g.state.errandStash.items.locked_chest_common === 2 && /opened 0 of 2; 2 still locked/.test(kit.errandLog?.[0]?.text ?? ''), `locks that hold: the chests come back (${kit.errandLog?.[0]?.text})`);
+}
+
 done();

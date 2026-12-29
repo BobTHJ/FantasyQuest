@@ -64,6 +64,7 @@ import { trimCharges } from './itemUse.js';
 import { weatherAt } from './calendar.js';
 import { zoneStateDef } from './zoneStates.js';
 import { eventNotices } from './events.js';
+import { lockOdds } from './partySkills.js';
 
 function pickWeighted(rows, rng) {
   const total = rows.reduce((n, r) => n + Math.max(0, Number(r.weight ?? 1)), 0);
@@ -93,6 +94,7 @@ export const ERRAND_TYPES = {
   work:         { icon: '🪙', name: 'Work for gold',        about: 'Odd jobs at Home.' },
   reputation:   { icon: '🤝', name: 'Work for reputation',  about: 'Daily work for a faction that offers it.' },
   craft:        { icon: '🔨', name: 'Craft',                about: 'Craft at Home from materials in the inventory (set aside now).' },
+  lockboxes:    { icon: '🔓', name: 'Open lockboxes',       about: 'Pick the locks of locked chests from the stash and inventory at Home, with Lockpicking (1 TU a lock). What opens and what stays shut both wait in the stash.' },
   repair:       { icon: '🔧', name: 'Repair',               about: 'Repair broken gear from the inventory at Home.' },
   pets:         { icon: '🐾', name: 'Tend the pets',        about: 'Look after the pets left at Home: each gains a little XP.' },
   sell:         { icon: '🏷️', name: 'Sell at market',       about: "Sell chosen items (from the stash first, then the inventory) at a shop the party has found, for that shop's prices." },
@@ -267,10 +269,18 @@ export function errandChoices(db, state, pc) {
     ? Object.values(db.locations ?? {}).filter((l) => l.explorable === false && l.id !== homeId && visited(state, l.id)
       && Object.values(db.npcs ?? {}).some((n) => n.shop && npcLocations(db, n.id).includes(l.id))).map((l) => ({ location: l.id }))
     : [];
+  // Locked chests (items whose use picks a lock) in the stash and inventory, for a PC who knows Lockpicking.
+  const pick = skillLevel(db, pc, 'lockpicking').total;
+  const lockboxes = pick <= 0 ? [] : Object.entries({ ...Object.fromEntries(Object.keys(stash).map((id) => [id, 0])), ...(state.inventory ?? {}) })
+    .map(([id]) => [id, (stash[id] ?? 0) + (state.inventory?.[id] ?? 0), lockOf(db.items?.[id])]).filter(([, n, lock]) => n > 0 && lock)
+    .map(([item, count, lock]) => ({ item, count, name: label(db.items[item], item), level: Number(lock.level ?? 1), tu: Math.max(1, Number(lock.tu ?? 1)), odds: lockOdds(pick, Number(lock.level ?? 1)) }));
   // Zones the party has been to.
   const zones = Object.values(db.zones ?? {}).filter((z) => Object.values(db.locations ?? {}).some((l) => l.zone === z.id && visited(state, l.id))).map((z) => ({ zone: z.id, name: label(z, z.id) }));
-  return { level: lvl, train, trainClass: trainClassList, gather, combatGather, loot, reputation, craft: craftList, repair, pets, sell, shops, courier, zones };
+  return { level: lvl, train, trainClass: trainClassList, gather, combatGather, loot, reputation, craft: craftList, repair, pets, sell, shops, courier, zones, lockboxes, lockpicking: pick };
 }
+
+/** A locked chest's lock: its "pickLock" effect ({ level, table, rolls, tu }), or null. */
+const lockOf = (item) => (item?.use?.effects ?? []).find((e) => e?.type === 'pickLock') ?? null;
 
 const maxCrafts = (state, info) => Math.min(...info.needs.map((n) => Math.floor((state.inventory[n.item] ?? 0) / Math.max(1, n.need))), 999);
 
@@ -400,6 +410,15 @@ export function planErrand(db, state, pc, spec) {
       title = `Craft ${o.name} ×${count}`;
       break;
     }
+    case 'lockboxes': {
+      if (ch.lockpicking <= 0) { reason = `${pc.name} doesn't know Lockpicking.`; break; }
+      const o = ch.lockboxes.find((x) => x.item === spec.item);
+      if (!o) { reason = 'Pick a locked chest from the stash or inventory.'; break; }
+      if (count > o.count) reason = `Only ${o.count} of them.`;
+      work = Math.min(count, o.count) * o.tu;
+      title = `Open ${o.name} ×${Math.min(count, o.count)}`;
+      break;
+    }
     case 'repair': {
       const pieces = [...new Set(spec.pieces ?? [])];
       const opts = pieces.map((id) => ch.repair.find((r) => r.piece === id));
@@ -457,6 +476,17 @@ export function startErrand(ctx, pc, spec) {
     for (const n of info.needs) { take(state, n.item, n.need * count); held[n.item] = (held[n.item] ?? 0) + n.need * count; }
   } else if (plan.type === 'repair') {
     for (const id of spec.pieces) { take(state, id, 1); held[id] = 1; }
+  } else if (plan.type === 'lockboxes') {
+    // The chests go with them: from the stash first, then the inventory.
+    const st = (state.errandStash ??= { items: {}, dropped: {} });
+    let left = Math.max(1, Math.floor(Number(spec.count ?? 1)));
+    for (const block of [st.items, st.dropped, state.inventory]) {
+      const n = Math.min(left, block?.[spec.item] ?? 0);
+      if (n <= 0) continue;
+      block[spec.item] -= n; if (block[spec.item] <= 0) delete block[spec.item];
+      if (block === state.inventory) trimCharges(state, spec.item);
+      held[spec.item] = (held[spec.item] ?? 0) + n; left -= n;
+    }
   } else if (plan.type === 'sell') {
     // The goods go with them: from the stash first, then the inventory.
     const st = (state.errandStash ??= { items: {}, dropped: {} });
@@ -645,6 +675,25 @@ function finishErrand(ctx, pc, e, rng) {
       applyEffects(ctx, [{ type: 'reputation', faction: e.faction, amount }]);
       text = `+${amount} reputation with ${label(db.factions?.[e.faction], e.faction)}.`;
       break;
+    }
+    case 'lockboxes': {
+      // Each chest: one try at its lock. Opened, it rolls its table; still shut, it comes back. All to the stash.
+      const lock = lockOf(db.items?.[e.item]);
+      const n = e.held?.[e.item] ?? 0;
+      const pick = skillLevel(db, pc, 'lockpicking').total;
+      let opened = 0;
+      for (let i = 0; i < n; i++) {
+        if (!lock || pick <= 0 || rng() >= lockOdds(pick, Number(lock.level ?? 1))) { items[e.item] = (items[e.item] ?? 0) + 1; continue; }
+        opened += 1;
+        const drops = rollLucky(db, { table: lock.table, rollChance: 1, rolls: Math.max(1, Math.floor(Number(lock.rolls ?? 1))) }, luckOf(db, pc), state);
+        for (const d of drops) items[d.item] = (items[d.item] ?? 0) + (d.count ?? 1);
+      }
+      const shut = items[e.item] ?? 0;
+      const loot = Object.fromEntries(Object.entries(items).filter(([id]) => id !== e.item));
+      text = `opened ${opened} of ${n}${opened ? `: ${Object.keys(loot).length ? describeHaul(db, loot).replace(/\.$/, '') : 'all empty'}` : ''}${shut ? `; ${shut} still locked` : ''}.`;
+      toStash(state, items);
+      report(ctx, pc, e, { text: `${text} It waits in the stash at Home.`, items });
+      return;
     }
     case 'craft':
     case 'repair': {

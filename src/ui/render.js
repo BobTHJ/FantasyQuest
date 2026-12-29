@@ -4258,7 +4258,8 @@ function errandForm(g, pc, key, f) {
   parts.push(el('label', {}, 'Errand: ', el('select', { onchange: (ev) => { for (const k of Object.keys(f)) if (!['open', 'type', 'count'].includes(k)) delete f[k]; set('type', ev.target.value); } },
     Object.entries(g.errandTypes).map(([id, t]) => el('option', { value: id, selected: f.type === id }, `${t.icon} ${t.name}`)))));
   parts.push(el('div', { class: 'muted small-text' }, g.errandTypes[f.type]?.about));
-  let spec = { type: f.type, count: Number(f.count) || 1 };
+  const defaultCount = ['trainClass', 'lockboxes'].includes(f.type) ? 1 : 10; // the number the box shows before it's changed
+  let spec = { type: f.type, count: Number(f.count) || defaultCount };
   let counted = true;
   switch (f.type) {
     case 'train':
@@ -4291,6 +4292,12 @@ function errandForm(g, pc, key, f) {
       parts.push(sel('pick', ch.craft.map((o, i) => ({ value: i, text: `${o.name} (${label(db.skills[o.skill], o.skill)}) · materials for ${o.max}` })), ch.craft.length ? 'Choose a pattern' : 'No patterns known'));
       if (f.pick !== undefined && ch.craft[f.pick]) spec = { ...spec, pattern: ch.craft[f.pick].pattern };
       break;
+    case 'lockboxes':
+      if (!ch.lockpicking) { parts.push(el('p', { class: 'muted small-text' }, `${pc.name} doesn't know Lockpicking (a trainer, a skill potion or skill gear gives a level).`)); counted = false; break; }
+      parts.push(sel('pick', ch.lockboxes.map((o, i) => ({ value: i, text: `${o.name} ×${o.count} · lock ${o.level} · ${Math.round(o.odds * 100)}% each` })),
+        ch.lockboxes.length ? 'Choose the chests' : 'No locked chests in the stash or inventory'));
+      if (f.pick !== undefined && ch.lockboxes[f.pick]) spec = { ...spec, item: ch.lockboxes[f.pick].item };
+      break;
     case 'repair':
       f.pieces ??= [];
       parts.push(ch.repair.length ? el('div', { class: 'small-text' }, ch.repair.map((o) => el('label', { class: 'errand-check' },
@@ -4322,7 +4329,7 @@ function errandForm(g, pc, key, f) {
     default: break;
   }
   if (counted) parts.push(el('label', {}, ['work', 'reputation', 'pets', 'study'].includes(f.type) ? 'TU of work: ' : f.type === 'trainClass' ? 'Levels: ' : 'How many: ',
-    el('input', { type: 'number', min: 1, max: 30, value: f.count ?? (f.type === 'trainClass' ? 1 : 10), class: 'short-num', onchange: (ev) => set('count', Math.max(1, Math.floor(Number(ev.target.value) || 1))) })));
+    el('input', { type: 'number', min: 1, max: 30, value: f.count ?? defaultCount, class: 'short-num', onchange: (ev) => set('count', Math.max(1, Math.floor(Number(ev.target.value) || 1))) })));
   const plan = g.planErrand(key, spec);
   const cur = label(db.items?.gold, 'gold');
   parts.push(el('p', { class: plan.reason ? 'field-help' : 'small-text' }, plan.reason ?? [

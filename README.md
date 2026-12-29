@@ -3045,6 +3045,7 @@ party only at a **Sanctuary** (or Home).
 | 🪙 Work for gold | Home | 1 gold + 1 per 2 levels, a TU |
 | 🤝 Work for reputation | a faction with a repeatable **daily** quest that gives reputation (its giver met) | 10 reputation a TU |
 | 🔨 Craft | Home | the pattern's TU a craft, normal odds; the materials are set aside when sent |
+| 🔓 Open lockboxes | locked chests (items whose use is a `pickLock`) from the stash and the inventory, set aside when sent; only for PCs with Lockpicking | at Home, 1 TU a lock (the chest's `tu`); one try at each lock with the normal odds (`lockOdds`, the chest's `level`). Opened chests roll their table; the loot and any chests still locked go to the stash |
 | 🔧 Repair | Home | broken gear from the inventory (set aside), the normal repair rolls |
 | 🐾 Tend the pets | Home | every pet not with the party: 0.1 × its level (at least 1) XP a TU |
 | 🏷️ Sell at market | a shop the party has found that buys | the chosen items (all of each; 📦 = from the stash first, then the inventory) at that shop's normal rate; 1 TU per kind of item. The gold goes to the stash |
