@@ -146,4 +146,48 @@ for (const f of ['radiant_order', 'azure_conclave', 'gilded_chamber']) {
   ok(g.state.errandStash.items.locked_chest_common === 2 && /opened 0 of 2; 2 still locked/.test(kit.errandLog?.[0]?.text ?? ''), `locks that hold: the chests come back (${kit.errandLog?.[0]?.text})`);
 }
 
+// ---- Gear loadouts and saved decks ----
+{
+  const L = await import('../src/engine/loadouts.js');
+  const G = await import('../src/engine/gear.js');
+  const g = at2('guild_hall');
+  const pc = g.state.player;
+  ok(g.saveLoadout('gear', 'Tank'), 'locked until a character fills every slot');
+  // Fill every slot with something that fits.
+  const layout = G.slotLayout(db, pc);
+  const fitting = (sl) => Object.values(db.items).find((it) => G.fits(it, sl) && !it.twoHanded && !(it.requires) && (it.level ?? 1) <= 1);
+  pc.equipment = {};
+  for (const sl of layout) { const it = fitting(sl); if (it) pc.equipment[sl.id] = it.id; }
+  const filled = L.allSlotsFilled(db, pc);
+  g.state.inventory.gold = (g.state.inventory.gold ?? 0) + 1; g.giveXp?.(0); // any action commits
+  g.saveLoadout('gear', 'x'); // (commits only on success)
+  g.as('p').equipItem?.('nothing'); 
+  L.checkLoadoutUnlocks({ db, state: g.state, log() {} });
+  ok(filled && g.state.unlocks?.gearLoadouts, `every slot filled: gear loadouts unlock (${filled})`);
+  ok(!g.saveLoadout('gear', 'Full kit'), 'save the full set');
+  const head = layout.find((s) => s.type === 'head').id; const hat = pc.equipment[head];
+  g.unequipSlot(head);
+  ok(!pc.equipment[head] && g.state.inventory[hat] > 0, 'take the hat off');
+  ok(!g.equipLoadout('Full kit') && pc.equipment[head] === hat, 'the loadout puts it back on');
+  // A piece another PC is wearing comes back to this one.
+  const bo = { ...structuredClone(pc), id: 'pc_bo2', name: 'Bo', equipment: {}, gearLoadouts: [], deckLoadouts: [] };
+  g.state.companions = { ...(g.state.companions ?? {}), pc_bo2: bo };
+  g.unequipSlot(head); bo.equipment[head] = hat; g.state.inventory[hat] -= 1; if (!g.state.inventory[hat]) delete g.state.inventory[hat];
+  ok(!g.equipLoadout('Full kit') && pc.equipment[head] === hat && !bo.equipment[head], 'a piece worn by another PC is taken back for the loadout');
+  // Decks
+  const deckLocked = g.saveLoadout('deck', 'Burst');
+  pc.classes = Object.fromEntries(['warrior', 'scout', 'mage', 'cleric', 'rogue'].map((c) => [c, { level: 10, attributes: {} }]));
+  L.checkLoadoutUnlocks({ db, state: g.state, log() {} });
+  const cards = L.cardCount(db, pc);
+  ok(deckLocked && cards >= 10 && g.state.unlocks.deckLoadouts, `saved decks unlock at 10 cards (${cards})`);
+  {
+    ok(!g.saveLoadout('deck', 'All'), 'save a deck');
+    const info = g.deckInfo(); const first = Object.keys(info.deck)[0];
+    g.setDeckCount(first, 0);
+    ok(!g.loadDeck('All') && (g.deckInfo().deck[first] ?? 0) === info.deck[first], 'loading it puts the card back');
+  }
+  const del = g.removeLoadout('gear', 'Full kit');
+  ok(!del && !pc.gearLoadouts.some((x) => x.name === 'Full kit'), `delete a loadout (${del} ${JSON.stringify(pc.gearLoadouts.map((x) => x.name))})`);
+}
+
 done();

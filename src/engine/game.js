@@ -12,6 +12,7 @@ import { checkQuestItems } from './questItems.js';
 import { abandonQuest, acceptQuest, checkEscorts, deliver, deliveriesHere, checkQuestZones, checkTimers, completeQuest, isReady, noteProgress, npcQuests, partyDefeated, recordEncounter, recordUse } from './quests.js';
 import { useNote } from './combat/battle.js';
 import { availableActions, deckCounts, minDeckSize, actionSources } from './combat/deck.js';
+import { checkLoadoutUnlocks, saveGearLoadout, saveDeckLoadout, deleteLoadout, fitDeck } from './loadouts.js';
 import { abilitiesGainedAt, trainBlocker, trainClass } from './classes.js';
 import { ATTRIBUTES } from './combat/rules.js';
 import { activeBuffs, equip, fits, gearSheet, playerSheet, slotLayout, unequip, previewEquip } from './gear.js';
@@ -124,6 +125,7 @@ export function createGame(db, initialState, { onChange } = {}) {
     if (!state.creating && !state.battle) checkQuestItems(ctx, { acceptQuest, completeQuest, isReady }); // items that start quests; quests that complete by themselves
     noteProgress(ctx); // "Quest: Defeat Wolf 2/3", "… is ready to turn in"
     if (!state.creating) { checkAchievements(ctx); syncParty(db, state); checkRaceUnlocks(ctx); } // achievements can unlock talents
+    if (!state.creating) checkLoadoutUnlocks(ctx); // gear loadouts and saved decks (loadouts.js)
     if (!state.creating && !state.battle) for (const c of Object.values(state.companions ?? {})) if (c?.npc) autoLight(db, c); // companions pick their own feats (feats.js)
     save(state);
     onChange?.();
@@ -1293,6 +1295,69 @@ export function createGame(db, initialState, { onChange } = {}) {
     return null;
   }
 
+  // ---- Loadouts (loadouts.js) ----
+
+  /** Put a saved gear loadout back on: each piece from the pack, or from another PC or pet wearing it. */
+  function equipLoadout(name, pcIn = null) {
+    const pc = who(pcIn);
+    if (companionLock(pc)) return companionLock(pc);
+    if (state.battle) return "Gear can't be changed during a battle.";
+    const lo = (pc?.gearLoadouts ?? []).find((x) => x.name === name);
+    if (!lo) return 'No loadout by that name.';
+    normalizeGear(db, state);
+    const layout = slotLayout(db, pc);
+    const want = Object.fromEntries(layout.filter((sl) => lo.slots[sl.id]).map((sl) => [sl.id, lo.slots[sl.id]]));
+    const wearers = [state.player, ...Object.values(state.companions ?? {}).filter((c) => !c.npc), ...Object.values(state.pets ?? {})].filter((w) => w && w !== pc);
+    // Off first: whatever is in a slot the loadout fills with something else (so weight limits don't trip midway).
+    for (const [slotId, piece] of Object.entries(want)) if (pc.equipment?.[slotId] && pc.equipment[slotId] !== piece) unequip(db, state, slotId, pc);
+    const missing = [];
+    let put = 0;
+    for (const sl of layout) { // the layout's order: main hand before off hand
+      const piece = want[sl.id];
+      if (!piece || pc.equipment?.[sl.id] === piece) continue;
+      // Worn elsewhere on this character (in another slot), or by someone else: take it off them first.
+      const mySlot = Object.keys(pc.equipment ?? {}).find((k) => pc.equipment[k] === piece);
+      if (mySlot) unequip(db, state, mySlot, pc);
+      if (!(state.inventory[piece] > 0)) {
+        const w = wearers.find((x) => Object.values(x.equipment ?? {}).includes(piece) && !state.gear?.[piece]?.boundTo);
+        const ws = w && Object.keys(w.equipment).find((k) => w.equipment[k] === piece);
+        if (ws) unequip(db, state, ws, w);
+      }
+      const err = state.inventory[piece] > 0 ? equip(db, state, piece, sl.id, pc) : 'gone';
+      if (err) missing.push(`${label(db.items[piece], piece)}${err === 'gone' ? '' : ` (${err})`}`); else put += 1;
+    }
+    ctx.log(`🎒 ${pc.name} puts on the "${lo.name}" loadout${put ? ` (${put} piece${put === 1 ? '' : 's'} changed)` : ': already wearing it'}.${missing.length ? ` Not found or won't fit: ${missing.join(', ')}.` : ''}`, missing.length ? 'system' : 'reward');
+    clampToMax(); commit();
+    return null;
+  }
+
+  /** Load a saved deck (fewer copies of cards the character no longer has). */
+  function loadDeck(name, pcIn = null) {
+    const pc = who(pcIn);
+    if (companionLock(pc)) return companionLock(pc);
+    if (state.battle) return "Decks can't be changed during a battle.";
+    const saved = (pc?.deckLoadouts ?? []).find((x) => x.name === name);
+    if (!saved) return 'No saved deck by that name.';
+    const { deck, short } = fitDeck(db, pc, saved);
+    const total = Object.values(deck).reduce((n, x) => n + x, 0);
+    const min = minDeckSize(availableActions(db, pc));
+    if (total < min) return `Too many of those cards are gone: that deck would have ${total}, and a deck needs at least ${min}.`;
+    pc.deck = deck;
+    ctx.log(`🃏 ${pc.name} picks up the "${saved.name}" deck (${total} cards)${short.length ? `. Fewer than saved (no longer has them all): ${short.map((id) => label(db.actions[id], id)).join(', ')}` : ''}.`, 'system');
+    commit();
+    return null;
+  }
+
+  const saveLoadout = (kind, name, pcIn = null) => {
+    const pc = who(pcIn);
+    if (!pc) return 'Unknown character.';
+    if (companionLock(pc)) return companionLock(pc);
+    const err = kind === 'deck' ? saveDeckLoadout(db, state, pc, name) : saveGearLoadout(db, state, pc, name);
+    if (!err) commit();
+    return err;
+  };
+  const removeLoadout = (kind, name, pcIn = null) => { const err = deleteLoadout(who(pcIn), kind, name); if (!err) commit(); return err; };
+
   // ---- Gear ----
 
   /** Equip an item from the inventory (not during battle). Returns an error message or null. */
@@ -1456,6 +1521,10 @@ export function createGame(db, initialState, { onChange } = {}) {
       setDeckCount: (id, n) => setDeckCount(id, n, pc),
       resetDeck: () => resetDeck(pc),
       equipItem: (id, slot = null) => equipItem(id, slot, pc),
+      equipLoadout: (name) => equipLoadout(name, pc),
+      loadDeck: (name) => loadDeck(name, pc),
+      saveLoadout: (kind, name) => saveLoadout(kind, name, pc),
+      removeLoadout: (kind, name) => removeLoadout(kind, name, pc),
       equipPreview: (id, slot) => equipPreview(id, slot, pc),
       unequipSlot: (slot) => unequipSlot(slot, pc),
       wornElsewhere: (slot) => wornElsewhere(slot, pc),
@@ -1816,6 +1885,10 @@ export function createGame(db, initialState, { onChange } = {}) {
     trainingBlocker,
     train,
     equipItem,
+    equipLoadout,
+    loadDeck,
+    saveLoadout,
+    removeLoadout,
     equipPreview,
     wornElsewhere,
     equipFrom,

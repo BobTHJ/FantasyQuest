@@ -1705,6 +1705,7 @@ function deckEditor(game, edit) {
         + (info.total > 0 && info.total < DECK_SIZE ? ` · topped up with ${DECK_SIZE - info.total} blank${DECK_SIZE - info.total === 1 ? '' : 's'} in battle (drawing a blank gives nothing)` : '')),
       !inBattle && el('button', { class: 'small', onclick: () => { game.resetDeck(); } }, 'Use all my cards')),
     inBattle && el('p', { class: 'field-help' }, "Decks can't be changed during a battle."),
+    state.unlocks?.deckLoadouts && !game.pc?.isPet && !game.pc?.npc && game.loadDeck && loadoutBar(game, 'deck'),
     el('div', { class: 'deck-grid' }, ids.map((id) => {
       const have = info.available[id];
       const n = info.deck[id] ?? 0;
@@ -2277,6 +2278,33 @@ function gearDetails(db, item, piece = null) {
  * Equipment slots: one compact row each (slot, the item with its details in a tooltip, and Use / Swap / Unequip), so it
  * fits a phone. Swap opens the compare screen for that slot (swapScreen).
  */
+// Saved gear loadouts and decks (engine/loadouts.js): a row to pick one and put it on, save the current set, or delete.
+const loadoutPick = {}; // `${kind}:${pcKey}` -> the chosen name
+const loadoutName = {}; // `${kind}:${pcKey}` -> the name being typed
+function loadoutBar(game, kind) {
+  const p = game.pc;
+  const gear = kind === 'gear';
+  const list = (gear ? p.gearLoadouts : p.deckLoadouts) ?? [];
+  const key = `${kind}:${game.pcKey ?? 'p'}`;
+  const inBattle = Boolean(game.state.battle);
+  if (!list.some((x) => x.name === loadoutPick[key])) loadoutPick[key] = list[0]?.name;
+  const run = (err) => { if (err) alertLine(err); };
+  return el('div', { class: 'loadout-bar small-text' },
+    el('span', { class: 'loadout-label' }, gear ? '🎒 Loadouts:' : '🃏 Saved decks:'),
+    list.length ? [
+      el('select', { onchange: (e) => { loadoutPick[key] = e.target.value; } }, list.map((x) => el('option', { value: x.name, selected: x.name === loadoutPick[key] || null }, x.name))),
+      ' ',
+      el('button', { class: 'small primary', disabled: inBattle || null, onclick: () => run(gear ? game.equipLoadout(loadoutPick[key]) : game.loadDeck(loadoutPick[key])) }, gear ? 'Equip' : 'Load'),
+      ' ',
+      el('button', { class: 'small', title: 'Delete this one', onclick: () => run(game.removeLoadout(kind, loadoutPick[key])) }, '🗑'),
+    ] : el('span', { class: 'muted' }, 'none saved yet. '),
+    el('span', { class: 'loadout-save' },
+      el('input', { placeholder: gear ? 'Name this gear set' : 'Name this deck', maxlength: '30', value: loadoutName[key] ?? '', oninput: (e) => { loadoutName[key] = e.target.value; } }),
+      ' ',
+      el('button', { class: 'small', onclick: () => { const n = loadoutName[key]; const err = game.saveLoadout(kind, n); if (err) alertLine(err); else { loadoutPick[key] = String(n).trim(); loadoutName[key] = ''; } } },
+        list.some((x) => x.name.toLowerCase() === String(loadoutName[key] ?? '').trim().toLowerCase()) ? 'Replace' : 'Save current')));
+}
+
 function equipmentSection(game) {
   const { db, state } = game;
   const p = game.pc;
@@ -2289,6 +2317,7 @@ function equipmentSection(game) {
   return [
     el('h3', {}, 'Equipment'),
     inBattle && el('p', { class: 'field-help' }, "Gear can't be changed during a battle."),
+    state.unlocks?.gearLoadouts && !p.isPet && !p.npc && game.equipLoadout && loadoutBar(game, 'gear'),
     p.isPet && el('p', { class: 'field-help' }, `Slots come from its body type (${db.bodyTypes?.[db.pets?.[p.template]?.bodyType]?.name ?? 'none'}).`),
     el('div', { class: 'equip-list' },
       slotLayout(db, p).map((slot) => {
