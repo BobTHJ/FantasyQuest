@@ -439,6 +439,9 @@ export function mountUI(root, game, { problems = { errors: [], warnings: [] }, a
     const key = viewKey();
     const scrolls = [...root.querySelectorAll('.scroll-area, .modal .scroll-area')].map((n) => n.scrollTop);
     const winY = window.scrollY;
+    // The feat starfield, zoomed in, scrolls on its own: keep where it was looking (lighting a star redraws the map).
+    const featWrap = root.querySelector('.feat-map-wrap');
+    const featScroll = featWrap ? { left: featWrap.scrollLeft, top: featWrap.scrollTop, width: featWrap.scrollWidth } : null;
     const sameScreen = render.lastKey === key;
     render.lastKey = key;
     // A search box being typed in keeps its focus and cursor through a re-render.
@@ -448,6 +451,8 @@ export function mountUI(root, game, { problems = { errors: [], warnings: [] }, a
     const writing = document.activeElement?.dataset?.forumField ? { // a forum box being typed in, likewise
       key: document.activeElement.dataset.forumField, start: document.activeElement.selectionStart, end: document.activeElement.selectionEnd } : null;
     renderNow();
+    const newWrap = featScroll && root.querySelector('.feat-map-wrap');
+    if (newWrap && newWrap.scrollWidth === featScroll.width) { newWrap.scrollLeft = featScroll.left; newWrap.scrollTop = featScroll.top; } // same zoom
     if (writing) {
       const box = root.querySelector(`[data-forum-field="${CSS.escape(writing.key)}"]`);
       if (box) { box.focus(); try { box.setSelectionRange(writing.start, writing.end); } catch { /* not a text box */ } }
