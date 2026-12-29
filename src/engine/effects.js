@@ -335,7 +335,7 @@ export const effectTypes = {
   firstAid: { apply: (ctx) => runFirstAid(ctx) },
   trackQuarry: { apply: (ctx) => runTrackQuarry(ctx) },
   // A locked chest: { "type": "pickLock", "item": "locked_chest_rare", "level": 8, "table": "chest_rare", "rolls": 2 }.
-  // The character using it tries the lock with Lockpicking (anyone may try: lockOdds in partySkills.js) for 1 TU.
+  // The character using it tries the lock with Lockpicking (lockOdds in partySkills.js) for 1 TU: only with a level in it.
   // Opened, it rolls the table and the chest is gone; still shut (or no TU), it stays in the pack to try again later.
   // (Chests are "charges": "unlimited", "consumable": false, so using one never spends it: this effect takes it.)
   pickLock: {
@@ -343,6 +343,7 @@ export const effectTypes = {
       const { db, state } = ctx;
       const pc = me(ctx);
       const tu = Math.max(0, Number(e.tu ?? 1));
+      if (skillLevel(db, pc, 'lockpicking').total <= 0) { ctx.log(`${pc.name} doesn't know Lockpicking: someone with at least a level in it has to try this lock.`, 'system'); return; }
       const blocked = costBlocker(state, pc, tu);
       if (blocked) { ctx.log(`${pc.name} can't work the lock now: ${blocked}`, 'system'); return; }
       pay(pc, tu);

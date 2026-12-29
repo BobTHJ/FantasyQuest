@@ -366,7 +366,7 @@ Twenty-one skills that aren't gathering or crafting (`src/engine/partySkills.js`
 trainers, skill potions (+1 for 24 hours, `potion_<skill>`) and skill gear (an uncommon +1 piece sold by the skill's
 trainers, a rare +2 piece from locked chests).
 
-**Active** (1 TU each; marked `"untrained": true`, so anyone can try at long odds — nothing is gated by skill level):
+**Active** (1 TU each; a character needs **at least one level** to use them: from a trainer, a skill potion or skill gear. A skill marked `"untrained": true` would let anyone try at level 0; none is now):
 
 | Skill | What it does |
 |---|---|

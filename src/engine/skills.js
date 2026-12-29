@@ -216,7 +216,7 @@ export function gatheringOptions(db, state, pc) {
     const skill = db.skills?.[point.skill];
     if (!skill) return;
     const level = skillLevel(db, pc, point.skill).total;
-    if (level <= 0 && !skill.untrained) return; // "untrained": anyone may try (Lockpicking), at long odds
+    if (level <= 0 && !skill.untrained) return; // a skill marked "untrained" would let anyone try (none is, for now)
     const cost = skillTuCost(db, pc, point.skill, Number(point.tu ?? skillTu(skill)));
     const tu = cost.tu;
     const key = `${source}:${i}`;

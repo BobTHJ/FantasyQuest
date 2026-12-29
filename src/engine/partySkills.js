@@ -15,7 +15,7 @@
 //   nemesis_<type>   +1% damage dealt to, and 1% less damage taken from, creatures of that mob type
 //                per level (Beast Nemesis, Undead Nemesis…)                                       gear.js, combat
 //
-// Active (1 TU, usable untrained: "untrained": true on the skill, so a level-0 character can try at long odds):
+// Active (1 TU; a character needs at least one level to use them. A skill marked "untrained": true would let anyone try):
 //   lockpicking  locked chests (items with "lock": { "level", "table" }) and lock spots in encounters
 //                ("gathering": [{ "skill": "lockpicking", "level": 6, "table": "…" }])
 //   first_aid    tends the party: a Linen Bandage on each hurt member (+1 healing per level) and a
