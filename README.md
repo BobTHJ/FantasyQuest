@@ -3408,13 +3408,16 @@ her home (an `escort` goal to the village). Coming home early doesn't finish the
 
 **📜 Quests** (top bar) appears once the party has accepted a quest. It lists active quests with each goal's progress,
 the rewards, and who to turn it in to. **Abandon** discards progress, and escorts leave. Completed quests are listed below.
-Quests are grouped into **collapsible sections by `"category"`** (the editor's Category field, with the names already in
-use suggested): a **📖 storyline** (The White Hunt, The Dropped Letter…), else the **🗺️ zone** a one-off quest is found in
-(Greenwood, Isaborne, Kedric Valley…), else for daily and repeatable quests the **🔁 faction** they work for (the one with
-the biggest reputation reward: City Guard, Adventurers' Guild…). Sections with active quests come first and start open,
-with a counts line ("1 active · 2 done"); the others start closed. Taps are remembered on that device, and a search opens
-the sections it finds things in. A quest without a category shows under "Other" (validation warns). The All / Active /
-Completed / Failed filters apply inside the sections.
+Quests are grouped into **collapsible sections by zone** (`"zone"` on the quest, required: the zone the work happens
+in). The **📍 current zone** comes first, marked "(here)", then the other zones (those with active quests first).
+**Daily and weekly quests** get a section per **faction** instead (`"faction"` on the quest: who the work is for, e.g.
+City Guard, Adventurers' Guild), all at the **bottom** ("City Guard · daily & weekly"); a daily without a faction is grouped
+by its category name. `"category"` is now only the storyline name (The White Hunt, The Dropped Letter…), shown on the
+quest's tooltip. Sections with active quests start open, with a counts line ("1 active · 2 done"); the others start
+closed. Taps are remembered on that device, and a search opens the sections it finds things in. The All / Active /
+Completed / Failed filters apply inside the sections. The validator requires a known zone, and a known faction when set.
+(The zones and factions of the 531 existing quests were filled in from where each quest is offered, turned in and
+worked, and from the reputation its dailies pay.)
 The story log reports progress ("Wolf Cull: Defeat Wolf 2/3") and "… is ready to turn in to Old Man".
 
 Some of the sample quests:

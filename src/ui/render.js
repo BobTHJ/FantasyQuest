@@ -3017,17 +3017,25 @@ function questsPanel(game, edit, nav) {
   const want = filterOf('quests');
   const show = (k) => want === 'all' || want === k;
   const card = (id, opts) => sitem(questCard(game, id, opts));
-  // Sections by category (the quest's storyline, zone or faction), each collapsible; those with active quests first.
+  // Sections by zone (the zone the work happens in), the current zone first; daily and weekly faction work gets a
+  // section per faction, at the bottom. Each section folds open and closed.
   const visible = [...(show('active') ? active : []), ...(show('done') ? done : []), ...(show('failed') ? failed : [])];
-  const catOf = (id) => db.quests[id].category || 'Other';
+  const hereZone = db.locations?.[state.location]?.zone;
+  const isFactionWork = (q) => (q.repeatable === 'daily' || q.repeatable === 'weekly');
+  const catOf = (id) => {
+    const q = db.quests[id];
+    if (isFactionWork(q)) return q.faction ? `f:${q.faction}` : `f:~${q.category || 'Other'}`;
+    return q.zone ? `z:${q.zone}` : 'z:~other';
+  };
+  const catName = (c) => c.startsWith('f:~') || c === 'z:~other' ? (c === 'z:~other' ? 'Other' : c.slice(3))
+    : c.startsWith('f:') ? (db.factions?.[c.slice(2)]?.name ?? c.slice(2)) : (db.zones?.[c.slice(2)]?.name ?? c.slice(2));
   const cats = [...new Set(visible.map(catOf))];
   const activeIn = (c) => active.filter((id) => catOf(id) === c).length;
-  cats.sort((a, b) => (activeIn(b) > 0) - (activeIn(a) > 0) || (a === 'Other') - (b === 'Other') || a.localeCompare(b));
-  const kindIcon = (ids) => {
-    const all = Object.values(db.quests).filter((q) => (q.category || 'Other') === ids);
-    if (all.length && all.every((q) => q.repeatable)) return '🔁';
-    if (Object.values(db.zones ?? {}).some((z) => z.name === ids)) return '🗺️';
-    return '📖';
+  const rank = (c) => (c === `z:${hereZone}` ? 0 : c.startsWith('z:') ? 1 : 2);
+  cats.sort((a, b) => rank(a) - rank(b) || (activeIn(b) > 0) - (activeIn(a) > 0) || catName(a).localeCompare(catName(b)));
+  const kindIcon = (c) => {
+    if (c.startsWith('f:')) return db.factions?.[c.slice(2)]?.icon ?? '🔁';
+    return c === `z:${hereZone}` ? '📍' : '🗺️';
   };
   const sections = cats.map((c) => {
     const a = active.filter((id) => catOf(id) === c), d = done.filter((id) => catOf(id) === c), f = failed.filter((id) => catOf(id) === c);
@@ -3038,7 +3046,8 @@ function questsPanel(game, edit, nav) {
       show('done') ? d.map((id) => card(id, { edit, done: true })) : [],
       show('failed') ? f.map((id) => card(id, { edit, failed: true })) : [],
     ];
-    return questSection(c, kindIcon(c), counts, a.length > 0, body);
+    const label = catName(c) + (c === `z:${hereZone}` ? ' (here)' : '') + (c.startsWith('f:') ? ' · daily & weekly' : '');
+    return questSection(c, label, kindIcon(c), counts, a.length > 0, body);
   }).filter(Boolean);
   return withSearch('quests', 'Search quests', [
     show('active') && !active.length && el('p', { class: 'muted small-text' }, 'No active quests. People the party meets may have work.'),
@@ -3050,8 +3059,8 @@ function questsPanel(game, edit, nav) {
 const QUEST_CATS_KEY = 'fq.questSections';
 const questCatsOpen = (() => { try { return JSON.parse(localStorage.getItem(QUEST_CATS_KEY) ?? '{}') ?? {}; } catch { return {}; } })();
 
-function questSection(name, iconText, counts, hasActive, body) {
-  return foldSection(questCatsOpen, QUEST_CATS_KEY, name, name, iconText, counts, hasActive, body, hasActive ? ' has-active' : '');
+function questSection(key, name, iconText, counts, hasActive, body) {
+  return foldSection(questCatsOpen, QUEST_CATS_KEY, key, name, iconText, counts, hasActive, body, hasActive ? ' has-active' : '');
 }
 
 /** A section that folds open and closed from its header, remembered on this device under `storeKey`. */

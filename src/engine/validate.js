@@ -862,6 +862,10 @@ export function validate(db, { onRef = null } = {}) {
   for (const q of Object.values(db.quests ?? {})) {
     if (q.category !== undefined && (typeof q.category !== 'string' || !q.category.trim())) errors.push(`${where(q)}: "category" should be a name (its quest log section)`);
     else if (q.category === undefined) warnings.push(`${where(q)}: no "category": it shows under "Other" in the quest log`);
+    if (!q.zone) errors.push(`${where(q)}: no "zone" (its quest log section: the zone the work happens in)`);
+    else if (!db.zones?.[q.zone]) errors.push(`${where(q)}: unknown zone "${q.zone}"`);
+    if (q.faction !== undefined && !db.factions?.[q.faction]) errors.push(`${where(q)}: unknown faction "${q.faction}"`);
+    if (q.faction !== undefined && !['daily', 'weekly'].includes(q.repeatable)) warnings.push(`${where(q)}: "faction" only groups daily and weekly quests in the quest log`);
   }
   for (const npc of Object.values(db.npcs ?? {})) {
     for (const key of ['offersQuests', 'completesQuests']) {
