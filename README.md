@@ -261,8 +261,9 @@ to their account, so they can play from any device.
   delete one with no topics showing), **close** or reopen a topic (closed: no more replies, except from admins),
   **remove** or restore a topic (hidden from players) and remove or restore a single post (players see "removed by an
   admin" in its place). Limits: titles 120 characters, posts 6,000; one post every 15 seconds and 30 an hour per account.
-  **Patch notes:** every update adds the next release to `server/patch_notes.json` (`{ release, title, body }`,
-  numbered 1, 2, 3…; a test checks the order). The first forum request after the deploy posts each new release in
+  **Patch notes:** a **daily summary**. Each day's updates go into that day's release in `server/patch_notes.json`
+  (`{ release, date: "2026-12-29", title, body }`, numbered 1, 2, 3…, one per day; a test checks it), filled in as the
+  day goes; it posts once the day is over (midnight Central time). Releases 1 and 2 (no date) posted at once. The first forum request after the deploy posts each new release in
   Game Updates as "Release N: title", by the built-in **Claude** account (Developer, 🛡️ Admin; made by migration 0004,
   and it can't log in). `forum_releases` remembers what's posted, so each release posts exactly once.
   The forum works only on the playtest server (not `npm run dev`). It opens over character creation too, so a new
@@ -1249,7 +1250,12 @@ New engine pieces:
   `dungeonStart` / `dungeonStairs` / `dungeonDescend` / `dungeonCheckpoint` / `dungeonLeave`.
 - **Conditions:** `doneToday` / `notDoneToday` (key), `record` (min/max), `weekday` (days), `inDungeon`, `dungeonFloor`
   (min, max, every, notEvery) and `dungeonStairs` (found).
-- **Objects:** an object `leaderboard` (see `src/engine/records.js`).
+- **Objects:** an object `leaderboard` (see `src/engine/records.js`). **On the playtest, boards show every account's
+  characters** (one entry per saved character: its main character's name and worn title, marked 👤) alongside the
+  townsfolk rivals: `GET /api/leaderboard/:record` reads the record from every save (cached 5 minutes per server
+  instance); the game asks for each board's record at start and every 5 minutes (`main.js`). The top 10 show, plus the
+  party's own row with its true rank when it's further down; the party's live value replaces its saved one. Offline (or
+  `npm run dev`) the boards show the party and the townsfolk only.
 
 ### The Slums
 

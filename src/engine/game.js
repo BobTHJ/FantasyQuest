@@ -243,6 +243,10 @@ export function createGame(db, initialState, { onChange } = {}) {
     state.scene = { encounterId: null, npc: npcId, choices: [...choices, { label: 'Back', echo: false }] };
   }
 
+  // Leaderboards from the playtest server (every account's characters), by record: set by the UI (main.js), which asks
+  // the server every few minutes. Empty offline: boards then show the party and the townsfolk only.
+  const onlineBoards = {};
+
   /** Room objects at this location (roomObjects.js), for the sidebar. */
   const objectsHere = () => objectsAt(db, state);
 
@@ -255,7 +259,8 @@ export function createGame(db, initialState, { onChange } = {}) {
     discover(ctx, 'objects', objId, { quiet: true });
     ctx.log(`» ${label(obj, objId)}`, 'choice');
     ctx.log(obj.text ?? obj.description ?? `{Leader} looks over the ${label(obj, objId)}.`, 'narration', { kind: 'objects', id: objId });
-    if (obj.leaderboard) ctx.log(leaderboardText(obj.leaderboard, state, titledName(db, state)), 'narration');
+    if (obj.leaderboard) ctx.log(leaderboardText(obj.leaderboard, state, titledName(db, state), Date.now(),
+      { online: onlineBoards[obj.leaderboard.record] ?? null, slot: listCharacters().active }), 'narration');
     if (obj.trophyWall) ctx.log(trophyWallText(db, state, obj), 'narration');
     openObjectScene(objId, from);
     commit();
@@ -1817,6 +1822,10 @@ export function createGame(db, initialState, { onChange } = {}) {
     partyMembers: () => partyMembers(state),
     unequipSlot,
     playerSheet: (pc = null) => playerSheet(db, live(who(pc))),
+    /** Every record a room leaderboard shows (for the UI to ask the server about). */
+    leaderboardRecords: () => [...new Set(Object.values(db.objects ?? {}).map((o) => o.leaderboard?.record).filter(Boolean))],
+    /** The server's list for one leaderboard record (see records.js leaderboardRows), or null to forget it. */
+    setOnlineBoard: (record, data) => { if (data) onlineBoards[record] = data; else delete onlineBoards[record]; },
     /** The character as they stand right now (battle buffs included): for the character sheet. */
     live: (pc = null) => live(who(pc)),
     addBuff: (id, stacks = 1) => { applyEffects(ctx, [{ type: 'addBuff', buff: id, stacks }]); clampToMax(); commit(); }, // admin / console testing

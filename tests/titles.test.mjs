@@ -18,7 +18,8 @@ ok(texts.includes('Champion of the Deepkin') && texts.includes('Champion of Verd
 ok(JSON.parse(await readFile(path.join(ROOT, 'server/titles.json'), 'utf8')).join('|') === [...new Set(texts)].sort().join('|'), 'server/titles.json is up to date (npm run validate writes it)');
 { // Patch notes (posted in the forum's Game Updates): numbered 1, 2, 3… with a title and a body that fits a post.
   const notes = JSON.parse(await readFile(path.join(ROOT, 'server/patch_notes.json'), 'utf8'));
-  ok(notes.every((r, i) => r.release === i + 1 && r.title && r.title.length <= 100 && r.body && r.body.length <= 6000),
+  ok(notes.every((r, i) => r.release === i + 1 && r.title && r.title.length <= 100 && r.body && r.body.length <= 6000
+    && (!r.date || (/^\d{4}-\d{2}-\d{2}$/.test(r.date) && notes.filter((x) => x.date === r.date).length === 1))),
     `server/patch_notes.json: releases numbered in order from 1, each with a title (≤100) and a body (≤6000) (${notes.length})`); }
 { const ids = JSON.parse(await readFile(path.join(ROOT, 'server/title_ids.json'), 'utf8'));
   ok(all.every((t) => ids[t.id]?.title === t.title && (ids[t.id].achievement ?? ids[t.id].faction) === (t.achievement ?? t.faction)) && Object.keys(ids).length === all.length,

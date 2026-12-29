@@ -18,6 +18,7 @@
 //
 //   /api/saves …   the same API as the dev server's scripts/save-plugin.js, but each account has its own characters.
 //   /api/forum …   the forum (see "The forum" below): categories by admins, topics and replies by players.
+//   /api/leaderboard/:record  every account's characters on a leaderboard (see "Leaderboards" below)
 //   /api/auction … the same API as scripts/auction-plugin.js, run by one Durable Object (the AuctionHouse class below)
 //                  so changes happen one at a time; each character id (pid) belongs to the account that first used it.
 //
@@ -57,6 +58,7 @@ export default {
       if (!user) return json({ ok: false, auth: true, error: 'Please log in.' }, 401);
       if (url.pathname === '/api/saves' || url.pathname.startsWith('/api/saves/')) return await saves(request, env, url, user);
       if (url.pathname === '/api/forum' || url.pathname.startsWith('/api/forum/')) return await forum(request, env, url, user);
+      if (url.pathname.startsWith('/api/leaderboard/') && request.method === 'GET') return await leaderboard(env, url, user);
       if (url.pathname === '/api/auction' || url.pathname.startsWith('/api/auction/')) {
         const stub = env.AUCTION.get(env.AUCTION.idFromName('main'));
         const fwd = new Request(request.url, { method: request.method, headers: { 'Content-Type': 'application/json', 'X-User': String(user.id) }, body: request.method === 'POST' ? await request.text() : undefined });
@@ -452,18 +454,22 @@ async function forumThrottle(env, userId) {
 }
 
 // Patch notes: each release in server/patch_notes.json is posted once in Game Updates by the built-in Claude account
-// (migration 0004: it can't log in). Checked on forum requests, so a deploy's new notes appear the first time anyone
-// opens the forum. forum_releases remembers what has been posted.
+// (migration 0004: it can't log in). Checked on forum requests, so new notes appear the first time anyone opens the
+// forum once they're due. forum_releases remembers what has been posted. A release with a "date" ("2026-12-29", a
+// day in Central time) is that day's summary: it's filled in through the day and posted once the day is over.
+const CENTRAL_OFFSET_H = 6; // Central Standard Time (UTC−6); during daylight time a day's notes post an hour late
+const releaseDue = (r, now) => !r.date || now >= Date.parse(`${r.date}T00:00:00Z`) + (24 + CENTRAL_OFFSET_H) * 3600e3;
 const PATCH_AUTHOR = 'claude@fantasyquest.invalid';
 let releasesPosted = 0; // the newest release this Worker instance knows is posted
 async function publishReleases(env) {
-  const newest = Math.max(0, ...PATCH_NOTES.map((r) => Number(r.release) || 0));
+  const due = PATCH_NOTES.filter((r) => releaseDue(r, Date.now()));
+  const newest = Math.max(0, ...due.map((r) => Number(r.release) || 0));
   if (releasesPosted >= newest) return;
   const done = new Set(((await env.DB.prepare('SELECT num FROM forum_releases').all()).results ?? []).map((r) => r.num));
   const cat = await env.DB.prepare("SELECT id FROM forum_categories WHERE name = 'Game Updates' ORDER BY id LIMIT 1").first();
   const author = await env.DB.prepare('SELECT id FROM users WHERE email = ?').bind(PATCH_AUTHOR).first();
   if (!cat || !author) return;
-  for (const r of [...PATCH_NOTES].sort((a, b) => a.release - b.release)) {
+  for (const r of [...due].sort((a, b) => a.release - b.release)) {
     if (done.has(r.release)) continue;
     const now = Date.now();
     const title = `Release ${r.release}: ${r.title}`.slice(0, FORUM_TITLE_MAX);
@@ -583,6 +589,50 @@ async function forum(request, env, url, user) {
     }
   }
   throw fail(404, 'Unknown forum request');
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Leaderboards: every account's characters (one entry per saved character) on a room leaderboard's record.
+//
+//   GET /api/leaderboard/:record -> { ok, top: [{ name, title, value, mine, slot? }], values: [all values, best first],
+//                                     mine: [{ slot, value }], at }
+// top is the best 10; values lets the game place the player's own character anywhere on the board; mine is this
+// account's characters (so the game can swap its stored value for the live one). Names are each save's main character,
+// titles the one its party wears (only if earned there). The list is worked out from the saves at most every 5 minutes
+// per server instance; the game asks again every few minutes.
+
+const BOARD_TTL = 5 * 60 * 1000;
+const BOARD_ID = /^[a-z0-9_]{1,40}$/;
+const boardCache = new Map(); // record -> { at, list: [{ user, slot, name, title, value }] }
+
+function wornTitle(r) {
+  const def = TITLE_IDS[r.t];
+  if (!def) return null;
+  let got = {};
+  try { got = JSON.parse((def.achievement ? r.a : r.c) || '{}') ?? {}; } catch { return null; }
+  return got[def.achievement ?? def.faction] ? def.title : null;
+}
+
+async function boardList(env, record) {
+  const hit = boardCache.get(record);
+  if (hit && Date.now() - hit.at < BOARD_TTL) return hit;
+  const path = `$.records.${record}`;
+  const rows = (await env.DB.prepare(`SELECT user_id, slot_id, json_extract(data, '$.player.name') AS n, CAST(json_extract(data, ?) AS REAL) AS v,
+      json_extract(data, '$.title') AS t, json_extract(data, '$.achievements') AS a, json_extract(data, '$.champions') AS c
+    FROM saves WHERE slot_id != ? AND CAST(json_extract(data, ?) AS REAL) > 0 ORDER BY v DESC, updated_at ASC LIMIT 5000`).bind(path, INDEX_SLOT, path).all()).results ?? [];
+  const entry = { at: Date.now(), list: rows.map((r) => ({ user: r.user_id, slot: r.slot_id, name: String(r.n ?? 'Adventurer').slice(0, 40), title: wornTitle(r), value: Number(r.v) })) };
+  boardCache.set(record, entry);
+  return entry;
+}
+
+async function leaderboard(env, url, user) {
+  const record = url.pathname.split('/')[3] ?? '';
+  if (!BOARD_ID.test(record)) throw fail(400, 'Unknown leaderboard');
+  const { at, list } = await boardList(env, record);
+  return json({ ok: true, at,
+    top: list.slice(0, 10).map((e) => ({ name: e.name, title: e.title, value: e.value, mine: e.user === user.id, ...(e.user === user.id ? { slot: e.slot } : {}) })),
+    values: list.map((e) => e.value),
+    mine: list.filter((e) => e.user === user.id).map((e) => ({ slot: e.slot, value: e.value })) });
 }
 
 // ---------------------------------------------------------------------------------------------------------------

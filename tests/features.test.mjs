@@ -102,4 +102,19 @@ for (const f of ['radiant_order', 'azure_conclave', 'gilded_chamber']) {
   ok(/Warrior 2/.test(bo.errandLog?.[0]?.text ?? ''), 'the report lists the levels');
 }
 
+// ---- Leaderboards with every account's characters ----
+{
+  const R = await import('../src/engine/records.js');
+  const board = { title: 'B', record: 'dungeon_depth', unit: 'floor', entries: [{ name: 'Hubb', icon: '🧓', value: 14 }] };
+  const st = { records: { dungeon_depth: 12 } };
+  const online = { top: [{ name: 'Ash', title: 'Trophy Hunter', value: 30 }, { name: 'Wren', value: 9, mine: true, slot: 'c1' }, { name: 'Bo', value: 11 }], values: [30, 11, 9], mine: [{ slot: 'c1', value: 9 }] };
+  const rows = R.leaderboardRows(board, st, 'Wren', Date.UTC(2026, 11, 1), { online, slot: 'c1' });
+  ok(rows.map((r) => `${r.rank}:${r.name}:${r.value}`).join('|') === '1:Ash, Trophy Hunter:30|2:Hubb:14|3:Wren:12|4:Bo:11',
+    `players join the townsfolk; this character's stored entry gives way to its live value (${rows.map((r) => `${r.rank}:${r.name}`).join(' ')})`);
+  const many = { top: Array.from({ length: 10 }, (_, i) => ({ name: `P${i}`, value: 100 - i })), values: [...Array.from({ length: 30 }, (_, i) => 100 - i), 9], mine: [{ slot: 'c1', value: 9 }] };
+  const r2 = R.leaderboardRows(board, st, 'Wren', Date.UTC(2026, 11, 1), { online: many, slot: 'c1' });
+  ok(r2.length === 11 && r2.at(-1).you && r2.at(-1).rank === 32, `the top 10, then the party with its true rank (${r2.at(-1).rank})`);
+  ok(R.leaderboardRows(board, st, 'Wren').map((r) => r.rank).join() === '1,2', 'offline: the party and the townsfolk, as before');
+}
+
 done();

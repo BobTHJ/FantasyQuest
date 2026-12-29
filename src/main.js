@@ -53,6 +53,20 @@ if (saved) {
 // Several devices, one account: a tab left open must catch up before play goes on (see engine/saves.js).
 if (saveMode() === 'server') keepInSync(game);
 
+// Leaderboards across every account (server/worker.js "Leaderboards"): asked for now and every 5 minutes while the
+// page is open; a failed request leaves the board as it was.
+if (account.mode === 'in') {
+  const refreshBoards = () => Promise.all(game.leaderboardRecords().map(async (record) => {
+    try {
+      const r = await fetch(`/api/leaderboard/${encodeURIComponent(record)}`, { credentials: 'same-origin', cache: 'no-store' });
+      const data = r.ok ? await r.json() : null;
+      if (data?.ok) game.setOnlineBoard(record, data);
+    } catch { /* offline: keep what we had */ }
+  }));
+  refreshBoards();
+  setInterval(() => { if (document.visibilityState === 'visible') refreshBoards(); }, 5 * 60 * 1000);
+}
+
 // Expose for poking around in the browser console while developing,
 // e.g. game.startEncounter('forest_wolf') or game.state
 window.game = game;
