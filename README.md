@@ -3005,6 +3005,7 @@ party only at a **Sanctuary** (or Home).
 | Errand | Where | Work |
 |---|---|---|
 | 📚 Train a skill | a skill trainer the party has met (and who teaches now) | TU toward the next trained level (normal cost: 10 × the level), gold paid when sent |
+| 🎓 Train a class | a class trainer the party has met, in a class they'd teach the party in person now (the NPC around and not hostile, `"trainsConditions"`, the class's `"conditions"`); only for PCs with level points | 3 TU a level; spends one level point a level (up to the points they have and the class's max level). Attribute gains, new abilities and the class's `onTrain` reactions as normal |
 | ⛏️ Gather | a gathering point found (a location, or a story encounter seen before) | one roll per point TU (usually 1), with the normal gathering rules (level, Luck, class perks) |
 | 🔪 Hunt for materials | an explorable place the party has been | 1 TU a roll of a combat-gathering skill on a monster that lives there (near the area's level; no bosses) |
 | 💰 Hunt for loot | an explorable place the party has been | 1 TU a monster's loot (its own, type, race, zone and global drops) |

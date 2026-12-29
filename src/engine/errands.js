@@ -18,6 +18,9 @@
 //
 // Errand types (spec.type):
 //   train       { npc, skill }            a discovered skill trainer: puts TU into that skill's next level (gold up front)
+//   trainClass  { npc, class, count }     a discovered class trainer who would teach that class to the party now
+//                                         (the NPC around and not hostile, its "trainsConditions", the class's
+//                                         "conditions"): spends count level points, CLASS_TRAIN_TU TU of time a level
 //   gather      { place, point, count }   a gathering point (a discovered location, or a story encounter seen before):
 //                                         count rolls with the normal gathering rules (point TU each, usually 1)
 //   combatGather{ location, skill, count } an explorable place: count rolls of that combat-gathering skill (1 TU each)
@@ -44,7 +47,8 @@ import { checkAll } from './conditions.js';
 import { isDiscovered } from './state.js';
 import { companionsAtHome } from './party.js';
 import { rollLucky, luckOf } from './luck.js';
-import { classPerks } from './classes.js';
+import { classPerks, classLevel, maxLevelOf, trainClass, abilitiesGainedAt } from './classes.js';
+import { isHostile } from './reputation.js';
 import { monsterLootCalls } from './loot.js';
 import { gatherOdds, skillLevel, scaledCall, skillLootFor, skillTu, skillType, craftInfo, craft, patternsFor } from './skills.js';
 import { teacherOf, trainingOf, trainingTu, DEFAULT_GOLD_PER_LEVEL } from './skillTraining.js';
@@ -76,11 +80,13 @@ export const PET_XP = (petLevel) => 0.1 * Math.max(1, petLevel);
 export const STUDY_XP = (level) => 0.1 * Math.max(1, level);
 export const COURIER_GOLD = (areaLvl) => 2 + Math.max(0, areaLvl);
 export const COURIER_REP = 15;
+export const CLASS_TRAIN_TU = 3;
 export const COURIER_FACTION = 'merchants_guild';
 export const failChance = (pcLevel, areaLevel) => Math.max(0.02, Math.min(0.9, 0.05 + 0.10 * (areaLevel - pcLevel)));
 
 export const ERRAND_TYPES = {
   train:        { icon: '📚', name: 'Train a skill',        about: 'Put time into a skill with a trainer the party has met (normal gold and TU costs).' },
+  trainClass:   { icon: '🎓', name: 'Train a class',        about: `Spend level points with a class trainer the party has met, in a class they teach now: ${CLASS_TRAIN_TU} TU of time a level.` },
   gather:       { icon: '⛏️', name: 'Gather',               about: 'Work a gathering point the party has found, with the normal gathering rolls.' },
   combatGather: { icon: '🔪', name: 'Hunt for materials',   about: 'Combat-gather from the monsters of an explorable place.' },
   loot:         { icon: '💰', name: 'Hunt for loot',        about: "Bring back what the monsters of an explorable place drop." },
@@ -177,16 +183,34 @@ export function areaMonsters(db, locationId) {
   return near.length ? near : real;
 }
 
-/** Everything a PC could be sent to do: { train, gather, combatGather, loot, reputation, craft, repair } option lists. */
+/** An NPC who would deal with the party in person now: around (their "conditions") and not hostile. */
+const npcAround = (db, state, id) => { const n = db.npcs?.[id]; return Boolean(n) && checkAll(state, n.conditions, { db }) && !isHostile(db, state, n); };
+
+/** Classes a met NPC would train the party in now: their "trainsConditions" and each class's "conditions" pass. */
+export function classesTaught(db, state, npcId) {
+  const n = db.npcs?.[npcId];
+  if (!n?.trains?.length || !npcAround(db, state, npcId) || !checkAll(state, n.trainsConditions, { db })) return [];
+  return n.trains.filter((c) => db.classes?.[c] && checkAll(state, db.classes[c].conditions, { db }));
+}
+
+/** Everything a PC could be sent to do: { train, trainClass, gather, combatGather, loot, reputation, craft, repair } option lists. */
 export function errandChoices(db, state, pc) {
   const lvl = pcLevel(pc);
   // Skill trainers the party has met (and who will teach now).
   const train = [];
   for (const npcId of Object.keys(state.discovered?.npcs ?? {})) {
     const t = teacherOf(db, npcId);
-    if (!t || (t.conditions?.length && !checkAll(state, t.conditions, { db }))) continue;
+    if (!t || !npcAround(db, state, npcId) || (t.conditions?.length && !checkAll(state, t.conditions, { db }))) continue;
     const loc = npcLocations(db, npcId)[0];
     for (const skill of t.skills) if (db.skills?.[skill]) train.push({ npc: npcId, skill, location: loc ?? null });
+  }
+  // Class trainers the party has met, in the classes they'd teach now (not at max level for this PC).
+  const trainClassList = [];
+  for (const npcId of Object.keys(state.discovered?.npcs ?? {})) for (const c of classesTaught(db, state, npcId)) {
+    const max = maxLevelOf(db.classes[c]);
+    const level = classLevel(pc, c);
+    if (max && level >= max) continue;
+    trainClassList.push({ npc: npcId, class: c, level, max, location: npcLocations(db, npcId)[0] ?? null });
   }
   // Gathering points: discovered locations with "gathering", and story encounters seen before.
   const gather = [];
@@ -245,7 +269,7 @@ export function errandChoices(db, state, pc) {
     : [];
   // Zones the party has been to.
   const zones = Object.values(db.zones ?? {}).filter((z) => Object.values(db.locations ?? {}).some((l) => l.zone === z.id && visited(state, l.id))).map((z) => ({ zone: z.id, name: label(z, z.id) }));
-  return { level: lvl, train, gather, combatGather, loot, reputation, craft: craftList, repair, pets, sell, shops, courier, zones };
+  return { level: lvl, train, trainClass: trainClassList, gather, combatGather, loot, reputation, craft: craftList, repair, pets, sell, shops, courier, zones };
 }
 
 const maxCrafts = (state, info) => Math.min(...info.needs.map((n) => Math.floor((state.inventory[n.item] ?? 0) / Math.max(1, n.need))), 999);
@@ -286,6 +310,21 @@ export function planErrand(db, state, pc, spec) {
       const travel = location ? travelTu(areaLevel(db, location)) : 0;
       work = Math.min(work, cap - travel); // as much as fits: the rest on another errand
       if (gold > (state.inventory?.[mainCurrency(db)] ?? 0)) reason = `Not enough ${label(db.items?.[mainCurrency(db)], 'gold')} (${gold}).`;
+      break;
+    }
+    case 'trainClass': {
+      const o = ch.trainClass.find((x) => x.npc === spec.npc && x.class === spec.class);
+      if (!o) { reason = 'Pick a class trainer the party has met, in a class they teach now.'; break; }
+      location = o.location;
+      const points = Math.floor(Number(pc.levelPoints ?? 0));
+      if (points < 1) { reason = `${pc.name} has no level points to spend.`; break; }
+      const room = o.max ? o.max - o.level : Infinity;
+      const levels = Math.min(count, points, room);
+      extra.levels = levels;
+      work = levels * CLASS_TRAIN_TU;
+      if (count > points) reason = `${pc.name} has only ${points} level point${points === 1 ? '' : 's'}.`;
+      else if (count > room) reason = `${label(db.classes[o.class], o.class)} goes only to level ${o.max}.`;
+      title = `Train ${label(db.classes[o.class], o.class)} ${o.level + 1}${levels > 1 ? `–${o.level + levels}` : ''} with ${label(db.npcs[o.npc], o.npc)}`;
       break;
     }
     case 'gather': {
@@ -494,6 +533,25 @@ function finishErrand(ctx, pc, e, rng) {
         if (!Object.keys(pc.skillTraining).length) delete pc.skillTraining;
         text = `learned ${name} level ${prog.level} (now ${skillLevel(db, pc, e.skill).total}).`;
       } else text = `trained ${name}: ${prog.paid}/${trainingTu(prog.level)} TU toward level ${prog.level}.`;
+      break;
+    }
+    case 'trainClass': {
+      // The trainer must still teach it (a class can lock again: a trainer turned hostile, a story change).
+      if (!classesTaught(db, state, e.npc).includes(e.class)) { text = `${label(db.npcs?.[e.npc], e.npc)} wouldn't train them after all: no levels gained.`; break; }
+      const cls = db.classes[e.class];
+      const name = label(cls, e.class);
+      const bits = [];
+      let gained = 0;
+      for (let i = 0; i < Math.max(1, Math.floor(Number(e.count ?? 1))); i++) {
+        const r = trainClass(db, pc, e.class, rng);
+        if (r.error) break;
+        gained += 1;
+        const gains = Object.entries(r.gains).map(([k, v]) => `+${v} ${k.slice(0, 3).toUpperCase()}`).join(', ');
+        bits.push(`${name} ${r.level}${gains ? ` (${gains})` : ''}`);
+        for (const { ability, nth } of abilitiesGainedAt(cls, r.level)) bits.push(nth > 1 ? `${ability.name ?? 'an ability'} improves (×${nth})` : `new ability: ${ability.name ?? 'an ability'}`);
+        if (cls.onTrain?.length) applyEffects(ctx, cls.onTrain); // what training means to others (faction reactions)
+      }
+      text = gained ? `trained: ${bits.join('; ')}.` : 'no level points left to spend: no levels gained.';
       break;
     }
     case 'gather': {

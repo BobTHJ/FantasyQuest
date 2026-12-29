@@ -79,4 +79,27 @@ for (const f of ['radiant_order', 'azure_conclave', 'gilded_chamber']) {
   ok(t.skillTrainingOptions().some((o) => o.skill === 'enchanting' && !o.reason), 'once the teacher unlocks it, the lesson is on offer');
 }
 
+// ---- Errand: a PC at Home trains a class ----
+{
+  const E = await import('../src/engine/errands.js');
+  const g = at2('guild_hall');
+  const bo = { ...structuredClone(g.state.player), id: 'pc_bo', name: 'Bo', classes: {}, levelPoints: 3, tu: 30, tuUpdatedAt: Date.now() };
+  delete bo.errand; delete bo.npc;
+  g.state.companions = { ...(g.state.companions ?? {}), pc_bo: bo };
+  (g.state.discovered ??= {}).npcs = { ...(g.state.discovered.npcs ?? {}), captain_brenna: true };
+  const ctx = { db, state: g.state, log() {} };
+  const ch = E.errandChoices(db, g.state, bo);
+  ok(ch.trainClass.some((o) => o.npc === 'captain_brenna' && o.class === 'warrior') && !ch.trainClass.some((o) => o.class === 'scout'),
+    'Train a class lists the classes a met trainer teaches now (Warrior), not locked ones (Scout)');
+  const spec = { type: 'trainClass', npc: 'captain_brenna', class: 'warrior', count: 2 };
+  const plan = E.planErrand(db, g.state, bo, spec);
+  ok(!plan.reason && plan.work === 2 * E.CLASS_TRAIN_TU, `2 levels: ${2 * E.CLASS_TRAIN_TU} TU of work (${plan.reason ?? plan.work})`);
+  ok(E.planErrand(db, g.state, bo, { ...spec, count: 4 }).reason, 'no more levels than level points');
+  ok(!E.startErrand(ctx, bo, spec), 'sent off');
+  bo.errand.endsAt = Date.now() - 1; bo.errand.fail = 0;
+  E.checkErrands(ctx, () => 0.5);
+  ok(bo.classes.warrior?.level === 2 && bo.levelPoints === 1, `back with Warrior 2 and 1 level point left (${bo.classes.warrior?.level}, ${bo.levelPoints})`);
+  ok(/Warrior 2/.test(bo.errandLog?.[0]?.text ?? ''), 'the report lists the levels');
+}
+
 done();

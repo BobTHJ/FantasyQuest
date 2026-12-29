@@ -4246,6 +4246,12 @@ function errandForm(g, pc, key, f) {
       parts.push(sel('pick', ch.train.map((o, i) => ({ value: i, text: `${label(db.skills[o.skill], o.skill)} with ${label(db.npcs[o.npc], o.npc)} · ${place(o.location)}` })), ch.train.length ? 'Choose a trainer and skill' : 'No skill trainers met yet'));
       if (f.pick !== undefined && ch.train[f.pick]) spec = { type: 'train', npc: ch.train[f.pick].npc, skill: ch.train[f.pick].skill };
       counted = false; break;
+    case 'trainClass':
+      parts.push(sel('pick', ch.trainClass.map((o, i) => ({ value: i, text: `${label(db.classes[o.class], o.class)} ${o.level} → ${o.level + 1} with ${label(db.npcs[o.npc], o.npc)} · ${place(o.location)}` })),
+        ch.trainClass.length ? 'Choose a trainer and class' : 'No class trainers met who teach anything now'));
+      parts.push(el('div', { class: (pc.levelPoints ?? 0) > 0 ? 'small-text' : 'field-help' }, `⭐ ${pc.name} has ${pc.levelPoints ?? 0} level point${pc.levelPoints === 1 ? '' : 's'}.`));
+      if (f.pick !== undefined && ch.trainClass[f.pick]) spec = { ...spec, npc: ch.trainClass[f.pick].npc, class: ch.trainClass[f.pick].class };
+      break;
     case 'gather':
       parts.push(sel('pick', ch.gather.map((o, i) => ({ value: i, text: `${label(db.skills[o.skill], o.skill)}: ${o.name} (Lv ${g.areaLevel(o.location)})` })), ch.gather.length ? 'Choose a gathering point' : 'No gathering points found yet'));
       if (f.pick !== undefined && ch.gather[f.pick]) spec = { ...spec, place: ch.gather[f.pick].place, point: ch.gather[f.pick].point };
@@ -4296,8 +4302,8 @@ function errandForm(g, pc, key, f) {
       counted = false; break;
     default: break;
   }
-  if (counted) parts.push(el('label', {}, ['work', 'reputation', 'pets', 'study'].includes(f.type) ? 'TU of work: ' : 'How many: ',
-    el('input', { type: 'number', min: 1, max: 30, value: f.count ?? 10, class: 'short-num', onchange: (ev) => set('count', Math.max(1, Math.floor(Number(ev.target.value) || 1))) })));
+  if (counted) parts.push(el('label', {}, ['work', 'reputation', 'pets', 'study'].includes(f.type) ? 'TU of work: ' : f.type === 'trainClass' ? 'Levels: ' : 'How many: ',
+    el('input', { type: 'number', min: 1, max: 30, value: f.count ?? (f.type === 'trainClass' ? 1 : 10), class: 'short-num', onchange: (ev) => set('count', Math.max(1, Math.floor(Number(ev.target.value) || 1))) })));
   const plan = g.planErrand(key, spec);
   const cur = label(db.items?.gold, 'gold');
   parts.push(el('p', { class: plan.reason ? 'field-help' : 'small-text' }, plan.reason ?? [
