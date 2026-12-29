@@ -60,6 +60,66 @@
     ]
   },
   {
+    "id": "bazaar_caravan_column_sunward",
+    "type": "story",
+    "icon": "🐫",
+    "text": "The Far Winds caravan grinds up the Sunward switchbacks: forty camels, a hundred drivers, and enough silk to buy a duchy. Its outriders keep looking up at the red rocks above the road; something up there is keeping pace.",
+    "choices": [
+      {
+        "label": "Ride guard",
+        "next": "bazaar_caravan_attack_sunward"
+      },
+      {
+        "label": "Rob it (Nestor would approve)",
+        "conditions": [
+          {
+            "type": "reputation",
+            "faction": "nestors_bandits",
+            "min": 0
+          }
+        ],
+        "next": "bazaar_caravan_robbery"
+      },
+      {
+        "label": "Let it pass"
+      }
+    ]
+  },
+  {
+    "id": "bazaar_caravan_attack_sunward",
+    "type": "battle",
+    "icon": "⚔️",
+    "provoked": true,
+    "text": "Dust boils over the rocks above the road and down come the raiders: Saltreach outlaws, with gnolls and their hyenas whooping behind them.",
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The caravan rolls on unharmed. Zahirah sends a rider back with a purse, and a promise to remember {party}."
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          30,
+          60
+        ]
+      },
+      {
+        "type": "reputation",
+        "faction": "merchants_guild",
+        "amount": 150
+      },
+      {
+        "type": "clearFlag",
+        "flag": "bazaar_wary"
+      }
+    ],
+    "mobTable": [
+      "desert_outlaws",
+      "gnoll_horde"
+    ]
+  },
+  {
     "id": "bazaar_caravan_robbery",
     "type": "storyChallenge",
     "name": "Rob the Caravan",
