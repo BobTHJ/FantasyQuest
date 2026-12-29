@@ -763,7 +763,8 @@ function clockBadge(game) {
 function storyView(game, edit, inspect, open) {
   const { state, db } = game;
   const log = el('div', { class: 'scroll-area log', 'aria-live': 'polite' },
-    state.log.map((entry) => logEntry(db, entry, edit, state)));
+    // "⚖️ Threat …" lines show how a fight was sized: for admins (balancing), not players.
+    state.log.filter((entry) => edit || entry.style !== 'threat').map((entry) => logEntry(db, entry, edit, state)));
 
   const story = el('section', { class: 'story' },
     el('div', { class: 'bar' },

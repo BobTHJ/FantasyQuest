@@ -1,6 +1,8 @@
 // Tutorial tips: short coach marks that point at a part of the screen, for a new character.
 //   - "intro": the main screen, the first time the party is out of a battle and not in a conversation
 //   - "combat": the battle controls, at the party's first turn in a battle
+//   - "challenge": a story challenge's steps and odds, the first time one is on screen
+//   - "levelPoint": how to train a class, once the main character has a level point and no class
 //   - "sheet": the character sheet's tabs, the first time a sheet is opened
 //   - "panel:<id>": a screen that just became available in the toolbar or the Menu (Inventory, Quests…)
 // What has been seen is kept in the save (state.tutorial.seen), so it follows the character to other devices.
@@ -16,38 +18,47 @@ const toolOrMenu = (name) => () => document.querySelector(`.tool-btn[aria-label=
 
 export const TIP_GROUPS = {
   intro: [
-    { target: q('.story .log'), title: '📜 The story', text: 'Everything that happens appears here, newest at the bottom. Scroll up to read what came before.' },
-    { target: q('.story > .bar'), title: '📍 Where the party is', text: 'The current location, with its region, the weather and the date. Time in the world moves with real time.' },
-    { target: q('.story > .actions'), title: '🧭 What to do next', text: 'Explore to find encounters here, Rest to heal, and Travel to the places the party knows. Exploring and resting cost TU (time units), which refill over real time.' },
-    { target: q('.creatures'), title: '👥 The party', text: 'The party and whoever it meets. Tap a character for its stats. Tap a party member\'s portrait to open their character sheet: gear, skills, cards and behaviors.' },
-    { target: q('.menu-wrap > button'), title: '☰ Menu', text: 'New characters, switching between saves, the account, and screens that open up as the game goes on.' },
+    { target: q('.story .log'), title: '📜 The story', text: 'What happens appears here, newest at the bottom. Scroll up to read what came before.' },
+    { target: q('.story > .bar'), title: '📍 Where you are', text: 'The place, its region, anything happening there (like 🐺 The Wolf Winter), the weather and the date. The world\'s clock runs in real time: a game day is 4 real hours.' },
+    { target: q('.creatures .talk-btn'), title: '💬 Start here', text: 'People give quests (\"Quest Offered\" under a name means one is waiting), train classes and skills, and sell things. Talk to Guild Captain Garrett for your first quest.' },
+    { target: q('.story > .actions'), title: '🧭 Getting around', text: '🔍 Explore finds encounters in places outside town (it\'s free). 🧭 Travel goes to places you know; far ones need a few Explores first. 💤 Rest heals the party.' },
+    { target: q('.creatures'), title: '⏳ Your character', text: 'Win fights and finish quests to level up. TU (time units) pay for resting, gathering, crafting and some choices: 30 at most, refilling over real time (about 6 every 4 hours). Tap your portrait for your character sheet.' },
+    { target: q('.menu-wrap > button'), title: '☰ Menu', text: 'Your characters, new games, more screens as they open up, and these tips (on or off).' },
   ],
   combat: [
-    { target: q('.turn-line'), title: '⚔️ Whose turn', text: 'Characters act in turn. Each action costs AP (action points), which build up every round: cheap actions come round sooner.' },
+    { target: q('.turn-line'), title: '⚔️ Whose turn', text: 'Characters take turns. Each action costs AP (action points), which build up every round, so cheap actions come round sooner.' },
     { target: q('.creatures'), title: '🎯 Friends and foes', text: 'Everyone in the fight, with HP and AP. ⚔→ shows who a character is fighting in melee, ⚔← who is fighting them. Tap anyone for their full stats.' },
-    { target: q('.basic-row'), title: '🗡️ Basic actions', text: 'Advance on an enemy to fight it in melee, then Attack. Withdraw steps out of melee; Flee leaves the battle. A greyed-out action shows why it can\'t be used.' },
-    { target: q('.hand-row'), title: '🃏 Cards', text: 'Special actions from classes, gear and race, drawn from the deck: 3 at the start and one more each round. The AP cost is in the corner.' },
-    { target: q('.auto-btn'), title: '▶ Auto-battle', text: 'Let the party fight on its own, following each character\'s Behaviors. It hands control back if someone gets badly hurt.' },
+    { target: q('.basic-row'), title: '🗡️ Basic actions', text: 'Advance on an enemy to fight it in melee, then Attack. Withdraw steps out of melee; Flee leaves the battle. A greyed-out action says why it can\'t be used.' },
+    { target: q('.hand-row'), title: '🃏 Cards', text: 'Special actions from your race, classes and gear: 3 in hand at the start, one more each round. The AP cost is in the corner.' },
+    { target: q('.auto-btn'), title: '▶ Auto-battle', text: 'Let the party fight on its own, following each character\'s Behaviors. It stops and hands control back if someone gets badly hurt.' },
+  ],
+  challenge: [
+    { target: q('.story-challenge .sc-head'), title: '🎲 A challenge', text: 'Some encounters are a few steps, each a roll against one attribute (STR, DEX, INT…). Reach enough successes before too many setbacks.' },
+    { target: q('.story-challenge .sc-who'), title: '🎯 Your odds', text: 'The button shows the attribute used and the chance of success. Higher attributes, gear and some feats make it easier; with companions, choose who tries.' },
+  ],
+  levelPoint: [
+    { target: q('.creatures .creature.player'), title: '🎓 A level point!', text: 'Each level gives a level point to spend on a class. Find a trainer (they show 🎓 Trains …, like Guild Trainer Brenna in the Guild Hall) and Talk to them to train. Your first class brings new cards and bonuses.' },
   ],
   sheet: [
     { target: tab('Summary'), title: '🧍 Summary', text: 'Level, attributes and what they do, HP, MP and buffs. Hover or tap a value to see how it adds up.' },
     { target: tab('Equipment'), title: '🛡️ Equipment', text: 'What this character wears and wields. Equip, swap and repair gear here.' },
-    { target: tab('Skills'), title: '📘 Skills', text: 'Gathering, crafting and other skills, with their levels and what they let the party do.' },
-    { target: tab('Behaviors'), title: '🧠 Behaviors', text: 'How this character fights on ▶ Auto-battle: a ranked list read from the top every turn.' },
-    { target: tab('Deck'), title: '🃏 Deck', text: 'The cards this character takes into battle. Cards come from classes, gear and race; choose which ones go in the deck.' },
+    { target: tab('Skills'), title: '📘 Skills', text: 'Gathering, crafting and other skills. Skill trainers (📚 Learn Skills) teach new levels for gold and TU.' },
+    { target: tab('Feats'), title: '🌟 Feats', text: 'A star map of this character\'s own bonuses. Each level gives a feat point; light a star next to one already lit.' },
+    { target: tab('Behaviors'), title: '🧠 Behaviors', text: 'How this character fights on ▶ Auto-battle: a ranked list, read from the top every turn.' },
+    { target: tab('Deck'), title: '🃏 Deck', text: 'The cards this character takes into battle, from race, classes and gear. Choose which ones go in.' },
   ],
 };
 
 /** What each screen is for, shown when its button first appears. */
 const PANEL_TIPS = {
-  inventory: { name: 'Inventory', title: '🎒 Inventory', text: 'Items the party carries: gear to equip, potions to use, materials to craft or sell.' },
-  quests: { name: 'Quests', title: '📜 Quests', text: 'Quests the party has taken, with what each one still needs and where to turn it in.' },
-  reputation: { name: 'Reputation', title: '🏛️ Reputation', text: 'How each faction regards the party. Standing opens up (or closes off) quests, shops and trainers.' },
+  inventory: { name: 'Inventory', title: '🎒 Inventory', text: 'What the party carries: gear to equip, potions to use, materials to craft with or sell.' },
+  quests: { name: 'Quests', title: '📜 Quests', text: 'Quests the party has taken, sorted by zone: what each still needs and who to turn it in to.' },
+  reputation: { name: 'Reputation', title: '🏛️ Reputation', text: 'How each faction sees the party. Standing opens (or closes) quests, shops, trainers and titles.' },
   archive: { name: 'Archive', title: '📚 Archive', text: 'Everything the party has come across: creatures, places, people, items and more.' },
-  achievements: { name: 'Achievements', title: '🏆 Achievements', text: 'Milestones for the things the party does. Some come with rewards.' },
-  talents: { name: 'Talents', title: '✨ Talents', text: 'Talents unlocked by achievements. Choose which ones are active.' },
-  party: { name: 'Party', title: '👥 Party (in the Menu)', text: 'Companions who travel with the party: who leads, who comes along and who waits at Home.' },
-  pets: { name: 'Pets', title: '🐾 Pets (in the Menu)', text: 'The party\'s pets: which character each one follows into battle.' },
+  achievements: { name: 'Achievements', title: '🏆 Achievements', text: 'Milestones for what the party does. Some give rewards or a title to wear after your name.' },
+  talents: { name: 'Talents', title: '✨ Talents', text: 'Bonuses for the whole party, unlocked by achievements. Each costs talent points; pick which ones are on, within your budget.' },
+  party: { name: 'Party', title: '👥 Party (in the Menu)', text: 'Who travels with the party and who leads. Characters left at Home can run errands while you play.' },
+  pets: { name: 'Pets', title: '🐾 Pets (in the Menu)', text: 'The party\'s pets, and which character each one follows into battle.' },
 };
 const panelTip = (id, title) => {
   const t = PANEL_TIPS[id] ?? { name: title.replace(/^\S+\s/, ''), title, text: 'A new screen is available.' };
@@ -64,8 +75,11 @@ function dueTips(game, ctx) {
   if (ctx.view === 'character') return group('sheet');
   if (ctx.view !== 'story' || ctx.popupOpen) return [];
   if (s.battle) return s.battle.turn && !s.battle.auto ? group('combat') : [];
-  if (s.scene) return [];
+  if (s.scene) return document.querySelector('.story-challenge .sc-who') ? group('challenge') : [];
   if (!seen.intro) return group('intro');
+  // A level point and no class yet: how to train one.
+  const lead = s.player;
+  if (!seen.levelPoint && (lead?.levelPoints ?? 0) > 0 && !Object.keys(lead?.classes ?? {}).length) return group('levelPoint');
   // A screen that just became available.
   return ctx.panels.filter((p) => !seen[`panel:${p.id}`]).map((p) => ({ key: `panel:${p.id}`, last: true, tip: panelTip(p.id, p.title) }));
 }

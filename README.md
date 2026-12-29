@@ -5163,11 +5163,18 @@ screens.
 ## Tutorial tips
 
 A new character gets short tips that dim the screen around the part they explain (`src/ui/tutorial.js`):
-- **The main screen** (the log, the location bar, the actions, the party sidebar, the Menu), the first time the party is
-  out of a battle and not in a conversation.
+- **The main screen** (the log, the location bar, 💬 Talk ("Start here": Guild Captain Garrett's first quest), getting
+  around (Explore is free; Travel; Rest), the character and TU, the Menu), the first time the party is out of a battle
+  and not in a conversation.
 - **Battle** (whose turn and AP, the combatants, basic actions, cards, Auto-battle), at the party's first turn in a fight.
-- **The character sheet's tabs**, the first time a sheet is opened.
+- **Story challenges** (steps, successes and setbacks; the attribute and the odds), the first time one is on screen.
+- **A level point** (how to train a class, pointing at the main character), once the main character has a level point
+  and no class yet.
+- **The character sheet's tabs** (Summary, Equipment, Skills, Feats, Behaviors, Deck), the first time a sheet is opened.
 - **Each new screen** in the toolbar or the Menu (Inventory, Quests, Reputation, Party…), when it first becomes available.
+
+Tip texts must match the game: Explore costs no TU (TU pay for resting, gathering, crafting, skill training and
+choices that show a cost). "⚖️ Threat …" lines (how a fight was sized) show only in admin mode.
 
 Each tip shows once per character; what's been seen is saved with the character (`state.tutorial`). **Skip all tips**
 turns them off. The Menu has **💡 Show tips (from the start)** / **🔕 Turn off tips**. Characters made before tips existed
