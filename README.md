@@ -984,8 +984,8 @@ any of a list counts, and **`"distinct": true`** counts each one only once (`sta
 **Quest goal `classLevel`:** `{ "type": "classLevel", "class": "warrior", "count": 2 }`: the main character has that class
 (or, without "class", any class) at that level. Worked out from the character, so training done before the quest counts.
 
-**On the screen:** each player character's card in the sidebar shows their TU (⏳ 28/30 TU · +1 in 32m) outside
-battles. Character creation has **What the attributes do** (and a hover note on each attribute).
+**On the screen:** each player character's card in the sidebar shows their TU (⏳ 28/30 TU; hover for when the next
+one arrives) outside battles. Character creation has **What the attributes do** (and a hover note on each attribute).
 
 ## Greenwood Forest extras
 

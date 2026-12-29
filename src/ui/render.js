@@ -1521,7 +1521,7 @@ function creatureCard(game, c, edit, inspect) {
       meta.length > 0 && el('div', { class: 'creature-meta' }, meta.join(' · ')),
       c.tu && !game.state.battle && el('div', { class: `creature-tu${c.tu.tu < 1 ? ' empty' : ''}`,
         title: `Time units: they pay for resting, gathering, crafting, training and choices that show a cost.${c.tu.nextIn == null ? ' Full.' : ` Next one in ${formatWait(c.tu.nextIn)}.`}` },
-        `⏳ ${c.tu.tu}/${c.tu.max} TU`, c.tu.nextIn != null && el('span', { class: 'muted' }, ` · +1 in ${formatWait(c.tu.nextIn)}`)),
+        `⏳ ${c.tu.tu}/${c.tu.max} TU`), // the next one's time is in the tooltip (it wraps on phones)
       serviceLines(c.marks),
       c.buffs?.length > 0 && el('div', { class: 'buff-row' }, c.buffs.map((b, i) => buffChip(game.db, b, () => inspect?.(c.key, i)))),
       c.talk && el('button', { class: 'small talk-btn', onclick: (e) => { e.stopPropagation(); if (c.kind === 'companions') game.talkToHire(c.id); else game.talkTo(c.id); } }, '💬 Talk'),
