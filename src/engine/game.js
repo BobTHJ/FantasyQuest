@@ -12,7 +12,7 @@ import { checkQuestItems } from './questItems.js';
 import { abandonQuest, acceptQuest, checkEscorts, deliver, deliveriesHere, checkQuestZones, checkTimers, completeQuest, isReady, noteProgress, npcQuests, partyDefeated, recordEncounter, recordUse } from './quests.js';
 import { useNote } from './combat/battle.js';
 import { availableActions, deckCounts, minDeckSize, actionSources } from './combat/deck.js';
-import { checkLoadoutUnlocks, saveGearLoadout, saveDeckLoadout, deleteLoadout, fitDeck } from './loadouts.js';
+import { checkLoadoutUnlocks, saveGearLoadout, saveDeckLoadout, deleteLoadout, fitDeck, setLoadoutKeep, resaveGearLoadout } from './loadouts.js';
 import { abilitiesGainedAt, trainBlocker, trainClass } from './classes.js';
 import { ATTRIBUTES } from './combat/rules.js';
 import { activeBuffs, equip, fits, gearSheet, playerSheet, slotLayout, unequip, previewEquip } from './gear.js';
@@ -1306,7 +1306,8 @@ export function createGame(db, initialState, { onChange } = {}) {
     if (!lo) return 'No loadout by that name.';
     normalizeGear(db, state);
     const layout = slotLayout(db, pc);
-    const want = Object.fromEntries(layout.filter((sl) => lo.slots[sl.id]).map((sl) => [sl.id, lo.slots[sl.id]]));
+    const keep = new Set(lo.keep ?? []); // "No change" slots: left as they are
+    const want = Object.fromEntries(layout.filter((sl) => lo.slots[sl.id] && !keep.has(sl.id)).map((sl) => [sl.id, lo.slots[sl.id]]));
     const wearers = [state.player, ...Object.values(state.companions ?? {}).filter((c) => !c.npc), ...Object.values(state.pets ?? {})].filter((w) => w && w !== pc);
     // Off first: whatever is in a slot the loadout fills with something else (so weight limits don't trip midway).
     for (const [slotId, piece] of Object.entries(want)) if (pc.equipment?.[slotId] && pc.equipment[slotId] !== piece) unequip(db, state, slotId, pc);
@@ -1357,6 +1358,16 @@ export function createGame(db, initialState, { onChange } = {}) {
     return err;
   };
   const removeLoadout = (kind, name, pcIn = null) => { const err = deleteLoadout(who(pcIn), kind, name); if (!err) commit(); return err; };
+  /** A loadout's "No change" slots. */
+  const setLoadoutNoChange = (name, keep, pcIn = null) => { const err = setLoadoutKeep(who(pcIn), name, keep); if (!err) commit(); return err; };
+  /** Save a gear loadout (or deck) again from what's worn (or in the deck) now; a loadout keeps its "No change" slots. */
+  const resaveLoadout = (kind, name, pcIn = null) => {
+    const pc = who(pcIn);
+    if (companionLock(pc)) return companionLock(pc);
+    const err = kind === 'deck' ? saveDeckLoadout(db, state, pc, name) : resaveGearLoadout(db, state, pc, name);
+    if (!err) commit();
+    return err;
+  };
 
   // ---- Gear ----
 
@@ -1525,6 +1536,8 @@ export function createGame(db, initialState, { onChange } = {}) {
       loadDeck: (name) => loadDeck(name, pc),
       saveLoadout: (kind, name) => saveLoadout(kind, name, pc),
       removeLoadout: (kind, name) => removeLoadout(kind, name, pc),
+      setLoadoutNoChange: (name, keep) => setLoadoutNoChange(name, keep, pc),
+      resaveLoadout: (kind, name) => resaveLoadout(kind, name, pc),
       equipPreview: (id, slot) => equipPreview(id, slot, pc),
       unequipSlot: (slot) => unequipSlot(slot, pc),
       wornElsewhere: (slot) => wornElsewhere(slot, pc),
@@ -1889,6 +1902,8 @@ export function createGame(db, initialState, { onChange } = {}) {
     loadDeck,
     saveLoadout,
     removeLoadout,
+    setLoadoutNoChange,
+    resaveLoadout,
     equipPreview,
     wornElsewhere,
     equipFrom,

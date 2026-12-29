@@ -194,6 +194,21 @@ for (const f of ['radiant_order', 'azure_conclave', 'gilded_chamber']) {
     const x15 = sl.find((x) => !q.equipment[x.id] && fitting(x)); q.equipment[x15.id] = fitting(x15).id; L.checkLoadoutUnlocks(ctx2);
     ok(n14 === 14 && !at14 && t.state.unlocks.gearLoadouts, `14 slots: still locked; 15: unlocked (${n14}, ${at14})`);
   }
+  { // "No change" slots, and saving again after changes
+    const neck = layout.find((x) => x.type === 'neck').id;
+    const amulet = pc.equipment[neck];
+    ok(!g.setLoadoutNoChange('Full kit', [head]), 'mark the head slot No change');
+    g.unequipSlot(head); g.unequipSlot(neck);
+    g.equipLoadout('Full kit');
+    ok(!pc.equipment[head] && pc.equipment[neck] === amulet, `No change: the head stays bare; the neck piece comes back (${pc.equipment[head]})`);
+    g.equipItem(hat, head);
+    const before = pc.gearLoadouts.find((x) => x.name === 'Full kit').slots[neck];
+    g.unequipSlot(neck);
+    ok(!g.resaveLoadout('gear', 'Full kit'), 're-save from the gear worn now');
+    const lo = pc.gearLoadouts.find((x) => x.name === 'Full kit');
+    ok(before && !lo.slots[neck] && !lo.slots[head] && lo.keep.includes(head), `re-saved: the bare neck is out of it, the head is still No change (${JSON.stringify(lo.keep)})`);
+    g.equipItem(amulet, neck);
+  }
   const del = g.removeLoadout('gear', 'Full kit');
   ok(!del && !pc.gearLoadouts.some((x) => x.name === 'Full kit'), `delete a loadout (${del} ${JSON.stringify(pc.gearLoadouts.map((x) => x.name))})`);
 }

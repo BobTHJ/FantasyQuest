@@ -2298,13 +2298,45 @@ function loadoutBar(game, kind) {
       ' ',
       el('button', { class: 'small primary', disabled: inBattle || null, onclick: () => run(gear ? game.equipLoadout(loadoutPick[key]) : game.loadDeck(loadoutPick[key])) }, gear ? 'Equip' : 'Load'),
       ' ',
+      el('button', { class: 'small', title: gear ? 'Save the gear worn now into this loadout (its No change slots stay No change)' : 'Save the deck as it is now into this one',
+        disabled: inBattle || null, onclick: () => { const err = game.resaveLoadout(kind, loadoutPick[key]); if (err) alertLine(err); else alertLine(`Saved "${loadoutPick[key]}".`); } }, '💾 Re-save'),
+      ' ',
+      gear && el('button', { class: loadoutEdit[key] ? 'small active' : 'small', title: 'Choose slots this loadout leaves alone (No change)',
+        onclick: () => { loadoutEdit[key] = loadoutEdit[key] ? null : { name: loadoutPick[key], keep: new Set(list.find((x) => x.name === loadoutPick[key])?.keep ?? []) }; game.refresh(); } }, '✏️ Edit'),
+      ' ',
       el('button', { class: 'small', title: 'Delete this one', onclick: () => run(game.removeLoadout(kind, loadoutPick[key])) }, '🗑'),
     ] : el('span', { class: 'muted' }, 'none saved yet. '),
     el('span', { class: 'loadout-save' },
       el('input', { placeholder: gear ? 'Name this gear set' : 'Name this deck', maxlength: '30', value: loadoutName[key] ?? '', oninput: (e) => { loadoutName[key] = e.target.value; } }),
       ' ',
       el('button', { class: 'small', onclick: () => { const n = loadoutName[key]; const err = game.saveLoadout(kind, n); if (err) alertLine(err); else { loadoutPick[key] = String(n).trim(); loadoutName[key] = ''; } } },
-        list.some((x) => x.name.toLowerCase() === String(loadoutName[key] ?? '').trim().toLowerCase()) ? 'Replace' : 'Save current')));
+        list.some((x) => x.name.toLowerCase() === String(loadoutName[key] ?? '').trim().toLowerCase()) ? 'Replace' : 'Save current')),
+    gear && loadoutEdit[key] && loadoutEditor(game, key, list));
+}
+
+// Editing a gear loadout: each slot either puts its saved piece on, or is "No change" (left as it is).
+const loadoutEdit = {}; // `${kind}:${pcKey}` -> { name, keep: Set(slotIds) } while the editor is open
+function loadoutEditor(game, key, list) {
+  const { db } = game;
+  const ed = loadoutEdit[key];
+  const lo = list.find((x) => x.name === ed.name);
+  if (!lo) { loadoutEdit[key] = null; return null; }
+  const close = () => { loadoutEdit[key] = null; game.refresh(); };
+  return el('div', { class: 'loadout-editor' },
+    el('div', { class: 'muted' }, `Editing "${lo.name}". No change: equipping the loadout leaves that slot as it is.`),
+    el('div', { class: 'loadout-slots' }, slotLayout(db, game.pc).map((sl) => {
+      const piece = lo.slots?.[sl.id];
+      const kept = !piece || ed.keep.has(sl.id);
+      return el('label', { class: kept ? 'loadout-slot kept' : 'loadout-slot' },
+        el('span', { class: 'loadout-slot-name' }, sl.name),
+        piece ? el('select', { onchange: (e) => { if (e.target.value === 'keep') ed.keep.add(sl.id); else ed.keep.delete(sl.id); game.refresh(); } },
+          el('option', { value: 'load', selected: !kept || null }, label(db.items[piece], piece)),
+          el('option', { value: 'keep', selected: kept || null }, 'No change'))
+          : el('span', { class: 'muted', title: 'Nothing saved for this slot: it stays as it is' }, 'No change'));
+    })),
+    el('div', {},
+      el('button', { class: 'small primary', onclick: () => { const err = game.setLoadoutNoChange(lo.name, [...ed.keep]); if (err) alertLine(err); else close(); } }, 'Save changes'),
+      ' ', el('button', { class: 'small', onclick: close }, 'Cancel')));
 }
 
 function equipmentSection(game) {

@@ -2,7 +2,9 @@
 //  LOADOUTS — saved gear sets and saved decks, per character.
 // ============================================================================
 //
-// GEAR LOADOUTS: pc.gearLoadouts = [{ name, slots: { slotId: pieceId } }]: a character's equipment saved under a name.
+// GEAR LOADOUTS: pc.gearLoadouts = [{ name, slots: { slotId: pieceId }, keep: [slotId] }]: a character's equipment saved
+// under a name. Slots in "keep" are "No change": equipping the loadout leaves whatever is there (so are slots it has
+// nothing saved for). A loadout can be edited (which slots are No change) and saved again from the gear worn now.
 // Equipping one (game.js equipLoadout) puts each saved piece back in its slot: from the pack, or taken off another PC or
 // pet who's wearing it (not companions' own bound gear). Pieces that are gone (sold, broken up, bound to someone) are
 // reported as missing; slots the loadout left empty are left as they are.
@@ -93,6 +95,26 @@ export function loadoutsWith(state, pieceId) {
   const out = [];
   for (const pc of pcsOf(state)) for (const lo of pc.gearLoadouts ?? []) if (Object.values(lo.slots ?? {}).includes(pieceId)) out.push({ who: pc.name, name: lo.name });
   return out;
+}
+
+/** Mark a loadout's slots as "No change" (keep: [slotIds]). Returns an error message or null. */
+export function setLoadoutKeep(pc, name, keep) {
+  const lo = (pc.gearLoadouts ?? []).find((x) => x.name === name);
+  if (!lo) return 'No loadout by that name.';
+  lo.keep = [...new Set((keep ?? []).map(String))];
+  if (!lo.keep.length) delete lo.keep;
+  return null;
+}
+
+/** Save a loadout again from the gear worn now, keeping its "No change" slots. Returns an error message or null. */
+export function resaveGearLoadout(db, state, pc, name) {
+  const lo = (pc.gearLoadouts ?? []).find((x) => x.name === name);
+  if (!lo) return 'No loadout by that name.';
+  const keep = new Set(lo.keep ?? []);
+  const slots = Object.fromEntries(Object.entries(pc.equipment ?? {}).filter(([slot, id]) => id && !keep.has(slot)));
+  if (!Object.keys(slots).length) return 'Nothing is equipped to save.';
+  lo.slots = slots;
+  return null;
 }
 
 /** Remove a saved loadout or deck by name. */

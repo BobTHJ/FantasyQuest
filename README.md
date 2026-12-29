@@ -5190,7 +5190,9 @@ screens.
 `src/engine/loadouts.js`. **Gear loadouts** (a character's Equipment tab): save what they wear under a name, and put the
 whole set back on later with **Equip**. Each piece comes from the pack, or off another PC or pet wearing it (not a
 companion's own bound gear). Pieces that are gone (sold, salvaged) or won't fit are listed; slots the loadout left empty
-are left alone. The feature unlocks for the party (`state.unlocks.gearLoadouts`) the first time a PC has something in
+are left alone. **✏️ Edit** marks slots **No change** (`keep` on the loadout): equipping leaves whatever is there.
+**💾 Re-save** saves the gear worn now into the chosen loadout, its No change slots staying No change (for a saved deck,
+the deck as it is now). The feature unlocks for the party (`state.unlocks.gearLoadouts`) the first time a PC has something in
 15 of their 21 slots (`GEAR_LOADOUT_SLOTS`; an off hand held by a two-handed weapon counts). A gear tooltip lists the
 loadouts the piece is in, and whose ("🎒 In loadouts: Tank (Ash), Gathering (Bo)"). A tutorial tip points at each bar
 the first time it's on screen. **Saved decks** (the Deck tab): save a deck under a name and
