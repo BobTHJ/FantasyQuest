@@ -297,7 +297,7 @@ export function validate(db, { onRef = null } = {}) {
       const effs = []; walkAll(enc, (o) => { if (o.type === 'questProgress' || o.type === 'setFlag') effs.push(o); });
       const flagsSet = new Set(effs.filter((e) => e.type === 'setFlag').map((e) => e.flag));
       for (const q of active) {
-        const winGoal = (db.quests?.[q]?.goals ?? []).some((g) => ['win', 'encounter'].includes(g.type) && g.encounter === enc.id);
+        const winGoal = (db.quests?.[q]?.goals ?? []).some((g) => ['win', 'encounter'].includes(g.type) && (g.encounter === enc.id || g.encounters?.includes(enc.id)));
         if (!winGoal && !effs.some((e) => e.type === 'questProgress' && e.quest === q)) continue;
         const guarded = conds.some((c) => (c.type === 'questGoal' && c.quest === q) || (c.type === 'notFlag' && flagsSet.has(c.flag)) || c.type === 'notSeen');
         if (!guarded) warnings.push(`${where(enc)}: advances quest ${q} but can still turn up after that step is done (use a "questGoal" condition)`);
@@ -892,11 +892,16 @@ export function validate(db, { onRef = null } = {}) {
       if (g.type === 'deliver') { const L = db.locations?.[g.location]; if (L && L.explorable !== false && (L.encounters ?? []).length) warnings.push(`${gat}: delivers to an explorable location; deliver at a non-explorable location instead, or to an encounter there (a "progress" goal and an encounter whose choice takes the item and runs { "type": "questProgress", "quest", "goal" })`); }
       if ((g.type === 'gather' || g.type === 'use') && !g.item) { errors.push(`${gat}: needs an "item"`); return; }
       if (g.type === 'win') {
-        if (!g.encounter) { errors.push(`${gat}: a win goal needs an "encounter"`); return; }
-        const t = db.encounters?.[g.encounter]?.type;
-        if (t && t !== 'battle' && t !== 'storyChallenge') errors.push(`${gat}: "${g.encounter}" is a ${t} encounter; win goals need a battle or a story challenge`);
+        const list = g.encounters ?? (g.encounter ? [g.encounter] : []);
+        if (!list.length) { errors.push(`${gat}: a win goal needs an "encounter" (or "encounters")`); return; }
+        for (const e of list) {
+          const t = db.encounters?.[e]?.type;
+          if (t && t !== 'battle' && t !== 'storyChallenge') errors.push(`${gat}: "${e}" is a ${t} encounter; win goals need a battle or a story challenge`);
+        }
+        if (g.distinct && Number(g.count ?? 1) > list.length) errors.push(`${gat}: asks for ${g.count} different encounters but lists ${list.length}`);
       }
       if (g.type === 'encounter' && !g.encounter) { errors.push(`${gat}: an encounter goal needs an "encounter"`); return; }
+      if (g.type === 'classLevel' && g.class && !db.classes?.[g.class]) errors.push(`${gat}: unknown class "${g.class}"`);
       if (g.type === 'progress' && !dbText().includes(`"type":"questProgress","quest":"${quest.id}"`)) warnings.push(`${gat}: a progress goal only moves with a { "type": "questProgress", "quest": "${quest.id}" } effect, and nothing has one`);
       if (g.type === 'progress' && !g.text) warnings.push(`${gat}: give a progress goal a "text" (what the player is doing)`);
       if (g.count !== undefined && !(Number.isInteger(g.count) && g.count >= 1)) errors.push(`${gat}: "count" should be a whole number, 1 or more`);
@@ -1262,7 +1267,7 @@ export function validate(db, { onRef = null } = {}) {
       for (const [kind, id] of def.refs(g)) ref(gat, kind, id);
       if (g.type === 'equip' && !RARITIES[g.rarity]) errors.push(`${gat}: "rarity" should be one of ${Object.keys(RARITIES).join(', ')}`);
       if (g.type === 'discover' && !db[g.kind]) errors.push(`${gat}: "kind" "${g.kind}" isn't a content kind`);
-      if (g.type === 'win' && !g.encounter) errors.push(`${gat}: a win goal needs an "encounter"`);
+      if (g.type === 'win' && !g.encounter && !g.encounters?.length) errors.push(`${gat}: a win goal needs an "encounter"`);
       if (g.type === 'have' && !g.item) errors.push(`${gat}: needs an "item"`);
       if (g.type === 'record' && !g.record) errors.push(`${gat}: needs a "record"`);
       if (g.type === 'factionStat' && !g.stat) errors.push(`${gat}: needs a "stat"`);

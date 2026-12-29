@@ -16,6 +16,10 @@ ok(Object.values(db.achievements).filter((a) => a.title).length === 66, '66 achi
 ok(texts.includes('Merchant Prince') && !texts.includes("Champion of the Merchant's Guild"), "a faction's own Champion achievement gives its title instead of \"Champion of …\"");
 ok(texts.includes('Champion of the Deepkin') && texts.includes('Champion of Verdigrax'), 'other factions get "Champion of …", with "the" where it belongs');
 ok(JSON.parse(await readFile(path.join(ROOT, 'server/titles.json'), 'utf8')).join('|') === [...new Set(texts)].sort().join('|'), 'server/titles.json is up to date (npm run validate writes it)');
+{ // Patch notes (posted in the forum's Game Updates): numbered 1, 2, 3… with a title and a body that fits a post.
+  const notes = JSON.parse(await readFile(path.join(ROOT, 'server/patch_notes.json'), 'utf8'));
+  ok(notes.every((r, i) => r.release === i + 1 && r.title && r.title.length <= 100 && r.body && r.body.length <= 6000),
+    `server/patch_notes.json: releases numbered in order from 1, each with a title (≤100) and a body (≤6000) (${notes.length})`); }
 { const ids = JSON.parse(await readFile(path.join(ROOT, 'server/title_ids.json'), 'utf8'));
   ok(all.every((t) => ids[t.id]?.title === t.title && (ids[t.id].achievement ?? ids[t.id].faction) === (t.achievement ?? t.faction)) && Object.keys(ids).length === all.length,
     'server/title_ids.json is up to date (the forum shows worn titles from it)'); }

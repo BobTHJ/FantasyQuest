@@ -26,7 +26,11 @@
 //           there with the item shows a button ("🎒 Drop off the satchel") that takes it and completes the goal
 //   use     { item, location?, count }            — use an item X times (optionally at one location)
 //   win     { encounter, count }                  — win a battle encounter, or succeed at a Story Challenge, X times
+//           or { encounters: [ids], count, distinct? } — any of those; with distinct, each one counts only once
+//           ("succeed at 4 different exercises"; the ones done are kept in state.quests[id].won[goal index])
 //   encounter { encounter, withNpc?, count }      — have an encounter X times (with withNpc in the party, if set)
+//   classLevel { class?, count }                  — the main character has a class (that class, or any) at level count;
+//           worked out from the character, so a class trained before the quest was taken counts too
 //
 // Quest options: "inOrder": true — each goal only counts once every goal before it is complete (e.g. gather
 // herbs, then bring the escort home). "stayInZone": "zone id" — the quest fails if the party travels to a
@@ -63,8 +67,9 @@ export const GOAL_TYPES = {
   escort: { label: 'Escort', refs: (g) => [['npcs', g.npc], ['locations', g.to]] },
   deliver: { label: 'Deliver', refs: (g) => [['items', g.item], ['locations', g.location]] },
   use:    { label: 'Use',    refs: (g) => [['items', g.item], ...(g.location ? [['locations', g.location]] : [])] },
-  win:    { label: 'Win',    refs: (g) => [['encounters', g.encounter]] },
+  win:    { label: 'Win',    refs: (g) => (g.encounters ?? [g.encounter]).map((e) => ['encounters', e]) },
   encounter: { label: 'Encounter', refs: (g) => [['encounters', g.encounter], ...(g.withNpc ? [['npcs', g.withNpc]] : [])] },
+  classLevel: { label: 'Class level', refs: (g) => (g.class ? [['classes', g.class]] : []) },
   // Advanced only by a { "type": "questProgress", "quest": … } effect (e.g. a choice in an encounter). Give it a "text".
   progress: { label: 'Progress', refs: () => [] },
 };
@@ -76,6 +81,9 @@ export const questState = (state, id) => state.quests?.[id] ?? null;
 export const isActive = (state, id) => questState(state, id)?.status === 'active';
 export const isDone = (state, id) => (questState(state, id)?.times ?? 0) > 0 && !isActive(state, id);
 
+/** The main character's level in a class, or in their best class (no class given). */
+const classLevelOf = (pc, cls) => (cls ? Number(pc?.classes?.[cls]?.level ?? 0) : Math.max(0, ...Object.values(pc?.classes ?? {}).map((c) => Number(c?.level ?? 0))));
+
 /** Current count for each goal: stored counters, or the live inventory for gather goals. */
 export function goalProgress(db, state, id) {
   const quest = db.quests?.[id];
@@ -85,7 +93,9 @@ export function goalProgress(db, state, id) {
   (quest.goals ?? []).forEach((g, i) => {
     // In an "inOrder" quest a gather goal only shows what you carry once the goals before it are done.
     const blocked = quest.inOrder && out.some((n, j) => n < goalTarget(quest.goals[j]));
-    const have = g.type === 'gather' ? (blocked ? 0 : carried(state, g.item)) : (q.progress?.[i] ?? 0);
+    const have = g.type === 'gather' ? (blocked ? 0 : carried(state, g.item))
+      : g.type === 'classLevel' ? (blocked ? 0 : classLevelOf(state.player, g.class))
+        : (q.progress?.[i] ?? 0);
     out.push(Math.min(have, goalTarget(g)));
   });
   return out;
@@ -110,7 +120,8 @@ export function describeGoal(db, goal) {
     case 'encounter': return `${name('encounters', goal.encounter)}${goal.withNpc ? ` with ${name('npcs', goal.withNpc)}` : ''}`;
     case 'deliver': return `Deliver ${name('items', goal.item)}${goalTarget(goal) > 1 ? ` ×${goalTarget(goal)}` : ''} to ${name('locations', goal.location)}`;
     case 'use': return `Use ${name('items', goal.item)}${goal.location ? ` at ${name('locations', goal.location)}` : ''}`;
-    case 'win': return `Complete ${name('encounters', goal.encounter)}`;
+    case 'win': return goal.encounters ? `Complete ${goal.distinct ? `${goalTarget(goal)} different ones of: ` : ''}${goal.encounters.map((e) => name('encounters', e)).join(', ')}` : `Complete ${name('encounters', goal.encounter)}`;
+    case 'classLevel': return goal.class ? `Train ${name('classes', goal.class)} to level ${goalTarget(goal)}` : `Train a class${goalTarget(goal) > 1 ? ` to level ${goalTarget(goal)}` : ''}`;
     case 'progress': return 'Make progress';
     default: return `(unknown goal "${goal.type}")`;
   }
@@ -393,7 +404,15 @@ export function recordKill(db, state, monsterId) {
 /** The party won a battle encounter or succeeded at a Story Challenge (after the quest was accepted). */
 export function recordWin(db, state, encounterId) {
   if (encounterId) (state.wins ??= {})[encounterId] = (state.wins[encounterId] ?? 0) + 1; // all-time, for achievements
-  eachActiveGoal(db, state, 'win', (g, i, q) => { if (g.encounter === encounterId) bump(q, i, g); });
+  eachActiveGoal(db, state, 'win', (g, i, q) => {
+    if (g.encounter ? g.encounter !== encounterId : !(g.encounters ?? []).includes(encounterId)) return;
+    if (g.distinct) { // each encounter counts once
+      const won = ((q.won ??= {})[i] ??= []);
+      if (won.includes(encounterId)) return;
+      won.push(encounterId);
+    }
+    bump(q, i, g);
+  });
 }
 
 /** An encounter started (story, battle, challenge…): "encounter" goals for it, with their NPC in the party. */
@@ -562,6 +581,14 @@ export function repairQuests(db, state) {
       delete state.quests[tid];
       for (const n of [1, 2, 3]) delete state.flags?.[`${tid}_step${n}`];
     }
+  }
+  // Basic Training went from four named exercises to "any 4 different ones": an active save keeps what it had done.
+  const bt = state.quests?.basic_training;
+  if (bt?.status === 'active' && (bt.progress?.length ?? 0) === 4 && db.quests?.basic_training?.goals?.length === 1) {
+    const old = ['obstacle_course', 'target_practice', 'sparring_bout', 'banner_chase'];
+    const won = old.filter((e, i) => (bt.progress[i] ?? 0) > 0);
+    state.quests.basic_training = { ...bt, progress: [won.length], won: { 0: won } };
+    delete state.quests.basic_training.seen;
   }
   const id = 'ew_archmage_escort';
   const quest = db.quests?.[id];

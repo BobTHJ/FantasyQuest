@@ -261,6 +261,10 @@ to their account, so they can play from any device.
   delete one with no topics showing), **close** or reopen a topic (closed: no more replies, except from admins),
   **remove** or restore a topic (hidden from players) and remove or restore a single post (players see "removed by an
   admin" in its place). Limits: titles 120 characters, posts 6,000; one post every 15 seconds and 30 an hour per account.
+  **Patch notes:** every update adds the next release to `server/patch_notes.json` (`{ release, title, body }`,
+  numbered 1, 2, 3…; a test checks the order). The first forum request after the deploy posts each new release in
+  Game Updates as "Release N: title", by the built-in **Claude** account (Developer, 🛡️ Admin; made by migration 0004,
+  and it can't log in). `forum_releases` remembers what's posted, so each release posts exactly once.
   The forum works only on the playtest server (not `npm run dev`). It opens over character creation too, so a new
   account can read it before making a character.
 - **Accounts:** register, log in, log out, change password (other devices are logged out). Passwords are stored as
@@ -965,12 +969,23 @@ to them; `"greetings": [{ "conditions": [...], "text": "…" }]` gives other gre
 "locations", "id": "…" }]`. Loading a save re-applies these, so older saves find new places too.
 
 **Example: the Guild Hall** (`content/locations/guild_hall.json`). It's next to the Training Ground (both ways, distance 0, so
-you can walk over at any time), and **Guild Captain Garrett** is there. He offers **Basic Training**: complete all four
-Training Ground exercises (Obstacle Course, Target Practice, a Sparring Match and the banner chase). The reward is a random
-piece of uncommon gear (the `uncommon_gear` loot table) and XP.
+you can walk over at any time), and **Guild Captain Garrett** is there. He offers **Basic Training**: succeed at **any 4
+different** Training Ground exercises (Target Practice, the Obstacle Course, the banner chase, a sparring bout, the
+archery contest, the Shield Wall, the Wrestling Ring, the Scarecrow Drill, a mock duel, a riding lesson, Holt's
+masterclass, and the spear drills when they're around). The reward is a piece of uncommon gear and a piece of common
+gear (`uncommon_gear`, `common_gear`), XP enough to reach level 1 (scale 2.5: 10 XP at level 0–1), and it starts
+**Choose a Path**: train in any class (a `classLevel` goal), turned in to **Guild Trainer Brenna** (2 Healing Draughts,
+15 gold, a little XP). Saves partway through the old four-exercise version keep the exercises they'd done.
 
 **Quest goal `win`:** `{ "type": "win", "encounter": "obstacle_course", "count": 1 }` counts winning a battle encounter
-(challenge battles included) or succeeding at a Story Challenge, after the quest is accepted.
+(challenge battles included) or succeeding at a Story Challenge, after the quest is accepted. With **`"encounters": [...]`**
+any of a list counts, and **`"distinct": true`** counts each one only once (`state.quests[id].won` keeps which).
+
+**Quest goal `classLevel`:** `{ "type": "classLevel", "class": "warrior", "count": 2 }`: the main character has that class
+(or, without "class", any class) at that level. Worked out from the character, so training done before the quest counts.
+
+**On the screen:** each player character's card in the sidebar shows their TU (⏳ 28/30 TU · +1 in 32m) outside
+battles. Character creation has **What the attributes do** (and a hover note on each attribute).
 
 ## Greenwood Forest extras
 

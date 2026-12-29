@@ -228,33 +228,30 @@
     "category": "Captain Brenna",
     "zone": "greenwood",
     "icon": "🎖️",
-    "description": "Guild Captain Garrett won't send anyone out on guild business until they've proven themselves in every exercise at the Training Ground.",
-    "offerText": "\"Before the guild trusts you with real work, you'll pass every exercise in the yard: the obstacle course, the throwing targets, a bout with the drill instructor, and the banner chase, if some young fool runs off with it again. Do all four and there's a piece of proper kit in it for you.\"",
-    "completeText": "Garrett runs a finger down the drill instructor's notes and nods slowly. \"All four. Not bad at all.\" He unlocks a chest behind his desk and rummages inside. \"Here. Something from the guild's stores, a cut above practice kit.\"",
+    "description": "Guild Captain Garrett won't send anyone out on guild business until they've proven themselves at the Training Ground. Any four different exercises will do.",
+    "offerText": "\"Before the guild trusts you with real work, you'll prove yourself in the yard. The instructors run all sorts of drills out back: the obstacle course, the targets, the shield wall, the wrestling ring, a bout with the drill instructor. Pass any four different ones and there's proper kit in it for you.\"",
+    "completeText": "Garrett runs a finger down the drill instructor's notes and nods slowly. \"Four different drills, and passed every one. Not bad at all.\" He unlocks a chest behind his desk and rummages inside. \"Here. Something from the guild's stores, and some practice kit besides. Now, about what kind of fighter you mean to be...\"",
     "goals": [
       {
         "type": "win",
-        "encounter": "obstacle_course",
-        "count": 1,
-        "text": "Finish the Obstacle Course"
-      },
-      {
-        "type": "win",
-        "encounter": "target_practice",
-        "count": 1,
-        "text": "Pass Target Practice"
-      },
-      {
-        "type": "win",
-        "encounter": "sparring_bout",
-        "count": 1,
-        "text": "Win a Sparring Match"
-      },
-      {
-        "type": "win",
-        "encounter": "banner_chase",
-        "count": 1,
-        "text": "Catch the Banner-Thief"
+        "encounters": [
+          "target_practice",
+          "obstacle_course",
+          "banner_chase",
+          "sparring_bout",
+          "tg_archery_contest",
+          "tg_shield_wall",
+          "tg_wrestling_ring",
+          "tg_scarecrow_drill",
+          "tg_mock_duel",
+          "tg_horse_lesson",
+          "tg_masterclass",
+          "gw_t_spear_line",
+          "tg_oo_spear_drill"
+        ],
+        "distinct": true,
+        "count": 4,
+        "text": "Pass 4 different exercises at the Training Ground"
       }
     ],
     "rewards": [
@@ -264,8 +261,50 @@
         "rolls": 1
       },
       {
+        "type": "rollLoot",
+        "table": "common_gear",
+        "rolls": 1
+      },
+      {
         "type": "giveXp",
-        "scale": 1.5
+        "scale": 2.5
+      },
+      {
+        "type": "startQuest",
+        "quest": "choose_a_path"
+      }
+    ]
+  },
+  {
+    "id": "choose_a_path",
+    "name": "Choose a Path",
+    "category": "Captain Brenna",
+    "zone": "greenwood",
+    "icon": "🎓",
+    "description": "Garrett wants every new adventurer to learn a proper trade. Guild Trainer Brenna, in the Guild Hall, trains Warriors, and other trainers across the land teach other classes.",
+    "offerText": "\"You've got a level's worth of experience in you now. Spend it: go and see Brenna, here in the hall. She'll make a Warrior of you, if that suits. There are other trainers out there, if your heart's set on something else.\"",
+    "completeText": "Brenna looks {leader} up and down and grins. \"Better. You stand like someone who knows what they're doing now. Take these: you'll need them out there.\"",
+    "goals": [
+      {
+        "type": "classLevel",
+        "count": 1,
+        "text": "Train in a class (talk to a trainer, like Guild Trainer Brenna)"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "giveItem",
+        "item": "healing_draught",
+        "count": 2
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": 15
+      },
+      {
+        "type": "giveXp",
+        "scale": 0.5
       }
     ]
   },

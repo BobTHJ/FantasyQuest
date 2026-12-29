@@ -704,6 +704,8 @@ export function createGame(db, initialState, { onChange } = {}) {
       name: m.name, side: 'player', level: d.level, hp: m.dead ? 0 : m.hp, maxHp: d.maxHp, mp: m.mp, maxMp: d.maxMp,
       buffs: activeBuffs(db, m), controlled: !m.npc, companionNpc: Boolean(m.npc), pet: pet ? m.id : null, icon: pet ? null : m.icon,
       dead: Boolean(m.dead), status: m.dead ? '💀 Dead' : null,
+      // TU, for the sidebar: player characters only (NPC companions and pets don't spend TU).
+      tu: pet || m.npc ? null : { tu: Math.floor(m.tu ?? 0), max: tuMaxOf(m), nextIn: msUntilNextTu(m) },
       note: pet && owner ? `🐾 ${owner.name}'s pet` : m.hire ? (m.hire.free ? '🤝 Companion (friend)' : '📜 Companion (hired)') : m.npc ? '🤝 Companion' : null,
     };
   }

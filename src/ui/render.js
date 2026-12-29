@@ -1519,6 +1519,9 @@ function creatureCard(game, c, edit, inspect) {
       // Everyone has MP (= INT); monsters only show it if they have spells to spend it on.
       c.maxMp > 0 && (c.side === 'player' || (c.deckCards ?? []).some((id) => Number(game.db.actions?.[id]?.mp) > 0)) && meter('MP', c.mp, c.maxMp, 'mp'),
       meta.length > 0 && el('div', { class: 'creature-meta' }, meta.join(' · ')),
+      c.tu && !game.state.battle && el('div', { class: `creature-tu${c.tu.tu < 1 ? ' empty' : ''}`,
+        title: `Time units: they pay for resting, gathering, crafting, training and choices that show a cost.${c.tu.nextIn == null ? ' Full.' : ` Next one in ${formatWait(c.tu.nextIn)}.`}` },
+        `⏳ ${c.tu.tu}/${c.tu.max} TU`, c.tu.nextIn != null && el('span', { class: 'muted' }, ` · +1 in ${formatWait(c.tu.nextIn)}`)),
       serviceLines(c.marks),
       c.buffs?.length > 0 && el('div', { class: 'buff-row' }, c.buffs.map((b, i) => buffChip(game.db, b, () => inspect?.(c.key, i)))),
       c.talk && el('button', { class: 'small talk-btn', onclick: (e) => { e.stopPropagation(); if (c.kind === 'companions') game.talkToHire(c.id); else game.talkTo(c.id); } }, '💬 Talk'),
@@ -4385,6 +4388,18 @@ function fastTravelView(game, close) {
 // ---- Character creation (new game) ----
 
 /** Name, gender and race for a new main character. `pick` keeps the choices between renders. */
+const ATTR_NAMES = { strength: 'Strength', agility: 'Agility', dexterity: 'Dexterity', constitution: 'Constitution', wisdom: 'Wisdom', intelligence: 'Intelligence', charisma: 'Charisma', perception: 'Perception' };
+const ATTR_PLAIN = {
+  strength: 'harder weapon hits, faster healing, and heavier gear before it slows you',
+  agility: 'dodging attacks, and acting more often in battle',
+  dexterity: 'cheaper physical actions, and going first',
+  constitution: 'more HP, and shrugging off poisons and wounds',
+  wisdom: 'MP comes back faster, resisting magic, and more magical gear',
+  intelligence: 'more MP, and stronger spells',
+  charisma: 'better luck, resisting curses, and more magical gear',
+  perception: 'going first, and acting more often in battle',
+};
+
 function creationView(game, edit, pick) {
   const { db } = game;
   const races = game.playableRaces().map((id) => db.races[id]);
@@ -4400,8 +4415,14 @@ function creationView(game, edit, pick) {
   }, 'Begin the adventure');
   const attrRow = (race) => el('div', { class: 'race-attrs' }, Object.keys(ATTRIBUTES).map((k) => {
     const v = Number(race.attributes?.[k] ?? 20);
-    return el('span', { class: v > 20 ? 'attr up' : v < 20 ? 'attr down' : 'attr' }, `${ATTRIBUTES[k].short} ${v}`);
+    return el('span', { class: v > 20 ? 'attr up' : v < 20 ? 'attr down' : 'attr', title: `${ATTR_NAMES[k]}: ${ATTR_PLAIN[k]}` }, `${ATTRIBUTES[k].short} ${v}`);
   }));
+  // What each attribute does, in plain words (the character sheet's Summary has the exact rules).
+  const attrGuide = el('details', { class: 'attr-guide' },
+    el('summary', {}, 'What the attributes do'),
+    el('div', { class: 'attr-guide-grid small-text' }, Object.keys(ATTRIBUTES).map((k) => el('div', {},
+      el('b', {}, `${ATTRIBUTES[k].short} `), el('span', { class: 'muted' }, `${ATTR_NAMES[k]}: `), ATTR_PLAIN[k]))),
+    el('p', { class: 'muted small-text' }, '20 is average. Every attribute is also rolled in story challenges, and classes and gear raise them as you go.'));
   return el('section', { class: 'panel-view creation' },
     el('div', { class: 'bar' }, el('h2', {}, `⚔️ ${db.config.title ?? 'New game'}: create a character`)),
     el('div', { class: 'scroll-area' },
@@ -4413,6 +4434,7 @@ function creationView(game, edit, pick) {
             onclick: () => { pick.gender = id; rerender(); },
           }, text))))),
       el('h3', {}, 'Race'),
+      attrGuide,
       el('div', { class: 'race-grid', role: 'radiogroup', 'aria-label': 'Race' }, races.map((r) => {
         const cards = Object.entries(countList(r.deck)).map(([id, n]) => `${db.actions?.[id]?.name ?? id}${n > 1 ? ` ×${n}` : ''}`);
         const bonus = describeBonusParts(r.bonuses ?? {}, 1, SHORT);

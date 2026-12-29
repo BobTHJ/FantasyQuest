@@ -28,6 +28,7 @@
 import { cancelListing, mailFor, placeBid, postListing, setValidTitles, settleListings, takeMail } from '../src/engine/auction.js';
 import TITLES from './titles.json'; // every title in the game (scripts/titles.mjs writes it at each build)
 import TITLE_IDS from './title_ids.json'; // title id → { title, achievement | faction } (the same script)
+import PATCH_NOTES from './patch_notes.json'; // [{ release, title, body }]: posted in Game Updates (publishReleases)
 setValidTitles(TITLES);
 
 const SESSION_COOKIE = 'fq_session';
@@ -450,7 +451,35 @@ async function forumThrottle(env, userId) {
   if ((r?.hour ?? 0) >= FORUM_HOUR_MAX) throw fail(429, 'That\'s a lot of posts for one hour. Please wait a while.');
 }
 
+// Patch notes: each release in server/patch_notes.json is posted once in Game Updates by the built-in Claude account
+// (migration 0004: it can't log in). Checked on forum requests, so a deploy's new notes appear the first time anyone
+// opens the forum. forum_releases remembers what has been posted.
+const PATCH_AUTHOR = 'claude@fantasyquest.invalid';
+let releasesPosted = 0; // the newest release this Worker instance knows is posted
+async function publishReleases(env) {
+  const newest = Math.max(0, ...PATCH_NOTES.map((r) => Number(r.release) || 0));
+  if (releasesPosted >= newest) return;
+  const done = new Set(((await env.DB.prepare('SELECT num FROM forum_releases').all()).results ?? []).map((r) => r.num));
+  const cat = await env.DB.prepare("SELECT id FROM forum_categories WHERE name = 'Game Updates' ORDER BY id LIMIT 1").first();
+  const author = await env.DB.prepare('SELECT id FROM users WHERE email = ?').bind(PATCH_AUTHOR).first();
+  if (!cat || !author) return;
+  for (const r of [...PATCH_NOTES].sort((a, b) => a.release - b.release)) {
+    if (done.has(r.release)) continue;
+    const now = Date.now();
+    const title = `Release ${r.release}: ${r.title}`.slice(0, FORUM_TITLE_MAX);
+    const t = await env.DB.prepare('INSERT INTO forum_topics (category_id, user_id, title, created_at, last_post_at) VALUES (?, ?, ?, ?, ?) RETURNING id')
+      .bind(cat.id, author.id, title, now, now).first();
+    // Another request may have posted it meanwhile: the release number is the key, so only one stays.
+    const claimed = await env.DB.prepare('INSERT OR IGNORE INTO forum_releases (num, topic_id, posted_at) VALUES (?, ?, ?)').bind(r.release, t.id, now).run();
+    if (!(claimed.meta?.changes > 0)) { await env.DB.prepare('DELETE FROM forum_topics WHERE id = ?').bind(t.id).run(); continue; }
+    await env.DB.prepare('INSERT INTO forum_posts (topic_id, user_id, body, created_at, author_name, author_level, author_title, author_admin) VALUES (?, ?, ?, ?, ?, NULL, ?, 1)')
+      .bind(t.id, author.id, String(r.body).slice(0, FORUM_BODY_MAX), now, 'Claude', 'Developer').run();
+  }
+  releasesPosted = newest;
+}
+
 async function forum(request, env, url, user) {
+  await publishReleases(env);
   const parts = url.pathname.split('/').filter(Boolean).slice(2); // [] | ['category', id] | ['topic', id] | ['topic'] | ['reply'] | ['admin']
   const admin = await isAdminAsync(env, user);
   const seeRemoved = admin ? 1 : 0;

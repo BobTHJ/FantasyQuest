@@ -208,12 +208,17 @@ export function driveQuest(id, { attr = 400 } = {}) {
         if (JSON.stringify(Q.goalProgress(db, g.state, id)) === before) for (let k = 0; k < Q.goalTarget(goal); k++) Q.recordKill(db, g.state, goal.monster ?? Object.keys(db.monsters).find((m) => Q.killMatches(goal, m, db.monsters[m])));
         break; }
       case 'win': case 'encounter': {
+        if (goal.encounters) { // any of several (distinct: each once): run them in turn
+          const missing = goal.encounters.find((e) => !db.encounters[e]); if (missing) return `goal ${i + 1}: encounter ${missing} is missing`;
+          for (const e of goal.encounters) { if ((Q.goalProgress(db, g.state, id)[i] ?? 0) >= Q.goalTarget(goal)) break; runSource(g, { kind: 'encounters', id: e }, id); g.state.scene = null; g.state.battle = null; }
+          break; }
         if (!db.encounters[goal.encounter]) return `goal ${i + 1}: encounter ${goal.encounter} is missing`;
         if (goal.withNpc) (g.state.party.followers ??= []).includes(goal.withNpc) || g.state.party.followers.push(goal.withNpc);
         runSource(g, { kind: 'encounters', id: goal.encounter }, id); break; }
       case 'deliver': g.state.inventory[goal.item] = (g.state.inventory[goal.item] ?? 0) + Q.goalTarget(goal); g.state.location = goal.location; Q.deliver(ctx, id, i); break;
       case 'use': g.state.inventory[goal.item] = (g.state.inventory[goal.item] ?? 0) + Q.goalTarget(goal); if (goal.location) g.state.location = goal.location; g.useItem?.(goal.item); if (JSON.stringify(Q.goalProgress(db, g.state, id)) === before) Q.recordUse(db, g.state, goal.item); break;
       case 'escort': g.goTo(goal.to); Q.checkEscorts(ctx); break;
+      case 'classLevel': { const c = goal.class ?? Object.keys(db.classes)[0]; ((g.state.player.classes ??= {})[c] ??= { level: 0, attributes: {} }).level = Math.max(g.state.player.classes[c].level, Q.goalTarget(goal)); Q.noteProgress(ctx); break; }
       default: return `goal ${i + 1}: unknown type ${goal.type}`;
     }
     g.state.scene = null; g.state.battle = null;
