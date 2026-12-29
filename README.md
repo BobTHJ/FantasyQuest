@@ -5192,8 +5192,8 @@ whole set back on later with **Equip**. Each piece comes from the pack, or off a
 companion's own bound gear). Pieces that are gone (sold, salvaged) or won't fit are listed; slots the loadout left empty
 are left alone. Each slot on the Equipment tab has an **Include slot in loadout** box (all ticked at first; they switch
 to match the loadout chosen in the list). Saving or **💾 Re-save** (the gear worn now, into the chosen loadout) leaves
-unticked slots out (`keep` on the loadout), and putting the loadout on leaves those slots as they are. An included slot
-that's empty when saved is left out too. On the Deck tab, Re-save saves the deck as it is now. The feature unlocks for the party (`state.unlocks.gearLoadouts`) the first time a PC has something in
+unticked slots out (`keep` on the loadout), and putting the loadout on leaves those slots as they are. A ticked slot
+that's empty when saved is saved **empty** (null): putting the loadout on takes off whatever is in it. On the Deck tab, Re-save saves the deck as it is now. The feature unlocks for the party (`state.unlocks.gearLoadouts`) the first time a PC has something in
 15 of their 21 slots (`GEAR_LOADOUT_SLOTS`; an off hand held by a two-handed weapon counts). A gear tooltip lists the
 loadouts the piece is in, and whose ("🎒 In loadouts: Tank (Ash), Gathering (Bo)"). A tutorial tip points at each bar
 the first time it's on screen. **Saved decks** (the Deck tab): save a deck under a name and

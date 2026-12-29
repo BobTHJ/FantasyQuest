@@ -209,6 +209,12 @@ for (const f of ['radiant_order', 'azure_conclave', 'gilded_chamber']) {
     const lo = pc.gearLoadouts.find((x) => x.name === 'Full kit');
     ok(before && !lo.slots[neck] && !lo.slots[head] && lo.keep.includes(head), `re-saved: the bare neck is out of it, the head still left out (${JSON.stringify(lo.keep)})`);
     g.equipItem(amulet, neck);
+    // A ticked slot saved empty: putting the loadout on takes off whatever is there.
+    g.unequipSlot(neck);
+    ok(!g.saveLoadout('gear', 'Bare neck') && pc.gearLoadouts.find((x) => x.name === 'Bare neck').slots[neck] === null, 'a ticked empty slot is saved as empty');
+    g.equipItem(amulet, neck);
+    ok(!g.equipLoadout('Bare neck') && !pc.equipment[neck] && g.state.inventory[amulet] > 0, 'putting it on takes the amulet off');
+    g.equipItem(amulet, neck);
   }
   const del = g.removeLoadout('gear', 'Full kit');
   ok(!del && !pc.gearLoadouts.some((x) => x.name === 'Full kit'), `delete a loadout (${del} ${JSON.stringify(pc.gearLoadouts.map((x) => x.name))})`);

@@ -1307,12 +1307,17 @@ export function createGame(db, initialState, { onChange } = {}) {
     normalizeGear(db, state);
     const layout = slotLayout(db, pc);
     const keep = new Set(lo.keep ?? []); // slots left out of the loadout: left as they are
-    const want = Object.fromEntries(layout.filter((sl) => lo.slots[sl.id] && !keep.has(sl.id)).map((sl) => [sl.id, lo.slots[sl.id]]));
+    // Saved slots (a piece, or null: saved empty), less those left out.
+    const want = Object.fromEntries(layout.filter((sl) => sl.id in (lo.slots ?? {}) && !keep.has(sl.id)).map((sl) => [sl.id, lo.slots[sl.id] || null]));
     const wearers = [state.player, ...Object.values(state.companions ?? {}).filter((c) => !c.npc), ...Object.values(state.pets ?? {})].filter((w) => w && w !== pc);
     // Off first: whatever is in a slot the loadout fills with something else (so weight limits don't trip midway).
-    for (const [slotId, piece] of Object.entries(want)) if (pc.equipment?.[slotId] && pc.equipment[slotId] !== piece) unequip(db, state, slotId, pc);
     const missing = [];
     let put = 0;
+    for (const [slotId, piece] of Object.entries(want)) if (pc.equipment?.[slotId] && pc.equipment[slotId] !== piece) {
+      const was = pc.equipment[slotId];
+      const err = unequip(db, state, slotId, pc);
+      if (!piece) { if (err) missing.push(`${label(db.items[was], was)} (${err})`); else put += 1; } // saved empty: taken off
+    }
     for (const sl of layout) { // the layout's order: main hand before off hand
       const piece = want[sl.id];
       if (!piece || pc.equipment?.[sl.id] === piece) continue;
