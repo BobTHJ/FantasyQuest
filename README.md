@@ -1878,6 +1878,34 @@ A pirate archipelago across the western sea (zone `tidewrack`, level 22, gear le
   sharkskin, red coral, seed pearls, brineweed, red anemones and 14 monster parts.
 - **Test:** `tests/tidewrack.test.mjs` plays the way in end to end.
 
+## The Tidewrack Isles — phase 3: the Coral Throne and water-breathing (`src/engine/breath.js`, `content/*/tidewrack_coral*.json`)
+
+- **Breathing** (`breath.js`): a location with `"underwater": true` needs every person in the party to breathe water (the
+  way down is shut until they can); `"surface": "<location>"` is the way up, free (0 Explores) once anyone runs out.
+  Water-breathing is counted in Explores on each member (`member.breath`): effect `{ "type": "breath", "amount", "party"?,
+  "refill"? }` (the **Potion of Water-breathing**: party, 10 Explores; Merrow Kelp Cake +2; the ship's **diving bell**
+  encounter, once a day, when a party ship has a bell: `shipHas` condition). With none left a person drowns (12% of max HP
+  each Explore). Breathing by nature: races / pet / companion templates with `"aquatic": true`, or gear with
+  `"waterBreathing": true` (the **Pearl of the Deep**). Non-aquatic pets without breath stay above and don't fight.
+  Underwater fights give both sides `underwater_fighting` (−50% fire). The status bar shows 🫧 Breath.
+- **Act 2, The Coral Throne:** **Below the Reef** (Harrow; the Keepers' Pearl to Queen Ondine; opens the Reef Shelf off
+  the Wrackreef, `tw_throne_known`) → **The Sahuagin War** (raiders, tidehunters, the Baron's raid) → **Whispers in the
+  Kelp** (Chamberlain Vess; three quest-only rumours, the Old Tide Grotto) → **The Old Tide** (choose: Queen Ondine in the
+  Throne Hall, `tw_sided_throne`, or Matriarch Seshra in the grotto, `tw_sided_old_tide`) → **The Tide Turns** (defeat
+  Seshra at her altar, or Taliesk the Queen's Champion at the border; bosses Lv 27; `tw_tide_turned`).
+- **Zone states** (`gen/tw/zone_states.py` keeps them in one place): `guttering_lantern` → `lantern_burns` →
+  `sahuagin_war` (Act 2 until the tide turns) → `throne_held` or `old_tide_rules`. Later states keep the calm crossings.
+- **The Coral Throne** (`coral_throne`, starts at −500): Lir the Trader's shop by standing (potions at Friendly,
+  Tidecaller's Raiment at Honored, the Merrow Pearl Circlet at Close Ally, the Pearl of the Deep at Champion). The
+  **merrow** race (aquatic, 20% frost resistance) unlocks at Champion. Mother Brack sells water-breathing potions after
+  Tide Pool Tonics.
+- **Places:** the Reef Shelf (Drake the Poacher, the knocking cord), **the Coral Throne** (underwater, explorable, 30
+  always-on) with the Throne Hall, the Kelp Gardens, the Black Water Border (daily border fight) and the Old Tide Grotto.
+- **Monsters:** Sahuagin and the Merrow Court (11 monsters), 10 mob tables. **One-offs:** Kelp and Coral (weekly), The
+  Sahuagin Raid, Song of the Whale Road, Pearls Before Pirates (raid the bed or turn on Drake), A Gift for the Queen (a
+  music box from the South Quay). **Gear:** 20 more (82 in the zone).
+- **Test:** `tests/coral.test.mjs`.
+
 ## The Tidewrack Isles — phase 2b: Lights in the Dark (`content/*/tidewrack_act1*.json`, `tidewrack_lanternfall`, `tidewrack_gallows`)
 
 - **Act 1** (category "Lights in the Dark"; Quartermaster Brisk, Keeper-Warden Harrow, Tobin Marsh): **The Guttering Light**

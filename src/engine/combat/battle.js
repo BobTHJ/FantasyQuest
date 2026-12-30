@@ -35,6 +35,7 @@ import { companionBattleSpoils } from '../companions.js';
 import { dismount, syncMounts } from './actions.js';
 import { PROC_EFFECTS, triggerProcs } from './procs.js';
 import { isFood, recordMeal } from '../foods.js';
+import { petLeftAbove, underwaterHere } from '../breath.js';
 
 const round2 = (x) => Math.round(x * 100) / 100; // keeps fractional AP free of float noise
 
@@ -213,7 +214,7 @@ export function startBattle(ctx, { monsters = [], foes: extra = [], allies: help
     return c;
   });
   const pets = duel ? [] : partyPcs(state).flatMap((pc) => petIdsOf(pc).map((id) => [pc, state.pets?.[id]])).flatMap(([pc, pet]) => {
-    const m = pet && !pet.dead && petMonster(db, pet);
+    const m = pet && !pet.dead && !petLeftAbove(db, state, pet) && petMonster(db, pet); // underwater: pets without breath stay above (breath.js)
     if (!m) return [];
     const c = combatant(db, `pet:${pet.id}`, 'player', 'monsters', m.id, gearSheet(db, pet), pet.name, activeBuffs(db, pet));
     Object.assign(c, { controlled: true, properName: true, pet: pet.id, gearTags: gearTagsOf(db, pet, m), behaviors: behaviorsOf(pet, { pc: true }) });
@@ -299,6 +300,8 @@ export function startBattle(ctx, { monsters = [], foes: extra = [], allies: help
   for (const c of combatants) c.ap = randAp(c.derived.initiative);
   state.battle = { round: 1, combatants, engaged: [], encounterId, turn: null, threat, ...(duel ? { duel } : {}), ...(noOutsideHealing ? { noOutsideHealing: true } : {}),
     ...(bannedTags.length ? { bannedTags: [...bannedTags] } : {}), ...(ruleOnVictory?.length ? { ruleOnVictory } : {}) };
+  // Underwater (breath.js): fire burns weakly for everyone.
+  if (underwaterHere(db, state) && db.buffs?.underwater_fighting) startBuffs = [...(startBuffs ?? []), { buff: 'underwater_fighting', side: 'player' }, { buff: 'underwater_fighting', side: 'enemy' }];
   for (const sb of startBuffs ?? []) for (const c of combatants) {
     if ((sb.side ?? 'player') !== c.side || !db.buffs?.[sb.buff]) continue;
     addBuff(db, c.buffs, sb.buff, 1);

@@ -101,6 +101,8 @@ export const conditionTypes = {
   // the party came into the captors' hideout (mishaps.js).
   onVoyage: { check: (s) => Boolean(s.voyage) },
   ownsShip: { check: (s, c) => Object.values(s.ships ?? {}).some((sh) => !sh.sunk && (!c.hull || sh.hull === c.hull)), refs: (c) => (c.hull ? [['ships', c.hull]] : []) },
+  // A ship of the party's with this fitting effect ({ "type": "shipHas", "effect": "bell" }): any ship, sunk or not excluded.
+  shipHas: { check: (s, c, env) => Object.values(s.ships ?? {}).some((sh) => !sh.sunk && (sh.slots ?? []).some((x) => x && Number(env?.db?.shipUpgrades?.[x.upgrade]?.tiers?.[(x.tier ?? 1) - 1]?.[c.effect] ?? 0) > 0)) },
   shipCrossings: { check: (s, c) => Number(s.shipCrossings ?? 0) >= Number(c.min ?? 1) },
   notOwnsShip: { check: (s) => !Object.values(s.ships ?? {}).some((sh) => !sh.sunk) },
   captivesHere: { check: (s) => [s.player, ...Object.values(s.companions ?? {})].some((pc) => pc?.captive && pc.captive.near === s.hideoutFrom) },

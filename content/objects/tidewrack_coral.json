@@ -1,0 +1,213 @@
+[
+  {
+    "id": "tw_shelf_trader",
+    "name": "The Knocking Cord",
+    "icon": "🐚",
+    "description": "A cord hung with shells on an iron spike at the edge of the shelf.",
+    "text": "Knock the shells against the spike, and the sound carries a long way down. Sometimes something knocks back.",
+    "choices": [
+      {
+        "label": "Knock for the merrow trader",
+        "text": "A silver head breaks the surface below: Lir, with his satchel. \"Surface coins!\"",
+        "effects": [
+          {
+            "type": "text",
+            "text": "Lir trades from the water."
+          }
+        ],
+        "conditions": [
+          {
+            "type": "reputation",
+            "faction": "coral_throne",
+            "min": "friendly"
+          }
+        ]
+      },
+      {
+        "label": "Buy a Potion of Water-breathing from the diver's chest (80 gold)",
+        "text": "There's an iron chest bolted to the rock, with a slot for coins and a drawer that opens when you pay. The Keepers keep it stocked.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 80
+          },
+          {
+            "type": "giveItem",
+            "item": "tw_water_breathing_potion",
+            "count": 1
+          }
+        ],
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 80
+          },
+          {
+            "type": "quest",
+            "quest": "tw_below_the_reef",
+            "status": "active"
+          }
+        ]
+      },
+      {
+        "label": "Leave it"
+      }
+    ]
+  },
+  {
+    "id": "tw_border_watch",
+    "name": "The Watch-Post",
+    "icon": "⚔️",
+    "description": "A merrow watch-post of piled coral, looking out over the black water.",
+    "text": "The merrow on watch point down the slope: shapes moving in the dark water. Raiders, coming up.",
+    "choices": [
+      {
+        "label": "Hold the border with them",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "tw_ct_border_battle"
+          }
+        ],
+        "conditions": [
+          {
+            "type": "notDoneToday",
+            "key": "tw_border_watch"
+          }
+        ]
+      },
+      {
+        "label": "Face Taliesk, the Queen's Champion",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "tw_ct_champion_fight"
+          }
+        ],
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "tw_the_tide_turns"
+          },
+          {
+            "type": "flag",
+            "flag": "tw_sided_old_tide"
+          }
+        ]
+      },
+      {
+        "label": "Meet the raid head-on (Sahuagin Raid)",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "tw_ct_village_defence"
+          }
+        ],
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "tw_the_sahuagin_raid"
+          }
+        ]
+      },
+      {
+        "label": "Leave the watch to them"
+      }
+    ]
+  },
+  {
+    "id": "tw_old_tide_altar",
+    "name": "The Black Altar",
+    "icon": "🌀",
+    "description": "An altar of black coral to the Tide Mother, heaped with offerings.",
+    "text": "Pearls, fish, a sahuagin skull, a surface child's doll. And carved into the altar, fresh: the Great Lantern of Lanternfall, crossed out.",
+    "choices": [
+      {
+        "label": "Take the carving as proof",
+        "text": "You prise a small spiral carving from the altar's foot.",
+        "effects": [
+          {
+            "type": "questProgress",
+            "quest": "tw_whispers_in_the_kelp",
+            "goal": 2
+          },
+          {
+            "type": "giveItem",
+            "item": "tw_old_tide_carving",
+            "count": 1
+          }
+        ],
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "tw_whispers_in_the_kelp",
+            "goal": 2
+          }
+        ]
+      },
+      {
+        "label": "Face Matriarch Seshra",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "tw_ct_matriarch_fight"
+          }
+        ],
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "tw_the_tide_turns"
+          },
+          {
+            "type": "flag",
+            "flag": "tw_sided_throne"
+          }
+        ]
+      },
+      {
+        "label": "Leave it be"
+      }
+    ]
+  },
+  {
+    "id": "tw_docks_music_box_stall",
+    "name": "The Tinker's Stall",
+    "icon": "🎶",
+    "description": "A tinker's stall beside the chandler's on the South Quay, selling clockwork toys and music boxes to sailors.",
+    "text": "Music boxes, clockwork birds, a dancing bear with one leg. The tinker winds a box for you without being asked.",
+    "choices": [
+      {
+        "label": "Buy the music box with the old sea tune (40 gold)",
+        "text": "The tinker wraps it in oilcloth. \"Sailors' tune. Very old.\"",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 40
+          },
+          {
+            "type": "giveItem",
+            "item": "tw_gift_for_the_queen",
+            "count": 1
+          }
+        ],
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "tw_gift_for_the_queen"
+          },
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 40
+          }
+        ]
+      },
+      {
+        "label": "Leave"
+      }
+    ]
+  }
+]

@@ -35,6 +35,7 @@ import { applyHazards } from './hazards.js';
 import { isLost, mazeStep } from './maze.js';
 import { hereStateDef, settleZoneStates, stateDescription, stateDistance, stateEncounterRows, stateNpcs, zoneOfLocation, routeClosed } from './zoneStates.js';
 import * as ships from './ships.js';
+import { burnBreath, diveBlocker, surfaceConnections, breathStatus } from './breath.js';
 import { hideoutConnections, enteringHideout, strandedPcs, captivePcs } from './mishaps.js';
 import { activeEvents, eventConnections, eventDescriptions, eventEncounterRows, eventNpcs, tickEvents } from './events.js';
 import { isHostile, RANK_VALUES } from './reputation.js';
@@ -175,7 +176,10 @@ export function createGame(db, initialState, { onChange } = {}) {
   /** Every way out of here: the location's own, events', a voyage's ports (ships.js) and a captors' hideout (mishaps.js). */
   function allConnections() {
     return [...connectionsOf(currentLocation()), ...eventConnections(db, state, state.location),
-      ...ships.voyageConnections(db, state, state.location).map((c) => ({ ...c, fixed: true })), ...hideoutConnections(db, state, state.location)];
+      ...ships.voyageConnections(db, state, state.location).map((c) => ({ ...c, fixed: true })), ...hideoutConnections(db, state, state.location),
+      ...surfaceConnections(db, state, state.location).map((c) => ({ ...c, fixed: true }))]
+      // A fixed way (a voyage's port, surfacing) replaces the usual way to the same place.
+      .filter((c, _, all) => c.fixed || !all.some((x) => x.fixed && x.id === c.id));
   }
 
   /** Known destinations from here: [{ id, distance, remaining }] (remaining = Explores still needed). */
@@ -313,6 +317,8 @@ export function createGame(db, initialState, { onChange } = {}) {
     const option = travelOptions().find((t) => t.id === id);
     if (state.battle || !option || option.remaining > 0 || (state.scene && !sceneOpen())) return;
     if (state.scene && !leaveOpenScene()) { commit(); return; }
+    const dive = diveBlocker(db, state, id); // underwater places: everyone must breathe (breath.js)
+    if (dive) { ctx.log(`🫧 ${dive}`, 'error'); commit(); return; }
     if (runHooks(ctx, currentLocation(), 'leave', { to: id })) { commit(); return; } // a hook kept the party here
     state.log = []; // arriving somewhere new starts on a clean screen
     state.remains = null;
@@ -407,6 +413,7 @@ export function createGame(db, initialState, { onChange } = {}) {
     state.remains = null; // the last battle's remains are left behind
     if (!regenTick()) { commit(); return; } // collapsed (e.g. poison) — woke up somewhere else
     burnLight(ctx); // dark zones: the lamps burn down (light.js)
+    burnBreath(ctx); // underwater: breath runs down (breath.js)
     if (mazeStep(ctx)) { commit(); return; } // lost in a maze: this Explore is spent finding the way (maze.js)
     const struck = applyHazards(ctx); // the weather's toll on the road (hazards.js)
     const shelterEnc = struck.find((h) => h.encounter && db.encounters?.[h.encounter])?.encounter;
@@ -1963,7 +1970,7 @@ export function createGame(db, initialState, { onChange } = {}) {
     tickTime,
     // Time units of one character (default: the player).
     /** The game calendar and the weather where the party is (calendar.js). */
-    clock: (now = Date.now()) => { const d = gameDate(now); return { ...d, moonPhase: moonPhase(d.dayNumber), dateText: formatDate(d), hourText: formatHour(d), monthAbout: d.dark ? 'The five Dark Days between one year and the next, which belong to no month.' : MONTHS[d.month - 1].about, weather: weatherHere(state, db), zone: db.zones?.[zoneOfLocation(db, state.location)] ?? null, zoneState: hereStateDef(db, state), events: activeEvents(db, state, zoneOfLocation(db, state.location)), light: lightHere(db, state) ? { value: lightOf(db, state), band: lightBand(db, state) } : null }; },
+    clock: (now = Date.now()) => { const d = gameDate(now); return { ...d, moonPhase: moonPhase(d.dayNumber), dateText: formatDate(d), hourText: formatHour(d), monthAbout: d.dark ? 'The five Dark Days between one year and the next, which belong to no month.' : MONTHS[d.month - 1].about, weather: weatherHere(state, db), zone: db.zones?.[zoneOfLocation(db, state.location)] ?? null, zoneState: hereStateDef(db, state), events: activeEvents(db, state, zoneOfLocation(db, state.location)), light: lightHere(db, state) ? { value: lightOf(db, state), band: lightBand(db, state) } : null, breath: breathStatus(db, state) }; },
     timeStatus: (pcArg = null) => { const pc = who(pcArg) ?? leaderOf(state); return { tu: pc.tu ?? 0, max: tuMaxOf(pc), bonus: pc.tuBonus ?? 0, nextIn: pc.isPet ? null : msUntilNextTu(pc) }; },
     addTu: (n = 1, pc = null) => { const p = who(pc); p.tu = Math.min(tuMaxOf(p), p.tu + Number(n)); commit(); }, // admin / console testing
     partyPcs,

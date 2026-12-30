@@ -46,6 +46,10 @@
         "icon": "🗼",
         "description": "The Great Lantern burns again over Lanternfall, gold and steady. Calmer crossings, the wreckers gone to ground, the Keepers' stores open.",
         "enterText": "Far off across the water, the Great Lantern of Lanternfall burns gold and steady again.",
+        "hideEncounters": [
+          "tw_sea_squall",
+          "tw_os_squall"
+        ],
         "encounters": {
           "tw_lanternfall": [
             {
@@ -53,14 +57,134 @@
               "weight": 16
             }
           ]
+        }
+      },
+      {
+        "id": "sahuagin_war",
+        "name": "The Sahuagin War",
+        "icon": "🦈",
+        "description": "The sahuagin are raiding the Coral Throne every night. Border fights, merrow on edge, and raiders roaming the reef.",
+        "enterText": "Down on the reef shelf, the Coral Throne is at war with the sahuagin.",
+        "encounters": {
+          "tw_lanternfall": [
+            {
+              "id": "tw_lf_burning_beam",
+              "weight": 16
+            }
+          ],
+          "tw_coral_throne": [
+            {
+              "id": "tw_ct_rare_baron_scout",
+              "weight": 8
+            },
+            {
+              "id": "tw_ct_war_band",
+              "weight": 8
+            }
+          ]
         },
         "hideEncounters": [
           "tw_sea_squall",
           "tw_os_squall"
         ]
+      },
+      {
+        "id": "throne_held",
+        "name": "The Throne Held",
+        "icon": "👑",
+        "description": "Queen Ondine holds the Coral Throne, the Old Tide broken. The Queen's guard walks the reef, and the Throne's friends are honoured.",
+        "enterText": "The Old Tide is broken. Queen Ondine holds the Coral Throne.",
+        "encounters": {
+          "tw_lanternfall": [
+            {
+              "id": "tw_lf_burning_beam",
+              "weight": 16
+            }
+          ],
+          "tw_coral_throne": [
+            {
+              "id": "tw_ct_queen_procession",
+              "weight": 8
+            }
+          ]
+        },
+        "hideNpcs": [
+          "tw_matriarch_seshra_npc"
+        ],
+        "hideEncounters": [
+          "tw_sea_squall",
+          "tw_os_squall"
+        ]
+      },
+      {
+        "id": "old_tide_rules",
+        "name": "The Old Tide Rules",
+        "icon": "🌀",
+        "description": "The Old Tide rules the Coral Throne. Green spirals on every wall, merrow singing to the Tide Mother openly, and the Keepers furious.",
+        "enterText": "The Queen's Champion has fallen. The Old Tide rules the Coral Throne.",
+        "encounters": {
+          "tw_lanternfall": [
+            {
+              "id": "tw_lf_burning_beam",
+              "weight": 16
+            }
+          ],
+          "tw_coral_throne": [
+            {
+              "id": "tw_ct_old_tide_hymn",
+              "weight": 12
+            }
+          ]
+        },
+        "hideEncounters": [
+          "tw_sea_squall",
+          "tw_os_squall",
+          "tw_ct_guard_patrol",
+          "tw_ct_queen_procession"
+        ],
+        "priceFactor": 1.1
       }
     ],
     "stateRules": [
+      {
+        "state": "old_tide_rules",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "tw_tide_turned"
+          },
+          {
+            "type": "flag",
+            "flag": "tw_sided_old_tide"
+          }
+        ]
+      },
+      {
+        "state": "throne_held",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "tw_tide_turned"
+          },
+          {
+            "type": "flag",
+            "flag": "tw_sided_throne"
+          }
+        ]
+      },
+      {
+        "state": "sahuagin_war",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "tw_act2_begun"
+          },
+          {
+            "type": "notFlag",
+            "flag": "tw_tide_turned"
+          }
+        ]
+      },
       {
         "state": "lantern_burns",
         "conditions": [

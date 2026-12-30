@@ -43,6 +43,7 @@ import { costBlocker, firstAid as runFirstAid, pay, skillLevel, trackQuarry as r
 import { lockOdds } from './partySkills.js';
 import * as shipsMod from './ships.js';
 import { freeCaptives } from './mishaps.js';
+import { giveBreath } from './breath.js';
 
 // Effects on "you" outside battle work on ctx.pc when it's set (the character using an item or skill), else on the
 // main character.
@@ -97,6 +98,8 @@ export const effectTypes = {
       ctx.log(`🔧 ${ship.name} is patched up: +${n} hull (${ship.durability}/${max}).`, 'system');
     },
   },
+  // Water-breathing (breath.js): { "type": "breath", "amount": 10, "party"?: true, "refill"?: true } (on the user, or everyone)
+  breath: { apply: (ctx, e) => giveBreath(ctx, { amount: Number(e.amount ?? 10), party: Boolean(e.party), refill: Boolean(e.refill), who: ctx.pc ?? me(ctx) }) },
   // Rescue won (mishaps.js): the captives held from where the party came in go free and join it.
   freeCaptives: { apply: (ctx) => { freeCaptives(ctx); } },
   // A ship as a reward: { "type": "giveShip", "hull": "tw_sloop", "name": "Gull", "port": "tw_harbour" }
