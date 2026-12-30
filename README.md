@@ -1878,6 +1878,21 @@ A pirate archipelago across the western sea (zone `tidewrack`, level 22, gear le
   sharkskin, red coral, seed pearls, brineweed, red anemones and 14 monster parts.
 - **Test:** `tests/tidewrack.test.mjs` plays the way in end to end.
 
+## The Tidewrack Isles — phase 3b: the Fogbound Reach and the Ghost Tide (`content/*/tidewrack_fog*.json`)
+
+- **End of Act 2:** **Into the Fog** (Harrow; the Keepers' fog-boat from Lanternfall Harbour, `tw_reach_open`; signal
+  from the grey light) → **The Grey Light Falls** (hold the lighthouse in a two-wave siege; the light falls anyway:
+  `tw_grey_light_fallen`) → **The Pale Admiral** (the ghost flagship opens; a boarding challenge then the boss, Lv 27,
+  repeatable daily; drops the grey light's lens and, rarely, the ghostwood galley pattern) → **Rekindle the Grey Light**
+  (the lens and 5 lantern oil in the lamp room: `tw_grey_light_rebuilt`, `tw_act3_ready`).
+- **Zone state `ghost_tide`** (while the grey light is down): ghost ships on every crossing, the drowned dead in Port
+  Tidewrack and on the Wrackreef. It overrides the Coral Throne's state until the light is rekindled.
+- **The Fogbound Reach** (explorable, 30 always-on; the Reach Landing is a port once open) with the Grey Light, the Ship
+  Graveyard (ghostwood) and the Ghost Flagship. **Vaela's Fleet** (7 monsters). **Ghostwood Galley** (craft-only hull).
+- **The Last Watch of Keeper Imre** (side chain, 4 quests): journal pages on Lanternfall, Imre's lantern in the grey light,
+  five drowned names, and his shade (reward: Imre's Lantern, epic). **One-offs:** The Fog Has Voices (Keeper Maud) and
+  Cargo of the Damned (Hask). **Gear:** 11 more (93 in the zone).
+
 ## The Tidewrack Isles — phase 3: the Coral Throne and water-breathing (`src/engine/breath.js`, `content/*/tidewrack_coral*.json`)
 
 - **Breathing** (`breath.js`): a location with `"underwater": true` needs every person in the party to breathe water (the

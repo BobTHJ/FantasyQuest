@@ -63,4 +63,23 @@ ok(db.buffs.underwater_fighting?.bonuses?.damageTypes?.fire?.multiplier === -0.5
   const w = (n) => always.filter((r) => r.weight === n).length;
   ok(always.length >= 30 && w(16) >= 15 && w(4) >= 10 && w(1) >= 5, `the Coral Throne: ${always.length} always-on encounters (15 / 10 / 5)`);
 }
+
+// ---- The Fogbound Reach (end of Act 2) and the Last Watch of Keeper Imre ----
+{
+  const chain = ['tw_into_the_fog', 'tw_the_grey_light_falls', 'tw_the_pale_admiral', 'tw_rekindle_the_grey_light'];
+  ok((db.quests.tw_into_the_fog.conditions ?? []).some((c) => c.quest === 'tw_the_tide_turns'), 'the Reach follows the Tide Turns');
+  for (const id of [...chain, 'tw_the_fog_has_voices', 'tw_cargo_of_the_damned', 'tw_the_last_watch', 'tw_what_the_fog_asks', 'tw_names_for_the_drowned', 'tw_the_keeper_comes_home'])
+    ok(driveQuest(id) === null, `${db.quests[id].name} can be finished`);
+  ok(db.monsters.tw_pale_admiral.rank === 'boss' && db.monsters.tw_pale_admiral.level === 27, 'the Pale Admiral: boss Lv 27');
+  ok(db.ships.tw_ghostwood_galley && !db.ships.tw_ghostwood_galley.price && db.items.pattern_tw_kit_ghostwood, 'the ghostwood galley: craft only, from the Pale Admiral\'s pattern');
+  const { zoneStateOf } = await import('../src/engine/zoneStates.js');
+  const g = at2('tw_reach_landing'); (g.state.visits ??= {}).tw_reach_landing = 1;
+  Object.assign(g.state.flags, { tw_great_lantern_lit: true, tw_act2_begun: true, tw_tide_turned: true, tw_sided_throne: true, tw_grey_light_fallen: true });
+  g.goTo('tw_reach_landing');
+  ok(zoneStateOf(db, g.state, 'tidewrack') === 'ghost_tide', 'the grey light falls: the Ghost Tide');
+  g.state.flags.tw_grey_light_rebuilt = true; g.goTo('tw_reach_landing');
+  ok(zoneStateOf(db, g.state, 'tidewrack') === 'throne_held', 'the grey light rekindled: the Ghost Tide ends');
+  const always = (db.locations.tw_fogbound_reach.encounters ?? []).filter((r) => !r.conditions && db.encounters[r.id]?.type !== 'path');
+  ok(always.length >= 30, `the Fogbound Reach: ${always.length} always-on encounters`);
+}
 done();

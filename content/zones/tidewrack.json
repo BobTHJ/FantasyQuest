@@ -143,9 +143,65 @@
           "tw_ct_queen_procession"
         ],
         "priceFactor": 1.1
+      },
+      {
+        "id": "ghost_tide",
+        "name": "The Ghost Tide",
+        "icon": "👻",
+        "description": "The grey light has fallen, and Vaela's ghost fleet sails the isles: ghost ships on every crossing, and the drowned dead walking in Port Tidewrack and on the Wrackreef.",
+        "enterText": "Out in the Fogbound Reach the grey light goes dark, and the ghost fleet rises.",
+        "encounters": {
+          "tw_lanternfall": [
+            {
+              "id": "tw_lf_burning_beam",
+              "weight": 16
+            }
+          ],
+          "tw_open_sea": [
+            {
+              "id": "tw_os_ghost_ship",
+              "weight": 16
+            }
+          ],
+          "tw_sea_venn": [
+            {
+              "id": "tw_sea_drowned_crew",
+              "weight": 16
+            }
+          ],
+          "tw_port_tidewrack": [
+            {
+              "id": "tw_fr_walkers",
+              "weight": 8
+            }
+          ],
+          "tw_wrackreef": [
+            {
+              "id": "tw_fr_collectors",
+              "weight": 8
+            }
+          ]
+        },
+        "hideEncounters": [
+          "tw_sea_squall",
+          "tw_os_squall"
+        ]
       }
     ],
     "stateRules": [
+      {
+        "state": "ghost_tide",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "tw_grey_light_fallen"
+          },
+          {
+            "type": "notFlag",
+            "flag": "tw_grey_light_rebuilt"
+          }
+        ]
+      },
       {
         "state": "old_tide_rules",
         "conditions": [

@@ -1,0 +1,213 @@
+[
+  {
+    "id": "tw_lf_fogboat",
+    "name": "The Keepers' Fog-Boat",
+    "icon": "⛵",
+    "description": "A grey boat with a lantern at her bow, that the Keepers use to supply the grey light.",
+    "text": "The fog-boat rides at the quay, her lantern unlit. The Keeper who sails her looks at you and says nothing.",
+    "choices": [
+      {
+        "label": "Sail into the Fogbound Reach (2 TU)",
+        "text": "The Keeper lights the bow lantern and casts off. An hour later there is no sea and no sky, only fog.",
+        "effects": [
+          {
+            "type": "travel",
+            "location": "tw_reach_landing"
+          }
+        ],
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "tw_reach_open"
+          }
+        ],
+        "tu": 2
+      },
+      {
+        "label": "Not today"
+      }
+    ]
+  },
+  {
+    "id": "tw_reach_fogboat",
+    "name": "The Keepers' Fog-Boat",
+    "icon": "⛵",
+    "description": "The Keepers' fog-boat, waiting at the jetty.",
+    "text": "The Keeper at the tiller is already looking at the way out.",
+    "choices": [
+      {
+        "label": "Sail back to Lanternfall (2 TU)",
+        "text": "Out of the fog at last, into a sky that seems impossibly blue.",
+        "effects": [
+          {
+            "type": "travel",
+            "location": "tw_lanternfall_harbour"
+          }
+        ],
+        "tu": 2
+      },
+      {
+        "label": "Not yet"
+      }
+    ]
+  },
+  {
+    "id": "tw_grey_lamp_room",
+    "name": "The Grey Lamp Room",
+    "icon": "🔆",
+    "description": "The lamp room at the top of the grey light.",
+    "text": "The lamp room is a ruin: the great lens torn from its frame, the floor wet with seawater, the walls scratched with names.",
+    "choices": [
+      {
+        "label": "Signal with Harrow's lamp",
+        "text": "You flash the Keepers' signal into the fog, three times. Something flashes back, green, from far out. Then the fog begins to move.",
+        "effects": [
+          {
+            "type": "questProgress",
+            "quest": "tw_into_the_fog"
+          },
+          {
+            "type": "takeItem",
+            "item": "tw_keepers_signal_lamp",
+            "count": 1
+          }
+        ],
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "tw_into_the_fog"
+          },
+          {
+            "type": "hasItem",
+            "item": "tw_keepers_signal_lamp"
+          }
+        ]
+      },
+      {
+        "label": "Hold the lighthouse against the fleet",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "tw_fr_lighthouse_siege"
+          }
+        ],
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "tw_the_grey_light_falls"
+          }
+        ]
+      },
+      {
+        "label": "Search for Imre's lantern",
+        "text": "Under the lamp's cradle, where only a Keeper would think to look: a small brass lantern with a name scratched on it. IMRE. It is still warm.",
+        "effects": [
+          {
+            "type": "questProgress",
+            "quest": "tw_what_the_fog_asks"
+          }
+        ],
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "tw_what_the_fog_asks"
+          }
+        ]
+      },
+      {
+        "label": "Call to Imre",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "tw_fr_imre_shade_fight"
+          }
+        ],
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "tw_the_keeper_comes_home"
+          }
+        ]
+      },
+      {
+        "label": "Rekindle the grey light",
+        "text": "The new lens goes into its frame, the Keepers' oil into the lamp, and the light catches: grey, cold and steady, cutting through the fog. All across the Reach, the dead lie down.",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "tw_grey_light_rebuilt"
+          },
+          {
+            "type": "questProgress",
+            "quest": "tw_rekindle_the_grey_light"
+          }
+        ],
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "tw_rekindle_the_grey_light"
+          },
+          {
+            "type": "hasItem",
+            "item": "tw_grey_light_lens"
+          },
+          {
+            "type": "hasItem",
+            "item": "tw_lantern_oil",
+            "count": 5
+          }
+        ]
+      },
+      {
+        "label": "Leave"
+      }
+    ]
+  },
+  {
+    "id": "tw_flagship_quarterdeck",
+    "name": "The Quarterdeck",
+    "icon": "🎩",
+    "description": "The ghost flagship's quarterdeck, where the Pale Admiral waits.",
+    "text": "The Pale Admiral stands at the rail with his hands behind his back, looking out at the fog. He doesn't turn round.",
+    "choices": [
+      {
+        "label": "Board the flagship",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "tw_fr_flagship_assault"
+          }
+        ],
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "tw_the_pale_admiral"
+          }
+        ]
+      },
+      {
+        "label": "Challenge the Pale Admiral again",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "tw_fr_pale_admiral_fight"
+          }
+        ],
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "tw_the_pale_admiral",
+            "status": "done"
+          },
+          {
+            "type": "notDoneToday",
+            "key": "tw_pale_admiral_daily"
+          }
+        ]
+      },
+      {
+        "label": "Leave him to his watch"
+      }
+    ]
+  }
+]
