@@ -4982,6 +4982,8 @@ An event's start and end notices only reach a party inside one of its `zones` (n
 The mountains north of the Kedric Valley (levels ~10–17), reached by a goat-track behind Lookout Rock once Sergeant Aldric
 gives **Into the Teeth** (after The Defence of Derrick's Mill).
 
+- **The Tithe procession** (`pk_road_tithe_procession`) meets the party on the Warring Ridges, where the Lantern Steps
+  begin: following it opens the stair (and `pk_tithe_seen`, which starts The Tithe and the Tithe convoys).
 - **Places:** the Tusk Road (and the Cairn Hut), the Warring Ridges (the Tusk Bastion, the Hush Pines, Gnawbone Scree, the
   Lantern Steps), Shieldgate Canyon and **Greyhelm Hold** (Hearth Hall, Deep Forge, Ancestor Shrine, the Deepgate), the High
   Snows (Huntmaster's Lodge, Snow-Wolf Den), the Rimeholl (Whitemane's Throne), the Shattered Glacier, the **Undercroft**
