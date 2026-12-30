@@ -265,7 +265,11 @@ to their account, so they can play from any device.
   (`{ release, date: "2026-12-29", title, body }`, numbered 1, 2, 3…, one per day; a test checks it), filled in as the
   day goes; it posts once the day is over (midnight Central time). Releases 1 and 2 (no date) posted at once. The first forum request after the deploy posts each new release in
   Game Updates as "Release N: title", by the built-in **Claude** account (Developer, 🛡️ Admin; made by migration 0004,
-  and it can't log in). `forum_releases` remembers what's posted, so each release posts exactly once.
+  and it can't log in). `forum_releases` remembers what's posted, so each release posts exactly once. Editing a posted
+  release's title or body updates its post (once per Worker instance, after a deploy).
+  **No spoilers in patch notes:** for new zones and content, give an overview of the zone or content and a quick summary
+  of the new features, not story beats, quest names, places, bosses, choices or how things are unlocked in detail.
+  Fixes say what was wrong in general terms, without naming hidden encounters, places or rewards.
   The forum works only on the playtest server (not `npm run dev`). It opens over character creation too, so a new
   account can read it before making a character.
 - **Accounts:** register, log in, log out, change password (other devices are logged out). Passwords are stored as

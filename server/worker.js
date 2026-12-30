@@ -456,14 +456,31 @@ async function forumThrottle(env, userId) {
 // Patch notes: each release in server/patch_notes.json is posted once in Game Updates by the built-in Claude account
 // (migration 0004: it can't log in). Checked on forum requests, so new notes appear the first time anyone opens the
 // forum once they're due. forum_releases remembers what has been posted. A release with a "date" ("2026-12-29", a
-// day in Central time) is that day's summary: it's filled in through the day and posted once the day is over.
+// day in Central time) is that day's summary: it's filled in through the day and posted once the day is over. Editing a
+// posted release's text updates its post (syncPostedReleases, once per Worker instance).
 const CENTRAL_OFFSET_H = 6; // Central Standard Time (UTC−6); during daylight time a day's notes post an hour late
 const releaseDue = (r, now) => !r.date || now >= Date.parse(`${r.date}T00:00:00Z`) + (24 + CENTRAL_OFFSET_H) * 3600e3;
 const PATCH_AUTHOR = 'claude@fantasyquest.invalid';
 let releasesPosted = 0; // the newest release this Worker instance knows is posted
+let releasesSynced = false; // this Worker instance has brought posted notes up to date with patch_notes.json
+async function syncPostedReleases(env, due) {
+  // Notes edited after posting (spoilers trimmed, a mistake fixed): update the posted topic's title and first post.
+  const rows = ((await env.DB.prepare('SELECT num, topic_id FROM forum_releases').all()).results ?? []);
+  const byNum = new Map(due.map((r) => [r.release, r]));
+  for (const row of rows) {
+    const r = byNum.get(row.num);
+    if (!r) continue;
+    const title = `Release ${r.release}: ${r.title}`.slice(0, FORUM_TITLE_MAX);
+    const body = String(r.body).slice(0, FORUM_BODY_MAX);
+    await env.DB.prepare('UPDATE forum_topics SET title = ? WHERE id = ? AND title != ?').bind(title, row.topic_id, title).run();
+    await env.DB.prepare('UPDATE forum_posts SET body = ? WHERE id = (SELECT MIN(id) FROM forum_posts WHERE topic_id = ?) AND body != ?').bind(body, row.topic_id, body).run();
+  }
+  releasesSynced = true;
+}
 async function publishReleases(env) {
   const due = PATCH_NOTES.filter((r) => releaseDue(r, Date.now()));
   const newest = Math.max(0, ...due.map((r) => Number(r.release) || 0));
+  if (!releasesSynced) await syncPostedReleases(env, due).catch(() => {});
   if (releasesPosted >= newest) return;
   const done = new Set(((await env.DB.prepare('SELECT num FROM forum_releases').all()).results ?? []).map((r) => r.num));
   const cat = await env.DB.prepare("SELECT id FROM forum_categories WHERE name = 'Game Updates' ORDER BY id LIMIT 1").first();
