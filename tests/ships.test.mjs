@@ -38,7 +38,7 @@ ok((db.locations.tw_open_sea.encounters ?? []).filter((r) => !r.conditions).leng
   g.state.flags.tw_captains_vouch = true;
   ok(g.buyHull('tw_sloop', 'Saucy Gull') === null, 'buys a sloop once the Captains vouch');
   const ship = g.ships()[0];
-  ok(ship?.name === 'Saucy Gull' && ship.port === 'tw_harbour' && g.state.inventory.gold === 98000, 'christened, tied up in Tidewrack Harbour, 2,000 gold paid');
+  ok(ship?.name === 'Saucy Gull' && ship.port === 'tw_harbour' && [98000, 98100].includes(g.state.inventory.gold), 'christened, tied up in Tidewrack Harbour, 2,000 gold paid (100 back from the Captain achievement)');
   ok(g.buyHull('tw_brigantine', 'X') !== null, 'no brigantine below Honored');
   ok(g.renameShip(ship.id, 'Dame Fortune') === null && g.ships()[0].name === 'Dame Fortune', 'ships can be renamed');
   const offers = g.upgradeOffers(ship.id, 0);

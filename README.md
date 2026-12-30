@@ -1878,6 +1878,20 @@ A pirate archipelago across the western sea (zone `tidewrack`, level 22, gear le
   sharkskin, red coral, seed pearls, brineweed, red anemones and 14 monster parts.
 - **Test:** `tests/tidewrack.test.mjs` plays the way in end to end.
 
+## The Tidewrack Isles — phase 6: events, achievements, talents (`content/events/tidewrack.json`, `achievements/tidewrack.json`, `talents/tidewrack.json`)
+
+- **Events:** **Storm Season** (Leaffall and Mistwane: squalls and rogue waves on the crossings, storms on Lanternfall,
+  storm wrecks on the Wrackreef), **the Coral Spawning** (Blossomrun, 3 days, after Below the Reef: the spawning and a
+  merrow feast in the Coral Throne, prices 10% off), **the Treasure Fleet** (5% a game day after the Captains' Vouch,
+  3 days, 20-day cooldown: a treasure-galleon ship fight on the crossings). The Ghost Tide and the Hymn Rises are zone
+  states (above).
+- **Achievements** (26): exploration (the run west, every isle, owning a ship, 50 crossings, a galleon, the first dive, the
+  court, the owned-ship-only places), story (each act's climax, the endings, the Sixth Throne, the rare bosses, the side
+  chains) and reputation (Honored with each faction; Champion with all three). Nine unlock **talents**: Sea Legs, Lungs
+  of the Deep, Lantern-Bearer, Pirate's Luck, Reef Hunter, Ghostwalker, Godslayer, Old Salt, Hymnbreaker.
+- **The Isaborne Docks:** after the Western Run, returning Choir cells (Lv 20–24) on the Long Pier and the deep drowned in
+  the Sea Caves (`tw_docks_choir_return`, `tw_docks_drowned_return`).
+
 ## The Tidewrack Isles — phase 5: classes, pets, companions, side chains (`content/*/tidewrack_people*.json`, `tidewrack_chains*.json`, `tidewrack_merrow.json`)
 
 - **Classes:** **Corsair** (10; Free Captains Honored; Captain Salt-Annie in the Captains' Hall; Broadside at 10),

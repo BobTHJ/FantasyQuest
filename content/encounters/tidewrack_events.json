@@ -1,0 +1,161 @@
+[
+  {
+    "id": "tw_ev_storm_wrecks",
+    "type": "story",
+    "icon": "⛈️",
+    "text": "Last night's storm threw a ship onto the reef. The salvagers are already at her, and there's plenty for everyone.",
+    "choices": [
+      {
+        "label": "Join the salvage",
+        "effects": [
+          {
+            "type": "rollLoot",
+            "table": "tw_sea_flotsam"
+          },
+          {
+            "type": "rollLoot",
+            "table": "tw_sea_flotsam"
+          },
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": [
+              5,
+              15
+            ]
+          }
+        ],
+        "tu": 1
+      },
+      {
+        "label": "Leave it to them"
+      }
+    ]
+  },
+  {
+    "id": "tw_ev_spawning_feast",
+    "type": "story",
+    "icon": "🎉",
+    "text": "A merrow feast for the spawning, in a coral hollow lit by glowing anemones: music, kelp wine and too much roe.",
+    "choices": [
+      {
+        "label": "Join the feast",
+        "text": "The merrow teach you a dance that only works underwater.",
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 0.4
+          },
+          {
+            "type": "reputation",
+            "faction": "coral_throne",
+            "amount": 40
+          },
+          {
+            "type": "giveItem",
+            "item": "tw_merrow_kelp_cake",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "label": "Watch from the edge",
+        "text": "It is very beautiful.",
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 0.1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tw_ev_treasure_galleon",
+    "type": "shipBattle",
+    "icon": "💰",
+    "text": "A fat Lowland galleon, low in the water with treasure, straggling behind her escort. Every pirate dream at once.",
+    "enemy": {
+      "name": "a treasure galleon",
+      "icon": "💰",
+      "hull": 220,
+      "guns": 4,
+      "speed": 2,
+      "boards": 0.1,
+      "board": "tw_ev_galleon_deck",
+      "sinkEffects": [
+        {
+          "type": "text",
+          "text": "She goes down with her treasure. A few chests float."
+        },
+        {
+          "type": "rollLoot",
+          "table": "tw_prize_cargo"
+        },
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": [
+            40,
+            80
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "tw_ev_galleon_deck",
+    "type": "battle",
+    "icon": "💰",
+    "text": "The galleon's marines meet the boarders at the rail.",
+    "mobTable": [
+      "tw_rival_crew"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The galleon's flag comes down. Her strongroom is yours."
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          100,
+          200
+        ]
+      },
+      {
+        "type": "rollLoot",
+        "table": "tw_prize_cargo"
+      },
+      {
+        "type": "rollLoot",
+        "table": "tw_prize_cargo"
+      },
+      {
+        "type": "reputation",
+        "faction": "free_captains",
+        "amount": 50
+      }
+    ],
+    "provoked": true
+  },
+  {
+    "id": "tw_ev_treasure_galleon_seen",
+    "type": "story",
+    "icon": "💰",
+    "text": "Far off, a line of fat Lowland galleons under guard, heading west. Venn's crew stare at them like starving men.",
+    "choices": [
+      {
+        "label": "Watch them go",
+        "text": "\"One day,\" Venn says. \"One day.\"",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      }
+    ]
+  }
+]
