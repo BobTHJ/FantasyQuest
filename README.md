@@ -985,6 +985,9 @@ any of a list counts, and **`"distinct": true`** counts each one only once (`sta
 **Quest goal `classLevel`:** `{ "type": "classLevel", "class": "warrior", "count": 2 }`: the main character has that class
 (or, without "class", any class) at that level. Worked out from the character, so training done before the quest counts.
 
+**Quest goal `factionStat`:** `{ "type": "factionStat", "faction": "necromancer", "stat": "clues", "count": 16 }`: a faction
+stat's current value reaches the count. Read live, so what the party already has counts (Deeper Into the Dark's clues).
+
 **On the screen:** each player character's card in the sidebar shows their TU (⏳ 28/30 TU; hover for when the next
 one arrives) outside battles. Character creation has **What the attributes do** (and a hover note on each attribute).
 
@@ -1305,7 +1308,7 @@ so it appears on the Reputation screen (Clues only, no reputation bar) at the fi
 - **4 clues:** the undead raid on Nestor's warehouse, the cold-skinned agitator and the poisoned Encampment well.
 - **The quests** (all from and to **Mother Brindle** at the soup kitchen, unless noted):
   1. **The Hand That Moves the Dead:** 8 clues (starts at the first).
-  2. **Deeper Into the Dark:** 8 more clues, and find the **Sealed Door** at the bottom of the Plague Pits (its path only
+  2. **Deeper Into the Dark:** 16 clues in all (the current Clues count, so clues found before taking it count), and find the **Sealed Door** at the bottom of the Plague Pits (its path only
      turns up once this quest is taken).
   3. **The Door That Will Not Open:** find **Gurrin the Hermit** in the Greenwood Forest (a path from the forest to
      **Gurrin's Hut**); turned in to Gurrin.

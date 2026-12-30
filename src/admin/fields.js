@@ -884,6 +884,8 @@ export const KIND_FIELDS = {
         { key: 'encounters', label: '…or any of these encounters', type: 'refList', kind: 'encounters', showIf: (g) => g.type === 'win' && !g.encounter,
           help: 'A win of any of them counts (leave Encounter blank).' },
         { key: 'distinct', label: 'Each counts once', type: 'bool', showIf: (g) => g.type === 'win' && g.encounters?.length, help: 'e.g. "succeed at 4 different exercises": winning the same one again doesn\'t count.' },
+        { key: 'faction', label: 'Faction', type: 'ref', kind: 'factions', showIf: (g) => g.type === 'factionStat' },
+        { key: 'stat', label: 'Stat', type: 'text', showIf: (g) => g.type === 'factionStat', help: 'The faction stat\'s id (e.g. clues). How many = the value needed; what the party already has counts.' },
         { key: 'class', label: 'Class (optional)', type: 'ref', kind: 'classes', showIf: (g) => g.type === 'classLevel', help: 'Blank = any class. How many = the class level needed. The main character\'s classes count, even ones trained before the quest.' },
         { key: 'withNpc', label: 'Only with this NPC in the party', type: 'ref', kind: 'npcs', showIf: (g) => g.type === 'encounter', help: 'Optional, e.g. the NPC you are escorting.' },
         { key: 'count', label: 'How many', type: 'number', placeholder: '1', showIf: (g) => g.type !== 'escort' },

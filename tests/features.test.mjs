@@ -247,4 +247,14 @@ for (const f of ['radiant_order', 'azure_conclave', 'gilded_chamber']) {
   ok(g.state.foods[food].opinion[g.state.player.name] === op && g.state.foods[food].times === 2, 'eating it again keeps the same opinion');
 }
 
+// ---- Deeper Into the Dark counts the clues the party already has ----
+{
+  const g = mk(); const Qm = await import('../src/engine/quests.js');
+  ((g.state.factionStats ??= {}).necromancer ??= {}).clues = { value: 12, at: Date.now() };
+  g.state.quests.necro_deeper = { status: 'active', progress: [0, 0], times: 0 };
+  ok(Qm.goalProgress(db, g.state, 'necro_deeper')[0] === 12, 'Deeper Into the Dark starts from the current clue count (12 of 16)');
+  g.state.factionStats.necromancer.clues.value = 20;
+  ok(Qm.goalProgress(db, g.state, 'necro_deeper')[0] === 16, 'and is met once the count reaches 16');
+}
+
 done();

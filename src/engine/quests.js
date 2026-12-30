@@ -48,6 +48,7 @@ import { dropFinishedQuestItems } from './questItems.js';
 import { endRun } from './dungeon.js';
 import { applyEffects, describeEffects, discover, label } from './effects.js';
 import { checkAll } from './conditions.js';
+import { statValue } from './factionStats.js';
 import { trimCharges } from './itemUse.js';
 import { dayKey, weekKey } from './time.js';
 import { weekKeyOfDayKey } from './calendar.js';
@@ -70,6 +71,9 @@ export const GOAL_TYPES = {
   win:    { label: 'Win',    refs: (g) => (g.encounters ?? [g.encounter]).map((e) => ['encounters', e]) },
   encounter: { label: 'Encounter', refs: (g) => [['encounters', g.encounter], ...(g.withNpc ? [['npcs', g.withNpc]] : [])] },
   classLevel: { label: 'Class level', refs: (g) => (g.class ? [['classes', g.class]] : []) },
+  // A faction stat's current value (factionStats.js), counted live like a gather goal, so what the party already has counts:
+  // { "type": "factionStat", "faction": "necromancer", "stat": "clues", "count": 16, "text"? }
+  factionStat: { label: 'Faction stat', refs: (g) => [['factions', g.faction]] },
   // Advanced only by a { "type": "questProgress", "quest": … } effect (e.g. a choice in an encounter). Give it a "text".
   progress: { label: 'Progress', refs: () => [] },
 };
@@ -95,7 +99,8 @@ export function goalProgress(db, state, id) {
     const blocked = quest.inOrder && out.some((n, j) => n < goalTarget(quest.goals[j]));
     const have = g.type === 'gather' ? (blocked ? 0 : carried(state, g.item))
       : g.type === 'classLevel' ? (blocked ? 0 : classLevelOf(state.player, g.class))
-        : (q.progress?.[i] ?? 0);
+        : g.type === 'factionStat' ? (blocked ? 0 : statValue(db, state, g.faction, g.stat))
+          : (q.progress?.[i] ?? 0);
     out.push(Math.min(have, goalTarget(g)));
   });
   return out;
@@ -122,6 +127,7 @@ export function describeGoal(db, goal) {
     case 'use': return `Use ${name('items', goal.item)}${goal.location ? ` at ${name('locations', goal.location)}` : ''}`;
     case 'win': return goal.encounters ? `Complete ${goal.distinct ? `${goalTarget(goal)} different ones of: ` : ''}${goal.encounters.map((e) => name('encounters', e)).join(', ')}` : `Complete ${name('encounters', goal.encounter)}`;
     case 'classLevel': return goal.class ? `Train ${name('classes', goal.class)} to level ${goalTarget(goal)}` : `Train a class${goalTarget(goal) > 1 ? ` to level ${goalTarget(goal)}` : ''}`;
+    case 'factionStat': { const st = (db.factions?.[goal.faction]?.stats ?? []).find((x) => x.id === goal.stat); return `${st?.icon ? `${st.icon} ` : ''}${st?.name ?? goal.stat}: ${goalTarget(goal)}`; }
     case 'progress': return 'Make progress';
     default: return `(unknown goal "${goal.type}")`;
   }

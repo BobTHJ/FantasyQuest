@@ -219,6 +219,7 @@ export function driveQuest(id, { attr = 400 } = {}) {
       case 'use': g.state.inventory[goal.item] = (g.state.inventory[goal.item] ?? 0) + Q.goalTarget(goal); if (goal.location) g.state.location = goal.location; g.useItem?.(goal.item); if (JSON.stringify(Q.goalProgress(db, g.state, id)) === before) Q.recordUse(db, g.state, goal.item); break;
       case 'escort': g.goTo(goal.to); Q.checkEscorts(ctx); break;
       case 'classLevel': { const c = goal.class ?? Object.keys(db.classes)[0]; ((g.state.player.classes ??= {})[c] ??= { level: 0, attributes: {} }).level = Math.max(g.state.player.classes[c].level, Q.goalTarget(goal)); Q.noteProgress(ctx); break; }
+      case 'factionStat': (((g.state.factionStats ??= {})[goal.faction] ??= {})[goal.stat] = { value: Q.goalTarget(goal), at: Date.now() }); break;
       default: return `goal ${i + 1}: unknown type ${goal.type}`;
     }
     g.state.scene = null; g.state.battle = null;

@@ -901,6 +901,7 @@ export function validate(db, { onRef = null } = {}) {
         if (g.distinct && Number(g.count ?? 1) > list.length) errors.push(`${gat}: asks for ${g.count} different encounters but lists ${list.length}`);
       }
       if (g.type === 'encounter' && !g.encounter) { errors.push(`${gat}: an encounter goal needs an "encounter"`); return; }
+      if (g.type === 'factionStat' && !(db.factions?.[g.faction]?.stats ?? []).some((x) => x.id === g.stat)) errors.push(`${gat}: a factionStat goal needs a "faction" and one of its "stat"s`);
       if (g.type === 'classLevel' && g.class && !db.classes?.[g.class]) errors.push(`${gat}: unknown class "${g.class}"`);
       if (g.type === 'progress' && !dbText().includes(`"type":"questProgress","quest":"${quest.id}"`)) warnings.push(`${gat}: a progress goal only moves with a { "type": "questProgress", "quest": "${quest.id}" } effect, and nothing has one`);
       if (g.type === 'progress' && !g.text) warnings.push(`${gat}: give a progress goal a "text" (what the player is doing)`);
