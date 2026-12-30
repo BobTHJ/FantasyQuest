@@ -9,6 +9,67 @@
     "loot": {
       "table": "tw_finds",
       "chance": 0.05
-    }
+    },
+    "states": [
+      {
+        "id": "guttering_lantern",
+        "name": "The Guttering Lantern",
+        "icon": "🕯️",
+        "description": "Lanternfall's Great Lantern gutters every night. Storms on every crossing, wreckers working the Lanternfall cliffs, and the Keepers' stores shut.",
+        "encounters": {
+          "tw_lanternfall": [
+            {
+              "id": "tw_lf_wrecker_raid",
+              "weight": 16
+            }
+          ],
+          "tw_sea_venn": [
+            {
+              "id": "tw_os_squall",
+              "weight": 8
+            }
+          ],
+          "tw_open_sea": [
+            {
+              "id": "tw_os_squall",
+              "weight": 8
+            }
+          ]
+        },
+        "descriptions": {
+          "tw_great_lantern": "A tower of white stone at the top of the highest cliff. At the top, in the lantern room, oil burns weakly in a dish where the heartstone should be, and the great lenses throw only a pale, wavering beam."
+        }
+      },
+      {
+        "id": "lantern_burns",
+        "name": "The Lantern Burns",
+        "icon": "🗼",
+        "description": "The Great Lantern burns again over Lanternfall, gold and steady. Calmer crossings, the wreckers gone to ground, the Keepers' stores open.",
+        "enterText": "Far off across the water, the Great Lantern of Lanternfall burns gold and steady again.",
+        "encounters": {
+          "tw_lanternfall": [
+            {
+              "id": "tw_lf_burning_beam",
+              "weight": 16
+            }
+          ]
+        },
+        "hideEncounters": [
+          "tw_sea_squall",
+          "tw_os_squall"
+        ]
+      }
+    ],
+    "stateRules": [
+      {
+        "state": "lantern_burns",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "tw_great_lantern_lit"
+          }
+        ]
+      }
+    ]
   }
 ]

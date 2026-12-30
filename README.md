@@ -1861,7 +1861,7 @@ A pirate archipelago across the western sea (zone `tidewrack`, level 22, gear le
   Wager, Western Run** (explorable, 33 sea encounters, 3 Explores to either end). Making port at **Tidewrack Harbour**
   finishes it; after that the berth and the Gull's Wager at the harbour sail either way for 40 gold.
 - **Act 1 begins:** **Port of No Crown** (register at the Captains' Hall) and **Asking After the Choir** (three rumours in
-  Port Tidewrack) lead into the Lanternfall storyline (phase 2).
+  Port Tidewrack) lead into the Lanternfall storyline (phase 2b, below).
 - **Places:** **Tidewrack Harbour** (Harbourmaster Doss, Old Hennet), **Port Tidewrack** (explorable, 30 always-on
   encounters), its sub-locations the **Salted Lantern** (sanctuary; Bessa Crane, Sesk, Mags Fennimore; the cellar),
   the **Captains' Hall** (Quartermaster Ysolde Brisk's Free Captains shop by standing; Captain Abel Vane) and the **Rope
@@ -1877,6 +1877,29 @@ A pirate archipelago across the western sea (zone `tidewrack`, level 22, gear le
   table with each rarity about 5× rarer than the one below, and monster drops). New materials: driftwood, sailcloth,
   sharkskin, red coral, seed pearls, brineweed, red anemones and 14 monster parts.
 - **Test:** `tests/tidewrack.test.mjs` plays the way in end to end.
+
+## The Tidewrack Isles — phase 2b: Lights in the Dark (`content/*/tidewrack_act1*.json`, `tidewrack_lanternfall`, `tidewrack_gallows`)
+
+- **Act 1** (category "Lights in the Dark"; Quartermaster Brisk, Keeper-Warden Harrow, Tobin Marsh): **The Guttering Light**
+  (carry the Captains' letter to Lanternfall; opens the skiff charters, `tw_lanternfall_open`) → **Fouled Oil** (four
+  casks of clean oil, from quest-only Lanternfall encounters) → **What the Light Holds** (the Keepers' Chronicle and the
+  Lantern's empty cradle: the five lights are seals; opens Gallows Key, `tw_gallows_open`) → **Singers on Gallows Key**
+  (4 cantors, 4 zealots) → **The Tidecantor** (a path to **the Choir's Grotto**; boss Lv 26, repeatable daily from the
+  grotto pool) → **Light the Great Lantern** (deliver the heartstone; `tw_great_lantern_lit`). Act 2 opens with **The
+  Captains' Vouch** (`tw_captains_vouch`: ship purchases at Hale's Shipyard).
+- **Zone states:** `guttering_lantern` (default: squalls on every crossing, wrecker raids on Lanternfall, the Keepers'
+  stores shut) and `lantern_burns` (state rule on `tw_great_lantern_lit`: no squalls, the Lantern's beam, Brannoc's shop).
+- **The Lantern Keepers** (`lantern_keepers`): Keeper Brannoc's shop by standing (ward scrolls, oil, Keeper's Vigil gear,
+  the epic Beacon Staff at Close Ally), the Beacon House (sanctuary).
+- **Places:** Lanternfall Harbour and Gallows Harbour (ports, skiff charters 15–20 gold, 2 TU), **Lanternfall** (30
+  always-on) with the Beacon House, the Great Lantern, the Gull Rookery and the Wreckers' Cove; **Gallows Key** (30
+  always-on) with the Black Market (Marisol the Fence, Hask the Bounty Broker, Tobin Marsh), the Mutineers' Camp, the
+  Slaver Hulk and the Choir's Grotto. Tidewrack Harbour gets the Charter Skiffs.
+- **Monsters:** families The Choir Cells, Cliff Beasts and Gallows Outlaws (18 monsters, Lv 19–26), 16 mob tables.
+- **One-off quests:** Oil for the Lantern (weekly), Wreckers' Lights, Feathers for the Fletcher, Wanted: Red Hessa (kill or
+  spare her: `tw_hessa_spared` for her later companion arc), The Black Market Ledger (Free Captains Friendly), The
+  Slaver's Hold, Mutiny on the Gannet (side with the crew or the captain).
+- **Gear:** 28 more pieces (62 in the zone so far), levels 5–7.
 
 ## Ships, Sailing and errand mishaps — Tidewrack phase 2a (`src/engine/ships.js`, `src/engine/mishaps.js`)
 
