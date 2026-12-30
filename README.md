@@ -1878,6 +1878,17 @@ A pirate archipelago across the western sea (zone `tidewrack`, level 22, gear le
   sharkskin, red coral, seed pearls, brineweed, red anemones and 14 monster parts.
 - **Test:** `tests/tidewrack.test.mjs` plays the way in end to end.
 
+## The Tidewrack Isles — crafting and the gear spread (`content/items/tidewrack_crafting*.json`)
+
+- **150 zone gear pieces** at gear levels 5–7: common 26%, uncommon 28%, rare 29%, epic 14%, legendary 3% (eleven boss
+  pieces were moved from epic to rare). Sources: **47 crafting patterns (31%)**, shops 26%, the zone finds 27%, quests and
+  drops 39% (some overlap). 26 new craftable pieces from the zone's materials (sharkskin, sailcloth, driftwood, salvaged
+  iron, crab chitin, coral, kelp silk, wyvern hide, ghostwood, sahuagin scale and the monster parts).
+- **Patterns** (levels 5 / 6 / 7 by rarity) are sold by Cutler Vey (blacksmithing, leatherworking), Mother Brack
+  (tailoring, jewelcrafting) and Old Hennet (carpentry); rare ones need Free Captains Friendly, except the Keeper's Vigil
+  Coat (Brannoc, Keepers Honored) and the merrow patterns (Lir, Coral Throne Honored). They also drop from the zone finds
+  (`tw_finds_patterns`, each rarity 5× rarer) and are in the global `patterns_common/uncommon/rare` tables.
+
 ## The Tidewrack Isles — phase 6: events, achievements, talents (`content/events/tidewrack.json`, `achievements/tidewrack.json`, `talents/tidewrack.json`)
 
 - **Events:** **Storm Season** (Leaffall and Mistwane: squalls and rogue waves on the crossings, storms on Lanternfall,
