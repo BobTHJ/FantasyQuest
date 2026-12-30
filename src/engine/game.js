@@ -51,7 +51,7 @@ import { creatureSheet, DEFEAT_HP_FRACTION, derive, xpForLevel } from './combat/
 import { gainXp } from './combat/experience.js';
 import { companionBehaviorsOf } from './combat/behaviors.js';
 import { GENDERS, newPlayer, regenerate } from './combat/player.js';
-import { isFood, recordMeal, opinionLine } from './foods.js';
+import { isFood, eatMeal, palateOf } from './foods.js';
 import { fillStranger, rollStranger } from './strangers.js';
 import { ripeBlocker, ripeInfo, useRipe } from './ripening.js';
 import { checkAchievements } from './achievements.js';
@@ -1223,9 +1223,8 @@ export function createGame(db, initialState, { onChange } = {}) {
       ctx.healingBy = Number(derive(playerSheet(db, leaderOf(state))).healing ?? 0);
       try { asPc(target, () => onPlayer((me, battle) => applyUseEffects(ctx, battle, me, null, item.use.effects), target)); } finally { delete ctx.healingBy; }
     }
-    if (isFood(item)) { // the Archive's Foods, and the eater's opinion of it the first time
-      const op = recordMeal(state, itemId, target);
-      if (op) ctx.log(opinionLine(target.name, item.name ?? itemId, op), 'reward', { kind: 'items', id: itemId });
+    if (isFood(item) && !reviving) { // the eater's palate (foods.js): opinion, taste, variety, milestones, and their buffs
+      eatMeal(ctx, itemId, target, null, (fx) => asPc(target, () => onPlayer((me, battle) => applyUseEffects(ctx, battle, me, null, fx), target)));
     }
     useRipe(db, state, itemId);
     recordUse(db, state, itemId);
@@ -1621,6 +1620,8 @@ export function createGame(db, initialState, { onChange } = {}) {
       delete state.quests.ezroth_apprentice_homeward;
     }
     replaceOldItems();
+    // Food opinions moved onto each character (pc.palate, foods.js): build it from the party's record of meals.
+    if (state.foods) for (const pc of [state.player, ...Object.values(state.companions ?? {})]) if (pc && !pc.palate && Object.values(state.foods).some((f) => f.by?.[pc.name])) palateOf(state, pc);
     migrateNecromancer();
     migrateBrine();
     // Felling moved from Greenwood Village to the Greenwood Logging Company.

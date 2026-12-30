@@ -181,6 +181,22 @@ export const ACH_GOAL_TYPES = {
     have: (db, s, g) => (g.food ? Number(s.foods?.[g.food]?.times ?? 0) : Object.values(s.foods ?? {}).filter((f) => (f.times ?? 0) > 0).length),
     text: (db, g) => (g.food ? `Eat ${nm(db, 'items', g.food)}${n(g.count) > 1 ? ` ${n(g.count)} times` : ''}` : `Eat ${n(g.count)} different foods`),
   },
+  // Palates (foods.js): the best character's count.
+  palate: {
+    label: 'Foods tasted (one character)', refs: () => [], need: (g) => n(g.count),
+    have: (db, s) => max(pcsOf(s).map((pc) => Object.values(pc.palate?.foods ?? {}).filter((f) => f.times > 0).length)),
+    text: (db, g) => `A character tastes ${n(g.count)} different foods`,
+  },
+  favoriteFoods: {
+    label: 'Favorite foods (one character)', refs: () => [], need: (g) => n(g.count),
+    have: (db, s) => max(pcsOf(s).map((pc) => Object.values(pc.palate?.foods ?? {}).filter((f) => f.opinion === 'favorite').length)),
+    text: (db, g) => `A character has ${n(g.count)} favorite foods`,
+  },
+  acquiredTaste: {
+    label: 'Acquired tastes', refs: () => [], need: (g) => n(g.count),
+    have: (db, s) => max(pcsOf(s).map((pc) => Number(pc.palate?.acquired ?? 0))),
+    text: (db, g) => `A character acquires a taste for a food${n(g.count) > 1 ? ` ${n(g.count)} times` : ''}`,
+  },
   pets: {
     label: 'Pets', refs: () => [], need: (g) => n(g.count), have: (db, s) => Object.keys(s.pets ?? {}).length,
     text: (db, g) => `Own ${n(g.count)} pet${n(g.count) > 1 ? 's' : ''}`,

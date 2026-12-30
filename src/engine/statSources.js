@@ -5,6 +5,7 @@
 // (race or creature), class training points and ability bonuses, race bonuses, equipped gear, and active buffs
 // (stored, class, gear-granted, Disorganized…). Derived stats also get a line for the part that comes from attributes.
 
+import { palateBonuses } from './foods.js';
 import { derive, creatureSheet, attributesOf, rankOf, ATTRIBUTES, WIS_MAGIC_RESIST } from './combat/rules.js';
 import { activeBuffs, playerSheet } from './gear.js';
 import { timesReceived } from './classes.js';
@@ -44,6 +45,7 @@ export function bonusSources(db, who) {
   for (const { tier, label } of activeSetTiers(db, who)) if (tier.bonuses) out.push({ label: `${label} set`, bonuses: tier.bonuses, times: 1 });
   for (const b of who?.ownerBonuses ?? []) out.push({ label: b.label, bonuses: b.bonuses, times: b.times });
   for (const t of memberTalents(db, who)) if (t.bonuses) out.push({ label: `${t.name ?? t.id} (talent)`, bonuses: t.bonuses, times: 1 });
+  for (const m of palateBonuses(who)) out.push({ label: m.label, bonuses: m.bonuses, times: 1 });
   for (const { star, rank } of memberFeats(db, who)) if (star.bonuses) out.push({ label: `${star.name ?? star.id}${rank > 1 ? ` ${rank}` : ''} (feat)`, bonuses: star.bonuses, times: rank });
   for (const b of activeBuffs(db, who)) {
     const def = db.buffs?.[b.id];

@@ -23,7 +23,7 @@ import { itemSetOf, setPieces, setPieceSlots, setTiers, wornSets } from '../engi
 import { BUFF_KINDS, buffKind, describeBonuses, describeDuration, stackLimitOf } from '../engine/buffs.js';
 import { isSellOnly } from '../engine/shop.js';
 import { bonusSummary, fits, heldTwoHanded, ITEM_TYPES, itemType, slotLayout, slotTypeName } from '../engine/gear.js';
-import { isFood, foodOpinions, FOOD_OPINIONS } from '../engine/foods.js';
+import { isFood, foodOpinions, FOOD_OPINIONS, FLAVORS, PALATE_MILESTONES, VARIETY, RECENT, palateOf, palateMilestones, varietyOf, foodInfo, mealSuggestions } from '../engine/foods.js';
 import { itemQuests } from '../engine/questItems.js';
 import { describeAttuned, describeProc } from '../engine/combat/procs.js';
 import { formatWait } from '../engine/time.js';
@@ -256,27 +256,8 @@ const ARCHIVE_TABS = [
         pcLevels(who, 'No one in the party knows this skill yet.'));
     },
   },
-  {
-    id: 'foods', label: '🍽️ Foods', empty: 'Nothing eaten yet.',
-    // Everything a party member has eaten (food items, and meals like a village feast). See foods.js.
-    ids: (g) => Object.keys(g.state.foods ?? {}).sort((a, b) => foodName(g, a).localeCompare(foodName(g, b))),
-    row: (g, id, edit) => {
-      const f = g.state.foods[id];
-      const by = Object.entries(f.by ?? {}).map(([name, n]) => `${name}${n > 1 ? ` ×${n}` : ''}`).join(', ');
-      const stat = el('div', {}, el('div', { class: 'archive-stat' }, `🍴 Eaten ${f.times} time${f.times === 1 ? '' : 's'}${by ? ` · by ${by}` : ''}`),
-        Object.keys(f.opinion ?? {}).length ? el('div', { class: 'archive-stat' }, Object.entries(f.opinion).map(([name, op]) => `${name} ${FOOD_OPINIONS[op]?.icon ?? ''} ${FOOD_OPINIONS[op]?.label ?? op}`).join(' · ')) : null);
-      if (g.db.items?.[id]) return entryRow(g, 'items', id, edit, null, stat);
-      return sitem(el('li', {},
-        el('span', { class: 'icon' }, el('span', { class: 'glyph', 'aria-hidden': 'true' }, f.icon ?? '🍽️')),
-        el('div', { class: 'grow' },
-          el('div', { class: 'entry-name' }, f.name ?? id),
-          f.description && el('div', { class: 'entry-desc' }, f.description),
-          stat)));
-    },
-  },
 ];
 
-const foodName = (g, id) => g.db.items?.[id]?.name ?? g.state.foods?.[id]?.name ?? id;
 
 /** "Ash: level 5 · Brenna: level 2" for the Archive's Classes and Skills. who: [[name, level]] */
 function pcLevels(who, emptyText) {
@@ -1934,10 +1915,98 @@ const PC_TABS = [
   { id: 'skills', label: '📘 Skills', pcOnly: true, render: (g, edit, view) => skillsTab(g, edit, view) },
   { id: 'feats', label: '🌟 Feats', pcOnly: true, render: (g, edit) => featsTab(g, edit) },
   { id: 'behaviors', label: '🧠 Behaviors', render: (g, edit, view) => behaviorsTab(g, view?.pc ?? 'p') },
+  { id: 'foods', label: '🍽️ Foods', pcOnly: true, when: (p) => Object.keys(p.palate?.foods ?? {}).length > 0, render: (g) => foodsTab(g) },
   { id: 'deck', label: '🃏 Deck', render: (g, edit) => (Object.keys(g.deckInfo().available).length
     ? deckEditor(g, edit)
     : el('p', { class: 'muted' }, g.pc.isPet ? 'No special actions. A pet gets cards from its nature and its gear.' : 'No special actions yet. Classes and gear add cards to the deck.')) },
 ];
+
+/**
+ * Foods tab (foods.js): this character's palate. Bars for foods tasted (with the next milestone and its reward) and for
+ * the variety of their last meals, the best thing in the pack to eat next, and every food they've eaten with their
+ * opinion of it; Eat buttons eat from the pack directly.
+ */
+function foodsTab(game) {
+  const { db, state } = game;
+  const pc = game.pc;
+  const pal = palateOf(state, pc);
+  const { tasted, reached, next } = palateMilestones(pc);
+  const meals = Object.values(pal.foods).reduce((n, f) => n + (f.times ?? 0), 0);
+  const v = varietyOf(pc);
+  const inBattle = Boolean(state.battle);
+  const eatBtn = (id, label = 'Eat') => {
+    const have = state.inventory?.[id] ?? 0;
+    if (!have || !db.items?.[id]?.use) return null;
+    return el('button', { class: 'small primary', disabled: inBattle, title: inBattle ? 'In a battle, eat from the battle\'s item menu.' : `${have} in the pack`,
+      onclick: () => stayOrStory(game, () => game.useItem(id, game.pcKey)) }, `${label}${have > 1 ? ` (${have})` : ''}`);
+  };
+  const bar = (value, max, cls, label) => el('div', { class: `food-bar ${cls}`, role: 'meter', 'aria-label': label, 'aria-valuenow': value, 'aria-valuemin': 0, 'aria-valuemax': max },
+    el('div', { class: 'fill', style: `width: ${max ? Math.max(0, Math.min(100, Math.round((100 * value) / max))) : 0}%` }));
+  const prevCount = reached.length ? reached[reached.length - 1].count : 0;
+  const opBadge = (op) => (op ? el('span', { class: `food-op food-op-${op}` }, `${FOOD_OPINIONS[op].icon} ${FOOD_OPINIONS[op].label}`) : el('span', { class: 'muted' }, 'No opinion yet'));
+  const flavorIcons = (fl) => (fl ?? []).map((f) => FLAVORS[f]?.icon).filter(Boolean).join('');
+  const lean = db.races?.[pc.race]?.foodLeanings;
+  const leanText = lean && (lean.likes?.length || lean.dislikes?.length)
+    ? `${db.races[pc.race].name} tastes: ${[lean.likes?.length && `likely to enjoy ${lean.likes.map((f) => `${FLAVORS[f].icon} ${FLAVORS[f].label.toLowerCase()}`).join(', ')}`, lean.dislikes?.length && `less keen on ${lean.dislikes.map((f) => `${FLAVORS[f].icon} ${FLAVORS[f].label.toLowerCase()}`).join(', ')}`].filter(Boolean).join('; ')}.`
+    : null;
+
+  // The palate: foods tasted, the next milestone and its reward.
+  const palate = el('section', { class: 'food-card' },
+    el('h3', {}, '🍽️ Palate'),
+    el('div', { class: 'food-stat' }, el('b', {}, `${tasted}`), ` different food${tasted === 1 ? '' : 's'} tasted · ${meals} meal${meals === 1 ? '' : 's'} eaten`),
+    next ? [bar(tasted - prevCount, next.count - prevCount, 'milestone', `Next milestone: ${tasted} of ${next.count} foods`),
+      el('div', { class: 'small-text' }, `Next milestone at ${next.count} foods (${next.count - tasted} to go): `, el('b', {}, next.name), ` · ${next.text} for good.`)]
+      : el('div', { class: 'small-text' }, '👑 Every food milestone reached.'),
+    reached.length > 0 && el('div', { class: 'food-milestones small-text' }, 'Reached: ',
+      reached.map((m, i) => [i ? ' · ' : '', el('span', { class: 'food-ms', title: `${m.count} foods` }, `${m.name} (${m.text})`)])),
+    leanText && el('div', { class: 'small-text muted' }, leanText));
+
+  // Variety of the last meals.
+  const status = v.status === 'varied' ? el('span', { class: 'food-op food-op-liked' }, '🥗 Varied Diet')
+    : v.status === 'monotonous' ? el('span', { class: 'food-op food-op-hated' }, '🥣 Monotonous Diet') : el('span', { class: 'muted' }, 'Ordinary diet');
+  const variety = el('section', { class: 'food-card' },
+    el('h3', {}, '🥗 Variety ', status),
+    bar(v.distinct, RECENT, `variety ${v.status ?? ''}`, `${v.distinct} different foods in the last ${v.meals} meals`),
+    el('div', { class: 'small-text' }, `${v.distinct} different food${v.distinct === 1 ? '' : 's'} in the last ${v.meals} meal${v.meals === 1 ? '' : 's'} (of ${RECENT} tracked).`),
+    el('div', { class: 'small-text muted' }, `${VARIETY.high}+ different in the last ${RECENT} (from ${VARIETY.highMeals} meals): Varied Diet, +1 to every attribute and +4 Max HP. ${VARIETY.low} or fewer (from ${VARIETY.lowMeals} meals): Monotonous Diet, −1 to every attribute and −4 Max HP. Eating one food 3 times in 5 meals may sour ${pc.name} on it; every 10th serving may win ${pc.name} over.`),
+    pal.recent?.length > 0 && el('div', { class: 'small-text food-recent' }, 'Last meals: ', pal.recent.map((id) => foodInfo(db, state, id).name).join(' → ')));
+
+  // The best thing in the pack to eat next.
+  const sugg = mealSuggestions(db, state, pc);
+  const best = sugg[0];
+  const suggest = el('section', { class: 'food-card food-suggest' },
+    el('h3', {}, '⭐ Best next meal'),
+    best && best.score > -100 ? el('div', { class: 'food-row' },
+      icon(db, { kind: 'items', id: best.id }),
+      el('div', { class: 'grow' }, el('div', { class: 'entry-name' }, db.items[best.id].name ?? best.id), el('div', { class: 'small-text muted' }, best.why)),
+      eatBtn(best.id))
+      : el('p', { class: 'muted small-text' }, sugg.length ? 'Only foods this character hates are in the pack.' : 'No food in the pack. Buy some, cook some, or find some.'),
+    sugg.length > 1 && el('details', { class: 'food-more' }, el('summary', {}, `Other food in the pack (${sugg.length - 1})`),
+      el('ul', { class: 'food-list' }, sugg.slice(1).map((x) => {
+        const f = pal.foods[x.id];
+        return el('li', { class: 'food-row' }, icon(db, { kind: 'items', id: x.id }),
+          el('div', { class: 'grow' }, el('div', { class: 'entry-name' }, db.items[x.id].name ?? x.id, ' ', f?.times ? opBadge(f.opinion) : el('span', { class: 'muted small-text' }, '✨ untried')), el('div', { class: 'small-text muted' }, x.why)),
+          eatBtn(x.id));
+      }))));
+
+  // Everything eaten, favorites first.
+  const rank = (op) => (op ? FOOD_OPINIONS[op].rank : -1);
+  const ids = Object.keys(pal.foods).filter((id) => pal.foods[id].times > 0)
+    .sort((a, b) => rank(pal.foods[b].opinion) - rank(pal.foods[a].opinion) || foodInfo(db, state, a).name.localeCompare(foodInfo(db, state, b).name));
+  const list = el('section', { class: 'food-card' },
+    el('h3', {}, `📜 Eaten (${ids.length})`),
+    el('ul', { class: 'food-list' }, ids.map((id) => {
+      const f = pal.foods[id];
+      const info = foodInfo(db, state, id);
+      return sitem(el('li', { class: 'food-row' },
+        info.item ? icon(db, { kind: 'items', id }) : el('span', { class: 'icon' }, el('span', { class: 'glyph', 'aria-hidden': 'true' }, info.icon)),
+        el('div', { class: 'grow' },
+          el('div', { class: 'entry-name' }, info.name, ' ', opBadge(f.opinion)),
+          el('div', { class: 'small-text muted' }, `Eaten ${f.times} time${f.times === 1 ? '' : 's'}${flavorIcons(info.flavors) ? ` · ${flavorIcons(info.flavors)}` : ''}${info.item ? '' : ' · a meal'}`)),
+        eatBtn(id)));
+    })));
+  return el('div', { class: 'sheet foods-tab' }, palate, variety, suggest, list);
+}
 
 /**
  * Behaviors tab: the ranked list this character follows on ▶ Auto-battle (combat/behaviors.js). Each row: the behavior,
@@ -2021,7 +2090,7 @@ function characterView(gameIn, view, edit, setTab, close, switchTo) {
   const game = gameIn.as(view.pc ?? 'p');
   const p = game.pc;
   if (!p) return el('section', { class: 'panel-view' }, el('p', {}, 'They are no longer with the party.'), el('button', { onclick: close }, 'Close'));
-  const tabs = PC_TABS.filter((t) => !(t.pcOnly && p.isPet));
+  const tabs = PC_TABS.filter((t) => !(t.pcOnly && p.isPet) && (!t.when || t.when(p)));
   const tab = tabs.find((t) => t.id === view.tab) ?? tabs[0];
   const members = [...gameIn.partyPcs(), ...gameIn.partyCompanions(), ...gameIn.pets().filter((pet) => gameIn.partyPcs().some((pc) => gameIn.petIdsOf(pc).includes(pet.id)))];
   const locked = gameIn.companionLock(p);

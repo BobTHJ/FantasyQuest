@@ -22,6 +22,7 @@ import { monsterList } from './encounters.js';
 import { DIFFICULTIES } from './storyChallenge.js';
 import { HOOK_EVENTS } from './hooks.js';
 import { GOAL_TYPES, TIME_UNITS, turnInNpcs } from './quests.js';
+import { FLAVORS } from './foods.js';
 import { ACH_CATEGORIES, ACH_DIFFICULTIES, ACH_GOAL_TYPES } from './achievements.js';
 import { THEMES } from './talents.js';
 import { objectQuestPool } from './roomObjects.js';
@@ -644,6 +645,16 @@ export function validate(db, { onRef = null } = {}) {
     }
   }
   for (const r of Object.values(db.races ?? {})) if (r.genderless !== undefined && typeof r.genderless !== 'boolean') errors.push(`${where(r)}: "genderless" should be true or false`);
+  // Food flavors (foods.js): on food items, eatFood meals and races' food leanings.
+  const badFlavors = (list) => (Array.isArray(list) ? list : [list]).filter((f) => !FLAVORS[f]);
+  for (const i of Object.values(db.items ?? {})) if (i.flavors) { const bad = badFlavors(i.flavors); if (bad.length) errors.push(`${where(i)}: unknown flavor(s) ${bad.join(', ')} (use: ${Object.keys(FLAVORS).join(', ')})`); }
+  for (const r of Object.values(db.races ?? {})) for (const k of ['likes', 'dislikes']) { const bad = badFlavors(r.foodLeanings?.[k] ?? []); if (bad.length) errors.push(`${where(r)}: foodLeanings.${k} has unknown flavor(s) ${bad.join(', ')}`); }
+  for (const kind of ['encounters', 'objects', 'npcs', 'quests', 'items']) for (const x of Object.values(db[kind] ?? {})) {
+    const walk = (n) => { if (Array.isArray(n)) { n.forEach(walk); return; } if (!n || typeof n !== 'object') return;
+      if (n.type === 'eatFood') { if (!n.food) errors.push(`${where(x)}: an eatFood effect needs a "food" id`); const bad = badFlavors(n.flavors ?? []); if (bad.length) errors.push(`${where(x)}: eatFood ${n.food} has unknown flavor(s) ${bad.join(', ')}`); if (!db.items?.[n.food] && !n.name) warnings.push(`${where(x)}: eatFood ${n.food} needs a "name"`); }
+      for (const v of Object.values(n)) if (v && typeof v === 'object') walk(v); };
+    walk(x);
+  }
   if (Object.keys(db.races ?? {}).length && !Object.values(db.races).some((r) => r.playable)) warnings.push('races: none is "playable", so new characters skip choosing a race');
 
   // ---- Party: companions, pets, body types, taverns (see party.js) ----

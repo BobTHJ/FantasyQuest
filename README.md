@@ -3835,17 +3835,38 @@ The code is in `src/engine/shop.js`.
   characters and pets can use, plus any card seen played in battle, with how many times the party has used each in battle),
   **Classes** (classes your party has trained, plus those offered by trainers you've met, with each character's level in it),
   **Stances** (stances your characters know, plus any seen in battle, foes' included, with their bonuses and rules),
-  **Skills** (skills discovered or known, with each character's level) and **Foods** (everything a party member has eaten,
-  how often and by whom).
+  **Skills** (skills discovered or known, with each character's level). (What each character has eaten is on their
+  character sheet's **🍽️ Foods** tab: see Foods below.)
   Counts start when this was added (state `kills`, `explored`, `cardUses`, `foods`); visits were already counted.
-- **Foods:** an item with the `food` tag is a food (Hunter's Stew): eating it adds it to the Archive. Meals that aren't items use
-  the effect `{ "type": "eatFood", "food": "village_feast", "name": "Village Feast", "icon": "🍲", "description": "…", "party": true }`
-  (`party`: everyone in the party eats). The village feast uses it, along with `{ "type": "addBuff", "buff": "well_fed", "party": true }`:
-  `"party": true` on addBuff gives the buff to every living character in the party.
-- **Food opinions** (`foods.js`): the first time a character eats a food (item or meal), they roll an opinion of it:
-  🤢 Hated 10%, 😐 Indifferent 40%, 🙂 Liked 30%, 😍 Favorite 20% (logged, e.g. "Ash loves the Honey Cake: a new favorite!").
-  Kept in `state.foods[id].opinion` by character name; meals eaten before this get an opinion the next time they're eaten.
-  A food item's tooltip and details show who in the party has eaten it and what they think of it; the Archive's Foods tab too.
+- **Foods** (`foods.js`): an item with the `food` tag is a food (Hunter's Stew), and names its **flavors**
+  (`"flavors": ["fish", "bread"]`: meat, fish, bread, sweet, greens, dairy, fungus, spicy, ale, drink). Meals that aren't
+  items use the effect `{ "type": "eatFood", "food": "village_feast", "name": "Village Feast", "icon": "🍲", "description": "…",
+  "flavors": ["meat", "bread"], "party": true }` (`party`: everyone in the party eats; `"opinion": "hated"` makes everyone
+  feel the same about it, like Barrow Dust; `food` may also be a food item's id, like the Greyhelm Stout at the Hold's
+  drinking contest). About 40 meals and drinks in encounters and room objects use it (feasts, shared pots, taverns,
+  toasts); water and potion-like drinks don't count.
+  - **Opinions:** a character's first taste rolls 🤢 Hated 10%, 😐 Indifferent 40%, 🙂 Liked 30%, 😍 Favorite 20%, tilted
+    by their race's `"foodLeanings": { "likes": [flavors], "dislikes": [flavors] }` (a liked flavor: Favorite +10,
+    Liked +5, Indifferent −10, Hated −5; a disliked one: Hated +15, Liked −5, Favorite −10). Dwarves lean to ale and meat
+    and away from greens; elves to greens and sweets; lizardfolk to fish and meat; and so on (races/*.json).
+  - **Favorite** → 😍 Comfort Food (+3 to every attribute, 1 hour); **Hated** → 🤢 Queasy (−3, 1 hour, can't be resisted).
+  - **Acquired taste:** every 10th serving of a food, 50% chance the opinion goes up a step. **Monotony:** a food that is 3
+    or more of the last 5 meals has a 25% chance to drop a step each time it's eaten.
+  - **Variety** (the last 10 meals): 7+ different (from 8 meals) = 🥗 Varied Diet (+1 every attribute, +4 Max HP);
+    3 or fewer (from 6 meals) = 🥣 Monotonous Diet (−1, −4 Max HP). Each lasts a game day (240 min) from the last meal.
+  - **Milestones** (different foods tasted, permanent, in `gear.js` and the stat breakdowns): 5 Curious Palate +3 Max HP ·
+    10 Adventurous Eater +1 CON · 20 Seasoned Palate +1 WIS · 30 Hearty Stomach +5 Max HP · 45 Well-Travelled Tongue
+    +1 STR +1 DEX · 60 Epicure +1 CHA +1 INT · 80 Master of the Table +1 every attribute.
+  - Save data: `pc.palate = { foods: { id: { times, opinion } }, recent: [ids], acquired }` per character, plus the
+    party's record `state.foods` (achievements). Older saves' opinions (kept by name in `state.foods`) move onto each
+    character on load.
+  - **🍽️ Foods tab** on the character sheet (characters, not pets), from their first meal, with a tutorial tip: a palate
+    bar with the next milestone and its reward, the variety bar, the best next meal from the pack (`mealSuggestions`:
+    an untried food or a favorite not eaten lately first, hated ones last), and every food eaten with the opinion;
+    Eat buttons eat from the pack. A food item's tooltip shows who in the party has eaten it and their opinion.
+  - **Achievements** (`achievements/foods.json`, goals `palate`, `favoriteFoods`, `acquiredTaste`): Something to Look
+    Forward To, Seasoned Palate, An Acquired Taste, Comfort Cooking, Well-Travelled Tongue, Epicure (title) and Master of
+    the Table (title).
 - The **☰ Menu** holds the rest: 👥 Party and 🐾 Pets (once you have them), admin tools, and New game.
 
 ## Folder layout

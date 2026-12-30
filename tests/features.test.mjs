@@ -237,14 +237,62 @@ for (const f of ['radiant_order', 'azure_conclave', 'gilded_chamber']) {
   }
 }
 
-// ---- Food opinions: rolled on a character's first taste of each food ----
+// ---- Food: each character's palate (foods.js) ----
 {
-  const g = mk(); const food = Object.values(db.items).find((i) => (i.tags ?? []).includes('food') && i.use)?.id;
+  const F = await import('../src/engine/foods.js');
+  const { derive } = await import('../src/engine/combat/rules.js').catch(() => ({}));
+  const foods = Object.values(db.items).filter((i) => (i.tags ?? []).includes('food') && i.use).map((i) => i.id);
+  ok(Object.values(db.items).filter((i) => (i.tags ?? []).includes('food')).every((i) => Array.isArray(i.flavors)), 'every food item names its flavors');
+  const g = mk(); const pc = g.state.player; const food = foods[0];
   g.state.inventory[food] = 2; g.useItem(food);
-  const op = g.state.foods?.[food]?.opinion?.[g.state.player.name];
+  const op = pc.palate?.foods?.[food]?.opinion;
   ok(['hated', 'indifferent', 'liked', 'favorite'].includes(op), `eating ${food} the first time forms an opinion (${op})`);
   g.useItem(food);
-  ok(g.state.foods[food].opinion[g.state.player.name] === op && g.state.foods[food].times === 2, 'eating it again keeps the same opinion');
+  ok(pc.palate.foods[food].times === 2 && g.state.foods[food].times === 2, 'the character and the party both count the meal');
+  ok(F.foodOpinions(g.state, food)[0]?.[1] === pc.palate.foods[food].opinion, 'the tooltip reads the character\'s opinion');
+  // Favorite → Comfort Food; hated → Queasy.
+  const h = mk(); const p2 = h.state.player; const a = foods[1], b = foods[2];
+  F.palateOf(h.state, p2).foods[a] = { times: 1, opinion: 'favorite' }; p2.palate.foods[b] = { times: 1, opinion: 'hated' };
+  h.state.inventory[a] = 1; h.useItem(a);
+  ok(p2.buffs.some((x) => x.id === 'comfort_food'), 'a favorite gives Comfort Food');
+  h.state.inventory[b] = 1; h.useItem(b);
+  ok(p2.buffs.some((x) => x.id === 'queasy') && !p2.buffs.some((x) => x.id === 'comfort_food'), 'a hated food gives Queasy (and ends Comfort Food)');
+  // Variety: ten different foods → Varied Diet; the same food over and over → Monotonous Diet.
+  const v = mk(); const p3 = v.state.player;
+  for (const f of foods.slice(3, 13)) { v.state.inventory[f] = 1; v.useItem(f); }
+  ok(F.varietyOf(p3).status === 'varied' && p3.buffs.some((x) => x.id === 'varied_diet'), 'ten different meals: Varied Diet');
+  for (let k = 0; k < 8; k++) { v.state.inventory[foods[3]] = 1; v.useItem(foods[3]); }
+  ok(F.varietyOf(p3).status === 'monotonous' && p3.buffs.some((x) => x.id === 'monotonous_diet') && !p3.buffs.some((x) => x.id === 'varied_diet'), 'the same food again and again: Monotonous Diet');
+  // Monotony and acquired taste.
+  const pal = { foods: { x: { times: 9, opinion: 'liked' } }, recent: ['x', 'x', 'y', 'z'], acquired: 0 };
+  const eater = { name: 'T', palate: pal };
+  F.eatMeal({ db, state: { foods: {} } }, 'x', eater, { name: 'X' }, () => {}, () => 0.1);
+  ok(pal.foods.x.opinion === 'indifferent', 'three of the last five meals: the food may sour (a step down)');
+  const pal2 = { foods: { x: { times: 9, opinion: 'liked' } }, recent: ['a', 'b', 'c', 'd'], acquired: 0 };
+  F.eatMeal({ db, state: { foods: {} } }, 'x', { name: 'U', palate: pal2 }, { name: 'X' }, () => {}, () => 0.1);
+  ok(pal2.foods.x.opinion === 'favorite' && pal2.acquired === 1, 'the 10th serving may win them over (a step up)');
+  // Racial leanings tilt the odds.
+  const wd = F.opinionWeights(db, { race: 'dwarf' }, ['ale']), wh = F.opinionWeights(db, { race: 'human' }, ['ale']);
+  ok(wd.favorite > wh.favorite && wd.hated < wh.hated, 'a dwarf is likelier to love ale than a human');
+  ok(F.opinionWeights(db, { race: 'dwarf' }, ['greens']).hated > wh.hated, 'and likelier to hate greens');
+  // Milestones: permanent bonuses for different foods tasted.
+  const m = mk(); const p4 = m.state.player; const before = derive ? derive(m.playerSheet()).maxHp : null;
+  F.palateOf(m.state, p4); for (const f of foods.slice(0, 10)) p4.palate.foods[f] = { times: 1, opinion: 'indifferent' };
+  ok(F.palateMilestones(p4).reached.length === 2 && F.palateBonuses(p4).length === 2, 'ten foods: two milestones reached');
+  if (derive) ok(derive(m.playerSheet()).maxHp > before, `milestones raise Max HP (${before} → ${derive(m.playerSheet()).maxHp})`);
+  // Meals that aren't items, for the whole party; a forced opinion.
+  const e = mk(); const ctx = { db, state: e.state, log() {} };
+  const { applyEffects } = await import('../src/engine/effects.js');
+  applyEffects(ctx, [{ type: 'eatFood', food: 'barrow_dust', name: 'Barrow Dust', opinion: 'hated', party: true }]);
+  ok(e.state.player.palate.foods.barrow_dust?.opinion === 'hated' && e.state.player.buffs.some((x) => x.id === 'queasy'), 'Barrow Dust: always hated, and Queasy');
+  // Older saves: opinions by name in the party record move onto the character.
+  const o = mk(); o.state.foods = { honey_cake: { times: 2, by: { [o.state.player.name]: 2 }, opinion: { [o.state.player.name]: 'liked' } } }; delete o.state.player.palate;
+  ok(F.palateOf(o.state, o.state.player).foods.honey_cake?.opinion === 'liked', 'an older save\'s opinions move to the character');
+  // The best next meal: a favorite first, a hated food never.
+  const s2 = mk(); const p5 = s2.state.player; F.palateOf(s2.state, p5).foods[a] = { times: 3, opinion: 'favorite' }; p5.palate.foods[b] = { times: 1, opinion: 'hated' };
+  s2.state.inventory = { [a]: 1, [b]: 1, [foods[5]]: 1 };
+  const sug = F.mealSuggestions(db, s2.state, p5);
+  ok(sug[0].id === a && sug[sug.length - 1].id === b, `best next meal: the favorite first, the hated food last (${sug.map((x) => x.id)})`);
 }
 
 // ---- Deeper Into the Dark counts the clues the party already has ----

@@ -4,6 +4,7 @@
 //   - "challenge": a story challenge's steps and odds, the first time one is on screen
 //   - "levelPoint": how to train a class, once the main character has a level point and no class
 //   - "gearLoadouts" / "deckLoadouts": the Equipment and Deck tabs' loadout bars, the first time each is on screen
+//   - "foods": the character sheet's Foods tab, the first time it's there (after a character's first meal)
 //   - "sheet": the character sheet's tabs, the first time a sheet is opened
 //   - "panel:<id>": a screen that just became available in the toolbar or the Menu (Inventory, Quests…)
 // What has been seen is kept in the save (state.tutorial.seen), so it follows the character to other devices.
@@ -39,6 +40,12 @@ export const TIP_GROUPS = {
   ],
   levelPoint: [
     { target: q('.creatures .creature.player'), title: '🎓 A level point!', text: 'Each level gives a level point to spend on a class. Find a trainer (they show 🎓 Trains …, like Guild Trainer Brenna in the Guild Hall) and Talk to them to train. Your first class brings new cards and bonuses.' },
+  ],
+  foodsNew: [
+    { target: q('.creatures .creature.player'), title: '🍽️ A new tab: Foods', text: 'After a first meal, each character\'s sheet gets a Foods tab: what they\'ve eaten, what they think of it, and the best thing to eat next. Tap a portrait to open the sheet.' },
+  ],
+  foods: [
+    { target: tab('Foods'), title: '🍽️ Foods', text: 'Everything this character has eaten and what they think of it. A favorite food gives Comfort Food (+3 to every attribute for an hour); a hated one makes them Queasy. Tasting new foods reaches milestones with permanent bonuses, and a varied diet gives a bonus of its own. Eat from the pack right here.' },
   ],
   gearLoadouts: [
     { target: q('.loadout-bar[data-kind="gear"]'), title: '🎒 Gear loadouts', text: 'Save what this character wears as a named set, then put the whole set back on with Equip, from the pack or from whoever is wearing those pieces. Handy for a fighting kit and a gathering kit, say.' },
@@ -83,7 +90,7 @@ function dueTips(game, ctx) {
     const tabs = group('sheet').filter((d) => d.tip.target());
     if (tabs.length) return group('sheet');
     // Loadouts and saved decks, the first time their bar is on screen (once they unlock).
-    for (const name of ['gearLoadouts', 'deckLoadouts']) if (!seen[name] && TIP_GROUPS[name][0].target()) return group(name);
+    for (const name of ['foods', 'gearLoadouts', 'deckLoadouts']) if (!seen[name] && TIP_GROUPS[name][0].target()) return group(name);
     return [];
   }
   if (ctx.view !== 'story' || ctx.popupOpen) return [];
@@ -93,6 +100,8 @@ function dueTips(game, ctx) {
   // A level point and no class yet: how to train one.
   const lead = s.player;
   if (!seen.levelPoint && (lead?.levelPoints ?? 0) > 0 && !Object.keys(lead?.classes ?? {}).length) return group('levelPoint');
+  // A character's first meal: their sheet now has a Foods tab.
+  if (!seen.foodsNew && !seen.foods && [s.player, ...Object.values(s.companions ?? {})].some((pc) => pc && Object.keys(pc.palate?.foods ?? {}).length)) return group('foodsNew');
   // A screen that just became available.
   return ctx.panels.filter((p) => !seen[`panel:${p.id}`]).map((p) => ({ key: `panel:${p.id}`, last: true, tip: panelTip(p.id, p.title) }));
 }

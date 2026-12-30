@@ -13,6 +13,7 @@
 // (e.g. for a non-humanoid race), and the addGearSlot effect gives a player extra slots.
 
 import { memberTalents } from './talents.js';
+import { palateBonuses } from './foods.js';
 import { memberFeats, rankedProcs } from './feats.js';
 import { activeSetTiers } from './itemSets.js';
 import { copyDamageMods, damageLabel, UNARMED_DAMAGE_TYPE } from './combat/damageTypes.js';
@@ -254,6 +255,8 @@ export function gearSheet(db, player) {
     addBonuses(out, t.bonuses);
     for (const proc of t.procs ?? []) procs.push({ ...proc, source: t.name ?? t.id });
   }
+  // Food milestones (foods.js): small permanent bonuses for the different foods this character has tasted.
+  for (const m of palateBonuses(player)) addBonuses(out, m.bonuses);
   // The character's own lit feats (feats.js).
   for (const { star, rank } of memberFeats(db, player)) {
     addBonuses(out, star.bonuses, rank);

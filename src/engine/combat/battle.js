@@ -34,7 +34,7 @@ import { companionFalls, leaderOf, livingPcs, petIdsOf, memberByKey, mountOf, pa
 import { companionBattleSpoils } from '../companions.js';
 import { dismount, syncMounts } from './actions.js';
 import { PROC_EFFECTS, triggerProcs } from './procs.js';
-import { isFood, recordMeal, opinionLine } from '../foods.js';
+import { isFood, eatMeal } from '../foods.js';
 import { petLeftAbove, underwaterHere } from '../breath.js';
 
 const round2 = (x) => Math.round(x * 100) / 100; // keeps fractional AP free of float noise
@@ -544,9 +544,9 @@ function perform(ctx, actor, actionId, targetUid) {
     if (potency > 0 && useEffects.some((e, i) => e !== item.use.effects[i])) ctx.log(`🧪 ${pc.name}'s practised hand makes it go further.`, 'proc');
     if (!stanceFumble(ctx, actor, NAMES)) applyUseEffects(ctx, battle, actor, target ?? null, useEffects);
     if (isFood(item)) { // the Archive's Foods, and the eater's opinion of it the first time
-      const eater = (target?.side === 'player' && characterOf(ctx.state, target)) || pc;
-      const op = recordMeal(ctx.state, itemId, eater);
-      if (op) ctx.log(opinionLine(eater.name, item.name ?? itemId, op), 'proc');
+      const onTarget = target?.side === 'player' && characterOf(ctx.state, target);
+      const eater = onTarget || pc;
+      eatMeal(ctx, itemId, eater, null, (fx) => applyUseEffects(ctx, battle, onTarget ? target : actor, null, fx));
     }
     recordUse(ctx.db, ctx.state, itemId);
     if (where === 'slot') refreshCombatant(ctx.db, actor); // gear may have broken
