@@ -1878,6 +1878,35 @@ A pirate archipelago across the western sea (zone `tidewrack`, level 22, gear le
   sharkskin, red coral, seed pearls, brineweed, red anemones and 14 monster parts.
 - **Test:** `tests/tidewrack.test.mjs` plays the way in end to end.
 
+## The Tidewrack Isles — phase 5: classes, pets, companions, side chains (`content/*/tidewrack_people*.json`, `tidewrack_chains*.json`, `tidewrack_merrow.json`)
+
+- **Classes:** **Corsair** (10; Free Captains Honored; Captain Salt-Annie in the Captains' Hall; Broadside at 10),
+  **Reefcaller** (10; Coral Throne Honored; Maru the Singer in the Throne Hall; the **Tidebreath** skill: the party
+  breathes water for 5 Explores; Riptide at 10 — named so as not to clash with the Kedric Valley's Tidecaller),
+  **Lightkeeper** (5; Lantern Keepers Close Ally; Warden Harrow; Beacon of the Seal at 5), **Harpooner** (3; after the
+  Leviathan's Wake; Captain Ishma at Tidewrack Harbour). New cards: Broadside, Pistol Shot, Cutlass Parry, Riptide,
+  Healing Wave, Beacon of the Seal, Lantern Flare, Great Harpoon.
+- **Pets:** reef otter (aquatic; a Wrackreef encounter, for a mackerel), glass octopus (aquatic; Ink of the Glass Octopus),
+  captain's parrot (a caged parrot at Quartermaster Brisk's, Free Captains Friendly), storm gull chick (rare, Lanternfall).
+- **Companions:** Ylla the Tidecaller (merrow, aquatic; the Throne Hall's tavern; free at Coral Throne Honored) and Red
+  Hessa (the Salted Lantern; only if spared: companion `conditions` now hide a companion from a tavern until they pass;
+  free at Free Captains Close Ally). **Recruit:** a merrow exile in the Coral Throne after Whispers in the Kelp.
+- **Side chains:** **The Leviathan's Wake** (Ishma, 5: ships' logs from the crossings, harpoon irons, sharks, a ship fight
+  with the Leviathan from your own ship, then the beast on the outer reef; rare boss Lv 27, then a rare crossing
+  encounter); **The Seventh Chair** (Brisk, 6: back Mireille Dusk or Gorran Teeth, a duel, the smugglers' race, bought
+  votes, the rigged vote, the vote: `tw_seventh_chair_settled` unlocks the Black Wind); **The Long Haul** (Factor Odile
+  Penn, 5, own ship: rum to the Isaborne Docks, fire-spice from Saltfang Landing, pirate waters; the contract,
+  `tw_long_haul_contract`, makes ship trade runs pay 20% more); **Message in a Bottle** (hidden, 5: a rare bottle on
+  the Wrackreef, clues on Lanternfall, Gallows Key and in the Coral Throne, Morrow's strongroom in the Shattered Fleet:
+  the Compass of the Last Tide). **One-offs:** The Bell Under the Sand, Ink of the Glass Octopus.
+- **Places only an owned ship reaches** (`ownShipOnly` ports): **the Skerry of Bones** (the Bone King, rare boss Lv 27,
+  daily) and **the Shattered Fleet** (salvage, scavengers, Morrow's strongroom). **Old Ironshell** (rare boss Lv 26) on the
+  Wrackreef at low tide.
+- **Merrow ships:** the **Merrow Reef-Runner** (buy-only at the Throne Hall's shipyard, 8,000; Coral Throne Close Ally and a
+  merrow in the party: condition `partyRace`; built-in bell and crane; merrow crew only), the **merrow crew** (no
+  quarters), and **raising wrecks** at the Throne Hall (Coral Throne Honored; 1,000 gold × times raised).
+- **Test:** `tests/tidewrack_extras.test.mjs`.
+
 ## The Tidewrack Isles — phase 4: Act 3, the Drowned Court (`content/*/tidewrack_court*.json`)
 
 - **The way down:** **The Trench** (Harrow; `tw_dc_begun`) — the **Trench Anchorage** is an `ownShipOnly` port: known

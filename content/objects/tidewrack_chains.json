@@ -1,0 +1,228 @@
+[
+  {
+    "id": "tw_bone_throne",
+    "name": "The Bone Throne",
+    "icon": "💀",
+    "description": "A throne of bones on the Skerry's summit.",
+    "text": "The Bone King sits on his throne of bones, his crown askew, watching you come up the rock. His crew stand in rows on the slope below.",
+    "choices": [
+      {
+        "label": "Challenge the Bone King",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "tw_sk_bone_king"
+          }
+        ],
+        "conditions": [
+          {
+            "type": "notDoneToday",
+            "key": "tw_bone_king"
+          }
+        ]
+      },
+      {
+        "label": "Fight through his crew",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "tw_sk_crew"
+          }
+        ],
+        "conditions": [
+          {
+            "type": "notDoneToday",
+            "key": "tw_skerry_crew"
+          }
+        ]
+      },
+      {
+        "label": "Leave him to his kingdom"
+      }
+    ]
+  },
+  {
+    "id": "tw_fleet_wrecks",
+    "name": "The Wrecks",
+    "icon": "⚓",
+    "description": "The treasure fleet's wrecks, half out of the water.",
+    "text": "Other salvagers are working the wrecks: some honest, most not.",
+    "choices": [
+      {
+        "label": "Drive off the scavengers",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "tw_sf_scavengers"
+          }
+        ],
+        "conditions": [
+          {
+            "type": "notDoneToday",
+            "key": "tw_fleet_scavengers"
+          }
+        ]
+      },
+      {
+        "label": "Search the flagship's hold for an iron door",
+        "text": "Deep in the flagship's hold: an iron door with two keyholes.",
+        "effects": [
+          {
+            "type": "questProgress",
+            "quest": "tw_mb_the_second_key"
+          },
+          {
+            "type": "startEncounter",
+            "encounter": "tw_mb_strongroom"
+          }
+        ],
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "tw_mb_the_second_key"
+          }
+        ]
+      },
+      {
+        "label": "Try Morrow's strongroom again",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "tw_mb_strongroom"
+          }
+        ],
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "tw_mb_the_last_cache"
+          }
+        ]
+      },
+      {
+        "label": "Leave"
+      }
+    ]
+  },
+  {
+    "id": "tw_hall_vote",
+    "name": "The Seventh Chair",
+    "icon": "🪑",
+    "description": "The empty seventh chair at the end of the Captains' Hall, carved from a figurehead.",
+    "text": "The chair is carved from a mermaid figurehead, her arms the arms of the chair. It has been empty a long time.",
+    "choices": [
+      {
+        "label": "Back Captain Mireille Dusk",
+        "text": "Mireille inclines her head. \"Then let's make the Isles respectable.\"",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "tw_sc_backs_mireille"
+          },
+          {
+            "type": "questProgress",
+            "quest": "tw_sc_the_empty_chair"
+          }
+        ],
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "tw_sc_the_empty_chair"
+          }
+        ]
+      },
+      {
+        "label": "Back Captain Gorran Teeth",
+        "text": "Gorran flashes every gold tooth. \"Then let's keep 'em free!\"",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "tw_sc_backs_gorran"
+          },
+          {
+            "type": "questProgress",
+            "quest": "tw_sc_the_empty_chair"
+          }
+        ],
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "tw_sc_the_empty_chair"
+          }
+        ]
+      },
+      {
+        "label": "Fight the duel",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "tw_sc_duel"
+          }
+        ],
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "tw_sc_first_blood"
+          }
+        ]
+      },
+      {
+        "label": "Take your seat for the vote",
+        "text": "The Hall goes silent as the pistols are laid down, one by one.",
+        "effects": [
+          {
+            "type": "questProgress",
+            "quest": "tw_sc_the_seventh_chair"
+          }
+        ],
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "tw_sc_the_seventh_chair"
+          }
+        ]
+      },
+      {
+        "label": "Leave it"
+      }
+    ]
+  },
+  {
+    "id": "tw_saltfang_spice_stall",
+    "name": "The Spice Trader's Mat",
+    "icon": "🌶️",
+    "description": "A lizardfolk spice trader's mat on the quay at Saltfang Landing.",
+    "text": "Jars of red and black spice in rows, and a lizardfolk trader with a crest like a cockscomb who watches your hands.",
+    "choices": [
+      {
+        "label": "Buy five jars of fire-spice (60 gold)",
+        "text": "The trader seals each jar with wax and a hiss of approval.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 60
+          },
+          {
+            "type": "giveItem",
+            "item": "tw_saltfang_spice",
+            "count": 5
+          }
+        ],
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "tw_lh_saltfang_spice"
+          },
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 60
+          }
+        ]
+      },
+      {
+        "label": "Leave"
+      }
+    ]
+  }
+]

@@ -1,0 +1,204 @@
+[
+  {
+    "id": "tw_ct_glass_octopus",
+    "type": "story",
+    "icon": "🐙",
+    "text": "A glass octopus watches you from a crack in the coral, turning slowly the colour of your face.",
+    "choices": [
+      {
+        "label": "Coax it out gently, and milk a little ink",
+        "text": "It squirts a little clear ink into your vial and then, very politely, lets go.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "tw_octopus_ink",
+            "count": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tw_wr_raise_the_bell",
+    "type": "storyChallenge",
+    "name": "The Bell Under the Sand",
+    "icon": "🔔",
+    "text": "Sounding the sand with a pole, at low tide, {party} finds it: the curve of a great bronze bell, buried to the lip.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "tw_wr_raise_the_bell_1",
+        "name": "Dig it out before the tide",
+        "label": "Dig it out before the tide",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Shovels and hands, fast.",
+        "onSuccess": {
+          "text": "The lip comes clear."
+        },
+        "onFailure": {
+          "text": "The sand runs back in as fast as you dig."
+        }
+      },
+      {
+        "id": "tw_wr_raise_the_bell_2",
+        "name": "Rig a sheer-legs",
+        "label": "Rig a sheer-legs",
+        "attribute": "intelligence",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Spars, rope and a pulley.",
+        "onSuccess": {
+          "text": "A sound rig."
+        },
+        "onFailure": {
+          "text": "It sags."
+        }
+      },
+      {
+        "id": "tw_wr_raise_the_bell_3",
+        "name": "Haul",
+        "label": "Haul",
+        "attribute": "constitution",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "All together now.",
+        "onSuccess": {
+          "text": "Up it comes, streaming water."
+        },
+        "onFailure": {
+          "text": "A rope parts."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        }
+      ],
+      "text": "The bell comes up, green and ringing faintly in the wind."
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            5,
+            12
+          ]
+        }
+      ],
+      "text": "The tide comes in. Try again at the next low water."
+    }
+  },
+  {
+    "id": "tw_wr_bell_sighting",
+    "type": "story",
+    "icon": "🔔",
+    "text": "At low water, the tip of something green and round shows above the sand on the outer reef.",
+    "choices": [
+      {
+        "label": "Go and look",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "tw_wr_raise_the_bell"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tw_wr_reef_otter",
+    "type": "story",
+    "icon": "🦦",
+    "text": "A reef otter is floating on its back in a tide pool, cracking a shell on its chest with a rock. It looks at you, and keeps cracking.",
+    "choices": [
+      {
+        "label": "Offer it a fish",
+        "text": "It takes the fish, thinks about it, and climbs onto your shoulder. That seems to be that.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "harbour_mackerel",
+            "count": 1
+          },
+          {
+            "type": "gainPet",
+            "pet": "tw_reef_otter"
+          },
+          {
+            "type": "markToday",
+            "key": "tw_otter"
+          }
+        ],
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "harbour_mackerel"
+          },
+          {
+            "type": "not",
+            "conditions": [
+              {
+                "type": "hasPet",
+                "pet": "tw_reef_otter"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Watch it a while",
+        "text": "It's very good at shells.",
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 0.1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tw_lf_storm_chick",
+    "type": "story",
+    "icon": "🐤",
+    "text": "In a cleft of the cliff, out of the wind, a storm gull chick sits alone in a nest of seaweed, crackling with static and shrieking for a mother who isn't coming back.",
+    "choices": [
+      {
+        "label": "Take it with you",
+        "text": "It stops shrieking the moment it's in your hands, and goes to sleep in your hood.",
+        "effects": [
+          {
+            "type": "gainPet",
+            "pet": "tw_storm_gull_chick"
+          }
+        ],
+        "conditions": [
+          {
+            "type": "not",
+            "conditions": [
+              {
+                "type": "hasPet",
+                "pet": "tw_storm_gull_chick"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave it to the cliffs"
+      }
+    ]
+  }
+]

@@ -55,6 +55,7 @@
 //            state.pets = { pet id: pet }, pc.petId = the chosen pet, pc.extraPets = [more pets, one per extra pet slot],
 //            pc.dead / pet.dead. A PC has 1 pet slot, plus class abilities' "petSlots" (Houndmaster 8: +1).
 
+import { checkAll } from './conditions.js';
 import { discover, label } from './effects.js';
 import { ATTRIBUTES, creatureSheet, derive, PLAYER_START, primaryAttributes as primaryAttributesOf } from './combat/rules.js';
 import { ANIMAL_OTHER_PER_LEVEL, ANIMAL_PRIMARY_PER_LEVEL } from './partySkills.js';
@@ -382,7 +383,8 @@ export const hireTerms = (db, tpl) => ({
 export function tavernHere(db, state) {
   const t = db.locations?.[state.location]?.tavern;
   if (!t) return null;
-  return { companions: (t.companions ?? []).filter((id) => db.companions?.[id]) };
+  // A companion template's "conditions" (Red Hessa, only if the party spared her) keep it off the tavern's list until they pass.
+  return { companions: (t.companions ?? []).filter((id) => db.companions?.[id] && (!db.companions[id].conditions?.length || checkAll(state, db.companions[id].conditions, { db }))) };
 }
 
 /** Everything the Hire Companions screen needs for one companion: terms and why it can't be hired. */

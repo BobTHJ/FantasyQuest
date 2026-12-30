@@ -1,6 +1,9 @@
 // The Tidewrack Isles: the way in (A Chart in Salt), the western run, Port Tidewrack and the Wrackreef.
 import { db, ok, done, at2, settle, placesOf, Q, driveQuest } from './lib.mjs';
 
+// The zone's gear as written (before anything in the tests makes gear instances)
+const TW_GEAR = Object.values(db.items).filter((i) => i.type === 'gear' && i.id.startsWith('tw_'));
+
 // ---- The way in ----
 ok(db.zones.tidewrack?.level === 22, 'the Tidewrack Isles are a level 22 zone');
 const chain = ['tw_chart_in_salt', 'tw_price_of_passage', 'tw_western_run', 'tw_port_of_no_crown', 'tw_port_of_no_crown_hall'];
@@ -80,7 +83,7 @@ ok(db.locations.tw_beacon_house.sanctuary === true, "the Keepers' Beacon House i
 // ---- Gear ----
 {
   const { gearStats } = await import('../src/engine/gearLevel.js');
-  const gear = Object.values(db.items).filter((i) => i.type === 'gear' && i.id.startsWith('tw_'));
+  const gear = TW_GEAR;
   ok(gear.every((i) => Math.abs(gearStats(db, i).level - 6) <= 1), `every Tidewrack gear piece is level 5–7 (${gear.length} pieces)`);
   ok(gear.length >= 60, `${gear.length} Tidewrack gear pieces so far`);
 }

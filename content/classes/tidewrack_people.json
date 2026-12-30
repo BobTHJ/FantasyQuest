@@ -1,0 +1,506 @@
+[
+  {
+    "id": "tw_corsair",
+    "name": "Corsair",
+    "icon": "🏴‍☠️",
+    "maxLevel": 10,
+    "description": "Swashbuckling the Tidewrack way: parries, dirty tricks and pistol shots, and the famous Corsair's broadside. Taught by Captain Salt-Annie in the Captains' Hall, to friends of the Free Captains (Honored).",
+    "conditions": [
+      {
+        "type": "reputation",
+        "faction": "free_captains",
+        "min": "honored"
+      }
+    ],
+    "attributePoints": [
+      {
+        "attribute": "agility",
+        "points": 1
+      },
+      {
+        "from": [
+          "agility",
+          "dexterity",
+          "charisma"
+        ],
+        "points": 1
+      }
+    ],
+    "abilities": [
+      {
+        "name": "Pistol and Cutlass",
+        "level": 1,
+        "actions": [
+          {
+            "action": "tw_pistol_shot",
+            "count": 1
+          },
+          {
+            "action": "tw_cutlass_parry",
+            "count": 1
+          }
+        ],
+        "description": "A Pistol Shot card and a Cutlass Parry card."
+      },
+      {
+        "name": "Sea Legs",
+        "level": 1,
+        "every": 2,
+        "bonuses": {
+          "attributes": {
+            "agility": 1
+          }
+        },
+        "description": "+1 AGI at levels 1, 3, 5, 7, 9."
+      },
+      {
+        "name": "Dirty Fighting",
+        "level": 2,
+        "actions": [
+          {
+            "action": "dirty_trick",
+            "count": 1
+          }
+        ],
+        "bonuses": {
+          "critChance": 0.02
+        },
+        "description": "A Dirty Trick card and +2% crit chance."
+      },
+      {
+        "name": "Swing from the Rigging",
+        "level": 3,
+        "actions": [
+          {
+            "action": "rope_swing",
+            "count": 1
+          }
+        ],
+        "description": "A Rope Swing card."
+      },
+      {
+        "name": "Fearsome Reputation",
+        "level": 4,
+        "every": 2,
+        "bonuses": {
+          "attributes": {
+            "charisma": 1
+          }
+        },
+        "description": "+1 CHA at levels 4, 6, 8, 10."
+      },
+      {
+        "name": "Riposte",
+        "level": 5,
+        "procs": [
+          {
+            "name": "Riposte",
+            "on": "dodge",
+            "chance": 0.4,
+            "effects": [
+              {
+                "type": "damage",
+                "amount": [
+                  3,
+                  5
+                ],
+                "damageType": "slashing",
+                "target": "other"
+              }
+            ]
+          }
+        ],
+        "description": "When an attack misses the Corsair: 40% chance to cut back for 3–5."
+      },
+      {
+        "name": "Plunderer's Luck",
+        "level": 6,
+        "bonuses": {
+          "luck": 0.04
+        },
+        "description": "+4% luck."
+      },
+      {
+        "name": "Second Pistol",
+        "level": 7,
+        "actions": [
+          {
+            "action": "tw_pistol_shot",
+            "count": 1
+          }
+        ],
+        "bonuses": {
+          "accuracy": 0.03
+        },
+        "description": "Another Pistol Shot card and +3% hit chance."
+      },
+      {
+        "name": "Boarding Action",
+        "level": 8,
+        "procs": [
+          {
+            "name": "Boarding Action",
+            "on": "battleStart",
+            "effects": [
+              {
+                "type": "gainAp",
+                "amount": 2,
+                "target": "self"
+              }
+            ]
+          }
+        ],
+        "skills": [
+          {
+            "skill": "sailing",
+            "levels": 1
+          }
+        ],
+        "description": "Every battle starts 2 AP ahead, and +1 Sailing."
+      },
+      {
+        "name": "Dread Captain",
+        "level": 9,
+        "bonuses": {
+          "critDamage": 0.15,
+          "dodge": 0.03
+        },
+        "description": "+15% crit damage, +3% dodge."
+      },
+      {
+        "name": "Broadside",
+        "level": 10,
+        "actions": [
+          {
+            "action": "tw_broadside",
+            "count": 2
+          }
+        ],
+        "description": "Two Broadside cards: every enemy takes 3–5 piercing."
+      }
+    ],
+    "featRegion": [
+      "might",
+      "road"
+    ]
+  },
+  {
+    "id": "tw_reefcaller",
+    "name": "Reefcaller",
+    "icon": "🧜",
+    "maxLevel": 10,
+    "description": "The merrow's water magic: currents that drag and pin, waves that heal, and the Tidebreath that lets surface-folk breathe the sea. Taught by the singer Maru in the Coral Throne's Throne Hall, to friends of the Throne (Honored).",
+    "conditions": [
+      {
+        "type": "reputation",
+        "faction": "coral_throne",
+        "min": "honored"
+      }
+    ],
+    "attributePoints": [
+      {
+        "attribute": "wisdom",
+        "points": 1
+      },
+      {
+        "from": [
+          "wisdom",
+          "charisma",
+          "agility"
+        ],
+        "points": 1
+      }
+    ],
+    "abilities": [
+      {
+        "name": "Tidebreath",
+        "level": 1,
+        "every": 2,
+        "skills": [
+          {
+            "skill": "tidebreath",
+            "levels": 1
+          }
+        ],
+        "description": "The Tidebreath skill (the party breathes water), +1 level at levels 1, 3, 5, 7, 9."
+      },
+      {
+        "name": "Call the Tide",
+        "level": 1,
+        "actions": [
+          {
+            "action": "tide_call",
+            "count": 1
+          }
+        ],
+        "bonuses": {
+          "mp": 3
+        },
+        "description": "A Tide Call card and +3 Max MP."
+      },
+      {
+        "name": "Healing Wave",
+        "level": 2,
+        "actions": [
+          {
+            "action": "tw_healing_wave",
+            "count": 1
+          }
+        ],
+        "description": "A Healing Wave card: every ally healed."
+      },
+      {
+        "name": "Child of the Current",
+        "level": 3,
+        "every": 3,
+        "bonuses": {
+          "attributes": {
+            "wisdom": 1
+          },
+          "damageTypes": {
+            "frost": {
+              "resistance": 0.03
+            }
+          }
+        },
+        "description": "+1 WIS and +3% frost resistance at levels 3, 6, 9."
+      },
+      {
+        "name": "Cold Water",
+        "level": 4,
+        "actions": [
+          {
+            "action": "frost_lance",
+            "count": 1
+          }
+        ],
+        "description": "A Frost Lance card."
+      },
+      {
+        "name": "Undertow",
+        "level": 5,
+        "bonuses": {
+          "damageTypes": {
+            "frost": {
+              "multiplier": 0.08
+            }
+          }
+        },
+        "description": "+8% frost damage."
+      },
+      {
+        "name": "Second Wave",
+        "level": 7,
+        "actions": [
+          {
+            "action": "tw_healing_wave",
+            "count": 1
+          }
+        ],
+        "bonuses": {
+          "mp": 4
+        },
+        "description": "Another Healing Wave card and +4 Max MP."
+      },
+      {
+        "name": "Swim Like the Merrow",
+        "level": 8,
+        "bonuses": {
+          "dodge": 0.03,
+          "initiative": 1
+        },
+        "description": "+3% dodge and +1 initiative."
+      },
+      {
+        "name": "Riptide",
+        "level": 10,
+        "actions": [
+          {
+            "action": "tw_riptide",
+            "count": 2
+          }
+        ],
+        "description": "Two Riptide cards: an enemy dragged out of formation and pinned."
+      }
+    ],
+    "featRegion": "arcana"
+  },
+  {
+    "id": "tw_lightkeeper",
+    "name": "Lightkeeper",
+    "icon": "🗼",
+    "maxLevel": 5,
+    "description": "The Lantern Keepers' own art: light and wards against the things from the deep. Taught by Warden Harrow in the Beacon House, to the order's closest allies (Close Ally).",
+    "conditions": [
+      {
+        "type": "reputation",
+        "faction": "lantern_keepers",
+        "min": "close_ally"
+      }
+    ],
+    "attributePoints": [
+      {
+        "attribute": "wisdom",
+        "points": 1
+      },
+      {
+        "from": [
+          "wisdom",
+          "constitution",
+          "perception"
+        ],
+        "points": 1
+      }
+    ],
+    "abilities": [
+      {
+        "name": "Lantern Flare",
+        "level": 1,
+        "actions": [
+          {
+            "action": "tw_lantern_flare",
+            "count": 1
+          }
+        ],
+        "description": "A Lantern Flare card: light damage and Blinded."
+      },
+      {
+        "name": "Watchful",
+        "level": 2,
+        "bonuses": {
+          "attributes": {
+            "perception": 1
+          },
+          "damageTypes": {
+            "dark": {
+              "resistance": 0.05
+            }
+          }
+        },
+        "description": "+1 PER and +5% dark resistance."
+      },
+      {
+        "name": "Ward of the Deep",
+        "level": 3,
+        "procs": [
+          {
+            "name": "Ward of the Deep",
+            "on": "battleStart",
+            "effects": [
+              {
+                "type": "addBuff",
+                "buff": "tw_keepers_ward",
+                "target": "self"
+              }
+            ]
+          }
+        ],
+        "description": "Every battle starts with the Keepers' Ward on the Lightkeeper."
+      },
+      {
+        "name": "Keeper of the Flame",
+        "level": 4,
+        "bonuses": {
+          "healing": 0.05,
+          "damageTypes": {
+            "light": {
+              "multiplier": 0.08
+            }
+          }
+        },
+        "description": "+5% healing and +8% light damage."
+      },
+      {
+        "name": "Beacon of the Seal",
+        "level": 5,
+        "actions": [
+          {
+            "action": "tw_beacon_of_the_seal",
+            "count": 1
+          }
+        ],
+        "description": "A Beacon of the Seal card: every enemy Dazed, every ally warded."
+      }
+    ],
+    "featRegion": "arcana"
+  },
+  {
+    "id": "tw_harpooner",
+    "name": "Harpooner",
+    "icon": "🔱",
+    "maxLevel": 3,
+    "description": "A whaler's craft: hunting the great beasts of the sea with the harpoon. Taught by old Captain Ishma of the Long Wake at Tidewrack Harbour, to those who finished the Leviathan's Wake.",
+    "conditions": [
+      {
+        "type": "quest",
+        "quest": "tw_lw_the_leviathan",
+        "status": "done"
+      }
+    ],
+    "attributePoints": [
+      {
+        "attribute": "strength",
+        "points": 1
+      },
+      {
+        "from": [
+          "strength",
+          "dexterity",
+          "perception"
+        ],
+        "points": 1
+      }
+    ],
+    "abilities": [
+      {
+        "name": "Great Harpoon",
+        "level": 1,
+        "actions": [
+          {
+            "action": "tw_great_harpoon",
+            "count": 1
+          }
+        ],
+        "description": "A Great Harpoon card."
+      },
+      {
+        "name": "Whaler's Eye",
+        "level": 2,
+        "bonuses": {
+          "accuracy": 0.03,
+          "critChance": 0.02
+        },
+        "description": "+3% hit and +2% crit chance."
+      },
+      {
+        "name": "Hunter of Leviathans",
+        "level": 3,
+        "procs": [
+          {
+            "name": "Hunter of Leviathans",
+            "on": "hit",
+            "chance": 0.2,
+            "effects": [
+              {
+                "type": "addBuff",
+                "buff": "bleeding",
+                "target": "other"
+              }
+            ]
+          }
+        ],
+        "actions": [
+          {
+            "action": "tw_great_harpoon",
+            "count": 1
+          }
+        ],
+        "description": "Another Great Harpoon card, and 20% chance on a hit to leave the target Bleeding."
+      }
+    ],
+    "featRegion": [
+      "might",
+      "road"
+    ]
+  }
+]

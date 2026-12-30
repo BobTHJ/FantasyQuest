@@ -458,7 +458,8 @@ export function planErrand(db, state, pc, spec) {
       const legs = Math.ceil(routeLength(db, o.port, spec.to) / o.stats.speed);
       work = 2 * legs + 2;
       gold = crewCost(db, ship);
-      extra.payoff = voyagePayoff(db, ship, o.port, spec.to, kind);
+      // The Penn house's standing contract (the Long Haul): trade runs pay 20% more.
+      extra.payoff = Math.round(voyagePayoff(db, ship, o.port, spec.to, kind) * (kind === 'trade' && state.flags?.tw_long_haul_contract ? 1.2 : 1));
       extra.risk = voyageRisk(db, ship, ch.sailing, kind);
       title = `${VOYAGE_KINDS[kind].name} to ${portName(db, spec.to)} in ${o.name}`;
       break;

@@ -1125,7 +1125,7 @@ export function validate(db, { onRef = null } = {}) {
     if (loc.explorable === false) {
       if (loc.encounters?.length) warnings.push(`${at}: isn't explorable, so its encounters never happen (only Explore finds them)`);
       const eventReached = Object.values(db.events ?? {}).some((ev) => (ev.connections ?? []).some((c) => c?.to === loc.id || c?.from === loc.id));
-      if (!loc.npcs?.length && !(loc.connections ?? []).length && !eventReached && !loc.hideout) warnings.push(`${at}: isn't explorable and has no NPCs or connections: there's nothing to do here`);
+      if (!loc.npcs?.length && !(loc.connections ?? []).length && !eventReached && !loc.hideout && !loc.port?.ownShipOnly) warnings.push(`${at}: isn't explorable and has no NPCs or connections: there's nothing to do here`);
     } else if (!loc.encounters?.length) warnings.push(`${at}: has no encounters, so Explore will never find anything`);
     if (loc.npcs !== undefined && !Array.isArray(loc.npcs)) errors.push(`${at}: "npcs" should be a list of NPC ids`);
     if (loc.hooks !== undefined && !Array.isArray(loc.hooks)) errors.push(`${at}: "hooks" should be a list`);
