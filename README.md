@@ -1878,6 +1878,30 @@ A pirate archipelago across the western sea (zone `tidewrack`, level 22, gear le
   sharkskin, red coral, seed pearls, brineweed, red anemones and 14 monster parts.
 - **Test:** `tests/tidewrack.test.mjs` plays the way in end to end.
 
+## The Tidewrack Isles — phase 4: Act 3, the Drowned Court (`content/*/tidewrack_court*.json`)
+
+- **The way down:** **The Trench** (Harrow; `tw_dc_begun`) — the **Trench Anchorage** is an `ownShipOnly` port: known
+  once its conditions pass (`tw_act3_ready`) without a visit, reachable only by sailing an owned ship (ships.js), never
+  by charter or ship errand. Hang the warding lamp on the Keepers' buoy, breathe, and dive to **the Drowned Court**
+  (underwater, explorable, 30 always-on; surface: the anchorage).
+- **The Five Palaces:** four palace guardians (the Brood of Nerul 26, the Gilded Reef-Golem 27, the Pearl Warden 26,
+  the Stormwake Herald 27; win goal `distinct`) → each god offers a bargain (`tw_bargain_<god>`; accepting one breaks any
+  other, and costs Keepers standing). **The Drowned Father:** Thalgorr (Lv 29) at his palace, fought with the bargained
+  god's help (`tw_bargain_aid_<god>` start buff), with his own bargain, or with none ("unbound": a second wave;
+  `tw_dc_unbound_won`). **The Last Light:** at the court's heart (`tw_dc_last_choice`): renew the seals (`tw_end_seals`),
+  free the bargained god (`tw_end_freed_<god>`: its **boon**, an ongoing party buff, `tw_boon_<god>`), or break Thalgorr
+  (only after the unbound win: `tw_end_broken`; his palace becomes the Ruin, with a daily delve).
+- **The cycle:** zone states `seals_renewed`, `freed_<god>` ×5, `thalgorr_broken`; 7 game days into any of them the
+  rules move to `court_stirs`, whose `onEnter` resets the act (flag prefixes `tw_dc_`, `tw_end_`, `tw_bargain_`; quests
+  `tw_dc_*`; the hymn), removes the boons and counts `lantern_keepers.court_cycles`. It lasts until the next ending.
+- **The Hymn Rises:** `lantern_keepers.hymn` rises 15 a day while the court is awake; at 100 a Drowned Night floods Port
+  Tidewrack (`hymn_rises`: the drowned-night fight resets it to 30; the charter skiffs stop).
+- **Hidden:** **Mosaic of the Fallen Court** (Tobin Marsh; six tiles) opens **the Sixth Throne** (boss Lv 29, daily).
+- **Monsters:** Court Servants (5) and the Powers of the Drowned Court (6). **Gear:** 21 (114 in the zone), with three
+  legendaries: the Heart of the Deep (Thalgorr), the Crown of the Unnamed (the Sixth Throne), the Keeper's Lamp (Keepers
+  Champion). Gear fitting now caps fractions (resistances, multipliers) at 1.5× their spec (`FRAC_CAP`).
+- **Test:** `tests/court.test.mjs`.
+
 ## The Tidewrack Isles — phase 3b: the Fogbound Reach and the Ghost Tide (`content/*/tidewrack_fog*.json`)
 
 - **End of Act 2:** **Into the Fog** (Harrow; the Keepers' fog-boat from Lanternfall Harbour, `tw_reach_open`; signal

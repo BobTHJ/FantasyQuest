@@ -1,0 +1,759 @@
+[
+  {
+    "id": "tw_trench_buoy",
+    "name": "The Keepers' Buoy",
+    "icon": "🛟",
+    "description": "A Keepers' buoy with a chain into the dark, and a lamp-bracket on top.",
+    "text": "The buoy rocks in the swell. The chain goes down and down. Someone has scratched on the buoy: 'Breathe first.'",
+    "choices": [
+      {
+        "label": "Hang the warding lamp on the buoy",
+        "text": "The lamp catches in the wind and burns gold, and far below, something in the dark turns its attention up toward it.",
+        "effects": [
+          {
+            "type": "questProgress",
+            "quest": "tw_dc_the_trench"
+          },
+          {
+            "type": "takeItem",
+            "item": "tw_warding_lamp",
+            "count": 1
+          }
+        ],
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "tw_dc_the_trench"
+          },
+          {
+            "type": "hasItem",
+            "item": "tw_warding_lamp"
+          }
+        ]
+      },
+      {
+        "label": "Leave it"
+      }
+    ]
+  },
+  {
+    "id": "tw_throne_nerul",
+    "name": "The Sleeping Tide Mother",
+    "icon": "💤",
+    "description": "The god's sleeping shape, at the heart of its palace.",
+    "text": "The god sleeps. Its guardian stands before it. The water here is thick with its dreams.",
+    "choices": [
+      {
+        "label": "Face the guardian",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "tw_dc_guardian_nerul"
+          }
+        ],
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "tw_dc_guardian_nerul_down"
+          }
+        ]
+      },
+      {
+        "label": "Face the guardian again",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "tw_dc_guardian_nerul"
+          }
+        ],
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "tw_dc_guardian_nerul_down"
+          },
+          {
+            "type": "notDoneToday",
+            "key": "tw_guardian_nerul"
+          }
+        ]
+      },
+      {
+        "label": "Hear the god's bargain",
+        "text": "\"Child of the land,\" says a voice like the sea's own pulse, warm and enormous. \"Free me, and I will be gentle with my children's children. I will make your seas kind.\"",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "tw_dc_guardian_nerul_down"
+          },
+          {
+            "type": "notFlag",
+            "flag": "tw_dc_ended"
+          }
+        ]
+      },
+      {
+        "label": "Accept the bargain: promise to free this god",
+        "text": "Something vast turns over in its sleep, pleased. Any other promise you made in this court is broken.",
+        "effects": [
+          {
+            "type": "clearFlag",
+            "flag": "tw_bargain_korrath"
+          },
+          {
+            "type": "clearFlag",
+            "flag": "tw_bargain_vaela"
+          },
+          {
+            "type": "clearFlag",
+            "flag": "tw_bargain_siltheron"
+          },
+          {
+            "type": "clearFlag",
+            "flag": "tw_bargain_thalgorr"
+          },
+          {
+            "type": "setFlag",
+            "flag": "tw_bargain_nerul"
+          },
+          {
+            "type": "reputation",
+            "faction": "lantern_keepers",
+            "amount": -200
+          }
+        ],
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "tw_dc_guardian_nerul_down"
+          },
+          {
+            "type": "notFlag",
+            "flag": "tw_bargain_nerul"
+          },
+          {
+            "type": "notFlag",
+            "flag": "tw_dc_ended"
+          }
+        ]
+      },
+      {
+        "label": "Leave the god to its dreams"
+      }
+    ]
+  },
+  {
+    "id": "tw_throne_korrath",
+    "name": "The Sleeping Reefking",
+    "icon": "💤",
+    "description": "The god's sleeping shape, at the heart of its palace.",
+    "text": "The god sleeps. Its guardian stands before it. The water here is thick with its dreams.",
+    "choices": [
+      {
+        "label": "Face the guardian",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "tw_dc_guardian_korrath"
+          }
+        ],
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "tw_dc_guardian_korrath_down"
+          }
+        ]
+      },
+      {
+        "label": "Face the guardian again",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "tw_dc_guardian_korrath"
+          }
+        ],
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "tw_dc_guardian_korrath_down"
+          },
+          {
+            "type": "notDoneToday",
+            "key": "tw_guardian_korrath"
+          }
+        ]
+      },
+      {
+        "label": "Hear the god's bargain",
+        "text": "\"Gold,\" rumbles the Reefking from the dark under his crowns. \"Every wreck, every hoard, every coin the sea has eaten. Free me, and it is yours.\"",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "tw_dc_guardian_korrath_down"
+          },
+          {
+            "type": "notFlag",
+            "flag": "tw_dc_ended"
+          }
+        ]
+      },
+      {
+        "label": "Accept the bargain: promise to free this god",
+        "text": "Something vast turns over in its sleep, pleased. Any other promise you made in this court is broken.",
+        "effects": [
+          {
+            "type": "clearFlag",
+            "flag": "tw_bargain_nerul"
+          },
+          {
+            "type": "clearFlag",
+            "flag": "tw_bargain_vaela"
+          },
+          {
+            "type": "clearFlag",
+            "flag": "tw_bargain_siltheron"
+          },
+          {
+            "type": "clearFlag",
+            "flag": "tw_bargain_thalgorr"
+          },
+          {
+            "type": "setFlag",
+            "flag": "tw_bargain_korrath"
+          },
+          {
+            "type": "reputation",
+            "faction": "lantern_keepers",
+            "amount": -200
+          }
+        ],
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "tw_dc_guardian_korrath_down"
+          },
+          {
+            "type": "notFlag",
+            "flag": "tw_bargain_korrath"
+          },
+          {
+            "type": "notFlag",
+            "flag": "tw_dc_ended"
+          }
+        ]
+      },
+      {
+        "label": "Leave the god to its dreams"
+      }
+    ]
+  },
+  {
+    "id": "tw_throne_vaela",
+    "name": "The Sleeping Pearl",
+    "icon": "💤",
+    "description": "The god's sleeping shape, at the heart of its palace.",
+    "text": "The god sleeps. Its guardian stands before it. The water here is thick with its dreams.",
+    "choices": [
+      {
+        "label": "Face the guardian",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "tw_dc_guardian_vaela"
+          }
+        ],
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "tw_dc_guardian_vaela_down"
+          }
+        ]
+      },
+      {
+        "label": "Face the guardian again",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "tw_dc_guardian_vaela"
+          }
+        ],
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "tw_dc_guardian_vaela_down"
+          },
+          {
+            "type": "notDoneToday",
+            "key": "tw_guardian_vaela"
+          }
+        ]
+      },
+      {
+        "label": "Hear the god's bargain",
+        "text": "\"So many names,\" whispers the Pearl, without opening her eyes. \"I could give some back. I could keep yours safe forever. Free me.\"",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "tw_dc_guardian_vaela_down"
+          },
+          {
+            "type": "notFlag",
+            "flag": "tw_dc_ended"
+          }
+        ]
+      },
+      {
+        "label": "Accept the bargain: promise to free this god",
+        "text": "Something vast turns over in its sleep, pleased. Any other promise you made in this court is broken.",
+        "effects": [
+          {
+            "type": "clearFlag",
+            "flag": "tw_bargain_nerul"
+          },
+          {
+            "type": "clearFlag",
+            "flag": "tw_bargain_korrath"
+          },
+          {
+            "type": "clearFlag",
+            "flag": "tw_bargain_siltheron"
+          },
+          {
+            "type": "clearFlag",
+            "flag": "tw_bargain_thalgorr"
+          },
+          {
+            "type": "setFlag",
+            "flag": "tw_bargain_vaela"
+          },
+          {
+            "type": "reputation",
+            "faction": "lantern_keepers",
+            "amount": -200
+          }
+        ],
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "tw_dc_guardian_vaela_down"
+          },
+          {
+            "type": "notFlag",
+            "flag": "tw_bargain_vaela"
+          },
+          {
+            "type": "notFlag",
+            "flag": "tw_dc_ended"
+          }
+        ]
+      },
+      {
+        "label": "Leave the god to its dreams"
+      }
+    ]
+  },
+  {
+    "id": "tw_throne_siltheron",
+    "name": "The Chained Stormwake",
+    "icon": "💤",
+    "description": "The god's sleeping shape, at the heart of its palace.",
+    "text": "The god sleeps. Its guardian stands before it. The water here is thick with its dreams.",
+    "choices": [
+      {
+        "label": "Face the guardian",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "tw_dc_guardian_siltheron"
+          }
+        ],
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "tw_dc_guardian_siltheron_down"
+          }
+        ]
+      },
+      {
+        "label": "Face the guardian again",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "tw_dc_guardian_siltheron"
+          }
+        ],
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "tw_dc_guardian_siltheron_down"
+          },
+          {
+            "type": "notDoneToday",
+            "key": "tw_guardian_siltheron"
+          }
+        ]
+      },
+      {
+        "label": "Hear the god's bargain",
+        "text": "The wind in the chains howls words: \"FREE. ONLY FREE. I WANT NOTHING ELSE. FREE ME AND I WILL LEAVE THIS SEA FOREVER.\"",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "tw_dc_guardian_siltheron_down"
+          },
+          {
+            "type": "notFlag",
+            "flag": "tw_dc_ended"
+          }
+        ]
+      },
+      {
+        "label": "Accept the bargain: promise to free this god",
+        "text": "Something vast turns over in its sleep, pleased. Any other promise you made in this court is broken.",
+        "effects": [
+          {
+            "type": "clearFlag",
+            "flag": "tw_bargain_nerul"
+          },
+          {
+            "type": "clearFlag",
+            "flag": "tw_bargain_korrath"
+          },
+          {
+            "type": "clearFlag",
+            "flag": "tw_bargain_vaela"
+          },
+          {
+            "type": "clearFlag",
+            "flag": "tw_bargain_thalgorr"
+          },
+          {
+            "type": "setFlag",
+            "flag": "tw_bargain_siltheron"
+          },
+          {
+            "type": "reputation",
+            "faction": "lantern_keepers",
+            "amount": -200
+          }
+        ],
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "tw_dc_guardian_siltheron_down"
+          },
+          {
+            "type": "notFlag",
+            "flag": "tw_bargain_siltheron"
+          },
+          {
+            "type": "notFlag",
+            "flag": "tw_dc_ended"
+          }
+        ]
+      },
+      {
+        "label": "Leave the god to its dreams"
+      }
+    ]
+  },
+  {
+    "id": "tw_throne_thalgorr",
+    "name": "The Drowned Father",
+    "icon": "🐙",
+    "description": "Thalgorr, awake, at the end of his hall.",
+    "text": "Thalgorr fills the end of the hall, arms and mouths and a darkness that looks back. The cold light's seal hangs broken on its chain above him. Whatever promise you carry, the other gods are watching.",
+    "choices": [
+      {
+        "label": "Fight the Drowned Father, with the Tide Mother's bargain",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "tw_dc_thalgorr_nerul"
+          }
+        ],
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "tw_bargain_nerul"
+          },
+          {
+            "type": "notFlag",
+            "flag": "tw_dc_thalgorr_down"
+          }
+        ]
+      },
+      {
+        "label": "Fight the Drowned Father, with the Reefking's bargain",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "tw_dc_thalgorr_korrath"
+          }
+        ],
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "tw_bargain_korrath"
+          },
+          {
+            "type": "notFlag",
+            "flag": "tw_dc_thalgorr_down"
+          }
+        ]
+      },
+      {
+        "label": "Fight the Drowned Father, with the Pearl's bargain",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "tw_dc_thalgorr_vaela"
+          }
+        ],
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "tw_bargain_vaela"
+          },
+          {
+            "type": "notFlag",
+            "flag": "tw_dc_thalgorr_down"
+          }
+        ]
+      },
+      {
+        "label": "Fight the Drowned Father, with the Stormwake's bargain",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "tw_dc_thalgorr_siltheron"
+          }
+        ],
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "tw_bargain_siltheron"
+          },
+          {
+            "type": "notFlag",
+            "flag": "tw_dc_thalgorr_down"
+          }
+        ]
+      },
+      {
+        "label": "Hear Thalgorr's bargain",
+        "text": "The voice is everywhere, inside your teeth. \"FREE ME, AND I WILL EAT ONLY WHAT YOU GIVE ME. I WILL MAKE YOU KINGS OF WHAT IS LEFT.\"",
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "tw_dc_thalgorr_down"
+          },
+          {
+            "type": "notFlag",
+            "flag": "tw_dc_ended"
+          }
+        ]
+      },
+      {
+        "label": "Accept Thalgorr's bargain",
+        "text": "The darkness smiles with every mouth. The other gods go very quiet.",
+        "effects": [
+          {
+            "type": "clearFlag",
+            "flag": "tw_bargain_nerul"
+          },
+          {
+            "type": "clearFlag",
+            "flag": "tw_bargain_korrath"
+          },
+          {
+            "type": "clearFlag",
+            "flag": "tw_bargain_vaela"
+          },
+          {
+            "type": "clearFlag",
+            "flag": "tw_bargain_siltheron"
+          },
+          {
+            "type": "setFlag",
+            "flag": "tw_bargain_thalgorr"
+          },
+          {
+            "type": "reputation",
+            "faction": "lantern_keepers",
+            "amount": -500
+          }
+        ],
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "tw_bargain_thalgorr"
+          },
+          {
+            "type": "notFlag",
+            "flag": "tw_dc_thalgorr_down"
+          },
+          {
+            "type": "notFlag",
+            "flag": "tw_dc_ended"
+          }
+        ]
+      },
+      {
+        "label": "Fight the Drowned Father, as he wishes",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "tw_dc_thalgorr_thalgorr"
+          }
+        ],
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "tw_bargain_thalgorr"
+          },
+          {
+            "type": "notFlag",
+            "flag": "tw_dc_thalgorr_down"
+          }
+        ]
+      },
+      {
+        "label": "Fight the Drowned Father with no god's help at all",
+        "text": "No bargains. No help. Only the party, and the god.",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "tw_dc_thalgorr_unbound"
+          }
+        ],
+        "conditions": [
+          {
+            "type": "notFlag",
+            "flag": "tw_dc_thalgorr_down"
+          },
+          {
+            "type": "not",
+            "conditions": [
+              {
+                "type": "any",
+                "conditions": [
+                  {
+                    "type": "flag",
+                    "flag": "tw_bargain_nerul"
+                  },
+                  {
+                    "type": "flag",
+                    "flag": "tw_bargain_korrath"
+                  },
+                  {
+                    "type": "flag",
+                    "flag": "tw_bargain_vaela"
+                  },
+                  {
+                    "type": "flag",
+                    "flag": "tw_bargain_siltheron"
+                  },
+                  {
+                    "type": "flag",
+                    "flag": "tw_bargain_thalgorr"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Face the Drowned Father again (he does not stay down)",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "tw_dc_thalgorr_unbound"
+          }
+        ],
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "tw_dc_ended"
+          },
+          {
+            "type": "notDoneToday",
+            "key": "tw_thalgorr_daily"
+          }
+        ]
+      },
+      {
+        "label": "Stand at the court's heart and choose",
+        "text": "The god lies still at your feet, for now. Above him the cold light's seal hangs on its chain, waiting to be relit, or broken, or given away.",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "tw_dc_thalgorr_down"
+          },
+          {
+            "type": "notFlag",
+            "flag": "tw_dc_ended"
+          }
+        ],
+        "next": "tw_dc_last_choice"
+      },
+      {
+        "label": "Back away"
+      }
+    ]
+  },
+  {
+    "id": "tw_the_empty_throne",
+    "name": "The Empty Throne",
+    "icon": "🪑",
+    "description": "A throne that nobody built.",
+    "text": "The throne is empty. You are quite sure it is empty. You are quite sure something is sitting in it.",
+    "choices": [
+      {
+        "label": "Sit before it and wait",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "tw_dc_sixth_throne_fight"
+          }
+        ],
+        "conditions": [
+          {
+            "type": "notDoneToday",
+            "key": "tw_sixth_throne"
+          }
+        ]
+      },
+      {
+        "label": "Leave, now"
+      }
+    ]
+  },
+  {
+    "id": "tw_ruin_depths",
+    "name": "The Broken Hall",
+    "icon": "🏚️",
+    "description": "The cracked deep hall where Thalgorr was.",
+    "text": "Cracks run down into the dark under the hall. Things are still crawling up out of them.",
+    "choices": [
+      {
+        "label": "Clear the cracks",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "tw_dc_ruin_crawlers"
+          }
+        ],
+        "conditions": [
+          {
+            "type": "notDoneToday",
+            "key": "tw_ruin_depths"
+          }
+        ]
+      },
+      {
+        "label": "Leave it"
+      }
+    ]
+  }
+]

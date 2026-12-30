@@ -63,9 +63,12 @@ export const shipById = (state, id) => state.ships?.[id] ?? null;
 export const isPort = (db, id) => Boolean(db.locations?.[id]?.port);
 export const portName = (db, id) => db.locations?.[id]?.port?.name ?? label(db.locations?.[id], id);
 
-/** Ports the party has found (visited) whose conditions pass. */
+/**
+ * Ports the party can sail to: those it has visited, and owned-ship-only ports ("ownShipOnly": the trench anchorage),
+ * which nobody can visit any other way, once their conditions pass.
+ */
 export function knownPorts(db, state) {
-  return Object.values(db.locations ?? {}).filter((l) => l.port && (state.visits?.[l.id] ?? 0) > 0 && checkAll(state, l.port.conditions ?? [], { db })).map((l) => l.id);
+  return Object.values(db.locations ?? {}).filter((l) => l.port && ((state.visits?.[l.id] ?? 0) > 0 || l.port.ownShipOnly) && checkAll(state, l.port.conditions ?? [], { db })).map((l) => l.id);
 }
 
 /** Sea distance between two ports (at least 1). */
