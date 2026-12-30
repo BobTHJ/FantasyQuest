@@ -24,7 +24,7 @@ import { luckOf, noteLuck, partyLuck, rollLucky } from './luck.js';
 import { learnSkill, masterworkOf, summonCompanion } from './skills.js';
 import { isDiscovered, markDiscovered } from './state.js';
 import { gainCompanion, companionLeaves, gainPet, homeLocation, leaderOf, partyMembers, partyPcs, partyPeople, recruitStranger, reviveEffect } from './party.js';
-import { recordMeal } from './foods.js';
+import { recordMeal, opinionLine } from './foods.js';
 import { noteDroppedGear } from './gearModifiers.js';
 import { noteGot } from './ripening.js';
 import { acceptQuest, advanceQuest, endEscort, failQuest } from './quests.js';
@@ -332,7 +332,10 @@ export const effectTypes = {
   eatFood: {
     apply: (ctx, e) => {
       const eaters = e.party ? partyPeople(ctx.state).filter((p) => !p.dead) : [me(ctx)];
-      for (const pc of eaters) recordMeal(ctx.state, e.food, pc, e);
+      for (const pc of eaters) {
+        const op = recordMeal(ctx.state, e.food, pc, e);
+        if (op) ctx.log(opinionLine(pc.name, e.name ?? e.food, op), 'reward');
+      }
     },
   },
   // A new pet for the party: { "type": "gainPet", "pet": "pony", "name": "Biscuit" } (see party.js)

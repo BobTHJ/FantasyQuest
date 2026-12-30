@@ -3839,6 +3839,10 @@ The code is in `src/engine/shop.js`.
   the effect `{ "type": "eatFood", "food": "village_feast", "name": "Village Feast", "icon": "🍲", "description": "…", "party": true }`
   (`party`: everyone in the party eats). The village feast uses it, along with `{ "type": "addBuff", "buff": "well_fed", "party": true }`:
   `"party": true` on addBuff gives the buff to every living character in the party.
+- **Food opinions** (`foods.js`): the first time a character eats a food (item or meal), they roll an opinion of it:
+  🤢 Hated 10%, 😐 Indifferent 40%, 🙂 Liked 30%, 😍 Favorite 20% (logged, e.g. "Ash loves the Honey Cake: a new favorite!").
+  Kept in `state.foods[id].opinion` by character name; meals eaten before this get an opinion the next time they're eaten.
+  A food item's tooltip and details show who in the party has eaten it and what they think of it; the Archive's Foods tab too.
 - The **☰ Menu** holds the rest: 👥 Party and 🐾 Pets (once you have them), admin tools, and New game.
 
 ## Folder layout

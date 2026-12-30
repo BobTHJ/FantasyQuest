@@ -237,4 +237,14 @@ for (const f of ['radiant_order', 'azure_conclave', 'gilded_chamber']) {
   }
 }
 
+// ---- Food opinions: rolled on a character's first taste of each food ----
+{
+  const g = mk(); const food = Object.values(db.items).find((i) => (i.tags ?? []).includes('food') && i.use)?.id;
+  g.state.inventory[food] = 2; g.useItem(food);
+  const op = g.state.foods?.[food]?.opinion?.[g.state.player.name];
+  ok(['hated', 'indifferent', 'liked', 'favorite'].includes(op), `eating ${food} the first time forms an opinion (${op})`);
+  g.useItem(food);
+  ok(g.state.foods[food].opinion[g.state.player.name] === op && g.state.foods[food].times === 2, 'eating it again keeps the same opinion');
+}
+
 done();

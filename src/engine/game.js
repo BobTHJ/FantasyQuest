@@ -51,7 +51,7 @@ import { creatureSheet, DEFEAT_HP_FRACTION, derive, xpForLevel } from './combat/
 import { gainXp } from './combat/experience.js';
 import { companionBehaviorsOf } from './combat/behaviors.js';
 import { GENDERS, newPlayer, regenerate } from './combat/player.js';
-import { isFood, recordMeal } from './foods.js';
+import { isFood, recordMeal, opinionLine } from './foods.js';
 import { fillStranger, rollStranger } from './strangers.js';
 import { ripeBlocker, ripeInfo, useRipe } from './ripening.js';
 import { checkAchievements } from './achievements.js';
@@ -1223,7 +1223,10 @@ export function createGame(db, initialState, { onChange } = {}) {
       ctx.healingBy = Number(derive(playerSheet(db, leaderOf(state))).healing ?? 0);
       try { asPc(target, () => onPlayer((me, battle) => applyUseEffects(ctx, battle, me, null, item.use.effects), target)); } finally { delete ctx.healingBy; }
     }
-    if (isFood(item)) recordMeal(state, itemId, target); // the Archive's Foods
+    if (isFood(item)) { // the Archive's Foods, and the eater's opinion of it the first time
+      const op = recordMeal(state, itemId, target);
+      if (op) ctx.log(opinionLine(target.name, item.name ?? itemId, op), 'reward', { kind: 'items', id: itemId });
+    }
     useRipe(db, state, itemId);
     recordUse(db, state, itemId);
     if (!state.battle) { const sc = state.scene; state.scene = null; startQueued(); if (!state.battle && !state.scene) state.scene = sc; } // a "startEncounter" effect (e.g. an egg that summons a boss)

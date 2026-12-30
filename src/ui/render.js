@@ -23,7 +23,7 @@ import { itemSetOf, setPieces, setPieceSlots, setTiers, wornSets } from '../engi
 import { BUFF_KINDS, buffKind, describeBonuses, describeDuration, stackLimitOf } from '../engine/buffs.js';
 import { isSellOnly } from '../engine/shop.js';
 import { bonusSummary, fits, heldTwoHanded, ITEM_TYPES, itemType, slotLayout, slotTypeName } from '../engine/gear.js';
-import { isFood } from '../engine/foods.js';
+import { isFood, foodOpinions, FOOD_OPINIONS } from '../engine/foods.js';
 import { itemQuests } from '../engine/questItems.js';
 import { describeAttuned, describeProc } from '../engine/combat/procs.js';
 import { formatWait } from '../engine/time.js';
@@ -263,7 +263,8 @@ const ARCHIVE_TABS = [
     row: (g, id, edit) => {
       const f = g.state.foods[id];
       const by = Object.entries(f.by ?? {}).map(([name, n]) => `${name}${n > 1 ? ` ×${n}` : ''}`).join(', ');
-      const stat = el('div', { class: 'archive-stat' }, `🍴 Eaten ${f.times} time${f.times === 1 ? '' : 's'}${by ? ` · by ${by}` : ''}`);
+      const stat = el('div', {}, el('div', { class: 'archive-stat' }, `🍴 Eaten ${f.times} time${f.times === 1 ? '' : 's'}${by ? ` · by ${by}` : ''}`),
+        Object.keys(f.opinion ?? {}).length ? el('div', { class: 'archive-stat' }, Object.entries(f.opinion).map(([name, op]) => `${name} ${FOOD_OPINIONS[op]?.icon ?? ''} ${FOOD_OPINIONS[op]?.label ?? op}`).join(' · ')) : null);
       if (g.db.items?.[id]) return entryRow(g, 'items', id, edit, null, stat);
       return sitem(el('li', {},
         el('span', { class: 'icon' }, el('span', { class: 'glyph', 'aria-hidden': 'true' }, f.icon ?? '🍽️')),
@@ -3914,6 +3915,14 @@ function itemChip(db, id, { piece = null, wrap = false, extra = null } = {}) {
 
 /** The tooltip body for an item (inside an .item-chip or a .gear-card): name, rarity, description and what it does. */
 let popState = null; // the game state, for tooltips that mention it (which gear loadouts a piece is in); set by render
+/** "🍴 Eaten by: Ash 😍 Favorite · Brenna 🤢 Hated" for a food's tooltip and details (null if nobody has eaten it). */
+function foodOpinionLine(state, id, { always = false } = {}) {
+  const who = foodOpinions(state, id);
+  if (!who.length) return always ? el('div', { class: 'tip-text food-opinions muted' }, '🍴 No one in the party has eaten it yet.') : null;
+  return el('div', { class: 'tip-text food-opinions' }, '🍴 Eaten by: ',
+    who.map(([name, op], i) => [i ? ' · ' : '', `${name} `, op ? el('b', { class: `food-op food-op-${op}` }, `${FOOD_OPINIONS[op].icon} ${FOOD_OPINIONS[op].label}`) : el('span', { class: 'muted' }, '(no opinion yet)')]));
+}
+
 function itemPop(db, id, { piece = null, extra = null } = {}) {
   const item = db.items?.[id];
   const rarity = rarityOf(item);
@@ -3929,6 +3938,7 @@ function itemPop(db, id, { piece = null, extra = null } = {}) {
       const sets = loadoutsWith(popState, id);
       return sets.length ? el('div', { class: 'tip-text loadout-line' }, `🎒 In loadouts: ${sets.map((x) => `${x.name} (${x.who})`).join(', ')}`) : null;
     })(),
+    isFood(item) && popState && foodOpinionLine(popState, id, { always: true }),
     extra);
 }
 
