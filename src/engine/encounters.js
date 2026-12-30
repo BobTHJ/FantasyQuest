@@ -23,6 +23,8 @@ import { newChallenge, statDifficulty } from './storyChallenge.js';
 import { describeThreat, generateMonsters } from './threat.js';
 import { rankOf } from './combat/rules.js';
 import { checkAll, dailyPickOf } from './conditions.js';
+import { startShipBattle, shipBattleScene } from './ships.js';
+import { captivesHere } from './mishaps.js';
 
 const hasArt = (entry) => Boolean(entry?.image || entry?.icon);
 
@@ -156,6 +158,34 @@ export const encounterTypes = {
           waves,
         },
       };
+    },
+  },
+  // Ship combat (ships.js): the party's own ship against another, during a voyage. Only at sea on the party's ship.
+  // "enemy": { name, icon, hull, guns, speed, boards, board: <battle encounter>, sinkEffects: [effects] }
+  shipBattle: {
+    implicitConditions: () => [{ type: 'onVoyage' }],
+    refs: (enc) => (enc.enemy?.board ? [['encounters', enc.enemy.board]] : []),
+    start(ctx, enc) {
+      const { db, state } = ctx;
+      const fresh = !state.shipBattle || state.shipBattle.enc !== enc.id;
+      if (fresh) startShipBattle(ctx, enc);
+      const sc = shipBattleScene(db, state);
+      if (!sc) return { text: enc.text ?? 'Sails on the horizon, but they come to nothing.', choices: [{ label: 'Sail on' }] };
+      return { text: fresh ? `${enc.text ?? ''}\n${sc.text}`.trim() : sc.text, icon: { kind: 'encounters', id: enc.id }, choices: sc.choices, blocking: true };
+    },
+  },
+  // Rescuing a captive PC (mishaps.js): a fight with the captors' mob table (from where the PC was taken).
+  // Its "onVictory" should include { "type": "freeCaptives" }.
+  rescue: {
+    implicitConditions: () => [{ type: 'captivesHere' }],
+    refs: () => [],
+    start(ctx, enc) {
+      const held = captivesHere(ctx.db, ctx.state);
+      const table = held[0]?.captive?.table;
+      if (!table || !ctx.db.mobTables?.[table]) return { text: 'The hideout is empty: whoever was held here is gone.', choices: [{ label: 'Leave' }] };
+      const names = held.map((pc) => pc.name).join(' and ');
+      const sc = encounterTypes.battle.start(ctx, { ...enc, mobTable: table });
+      return { ...sc, text: `${(enc.text ?? '{Party} finds where {captive} is held.').replaceAll('{captive}', names)}\n${sc.text}` };
     },
   },
 };

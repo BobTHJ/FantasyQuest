@@ -191,8 +191,10 @@ export function ownerOf(state, petId) {
 /** Companions waiting at Home (owned, not in the party). */
 export function companionsAtHome(state) {
   const inParty = new Set(state.party?.members ?? []);
-  const waiting = Object.values(state.companions ?? {}).filter((pc) => !inParty.has(pc.id) && !pc.waitAt);
-  return partyPcs(state).includes(state.player) ? waiting : [state.player, ...waiting];
+  // Stranded at a far dock or held captive (mishaps.js): not at Home.
+  const away = (pc) => pc.stranded || pc.captive;
+  const waiting = Object.values(state.companions ?? {}).filter((pc) => !inParty.has(pc.id) && !pc.waitAt && !away(pc));
+  return partyPcs(state).includes(state.player) || away(state.player) ? waiting : [state.player, ...waiting];
 }
 
 /** NPC companions waiting somewhere other than Home (back at their own home after falling): [pc]. */
@@ -475,7 +477,7 @@ export function companionLeaves(ctx, id, message) {
   state.party.members = state.party.members.filter((x) => x !== id);
   if (message) ctx.log(message, 'system', { kind: 'companions', id: pc.template ?? id });
   // The last one out with the main character waiting at Home: the main character takes over the party again.
-  if (state.party.mainAtHome && !state.party.members.length) { delete state.party.mainAtHome; ctx.log(`${state.player.name} rejoins the party.`, 'system'); }
+  if (state.party.mainAtHome && !state.party.members.length) { delete state.party.mainAtHome; delete state.player.stranded; delete state.player.captive; ctx.log(`${state.player.name} rejoins the party.`, 'system'); }
 }
 
 const tavernName = (db, pc) => label(db.locations?.[pc.hire?.tavern], pc.hire?.tavern ?? 'the tavern');
@@ -543,8 +545,17 @@ export function addToParty(ctx, id) {
     ctx.log(`${npc.name} rejoins the party.`, 'system', { kind: 'companions', id: npc.template ?? id });
     return null;
   }
-  if (!canChangeParty(db, state)) return 'The party can only be changed at a Sanctuary.';
   const who = id === MAIN_ID || id === 'p' ? state.player : state.companions?.[id];
+  if (who?.captive) return `${who.name} is held captive near ${label(db.locations?.[who.captive.near], who.captive.near)}: rescue them first.`;
+  if (who?.stranded) {
+    // Stranded at a far dock (mishaps.js): picked up there.
+    if (state.location !== who.stranded.location) return `${who.name} is stranded at ${label(db.locations?.[who.stranded.location], who.stranded.location)}.`;
+    delete who.stranded;
+    if (who === state.player) delete state.party.mainAtHome; else if (!state.party.members.includes(id)) state.party.members.push(id);
+    ctx.log(`⚓ ${who.name} is picked up and rejoins the party.`, 'system');
+    return null;
+  }
+  if (!canChangeParty(db, state)) return 'The party can only be changed at a Sanctuary.';
   if (who?.errand) return `${who.name} is out on an errand: recall them first.`;
   if (id === MAIN_ID || id === 'p') {
     if (mainInParty(state) || partyPcs(state).includes(state.player)) return 'Already in the party.';

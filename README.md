@@ -1878,6 +1878,45 @@ A pirate archipelago across the western sea (zone `tidewrack`, level 22, gear le
   sharkskin, red coral, seed pearls, brineweed, red anemones and 14 monster parts.
 - **Test:** `tests/tidewrack.test.mjs` plays the way in end to end.
 
+## Ships, Sailing and errand mishaps — Tidewrack phase 2a (`src/engine/ships.js`, `src/engine/mishaps.js`)
+
+- **Content kinds:** `content/ships/` (hulls: `speed`, `durability`, `slots` of deck / hold / below, `crew`, `crewOnly`,
+  `sailing`, `guns`, `cargo`, `builtIn`, `price`, `kit`, `conditions`), `content/shipUpgrades/` (`fits`, `tiers`: each with
+  `price`, `kit` and effects `speed`, `durability`, `guns`, `cargo`, `nets`, `crane`, `quarters`, `bell`, `luck`, `evasion`;
+  a higher tier replaces the lower), `content/shipCrews/` (`perHand`, `quarters`, `quality`, `speed`, `desert`,
+  `wrongPort`, `raid`, `risk`, `conditions`). Wages = perHand × hands, kept within **50–250 gold a voyage**.
+- **Location fields:** `port` `{ x, y, name, crews, sanctuary?, captors?, conditions?, ownShipOnly? }` (a harbour ships
+  can sail to once visited: the Isaborne Docks' South Quay, Saltfang Landing, Tidewrack Harbour), `shipyard`
+  `{ port, hulls, upgrades }` (buy or launch hulls, fit upgrades, cheaper repairs), `raisesShips` `{ port, base,
+  conditions }` (raising a sunk ship: base × times raised + 1), `voyage: true` (the open sea), `hideout: true`.
+- **Owning ships:** Menu → ⛵ Ships lists each ship (christened and renamed freely), where she is (she stays at the port
+  she last reached), her stats, crew, fittings, repairs (2 gold a point, 25% off at her shipyard) and Set sail. Hulls:
+  Sloop (2,000; buy or craft; no crew; the first ship), Cutter (craft only, pattern after 50 crossings), Brigantine
+  (6,000; buy or craft; Free Captains Honored), Galleon (15,000; buy or craft; Close Ally), Black Wind Xebec (20,000; buy
+  only; Champion and the Seventh Chair). Purchases need the Captains' vouch (`tw_captains_vouch`, Act 2). Upgrade tiers
+  cost 800 / 1,600 / 2,600: a sloop with two tier-3 fittings is 12,000 gold in all. Every hull kit and fitting has a
+  Carpentry / Tailoring / Blacksmithing pattern at Hale's Shipyard (new sub-location of Port Tidewrack).
+- **Sailing** (new passive skill, Sailing Master Teague at Tidewrack Harbour): the hull's captain requirement; in ship
+  combat +5% boarding, +4% escape, +5% broadside damage and +3 repair a level; −2% risk on ship errands a level.
+- **Voyages:** Set sail pays the crew and moves the party onto **At Sea: Under Your Own Sail** (`tw_open_sea`, 35 encounters):
+  the destination and the port of departure are each ⌈distance ÷ speed⌉ Explores away. Press-ganged crews may put in at
+  the wrong port, or desert on arrival. `state.shipCrossings` counts crossings.
+- **Ship combat** (encounter type `shipBattle`, `"enemy": { name, icon, hull, guns, speed, boards, board, sinkEffects }`):
+  each round Broadside / Close and board / Run for it / Patch the hull / Leave it to the captain (auto). Ends with a
+  boarding fight (the `board` battle encounter: prize cargo), the enemy sunk (`sinkEffects`), an escape, or the party's
+  ship sunk (the party washes ashore at the nearer port). Effects `shipAction`, `shipDamage`, `shipRepair`, `giveShip`;
+  conditions `onVoyage`, `ownsShip`, `notOwnsShip`, `shipCrossings`.
+- **Ship errands** (errand type `voyage`: a trading, fishing (nets) or salvage (crane) run to a known port and back with
+  the PC as captain): 2 × legs + 2 TU of time, crew wages up front, payoff 100–700 gold in value by cargo and distance
+  (fish and salvage bring part of it as goods from `tw_fishing_haul` / `tw_salvage_haul`). Risk 18% − 2% a Sailing level +
+  crew risk − figurehead luck. A mishap damages her, sinks her (the captain is **stranded**), sees the crew desert (ship
+  and captain left at another port) or lets pirates board (the captain may be **kidnapped**).
+- **Mishaps** (`mishaps.js`): a stranded PC (`pc.stranded`) waits at the port's sanctuary (or the dock) and is picked up
+  there (Party panel or Ships panel). A failed errand through hostile humanoid ground, or a Hated faction's, has a 12%
+  chance to end with the PC **captive** (`pc.captive`): a way opens from that place to **The Captors' Hideout**, where
+  the `rescue` encounter fights the captors' mob table and frees them into the party.
+- **Test:** `tests/ships.test.mjs`.
+
 ## Copper smithing and crafting pattern drops
 
 - **Forge** (room object in Dagny's smithy encounter `village_trainer_dagny`; encounters can now list `"objects"`, shown

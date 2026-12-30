@@ -97,6 +97,13 @@ export const conditionTypes = {
   notVisited: { check: (s, c) => !(s.visits?.[c.location] > 0), refs: (c) => [['locations', c.location]] },
 
   seen:    { check: (s, c) => (s.seen[c.encounter] ?? 0) >= (c.count ?? 1), refs: (c) => [['encounters', c.encounter]] },
+  // Ships (ships.js): at sea on the party's own ship; owning a ship (any, or of one hull); a PC held captive from where
+  // the party came into the captors' hideout (mishaps.js).
+  onVoyage: { check: (s) => Boolean(s.voyage) },
+  ownsShip: { check: (s, c) => Object.values(s.ships ?? {}).some((sh) => !sh.sunk && (!c.hull || sh.hull === c.hull)), refs: (c) => (c.hull ? [['ships', c.hull]] : []) },
+  shipCrossings: { check: (s, c) => Number(s.shipCrossings ?? 0) >= Number(c.min ?? 1) },
+  notOwnsShip: { check: (s) => !Object.values(s.ships ?? {}).some((sh) => !sh.sunk) },
+  captivesHere: { check: (s) => [s.player, ...Object.values(s.companions ?? {})].some((pc) => pc?.captive && pc.captive.near === s.hideoutFrom) },
   notSeen: { check: (s, c) => (s.seen[c.encounter] ?? 0) === 0, refs: (c) => [['encounters', c.encounter]] },
   // { "type": "wayUnknown", "to": "isaborne_west_gate" }: the way from here to there isn't open yet (path discoveries:
   // no need to find a way the party already knows, e.g. into a district it came in by through the gate).

@@ -41,6 +41,8 @@ import { homecoming } from './combat/homecoming.js';
 import { isEnvironmental, survivalOf } from './partySkills.js';
 import { costBlocker, firstAid as runFirstAid, pay, skillLevel, trackQuarry as runTrackQuarry } from './skills.js';
 import { lockOdds } from './partySkills.js';
+import * as shipsMod from './ships.js';
+import { freeCaptives } from './mishaps.js';
 
 // Effects on "you" outside battle work on ctx.pc when it's set (the character using an item or skill), else on the
 // main character.
@@ -48,6 +50,64 @@ const me = (ctx) => ctx.pc ?? leaderOf(ctx.state); // story effects on "the hero
 const you = (ctx, youText, theyText) => theyText.replace('{name}', me(ctx).name); // everyone is named (third person)
 
 export const effectTypes = {
+  // Ship combat (ships.js): one round of the running "shipBattle" encounter ({ "type": "shipAction", "action": "broadside" |
+  // "board" | "evade" | "repair" | "auto" }). Until it's decided the encounter comes round again.
+  shipAction: {
+    apply(ctx, e) {
+      const { db, state } = ctx;
+      const b = state.shipBattle;
+      if (!b) return;
+      const enc = db.encounters?.[b.enc];
+      const out = shipsMod.shipRound(ctx, e.action);
+      if (!out) { state.queuedEncounter = b.enc; return; }
+      delete state.shipBattle;
+      const ship = shipsMod.shipById(state, b.ship);
+      if (out === 'board') {
+        if (enc?.enemy?.board && db.encounters?.[enc.enemy.board]) state.queuedEncounter = enc.enemy.board;
+      } else if (out === 'sunk') {
+        ctx.log(`🌊 ${b.enemy.name} heels over and goes down.`, 'reward');
+        applyEffects(ctx, enc?.enemy?.sinkEffects);
+      } else if (out === 'lost' && ship) {
+        const port = shipsMod.nearestPort(db, state);
+        shipsMod.sinkShip(ctx, ship, port);
+        ctx.log(`{Party} clings to wreckage until the tide carries everyone ashore near ${shipsMod.portName(db, port)}.`, 'hurt');
+        delete state.voyage;
+        const where = db.locations?.[port]?.port?.sanctuary ?? port;
+        if (db.locations?.[where]) ctx.enterLocation(where);
+      }
+    },
+  },
+  // The party's ship at sea takes damage, or gets some back ({ "amount": [10, 20] } / { "amount": 15 }). Never sinks her.
+  shipDamage: {
+    apply(ctx, e) {
+      const ship = shipsMod.shipById(ctx.state, ctx.state.voyage?.ship); if (!ship) return;
+      const a = Array.isArray(e.amount) ? e.amount : [e.amount, e.amount];
+      const n = Math.round(Number(a[0]) + Math.random() * (Number(a[1]) - Number(a[0])));
+      ship.durability = Math.max(1, ship.durability - n);
+      ctx.log(`🪵 ${ship.name} takes ${n} damage (hull ${ship.durability}/${shipsMod.shipStats(ctx.db, ship).maxDurability}).`, 'hurt');
+    },
+  },
+  shipRepair: {
+    apply(ctx, e) {
+      const ship = shipsMod.shipById(ctx.state, ctx.state.voyage?.ship); if (!ship) return;
+      const max = shipsMod.shipStats(ctx.db, ship).maxDurability;
+      const n = Math.min(max - ship.durability, Number(e.amount ?? 10));
+      if (n <= 0) return;
+      ship.durability += n;
+      ctx.log(`🔧 ${ship.name} is patched up: +${n} hull (${ship.durability}/${max}).`, 'system');
+    },
+  },
+  // Rescue won (mishaps.js): the captives held from where the party came in go free and join it.
+  freeCaptives: { apply: (ctx) => { freeCaptives(ctx); } },
+  // A ship as a reward: { "type": "giveShip", "hull": "tw_sloop", "name": "Gull", "port": "tw_harbour" }
+  giveShip: {
+    apply(ctx, e) {
+      const { db, state } = ctx;
+      if (!db.ships?.[e.hull]) return;
+      shipsMod.grantShip(ctx, e.hull, e.name, e.port ?? state.location);
+    },
+    refs: (e) => [['ships', e.hull], ...(e.port ? [['locations', e.port]] : [])],
+  },
   // A feat point for one region of the starfield (feats.js; Star-Charts): { "type": "featPoint", "region": "arcana" }
   featPoint: { apply: (ctx, e) => addFeatPoint(ctx, me(ctx), e.region) },
   // The Trophy Wall (trophies.js): { "type": "mountTrophy", "item": "bloodmane_skull" }

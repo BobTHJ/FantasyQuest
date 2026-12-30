@@ -39,6 +39,16 @@
 //                                         COURIER_REP Guild reputation a TU of work
 //   study       { count }                 at Home: STUDY_XP(level) XP a TU (slow)
 //   scout       { zone }                  a zone the party has been to: 1 TU there; reports its weather, state and events
+//   voyage      { ship, kind, to }        one of the party's ships (ships.js), docked and seaworthy, with this PC as her
+//                                         captain (their Sailing ≥ the hull's): a trade, fishing (nets) or salvage
+//                                         (crane) run to a port the party knows and back. Crew wages are paid up front.
+//                                         Payoff: voyagePayoff (100–700 gold in value by cargo and distance). Risk:
+//                                         voyageRisk (−2% a Sailing level). A mishap damages or sinks the ship, a crew
+//                                         deserts (ship and captain left at the wrong port), or pirates take the captain.
+//
+// MISHAPS (mishaps.js): a failed errand through hostile humanoid ground (or a Hated faction's) can end with the PC
+// kidnapped (CAPTIVE_CHANCE of failures): the party must rescue them from the captors' hideout. A ship errand gone wrong
+// can leave the PC stranded at a Sanctuary by another dock until the party picks them up.
 
 import { GAME_DAY_MS } from './calendar.js';
 import { accrueTime, msPerTuOf, spendTu, tuMaxOf, TU_MAX } from './time.js';
@@ -46,10 +56,12 @@ import { label, applyEffects, giveDrops, discover } from './effects.js';
 import { checkAll } from './conditions.js';
 import { isDiscovered } from './state.js';
 import { companionsAtHome } from './party.js';
+import { liveShips, shipStats, sailBlocker, crewCost, knownPorts, routeLength, portName, sinkShip, SAILING } from './ships.js';
+import { maybeKidnap, strand } from './mishaps.js';
 import { rollLucky, luckOf } from './luck.js';
 import { classPerks, classLevel, maxLevelOf, trainClass, abilitiesGainedAt } from './classes.js';
 import { isHostile } from './reputation.js';
-import { monsterLootCalls } from './loot.js';
+import { monsterLootCalls, rollLootCall } from './loot.js';
 import { gatherOdds, skillLevel, scaledCall, skillLootFor, skillTu, skillType, craftInfo, craft, patternsFor } from './skills.js';
 import { teacherOf, trainingOf, trainingTu, DEFAULT_GOLD_PER_LEVEL } from './skillTraining.js';
 import { repairInfo, repairPiece } from './gearInstances.js';
@@ -100,6 +112,7 @@ export const ERRAND_TYPES = {
   sell:         { icon: '🏷️', name: 'Sell at market',       about: "Sell chosen items (from the stash first, then the inventory) at a shop the party has found, for that shop's prices." },
   courier:      { icon: '📦', name: 'Courier run',          about: "Carry goods to a market town for the Merchant's Guild: gold and Guild reputation, more for farther towns." },
   study:        { icon: '📖', name: 'Study',                about: 'Read and practise at Home: a little XP, very slowly.' },
+  voyage:       { icon: '⛵', name: 'Ship errand',          about: "Captain one of the party's ships on a trading, fishing or salvage run: good money, but the sea is dangerous (Sailing lowers the risk)." },
   scout:        { icon: '🔭', name: 'Scout a zone',         about: "Check a zone's weather, state and events without the party going there. Reveals nothing new." },
 };
 
@@ -276,7 +289,11 @@ export function errandChoices(db, state, pc) {
     .map(([item, count, lock]) => ({ item, count, name: label(db.items[item], item), level: Number(lock.level ?? 1), tu: Math.max(1, Number(lock.tu ?? 1)), odds: lockOdds(pick, Number(lock.level ?? 1)) }));
   // Zones the party has been to.
   const zones = Object.values(db.zones ?? {}).filter((z) => Object.values(db.locations ?? {}).some((l) => l.zone === z.id && visited(state, l.id))).map((z) => ({ zone: z.id, name: label(z, z.id) }));
-  return { level: lvl, train, trainClass: trainClassList, gather, combatGather, loot, reputation, craft: craftList, repair, pets, sell, shops, courier, zones, lockboxes, lockpicking: pick };
+  // Ships docked and seaworthy, and the ports they could run to (ships.js).
+  const sailing = skillLevel(db, pc, SAILING).total;
+  const ships = liveShips(state).filter((sh) => sh.port).map((sh) => ({ ship: sh.id, name: sh.name, port: sh.port, stats: shipStats(db, sh),
+    reason: sailBlocker(db, state, sh, { sailing }), ports: knownPorts(db, state).filter((p) => p !== sh.port && !db.locations[p].port?.ownShipOnly) }));
+  return { level: lvl, sailing, ships, train, trainClass: trainClassList, gather, combatGather, loot, reputation, craft: craftList, repair, pets, sell, shops, courier, zones, lockboxes, lockpicking: pick };
 }
 
 /** A locked chest's lock: its "pickLock" effect ({ level, table, rolls, tu }), or null. */
@@ -427,12 +444,31 @@ export function planErrand(db, state, pc, spec) {
       title = `Repair ${pieces.length} piece${pieces.length === 1 ? '' : 's'}`;
       break;
     }
+    case 'voyage': {
+      const o = ch.ships.find((x) => x.ship === spec.ship);
+      const kind = VOYAGE_KINDS[spec.kind] ? spec.kind : null;
+      if (!o) { reason = 'Pick a ship docked in port.'; break; }
+      if (o.reason) { reason = o.reason; break; }
+      if (!kind) { reason = 'Pick a trading, fishing or salvage run.'; break; }
+      if (kind === 'fish' && !o.stats.nets) { reason = `${o.name} has no fishing nets.`; break; }
+      if (kind === 'salvage' && !o.stats.crane) { reason = `${o.name} has no salvage crane.`; break; }
+      if (!o.ports.includes(spec.to)) { reason = 'Pick a port the party knows.'; break; }
+      const ship = state.ships[o.ship];
+      location = o.port;
+      const legs = Math.ceil(routeLength(db, o.port, spec.to) / o.stats.speed);
+      work = 2 * legs + 2;
+      gold = crewCost(db, ship);
+      extra.payoff = voyagePayoff(db, ship, o.port, spec.to, kind);
+      extra.risk = voyageRisk(db, ship, ch.sailing, kind);
+      title = `${VOYAGE_KINDS[kind].name} to ${portName(db, spec.to)} in ${o.name}`;
+      break;
+    }
     default: reason = 'Pick an errand.';
   }
   const level = location ? areaLevel(db, location) : 0;
   const travel = location ? travelTu(level) : 0;
   const total = travel + work;
-  const fail = location ? failChance(pcLevel(pc), level) : 0;
+  const fail = type === 'voyage' ? (extra.risk ?? 0) : location ? failChance(pcLevel(pc), level) : 0;
   const st = errandStatus(pc);
   if (!reason) {
     if (st.state === 'errand' || st.state === 'done') reason = `${pc.name} is already on an errand.`;
@@ -440,6 +476,7 @@ export function planErrand(db, state, pc, spec) {
     else if (work < 1) reason = 'Nothing to do.';
     else if (total > cap) reason = `Too long: ${total} TU (at most ${cap}, ${travel} of it travel).`;
     else if (state.battle) reason = 'Not during a battle.';
+    else if (gold > (state.inventory?.[mainCurrency(db)] ?? 0)) reason = `Not enough gold (${gold}).`;
   }
   return { type, title, location, level, travel, work, total, ms: total * msPerTuOf(pc), fail, gold, reason, ...extra };
 }
@@ -470,6 +507,10 @@ export function startErrand(ctx, pc, spec) {
   if (plan.type === 'train') {
     const cur = mainCurrency(db);
     if (plan.gold) { take(state, cur, plan.gold); held[cur] = plan.gold; }
+  } else if (plan.type === 'voyage') {
+    const cur = mainCurrency(db);
+    if (plan.gold) take(state, cur, plan.gold); // the crew's wages: spent, not set aside
+    state.ships[spec.ship].errand = pc.id ?? 'p';
   } else if (plan.type === 'craft') {
     const info = withTime(pc, () => craftInfo(db, state, pc, spec.pattern));
     const count = Math.max(1, Math.floor(Number(spec.count)));
@@ -510,6 +551,7 @@ export function recallErrand(ctx, pc) {
   if (e.endsAt <= now()) return null; // already done: it finishes instead
   const cost = Math.max(1, e.travel ?? 0);
   spendTu(pc, cost);
+  if (e.type === 'voyage' && state.ships?.[e.ship]) delete state.ships[e.ship].errand; // she never left port
   toStash(state, e.held);
   delete pc.errand;
   report(ctx, pc, e, { text: `Recalled (−${cost} TU).${Object.keys(e.held ?? {}).length ? ' What was set aside waits in the stash at Home.' : ''}`, items: e.held, failed: true });
@@ -542,8 +584,13 @@ export function checkErrands(ctx, rng = random) {
 
 function finishErrand(ctx, pc, e, rng) {
   const { db, state } = ctx;
+  if (e.type === 'voyage') { finishVoyage(ctx, pc, e, rng); return; }
   if (e.location && rng() < e.fail) {
     toStash(state, e.held);
+    if (maybeKidnap(ctx, pc, e.location, { rng })) {
+      report(ctx, pc, e, { text: `taken captive near ${label(db.locations?.[e.location], e.location)}${pc.captive.captors ? ` by ${pc.captive.captors}` : ''}! The party must rescue them from the captors' hideout (a way there opens from ${label(db.locations?.[e.location], e.location)}).`, items: e.held, failed: true });
+      return;
+    }
     report(ctx, pc, e, { text: `turned back on the road to ${label(db.locations?.[e.location], e.location)}: nothing gained.${Object.keys(e.held ?? {}).length ? ' What was set aside waits in the stash.' : ''}`, items: e.held, failed: true });
     return;
   }
@@ -728,6 +775,100 @@ function finishErrand(ctx, pc, e, rng) {
   const dropped = e.type === 'loot' || e.type === 'combatGather' || e.type === 'gather';
   toStash(state, items, dropped);
   report(ctx, pc, e, { text: Object.keys(items).length && e.type !== 'work' ? `${text} It waits in the stash at Home.` : text + (e.type === 'work' ? ' It waits in the stash at Home.' : ''), items });
+}
+
+// ---- Ship errands ----
+
+export const VOYAGE_KINDS = {
+  trade:   { icon: '📦', name: 'Trading run', share: 1 },
+  fish:    { icon: '🎣', name: 'Fishing run', share: 0.9 },
+  salvage: { icon: '⚓', name: 'Salvage run', share: 1.1 },
+};
+export const VOYAGE_PAYOFF_MIN = 100;
+export const VOYAGE_PAYOFF_MAX = 700;
+export const VOYAGE_BASE_RISK = 0.18;
+export const VOYAGE_RISK_PER_SAILING = 0.02;
+
+/** What a run brings back, in gold's worth (before luck): 100–700 by cargo and distance. */
+export function voyagePayoff(db, ship, from, to, kind = 'trade') {
+  const st = shipStats(db, ship);
+  const dist = routeLength(db, from, to);
+  const extra = kind === 'fish' ? st.nets : kind === 'salvage' ? st.crane : 0;
+  const raw = (60 + 35 * st.cargo + 12 * dist + 30 * extra) * (VOYAGE_KINDS[kind]?.share ?? 1);
+  return Math.round(Math.max(VOYAGE_PAYOFF_MIN, Math.min(VOYAGE_PAYOFF_MAX, raw)));
+}
+
+/** The chance a run goes wrong: 18%, −2% a Sailing level, + the crew's risk, − the ship's luck (5%–60%). */
+export function voyageRisk(db, ship, sailing, kind = 'trade') {
+  const st = shipStats(db, ship);
+  const crew = db.shipCrews?.[ship?.crew];
+  const r = VOYAGE_BASE_RISK - VOYAGE_RISK_PER_SAILING * sailing + Number(crew?.risk ?? 0) - 0.02 * st.luck - 0.01 * st.bell + (kind === 'salvage' ? 0.03 : 0);
+  return Math.max(0.05, Math.min(0.6, r));
+}
+
+function finishVoyage(ctx, pc, e, rng) {
+  const { db, state } = ctx;
+  const ship = state.ships?.[e.ship];
+  if (!ship) { report(ctx, pc, e, { text: 'the ship was gone: nothing came of it.', failed: true }); return; }
+  delete ship.errand;
+  const crew = db.shipCrews?.[ship.crew];
+  const items = {};
+  const cur = mainCurrency(db);
+  const dest = portName(db, e.to);
+  const raidChance = Number(crew?.raid ?? 0);
+  if (rng() < e.fail) {
+    // What went wrong. Deserting needs a crew that deserts; pirates and storms are always out there.
+    const rows = [['damaged', 45], ['sunk', 18], ['pirates', 12 + 40 * raidChance], ...(crew?.desert || crew?.wrongPort ? [['deserted', 20 + 100 * Number(crew.desert ?? 0)]] : [])];
+    const total = rows.reduce((n, [, w]) => n + w, 0);
+    let roll = rng() * total; const what = rows.find(([, w]) => (roll -= w) < 0)?.[0] ?? 'damaged';
+    const st = shipStats(db, ship);
+    if (what === 'damaged') {
+      ship.durability = Math.max(1, Math.floor(st.maxDurability * 0.35)); ship.damaged = true;
+      report(ctx, pc, e, { text: `${ship.name} limped home from ${dest} badly holed (repair her in port). The cargo went over the side.`, failed: true });
+    } else if (what === 'sunk') {
+      sinkShip({ ...ctx, log: () => {} }, ship, e.to);
+      const where = db.locations?.[e.to]?.port?.sanctuary ?? e.to;
+      strand(ctx, pc, where, 'shipwreck');
+      report(ctx, pc, e, { text: `${ship.name} went down off ${dest}. ${pc.name} washed ashore and waits at ${label(db.locations?.[where], where)} to be picked up. The merrow might raise the wreck, for a price.`, failed: true });
+    } else if (what === 'deserted') {
+      const others = knownPorts(db, state).filter((p) => p !== e.to && p !== e.location && !db.locations[p].port?.ownShipOnly);
+      const port = others.length ? others[Math.floor(rng() * others.length)] : e.to;
+      ship.port = port; ship.crew = null;
+      const where = db.locations?.[port]?.port?.sanctuary ?? port;
+      strand(ctx, pc, where, 'deserted');
+      report(ctx, pc, e, { text: `the crew mutinied and put in at ${portName(db, port)}, then scattered. ${ship.name} is tied up there without a crew, and ${pc.name} waits at ${label(db.locations?.[where], where)} to be picked up.`, failed: true });
+    } else {
+      ship.durability = Math.max(1, Math.floor(st.maxDurability * 0.5)); ship.damaged = true;
+      const table = db.locations?.[e.to]?.port?.captors ?? 'tw_sea_raiders';
+      if (maybeKidnap(ctx, pc, e.to, { chance: 0.5, table, captors: 'pirates', rng })) {
+        report(ctx, pc, e, { text: `pirates boarded ${ship.name} off ${dest} and carried ${pc.name} off! The crew brought the ship home. Rescue ${pc.name} from the pirates' hideout (a way there opens from ${dest}).`, failed: true });
+      } else {
+        report(ctx, pc, e, { text: `pirates boarded ${ship.name} off ${dest}: they took the cargo and left her shot to pieces (repair her in port).`, failed: true });
+      }
+    }
+    return;
+  }
+  const luck = 0.85 + rng() * 0.3;
+  let value = Math.round(e.payoff * luck * Number(crew?.quality ?? 1));
+  let extraText = '';
+  if (raidChance && rng() < raidChance) { const prize = Math.round(value * 0.6); value += prize; extraText = ` The crew took a fat merchantman on the way: +${prize} gold in prize money.`; }
+  if (e.kind === 'fish') {
+    const rolls = Math.max(1, Math.round(shipStats(db, ship).nets * 2 + shipStats(db, ship).cargo / 2));
+    if (db.lootTables?.tw_fishing_haul) { for (let i = 0; i < rolls; i++) addAll(items, giveDropsQuiet(db, 'tw_fishing_haul', rng)); value = Math.round(value * 0.6); }
+  } else if (e.kind === 'salvage') {
+    const rolls = Math.max(1, Math.round(shipStats(db, ship).crane + shipStats(db, ship).cargo / 2));
+    if (db.lootTables?.tw_salvage_haul) for (let i = 0; i < rolls; i++) addAll(items, giveDropsQuiet(db, 'tw_salvage_haul', rng));
+    value = Math.round(value * 0.5);
+  }
+  items[cur] = (items[cur] ?? 0) + value;
+  state.shipCrossings = (state.shipCrossings ?? 0) + 2; // there and back
+  toStash(state, items);
+  report(ctx, pc, e, { text: `${ship.name} is home from ${dest}: ${describeHaul(db, items)} (waits in the stash).${extraText}`, items });
+}
+
+/** One roll on a loot table, as [{ item, count }] (no logging). */
+function giveDropsQuiet(db, table, rng) {
+  return rollLootCall(db, { table }, rng);
 }
 
 function describeHaul(db, items) {

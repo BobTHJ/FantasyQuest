@@ -1125,7 +1125,7 @@ export function validate(db, { onRef = null } = {}) {
     if (loc.explorable === false) {
       if (loc.encounters?.length) warnings.push(`${at}: isn't explorable, so its encounters never happen (only Explore finds them)`);
       const eventReached = Object.values(db.events ?? {}).some((ev) => (ev.connections ?? []).some((c) => c?.to === loc.id || c?.from === loc.id));
-      if (!loc.npcs?.length && !(loc.connections ?? []).length && !eventReached) warnings.push(`${at}: isn't explorable and has no NPCs or connections: there's nothing to do here`);
+      if (!loc.npcs?.length && !(loc.connections ?? []).length && !eventReached && !loc.hideout) warnings.push(`${at}: isn't explorable and has no NPCs or connections: there's nothing to do here`);
     } else if (!loc.encounters?.length) warnings.push(`${at}: has no encounters, so Explore will never find anything`);
     if (loc.npcs !== undefined && !Array.isArray(loc.npcs)) errors.push(`${at}: "npcs" should be a list of NPC ids`);
     if (loc.hooks !== undefined && !Array.isArray(loc.hooks)) errors.push(`${at}: "hooks" should be a list`);
@@ -1379,6 +1379,32 @@ export function validate(db, { onRef = null } = {}) {
   for (const z of Object.values(db.zones ?? {})) for (const hz of z.hazards ?? []) if (hz?.encounter) usedEncounters.add(hz.encounter); // a hazard's shelter choice
   for (const o of Object.values(db.objects ?? {})) for (const c of o.choices ?? []) if (c.next) usedEncounters.add(c.next);
   for (const n of Object.values(db.npcs ?? {})) for (const c of n.choices ?? []) if (c.next) usedEncounters.add(c.next);
+  for (const e of Object.values(db.encounters ?? {})) if (e.type === 'shipBattle' && e.enemy?.board) usedEncounters.add(e.enemy.board); // boarding fights (ships.js)
+  // Ships (ships.js): hulls, upgrades, crews, ports and shipyards point at things that exist.
+  {
+    const miss = (at, kind, id) => { if (id && !db[kind]?.[id]) errors.push(`${at}: unknown ${kind.replace(/s$/, '')} "${id}"`); };
+    const SLOTS = ['deck', 'hold', 'below'];
+    for (const h of Object.values(db.ships ?? {})) {
+      const at = `ships (${h.id})`;
+      miss(at, 'items', h.kit);
+      for (const c of h.crewOnly ?? []) miss(at, 'shipCrews', c);
+      for (const sl of h.slots ?? []) if (!SLOTS.includes(sl)) errors.push(`${at}: slot "${sl}" should be one of ${SLOTS.join(', ')}`);
+      if (h.price == null && !h.kit) errors.push(`${at}: needs a "price", a "kit", or both`);
+      if (!(Number(h.speed) > 0) || !(Number(h.durability) > 0)) errors.push(`${at}: needs a positive "speed" and "durability"`);
+    }
+    for (const u of Object.values(db.shipUpgrades ?? {})) {
+      const at = `shipUpgrades (${u.id})`;
+      for (const f of u.fits ?? []) if (!SLOTS.includes(f)) errors.push(`${at}: fits "${f}" should be one of ${SLOTS.join(', ')}`);
+      if (!u.tiers?.length) errors.push(`${at}: needs "tiers"`);
+      for (const t of u.tiers ?? []) miss(at, 'items', t.kit);
+    }
+    for (const c of Object.values(db.shipCrews ?? {})) if (!(Number(c.perHand) > 0)) errors.push(`shipCrews (${c.id}): needs a positive "perHand"`);
+    for (const loc of Object.values(db.locations ?? {})) {
+      const at = `locations (${loc.id})`;
+      if (loc.port) { for (const c of loc.port.crews ?? []) miss(at, 'shipCrews', c); miss(at, 'locations', loc.port.sanctuary); miss(at, 'mobTables', loc.port.captors); }
+      if (loc.shipyard) { miss(at, 'locations', loc.shipyard.port); for (const h of loc.shipyard.hulls ?? []) miss(at, 'ships', h); if (loc.shipyard.port && !db.locations?.[loc.shipyard.port]?.port) errors.push(`${at}: the shipyard's port "${loc.shipyard.port}" has no "port"`); }
+    }
+  }
   // Started by a "startEncounter" effect anywhere (an item's use, a choice…)
   for (const m of dbText().matchAll(/"type":"startEncounter","encounter":"([^"]+)"/g)) usedEncounters.add(m[1]);
   for (const enc of Object.values(db.encounters)) {

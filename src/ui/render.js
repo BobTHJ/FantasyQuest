@@ -82,6 +82,13 @@ const PANELS = [
     render: (g, edit, nav) => withSearch('party', 'Search the party', partyPanel(g, edit, nav)),
   },
   {
+    id: 'ships',
+    title: '⛵ Ships',
+    // Once the party owns a ship, is standing in a shipyard, or has someone stranded or held captive.
+    visible: (g) => g.ships().length > 0 || Boolean(g.shipyardHere()) || g.strandedPcs().length > 0 || g.captivePcs().length > 0,
+    render: (g, edit, nav) => shipsPanel(g, edit, nav),
+  },
+  {
     id: 'pets',
     title: '🐾 Pets',
     visible: (g) => Object.keys(g.state.pets ?? {}).length > 0,
@@ -4269,6 +4276,7 @@ function partyPanel(g, edit, nav) {
         errandPcs.includes(pc) && errandBlock(g, pc),
       ])),
     ],
+    mishapBlock(g),
     (errandPcs.length > 0 || g.errandStash().length > 0) && stashBlock(g),
     away.length > 0 && [
       el('h3', {}, 'Waiting elsewhere'),
@@ -4283,6 +4291,7 @@ function partyPanel(g, edit, nav) {
 
 // ---- Errands (engine/errands.js): PCs at Home working while the party is away ----
 
+const shipForm = {}; // the Ships panel's picks (destinations, names)
 const errandForms = {}; // pc key → the errand being set up ({ open, type, …spec })
 
 /** One PC's errand line under their row: status, Recall / Assign, the set-up form and recent reports. */
@@ -4386,6 +4395,15 @@ function errandForm(g, pc, key, f) {
       parts.push(sel('pick', ch.courier.map((o, i) => ({ value: i, text: place(o.location) })), ch.courier.length ? 'Choose a market town' : "No market towns found yet (or the Merchant's Guild won't hire)"));
       if (f.pick !== undefined && ch.courier[f.pick]) spec = { type: 'courier', location: ch.courier[f.pick].location };
       counted = false; break;
+    case 'voyage': {
+      parts.push(sel('pick', ch.ships.map((o, i) => ({ value: i, text: `${o.name} at ${label(db.locations?.[o.port], o.port)}${o.reason ? ` (${o.reason})` : ''}` })), ch.ships.length ? 'Choose a ship' : 'No ships in port'));
+      const o = f.pick !== undefined ? ch.ships[f.pick] : null;
+      parts.push(sel('kind', [{ value: 'trade', text: '📦 Trading run' }, { value: 'fish', text: '🎣 Fishing run (needs nets)' }, { value: 'salvage', text: '⚓ Salvage run (needs a crane)' }], 'What kind of run'));
+      if (o) parts.push(sel('to', o.ports.map((p) => ({ value: p, text: g.portName(p) })), 'To which port'));
+      parts.push(el('div', { class: 'muted small-text' }, `${pc.name}'s Sailing: ${ch.sailing}.`));
+      spec = { type: 'voyage', ship: o?.ship, kind: f.kind, to: f.to };
+      counted = false; break;
+    }
     case 'scout':
       parts.push(sel('pick', ch.zones.map((o, i) => ({ value: i, text: `${o.name} (Lv ${db.zones[o.zone]?.level ?? 0})` })), 'Choose a zone'));
       if (f.pick !== undefined && ch.zones[f.pick]) spec = { type: 'scout', zone: ch.zones[f.pick].zone };
@@ -4399,7 +4417,8 @@ function errandForm(g, pc, key, f) {
   parts.push(el('p', { class: plan.reason ? 'field-help' : 'small-text' }, plan.reason ?? [
     `${plan.travel ? `${plan.travel} TU to get there + ` : ''}${plan.work} TU of work = ${plan.total} TU`,
     `back in ${formatWait(plan.ms)}`,
-    plan.location ? `${Math.round(plan.fail * 100)}% chance of turning back on the road` : 'at Home, no risk',
+    plan.type === 'voyage' ? `${Math.round(plan.fail * 100)}% chance of a mishap at sea` : plan.location ? `${Math.round(plan.fail * 100)}% chance of turning back on the road` : 'at Home, no risk',
+    plan.type === 'voyage' ? `about ${plan.payoff} ${cur} in value${plan.gold ? `; crew wages ${plan.gold} ${cur} up front` : ''}` : null,
     plan.gold && plan.type === 'train' ? `${plan.gold} ${cur} up front` : null,
     plan.type === 'courier' ? `pays ${plan.gold} ${cur} and ${plan.rep} Merchant's Guild reputation` : null,
     plan.type === 'sell' && plan.estimate ? `about ${plan.estimate} ${cur}` : null,
@@ -4407,6 +4426,115 @@ function errandForm(g, pc, key, f) {
   ].filter(Boolean).join(' · ')));
   parts.push(el('button', { class: 'primary', disabled: Boolean(plan.reason), onclick: () => { const err = g.startErrand(key, spec); if (err) alertLine(err); else { f.open = false; g.refresh(); } } }, `Send ${pc.name}`));
   return el('div', { class: 'errand-form' }, parts);
+}
+
+/** PCs stranded at a far dock or held captive after an errand went wrong (mishaps.js). */
+function mishapBlock(g) {
+  const { db, state } = g;
+  const stranded = g.strandedPcs(); const captive = g.captivePcs();
+  if (!stranded.length && !captive.length) return null;
+  const busy = Boolean(state.scene || state.battle);
+  const place = (id) => label(db.locations?.[id], id);
+  return [
+    el('h3', {}, '⚠️ Away from Home'),
+    el('ul', { class: 'entries members' }, [
+      ...stranded.map((pc) => memberRow(g, pc, [
+        el('button', { class: 'small primary', disabled: busy || state.location !== pc.stranded.location, title: state.location === pc.stranded.location ? '' : `At ${place(pc.stranded.location)}`,
+          onclick: () => { const err = g.addToParty(pc === state.player ? 'player' : pc.id); if (err) alertLine(err); } }, 'Pick up'),
+      ], `⚓ Stranded at ${place(pc.stranded.location)}: pick them up there.`)),
+      ...captive.map((pc) => memberRow(g, pc, [], `⛓️ Held captive${pc.captive.captors ? ` by ${pc.captive.captors}` : ''}: a way to the captors' hideout opens from ${place(pc.captive.near)}.`)),
+    ]),
+  ];
+}
+
+/** Menu → Ships: the party's ships, where they are, and what can be done with them here (shipyard, crew, repairs, sailing). */
+function shipsPanel(g, edit, nav) {
+  const { db, state } = g;
+  const act = (fn) => { const err = fn(); if (err) alertLine(err); };
+  const busy = Boolean(state.scene || state.battle);
+  const gold = state.inventory?.gold ?? 0;
+  const yard = g.shipyardHere();
+  const ships = g.ships();
+  const ports = g.knownPorts();
+  const f = shipForm;
+  const out = [];
+  out.push(el('p', { class: 'field-help' }, 'Each ship stays at the port she last arrived at, and sails only from there. Bigger hulls need a crew (paid each voyage) and quarters for them, and a captain with enough Sailing. A damaged ship must be repaired in port before she sails. Send an off-duty PC out with a ship from the Party panel (⛵ Ship errand).'));
+  if (state.voyage) {
+    const sh = ships.find((x) => x.id === state.voyage.ship);
+    out.push(el('p', { class: 'warn-line' }, `⛵ At sea in ${sh?.name ?? 'your ship'}, bound for ${g.portName(state.voyage.to)} (${state.voyage.legs} sea encounter${state.voyage.legs === 1 ? '' : 's'}). Explore to sail on, then travel into port.`));
+  }
+  if (!ships.length) out.push(el('p', { class: 'muted small-text' }, 'The party owns no ships yet.'));
+  for (const sh of ships) {
+    const st = g.shipStats(sh.id);
+    const hull = db.ships?.[sh.hull];
+    const here = sh.port && sh.port === state.location;
+    const where = sh.sunk ? `🌊 Sunk${sh.wreck ? ` off ${g.portName(sh.wreck)}` : ''}` : sh.errand ? '⛵ Out on an errand' : sh.port ? `⚓ At ${g.portName(sh.port)}` : '⛵ At sea';
+    const crew = db.shipCrews?.[sh.crew];
+    const lines = [
+      `${hull?.icon ?? '⛵'} ${label(hull, sh.hull)} · ${where}`,
+      `Hull ${sh.durability}/${st.maxDurability}${sh.durability < st.maxDurability * 0.5 ? ' (damaged)' : ''} · speed ${st.speed} · guns ${st.guns} · cargo ${st.cargo}${st.nets ? ` · nets ${st.nets}` : ''}${st.crane ? ` · crane ${st.crane}` : ''}`,
+      st.crewNeed ? `Crew: ${crew ? `${label(crew)} (${g.crewCost(sh.id)} gold a voyage)` : `none hired (needs ${st.crewNeed})`} · quarters for ${st.quarters}` : 'Sails without a crew',
+      `Captain needs Sailing ${st.sailing} · the party's best: ${g.bestSailor().level}`,
+      `Fittings: ${(sh.slots ?? []).map((x, i) => `${hull?.slots?.[i] ?? '?'}: ${x ? `${label(db.shipUpgrades?.[x.upgrade], x.upgrade)}${db.shipUpgrades?.[x.upgrade]?.tiers?.length > 1 ? ` ${x.tier}` : ''}` : 'empty'}`).join(' · ')}`,
+    ];
+    const controls = [];
+    const fk = (k) => `${sh.id}:${k}`;
+    controls.push(el('button', { class: 'small', disabled: busy, onclick: () => { const n = prompt('Rename the ship', sh.name); if (n) act(() => g.renameShip(sh.id, n)); } }, '✏️ Rename'));
+    const atYard = Boolean(yard && (yard.port ?? state.location) === sh.port);
+    if ((here || atYard) && !sh.sunk) {
+      const rc = g.repairCost(sh.id);
+      if (rc) controls.push(el('button', { class: 'small', disabled: busy || gold < rc, onclick: () => act(() => g.repairShip(sh.id)) }, `🔧 Repair (${rc} gold)`));
+    }
+    if (here && !sh.sunk) {
+      // Crew
+      const crews = g.crewOffers(sh.id);
+      if (crews.length) controls.push(el('select', { onchange: (ev) => { if (ev.target.value) act(() => g.hireCrew(sh.id, ev.target.value)); } },
+        el('option', { value: '' }, crew ? 'Change crew…' : 'Hire a crew…'),
+        crews.map((c) => el('option', { value: c.id, disabled: Boolean(c.reason) }, `${label(c.crew)} · ${c.cost} gold a voyage${c.reason ? ` (${c.reason})` : ''}`))));
+      if (crew) controls.push(el('button', { class: 'small', disabled: busy, onclick: () => act(() => g.dismissCrew(sh.id)) }, 'Pay off the crew'));
+      // Set sail
+      const dests = ports.filter((p) => p !== sh.port);
+      const blocker = g.sailBlocker(sh.id);
+      controls.push(el('select', { onchange: (ev) => { f[fk('to')] = ev.target.value; g.refresh(); } },
+        el('option', { value: '' }, 'Sail to…'), dests.map((p) => el('option', { value: p, selected: f[fk('to')] === p }, `${g.portName(p)} (${g.voyageLegs(sh.id, p)} sea encounters)`))));
+      controls.push(el('button', { class: 'small primary', disabled: busy || !f[fk('to')] || Boolean(blocker), title: blocker ?? '', onclick: () => act(() => g.setSail(sh.id, f[fk('to')])) }, '⛵ Set sail'));
+      if (blocker) lines.push(`⚠️ ${blocker}`);
+    } else if (sh.port && !sh.sunk && !atYard) lines.push(`Go to ${g.portName(sh.port)} to crew her or set sail.`);
+    // Fittings at the shipyard of her port
+    if (atYard && !sh.sunk) {
+      (hull?.slots ?? []).forEach((type, slot) => {
+        const offers = g.upgradeOffers(sh.id, slot);
+        if (!offers.length) return;
+        controls.push(el('select', { onchange: (ev) => {
+          const [up, how] = ev.target.value.split('|'); if (up) act(() => g.installUpgrade(sh.id, slot, up, { kit: how === 'kit' }));
+        } }, el('option', { value: '' }, `Fit the ${type} slot…`),
+        offers.flatMap((o) => [
+          el('option', { value: `${o.upgrade}|gold`, disabled: gold < o.price }, `${label(o.def)}${o.def.tiers.length > 1 ? ` ${o.tier}` : ''} · ${o.price} gold${o.replaces ? ' (replaces the old fitting)' : ''}`),
+          o.kit && el('option', { value: `${o.upgrade}|kit` }, `${label(o.def)}${o.def.tiers.length > 1 ? ` ${o.tier}` : ''} · from your crafted fitting`),
+        ].filter(Boolean))));
+      });
+    }
+    const raise = !here && sh.sunk ? g.raiseInfo(sh.id) : null;
+    if (raise) controls.push(el('button', { class: 'small', disabled: busy || Boolean(raise.reason), title: raise.reason ?? '', onclick: () => act(() => g.raiseShip(sh.id)) }, `🧜 Raise her (${raise.cost} gold)`));
+    out.push(el('div', { class: 'ship-card' }, el('strong', {}, sh.name), lines.map((t) => el('div', { class: 'small-text' }, t)), el('div', { class: 'ship-controls' }, controls)));
+  }
+  if (yard) {
+    out.push(el('h3', {}, `🔨 ${label(db.locations[state.location])}`));
+    for (const o of g.hullOffers()) {
+      const h = o.hull;
+      const key = `buy:${o.id}`;
+      out.push(el('div', { class: 'shipyard-hull' },
+        el('strong', {}, `${h.icon ?? '⛵'} ${label(h)}`),
+        el('div', { class: 'small-text muted' }, h.description),
+        el('div', { class: 'small-text' }, `Speed ${h.speed} · hull ${h.durability} · ${h.slots.length} slot${h.slots.length === 1 ? '' : 's'} (${h.slots.join(', ')}) · ${h.crew ? `crew of ${h.crew}` : 'no crew'} · Sailing ${h.sailing}`),
+        el('div', { class: 'ship-controls' },
+        el('input', { type: 'text', placeholder: 'Her name', value: f[key] ?? '', maxlength: 32, oninput: (ev) => { f[key] = ev.target.value; } }),
+        o.price != null && el('button', { class: 'small primary', disabled: busy || !o.canBuy, title: o.open ? (o.canBuy ? '' : 'Not enough gold') : 'Not for sale to the party yet', onclick: () => act(() => g.buyHull(o.id, f[key])) }, `Buy (${o.price} gold)`),
+        h.kit && el('button', { class: 'small', disabled: busy || !o.canLaunch, title: o.canLaunch ? '' : `Craft the ${label(db.items?.[h.kit], h.kit)} first`, onclick: () => act(() => g.buyHull(o.id, f[key], { kit: true })) }, 'Launch from a kit')),
+      ));
+    }
+  }
+  return out;
 }
 
 /** The stash at Home: what errands brought back, collected at any Sanctuary. */

@@ -22,7 +22,7 @@ const edges = {}; for (const [id, l] of Object.entries(db.locations)) for (const
 // opened paths, and events' and zone states' extra connections ({ from, to })
 const walk2 = (x) => { if (Array.isArray(x)) x.forEach(walk2); else if (x && typeof x === 'object') { if ((x.type === 'openPath' || (!x.type && db.locations[x.from])) && db.locations[x.to]) (edges[x.from] ??= []).push(x.to); Object.values(x).forEach(walk2); } }; walk2(Object.values(db));
 const moved = new Set(); const walk3 = (x) => { if (Array.isArray(x)) x.forEach(walk3); else if (x && typeof x === 'object') { if (['travel', 'moveParty', 'teleport', 'goTo'].includes(x.type) && x.location) moved.add(x.location); Object.values(x).forEach(walk3); } }; walk3(Object.values(db));
-const seen = new Set([start, ...moved, ...Object.keys(db.locations).filter((l) => db.locations[l].dungeon || db.locations[l].fastTravel || db.locations[l].home)]); const stack = [...seen];
+const seen = new Set([start, ...moved, ...Object.keys(db.locations).filter((l) => db.locations[l].dungeon || db.locations[l].fastTravel || db.locations[l].home || db.locations[l].voyage || db.locations[l].hideout)]); const stack = [...seen]; // voyage and hideout: reached by ships.js and mishaps.js
 while (stack.length) for (const n of edges[stack.pop()] ?? []) if (!seen.has(n)) { seen.add(n); stack.push(n); }
 const cut = Object.keys(db.locations).filter((l) => !seen.has(l));
 ok(cut.length === 0, `every location can be reached${cut.length ? `: not ${cut.join(', ')}` : ''}`);

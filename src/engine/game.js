@@ -34,6 +34,8 @@ import { checkAll, expireFlags, unmetRequirements, weatherHere } from './conditi
 import { applyHazards } from './hazards.js';
 import { isLost, mazeStep } from './maze.js';
 import { hereStateDef, settleZoneStates, stateDescription, stateDistance, stateEncounterRows, stateNpcs, zoneOfLocation, routeClosed } from './zoneStates.js';
+import * as ships from './ships.js';
+import { hideoutConnections, enteringHideout, strandedPcs, captivePcs } from './mishaps.js';
 import { activeEvents, eventConnections, eventDescriptions, eventEncounterRows, eventNpcs, tickEvents } from './events.js';
 import { isHostile, RANK_VALUES } from './reputation.js';
 import { checkRaceUnlocks, choosableRaces } from './raceUnlocks.js';
@@ -141,6 +143,7 @@ export function createGame(db, initialState, { onChange } = {}) {
     const loc = db.locations[id];
     if (!loc) return ctx.log(`(Missing location "${id}")`, 'error');
     const from = state.location;
+    enteringHideout(db, state, from, id); // mishaps.js: which captives the party came for
     state.location = id;
     if (from && from !== id) state.prevLocation = from; // the Hourglass of the Last Step, the Rope of Retreat
     if (loc.sanctuary) state.lastSanctuary = id; // Waystone Shard
@@ -150,6 +153,7 @@ export function createGame(db, initialState, { onChange } = {}) {
     state.exploresHere = 0; // travel distances count Explores since arriving
     discover(ctx, 'locations', id, { quiet: true });
     ctx.log(label(loc), 'location', { kind: 'locations', id });
+    ships.arriveByShip(ctx, id); // a voyage ends in port (ships.js)
     ctx.log(stateDescription(db, state, id) ?? loc.description);
     for (const extra of eventDescriptions(db, state, id)) ctx.log(extra);
     applyEffects(ctx, loc.onEnter);
@@ -168,9 +172,15 @@ export function createGame(db, initialState, { onChange } = {}) {
     if (queued && db.encounters?.[queued] && !state.battle && !state.scene) startEncounter(queued);
   }
 
+  /** Every way out of here: the location's own, events', a voyage's ports (ships.js) and a captors' hideout (mishaps.js). */
+  function allConnections() {
+    return [...connectionsOf(currentLocation()), ...eventConnections(db, state, state.location),
+      ...ships.voyageConnections(db, state, state.location).map((c) => ({ ...c, fixed: true })), ...hideoutConnections(db, state, state.location)];
+  }
+
   /** Known destinations from here: [{ id, distance, remaining }] (remaining = Explores still needed). */
   function travelOptions() {
-    return [...connectionsOf(currentLocation()), ...eventConnections(db, state, state.location)].map((c) => ({ ...c, distance: stateDistance(db, state, state.location, c) }))
+    return allConnections().map((c) => ({ ...c, distance: c.fixed ? c.distance : stateDistance(db, state, state.location, c) }))
       .filter((c) => db.locations[c.id] && connectionOpen(db, state, state.location, c) && !routeClosed(db, state, state.location, c.id) && !isLost(state))
       .map((c) => ({ ...c, remaining: canExplore() ? Math.max(0, c.distance - (state.exploresHere ?? 0)) : 0 }));
   }
@@ -295,8 +305,8 @@ export function createGame(db, initialState, { onChange } = {}) {
 
   /** Explores still needed to travel to a connected location (null if it isn't connected). */
   function travelRemaining(id) {
-    const c = [...connectionsOf(currentLocation()), ...eventConnections(db, state, state.location)].find((x) => x.id === id);
-    return c ? Math.max(0, stateDistance(db, state, state.location, c) - (state.exploresHere ?? 0)) : null;
+    const c = allConnections().find((x) => x.id === id);
+    return c ? Math.max(0, (c.fixed ? c.distance : stateDistance(db, state, state.location, c)) - (state.exploresHere ?? 0)) : null;
   }
 
   function travel(id) {
@@ -1794,6 +1804,34 @@ export function createGame(db, initialState, { onChange } = {}) {
     setBehaviors,
     act,
     roster,
+    // Ships (ships.js) and errand mishaps (mishaps.js)
+    ships: () => ships.shipsOf(state),
+    shipStats: (id) => ships.shipStats(db, ships.shipById(state, id)),
+    shipyardHere: () => ships.shipyardHere(db, state),
+    hullOffers: () => ships.hullOffers(db, state),
+    buyHull: (hull, name, opts) => partyAction(() => ships.buyHull(ctx, hull, name, opts)),
+    renameShip: (id, name) => partyAction(() => ships.renameShip(ctx, id, name)),
+    upgradeOffers: (id, slot) => ships.upgradeOffers(db, state, ships.shipById(state, id), slot),
+    installUpgrade: (id, slot, up, opts) => partyAction(() => ships.installUpgrade(ctx, id, slot, up, opts)),
+    crewOffers: (id) => ships.crewOffers(db, state, ships.shipById(state, id)),
+    hireCrew: (id, crew) => partyAction(() => ships.hireCrew(ctx, id, crew)),
+    dismissCrew: (id) => partyAction(() => ships.dismissCrew(ctx, id)),
+    repairCost: (id) => ships.repairCost(db, state, ships.shipById(state, id)),
+    repairShip: (id) => partyAction(() => ships.repairShip(ctx, id)),
+    raiseInfo: (id) => ships.raiseInfo(db, state, ships.shipById(state, id)),
+    raiseShip: (id) => partyAction(() => ships.raiseShip(ctx, id)),
+    sailBlocker: (id) => ships.sailBlocker(db, state, ships.shipById(state, id)),
+    knownPorts: () => ships.knownPorts(db, state),
+    portName: (id) => ships.portName(db, id),
+    voyageLegs: (id, to) => { const sh = ships.shipById(state, id); return sh?.port ? ships.legsFor(db, sh, sh.port, to) : null; },
+    crewCost: (id) => ships.crewCost(db, ships.shipById(state, id)),
+    setSail: (id, to) => partyAction(() => { const err = ships.setSail(ctx, id, to); return err; }),
+    voyage: () => state.voyage ?? null,
+    shipBattle: () => ships.shipBattleView(db, state),
+    shipOdds: () => ships.shipOdds(db, state),
+    bestSailor: () => ships.bestSailor(db, state),
+    strandedPcs: () => strandedPcs(state),
+    captivePcs: () => captivePcs(state),
     // Admin / testing helpers (also handy from the browser console)
     startEncounter: (id) => { state.scene = null; state.battle = null; state.log = []; startEncounter(id); commit(); },
     goTo: (id) => { state.scene = null; state.battle = null; enterLocation(id); commit(); },
