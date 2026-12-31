@@ -1,0 +1,1232 @@
+[
+  {
+    "id": "sr2_road_smugglers_tip",
+    "type": "story",
+    "icon": "🤫",
+    "text": "A drover sidles up to {party} at a water stop and murmurs: \"Salt-smugglers. Tonight, the old quarry. Untaxed salt, cheap, if you know the word.\"",
+    "choices": [
+      {
+        "label": "Go to the quarry and buy",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 6
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 2,
+                "text": "Cheap salt, and no questions asked.",
+                "effects": [
+                  {
+                    "type": "giveItem",
+                    "item": "salt_crystal",
+                    "count": 4
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "Company men were waiting. They fine everyone.",
+                "effects": [
+                  {
+                    "type": "takeItem",
+                    "item": "gold",
+                    "count": 5
+                  },
+                  {
+                    "type": "reputation",
+                    "faction": "saltreach_company",
+                    "amount": -30
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 11
+          }
+        ]
+      },
+      {
+        "label": "Tip off the Company",
+        "text": "The Company men raid the quarry and pay {party} a finder's fee. The smugglers will remember.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": [
+              6,
+              10
+            ]
+          },
+          {
+            "type": "reputation",
+            "faction": "saltreach_company",
+            "amount": 40
+          },
+          {
+            "type": "reputation",
+            "faction": "nestors_bandits",
+            "amount": -40
+          }
+        ]
+      },
+      {
+        "label": "Forget you heard it"
+      }
+    ]
+  },
+  {
+    "id": "sr2_road_sunblind_pilgrim",
+    "type": "story",
+    "icon": "🙏",
+    "text": "A pilgrim stumbles along the road with his hands out in front of him, eyes red and streaming: sun-blind, a day short of the Shrine.",
+    "choices": [
+      {
+        "label": "Lead him to the Dust Gate (1 TU)",
+        "text": "He talks the whole way, about the Last Water and his daughter in Isaborne. At the gate he blesses {party}.",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "pilgrims_blessing",
+            "party": true
+          },
+          {
+            "type": "reputation",
+            "faction": "lamplighters",
+            "amount": 40
+          }
+        ],
+        "tu": 1
+      },
+      {
+        "label": "Give him a wrap for his eyes",
+        "text": "He binds his eyes and thanks {party}. He'll make it.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "lamplighters",
+            "amount": 15
+          }
+        ]
+      },
+      {
+        "label": "Point the way and go on"
+      }
+    ]
+  },
+  {
+    "id": "sr2_road_lost_strider",
+    "type": "story",
+    "icon": "🦤",
+    "text": "A riderless strider stands in the road, saddle askew, reins trailing, whistling unhappily.",
+    "choices": [
+      {
+        "label": "Catch it and take it to the Pens",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "text": "It follows {party} meekly. Rakim's people pay a reward and ask no questions.",
+                "effects": [
+                  {
+                    "type": "giveItem",
+                    "item": "gold",
+                    "count": [
+                      5,
+                      10
+                    ]
+                  },
+                  {
+                    "type": "reputation",
+                    "faction": "sirocco_clans",
+                    "amount": 30
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "It kicks, hard, and bolts.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      2,
+                      5
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Check the saddlebags",
+        "text": "Dates, a water skin and a pouch of coins. The rider will miss them.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "desert_dates",
+            "count": 2
+          },
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": [
+              3,
+              6
+            ]
+          },
+          {
+            "type": "reputation",
+            "faction": "sirocco_clans",
+            "amount": -15
+          }
+        ]
+      },
+      {
+        "label": "Leave it"
+      }
+    ]
+  },
+  {
+    "id": "sr2_well_jackal_debtor",
+    "type": "story",
+    "icon": "💸",
+    "text": "In the Thirsty Jackal, a young drover is being held upside down by two large men over a debt of eleven gold.",
+    "choices": [
+      {
+        "label": "Pay his debt (11 gold)",
+        "text": "The men set him down, take the gold and leave. The drover swears he'll pay {party} back. He even means it.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 11
+          },
+          {
+            "type": "reputation",
+            "faction": "well_council",
+            "amount": 40
+          },
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 1,
+                "effects": [
+                  {
+                    "type": "giveItem",
+                    "item": "gold",
+                    "count": [
+                      15,
+                      20
+                    ]
+                  }
+                ],
+                "text": "A week later, he does."
+              },
+              {
+                "weight": 2,
+                "effects": []
+              }
+            ]
+          }
+        ],
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 11
+          }
+        ]
+      },
+      {
+        "label": "Have a word with the men",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 1,
+                "text": "They agree to give him another week. Everyone is a little embarrassed.",
+                "effects": [
+                  {
+                    "type": "reputation",
+                    "faction": "well_council",
+                    "amount": 20
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "They don't want a word.",
+                "effects": [
+                  {
+                    "type": "startEncounter",
+                    "encounter": "well_jackal_brawl"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Not {party}'s problem"
+      }
+    ]
+  },
+  {
+    "id": "sr2_well_sand_glass_maker",
+    "type": "story",
+    "icon": "⏳",
+    "text": "Ishaq's youngest assistant is selling lopsided little sand-glasses from a tray in the bazaar, and nobody is buying.",
+    "choices": [
+      {
+        "label": "Buy one (3 gold)",
+        "text": "It runs a little fast. Everyone loves it.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 3
+          },
+          {
+            "type": "addBuff",
+            "buff": "cool_head",
+            "party": true
+          }
+        ],
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 3
+          }
+        ]
+      },
+      {
+        "label": "Give the boy some advice about selling",
+        "text": "He tries it. By noon the tray is empty.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "well_council",
+            "amount": 20
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sr2_badlands_shed_carapace",
+    "type": "story",
+    "icon": "🦂",
+    "text": "A scorpion's shed carapace, the size of a farm cart, lies across the mouth of a dry canyon. Prospectors call him Old Grandfather. Nobody has seen the scorpion that wore it in years.",
+    "choices": [
+      {
+        "label": "Follow the drag-marks",
+        "text": "They lead up the canyon to an old smugglers' hideout in the cliff, and stop at its door. Whatever lives there now is very big.",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "sr_grandfather_known"
+          },
+          {
+            "type": "giveXp",
+            "scale": 1
+          }
+        ]
+      },
+      {
+        "label": "Break off a plate of it",
+        "text": "Chitin as hard as iron, and worth a good deal to a smith.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "chitin_shard",
+            "count": 3
+          },
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": [
+              10,
+              20
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sr2_badlands_mirage_cache",
+    "type": "story",
+    "icon": "🌫️",
+    "text": "A mirage of a palm tree shimmers on a ridge, and doesn't move as {party} walks toward it. At the top, it fades, and there is a real cairn where it stood.",
+    "choices": [
+      {
+        "label": "Open the cairn",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 3,
+                "text": "A traveller's cache, left for the next one.",
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "sr_zone_gear"
+                  },
+                  {
+                    "type": "giveItem",
+                    "item": "gold",
+                    "count": [
+                      20,
+                      35
+                    ]
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "A trap, left for the next one.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      4,
+                      8
+                    ]
+                  },
+                  {
+                    "type": "giveItem",
+                    "item": "gold",
+                    "count": [
+                      10,
+                      20
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Add something to it and leave",
+        "text": "{Party} leaves a waterskin. Somewhere, the road keeps count.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "waterskin",
+            "count": 1
+          },
+          {
+            "type": "addBuff",
+            "buff": "road_luck",
+            "party": true
+          }
+        ],
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "waterskin"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sr2_badlands_finger_bones",
+    "type": "story",
+    "icon": "🦴",
+    "text": "A wind-scoured skeleton in a crevice, with one hand still clutching a smuggler's knife. The hand has six fingers.",
+    "choices": [
+      {
+        "label": "Search the bones",
+        "text": "A note in a pocket: \"D. — the old place, under the second hoodoo. Tell no one.\" Not much use without knowing where \"the old place\" is.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": [
+              3,
+              8
+            ]
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Bury him",
+        "text": "A cairn of stones for an unlucky smuggler.",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "road_luck",
+            "party": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sr2_flats_kiln_smoke",
+    "type": "story",
+    "icon": "🔥",
+    "text": "A thin line of black smoke out on the flats, where no one should be: a little glass kiln, built of salt blocks, still warm.",
+    "choices": [
+      {
+        "label": "Look around it",
+        "text": "Cullet, broken moulds, and a few small glass birds, slightly lopsided. Someone young and talented is working out here.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "desert_glass",
+            "count": 2
+          },
+          {
+            "type": "setFlag",
+            "flag": "sr_kiln_seen"
+          }
+        ]
+      },
+      {
+        "label": "Leave it alone"
+      }
+    ]
+  },
+  {
+    "id": "sr2_flats_salt_pillar",
+    "type": "story",
+    "icon": "🧂",
+    "text": "A pillar of salt as tall as a man, weathered into the shape of someone looking back over their shoulder.",
+    "choices": [
+      {
+        "label": "Lick it for luck",
+        "text": "It is very salty. The Company cutters swear by it.",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "road_luck",
+            "party": true
+          }
+        ]
+      },
+      {
+        "label": "Chip off a piece",
+        "text": "Clean, white salt, the best on the flats.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "salt_crystal",
+            "count": 3
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sr2_flats_brine_works_whistle",
+    "type": "story",
+    "icon": "📯",
+    "text": "The Brine Works' steam whistle shrieks three times across the flats: the signal for an accident at the pans.",
+    "choices": [
+      {
+        "label": "Run to help (1 TU)",
+        "text": "A cutter trapped under a fallen salt block. {Party} helps lever it off him. Durna remembers.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "saltreach_company",
+            "amount": 60
+          },
+          {
+            "type": "reputation",
+            "faction": "well_council",
+            "amount": 20
+          }
+        ],
+        "tu": 1
+      },
+      {
+        "label": "Keep going"
+      }
+    ]
+  },
+  {
+    "id": "sr2_gorge_wedding_procession",
+    "type": "story",
+    "icon": "🎉",
+    "text": "A lizardfolk wedding procession winds along the gorge path: drums, reed pipes, and a bride under a canopy of woven fish-nets.",
+    "choices": [
+      {
+        "label": "Join the dancing",
+        "text": "The lizardfolk are delighted, and teach {party} a dance that involves a lot of tail.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "encampment",
+            "amount": 40
+          },
+          {
+            "type": "addBuff",
+            "buff": "travellers_tales",
+            "party": true
+          }
+        ]
+      },
+      {
+        "label": "Give a gift (5 gold)",
+        "text": "The bride's mother tucks the coins away and presses a reed charm into {leader}'s hand.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 5
+          },
+          {
+            "type": "reputation",
+            "faction": "encampment",
+            "amount": 80
+          }
+        ],
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 5
+          }
+        ]
+      },
+      {
+        "label": "Stand aside"
+      }
+    ]
+  },
+  {
+    "id": "sr2_gorge_waterfall_pool",
+    "type": "story",
+    "icon": "🏞️",
+    "text": "A waterfall pours into a deep, clear pool in a side canyon, cold as winter.",
+    "choices": [
+      {
+        "label": "Swim",
+        "text": "The cold knocks the breath out of everyone, then washes the heat right off.",
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 0.3
+          },
+          {
+            "type": "removeBuff",
+            "buff": "parched"
+          }
+        ]
+      },
+      {
+        "label": "Dive for the glint at the bottom",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 2,
+                "text": "A drowned pilgrim's offering: old coins.",
+                "effects": [
+                  {
+                    "type": "giveItem",
+                    "item": "gold",
+                    "count": [
+                      6,
+                      12
+                    ]
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "Deeper than it looked. Much deeper.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      2,
+                      5
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sr2_solace_lost_lamp",
+    "type": "story",
+    "icon": "🪔",
+    "text": "In a doorway of Old Solace, a Lamplighter's lamp lies on its side, the glass cracked, its oil long spilled.",
+    "choices": [
+      {
+        "label": "Take it back to the Shrine",
+        "text": "Ilyas knows the lamp: Brother Tobiah's, who walked into the ruins a month ago. \"Then he is somewhere in there still.\"",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "lamplighters",
+            "amount": 60
+          },
+          {
+            "type": "setFlag",
+            "flag": "sr_tobiah_lamp_found"
+          }
+        ]
+      },
+      {
+        "label": "Keep it",
+        "text": "A good lamp, a little cracked.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": [
+              4,
+              8
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sr2_solace_sand_slide",
+    "type": "story",
+    "icon": "⏳",
+    "text": "Sand pours down a stairway like water, uncovering a step at a time: an old doorway, closing as fast as it opened.",
+    "choices": [
+      {
+        "label": "Dash in before it closes",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 2,
+                "text": "In and out, with an armful of grave goods.",
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "solace_finds"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "The sand closes over {leader}'s legs. Digging out takes an hour.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      3,
+                      7
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "tu": 1
+      },
+      {
+        "label": "Watch from a safe distance"
+      }
+    ]
+  },
+  {
+    "id": "sr2_jackal_tab_clerk",
+    "type": "storyChallenge",
+    "name": "The Clerk Who Drinks on Credit",
+    "icon": "🍺",
+    "text": "Out by the Brine Works pans, the clerk from the tab ledger sees {party} coming and starts walking very fast in the other direction.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "sr2_jackal_tab_clerk_1",
+        "name": "Catch up",
+        "label": "Catch up",
+        "attribute": "agility",
+        "difficulty": "easy",
+        "who": "choose",
+        "text": "He's not a runner.",
+        "onSuccess": {
+          "text": "Caught."
+        },
+        "onFailure": {
+          "text": "He ducks round a salt stack."
+        }
+      },
+      {
+        "id": "sr2_jackal_tab_clerk_2",
+        "name": "Persuade him to pay",
+        "label": "Persuade him to pay",
+        "attribute": "charisma",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "He swears he's broke.",
+        "onSuccess": {
+          "text": "He finds forty-two gold in his boot."
+        },
+        "onFailure": {
+          "text": "He sticks to his story."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "questProgress",
+          "quest": "sr2_jackal_tab"
+        }
+      ],
+      "text": "He pays, every coin, and begs {party} not to tell the Factor."
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "reputation",
+          "faction": "saltreach_company",
+          "amount": -20
+        }
+      ],
+      "text": "He gets away into the Works. He'll be back on the flats tomorrow."
+    }
+  },
+  {
+    "id": "sr2_inspect_works",
+    "type": "storyChallenge",
+    "name": "The Inspection",
+    "icon": "🦺",
+    "text": "Somewhere around the Brine Works, another part to inspect: a groaning pump, a pan with cracked walls, or the shaft-head ladders.",
+    "goal": {
+      "successes": 1,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "sr2_inspect_works_1",
+        "name": "Spot the fault",
+        "label": "Spot the fault",
+        "attribute": "perception",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Where is it failing?",
+        "onSuccess": {
+          "text": "There: a cracked seam."
+        },
+        "onFailure": {
+          "text": "It all looks fine. Too fine."
+        }
+      },
+      {
+        "id": "sr2_inspect_works_2",
+        "name": "Get close enough to check",
+        "label": "Get close enough to check",
+        "attribute": "constitution",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Hot, wet and loud.",
+        "onSuccess": {
+          "text": "A good look."
+        },
+        "onFailure": {
+          "text": "Scalded."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "questProgress",
+          "quest": "sr2_safety_inspection"
+        }
+      ],
+      "text": "{Leader} chalks the fault on the slate."
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            2,
+            6
+          ]
+        }
+      ],
+      "text": "Not this time. Another look later."
+    }
+  },
+  {
+    "id": "sr2_tobiah_found",
+    "type": "storyChallenge",
+    "name": "Brother Tobiah",
+    "icon": "🪔",
+    "text": "Down a collapsed stair in Old Solace, a faint voice is singing a Lamplighter hymn: Brother Tobiah, trapped under a fallen beam, thin as a reed but alive.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "sr2_tobiah_found_1",
+        "name": "Shift the beam",
+        "label": "Shift the beam",
+        "attribute": "strength",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Ancient cedar, and heavy.",
+        "onSuccess": {
+          "text": "It moves."
+        },
+        "onFailure": {
+          "text": "It won't budge."
+        }
+      },
+      {
+        "id": "sr2_tobiah_found_2",
+        "name": "Get him out alive",
+        "label": "Get him out alive",
+        "attribute": "wisdom",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "He is very weak.",
+        "onSuccess": {
+          "text": "Water, slowly, and up the stair."
+        },
+        "onFailure": {
+          "text": "He faints."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "questProgress",
+          "quest": "sr2_tobiahs_lamp"
+        }
+      ],
+      "text": "Tobiah blinks at the light. \"I counted the hymns,\" he says. \"I was on nine hundred and four.\""
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            3,
+            7
+          ]
+        }
+      ],
+      "text": "The beam settles back. Tobiah is still singing; there is still time."
+    }
+  },
+  {
+    "id": "sr_ia_path",
+    "type": "path",
+    "to": "sr_drowned_cistern",
+    "text": "The smoke leads to an old Solari cistern, its roof fallen in, with a ladder down and the roar of a kiln below."
+  },
+  {
+    "id": "sr_ia_tamir_found",
+    "type": "story",
+    "icon": "🔥",
+    "text": "Tamir looks up from his kiln, startled, then defiant.",
+    "choices": [
+      {
+        "label": "\"Ishaq wanted to know you're alive.\"",
+        "text": "\"He did? He said that?\" Tamir looks at his boots.",
+        "effects": [
+          {
+            "type": "questProgress",
+            "quest": "sr_ia_runaway"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sr_ia_decision",
+    "type": "story",
+    "icon": "⚖️",
+    "text": "Ishaq has come out to the flats at last. Master and apprentice glare at each other across the kiln, and then both look at {leader}.",
+    "choices": [
+      {
+        "label": "\"Tamir goes home and learns clear glass first.\"",
+        "text": "Tamir grumbles, and packs up his kiln. Ishaq hides a smile. The bazaar gets its apprentice back; the flats lose their green glass.",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "sr_tamir_home"
+          },
+          {
+            "type": "reputation",
+            "faction": "well_council",
+            "amount": 50
+          },
+          {
+            "type": "questProgress",
+            "quest": "sr_ia_the_choice"
+          }
+        ]
+      },
+      {
+        "label": "\"Tamir keeps his kiln. He's ready.\"",
+        "text": "Ishaq says nothing, then buys a piece of green glass. \"For the shop window.\" Tamir will sell to friends out here.",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "sr_tamir_backed"
+          },
+          {
+            "type": "questProgress",
+            "quest": "sr_ia_the_choice"
+          }
+        ]
+      },
+      {
+        "label": "\"Share a kiln: clear glass and green, both.\"",
+        "text": "They argue for an hour about the furnace, which is how they both show they agree. The shared kiln makes more than either alone.",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "sr_tamir_partner"
+          },
+          {
+            "type": "questProgress",
+            "quest": "sr_ia_the_choice"
+          },
+          {
+            "type": "reputation",
+            "faction": "well_council",
+            "amount": 20
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sr_sf_second_hoodoo",
+    "type": "storyChallenge",
+    "name": "The Second Hoodoo",
+    "icon": "🗿",
+    "text": "A row of wind-carved hoodoos above a dry canyon, the second one leaning like a drunk. Behind it, maybe, a door.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "sr_sf_second_hoodoo_1",
+        "name": "Find the door",
+        "label": "Find the door",
+        "attribute": "perception",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Somewhere in the rock.",
+        "onSuccess": {
+          "text": "A seam in the stone, and a keyhole."
+        },
+        "onFailure": {
+          "text": "Only rock."
+        }
+      },
+      {
+        "id": "sr_sf_second_hoodoo_2",
+        "name": "Climb round the back",
+        "label": "Climb round the back",
+        "attribute": "agility",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "A narrow ledge.",
+        "onSuccess": {
+          "text": "Round."
+        },
+        "onFailure": {
+          "text": "A slide back down."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "questProgress",
+          "quest": "sr_sf_the_ring"
+        }
+      ],
+      "text": "Behind the hoodoo: a narrow door of iron-bound wood, half buried, its lock shaped for six fingers."
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            2,
+            6
+          ]
+        }
+      ],
+      "text": "Just rock. Maybe another day, another angle."
+    }
+  },
+  {
+    "id": "sr_sf_path",
+    "type": "path",
+    "to": "sr_sixfingers_hideout",
+    "text": "Up the canyon, behind the leaning hoodoo, the smugglers' old door stands half open now."
+  },
+  {
+    "id": "sr_sf_open_the_lock",
+    "type": "storyChallenge",
+    "name": "Dagan's Lock",
+    "icon": "🔐",
+    "text": "The lock has six pins, one for each of Dagan's fingers. The finger bone from the ring fits the sixth exactly. The other five must be found by touch.",
+    "goal": {
+      "successes": 3,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "sr_sf_open_the_lock_1",
+        "name": "Feel for the pins",
+        "label": "Feel for the pins",
+        "attribute": "dexterity",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Slow. Very slow.",
+        "onSuccess": {
+          "text": "One pin. Two. Three."
+        },
+        "onFailure": {
+          "text": "A pin slips back."
+        }
+      },
+      {
+        "id": "sr_sf_open_the_lock_2",
+        "name": "Hear the tumblers",
+        "label": "Hear the tumblers",
+        "attribute": "perception",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Ear to the iron.",
+        "onSuccess": {
+          "text": "Four. Five."
+        },
+        "onFailure": {
+          "text": "Nothing."
+        }
+      },
+      {
+        "id": "sr_sf_open_the_lock_3",
+        "name": "Turn the bone",
+        "label": "Turn the bone",
+        "attribute": "wisdom",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Gently.",
+        "onSuccess": {
+          "text": "The sixth."
+        },
+        "onFailure": {
+          "text": "Too hard; start again."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "questProgress",
+          "quest": "sr_sf_the_lock"
+        }
+      ],
+      "text": "The door swings open on oiled hinges."
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            1,
+            4
+          ]
+        }
+      ],
+      "text": "The pins fall back. Start again later."
+    }
+  },
+  {
+    "id": "sr_old_grandfather_fight",
+    "type": "battle",
+    "icon": "🦂",
+    "provoked": true,
+    "text": "The bait twitches. Then the whole floor of the outer cave moves: Old Grandfather, rising out of the sand, claws open.",
+    "monsters": [
+      {
+        "id": "sr_old_grandfather"
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "Old Grandfather sinks back into the sand, broken. Prospectors swear he always comes back."
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          25,
+          45
+        ]
+      }
+    ]
+  }
+]
