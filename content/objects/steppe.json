@@ -751,16 +751,24 @@
     "text": "Feathers, bones, little carved hawks.",
     "choices": [
       {
-        "label": "Leave an offering (10 gold)",
+        "label": "Leave an offering (10 gold, once a day)",
         "conditions": [
           {
             "type": "hasItem",
             "item": "gold",
             "count": 10
+          },
+          {
+            "type": "notDoneToday",
+            "key": "nest_altar_offering"
           }
         ],
         "text": "The rocs watch.",
         "effects": [
+          {
+            "type": "markToday",
+            "key": "nest_altar_offering"
+          },
           {
             "type": "takeItem",
             "item": "gold",
