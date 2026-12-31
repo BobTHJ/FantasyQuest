@@ -35,6 +35,7 @@ import { companionBattleSpoils } from '../companions.js';
 import { dismount, syncMounts } from './actions.js';
 import { PROC_EFFECTS, triggerProcs } from './procs.js';
 import { isFood, eatMeal } from '../foods.js';
+import { roadSafetyOnWin } from '../caravans.js';
 import { petLeftAbove, underwaterHere } from '../breath.js';
 
 const round2 = (x) => Math.round(x * 100) / 100; // keeps fractional AP free of float noise
@@ -727,6 +728,7 @@ function finish(ctx, outcome) {
       }
     }
     recordWin(db, state, battle.encounterId); // quest "win" goals
+    roadSafetyOnWin(state, state.location); // caravans.js: a fight won on a trade road makes it safer
     applyEffects(ctx, db.encounters[battle.encounterId]?.onVictory);
     applyEffects(ctx, battle.ruleOnVictory); // the day's rule's own reward (encounters.js "dailyRules")
     companionBattleSpoils(ctx, fought.filter((x) => x.c.hp > 0).map((x) => x.who)); // companions may find gear (companions.js)

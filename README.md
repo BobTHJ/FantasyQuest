@@ -4986,6 +4986,26 @@ Story only so far; caravan errands and the expansion's gear, classes, pets, side
   begins; the previous state is remembered in flags, and the repeatable **Still the Sands** (Zaynab) ends it at the
   Hollow Dune, restoring that state and setting the stat to 0.
 
+### Caravans (`src/engine/caravans.js`, errand type `caravan`)
+The land version of ship errands. An off-duty PC leads a caravan between two trading posts on the road to Qasrimar
+(Isaborne Trade District, Derrick's Mill, Halward's Well, the Caravanserai of Nine Wells, and the Gates of Qasrimar once
+flag `sr3_markets_open` is set), there and back. Caravans open once the party has met **Caravan Master Odalys** (strider
+pens, Halward's Well; after the Spice Road lead-in), who teaches the new skill **Caravaneering** (−2% risk and +3% payoff
+a level). The **Caravan Board** (strider pens; Isaborne market square) reads out Road Safety (`roadReport` effect).
+- **Road Safety** (`state.roadSafety`), 0–100 for each leg (the King's Road, the Sunward Road, the Spice Road): starts at
+  25, falls 3 a game day, +3 for every battle won in the leg's areas, and the `roadSafety` effect
+  (`{ "type": "roadSafety", "leg": "spice_road", "amount": 20 }`) for story deeds. A hazard zone state (Long Winter or
+  Nestor's Road in the Kedric Valley; Dry Season or Laughing Horde in the Saltreach for the Sunward Road; the Sand Tide for
+  the Spice Road) takes 25 off while it lasts. With flag `sr3_open_road`, no leg falls below 35. The weakest leg crossed
+  sets the risk.
+- **Hires:** up to 4 guards (40 gold each: −4% risk) and 4 carters (25 each: +45 gold of payoff, +1.5% risk), paid up
+  front; a quarter less when Friendly with the Qasrimari Consulate. Hated by the Duneborn: +5% risk on the Spice Road.
+  In the Sirocco Pact state the Pact takes a 15% toll on runs over the Saltreach legs.
+- **Payoff** 100–700 gold (`caravanPayoff`: distance and carters, ×1.25 on the Spice Road). Risk 5–70% (`caravanRisk`).
+- **When it goes wrong:** the cargo is lost (and the leg's safety −5); 20% of the time raiders take the leader captive
+  (mishaps.js, the leg's `captors` table), 25% they are stranded at the far post.
+- Tests: `tests/caravans.test.mjs`.
+
 ## World events (`content/events/*.json`, `src/engine/events.js`)
 Smaller than a zone state. An event can span several zones, and it keeps running through zone-state changes unless it says otherwise.
 

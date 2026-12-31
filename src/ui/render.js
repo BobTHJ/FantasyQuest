@@ -4485,6 +4485,19 @@ function errandForm(g, pc, key, f) {
       spec = { type: 'voyage', ship: o?.ship, kind: f.kind, to: f.to };
       counted = false; break;
     }
+    case 'caravan': {
+      const c = ch.caravan;
+      if (!c.open) { parts.push(el('p', { class: 'muted small-text' }, "Caravans are run from the Caravan Board: meet Caravan Master Odalys in Halward's Well first.")); counted = false; break; }
+      const post = (id) => ({ value: id, text: label(db.locations?.[id], id) === 'The Caravan Ground' ? 'The Gates of Qasrimar' : label(db.locations?.[id], id) });
+      parts.push(sel('from', c.posts.map(post), c.posts.length ? 'From which post' : 'No trading posts found yet'));
+      parts.push(sel('to', c.posts.filter((p) => p !== f.from).map(post), 'To which post'));
+      const num = (k, what, cost) => el('label', {}, `${what} (${cost} gold each): `,
+        el('input', { type: 'number', min: 0, max: c.maxHires, value: f[k] ?? 0, class: 'short-num', onchange: (ev) => set(k, Math.max(0, Math.min(c.maxHires, Math.floor(Number(ev.target.value) || 0)))) }));
+      parts.push(el('div', { class: 'row-tools' }, num('guards', '🛡️ Guards', c.hires[0]), num('carters', '🐪 Carters', c.hires[1])));
+      parts.push(el('div', { class: 'muted small-text' }, `Road Safety: ${c.roads.map((r) => `${r.icon} ${r.name} ${r.value}${r.hazard ? ' ⚠️' : ''}`).join(' · ')} · ${pc.name}'s Caravaneering: ${c.caravaneering}.`));
+      spec = { type: 'caravan', from: f.from, to: f.to, guards: Number(f.guards ?? 0), carters: Number(f.carters ?? 0) };
+      counted = false; break;
+    }
     case 'scout':
       parts.push(sel('pick', ch.zones.map((o, i) => ({ value: i, text: `${o.name} (Lv ${db.zones[o.zone]?.level ?? 0})` })), 'Choose a zone'));
       if (f.pick !== undefined && ch.zones[f.pick]) spec = { type: 'scout', zone: ch.zones[f.pick].zone };
@@ -4498,9 +4511,10 @@ function errandForm(g, pc, key, f) {
   parts.push(el('p', { class: plan.reason ? 'field-help' : 'small-text' }, plan.reason ?? [
     `${plan.travel ? `${plan.travel} TU to get there + ` : ''}${plan.work} TU of work = ${plan.total} TU`,
     `back in ${formatWait(plan.ms)}`,
-    plan.type === 'voyage' ? `${Math.round(plan.fail * 100)}% chance of a mishap at sea` : plan.location ? `${Math.round(plan.fail * 100)}% chance of turning back on the road` : 'at Home, no risk',
+    plan.type === 'voyage' ? `${Math.round(plan.fail * 100)}% chance of a mishap at sea` : plan.type === 'caravan' ? `${Math.round(plan.fail * 100)}% chance of trouble on the road` : plan.location ? `${Math.round(plan.fail * 100)}% chance of turning back on the road` : 'at Home, no risk',
     plan.type === 'voyage' ? `about ${plan.payoff} ${cur} in value${plan.gold ? `; crew wages ${plan.gold} ${cur} up front` : ''}` : null,
     plan.gold && plan.type === 'train' ? `${plan.gold} ${cur} up front` : null,
+    plan.type === 'caravan' ? `about ${plan.payoff} ${cur}${plan.toll ? ` after the Sirocco Pact's ${Math.round(plan.toll * 100)}% toll` : ''}${plan.gold ? `; hires ${plan.gold} ${cur} up front` : ''}` : null,
     plan.type === 'courier' ? `pays ${plan.gold} ${cur} and ${plan.rep} Merchant's Guild reputation` : null,
     plan.type === 'sell' && plan.estimate ? `about ${plan.estimate} ${cur}` : null,
     plan.odds != null ? `each find roll ${pct(plan.odds)}` : null,

@@ -45,6 +45,10 @@
 //                                         Payoff: voyagePayoff (100–700 gold in value by cargo and distance). Risk:
 //                                         voyageRisk (−2% a Sailing level). A mishap damages or sinks the ship, a crew
 //                                         deserts (ship and captain left at the wrong port), or pirates take the captain.
+//   caravan     { from, to, guards, carters } a caravan between two trading posts the party knows (caravans.js), there
+//                                         and back: Road Safety, guards, Caravaneering and standing set the risk; carters
+//                                         and distance the payoff (100–700). Hires are paid up front. A caravan gone
+//                                         wrong loses its cargo; its leader may be stranded at the far post or captured.
 //
 // MISHAPS (mishaps.js): a failed errand through hostile humanoid ground (or a Hated faction's) can end with the PC
 // kidnapped (CAPTIVE_CHANCE of failures): the party must rescue them from the captors' hideout. A ship errand gone wrong
@@ -77,6 +81,7 @@ import { weatherAt } from './calendar.js';
 import { zoneStateDef } from './zoneStates.js';
 import { eventNotices } from './events.js';
 import { lockOdds } from './partySkills.js';
+import { CARAVANEERING, CARAVAN_MAX_HIRES, caravansOpen, knownPosts, hireCosts, caravanPayoff, caravanRisk, caravanToll, legsBetween, routeMiles, postName, roadReport, weakestLeg, changeRoadSafety } from './caravans.js';
 
 function pickWeighted(rows, rng) {
   const total = rows.reduce((n, r) => n + Math.max(0, Number(r.weight ?? 1)), 0);
@@ -113,6 +118,7 @@ export const ERRAND_TYPES = {
   courier:      { icon: '📦', name: 'Courier run',          about: "Carry goods to a market town for the Merchant's Guild: gold and Guild reputation, more for farther towns." },
   study:        { icon: '📖', name: 'Study',                about: 'Read and practise at Home: a little XP, very slowly.' },
   voyage:       { icon: '⛵', name: 'Ship errand',          about: "Captain one of the party's ships on a trading, fishing or salvage run: good money, but the sea is dangerous (Sailing lowers the risk)." },
+  caravan:      { icon: '🐫', name: 'Caravan run',          about: "Lead a caravan between two trading posts on the road to Qasrimar: good money if the road is safe (hire guards for better odds, carters for a bigger load)." },
   scout:        { icon: '🔭', name: 'Scout a zone',         about: "Check a zone's weather, state and events without the party going there. Reveals nothing new." },
 };
 
@@ -293,7 +299,10 @@ export function errandChoices(db, state, pc) {
   const sailing = skillLevel(db, pc, SAILING).total;
   const ships = liveShips(state).filter((sh) => sh.port).map((sh) => ({ ship: sh.id, name: sh.name, port: sh.port, stats: shipStats(db, sh),
     reason: sailBlocker(db, state, sh, { sailing }), ports: knownPorts(db, state).filter((p) => p !== sh.port && !db.locations[p].port?.ownShipOnly) }));
-  return { level: lvl, sailing, ships, train, trainClass: trainClassList, gather, combatGather, loot, reputation, craft: craftList, repair, pets, sell, shops, courier, zones, lockboxes, lockpicking: pick };
+  // Caravans (caravans.js): trading posts the party knows, once Caravan Master Odalys has been met.
+  const caravan = { open: caravansOpen(state), posts: caravansOpen(state) ? knownPosts(db, state) : [], hires: hireCosts(db, state),
+    caravaneering: skillLevel(db, pc, CARAVANEERING).total, roads: roadReport(db, state), maxHires: CARAVAN_MAX_HIRES };
+  return { level: lvl, caravan, sailing, ships, train, trainClass: trainClassList, gather, combatGather, loot, reputation, craft: craftList, repair, pets, sell, shops, courier, zones, lockboxes, lockpicking: pick };
 }
 
 /** A locked chest's lock: its "pickLock" effect ({ level, table, rolls, tu }), or null. */
@@ -464,12 +473,30 @@ export function planErrand(db, state, pc, spec) {
       title = `${VOYAGE_KINDS[kind].name} to ${portName(db, spec.to)} in ${o.name}`;
       break;
     }
+    case 'caravan': {
+      const c = ch.caravan;
+      const guards = Math.max(0, Math.min(CARAVAN_MAX_HIRES, Math.floor(Number(spec.guards ?? 0))));
+      const carters = Math.max(0, Math.min(CARAVAN_MAX_HIRES, Math.floor(Number(spec.carters ?? 0))));
+      if (!c.open) { reason = 'Meet Caravan Master Odalys at the Caravan Board in Halward\'s Well first.'; break; }
+      if (!c.posts.includes(spec.from) || !c.posts.includes(spec.to) || spec.from === spec.to) { reason = 'Pick two trading posts the party has been to.'; break; }
+      location = spec.from;
+      const miles = routeMiles(spec.from, spec.to);
+      work = Math.ceil(miles * 1.5) + 2;
+      gold = guards * c.hires[0] + carters * c.hires[1];
+      const toll = caravanToll(db, state, spec.from, spec.to);
+      extra.payoff = Math.round(caravanPayoff(db, state, spec.from, spec.to, carters, c.caravaneering) * (1 - toll));
+      extra.toll = toll;
+      extra.risk = caravanRisk(db, state, spec.from, spec.to, guards, carters, c.caravaneering);
+      extra.legs = legsBetween(spec.from, spec.to).map((l) => l.id);
+      title = `Caravan from ${postName(db, spec.from)} to ${postName(db, spec.to)}${guards ? ` · ${guards} guard${guards === 1 ? '' : 's'}` : ''}${carters ? ` · ${carters} carter${carters === 1 ? '' : 's'}` : ''}`;
+      break;
+    }
     default: reason = 'Pick an errand.';
   }
   const level = location ? areaLevel(db, location) : 0;
   const travel = location ? travelTu(level) : 0;
   const total = travel + work;
-  const fail = type === 'voyage' ? (extra.risk ?? 0) : location ? failChance(pcLevel(pc), level) : 0;
+  const fail = type === 'voyage' || type === 'caravan' ? (extra.risk ?? 0) : location ? failChance(pcLevel(pc), level) : 0;
   const st = errandStatus(pc);
   if (!reason) {
     if (st.state === 'errand' || st.state === 'done') reason = `${pc.name} is already on an errand.`;
@@ -512,6 +539,8 @@ export function startErrand(ctx, pc, spec) {
     const cur = mainCurrency(db);
     if (plan.gold) take(state, cur, plan.gold); // the crew's wages: spent, not set aside
     state.ships[spec.ship].errand = pc.id ?? 'p';
+  } else if (plan.type === 'caravan') {
+    if (plan.gold) take(state, mainCurrency(db), plan.gold); // the hires' pay: spent, not set aside
   } else if (plan.type === 'craft') {
     const info = withTime(pc, () => craftInfo(db, state, pc, spec.pattern));
     const count = Math.max(1, Math.floor(Number(spec.count)));
@@ -538,7 +567,7 @@ export function startErrand(ctx, pc, spec) {
     }
   }
   const t = now();
-  pc.errand = { ...spec, zone: plan.zone ?? spec.zone, type: plan.type, title: plan.title, location: plan.location, travel: plan.travel, work: plan.work, fail: plan.fail, level: plan.level, gold: plan.gold, held, startedAt: t, endsAt: t + plan.ms };
+  pc.errand = { ...spec, ...(plan.type === 'caravan' ? { payoff: plan.payoff } : {}), zone: plan.zone ?? spec.zone, type: plan.type, title: plan.title, location: plan.location, travel: plan.travel, work: plan.work, fail: plan.fail, level: plan.level, gold: plan.gold, held, startedAt: t, endsAt: t + plan.ms };
   accrueTime(pc, t);
   ctx.log(`${ERRAND_TYPES[plan.type].icon} ${pc.name} sets off: ${plan.title}.`, 'system');
   return null;
@@ -586,6 +615,7 @@ export function checkErrands(ctx, rng = random) {
 function finishErrand(ctx, pc, e, rng) {
   const { db, state } = ctx;
   if (e.type === 'voyage') { finishVoyage(ctx, pc, e, rng); return; }
+  if (e.type === 'caravan') { finishCaravan(ctx, pc, e, rng); return; }
   if (e.location && rng() < e.fail) {
     toStash(state, e.held);
     if (maybeKidnap(ctx, pc, e.location, { rng })) {
@@ -865,6 +895,33 @@ function finishVoyage(ctx, pc, e, rng) {
   state.shipCrossings = (state.shipCrossings ?? 0) + 2; // there and back
   toStash(state, items);
   report(ctx, pc, e, { text: `${ship.name} is home from ${dest}: ${describeHaul(db, items)} (waits in the stash).${extraText}`, items });
+}
+
+// ---- Caravans (caravans.js) ----
+
+function finishCaravan(ctx, pc, e, rng) {
+  const { db, state } = ctx;
+  const dest = postName(db, e.to);
+  if (rng() < e.fail) {
+    const leg = weakestLeg(db, state, e.from, e.to);
+    const near = leg?.areas?.find((a) => db.locations?.[a]) ?? e.to;
+    const roll = rng();
+    if (roll < 0.2 && maybeKidnap(ctx, pc, near, { chance: 1, ...(leg?.captors && db.mobTables?.[leg.captors] ? { table: leg.captors, captors: 'raiders' } : {}), rng })) {
+      report(ctx, pc, e, { text: `raiders fell on the caravan on ${leg?.name ?? 'the road'}, took the cargo and carried ${pc.name} off! Rescue them from the captors' hideout (a way there opens from ${label(db.locations?.[near], near)}).`, failed: true });
+    } else if (roll < 0.45) {
+      strand(ctx, pc, e.to, 'caravan');
+      report(ctx, pc, e, { text: `the caravan was scattered on ${leg?.name ?? 'the road'} and the cargo lost. ${pc.name} made it to ${dest} on foot and waits there to be picked up.`, failed: true });
+    } else {
+      report(ctx, pc, e, { text: `trouble on ${leg?.name ?? 'the road'}: the cargo was lost, and the hires' pay with it.`, failed: true });
+    }
+    if (leg) changeRoadSafety(state, leg.id, -5); // word gets round: the road is easy pickings
+    return;
+  }
+  const items = { [mainCurrency(db)]: Math.round(Number(e.payoff ?? 0) * (0.85 + rng() * 0.3)) };
+  toStash(state, items);
+  for (const id of legsBetween(e.from, e.to).map((l) => l.id)) changeRoadSafety(state, id, 1); // traffic keeps a road alive
+  state.caravanRuns = (state.caravanRuns ?? 0) + 1;
+  report(ctx, pc, e, { text: `the caravan is home from ${dest}: ${describeHaul(db, items)} (waits in the stash).`, items });
 }
 
 /** One roll on a loot table, as [{ item, count }] (no logging). */

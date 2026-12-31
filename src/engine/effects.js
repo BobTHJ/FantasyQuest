@@ -38,6 +38,7 @@ import { addTalentSlots, growTalentGrid, unlockTalent } from './talents.js';
 import { descend, endRun, foundStairs, setCheckpoint, startRun, DUNGEON_EXIT } from './dungeon.js';
 import { MAX_WAYPOINTS, recallTarget, waypointBlocker } from './recall.js';
 import { homecoming } from './combat/homecoming.js';
+import { changeRoadSafety, roadReport } from './caravans.js';
 import { isEnvironmental, survivalOf } from './partySkills.js';
 import { costBlocker, firstAid as runFirstAid, pay, skillLevel, trackQuarry as runTrackQuarry } from './skills.js';
 import { lockOdds } from './partySkills.js';
@@ -543,6 +544,15 @@ export const effectTypes = {
     refs: (e) => (e.options ?? []).map((o) => ['buffs', o.buff]),
   },
   // A faction's tracked stat (factionStats.js): { "type": "factionStat", "faction", "stat": "suspicion", "amount": 10 } or "set": 0
+  // Road Safety on a caravan leg (caravans.js): { "type": "roadSafety", "leg": "spice_road", "amount": 10 }.
+  roadSafety: { apply: (ctx, e) => changeRoadSafety(ctx.state, e.leg, Number(e.amount ?? 0)) },
+  // Read out every leg's Road Safety (the Caravan Board): { "type": "roadReport" }.
+  roadReport: {
+    apply: (ctx) => {
+      const lines = roadReport(ctx.db, ctx.state).map((r) => `${r.icon} ${r.name[0].toUpperCase()}${r.name.slice(1)}: ${r.value}/100${r.hazard ? ` (${label(ctx.db.zones && Object.values(ctx.db.zones).flatMap((z) => z.states ?? []).find((s) => s.id === r.hazard), r.hazard)})` : ''}`);
+      ctx.log(`Road Safety, by the Caravan Board's chalk: ${lines.join(' · ')}.`, 'system');
+    },
+  },
   factionStat: {
     apply: (ctx, e) => changeFactionStat(ctx, e.faction, e.stat, { amount: e.amount, set: e.set }, (effs) => applyEffects(ctx, effs)),
     refs: (e) => [['factions', e.faction]],
