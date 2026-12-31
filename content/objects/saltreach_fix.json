@@ -1,0 +1,136 @@
+[
+  {
+    "id": "sr_scarab_tribute",
+    "name": "The Court's Tribute",
+    "icon": "🪲",
+    "description": "A heap of small offerings the scarabs carry in for their friends.",
+    "choices": [
+      {
+        "label": "Answer the Queen's question",
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "sr_sc_the_queens_question",
+            "goal": 1
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "sr_sc_the_question"
+          }
+        ]
+      },
+      {
+        "label": "Accept the Court's gift (once a day)",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "sr_sc_the_queens_question",
+            "status": "done"
+          },
+          {
+            "type": "notDoneToday",
+            "key": "sr_scarab_tribute"
+          }
+        ],
+        "effects": [
+          {
+            "type": "markToday",
+            "key": "sr_scarab_tribute"
+          },
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "flag",
+                "flag": "sr_scarabs_trading"
+              }
+            ],
+            "then": [
+              {
+                "type": "giveItem",
+                "item": "gold",
+                "count": [
+                  10,
+                  20
+                ]
+              }
+            ],
+            "else": [
+              {
+                "type": "if",
+                "conditions": [
+                  {
+                    "type": "flag",
+                    "flag": "sr_scarabs_guarding"
+                  }
+                ],
+                "then": [
+                  {
+                    "type": "rollLoot",
+                    "table": "solace_finds"
+                  }
+                ],
+                "else": [
+                  {
+                    "type": "giveItem",
+                    "item": "sunstone",
+                    "count": 1
+                  },
+                  {
+                    "type": "heal",
+                    "fraction": 0.3
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "text": "A scarab carries the gift to {leader}'s feet and backs away, bowing."
+      }
+    ]
+  },
+  {
+    "id": "sr_halwards_bier",
+    "name": "Halward's Bier",
+    "icon": "⚱️",
+    "description": "Halward the well-finder's stone bier, and the glass guardian that stands over it.",
+    "choices": [
+      {
+        "label": "Challenge the Glass Warden",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "sr_hl_glass_warden_fight"
+          }
+        ]
+      },
+      {
+        "label": "Pay respects (once a day)",
+        "conditions": [
+          {
+            "type": "notDoneToday",
+            "key": "sr_halwards_bier"
+          }
+        ],
+        "effects": [
+          {
+            "type": "markToday",
+            "key": "sr_halwards_bier"
+          },
+          {
+            "type": "addBuff",
+            "buff": "keen_eyes",
+            "party": true
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ],
+        "text": "A moment of quiet for the man who found the water."
+      }
+    ]
+  }
+]
