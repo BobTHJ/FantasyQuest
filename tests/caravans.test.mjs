@@ -16,7 +16,7 @@ ok(db.npcs.sr3_caravan_master_odalys?.teachesSkills?.skills?.includes('caravanee
 ok(C.legsBetween('isaborne_trade_district', 'sr3_caravan_ground').length === 3 && C.legsBetween('halwards_well', 'sr3_nine_wells').length === 1, 'legs between posts');
 for (const [a, b] of [['isaborne_trade_district', 'derricks_mill'], ['isaborne_trade_district', 'sr3_caravan_ground'], ['halwards_well', 'sr3_nine_wells']]) for (const carters of [0, 4]) {
   const p = C.caravanPayoff(db, { flags: {} }, a, b, carters, 0);
-  ok(p >= 100 && p <= 700, `payoff ${a} → ${b} with ${carters} carters: ${p} (100–700)`);
+  ok(p >= C.CARAVAN_PAYOFF_MIN && p <= C.CARAVAN_PAYOFF_MAX, `payoff ${a} → ${b} with ${carters} carters: ${p} (65–455)`);
 }
 
 // ---- Road Safety ----
@@ -54,7 +54,7 @@ for (const [a, b] of [['isaborne_trade_district', 'derricks_mill'], ['isaborne_t
   s.flags.sr3_markets_open = true;
   ok(g.errandChoices('p').caravan.posts.includes('sr3_caravan_ground'), '... and are once they do');
   const plan = g.planErrand('p', spec);
-  ok(!plan.reason && plan.payoff >= 100 && plan.fail > 0 && plan.gold === 2 * C.CARAVAN_GUARD_COST + C.CARAVAN_CARTER_COST, `a caravan can be planned (payoff ${plan.payoff}, risk ${Math.round(plan.fail * 100)}%, hires ${plan.gold}) ${plan.reason ?? ''}`);
+  ok(!plan.reason && plan.payoff >= C.CARAVAN_PAYOFF_MIN && plan.fail > 0 && plan.gold === 2 * C.CARAVAN_GUARD_COST + C.CARAVAN_CARTER_COST, `a caravan can be planned (payoff ${plan.payoff}, risk ${Math.round(plan.fail * 100)}%, hires ${plan.gold}) ${plan.reason ?? ''}`);
   s.zoneStates = { ...(s.zoneStates ?? {}), saltreach: { id: 'sirocco_pact' } };
   const tolled = g.planErrand('p', spec);
   ok(tolled.toll > 0 && tolled.payoff < plan.payoff, 'the Sirocco Pact takes a toll');
@@ -63,7 +63,7 @@ for (const [a, b] of [['isaborne_trade_district', 'derricks_mill'], ['isaborne_t
   { const st = g.state; ok(err == null && st.inventory.gold === 1000 - plan.gold && st.player.errand?.type === 'caravan', `hires are paid up front (${st.inventory.gold}, ${st.player.errand?.type}, same state: ${st === s})`); }
   const pc2 = pc; pc2.errand.endsAt = Date.now() - 1; pc2.errand.fail = 0;
   ER.checkErrands({ ...ctx, log() {} }, () => 0.5);
-  ok((s.records?.caravanRuns ?? 0) === 1 && (s.errandStash?.items?.gold ?? 0) >= 100 && /home from/.test(pc.errandLog?.[0]?.text ?? ''), `a good run: gold waits in the stash (${pc.errandLog?.[0]?.text})`);
+  ok((s.records?.caravanRuns ?? 0) === 1 && (s.errandStash?.items?.gold ?? 0) >= 55 && /home from/.test(pc.errandLog?.[0]?.text ?? ''), `a good run: gold waits in the stash (${pc.errandLog?.[0]?.text})`);
   // A run gone wrong
   pc.errand = { type: 'caravan', from: 'halwards_well', to: 'sr3_nine_wells', location: 'halwards_well', title: 'Caravan', fail: 1, payoff: 300, endsAt: 0, held: {} };
   const seq = [0, 0.3]; let n = 0;

@@ -16,7 +16,8 @@
 //   Standing matters: Friendly or better with the Qasrimari Consulate, hires cost a quarter less; a leg's "hostile"
 //   faction that hates the party adds risk. While the Saltreach is in the Sirocco Pact the Pact takes a toll
 //   (CARAVAN_TOLL of the payoff) from a caravan that crosses its legs.
-// PAYOFF: caravanPayoff, 100–700 gold by distance and carters (× 1.25 on the Spice Road: spice and silk).
+// PAYOFF: caravanPayoff, 65–455 gold by distance and carters (× 1.25 on the Spice Road: spice and silk): about 65% of a
+//   sailing run's 100–700, since a caravan needs no ship.
 // MISHAPS (mishaps.js): a caravan that goes wrong loses its cargo; sometimes the leader is left stranded at the far
 //   post, or taken captive by the raiders of the weakest leg.
 
@@ -35,8 +36,10 @@ export const CARAVAN_GUARD_COST = 40;
 export const CARAVAN_CARTER_COST = 25;
 export const CARAVAN_MAX_HIRES = 4;
 export const CARAVAN_TOLL = 0.15;
-export const CARAVAN_PAYOFF_MIN = 100;
-export const CARAVAN_PAYOFF_MAX = 700;
+// Caravans pay about 65% of what a sailing run of the same reach does: no ship to buy first.
+export const CARAVAN_SHARE = 0.65;
+export const CARAVAN_PAYOFF_MIN = 65;
+export const CARAVAN_PAYOFF_MAX = 455;
 export const CARAVANEERING = 'caravaneering';
 
 export const CARAVAN_ROUTE = {
@@ -123,11 +126,11 @@ export function hireCosts(db, state) {
   return [Math.round(CARAVAN_GUARD_COST * off), Math.round(CARAVAN_CARTER_COST * off)];
 }
 
-/** What a caravan brings back, in gold (before luck). */
+/** What a caravan brings back, in gold (before luck): CARAVAN_SHARE of the sailing scale. */
 export function caravanPayoff(db, state, from, to, carters, caravaneering = 0) {
   const legs = legsBetween(from, to);
   const rich = legs.some((l) => l.rich) ? 1.25 : 1;
-  const raw = (70 + 28 * routeMiles(from, to) + 45 * Math.max(0, carters)) * rich * (1 + 0.03 * caravaneering);
+  const raw = (70 + 28 * routeMiles(from, to) + 45 * Math.max(0, carters)) * rich * (1 + 0.03 * caravaneering) * CARAVAN_SHARE;
   return Math.round(Math.max(CARAVAN_PAYOFF_MIN, Math.min(CARAVAN_PAYOFF_MAX, raw)));
 }
 

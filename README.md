@@ -3864,6 +3864,8 @@ The code is in `src/engine/shop.js`.
   - Save data: `pc.palate = { foods: { id: { times, opinion } }, recent: [ids], acquired }` per character, plus the
     party's record `state.foods` (achievements). Older saves' opinions (kept by name in `state.foods`) move onto each
     character on load.
+  - Water and potion-like drinks are not food: the Waterskin has no `food` tag, and older saves have waterskin drinks
+    taken off every palate and `state.foods` on load.
   - **🍽️ Foods tab** on the character sheet (characters, not pets), from their first meal, with a tutorial tip: a palate
     bar with the next milestone and its reward, the variety bar, the best next meal from the pack (`mealSuggestions`:
     an untried food or a favorite not eaten lately first, hated ones last), and every food eaten with the opinion;
@@ -5035,7 +5037,8 @@ a level). The **Caravan Board** (strider pens; Isaborne market square) reads out
 - **Hires:** up to 4 guards (40 gold each: −4% risk) and 4 carters (25 each: +45 gold of payoff, +1.5% risk), paid up
   front; a quarter less when Friendly with the Qasrimari Consulate. Hated by the Duneborn: +5% risk on the Spice Road.
   In the Sirocco Pact state the Pact takes a 15% toll on runs over the Saltreach legs.
-- **Payoff** 100–700 gold (`caravanPayoff`: distance and carters, ×1.25 on the Spice Road). Risk 5–70% (`caravanRisk`).
+- **Payoff** 65–455 gold (`caravanPayoff`: distance and carters, ×1.25 on the Spice Road), about 65% of a sailing run
+  (`CARAVAN_SHARE`), since a caravan needs no ship. Risk 5–70% (`caravanRisk`).
 - **When it goes wrong:** the cargo is lost (and the leg's safety −5); 20% of the time raiders take the leader captive
   (mishaps.js, the leg's `captors` table), 25% they are stranded at the far post.
 - Tests: `tests/caravans.test.mjs`.

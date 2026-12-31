@@ -47,7 +47,7 @@
 //                                         deserts (ship and captain left at the wrong port), or pirates take the captain.
 //   caravan     { from, to, guards, carters } a caravan between two trading posts the party knows (caravans.js), there
 //                                         and back: Road Safety, guards, Caravaneering and standing set the risk; carters
-//                                         and distance the payoff (100–700). Hires are paid up front. A caravan gone
+//                                         and distance the payoff (65–455, ~65% of a voyage). Hires are paid up front. A caravan gone
 //                                         wrong loses its cargo; its leader may be stranded at the far post or captured.
 //
 // MISHAPS (mishaps.js): a failed errand through hostile humanoid ground (or a Hated faction's) can end with the PC

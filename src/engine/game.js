@@ -1622,6 +1622,15 @@ export function createGame(db, initialState, { onChange } = {}) {
     replaceOldItems();
     // Food opinions moved onto each character (pc.palate, foods.js): build it from the party's record of meals.
     if (state.foods) for (const pc of [state.player, ...Object.values(state.companions ?? {})]) if (pc && !pc.palate && Object.values(state.foods).some((f) => f.by?.[pc.name])) palateOf(state, pc);
+    // Water is not food: take waterskin drinks off every palate and the party's meal record.
+    for (const id of ['waterskin']) {
+      if (state.foods) delete state.foods[id];
+      for (const pc of [state.player, ...Object.values(state.companions ?? {})]) {
+        if (!pc?.palate) continue;
+        delete pc.palate.foods?.[id];
+        if (Array.isArray(pc.palate.recent)) pc.palate.recent = pc.palate.recent.filter((r) => (r?.id ?? r) !== id);
+      }
+    }
     migrateNecromancer();
     migrateBrine();
     // Felling moved from Greenwood Village to the Greenwood Logging Company.
