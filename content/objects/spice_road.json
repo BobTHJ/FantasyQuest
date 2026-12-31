@@ -1,0 +1,362 @@
+[
+  {
+    "id": "sr3_nine_wells_yard",
+    "name": "The Yard of Nine Wells",
+    "icon": "⛲",
+    "description": "The caravanserai's courtyard and its nine wells, some open, some still capped with the Pale School's stone.",
+    "choices": [
+      {
+        "label": "Draw water and rest",
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 0.3
+          },
+          {
+            "type": "removeBuff",
+            "buff": "parched"
+          }
+        ],
+        "text": "Cool water from the open wells."
+      }
+    ]
+  },
+  {
+    "id": "sr3_camp_fire",
+    "name": "The Camp's Fire",
+    "icon": "🔥",
+    "description": "The Duneborn fire that never goes out, with a pot of bitter coffee always on it.",
+    "choices": [
+      {
+        "label": "Sit by the fire (once a day)",
+        "conditions": [
+          {
+            "type": "reputation",
+            "faction": "duneborn",
+            "min": "neutral"
+          },
+          {
+            "type": "notDoneToday",
+            "key": "sr3_camp_fire"
+          }
+        ],
+        "effects": [
+          {
+            "type": "markToday",
+            "key": "sr3_camp_fire"
+          },
+          {
+            "type": "heal",
+            "fraction": 0.4
+          },
+          {
+            "type": "eatFood",
+            "food": "sr3_duneborn_coffee",
+            "name": "Duneborn Coffee",
+            "icon": "☕",
+            "description": "Bitter coffee with cardamom, poured three times, from the fire that never goes out.",
+            "flavors": [
+              "drink",
+              "spicy"
+            ],
+            "party": true
+          }
+        ],
+        "text": "Three cups of bitter coffee each, as custom demands, and a story with each cup."
+      }
+    ]
+  },
+  {
+    "id": "sr3_the_sun_gate",
+    "name": "The Sun Gate",
+    "icon": "🌞",
+    "description": "The great bronze gate of Qasrimar, shut.",
+    "choices": [
+      {
+        "label": "Ask the Wardens to open the gate",
+        "text": "\"Closed to the north,\" the Warden on the wall calls down. \"By order. The markets are open; the city is sealed. Come back when the city says otherwise.\"",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Look up at the walls",
+        "text": "White walls, gold domes behind them, and on the battlements, Wardens in green looking back. Somewhere inside is the rest of the story.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sr3_cistern_throne",
+    "name": "Kharsa's Throne",
+    "icon": "👸",
+    "description": "A throne of water-skins at the edge of the Last Cistern.",
+    "choices": [
+      {
+        "label": "Confront Kharsa",
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "sr3_last_cistern",
+            "goal": 1
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "sr3_kharsa_fight"
+          }
+        ]
+      },
+      {
+        "label": "Kharsa's riders have come back: challenge her (once a day)",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "sr3_last_cistern",
+            "status": "done"
+          },
+          {
+            "type": "notDoneToday",
+            "key": "sr3_kharsa"
+          }
+        ],
+        "effects": [
+          {
+            "type": "markToday",
+            "key": "sr3_kharsa"
+          },
+          {
+            "type": "startEncounter",
+            "encounter": "sr3_kharsa_fight"
+          }
+        ]
+      },
+      {
+        "label": "Pour water back into the cistern",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "sr3_last_cistern",
+            "status": "done"
+          },
+          {
+            "type": "hasItem",
+            "item": "waterskin"
+          }
+        ],
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "waterskin",
+            "count": 1
+          },
+          {
+            "type": "factionStat",
+            "faction": "duneborn",
+            "stat": "sand_tide",
+            "amount": -3
+          },
+          {
+            "type": "reputation",
+            "faction": "duneborn",
+            "amount": 30
+          },
+          {
+            "type": "addBuff",
+            "buff": "pilgrims_blessing",
+            "party": true
+          }
+        ],
+        "text": "The old way: a little water given back, so the sleeper stays asleep."
+      }
+    ]
+  },
+  {
+    "id": "sr3_hollow_mouth",
+    "name": "The Mouth of the Hollow Dune",
+    "icon": "🌀",
+    "description": "The dark mouth at the heart of the Hollow Dune, where the sand pours down and something breathes.",
+    "choices": [
+      {
+        "label": "Sing the old song",
+        "conditions": [
+          {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "questGoal",
+                "quest": "sr3_the_hollow_dune",
+                "goal": 1
+              },
+              {
+                "type": "quest",
+                "quest": "sr3_still_the_sands",
+                "status": "active"
+              }
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "sr3_sing_it_to_sleep"
+          }
+        ]
+      },
+      {
+        "label": "Fight the One Beneath",
+        "conditions": [
+          {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "questGoal",
+                "quest": "sr3_the_hollow_dune",
+                "goal": 1
+              },
+              {
+                "type": "quest",
+                "quest": "sr3_still_the_sands",
+                "status": "active"
+              }
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "sr3_one_beneath_fight"
+          }
+        ]
+      },
+      {
+        "label": "Listen at the mouth",
+        "text": "Deep below, slow breathing, like the sea.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sr3_customs_ledgers",
+    "name": "The Customs Ledgers",
+    "icon": "📒",
+    "description": "Rows of ledgers on the Customs House shelves.",
+    "choices": [
+      {
+        "label": "Look through the ledgers",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "sr3_the_closed_gate",
+            "status": "active"
+          },
+          {
+            "type": "notFlag",
+            "flag": "sr3_clue_ledgers"
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "sr3_clue_ledgers"
+          }
+        ]
+      },
+      {
+        "label": "Pay the tariff on a bale (5 gold)",
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 5
+          }
+        ],
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 5
+          },
+          {
+            "type": "reputation",
+            "faction": "gate_wardens",
+            "amount": 15
+          }
+        ],
+        "text": "A clerk stamps a receipt. Everyone is very polite."
+      }
+    ]
+  },
+  {
+    "id": "sr3_teachers_lectern",
+    "name": "The Teacher's Lectern",
+    "icon": "📚",
+    "description": "A lectern of stacked coffin-lids, where the First Student teaches.",
+    "choices": [
+      {
+        "label": "Confront the First Student",
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "sr3_the_pale_classroom",
+            "goal": 1
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "sr3_first_student_fight"
+          }
+        ]
+      },
+      {
+        "label": "The class has reconvened: interrupt it (once a day)",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "sr3_the_pale_classroom",
+            "status": "done"
+          },
+          {
+            "type": "notDoneToday",
+            "key": "sr3_first_student"
+          }
+        ],
+        "effects": [
+          {
+            "type": "markToday",
+            "key": "sr3_first_student"
+          },
+          {
+            "type": "startEncounter",
+            "encounter": "sr3_first_student_fight"
+          }
+        ]
+      },
+      {
+        "label": "Read the blackboard",
+        "text": "\"Lesson nine: the wells. Lesson ten: the gate. Lesson eleven: the names.\" Lesson twelve has been wiped.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      }
+    ]
+  }
+]
