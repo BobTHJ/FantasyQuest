@@ -63,7 +63,7 @@ for (const [a, b] of [['isaborne_trade_district', 'derricks_mill'], ['isaborne_t
   { const st = g.state; ok(err == null && st.inventory.gold === 1000 - plan.gold && st.player.errand?.type === 'caravan', `hires are paid up front (${st.inventory.gold}, ${st.player.errand?.type}, same state: ${st === s})`); }
   const pc2 = pc; pc2.errand.endsAt = Date.now() - 1; pc2.errand.fail = 0;
   ER.checkErrands({ ...ctx, log() {} }, () => 0.5);
-  ok((s.errandStash?.items?.gold ?? 0) >= 100 && /home from/.test(pc.errandLog?.[0]?.text ?? ''), `a good run: gold waits in the stash (${pc.errandLog?.[0]?.text})`);
+  ok((s.records?.caravanRuns ?? 0) === 1 && (s.errandStash?.items?.gold ?? 0) >= 100 && /home from/.test(pc.errandLog?.[0]?.text ?? ''), `a good run: gold waits in the stash (${pc.errandLog?.[0]?.text})`);
   // A run gone wrong
   pc.errand = { type: 'caravan', from: 'halwards_well', to: 'sr3_nine_wells', location: 'halwards_well', title: 'Caravan', fail: 1, payoff: 300, endsAt: 0, held: {} };
   const seq = [0, 0.3]; let n = 0;

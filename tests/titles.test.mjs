@@ -12,7 +12,7 @@ const { nemesisMultiplier } = await import(path.join(ROOT, 'src/engine/partySkil
 const all = T.allTitles(db);
 const texts = all.map((t) => t.title);
 ok(new Set(texts).size === texts.length, `every title is different (${texts.length})`);
-ok(Object.values(db.achievements).filter((a) => a.title).length === 68, '68 achievements carry a title');
+ok(Object.values(db.achievements).filter((a) => a.title).length === 70, '70 achievements carry a title');
 ok(texts.includes('Merchant Prince') && !texts.includes("Champion of the Merchant's Guild"), "a faction's own Champion achievement gives its title instead of \"Champion of …\"");
 ok(texts.includes('Champion of the Deepkin') && texts.includes('Champion of Verdigrax'), 'other factions get "Champion of …", with "the" where it belongs');
 ok(JSON.parse(await readFile(path.join(ROOT, 'server/titles.json'), 'utf8')).join('|') === [...new Set(texts)].sort().join('|'), 'server/titles.json is up to date (npm run validate writes it)');

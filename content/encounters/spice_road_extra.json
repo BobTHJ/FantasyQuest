@@ -1,0 +1,1553 @@
+[
+  {
+    "id": "sr6_orphaned_wyrmling",
+    "type": "story",
+    "icon": "🐛",
+    "text": "In a hollow where the Hollow Dune's sand has settled, a young wyrm lies curled and alone, keening. Its parent is dead; you killed it.",
+    "choices": [
+      {
+        "label": "Offer it some meat",
+        "text": "It sniffs, eats, and curls up against your boots.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "raw_meat",
+            "count": 1
+          },
+          {
+            "type": "gainPet",
+            "pet": "sr6_wyrmling"
+          },
+          {
+            "type": "setFlag",
+            "flag": "sr6_wyrmling_adopted"
+          }
+        ],
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "raw_meat"
+          }
+        ]
+      },
+      {
+        "label": "Leave it to the desert"
+      }
+    ]
+  },
+  {
+    "id": "sr6_lame_flamingo",
+    "type": "story",
+    "icon": "🦩",
+    "text": "A flamingo stands apart from its flock at the water's edge, one leg tangled in old fishing line.",
+    "choices": [
+      {
+        "label": "Untangle it and feed it crab",
+        "text": "It lets you, and then refuses to leave.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "crab_meat",
+            "count": 1
+          },
+          {
+            "type": "gainPet",
+            "pet": "sr6_salt_flamingo"
+          },
+          {
+            "type": "setFlag",
+            "flag": "sr6_flamingo_adopted"
+          }
+        ],
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "crab_meat"
+          }
+        ]
+      },
+      {
+        "label": "Cut the line and let it go",
+        "text": "It flaps off to its flock.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sr6_humming_beetle",
+    "type": "story",
+    "icon": "🪲",
+    "text": "In a sunglass crater, a beetle with a shell of green glass sits in the sun, humming. It seems to like the glint of sunglass.",
+    "choices": [
+      {
+        "label": "Offer it a piece of sunglass",
+        "text": "It climbs into your hand, humming louder.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "sr3_sunglass",
+            "count": 1
+          },
+          {
+            "type": "gainPet",
+            "pet": "sr6_glass_beetle"
+          },
+          {
+            "type": "setFlag",
+            "flag": "sr6_beetle_adopted"
+          }
+        ],
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "sr3_sunglass"
+          }
+        ]
+      },
+      {
+        "label": "Leave it humming"
+      }
+    ]
+  },
+  {
+    "id": "sr6_ev_red_wind",
+    "type": "story",
+    "icon": "🌪️",
+    "text": "The Red Wind: a storm of red dust out of the south that turns noon to dusk and fills every crack with grit.",
+    "choices": [
+      {
+        "label": "Shelter and wait it out (1 TU)",
+        "text": "Hours of howling. When it passes, the land has changed.",
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 0.3
+          }
+        ],
+        "tu": 1
+      },
+      {
+        "label": "Push on through",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 1,
+                "text": "Through, and something the wind uncovered: an old strongbox.",
+                "effects": [
+                  {
+                    "type": "rollLoot",
+                    "table": "sr3_road_cache"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "Flayed by the sand.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      5,
+                      10
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sr6_ev_red_wind_lost",
+    "type": "storyChallenge",
+    "name": "Lost in the Red Wind",
+    "icon": "🌪️",
+    "text": "The Red Wind has swallowed the road. Every direction is red.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "sr6_ev_red_wind_lost_1",
+        "name": "Keep the wind on your left",
+        "label": "Keep the wind on your left",
+        "attribute": "wisdom",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Steady.",
+        "onSuccess": {
+          "text": "A milestone looms out of the red."
+        },
+        "onFailure": {
+          "text": "Circles."
+        }
+      },
+      {
+        "id": "sr6_ev_red_wind_lost_2",
+        "name": "Rope together",
+        "label": "Rope together",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Nobody lost.",
+        "onSuccess": {
+          "text": "Together."
+        },
+        "onFailure": {
+          "text": "Someone slips."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveXp",
+          "scale": 1
+        },
+        {
+          "type": "rollLoot",
+          "table": "sr3_road_cache"
+        }
+      ],
+      "text": "Out the other side."
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            5,
+            10
+          ]
+        }
+      ],
+      "text": "Battered, lost, and finally through."
+    }
+  },
+  {
+    "id": "sr6_ev_singing_night",
+    "type": "story",
+    "icon": "🎶",
+    "text": "The Singing Night: every dune in the sea of dunes sings at once, and the Duneborn come out of their tents to sing back.",
+    "choices": [
+      {
+        "label": "Sing with them (1 TU)",
+        "text": "All night. In the morning the dunes are quieter, and the Duneborn look at you differently.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "duneborn",
+            "amount": 150
+          },
+          {
+            "type": "factionStat",
+            "faction": "duneborn",
+            "stat": "sand_tide",
+            "amount": -5
+          },
+          {
+            "type": "addBuff",
+            "buff": "cool_head",
+            "party": true
+          }
+        ],
+        "tu": 1
+      },
+      {
+        "label": "Listen",
+        "text": "Beautiful, and very old.",
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 0.3
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sr6_ev_salt_harvest",
+    "type": "storyChallenge",
+    "name": "The Salt Harvest",
+    "icon": "🧂",
+    "text": "The great pans are ready: a week's salt to rake before the tide turns, and every hand on the coast is needed.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "sr6_ev_salt_harvest_1",
+        "name": "Rake",
+        "label": "Rake",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Long hot hours.",
+        "onSuccess": {
+          "text": "Heaps of grey salt."
+        },
+        "onFailure": {
+          "text": "Blisters."
+        }
+      },
+      {
+        "id": "sr6_ev_salt_harvest_2",
+        "name": "Keep the rhythm",
+        "label": "Keep the rhythm",
+        "attribute": "constitution",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "The salt-song.",
+        "onSuccess": {
+          "text": "In time."
+        },
+        "onFailure": {
+          "text": "Out of breath."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "sr3_bitter_salt",
+          "count": 4
+        },
+        {
+          "type": "reputation",
+          "faction": "well_council",
+          "amount": 120
+        },
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": [
+            10,
+            20
+          ]
+        }
+      ],
+      "text": "The heaps of salt glitter at sunset, and Mira pays in salt and supper."
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            2,
+            4
+          ]
+        }
+      ],
+      "text": "Too slow; the tide comes in."
+    },
+    "tu": 1
+  },
+  {
+    "id": "sr6_ev_great_caravan_guard",
+    "type": "storyChallenge",
+    "name": "Guard the Great Caravan",
+    "icon": "🐫",
+    "text": "The Great Caravan: three hundred camels on the road at once, and every raider in the desert has heard.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "sr6_ev_great_caravan_guard_1",
+        "name": "Ride the flanks",
+        "label": "Ride the flanks",
+        "attribute": "agility",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Watch the dunes.",
+        "onSuccess": {
+          "text": "Raiders spotted early."
+        },
+        "onFailure": {
+          "text": "Too late."
+        }
+      },
+      {
+        "id": "sr6_ev_great_caravan_guard_2",
+        "name": "Hold the line",
+        "label": "Hold the line",
+        "attribute": "strength",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "They come.",
+        "onSuccess": {
+          "text": "They break."
+        },
+        "onFailure": {
+          "text": "Camels lost."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "count": [
+            30,
+            50
+          ]
+        },
+        {
+          "type": "reputation",
+          "faction": "qasrimari_consulate",
+          "amount": 200
+        },
+        {
+          "type": "roadSafety",
+          "leg": "spice_road",
+          "amount": 10
+        },
+        {
+          "type": "roadSafety",
+          "leg": "sunward_road",
+          "amount": 5
+        }
+      ],
+      "text": "The caravan rolls on, untouched, and the merchants pay their guards well."
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            5,
+            10
+          ]
+        }
+      ],
+      "text": "Some camels lost, but the caravan goes on."
+    }
+  },
+  {
+    "id": "sr6_ev_great_caravan_market",
+    "type": "story",
+    "icon": "🛍️",
+    "text": "The Great Caravan has camped: a mile of tents, every one a shop, and prices the Well hasn't seen in years.",
+    "choices": [
+      {
+        "label": "Buy spices (10 gold)",
+        "text": "A good haul.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 10
+          },
+          {
+            "type": "giveItem",
+            "item": "qasrimar_spices",
+            "count": 2
+          },
+          {
+            "type": "giveItem",
+            "item": "saffron",
+            "count": 1
+          }
+        ],
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 10
+          }
+        ]
+      },
+      {
+        "label": "Sell your news of the road",
+        "text": "The merchants pay for every word.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": [
+              10,
+              20
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Just wander",
+        "text": "Wonderful.",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "travellers_tales",
+            "party": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sr6_queens_shell",
+    "type": "story",
+    "icon": "🦀",
+    "text": "Washed up on the beach: a cast shell as big as a rowing boat, crusted with salt crystals like a crown.",
+    "choices": [
+      {
+        "label": "Read the signs",
+        "text": "The salt-workers know her: the Salt Queen. She comes ashore at the pans, they say, if salt is laid out for her on the tideline.",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "sr6_salt_queen_known"
+          },
+          {
+            "type": "giveXp",
+            "scale": 1
+          }
+        ]
+      },
+      {
+        "label": "Take a crystal",
+        "text": "A big one.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "salt_crystal",
+            "count": 2
+          },
+          {
+            "type": "setFlag",
+            "flag": "sr6_salt_queen_known"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sr6_salt_queen_fight",
+    "type": "battle",
+    "icon": "👑",
+    "provoked": true,
+    "threat": 1.2,
+    "text": "The tide pulls back, and the sea heaves: the Salt Queen comes ashore for her salt, crowned and clattering, and her court with her.",
+    "monsters": [
+      {
+        "id": "sr6_salt_queen"
+      },
+      {
+        "id": "sr3_salt_crab"
+      },
+      {
+        "id": "sr3_salt_crab"
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The Salt Queen sinks into the shallows and lies still."
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          30,
+          50
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sr6_glass_footprints",
+    "type": "story",
+    "icon": "👣",
+    "text": "Footprints in the dunes, each one a yard long and fused to green glass where they pressed the sand.",
+    "choices": [
+      {
+        "label": "Follow them",
+        "text": "They end at a giant of green glass, standing asleep in a hollow. It does not wake. Its glass would ring if struck with sunglass.",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "sr6_colossus_found"
+          },
+          {
+            "type": "giveXp",
+            "scale": 1
+          }
+        ]
+      },
+      {
+        "label": "Leave them"
+      }
+    ]
+  },
+  {
+    "id": "sr6_sleeping_colossus",
+    "type": "story",
+    "icon": "🗿",
+    "text": "The Glass Colossus stands asleep in its hollow, taller than a waystation, the sun shining green through it.",
+    "choices": [
+      {
+        "label": "Strike its glass with 2 sunglass",
+        "text": "It rings like a bell, and wakes.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "sr3_sunglass",
+            "count": 2
+          },
+          {
+            "type": "startEncounter",
+            "encounter": "sr6_colossus_fight"
+          }
+        ],
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "sr3_sunglass",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "label": "Let it sleep"
+      }
+    ]
+  },
+  {
+    "id": "sr6_colossus_fight",
+    "type": "battle",
+    "icon": "🗿",
+    "provoked": true,
+    "threat": 1.2,
+    "text": "The Glass Colossus turns its blind green head, and the sand around its feet melts to glass.",
+    "monsters": [
+      {
+        "id": "sr6_glass_colossus"
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The Colossus cracks from head to foot and falls in a shower of green glass."
+      },
+      {
+        "type": "giveItem",
+        "item": "gold",
+        "count": [
+          30,
+          50
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sr6_x_south_bound_traders",
+    "type": "story",
+    "icon": "🐫",
+    "text": "Traders on the Sunward Road, heading south for once: the word is out that the Spice Road is stirring.",
+    "choices": [
+      {
+        "label": "Share news of the road south",
+        "text": "They pay in coin and dates.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": [
+              5,
+              10
+            ]
+          },
+          {
+            "type": "giveItem",
+            "item": "desert_dates",
+            "count": 2
+          },
+          {
+            "type": "roadSafety",
+            "leg": "sunward_road",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Wish them luck"
+      }
+    ]
+  },
+  {
+    "id": "sr6_x_chalk_on_the_milestone",
+    "type": "story",
+    "icon": "🤍",
+    "text": "A Sunward Road milestone with the open hand and spiral chalked on it, fresh.",
+    "choices": [
+      {
+        "label": "Scrub it off",
+        "text": "The Pale School came this far north.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "duneborn",
+            "amount": 20
+          },
+          {
+            "type": "factionStat",
+            "faction": "duneborn",
+            "stat": "sand_tide",
+            "amount": -1
+          }
+        ]
+      },
+      {
+        "label": "Leave it"
+      }
+    ]
+  },
+  {
+    "id": "sr6_x_qasrimari_refugee",
+    "type": "story",
+    "icon": "🧕",
+    "text": "A Qasrimari family walking north, all they own on a donkey. They were caught outside the walls when the gate shut.",
+    "choices": [
+      {
+        "label": "Give them food",
+        "text": "They bless you in the name of the Palm.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "trail_rations",
+            "count": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "qasrimari_consulate",
+            "amount": 60
+          }
+        ],
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "trail_rations"
+          }
+        ]
+      },
+      {
+        "label": "Point them to the Blue Tent",
+        "text": "Consul Farah will help.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "qasrimari_consulate",
+            "amount": 30
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sr6_x_odalys_scout",
+    "type": "story",
+    "icon": "🐪",
+    "text": "One of Odalys's scouts, checking the road for the Caravan Board.",
+    "choices": [
+      {
+        "label": "Tell her what you have seen",
+        "text": "She chalks it on a slate.",
+        "effects": [
+          {
+            "type": "roadSafety",
+            "leg": "sunward_road",
+            "amount": 3
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Pass on"
+      }
+    ]
+  },
+  {
+    "id": "sr6_x_dust_riders_tracks",
+    "type": "story",
+    "icon": "🏴",
+    "text": "Skiff tracks in the dust beside the road: Dry Riders, far north of their usual hunting.",
+    "choices": [
+      {
+        "label": "Follow and scatter them",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 1,
+                "text": "They flee south.",
+                "effects": [
+                  {
+                    "type": "roadSafety",
+                    "leg": "sunward_road",
+                    "amount": 4
+                  },
+                  {
+                    "type": "giveItem",
+                    "item": "gold",
+                    "count": [
+                      5,
+                      10
+                    ]
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "An ambush.",
+                "effects": [
+                  {
+                    "type": "startEncounter",
+                    "encounter": "sr3_road_dry_riders"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Report them at the Well"
+      }
+    ]
+  },
+  {
+    "id": "sr6_x_spice_rumours",
+    "type": "story",
+    "icon": "🌶️",
+    "text": "The Cistern Bazaar is full of rumours about the Spice Road: open, closed, haunted, cursed.",
+    "choices": [
+      {
+        "label": "Listen",
+        "text": "Mostly nonsense. One stall-keeper swears the bells of a lost caravan were heard again.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "sr6_x_duneborn_visitor",
+    "type": "story",
+    "icon": "🧕",
+    "text": "A Duneborn rider in the square, watering her camel and glaring at anyone who comes near.",
+    "choices": [
+      {
+        "label": "Greet her the Duneborn way",
+        "text": "She returns the open hand, surprised.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "duneborn",
+            "amount": 40
+          }
+        ]
+      },
+      {
+        "label": "Give her space"
+      }
+    ]
+  },
+  {
+    "id": "sr6_x_caravan_hiring",
+    "type": "story",
+    "icon": "🪧",
+    "text": "Odalys is hiring guards for a caravan south, and the queue is short.",
+    "choices": [
+      {
+        "label": "Sign on for a day (1 TU)",
+        "text": "A day's escort to the first waystation and back. Good pay.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": [
+              10,
+              18
+            ]
+          },
+          {
+            "type": "roadSafety",
+            "leg": "spice_road",
+            "amount": 2
+          }
+        ],
+        "tu": 1
+      },
+      {
+        "label": "Not today"
+      }
+    ]
+  },
+  {
+    "id": "sr6_x_farahs_courier",
+    "type": "story",
+    "icon": "✉️",
+    "text": "Consul Farah's courier hurries past with a satchel of letters for the south.",
+    "choices": [
+      {
+        "label": "Offer to carry some",
+        "text": "She gives you two, for the Caravanserai.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "qasrimari_consulate",
+            "amount": 40
+          },
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": [
+              4,
+              8
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Let her go"
+      }
+    ]
+  },
+  {
+    "id": "sr6_x_well_water_price",
+    "type": "story",
+    "icon": "💧",
+    "text": "The price of water at the Well has dropped: the south is sending water north again.",
+    "choices": [
+      {
+        "label": "Buy a skin (2 gold)",
+        "text": "Cheap at last.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 2
+          },
+          {
+            "type": "giveItem",
+            "item": "waterskin",
+            "count": 1
+          }
+        ],
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "label": "Note it"
+      }
+    ]
+  },
+  {
+    "id": "sr6_x_badlands_wyrm",
+    "type": "story",
+    "icon": "🐛",
+    "text": "A young sand-wyrm, strayed north into the badlands, half-starved and furious.",
+    "choices": [
+      {
+        "label": "Fight it",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "sr3_dunes_wyrms"
+          }
+        ]
+      },
+      {
+        "label": "Back away"
+      }
+    ]
+  },
+  {
+    "id": "sr6_x_gnoll_spice_cache",
+    "type": "story",
+    "icon": "🌶️",
+    "text": "A gnoll cache in a canyon: sacks of Qasrimari spice, stolen off some southern caravan.",
+    "choices": [
+      {
+        "label": "Take the spice",
+        "text": "Worth a lot.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "qasrimar_spices",
+            "count": 2
+          },
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": [
+              5,
+              10
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Return it to the Consulate",
+        "text": "Farah's people are grateful.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "qasrimari_consulate",
+            "amount": 80
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sr6_x_singing_rock",
+    "type": "story",
+    "icon": "🎶",
+    "text": "A rock spire that hums in the wind, the same deep note as the Singing Dunes far to the south.",
+    "choices": [
+      {
+        "label": "Listen",
+        "text": "The note is the same: whatever sings under the dunes, its voice carries this far.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 1
+          }
+        ]
+      },
+      {
+        "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "sr6_x_pale_camp",
+    "type": "story",
+    "icon": "🤍",
+    "text": "A dead campfire in a canyon, white chalk marks on every stone around it.",
+    "choices": [
+      {
+        "label": "Scrub the marks",
+        "text": "The Pale School is walking north.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "duneborn",
+            "amount": 30
+          },
+          {
+            "type": "factionStat",
+            "faction": "duneborn",
+            "stat": "sand_tide",
+            "amount": -1
+          }
+        ]
+      },
+      {
+        "label": "Search the camp"
+      }
+    ]
+  },
+  {
+    "id": "sr6_x_rider_deserter",
+    "type": "story",
+    "icon": "🏴",
+    "text": "A young Dry Rider, alone, hiding in a canyon from his own band.",
+    "choices": [
+      {
+        "label": "Let him go",
+        "text": "He tells you where Kharsa's riders water their skiffs.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 1
+          },
+          {
+            "type": "roadSafety",
+            "leg": "spice_road",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Take him to the Well",
+        "text": "The Well Council pays a bounty.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": [
+              10,
+              15
+            ]
+          },
+          {
+            "type": "reputation",
+            "faction": "well_council",
+            "amount": 30
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sr6_x_sunglass_vein",
+    "type": "story",
+    "icon": "💎",
+    "text": "A vein of green sunglass in the Flats, the same as the dunes far south.",
+    "choices": [
+      {
+        "label": "Chip it out",
+        "text": "Good sunglass.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "sr3_sunglass",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "label": "Leave it"
+      }
+    ]
+  },
+  {
+    "id": "sr6_x_ishaq_sunglass",
+    "type": "story",
+    "icon": "🔥",
+    "text": "Ishaq's apprentice is out on the Flats, looking for sunglass. \"Ishaq wants to try it. He has heard about the south.\"",
+    "choices": [
+      {
+        "label": "Give him a piece of sunglass",
+        "text": "He runs off delighted.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "sr3_sunglass",
+            "count": 1
+          },
+          {
+            "type": "reputation",
+            "faction": "well_council",
+            "amount": 60
+          },
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": [
+              10,
+              15
+            ]
+          }
+        ],
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "sr3_sunglass"
+          }
+        ]
+      },
+      {
+        "label": "Wish him luck"
+      }
+    ]
+  },
+  {
+    "id": "sr6_x_mirage_city",
+    "type": "story",
+    "icon": "🌫️",
+    "text": "On the horizon of the Flats, a white city with a hundred towers and a great bronze gate. Qasrimar, a thousand miles off, shining in the heat.",
+    "choices": [
+      {
+        "label": "Watch until it fades",
+        "text": "A strange, sad beauty.",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "cool_head",
+            "party": true
+          }
+        ]
+      },
+      {
+        "label": "Look away"
+      }
+    ]
+  },
+  {
+    "id": "sr6_x_brine_corsairs",
+    "type": "story",
+    "icon": "🏴‍☠️",
+    "text": "A boat on the brine lake, corsairs from the southern coast, far from home and looting salt.",
+    "choices": [
+      {
+        "label": "Drive them off",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "sr3_coast_corsairs"
+          }
+        ]
+      },
+      {
+        "label": "Avoid them"
+      }
+    ]
+  },
+  {
+    "id": "sr6_x_salt_workers_road",
+    "type": "story",
+    "icon": "🧂",
+    "text": "Salt-workers from the Bitter Coast, walking north to sell salt at the Brine Works.",
+    "choices": [
+      {
+        "label": "Walk with them",
+        "text": "They tell you about Mira Saltfoot and the Company.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "well_council",
+            "amount": 30
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Pass by"
+      }
+    ]
+  },
+  {
+    "id": "sr6_x_lizard_cousins",
+    "type": "story",
+    "icon": "🦎",
+    "text": "Lizardfolk from the southern marshes, come up the gorge from the Bitter Coast, looking for their cousins at Hollowcliff.",
+    "choices": [
+      {
+        "label": "Guide them to Hollowcliff",
+        "text": "A joyful meeting.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "encampment",
+            "amount": 80
+          }
+        ]
+      },
+      {
+        "label": "Point the way"
+      }
+    ]
+  },
+  {
+    "id": "sr6_x_coast_salt_smugglers",
+    "type": "story",
+    "icon": "🧂",
+    "text": "Smugglers carrying untaxed Bitter Coast salt up the gorge.",
+    "choices": [
+      {
+        "label": "Buy some cheap",
+        "text": "Good grey salt.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 4
+          },
+          {
+            "type": "giveItem",
+            "item": "sr3_bitter_salt",
+            "count": 3
+          }
+        ],
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 4
+          }
+        ]
+      },
+      {
+        "label": "Report them",
+        "text": "The Company pays.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "saltreach_company",
+            "amount": 40
+          },
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": [
+              5,
+              8
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sr6_x_marsh_croc",
+    "type": "story",
+    "icon": "🐊",
+    "text": "A great marsh crocodile has come up the river from the coast and is basking on a sandbar.",
+    "choices": [
+      {
+        "label": "Fight it",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "sr3_coast_marsh"
+          }
+        ]
+      },
+      {
+        "label": "Leave it"
+      }
+    ]
+  },
+  {
+    "id": "sr6_x_painted_verse",
+    "type": "story",
+    "icon": "🎨",
+    "text": "Among the old cliff paintings, a little figure singing, and below it, the dunes asleep.",
+    "choices": [
+      {
+        "label": "Study it",
+        "text": "The song that sang the dunes to sleep was known even here.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 1
+          }
+        ]
+      },
+      {
+        "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "sr6_x_flamingo_flock",
+    "type": "story",
+    "icon": "🦩",
+    "text": "Flamingos in the shallows at the gorge mouth, blown north by a storm on the coast.",
+    "choices": [
+      {
+        "label": "Watch them",
+        "text": "Pink against the red rock.",
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 0.2
+          }
+        ]
+      },
+      {
+        "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "sr6_x_solari_wellmark",
+    "type": "story",
+    "icon": "🗿",
+    "text": "A carving in Old Solace of nine wells and nine kings, the same as in the Tombs of the Sun-Kings.",
+    "choices": [
+      {
+        "label": "Copy it",
+        "text": "The Lamplighters will want this.",
+        "effects": [
+          {
+            "type": "reputation",
+            "faction": "lamplighters",
+            "amount": 50
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "sr6_x_pale_students",
+    "type": "story",
+    "icon": "🤍",
+    "text": "White-robed students in Old Solace, scraping names from the statues.",
+    "choices": [
+      {
+        "label": "Stop them",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "sr3_road_pale_scouts"
+          }
+        ]
+      },
+      {
+        "label": "Watch them"
+      }
+    ]
+  },
+  {
+    "id": "sr6_x_queen_listens",
+    "type": "story",
+    "icon": "🎶",
+    "text": "At sunrise the singing statue of the Solari queen sings her long note, and far to the south, faint, the dunes answer.",
+    "choices": [
+      {
+        "label": "Listen",
+        "text": "Two voices, a thousand miles apart.",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "cool_head",
+            "party": true
+          },
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Move on"
+      }
+    ]
+  },
+  {
+    "id": "sr6_x_robbers_south",
+    "type": "story",
+    "icon": "⛏️",
+    "text": "Tomb robbers packing up to leave: \"Bigger tombs in the south. Sun-kings, they say.\"",
+    "choices": [
+      {
+        "label": "Warn them off",
+        "text": "They laugh. Some of them won't come back.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          }
+        ]
+      },
+      {
+        "label": "Rob the robbers",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 1,
+                "text": "They flee.",
+                "effects": [
+                  {
+                    "type": "giveItem",
+                    "item": "gold",
+                    "count": [
+                      10,
+                      15
+                    ]
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "They fight.",
+                "effects": [
+                  {
+                    "type": "hurt",
+                    "amount": [
+                      3,
+                      6
+                    ]
+                  },
+                  {
+                    "type": "giveItem",
+                    "item": "gold",
+                    "count": [
+                      5,
+                      10
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sr6_x_scarab_messenger",
+    "type": "story",
+    "icon": "🪲",
+    "text": "A blue scarab from the Scarab Court, carrying a grain of green sunglass in its jaws, heading south.",
+    "choices": [
+      {
+        "label": "Follow it a while",
+        "text": "It leads south, toward the Tombs. The scarabs know the sun-kings.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 1
+          }
+        ]
+      },
+      {
+        "label": "Let it go"
+      }
+    ]
+  }
+]

@@ -81,6 +81,7 @@ import { weatherAt } from './calendar.js';
 import { zoneStateDef } from './zoneStates.js';
 import { eventNotices } from './events.js';
 import { lockOdds } from './partySkills.js';
+import { record } from './records.js';
 import { CARAVANEERING, CARAVAN_MAX_HIRES, caravansOpen, knownPosts, hireCosts, caravanPayoff, caravanRisk, caravanToll, legsBetween, routeMiles, postName, roadReport, weakestLeg, changeRoadSafety } from './caravans.js';
 
 function pickWeighted(rows, rng) {
@@ -920,7 +921,7 @@ function finishCaravan(ctx, pc, e, rng) {
   const items = { [mainCurrency(db)]: Math.round(Number(e.payoff ?? 0) * (0.85 + rng() * 0.3)) };
   toStash(state, items);
   for (const id of legsBetween(e.from, e.to).map((l) => l.id)) changeRoadSafety(state, id, 1); // traffic keeps a road alive
-  state.caravanRuns = (state.caravanRuns ?? 0) + 1;
+  record(state, 'caravanRuns', 1); // achievements ("record" goals)
   report(ctx, pc, e, { text: `the caravan is home from ${dest}: ${describeHaul(db, items)} (waits in the stash).`, items });
 }
 
