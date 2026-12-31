@@ -1,0 +1,418 @@
+[
+  {
+    "id": "sr5_gc_follow_bells",
+    "type": "storyChallenge",
+    "name": "Follow the Bells",
+    "icon": "🔔",
+    "text": "Night in the dunes, and bells: a whole caravan's worth, ringing faint and clear somewhere ahead, though the sand is empty.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "sr5_gc_follow_bells_1",
+        "name": "Track the sound",
+        "label": "Track the sound",
+        "attribute": "perception",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Left? Right? Ahead.",
+        "onSuccess": {
+          "text": "Closer."
+        },
+        "onFailure": {
+          "text": "The bells stop, then start behind you."
+        }
+      },
+      {
+        "id": "sr5_gc_follow_bells_2",
+        "name": "Keep your nerve",
+        "label": "Keep your nerve",
+        "attribute": "wisdom",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Shapes walk beside you, camels made of starlight.",
+        "onSuccess": {
+          "text": "You walk with them."
+        },
+        "onFailure": {
+          "text": "You run. They follow."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "questProgress",
+          "quest": "sr5_gc_bells"
+        }
+      ],
+      "text": "The bells lead to a hollow where the sand has blown away from a ring of old saddles."
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            3,
+            7
+          ]
+        }
+      ],
+      "text": "Dawn comes, and the bells are gone. Try another night."
+    }
+  },
+  {
+    "id": "sr5_gc_dig_saddles",
+    "type": "storyChallenge",
+    "name": "The Ring of Saddles",
+    "icon": "🐪",
+    "text": "A ring of rotted saddles in a hollow, where a caravan once made its last camp. Something is buried at the centre.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "sr5_gc_dig_saddles_1",
+        "name": "Dig",
+        "label": "Dig",
+        "attribute": "strength",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Old sand, packed hard.",
+        "onSuccess": {
+          "text": "A strongbox!"
+        },
+        "onFailure": {
+          "text": "The sand slides back."
+        }
+      },
+      {
+        "id": "sr5_gc_dig_saddles_2",
+        "name": "Read the signs",
+        "label": "Read the signs",
+        "attribute": "intelligence",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "How did they die?",
+        "onSuccess": {
+          "text": "They were waiting for something. They waited too long."
+        },
+        "onFailure": {
+          "text": "Bones."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "giveItem",
+          "item": "sr5_gc_ledger",
+          "count": 1
+        },
+        {
+          "type": "giveXp",
+          "scale": 1
+        }
+      ],
+      "text": "Inside the strongbox, under a Warden's green sash: a ledger."
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            2,
+            5
+          ]
+        }
+      ],
+      "text": "Not today."
+    }
+  },
+  {
+    "id": "sr5_gc_ghost_guard",
+    "type": "battle",
+    "icon": "👻",
+    "provoked": true,
+    "threat": 1.2,
+    "text": "At the ring of saddles the bells ring all at once, and the caravan's guards rise out of the sand, pale and green-sashed, spears levelled.",
+    "mobTable": [
+      "sr3_tomb_dead"
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The last guard lowers his spear and bows. {Leader} rings the Warden's bell, and far off, faint, forty camels' bells answer, moving south."
+      },
+      {
+        "type": "questProgress",
+        "quest": "sr5_gc_home_at_last"
+      }
+    ]
+  },
+  {
+    "id": "sr5_kl_hail",
+    "type": "storyChallenge",
+    "name": "Hail the Grey Ship",
+    "icon": "👻",
+    "text": "Dusk on the Bitter Coast, and the grey ship comes in close along the rocks, sails full on no wind.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "sr5_kl_hail_1",
+        "name": "Call out to her",
+        "label": "Call out to her",
+        "attribute": "charisma",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "\"Ammar! Is Ammar aboard?\"",
+        "onSuccess": {
+          "text": "A voice answers from the empty deck."
+        },
+        "onFailure": {
+          "text": "Only the gulls answer."
+        }
+      },
+      {
+        "id": "sr5_kl_hail_2",
+        "name": "Understand the answer",
+        "label": "Understand the answer",
+        "attribute": "wisdom",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Old Qasrimari, and the wind.",
+        "onSuccess": {
+          "text": "\"Light the lamp. The lost ones cannot find the shore.\""
+        },
+        "onFailure": {
+          "text": "Words, and the sea."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "questProgress",
+          "quest": "sr5_kl_grey_ship"
+        }
+      ],
+      "text": "The ship turns away into the dark, and for a moment there is a man at the helm, waving."
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            2,
+            5
+          ]
+        }
+      ],
+      "text": "She passes, and is gone. Come back another dusk."
+    }
+  },
+  {
+    "id": "sr5_kl_light_lamp",
+    "type": "storyChallenge",
+    "name": "Light the Lamp",
+    "icon": "🗼",
+    "text": "The lamp-room of Ammar's Light: a great brass lamp, a ring of lenses, and the wind off the sea pulling at every flame.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "sr5_kl_light_lamp_1",
+        "name": "Climb the stairs with Nawal",
+        "label": "Climb the stairs with Nawal",
+        "attribute": "constitution",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Two hundred and twelve.",
+        "onSuccess": {
+          "text": "At the top."
+        },
+        "onFailure": {
+          "text": "A long rest halfway."
+        }
+      },
+      {
+        "id": "sr5_kl_light_lamp_2",
+        "name": "Trim the wicks",
+        "label": "Trim the wicks",
+        "attribute": "dexterity",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "Fine work.",
+        "onSuccess": {
+          "text": "Clean and even."
+        },
+        "onFailure": {
+          "text": "Too short."
+        }
+      },
+      {
+        "id": "sr5_kl_light_lamp_3",
+        "name": "Keep the flame alive",
+        "label": "Keep the flame alive",
+        "attribute": "wisdom",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "The sea wind is strong.",
+        "onSuccess": {
+          "text": "It catches, and the lenses blaze."
+        },
+        "onFailure": {
+          "text": "Out, again."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "questProgress",
+          "quest": "sr5_kl_light"
+        }
+      ],
+      "text": "Light pours out over the sea in a great turning beam."
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            1,
+            3
+          ]
+        }
+      ],
+      "text": "The flame dies. Again, tomorrow."
+    }
+  },
+  {
+    "id": "sr5_nw_clock",
+    "type": "storyChallenge",
+    "name": "The Tenth Hour",
+    "icon": "⏳",
+    "text": "A great stone water-clock in a priest's cell. {Leader} fits the little bronze clock into a socket on its rim, pours in water, and waits.",
+    "goal": {
+      "successes": 2,
+      "failures": 2,
+      "successLabel": "Success",
+      "failureLabel": "Setbacks",
+      "whenStepsRunOut": "failure"
+    },
+    "steps": [
+      {
+        "id": "sr5_nw_clock_1",
+        "name": "Keep count of the hours",
+        "label": "Keep count of the hours",
+        "attribute": "intelligence",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Drop by drop.",
+        "onSuccess": {
+          "text": "Nine hours."
+        },
+        "onFailure": {
+          "text": "Lost count."
+        }
+      },
+      {
+        "id": "sr5_nw_clock_2",
+        "name": "Stay awake",
+        "label": "Stay awake",
+        "attribute": "constitution",
+        "difficulty": "average",
+        "who": "choose",
+        "text": "It is very cold, and very quiet.",
+        "onSuccess": {
+          "text": "Still here."
+        },
+        "onFailure": {
+          "text": "A doze, and the water runs out."
+        }
+      },
+      {
+        "id": "sr5_nw_clock_3",
+        "name": "Watch the walls",
+        "label": "Watch the walls",
+        "attribute": "perception",
+        "difficulty": "difficult",
+        "who": "choose",
+        "text": "Something will happen.",
+        "onSuccess": {
+          "text": "A line of light along a joint in the stone!"
+        },
+        "onFailure": {
+          "text": "Nothing."
+        }
+      }
+    ],
+    "onSuccess": {
+      "effects": [
+        {
+          "type": "questProgress",
+          "quest": "sr5_nw_tenth_hour"
+        }
+      ],
+      "text": "The tenth hour."
+    },
+    "onFailure": {
+      "effects": [
+        {
+          "type": "hurt",
+          "amount": [
+            1,
+            3
+          ]
+        }
+      ],
+      "text": "The water runs out. Start again."
+    }
+  },
+  {
+    "id": "sr5_nw_king_fight",
+    "type": "battle",
+    "icon": "👑",
+    "provoked": true,
+    "threat": 1.2,
+    "text": "On the throne beside the Ninth Well, the Last Sun-King lifts his head. \"Nine kings, nine wells. I kept the last.\" He rises with his khopesh. \"Prove you will keep it better.\"",
+    "monsters": [
+      {
+        "id": "sr5_last_sun_king"
+      },
+      {
+        "id": "sr3_jackal_warden"
+      },
+      {
+        "id": "sr3_jackal_warden"
+      }
+    ],
+    "onVictory": [
+      {
+        "type": "text",
+        "text": "The Last Sun-King kneels, and lays his crown beside the well. \"Keep it, then.\""
+      }
+    ]
+  }
+]

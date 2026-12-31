@@ -1,0 +1,182 @@
+[
+  {
+    "id": "sr5_ss_meeting",
+    "name": "The Meeting at the Pans",
+    "icon": "⚖️",
+    "description": "Salt-workers on one side, Company clerks on the other, and a table of driftwood between.",
+    "choices": [
+      {
+        "label": "Stand with the salt-workers: break the concession",
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "sr5_ss_concession",
+            "goal": 1
+          }
+        ],
+        "text": "Hobb's papers go into the brine. The Company will remember this; so will the coast.",
+        "effects": [
+          {
+            "type": "questProgress",
+            "quest": "sr5_ss_concession"
+          },
+          {
+            "type": "reputation",
+            "faction": "well_council",
+            "amount": 500
+          },
+          {
+            "type": "reputation",
+            "faction": "saltreach_company",
+            "amount": -500
+          },
+          {
+            "type": "setFlag",
+            "flag": "sr5_concession_broken"
+          }
+        ]
+      },
+      {
+        "label": "Broker a fair price for both sides",
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "sr5_ss_concession",
+            "goal": 1
+          }
+        ],
+        "text": "Hours of shouting, and a price chalked on the table that nobody loves and everybody signs.",
+        "effects": [
+          {
+            "type": "questProgress",
+            "quest": "sr5_ss_concession"
+          },
+          {
+            "type": "reputation",
+            "faction": "well_council",
+            "amount": 250
+          },
+          {
+            "type": "reputation",
+            "faction": "saltreach_company",
+            "amount": 250
+          },
+          {
+            "type": "setFlag",
+            "flag": "sr5_concession_fair"
+          }
+        ]
+      },
+      {
+        "label": "Sit and listen to the salt-song",
+        "text": "The rakers sing as they work.",
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 0.1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sr5_kl_great_lamp",
+    "name": "The Great Lamp",
+    "icon": "🔆",
+    "description": "The great lamp of Ammar's Light, polished bright.",
+    "choices": [
+      {
+        "label": "Light the lamp",
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "sr5_kl_light",
+            "goal": 1
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "sr5_kl_light_lamp"
+          }
+        ]
+      },
+      {
+        "label": "Watch the beam turn over the sea",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "sr5_light_lit"
+          }
+        ],
+        "text": "Far out, ships steer by it again.",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "cool_head",
+            "party": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sr5_nw_throne",
+    "name": "The Last King's Throne",
+    "icon": "👑",
+    "description": "A throne of black stone beside the Ninth Well.",
+    "choices": [
+      {
+        "label": "Face the Last Sun-King",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "sr5_nw_last_king",
+            "status": "active"
+          }
+        ],
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "sr5_nw_king_fight"
+          }
+        ]
+      },
+      {
+        "label": "Drink from the Ninth Well (once a day)",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "sr5_ninth_well_open"
+          },
+          {
+            "type": "notDoneToday",
+            "key": "sr5_ninth_well"
+          }
+        ],
+        "text": "Cold, and sweet, and very old.",
+        "effects": [
+          {
+            "type": "markToday",
+            "key": "sr5_ninth_well"
+          },
+          {
+            "type": "heal",
+            "fraction": 1.0
+          },
+          {
+            "type": "addBuff",
+            "buff": "pilgrims_blessing",
+            "party": true
+          },
+          {
+            "type": "factionStat",
+            "faction": "duneborn",
+            "stat": "sand_tide",
+            "amount": -2
+          }
+        ]
+      }
+    ]
+  }
+]
