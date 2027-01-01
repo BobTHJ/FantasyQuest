@@ -1631,6 +1631,11 @@ export function createGame(db, initialState, { onChange } = {}) {
         if (Array.isArray(pc.palate.recent)) pc.palate.recent = pc.palate.recent.filter((r) => (r?.id ?? r) !== id);
       }
     }
+    // Isaborne cycles (the Breach's gate) are counted from now on; a city already back at Fragile Peace after one of its
+    // endings (or restored to its King) has finished at least one.
+    if (!state.records?.isaborne_cycles && (state.zoneStates?.isaborne?.id === 'fragile_peace' || Number(state.records?.isaborne_restorations ?? 0) > 0)) {
+      (state.records ??= {}).isaborne_cycles = 1;
+    }
     migrateNecromancer();
     migrateBrine();
     // Felling moved from Greenwood Village to the Greenwood Logging Company.

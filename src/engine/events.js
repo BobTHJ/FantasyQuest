@@ -8,6 +8,11 @@
 //     { "type": "season", "months": [...], "weather"?: { "blizzard": 3 }, "window"?, "min"? }  (each season it's in)
 //     { "type": "conditions", "conditions": [...] }                                     (as soon as they pass)
 //     { "type": "random", "chance": 0.04, "conditions"?: [...], "modifiers"?: [{ "conditions", "factor" }] } (each game day)
+//     { "type": "schedule", "firstDay": 4, "days": 40, "gap": [103, 293] }   game-wide: the same dates for every player.
+//        The first opens "firstDay" game days after the calendar epoch and lasts "days"; each next one opens a rolled
+//        "gap" game days after the last one closed (rolled from the event id, so every player gets the same dates).
+//        A party that isn't allowed to see it ("conditions") still has it running, unseen. Ending it early for a party
+//        ("endConditions") ends only that party's; it doesn't start again until the next one opens.
 //   ],
 //   "days"?: 5,                       how long it lasts (a season trigger lasts to the end of its months otherwise)
 //   "endConditions"?: [...],          ends early when these pass
@@ -25,7 +30,7 @@
 // Save data: state.events = { id: { start, end?, endedAt?, seasonStart?, lastRoll?, times } }.
 // Condition { "type": "event", "event" } (old "seasonalEvent" too); effects { "type": "startEvent" / "endEvent", "event" }.
 
-import { GAME_DAY_MS, dayKey } from './calendar.js';
+import { CALENDAR_EPOCH, GAME_DAY_MS, dayKey } from './calendar.js';
 import { defaultZoneState, inMonths, monthsStart, triggerTime, zoneOfLocation, zoneStateOf } from './zoneStates.js';
 
 let checkConditions = null; // set by conditions.js (avoids an import loop)
@@ -80,6 +85,22 @@ export function endEvent(ctx, id, { at = Date.now(), quiet = false } = {}) {
   runEffects?.(ctx, ev.onEnd);
 }
 
+/**
+ * A game-wide schedule's window at `now`: { index, start, end, running } for the window running now or, if none, the next
+ * one to open. Windows never overlap and every player computes the same ones.
+ */
+export function scheduleWindow(t, evId, now = Date.now()) {
+  const span = Math.max(1, Number(t.days ?? 1)) * GAME_DAY_MS;
+  const [lo, hi] = Array.isArray(t.gap) ? t.gap.map(Number) : [Number(t.gap ?? 100), Number(t.gap ?? 100)];
+  let start = CALENDAR_EPOCH + Math.max(0, Number(t.firstDay ?? 0)) * GAME_DAY_MS;
+  let i = 0;
+  while (start + span <= now && i < 100000) {
+    const gap = lo + Math.floor(roll(`${evId}:gap:${i}`) * (hi - lo + 1));
+    start = start + span + Math.max(1, gap) * GAME_DAY_MS; i++;
+  }
+  return { index: i, start, end: start + span, running: now >= start && now < start + span };
+}
+
 const roll = (seed) => { let h = 2166136261; for (const ch of seed) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } h ^= h >>> 13; h = Math.imul(h, 0x5bd1e995); h ^= h >>> 15; return (h >>> 0) / 4294967296; };
 
 /** Start, end and run events that are due (called on every commit). */
@@ -108,6 +129,12 @@ export function tickEvents(ctx, now = Date.now()) {
         // lasts to the end of its months
         let end = ss; while (inMonths(t, end)) end += GAME_DAY_MS;
         startEvent(ctx, ev.id, { start: fired, end: ev.days ? fired + ev.days * GAME_DAY_MS : end, seasonStart: ss });
+        break;
+      }
+      if (t.type === 'schedule') {
+        const w = scheduleWindow(t, ev.id, now);
+        if (!w.running || last?.start === w.start) continue; // not open, or this party has already had this one
+        startEvent(ctx, ev.id, { start: w.start, end: w.end });
         break;
       }
       if (t.type === 'conditions') { if (passes(db, state, t.conditions)) { startEvent(ctx, ev.id, { start: now }); break; } continue; }
@@ -175,7 +202,7 @@ const daysText = (n) => (n <= 1 ? 'within the day' : `in about ${Math.round(n)} 
 
 /**
  * What a notice board says about world events in `zones`: those running now (and visible to the party) and those whose
- * season is coming within `horizonDays` game days. Random events can't be foreseen, so only seasonal ones are announced.
+ * season is coming within `horizonDays` game days. Random events can't be foreseen, so only seasonal and scheduled ones are announced.
  * Returns lines of text: name, where and when, plus the event's optional "notice" (an in-world line for the board).
  */
 export function eventNotices(db, state, zones, { now = Date.now(), horizonDays = 45 } = {}) {
@@ -193,6 +220,13 @@ export function eventNotices(db, state, zones, { now = Date.now(), horizonDays =
     if (ev.once && recOf(state, ev.id)?.times) continue;
     if (ev.conditions?.length && !passes(db, state, ev.conditions)) continue;
     for (const t of ev.triggers ?? []) {
+      if (t.type === 'schedule') {
+        const w = scheduleWindow(t, ev.id, now);
+        const when = (w.start - now) / GAME_DAY_MS;
+        if (w.running || when > horizonDays) continue;
+        lines.push(`📌 ${ev.icon ?? '🎉'} COMING: ${ev.name} (${where}), expected ${daysText(Math.max(1, Math.floor(when)))}.${ev.notice ? ` ${ev.notice}` : ''}`);
+        break;
+      }
       if (t.type !== 'season') continue;
       let at = null;
       for (let d = 1; d <= horizonDays; d++) { const x = now + d * GAME_DAY_MS; if (inMonths(t, x) && !inMonths(t, x - GAME_DAY_MS)) { at = x; break; } }

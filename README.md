@@ -2029,6 +2029,33 @@ A pirate archipelago across the western sea (zone `tidewrack`, level 22, gear le
   Slaver's Hold, Mutiny on the Gannet (side with the crew or the captain).
 - **Gear:** 28 more pieces (62 in the zone so far), levels 5–7.
 
+## The Primal Reach — phase 1: the Breach (`content/*/primal_reach_breach*.json`, `tests/breach.test.mjs`)
+
+**The Breach** (`the_breach`) is a game-wide world event in Isaborne: a tear between worlds opens over the Palace
+District and elemental terrors of seven elements (fire, frost, shock, wind, earth, light, dark) pour into the city.
+- **When:** the same dates for every player (`"schedule"` trigger): the first opens on game day 4 (1 January 2027,
+  16:00 UTC), each lasts 40 game days, and the next opens 103–293 game days after the last one closed.
+- **Who sees it:** only parties that have finished at least one Isaborne cycle (record `isaborne_cycles` ≥ 1: counted
+  each time the city returns to Fragile Peace; old saves already back at Fragile Peace, or that restored the King,
+  are given 1 on load). Everyone else has no encounters, no badge and no notice.
+- **In the city:** +10% prices city-wide. Breach fights (threat ×1.25) in the Palace District (all seven elements),
+  the Trade District (fire, earth, light), the Docks (frost, dark, wind), the Slums (dark, earth, fire) and the
+  Shoreline (wind, shock, frost), plus the city under attack (a carriage, the Magisterium's wards, pilgrims, a guard
+  line, a burning stall, a collapsed arcade, frozen moorings, a dark warehouse, shadows in the Slums, looters, a storm
+  surge) and residue to gather, each for its faction's reputation.
+- **Terrors:** seven families (`pr_cinder_terrors` … `pr_umbral_terrors`), six each at levels 8–28 (a level-28 elite
+  Reaver), type Elemental, resisting their own element and weak to its opposite. Each has a 20% chance to drop an
+  **Orb** of its element; an elite always drops 2.
+- **The Rift:** exploring the Palace District while it runs finds **the Breach** (sub-location) and its room object,
+  the Rift. Ten Orbs of one element bind that element: the orbs are spent and its **Breach lord** (boss, level 24–26)
+  comes through. Win and it's bound (`breach_bound_<el>`); lose and the orbs are gone. Pyrrhax (fire), Vaskra (frost),
+  Kelvorath (shock), Siraal (wind), Grundmaw (earth), Aurex (light), Nyssal (dark): each drops 3–5 of its orbs, a hoard
+  roll and, 25% of the time, its epic attunement piece (Crown of the Cinder Tyrant, Rimeheart Aegis, Stormheart Lance,
+  Mantle of the Howling Sky, Gauntlets of the Mountain, Dawnforged Halo, Eclipse Fang; gear level 7).
+- **Closing it:** all seven bound → `breach_stabilized`, record `breaches_closed`, and the Breach ends for that party.
+  The first time also sets `reach_opened` (the way into the Primal Reach, later phases). Each new Breach reopens the
+  circles (the flags clear on its start) so the lords can be fought again; the way in stays open.
+
 ## Ships, Sailing and errand mishaps — Tidewrack phase 2a (`src/engine/ships.js`, `src/engine/mishaps.js`)
 
 - **Content kinds:** `content/ships/` (hulls: `speed`, `durability`, `slots` of deck / hold / below, `crew`, `crewOnly`,
@@ -5063,7 +5090,8 @@ An event's start and end notices only reach a party inside one of its `zones` (n
   "triggers": [
     { "type": "season", "months": [...], "weather"?, "window"?, "min"?, "conditions"? },
     { "type": "conditions", "conditions": [...] },
-    { "type": "random", "chance": 0.04, "conditions"?, "modifiers"?: [{ "conditions", "factor" }] }
+    { "type": "random", "chance": 0.04, "conditions"?, "modifiers"?: [{ "conditions", "factor" }] },
+    { "type": "schedule", "firstDay": 4, "days": 40, "gap": [103, 293] }
   ],
   "days"?, "endConditions"?, "cooldownDays"?, "once"?, "conditions"?,
   "onlyInStates"?: { "zone": [states] }, "notInStates"?: { "zone": [states] },
@@ -5071,6 +5099,13 @@ An event's start and end notices only reach a party inside one of its `zones` (n
   "places"?: { "<location>": { "encounters", "hideEncounters", "npcs", "hideNpcs", "objects", "hideObjects", "description" } },
   "connections"?: [{ "from", "to", "distance" }] }
 ```
+
+**Scheduled (game-wide) events:** a `"schedule"` trigger gives every player the same dates. The first window opens
+`firstDay` game days after the calendar epoch and lasts `days`; each next one opens a rolled `gap` (min–max game days,
+rolled from the event id, so it's the same for everyone) after the last one closed (`scheduleWindow` in events.js). A
+party that fails the event's `"conditions"` still has it running, unseen: no encounters, no badge, no notice. Its
+`"endConditions"` end it early for that party only, and it doesn't start for them again until the next window. Notice
+boards post scheduled events as COMING within 45 days, like seasonal ones.
 
 **Starting an event:**
 - `season`: runs for the listed months, once its weather threshold (if any) has been met that season.
