@@ -2065,7 +2065,7 @@ District), open once the party has first bound all seven elements (`reach_opened
   exploring: Elder Thessaly and Orrun Emberhand). Seven realms in a ring, 4 Explores apart, each found by exploring its
   neighbour: **Emberdeep Caldera** (fire) → **Stormcrown Heights** (shock) → **the Skyshear** (wind) → **the Rimeveil**
   (frost) → **the Umbral Mire** (dark) → **the Rootstone Wilds** (earth) → **the Sunspire Plateau** (light) → back to the
-  Breachhead (Emberdeep and the Sunspire are both 4 from it). Each realm has two sub-locations found by exploring, each
+  Breachhead (Emberdeep and the Sunspire are 2 Explores from it, a small shelf, and 4 back). Each realm has two sub-locations found by exploring, each
   with a room object: the Cinder Forge and Salamander Warrens; the Lightning Orchard and Thunderhead Aerie; the Cloudwalk
   and Howling Gap; the Frozen Choir and Glacier Vaults; the Drowned Lanterns and Eclipse Pools; the Geode Groves and
   Burrow-Halls; the Glass Cloister and Mirror Fields.
