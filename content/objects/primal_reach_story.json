@@ -1,0 +1,846 @@
+[
+  {
+    "id": "pr_conclave_focus",
+    "name": "The Ley Focus",
+    "icon": "🔮",
+    "description": "The Conclave's great ley focus, a crystal in a brass cradle.",
+    "text": "A crystal the size of a head sits in a brass cradle in the middle of the observatory, humming, with a magister dozing beside it.",
+    "choices": [
+      {
+        "label": "Lift the focus for Cassia",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 2,
+                "text": "Out, copied in the Velvet Tent in an hour, and back in its cradle before the magister wakes.",
+                "effects": [
+                  {
+                    "type": "questProgress",
+                    "quest": "pr_ge_stolen_lens"
+                  },
+                  {
+                    "type": "factionStat",
+                    "faction": "azure_conclave",
+                    "stat": "suspicion",
+                    "amount": 15
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "The magister wakes. There is a great deal of shouting.",
+                "effects": [
+                  {
+                    "type": "questProgress",
+                    "quest": "pr_ge_stolen_lens"
+                  },
+                  {
+                    "type": "factionStat",
+                    "faction": "azure_conclave",
+                    "stat": "suspicion",
+                    "amount": 35
+                  },
+                  {
+                    "type": "reputation",
+                    "faction": "azure_conclave",
+                    "amount": -300
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "pr_ge_stolen_lens",
+            "goal": 1
+          }
+        ]
+      },
+      {
+        "label": "Study the focus",
+        "text": "It hums with the Reach's ley lines, all pulling toward the centre.",
+        "effects": [
+          {
+            "type": "giveXp",
+            "scale": 0.5
+          },
+          {
+            "type": "markToday",
+            "key": "pr_focus_study"
+          }
+        ],
+        "conditions": [
+          {
+            "type": "notDoneToday",
+            "key": "pr_focus_study"
+          }
+        ]
+      },
+      {
+        "label": "Leave it be"
+      }
+    ]
+  },
+  {
+    "id": "pr_beacon_relic",
+    "name": "The Beacon-Relic",
+    "icon": "🕯️",
+    "description": "The Order's beacon-relic, a golden lamp on the chapel altar.",
+    "text": "A golden lamp burns on the chapel-tent's altar, said to have been lit from the first fire of the Order. Two knights kneel before it, praying.",
+    "choices": [
+      {
+        "label": "Lift the relic for Cassia",
+        "effects": [
+          {
+            "type": "random",
+            "outcomes": [
+              {
+                "weight": 2,
+                "text": "Lifted during the evening hymn, copied, and back on the altar before the last verse.",
+                "effects": [
+                  {
+                    "type": "questProgress",
+                    "quest": "pr_ge_stolen_lens"
+                  },
+                  {
+                    "type": "factionStat",
+                    "faction": "radiant_order",
+                    "stat": "suspicion",
+                    "amount": 15
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "text": "A knight sees. There is a great deal of praying, and then a great deal of shouting.",
+                "effects": [
+                  {
+                    "type": "questProgress",
+                    "quest": "pr_ge_stolen_lens"
+                  },
+                  {
+                    "type": "factionStat",
+                    "faction": "radiant_order",
+                    "stat": "suspicion",
+                    "amount": 35
+                  },
+                  {
+                    "type": "reputation",
+                    "faction": "radiant_order",
+                    "amount": -300
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "pr_ge_stolen_lens",
+            "goal": 1
+          }
+        ]
+      },
+      {
+        "label": "Pray at the altar",
+        "text": "Quiet, and warm.",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "blessed",
+            "party": true
+          }
+        ]
+      },
+      {
+        "label": "Leave"
+      }
+    ]
+  },
+  {
+    "id": "pr_throne_obj_fire",
+    "name": "The Throne of Ash",
+    "icon": "👑",
+    "description": "Ignarok's seat.",
+    "text": "The Throne of Ash. When its Sovereign has been beaten, the seat stands empty for a while, and the raw element pooled in its hollows can be gathered.",
+    "choices": [
+      {
+        "label": "Gather the element pooled in the Throne",
+        "text": "Raw element, thick as syrup, gathered in a vial.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "fire_essence",
+            "count": 2
+          },
+          {
+            "type": "markToday",
+            "key": "pr_throne_gather_fire"
+          }
+        ],
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "pr_sov_fire_beaten"
+          },
+          {
+            "type": "notDoneToday",
+            "key": "pr_throne_gather_fire"
+          }
+        ],
+        "tu": 1
+      },
+      {
+        "label": "Leave the Throne"
+      }
+    ]
+  },
+  {
+    "id": "pr_throne_obj_shock",
+    "name": "The Throne of Storms",
+    "icon": "👑",
+    "description": "Kelvhara's seat.",
+    "text": "The Throne of Storms. When its Sovereign has been beaten, the seat stands empty for a while, and the raw element pooled in its hollows can be gathered.",
+    "choices": [
+      {
+        "label": "Gather the element pooled in the Throne",
+        "text": "Raw element, thick as syrup, gathered in a vial.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "st_storm_essence",
+            "count": 2
+          },
+          {
+            "type": "markToday",
+            "key": "pr_throne_gather_shock"
+          }
+        ],
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "pr_sov_shock_beaten"
+          },
+          {
+            "type": "notDoneToday",
+            "key": "pr_throne_gather_shock"
+          }
+        ],
+        "tu": 1
+      },
+      {
+        "label": "Leave the Throne"
+      }
+    ]
+  },
+  {
+    "id": "pr_throne_obj_wind",
+    "name": "The Throne of Gales",
+    "icon": "👑",
+    "description": "Zephyrine's seat.",
+    "text": "The Throne of Gales. When its Sovereign has been beaten, the seat stands empty for a while, and the raw element pooled in its hollows can be gathered.",
+    "choices": [
+      {
+        "label": "Gather the element pooled in the Throne",
+        "text": "Raw element, thick as syrup, gathered in a vial.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "st_gale_essence",
+            "count": 2
+          },
+          {
+            "type": "markToday",
+            "key": "pr_throne_gather_wind"
+          }
+        ],
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "pr_sov_wind_beaten"
+          },
+          {
+            "type": "notDoneToday",
+            "key": "pr_throne_gather_wind"
+          }
+        ],
+        "tu": 1
+      },
+      {
+        "label": "Leave the Throne"
+      }
+    ]
+  },
+  {
+    "id": "pr_throne_obj_frost",
+    "name": "The Throne of Rime",
+    "icon": "👑",
+    "description": "Hrimna's seat.",
+    "text": "The Throne of Rime. When its Sovereign has been beaten, the seat stands empty for a while, and the raw element pooled in its hollows can be gathered.",
+    "choices": [
+      {
+        "label": "Gather the element pooled in the Throne",
+        "text": "Raw element, thick as syrup, gathered in a vial.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "pr_frost_essence",
+            "count": 2
+          },
+          {
+            "type": "markToday",
+            "key": "pr_throne_gather_frost"
+          }
+        ],
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "pr_sov_frost_beaten"
+          },
+          {
+            "type": "notDoneToday",
+            "key": "pr_throne_gather_frost"
+          }
+        ],
+        "tu": 1
+      },
+      {
+        "label": "Leave the Throne"
+      }
+    ]
+  },
+  {
+    "id": "pr_throne_obj_dark",
+    "name": "The Throne of Night",
+    "icon": "👑",
+    "description": "Umbrael's seat.",
+    "text": "The Throne of Night. When its Sovereign has been beaten, the seat stands empty for a while, and the raw element pooled in its hollows can be gathered.",
+    "choices": [
+      {
+        "label": "Gather the element pooled in the Throne",
+        "text": "Raw element, thick as syrup, gathered in a vial.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "pr_dark_essence",
+            "count": 2
+          },
+          {
+            "type": "markToday",
+            "key": "pr_throne_gather_dark"
+          }
+        ],
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "pr_sov_dark_beaten"
+          },
+          {
+            "type": "notDoneToday",
+            "key": "pr_throne_gather_dark"
+          }
+        ],
+        "tu": 1
+      },
+      {
+        "label": "Leave the Throne"
+      }
+    ]
+  },
+  {
+    "id": "pr_throne_obj_earth",
+    "name": "The Throne of Stone",
+    "icon": "👑",
+    "description": "Tholgrum's seat.",
+    "text": "The Throne of Stone. When its Sovereign has been beaten, the seat stands empty for a while, and the raw element pooled in its hollows can be gathered.",
+    "choices": [
+      {
+        "label": "Gather the element pooled in the Throne",
+        "text": "Raw element, thick as syrup, gathered in a vial.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "pr_earth_essence",
+            "count": 2
+          },
+          {
+            "type": "markToday",
+            "key": "pr_throne_gather_earth"
+          }
+        ],
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "pr_sov_earth_beaten"
+          },
+          {
+            "type": "notDoneToday",
+            "key": "pr_throne_gather_earth"
+          }
+        ],
+        "tu": 1
+      },
+      {
+        "label": "Leave the Throne"
+      }
+    ]
+  },
+  {
+    "id": "pr_throne_obj_light",
+    "name": "The Throne of Dawn",
+    "icon": "👑",
+    "description": "Aurelion's seat.",
+    "text": "The Throne of Dawn. When its Sovereign has been beaten, the seat stands empty for a while, and the raw element pooled in its hollows can be gathered.",
+    "choices": [
+      {
+        "label": "Gather the element pooled in the Throne",
+        "text": "Raw element, thick as syrup, gathered in a vial.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "pr_light_essence",
+            "count": 2
+          },
+          {
+            "type": "markToday",
+            "key": "pr_throne_gather_light"
+          }
+        ],
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "pr_sov_light_beaten"
+          },
+          {
+            "type": "notDoneToday",
+            "key": "pr_throne_gather_light"
+          }
+        ],
+        "tu": 1
+      },
+      {
+        "label": "Leave the Throne"
+      }
+    ]
+  },
+  {
+    "id": "pr_heart_well_rim",
+    "name": "The Heart-Well",
+    "icon": "💠",
+    "description": "A well of raw force at the centre of the Confluence.",
+    "text": "The well of white light hums at {party}'s feet, and the seven elements spiral into it and vanish. Far down, something is stirring, or sleeping, or waiting.",
+    "choices": [
+      {
+        "label": "Face the Unbound",
+        "conditions": [
+          {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "questGoal",
+                "quest": "pr_hw_the_unbound",
+                "goal": 1
+              },
+              {
+                "type": "all",
+                "conditions": [
+                  {
+                    "type": "quest",
+                    "quest": "pr_hw_the_unbound",
+                    "status": "done"
+                  },
+                  {
+                    "type": "notFlag",
+                    "flag": "pr_unbound_beaten_cycle"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "text": "The well roars up to meet {party}.",
+        "effects": [
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "flag",
+                "flag": "pr_bargain_shock"
+              }
+            ],
+            "then": [
+              {
+                "type": "text",
+                "text": "Kelvhara keeps the bargain: raw lightning pours into {party} from the rim."
+              },
+              {
+                "type": "addBuff",
+                "buff": "pr_sovereigns_aid",
+                "party": true
+              }
+            ]
+          },
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "flag",
+                "flag": "pr_bargain_wind"
+              }
+            ],
+            "then": [
+              {
+                "type": "text",
+                "text": "Zephyrine keeps the bargain: raw wind pours into {party} from the rim."
+              },
+              {
+                "type": "addBuff",
+                "buff": "pr_sovereigns_aid",
+                "party": true
+              }
+            ]
+          },
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "flag",
+                "flag": "pr_bargain_earth"
+              }
+            ],
+            "then": [
+              {
+                "type": "text",
+                "text": "Tholgrum keeps the bargain: raw earth pours into {party} from the rim."
+              },
+              {
+                "type": "addBuff",
+                "buff": "pr_sovereigns_aid",
+                "party": true
+              }
+            ]
+          },
+          {
+            "type": "if",
+            "conditions": [
+              {
+                "type": "flag",
+                "flag": "pr_bargain_dark"
+              }
+            ],
+            "then": [
+              {
+                "type": "text",
+                "text": "Umbrael keeps the bargain: raw dark pours into {party} from the rim."
+              },
+              {
+                "type": "addBuff",
+                "buff": "pr_sovereigns_aid",
+                "party": true
+              }
+            ]
+          },
+          {
+            "type": "startEncounter",
+            "encounter": "pr_unbound_fight"
+          }
+        ]
+      },
+      {
+        "label": "The Ley Harvest: give the well to the Conclave",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "pr_unbound_beaten_cycle"
+          },
+          {
+            "type": "flag",
+            "flag": "pr_chain_conclave"
+          },
+          {
+            "type": "notFlag",
+            "flag": "pr_ending_chosen"
+          }
+        ],
+        "text": "Aldane's magisters come through the Throne of Storms with anchors on their backs, and by nightfall a ring of iron stands round the well, drawing. The Reach screams. The Conclave does not hear it.",
+        "effects": [
+          {
+            "type": "setZoneState",
+            "zone": "primal_reach",
+            "state": "ley_harvest"
+          },
+          {
+            "type": "setFlag",
+            "flag": "pr_ending_chosen"
+          },
+          {
+            "type": "reputation",
+            "faction": "azure_conclave",
+            "amount": 1000
+          },
+          {
+            "type": "reputation",
+            "faction": "radiant_order",
+            "amount": -500
+          },
+          {
+            "type": "reputation",
+            "faction": "gilded_chamber",
+            "amount": -500
+          },
+          {
+            "type": "reputation",
+            "faction": "kindred_confluence",
+            "amount": -1000
+          },
+          {
+            "type": "factionStat",
+            "faction": "radiant_order",
+            "stat": "suspicion",
+            "amount": 30
+          },
+          {
+            "type": "factionStat",
+            "faction": "gilded_chamber",
+            "stat": "suspicion",
+            "amount": 30
+          },
+          {
+            "type": "record",
+            "record": "reach_cycles",
+            "value": 1
+          },
+          {
+            "type": "setFlag",
+            "flag": "pr_ending_ley"
+          }
+        ]
+      },
+      {
+        "label": "The Radiant Dawn: raise Ozius's banner over the well",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "pr_unbound_beaten_cycle"
+          },
+          {
+            "type": "flag",
+            "flag": "pr_chain_order"
+          },
+          {
+            "type": "notFlag",
+            "flag": "pr_ending_chosen"
+          }
+        ],
+        "text": "Tomas plants the banner on the well's rim, and the white light turns gold. The knights kneel; Hale weeps. Across the Reach, the realms are pressed into a kind of order, and the Kindred into a kind of silence.",
+        "effects": [
+          {
+            "type": "setZoneState",
+            "zone": "primal_reach",
+            "state": "radiant_dawn"
+          },
+          {
+            "type": "setFlag",
+            "flag": "pr_ending_chosen"
+          },
+          {
+            "type": "reputation",
+            "faction": "radiant_order",
+            "amount": 1000
+          },
+          {
+            "type": "reputation",
+            "faction": "azure_conclave",
+            "amount": -500
+          },
+          {
+            "type": "reputation",
+            "faction": "gilded_chamber",
+            "amount": -500
+          },
+          {
+            "type": "reputation",
+            "faction": "kindred_confluence",
+            "amount": -1000
+          },
+          {
+            "type": "factionStat",
+            "faction": "azure_conclave",
+            "stat": "suspicion",
+            "amount": 30
+          },
+          {
+            "type": "factionStat",
+            "faction": "gilded_chamber",
+            "stat": "suspicion",
+            "amount": 30
+          },
+          {
+            "type": "record",
+            "record": "reach_cycles",
+            "value": 1
+          },
+          {
+            "type": "setFlag",
+            "flag": "pr_ending_dawn"
+          }
+        ]
+      },
+      {
+        "label": "The Gilded Concession: sell the way in to the Chamber",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "pr_unbound_beaten_cycle"
+          },
+          {
+            "type": "flag",
+            "flag": "pr_chain_chamber"
+          },
+          {
+            "type": "notFlag",
+            "flag": "pr_ending_chosen"
+          }
+        ],
+        "text": "Cassia's people set up a toll-house at the Breachhead and a counting-table on the well's rim. By the end of the week the Chamber owns the way in, the trade and three-quarters of the Reach's debts. Everything has a price now.",
+        "effects": [
+          {
+            "type": "setZoneState",
+            "zone": "primal_reach",
+            "state": "gilded_concession"
+          },
+          {
+            "type": "setFlag",
+            "flag": "pr_ending_chosen"
+          },
+          {
+            "type": "reputation",
+            "faction": "gilded_chamber",
+            "amount": 1000
+          },
+          {
+            "type": "reputation",
+            "faction": "azure_conclave",
+            "amount": -500
+          },
+          {
+            "type": "reputation",
+            "faction": "radiant_order",
+            "amount": -500
+          },
+          {
+            "type": "reputation",
+            "faction": "kindred_confluence",
+            "amount": -500
+          },
+          {
+            "type": "factionStat",
+            "faction": "azure_conclave",
+            "stat": "suspicion",
+            "amount": 30
+          },
+          {
+            "type": "factionStat",
+            "faction": "radiant_order",
+            "stat": "suspicion",
+            "amount": 30
+          },
+          {
+            "type": "record",
+            "record": "reach_cycles",
+            "value": 1
+          },
+          {
+            "type": "setFlag",
+            "flag": "pr_ending_gilded"
+          }
+        ]
+      },
+      {
+        "label": "The Balance: leave the well to the Kindred and the Sovereigns",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "pr_unbound_beaten_cycle"
+          },
+          {
+            "type": "reputation",
+            "faction": "kindred_confluence",
+            "min": 3000
+          },
+          {
+            "type": "notFlag",
+            "flag": "pr_ending_chosen"
+          }
+        ],
+        "text": "Thessaly's people come to the rim and sing, and the Sovereigns' elements flow in and out of the well in their old slow spiral. No anchor, no banner, no toll. The court camps are furious, and the Reach, for the first time since the Breach, is calm.",
+        "effects": [
+          {
+            "type": "setZoneState",
+            "zone": "primal_reach",
+            "state": "balance"
+          },
+          {
+            "type": "setFlag",
+            "flag": "pr_ending_chosen"
+          },
+          {
+            "type": "reputation",
+            "faction": "kindred_confluence",
+            "amount": 1000
+          },
+          {
+            "type": "reputation",
+            "faction": "azure_conclave",
+            "amount": -300
+          },
+          {
+            "type": "reputation",
+            "faction": "radiant_order",
+            "amount": -300
+          },
+          {
+            "type": "reputation",
+            "faction": "gilded_chamber",
+            "amount": -300
+          },
+          {
+            "type": "factionStat",
+            "faction": "azure_conclave",
+            "stat": "suspicion",
+            "amount": 20
+          },
+          {
+            "type": "factionStat",
+            "faction": "radiant_order",
+            "stat": "suspicion",
+            "amount": 20
+          },
+          {
+            "type": "factionStat",
+            "faction": "gilded_chamber",
+            "stat": "suspicion",
+            "amount": 20
+          },
+          {
+            "type": "record",
+            "record": "reach_cycles",
+            "value": 1
+          },
+          {
+            "type": "setFlag",
+            "flag": "pr_ending_balance"
+          }
+        ]
+      },
+      {
+        "label": "Leave the well"
+      }
+    ]
+  }
+]

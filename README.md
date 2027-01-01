@@ -2091,6 +2091,47 @@ District), open once the party has first bound all seven elements (`reach_opened
   ascendant in a fixed cycle (fire, shock, wind, frost, dark, earth, light; 35 days round): its realm gets a surge fight
   (threat ×1.3) and crystallised element to gather; the realm of its opposite is calmer.
 
+## The Primal Reach — phase 3: the court chains, the Seven Thrones and the Unbound (`content/*/primal_reach_story*.json`, `tests/primal_story.test.mjs`)
+
+**Three court chains** (7 quests each; first quest from the faction's Isaborne contact once `reach_opened` and Friendly;
+each step raises the other two factions' Suspicion):
+- **The Ley Harvest** (Azure Conclave): Magister Selwyn Ash → *Through the Tear* (escort Surveyor Pell; opens the
+  **Leyward Observatory** at the Breachhead, Magister Corvin Aldane) → *Reading the Lines* (3 ley readings, Breachhead
+  and Emberdeep) → *Anchor the First Line* (hold an anchor in Emberdeep) → *Four Anchors* (Stormcrown, Skyshear,
+  Rimeveil, Rootstone; `pr_leyweaver_open`) → *The Kindred Blockade* (Warden Oshe in the Mire: bargain at Kindred
+  Neutral, pay 300 gold, or force it for −600 Kindred) → *The Stormcrown Price* (Kelvhara: fight or bargain) → *The
+  Heart-Well Survey* (opens the Throne of Storms' way, `pr_way_shock`; `pr_chain_conclave`).
+- **Ozius's Banner** (Radiant Order): Prelate Maudra → *The Banner Crosses* (escort Bannerbearer Tomas; opens the
+  **Bannerhold**, Knight-Captain Seraphine Hale) → *The Seven Fires* (the Sunspire beacon) → *The Pilgrim Road* (3
+  pilgrim groups out of the Mire) → *Heretics at the Waystone* (Brother Caddoc: convert the Kindred −500, send him home
+  +300 Kindred/−200 Order, or look away; `pr_templar_open`) → *Relight the Dawn* (beacons in 4 realms) → *The Dawn
+  Cloister* (defeat Aurelion) → *The Dawn Road* (`pr_way_light`; `pr_chain_order`).
+- **Eyes in the Rift** (Gilded Chamber): Master Orrin Vale → *A Tent of Velvet* (opens the **Velvet Tent**, Cassia Moray)
+  → *Letters Home* (3 dispatches lifted from couriers) → *The Stolen Lens* (the Conclave's focus or the Order's relic;
+  risk of being caught) → *A Sovereign for Sale* (broker a deal with Umbrael; `pr_riftblade_open`) → *Double Agent*
+  (offer Aldane or Hale your services: +40 Suspicion there) → *The Knife in the Mire* (defeat Umbrael) → *The Keys of
+  the Heart* (`pr_way_dark`; `pr_chain_chamber`).
+
+**The Seven Thrones** (Elder Thessaly, the Kindred Waystone): *The Waystone's Warning* (after any chain's third quest:
+bring one essence of each element; `pr_thrones_known`, and each realm's Throne can be found by exploring) → seven Throne
+quests in any order (Ignarok 27, Kelvhara 28, Zephyrine 27, Hrimna 28, Umbrael 29, Tholgrum 28, Aurelion 29). Each
+Sovereign can be fought (a boss with its court, threat ×1.3, once a day); Kelvhara (pull the Conclave's anchors,
+−400 Conclave), Zephyrine (5 gale essences and 2 Orbs of Wind), Tholgrum (3 TU and 10 Rootstone) and Umbrael (a memory:
+Umbrael's Mark for a day) can be bargained with instead. Each Throne passed sets `pr_way_<element>`: the Throne's way
+into **the Confluence** (explorable, 30+ encounters: Confluence horrors whose element shifts each blow, servants of the
+Unbound, strays from every realm, force storms). Sovereigns drop a Sovereign's Heart and, 18% of the time, their epic.
+→ *The Heart-Well* (all seven ways open: find the well) → *The Unbound* (boss 31, with a Sovereign's Aid buff for each
+bargain kept). Then an ending at the well, one per cycle, only for chains finished: **the Ley Harvest**, **the Radiant
+Dawn**, **the Gilded Concession**, or **the Balance** (Kindred Honored). Each costs the losers standing and Suspicion,
+and counts `reach_cycles`. The Unbound drops Force Shards and, 12% of the time, one of two legendaries (The Unmaker;
+Heart of the Reach).
+
+**Zone states** (`primal_reach`): the Raw Reach (default) → an ending's state (Ley Harvest: anchor hunts and a daily ley
+boon; Radiant Dawn: raging fire and dark, a daily blessing, missionaries; Gilded Concession: prices −10%, a toll, a black
+market, smugglers; Balance: Sovereigns' gifts, Kindred festivals, the courts resentful) → **the Unbound Stirs** when the
+next Breach opens in Isaborne (force storms in the Confluence; the Throne quests, the Heart-Well, the ways and the
+bargains start over; the chains' own ways stay open).
+
 ## Ships, Sailing and errand mishaps — Tidewrack phase 2a (`src/engine/ships.js`, `src/engine/mishaps.js`)
 
 - **Content kinds:** `content/ships/` (hulls: `speed`, `durability`, `slots` of deck / hold / below, `crew`, `crewOnly`,
