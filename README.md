@@ -3945,6 +3945,11 @@ items and currencies can't be sold.
   `"sellOnly": false` opts an item out. Validation warns if such an item is needed anywhere (a recipe component, a quest
   goal, a `takeItem` or `hasItem`, a shop currency).
   In the **Inventory** these items have their own section (and filter), **🗑️ Junk**, last, whatever their item type.
+- **Shop size rule:** a shopkeeper's everyday `items` stay at 6–8 key items (10 at most): staples, things only they sell,
+  standing-gated wares. Patterns, then gear, go in their rotating stock, a table of their own (`<npc>_wares`, in
+  `lootTables/shop_wares.json`, nesting any rotating table they already had; Mara's is `mara_shop_wares`), so only a few
+  are on offer at a time. Applied to 19 shops (Old Tamsin's is `tamsin_wares`); the Primal Reach build applies it to its
+  own shops.
 - **Rotating stock (today's wares):** `"rotating": { "table": "mara_wares", "rolls": 4 }` (editor: **Today's wares**). The
   `items` list is the everyday stock; on top of that, each day (the player's local calendar day) the shop rolls the loot
   table that many times and sells whatever comes up, that many of each (an entry's `count`), at the item's value. The
