@@ -52,7 +52,7 @@ import { gainXp } from './combat/experience.js';
 import { companionBehaviorsOf } from './combat/behaviors.js';
 import { GENDERS, newPlayer, regenerate } from './combat/player.js';
 import { isFood, eatMeal, palateOf } from './foods.js';
-import { fillStranger, rollStranger } from './strangers.js';
+import { fillStranger, rollStranger, strangerChain } from './strangers.js';
 import { ripeBlocker, ripeInfo, useRipe } from './ripening.js';
 import { checkAchievements } from './achievements.js';
 import { narrate } from './narration.js';
@@ -102,6 +102,7 @@ export function createGame(db, initialState, { onChange } = {}) {
     // icon = { kind, id } of the content to show beside the text (optional)
     log(text, style = 'narration', icon = null) {
       if (!text) return;
+      if (state.sceneStranger) text = fillStranger(db, text, state.sceneStranger); // {name}, {they}… of the stranger this scene is about
       text = narrate(state, text); // {leader}, {he}, {party}… (narration.js)
       const entry = icon ? { text, style, icon } : { text, style };
       // Extra data for the next line only (e.g. a combat action's AP cost); see battle.js perform().
@@ -117,6 +118,7 @@ export function createGame(db, initialState, { onChange } = {}) {
   };
 
   function commit() {
+    if (!state.scene && !state.battle && !state.queuedEncounter) delete state.sceneStranger; // that stranger's scene is over
     settleZoneStates(ctx);     // zone states whose change has come due (zoneStates.js)
     tickEvents(ctx);           // world events that start, end or tick (events.js)
     normalizeGear(db, state); // new gear becomes unique pieces (sockets, taint…)
@@ -432,11 +434,13 @@ export function createGame(db, initialState, { onChange } = {}) {
     (state.seenOn ??= {})[id] = dayKey(); // for "oncePerDay" encounters
     state.remains = null;
     recordEncounter(db, state, id); // quest "encounter" goals
+    // A random stranger (strangers.js): rolled now, and named in the text and choices, here and in the encounters this one
+    // leads into (a test of the recruit, say), including lines logged later in the scene (state.sceneStranger).
+    const stranger = enc.stranger ? rollStranger(db, state, typeof enc.stranger === 'object' ? enc.stranger : {})
+      : strangerChain(db).has(id) ? state.sceneStranger ?? state.stranger ?? null : null;
+    if (stranger) { if (enc.stranger) state.stranger = stranger; state.sceneStranger = stranger; } else delete state.sceneStranger;
     const scene = def.start(ctx, enc);
-    // A random stranger (strangers.js): rolled now, and named in the text and choices.
-    const stranger = enc.stranger ? rollStranger(db, state, typeof enc.stranger === 'object' ? enc.stranger : {}) : null;
     if (stranger) {
-      state.stranger = stranger;
       scene.text = fillStranger(db, scene.text, stranger);
       scene.choices = (scene.choices ?? []).map((c) => ({ ...c, label: fillStranger(db, c.label, stranger), text: fillStranger(db, c.text, stranger) }));
     }

@@ -50,5 +50,21 @@ export function fillStranger(db, text, s) {
   const raceName = db.races?.[s.race]?.name ?? s.race ?? 'person';
   const cap = (w) => w.charAt(0).toUpperCase() + w.slice(1);
   const map = { name: s.name, race: raceName.toLowerCase(), Race: raceName, ...p, They: cap(p.they), Them: cap(p.them), Their: cap(p.their), Man: cap(p.man) };
-  return String(text).replace(/\{(\w+)\}/g, (m, k) => (k in map ? map[k] : m));
+  return String(text)
+    .replace(/\b([aA]) \{race\}/g, (m, a) => `${/^[aeiou]/i.test(raceName) ? `${a}n` : a} {race}`) // "an elf", "a dwarf"
+    .replace(/\{(they|They)\}'re\b/g, (m, k) => `${map[k]}${s.gender === 'male' || s.gender === 'female' ? "'s" : "'re"}`) // "she's"
+    .replace(/\{(\w+)\}/g, (m, k) => (k in map ? map[k] : m));
+}
+
+/** Encounters a stranger encounter leads into (a choice's or a challenge's "next", any depth): they still name that stranger. */
+const chains = new WeakMap();
+export function strangerChain(db) {
+  let set = chains.get(db);
+  if (set) return set;
+  set = new Set();
+  const nexts = (enc) => { const out = []; const walk = (v) => { if (Array.isArray(v)) v.forEach(walk); else if (v && typeof v === 'object') { if (typeof v.next === 'string') out.push(v.next); Object.values(v).forEach(walk); } }; walk(enc); return out; };
+  const queue = Object.values(db.encounters ?? {}).filter((e) => e.stranger).map((e) => e.id);
+  while (queue.length) { const id = queue.shift(); for (const n of nexts(db.encounters?.[id])) if (db.encounters?.[n] && !db.encounters[n].stranger && !set.has(n)) { set.add(n); queue.push(n); } }
+  chains.set(db, set);
+  return set;
 }

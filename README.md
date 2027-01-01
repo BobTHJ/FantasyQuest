@@ -2458,7 +2458,10 @@ A story encounter with `"stranger": true` rolls a random playable race, gender a
 (src/engine/strangers.js; narrow it with `"stranger": { "races": ["human", "elf"], "genders": ["female"] }`). Its text and
 its choices' labels and text can use `{name}`, `{race}`, `{Race}`, `{they}`, `{them}`, `{their}`, `{theirs}`, `{They}`,
 `{Their}` and `{man}` (man / woman / person). Strangers are male or female, or have no gender if their race is `"genderless": true` (they/them, "person"). The effect `{ "type": "recruitStranger", "level": 0 }` makes them a new party
-member at that level. Names come from the race's own `"names": { "male": [...], "female": [...], "any": [...] }` if it has
+member at that level. The encounters it leads into (a choice's or a challenge's `"next"`, any depth) name the same
+stranger: their text, choices and every line logged while that scene lasts, including a Story Challenge's step outcomes
+(`state.sceneStranger`, cleared when the scene ends). `a {race}` becomes "an" before a vowel ("an elf"), and `{they}'re`
+becomes "he's" / "she's" for a gendered stranger. Names come from the race's own `"names": { "male": [...], "female": [...], "any": [...] }` if it has
 them, otherwise a default list; a name already in the party is avoided.
 
 - **Bound Prisoner** (`cave_bound_prisoner`, Thornfang Cave): happens once, only while Disliked or worse with the Thornfangs.
