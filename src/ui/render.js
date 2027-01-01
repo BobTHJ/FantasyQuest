@@ -4408,6 +4408,29 @@ function errandForm(g, pc, key, f) {
     el('option', { value: '', selected: !f[k] }, placeholder),
     options.map((o) => el('option', { value: o.value, selected: String(f[k]) === String(o.value) }, o.text)));
   const place = (lid) => (lid ? `${label(db.locations?.[lid], lid)} (Lv ${g.areaLevel(lid)})` : 'Home');
+  const zoneOf = (lid) => (lid ? db.locations?.[lid]?.zone ?? '' : '');
+  const zoneName = (z) => (z ? `${label(db.zones?.[z], z)} (Lv ${db.zones?.[z]?.level ?? 0})` : 'Home');
+  const zoneSort = (a, b) => (db.zones?.[a]?.level ?? -1) - (db.zones?.[b]?.level ?? -1) || zoneName(a).localeCompare(zoneName(b));
+  // A long pick list in two steps: a group first (a zone, a skill…), then the choice within it (f.grp, f.pick). Lists of
+  // 20 or fewer stay one list unless "always". Returns the chosen option, or undefined.
+  const twoStep = (list, { groupOf, groupName, sort = (a, b) => groupName(a).localeCompare(groupName(b)), text, inner = text, empty, first, second, groupWord, itemWord, always = false }) => {
+    if (!list.length) { parts.push(sel('pick', [], empty)); return undefined; }
+    if (!always && list.length <= 20) {
+      parts.push(sel('pick', list.map((o, i) => ({ value: i, text: text(o) })), first));
+      return list[f.pick];
+    }
+    const counts = new Map();
+    for (const o of list) counts.set(groupOf(o), (counts.get(groupOf(o)) ?? 0) + 1);
+    const groups = [...counts.keys()].sort(sort);
+    parts.push(el('label', {}, `${groupWord}: `, el('select', { onchange: (ev) => { delete f.pick; set('grp', ev.target.value); } },
+      el('option', { value: '', selected: f.grp === undefined }, `Choose a ${groupWord.toLowerCase()} (${groups.length})`),
+      groups.map((gk) => el('option', { value: gk, selected: f.grp === gk }, `${groupName(gk)} · ${counts.get(gk)}`)))));
+    if (f.grp === undefined) return undefined;
+    const within = list.map((o, i) => ({ o, i })).filter(({ o }) => groupOf(o) === f.grp);
+    if (within.length === 1) f.pick = within[0].i;
+    parts.push(el('label', {}, `${itemWord}: `, sel('pick', within.map(({ o, i }) => ({ value: i, text: inner(o) })), `${second} (${within.length})`)));
+    return within.find(({ i }) => String(i) === String(f.pick))?.o;
+  };
   const parts = [];
   parts.push(el('label', {}, 'Errand: ', el('select', { onchange: (ev) => { for (const k of Object.keys(f)) if (!['open', 'type', 'count'].includes(k)) delete f[k]; set('type', ev.target.value); } },
     Object.entries(g.errandTypes).map(([id, t]) => el('option', { value: id, selected: f.type === id }, `${t.icon} ${t.name}`)))));
@@ -4436,30 +4459,38 @@ function errandForm(g, pc, key, f) {
       counted = false; break;
     }
     case 'trainClass':
-      parts.push(sel('pick', ch.trainClass.map((o, i) => ({ value: i, text: `${label(db.classes[o.class], o.class)} ${o.level} → ${o.level + 1} with ${label(db.npcs[o.npc], o.npc)} · ${place(o.location)}` })),
-        ch.trainClass.length ? 'Choose a trainer and class' : 'No class trainers met who teach anything now'));
+      const pickedClass = twoStep(ch.trainClass, { groupOf: (o) => o.class, groupName: (c) => label(db.classes[c], c), groupWord: 'Class', itemWord: 'Trainer',
+        text: (o) => `${label(db.classes[o.class], o.class)} ${o.level} → ${o.level + 1} with ${label(db.npcs[o.npc], o.npc)} · ${place(o.location)}`,
+        inner: (o) => `${label(db.npcs[o.npc], o.npc)} · ${place(o.location)} (${o.level} → ${o.level + 1})`,
+        empty: 'No class trainers met who teach anything now', first: 'Choose a trainer and class', second: 'Choose a trainer' });
       parts.push(el('div', { class: (pc.levelPoints ?? 0) > 0 ? 'small-text' : 'field-help' }, `⭐ ${pc.name} has ${pc.levelPoints ?? 0} level point${pc.levelPoints === 1 ? '' : 's'}.`));
-      if (f.pick !== undefined && ch.trainClass[f.pick]) spec = { ...spec, npc: ch.trainClass[f.pick].npc, class: ch.trainClass[f.pick].class };
+      if (pickedClass) spec = { ...spec, npc: pickedClass.npc, class: pickedClass.class };
       break;
     case 'gather':
-      parts.push(sel('pick', ch.gather.map((o, i) => ({ value: i, text: `${label(db.skills[o.skill], o.skill)}: ${o.name} (Lv ${g.areaLevel(o.location)})` })), ch.gather.length ? 'Choose a gathering point' : 'No gathering points found yet'));
-      if (f.pick !== undefined && ch.gather[f.pick]) spec = { ...spec, place: ch.gather[f.pick].place, point: ch.gather[f.pick].point };
+    { const o = twoStep(ch.gather, { groupOf: (x) => zoneOf(x.location), groupName: zoneName, sort: zoneSort, groupWord: 'Zone', itemWord: 'Point',
+        text: (x) => `${label(db.skills[x.skill], x.skill)}: ${x.name} (Lv ${g.areaLevel(x.location)})`, empty: 'No gathering points found yet', first: 'Choose a gathering point', second: 'Choose a gathering point' });
+      if (o) spec = { ...spec, place: o.place, point: o.point }; }
       break;
     case 'combatGather':
-      parts.push(sel('pick', ch.combatGather.map((o, i) => ({ value: i, text: `${label(db.skills[o.skill], o.skill)} · ${place(o.location)}` })), ch.combatGather.length ? 'Choose a place and skill' : 'No combat-gathering skill, or no places yet'));
-      if (f.pick !== undefined && ch.combatGather[f.pick]) spec = { ...spec, location: ch.combatGather[f.pick].location, skill: ch.combatGather[f.pick].skill };
+    { const o = twoStep(ch.combatGather, { groupOf: (x) => zoneOf(x.location), groupName: zoneName, sort: zoneSort, groupWord: 'Zone', itemWord: 'Area',
+        text: (x) => `${label(db.skills[x.skill], x.skill)} · ${place(x.location)}`, empty: 'No combat-gathering skill, or no places yet', first: 'Choose a place and skill', second: 'Choose an area and skill' });
+      if (o) spec = { ...spec, location: o.location, skill: o.skill }; }
       break;
     case 'loot':
-      parts.push(sel('pick', ch.loot.map((o, i) => ({ value: i, text: place(o.location) })), 'Choose an explorable place'));
-      if (f.pick !== undefined && ch.loot[f.pick]) spec = { ...spec, location: ch.loot[f.pick].location };
+    { const o = twoStep(ch.loot, { groupOf: (x) => zoneOf(x.location), groupName: zoneName, sort: zoneSort, groupWord: 'Zone', itemWord: 'Area', always: true,
+        text: (x) => place(x.location), empty: 'No explorable places found yet', first: 'Choose an explorable place', second: 'Choose an area' });
+      if (o) spec = { ...spec, location: o.location }; }
       break;
     case 'reputation':
-      parts.push(sel('pick', ch.reputation.map((o, i) => ({ value: i, text: `${label(db.factions[o.faction], o.faction)} · ${place(o.location)}` })), ch.reputation.length ? 'Choose a faction' : 'No factions with daily work known yet'));
-      if (f.pick !== undefined && ch.reputation[f.pick]) spec = { ...spec, faction: ch.reputation[f.pick].faction };
+    { const o = twoStep(ch.reputation, { groupOf: (x) => zoneOf(x.location), groupName: zoneName, sort: zoneSort, groupWord: 'Zone', itemWord: 'Faction',
+        text: (x) => `${label(db.factions[x.faction], x.faction)} · ${place(x.location)}`, empty: 'No factions with daily work known yet', first: 'Choose a faction', second: 'Choose a faction' });
+      if (o) spec = { ...spec, faction: o.faction }; }
       break;
     case 'craft':
-      parts.push(sel('pick', ch.craft.map((o, i) => ({ value: i, text: `${o.name} (${label(db.skills[o.skill], o.skill)}) · materials for ${o.max}` })), ch.craft.length ? 'Choose a pattern' : 'No patterns known'));
-      if (f.pick !== undefined && ch.craft[f.pick]) spec = { ...spec, pattern: ch.craft[f.pick].pattern };
+    { const o = twoStep(ch.craft, { groupOf: (x) => x.skill, groupName: (k) => label(db.skills[k], k), groupWord: 'Skill', itemWord: 'Pattern',
+        text: (x) => `${x.name} (${label(db.skills[x.skill], x.skill)}) · materials for ${x.max}`, inner: (x) => `${x.name} · materials for ${x.max}`,
+        empty: 'No patterns known', first: 'Choose a pattern', second: 'Choose a pattern' });
+      if (o) spec = { ...spec, pattern: o.pattern }; }
       break;
     case 'lockboxes':
       if (!ch.lockpicking) { parts.push(el('p', { class: 'muted small-text' }, `${pc.name} doesn't know Lockpicking (a trainer, a skill potion or skill gear gives a level).`)); counted = false; break; }
@@ -4480,16 +4511,18 @@ function errandForm(g, pc, key, f) {
     case 'study': break;
     case 'sell':
       f.items ??= [];
-      parts.push(sel('pick', ch.shops.map((o, i) => ({ value: i, text: `${label(db.npcs[o.npc], o.npc)} · ${place(o.location)} · pays ${Math.round(o.rate * 100)}%` })), ch.shops.length ? 'Choose a shop' : 'No shops found yet'));
+      const shop = twoStep(ch.shops, { groupOf: (x) => zoneOf(x.location), groupName: zoneName, sort: zoneSort, groupWord: 'Zone', itemWord: 'Shop',
+        text: (x) => `${label(db.npcs[x.npc], x.npc)} · ${place(x.location)} · pays ${Math.round(x.rate * 100)}%`, empty: 'No shops found yet', first: 'Choose a shop', second: 'Choose a shop' });
       parts.push(ch.sell.length ? el('div', { class: 'small-text errand-pick-list' }, ch.sell.map((o) => el('label', { class: 'errand-check' },
         el('input', { type: 'checkbox', checked: f.items.includes(o.item) || null, onchange: (ev) => { f.items = ev.target.checked ? [...f.items, o.item] : f.items.filter((x) => x !== o.item); g.refresh(); } }),
         ` ${o.name}${o.count > 1 ? ` ×${o.count}` : ''}${o.inStash ? ' 📦' : ''} `))) : el('p', { class: 'muted small-text' }, 'Nothing to sell.'));
-      if (f.pick !== undefined && ch.shops[f.pick]) spec = { type: 'sell', npc: ch.shops[f.pick].npc, items: f.items };
+      if (shop) spec = { type: 'sell', npc: shop.npc, items: f.items };
       else spec = { type: 'sell', items: f.items };
       counted = false; break;
     case 'courier':
-      parts.push(sel('pick', ch.courier.map((o, i) => ({ value: i, text: place(o.location) })), ch.courier.length ? 'Choose a market town' : "No market towns found yet (or the Merchant's Guild won't hire)"));
-      if (f.pick !== undefined && ch.courier[f.pick]) spec = { type: 'courier', location: ch.courier[f.pick].location };
+    { const o = twoStep(ch.courier, { groupOf: (x) => zoneOf(x.location), groupName: zoneName, sort: zoneSort, groupWord: 'Zone', itemWord: 'Town',
+        text: (x) => place(x.location), empty: "No market towns found yet (or the Merchant's Guild won't hire)", first: 'Choose a market town', second: 'Choose a market town' });
+      if (o) spec = { type: 'courier', location: o.location }; }
       counted = false; break;
     case 'voyage': {
       parts.push(sel('pick', ch.ships.map((o, i) => ({ value: i, text: `${o.name} at ${label(db.locations?.[o.port], o.port)}${o.reason ? ` (${o.reason})` : ''}` })), ch.ships.length ? 'Choose a ship' : 'No ships in port'));

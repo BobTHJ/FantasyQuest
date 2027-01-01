@@ -3418,6 +3418,10 @@ party only at a **Sanctuary** (or Home).
 - **Recall:** brings a PC back early for their TU (the errand's travel TU, at least 1). The errand ends with no
   effect; anything set aside for it goes to the stash. While on an errand a PC can't join the party.
 
+Long pick lists come in two steps (render.js `twoStep`): Find loot always asks for the zone, then the area. Lists over 20
+(gathering points, combat gathering, reputation work, shops to sell at, courier towns: by zone; patterns: by skill; class
+trainers: by class) ask for the group first, with its count, then the choice within it; a group of one picks itself.
+
 | Errand | Where | Work |
 |---|---|---|
 | 📚 Train a skill | a skill trainer the party has met (and who teaches now): pick the skill (with the PC's level), then the trainer if more than one teaches it | TU toward the next trained level (normal cost: 10 × the level), gold paid when sent |
