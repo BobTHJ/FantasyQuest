@@ -2056,6 +2056,41 @@ District and elemental terrors of seven elements (fire, frost, shock, wind, eart
   The first time also sets `reach_opened` (the way into the Primal Reach, later phases). Each new Breach reopens the
   circles (the flags clear on its start) so the lords can be fought again; the way in stays open.
 
+## The Primal Reach — phase 2: the Reach itself (`content/*/primal_reach.json`, `primal_reach_enc.json`, `tests/primal_reach.test.mjs`)
+
+Zone `primal_reach` (level 26, gear level 7). The way in is the Rift (the Breach sub-location in Isaborne's Palace
+District), open once the party has first bound all seven elements (`reach_opened`); the way home is always open.
+- **Places:** the **Breachhead** (explorable; the Rift's landing) with the **Riftside Camp** (sanctuary: Mother Gessa's
+  food, Tobin Harrow's supplies, Silla Vane who buys and sells Reach oddities) and the **Kindred Waystone** (found by
+  exploring: Elder Thessaly and Orrun Emberhand). Seven realms in a ring, 4 Explores apart, each found by exploring its
+  neighbour: **Emberdeep Caldera** (fire) → **Stormcrown Heights** (shock) → **the Skyshear** (wind) → **the Rimeveil**
+  (frost) → **the Umbral Mire** (dark) → **the Rootstone Wilds** (earth) → **the Sunspire Plateau** (light) → back to the
+  Breachhead (Emberdeep and the Sunspire are both 4 from it). Each realm has two sub-locations found by exploring, each
+  with a room object: the Cinder Forge and Salamander Warrens; the Lightning Orchard and Thunderhead Aerie; the Cloudwalk
+  and Howling Gap; the Frozen Choir and Glacier Vaults; the Drowned Lanterns and Eclipse Pools; the Geode Groves and
+  Burrow-Halls; the Glass Cloister and Mirror Fields.
+- **Encounters:** every explorable area has 30+ always-on encounters (15 common at weight 16, 10+ uncommon at 4, 5+ rare
+  at 1): four fights on distinct tables, four gathering spots (mining, herbalism, Ley Draining and one more), a hazard
+  challenge of the realm's element (ash, lightning, shear winds, killing cold, smothering dark, stonefall, blinding noon;
+  failing leaves a debuff for an hour), two more challenges, a camp, a hunting pack, a ley-wraith fight, Kindred
+  travellers and other stories; rares are a cache, the realm's Lord (an elite-led fight on its own table) and three big
+  finds.
+- **The Kindred of the Confluence** (`kindred_confluence`): the Reach's own people, a racial faction, starting at −1000
+  (they came through with the terrors). Helping them in encounters earns standing; Orrun Emberhand sells Ward Draughts
+  (one per element: 30% resistance for an hour) at Friendly.
+- **Monsters (levels 22–29):** per realm an elementals family and a creatures family (5 each, one elite, the elementals
+  resisting their element and weak to its opposite, with Essence Collecting tables per element), plus Reach Wildlife,
+  Ley-Wraiths (drain magic) and Court Renegades (deserters from the three expeditions). Tables per realm: elementals,
+  creatures, mixed, a hunting pack (with scavengers) and the realm's lords.
+- **Materials:** a stone and a plant per realm (Obsidian Glass, Storm-Glass, Skystone, Rime-Iron Ore, Nightstone,
+  Rootstone, Mirror-Glass; Emberbloom, Stormthistle, Skysilk, Frostcap, Gloomweed, Rootmoss, Sunpetal), Frost, Earth,
+  Light and Dark Essences (fire, storm and gale essences reused), creature parts (salamander scales, thunderbird
+  feathers, sky-eel hide, rime-wolf pelts, gloom-hound fangs, burrower carapace, sun-lion manes, prism antlers, ley
+  residue) and Court Ciphers (sell-only).
+- **The Tides** (`pr_tide_<element>`): seven scheduled events, the same for everyone. Every 5 game days one element is
+  ascendant in a fixed cycle (fire, shock, wind, frost, dark, earth, light; 35 days round): its realm gets a surge fight
+  (threat ×1.3) and crystallised element to gather; the realm of its opposite is calmer.
+
 ## Ships, Sailing and errand mishaps — Tidewrack phase 2a (`src/engine/ships.js`, `src/engine/mishaps.js`)
 
 - **Content kinds:** `content/ships/` (hulls: `speed`, `durability`, `slots` of deck / hold / below, `crew`, `crewOnly`,
