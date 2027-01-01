@@ -3413,7 +3413,7 @@ party only at a **Sanctuary** (or Home).
 - **Turning back:** an errand away from Home fails with a chance of 5% + 10% per level the area is above the PC
   (at least 2%, at most 90%). A failed errand brings nothing back.
 - **The stash:** everything an errand brings back (items, gold, materials returned from a recall or a failed trip)
-  waits at Home in the stash (bottom of the Party page) until the party presses **📦 Collect** at any Sanctuary.
+  waits at Home in the stash (bottom of the Party page: a bulleted list, A to Z, each item with its icon and its tooltip) until the party presses **📦 Collect** at any Sanctuary.
   Found loot rolls gear modifiers when collected, like any drop. Reputation and training count at once.
 - **Recall:** brings a PC back early for their TU (the errand's travel TU, at least 1). The errand ends with no
   effect; anything set aside for it goes to the stash. While on an errand a PC can't join the party.

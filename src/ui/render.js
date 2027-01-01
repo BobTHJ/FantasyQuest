@@ -4689,7 +4689,8 @@ function stashBlock(g) {
     el('h3', {}, '📦 Stash at Home'),
     el('p', { class: 'field-help' }, 'What errands bring back waits here until the party collects it at any Sanctuary. Errands are given from anywhere; characters join or leave the party only at a Sanctuary.'),
     !list.length ? el('p', { class: 'muted small-text' }, 'Empty.') : [
-      el('p', { class: 'small-text' }, list.map((x) => `${label(db.items?.[x.item], x.item)}${x.count > 1 ? ` ×${x.count}` : ''}`).join(', ')),
+      el('ul', { class: 'stash-list small-text' }, [...list].sort((a, b) => label(db.items?.[a.item], a.item).localeCompare(label(db.items?.[b.item], b.item)))
+        .map((x) => el('li', {}, itemChip(db, x.item, { wrap: true }), x.count > 1 ? ` ×${x.count}` : ''))),
       el('button', { class: 'primary', disabled: !here || Boolean(state.scene || state.battle), title: here ? '' : 'Only at a Sanctuary', onclick: () => { const err = g.collectStash(); if (err) alertLine(err); } }, '📦 Collect'),
     ],
   ];
