@@ -1,0 +1,776 @@
+[
+  {
+    "id": "pr_leyweaver",
+    "name": "Leyweaver",
+    "icon": "🔷",
+    "maxLevel": 10,
+    "description": "The Conclave's art of the Reach: drawing on its ley lines for every element at once, and spending them all together. Taught by Magister Corvin Aldane at the Leyward Observatory, to the Conclave's friends (Honored) who have built its Four Anchors.",
+    "conditions": [
+      {
+        "type": "reputation",
+        "faction": "azure_conclave",
+        "min": "honored"
+      },
+      {
+        "type": "flag",
+        "flag": "pr_leyweaver_open"
+      }
+    ],
+    "attributePoints": [
+      {
+        "attribute": "intelligence",
+        "points": 1
+      },
+      {
+        "from": [
+          "intelligence",
+          "wisdom",
+          "perception"
+        ],
+        "points": 1
+      }
+    ],
+    "abilities": [
+      {
+        "name": "Ley Tap",
+        "level": 1,
+        "actions": [
+          {
+            "action": "ley_tap",
+            "count": 1
+          }
+        ],
+        "bonuses": {
+          "mp": 3
+        },
+        "description": "A Ley Tap card (a random Attunement and MP) and +3 Max MP."
+      },
+      {
+        "name": "Ley-Sight",
+        "level": 1,
+        "every": 2,
+        "bonuses": {
+          "attributes": {
+            "intelligence": 1
+          }
+        },
+        "description": "+1 INT at levels 1, 3, 5, 7, 9."
+      },
+      {
+        "name": "Attuned Mind",
+        "level": 2,
+        "procs": [
+          {
+            "name": "Attuned Mind",
+            "on": "battleStart",
+            "effects": [
+              {
+                "type": "oneOf",
+                "outcomes": [
+                  {
+                    "weight": 1,
+                    "effects": [
+                      {
+                        "type": "addBuff",
+                        "buff": "attuned_fire",
+                        "target": "self"
+                      }
+                    ]
+                  },
+                  {
+                    "weight": 1,
+                    "effects": [
+                      {
+                        "type": "addBuff",
+                        "buff": "attuned_frost",
+                        "target": "self"
+                      }
+                    ]
+                  },
+                  {
+                    "weight": 1,
+                    "effects": [
+                      {
+                        "type": "addBuff",
+                        "buff": "attuned_shock",
+                        "target": "self"
+                      }
+                    ]
+                  },
+                  {
+                    "weight": 1,
+                    "effects": [
+                      {
+                        "type": "addBuff",
+                        "buff": "attuned_wind",
+                        "target": "self"
+                      }
+                    ]
+                  },
+                  {
+                    "weight": 1,
+                    "effects": [
+                      {
+                        "type": "addBuff",
+                        "buff": "attuned_earth",
+                        "target": "self"
+                      }
+                    ]
+                  },
+                  {
+                    "weight": 1,
+                    "effects": [
+                      {
+                        "type": "addBuff",
+                        "buff": "attuned_light",
+                        "target": "self"
+                      }
+                    ]
+                  },
+                  {
+                    "weight": 1,
+                    "effects": [
+                      {
+                        "type": "addBuff",
+                        "buff": "attuned_dark",
+                        "target": "self"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "description": "Every battle starts with a stack of a random element's Attunement."
+      },
+      {
+        "name": "Kinetic Blast",
+        "level": 3,
+        "actions": [
+          {
+            "action": "kinetic_blast",
+            "count": 1
+          }
+        ],
+        "description": "A Kinetic Blast card."
+      },
+      {
+        "name": "Ley Drinker",
+        "level": 4,
+        "skills": [
+          {
+            "skill": "ley_draining",
+            "levels": 1
+          }
+        ],
+        "bonuses": {
+          "mp": 3
+        },
+        "description": "+1 Ley Draining and +3 Max MP."
+      },
+      {
+        "name": "Elemental Weave",
+        "level": 5,
+        "bonuses": {
+          "spellPower": 0.04
+        },
+        "description": "+4% spell power."
+      },
+      {
+        "name": "Second Tap",
+        "level": 6,
+        "actions": [
+          {
+            "action": "ley_tap",
+            "count": 1
+          }
+        ],
+        "description": "Another Ley Tap card."
+      },
+      {
+        "name": "Force Ward",
+        "level": 7,
+        "bonuses": {
+          "damageTypes": {
+            "force": {
+              "resistance": 0.08
+            }
+          }
+        },
+        "description": "8% force resistance."
+      },
+      {
+        "name": "Overflow",
+        "level": 8,
+        "procs": [
+          {
+            "name": "Overflow",
+            "on": "hit",
+            "chance": 0.2,
+            "effects": [
+              {
+                "type": "oneOf",
+                "outcomes": [
+                  {
+                    "weight": 1,
+                    "effects": [
+                      {
+                        "type": "addBuff",
+                        "buff": "attuned_fire",
+                        "target": "self"
+                      }
+                    ]
+                  },
+                  {
+                    "weight": 1,
+                    "effects": [
+                      {
+                        "type": "addBuff",
+                        "buff": "attuned_frost",
+                        "target": "self"
+                      }
+                    ]
+                  },
+                  {
+                    "weight": 1,
+                    "effects": [
+                      {
+                        "type": "addBuff",
+                        "buff": "attuned_shock",
+                        "target": "self"
+                      }
+                    ]
+                  },
+                  {
+                    "weight": 1,
+                    "effects": [
+                      {
+                        "type": "addBuff",
+                        "buff": "attuned_wind",
+                        "target": "self"
+                      }
+                    ]
+                  },
+                  {
+                    "weight": 1,
+                    "effects": [
+                      {
+                        "type": "addBuff",
+                        "buff": "attuned_earth",
+                        "target": "self"
+                      }
+                    ]
+                  },
+                  {
+                    "weight": 1,
+                    "effects": [
+                      {
+                        "type": "addBuff",
+                        "buff": "attuned_light",
+                        "target": "self"
+                      }
+                    ]
+                  },
+                  {
+                    "weight": 1,
+                    "effects": [
+                      {
+                        "type": "addBuff",
+                        "buff": "attuned_dark",
+                        "target": "self"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "description": "20% on a hit: a stack of a random element's Attunement."
+      },
+      {
+        "name": "Leymaster",
+        "level": 9,
+        "bonuses": {
+          "spellPower": 0.04,
+          "mp": 4
+        },
+        "description": "+4% spell power, +4 Max MP."
+      },
+      {
+        "name": "Ley Surge",
+        "level": 10,
+        "actions": [
+          {
+            "action": "ley_surge",
+            "count": 2
+          }
+        ],
+        "description": "Two Ley Surge cards: spend a stack of every Attunement for a blast of each element."
+      }
+    ],
+    "featRegion": "arcana"
+  },
+  {
+    "id": "pr_banner_templar",
+    "name": "Banner Templar",
+    "icon": "🚩",
+    "maxLevel": 10,
+    "description": "The Order's knights of the expedition: armour, light and a banner that heals the whole line. Taught by Knight-Captain Seraphine Hale at the Bannerhold, to the Order's friends (Honored) who have settled the matter at the Waystone.",
+    "conditions": [
+      {
+        "type": "reputation",
+        "faction": "radiant_order",
+        "min": "honored"
+      },
+      {
+        "type": "flag",
+        "flag": "pr_templar_open"
+      }
+    ],
+    "attributePoints": [
+      {
+        "attribute": "wisdom",
+        "points": 1
+      },
+      {
+        "from": [
+          "wisdom",
+          "strength",
+          "constitution"
+        ],
+        "points": 1
+      }
+    ],
+    "abilities": [
+      {
+        "name": "Dawn Strike",
+        "level": 1,
+        "actions": [
+          {
+            "action": "dawn_strike",
+            "count": 1
+          }
+        ],
+        "description": "A Dawn Strike card."
+      },
+      {
+        "name": "Faith Armour",
+        "level": 1,
+        "every": 2,
+        "bonuses": {
+          "attributes": {
+            "constitution": 1
+          }
+        },
+        "description": "+1 CON at levels 1, 3, 5, 7, 9."
+      },
+      {
+        "name": "Bearer of Light",
+        "level": 2,
+        "procs": [
+          {
+            "name": "Bearer of Light",
+            "on": "battleStart",
+            "effects": [
+              {
+                "type": "addBuff",
+                "buff": "attuned_light",
+                "target": "self"
+              }
+            ]
+          }
+        ],
+        "description": "Every battle starts with a stack of Light Attunement."
+      },
+      {
+        "name": "Shield Wall",
+        "level": 3,
+        "actions": [
+          {
+            "action": "shield_wall",
+            "count": 1
+          }
+        ],
+        "description": "A Shield Wall card."
+      },
+      {
+        "name": "Templar's Vow",
+        "level": 4,
+        "every": 2,
+        "bonuses": {
+          "attributes": {
+            "wisdom": 1
+          }
+        },
+        "description": "+1 WIS at levels 4, 6, 8, 10."
+      },
+      {
+        "name": "Radiant Mend",
+        "level": 5,
+        "actions": [
+          {
+            "action": "radiant_mend",
+            "count": 1
+          }
+        ],
+        "description": "A Radiant Mend card."
+      },
+      {
+        "name": "Blessed Steel",
+        "level": 6,
+        "bonuses": {
+          "damageTypes": {
+            "light": {
+              "multiplier": 0.08
+            }
+          },
+          "physicalResist": 0.02
+        },
+        "description": "+8% light damage and 2% physical resistance."
+      },
+      {
+        "name": "Second Dawn",
+        "level": 7,
+        "actions": [
+          {
+            "action": "dawn_strike",
+            "count": 1
+          }
+        ],
+        "description": "Another Dawn Strike card."
+      },
+      {
+        "name": "Unbowed",
+        "level": 8,
+        "bonuses": {
+          "healing": 0.06,
+          "hp": 4
+        },
+        "description": "+6% healing and +4 Max HP."
+      },
+      {
+        "name": "Banner of the Dawn",
+        "level": 10,
+        "actions": [
+          {
+            "action": "banner_of_the_dawn",
+            "count": 2
+          }
+        ],
+        "description": "Two Banner of the Dawn cards: the whole side healed, Rallied and Regenerating."
+      }
+    ],
+    "featRegion": [
+      "might",
+      "guard"
+    ]
+  },
+  {
+    "id": "pr_riftblade",
+    "name": "Riftblade",
+    "icon": "🎭",
+    "maxLevel": 5,
+    "description": "The Chamber's agents in the Reach, who learned to step through the little rifts the Breach left behind. Taught by Cassia Moray in the Velvet Tent, to the Chamber's friends (Honored) who brokered its deal with the Sovereign of Night.",
+    "conditions": [
+      {
+        "type": "reputation",
+        "faction": "gilded_chamber",
+        "min": "honored"
+      },
+      {
+        "type": "flag",
+        "flag": "pr_riftblade_open"
+      }
+    ],
+    "attributePoints": [
+      {
+        "attribute": "agility",
+        "points": 1
+      },
+      {
+        "from": [
+          "agility",
+          "dexterity",
+          "charisma"
+        ],
+        "points": 1
+      }
+    ],
+    "abilities": [
+      {
+        "name": "Rift Feint",
+        "level": 1,
+        "actions": [
+          {
+            "action": "rift_feint",
+            "count": 1
+          }
+        ],
+        "description": "A Rift Feint card."
+      },
+      {
+        "name": "Quick Hands",
+        "level": 2,
+        "bonuses": {
+          "critChance": 0.03,
+          "attributes": {
+            "dexterity": 1
+          }
+        },
+        "description": "+3% crit chance and +1 DEX."
+      },
+      {
+        "name": "Between the Rifts",
+        "level": 3,
+        "bonuses": {
+          "dodge": 0.04
+        },
+        "description": "+4% dodge."
+      },
+      {
+        "name": "Knife in the Dark",
+        "level": 4,
+        "procs": [
+          {
+            "name": "Knife in the Dark",
+            "on": "crit",
+            "chance": 0.5,
+            "effects": [
+              {
+                "type": "addBuff",
+                "buff": "vanished",
+                "target": "self"
+              }
+            ]
+          }
+        ],
+        "description": "50% on a critical hit: Vanished."
+      },
+      {
+        "name": "Step Through",
+        "level": 5,
+        "actions": [
+          {
+            "action": "step_through",
+            "count": 2
+          }
+        ],
+        "description": "Two Step Through cards: vanish into a pocket rift and strike from behind."
+      }
+    ],
+    "featRegion": [
+      "road",
+      "fortune"
+    ]
+  },
+  {
+    "id": "pr_confluence_adept",
+    "name": "Confluence Adept",
+    "icon": "☯️",
+    "maxLevel": 5,
+    "description": "The Kindred's way of holding all seven elements in balance. Taught by Elder Thessaly at the Waystone, to the Kindred's friends (Honored).",
+    "conditions": [
+      {
+        "type": "reputation",
+        "faction": "kindred_confluence",
+        "min": "honored"
+      }
+    ],
+    "attributePoints": [
+      {
+        "attribute": "wisdom",
+        "points": 1
+      },
+      {
+        "from": [
+          "wisdom",
+          "constitution",
+          "agility"
+        ],
+        "points": 1
+      }
+    ],
+    "abilities": [
+      {
+        "name": "Prismatic Shift",
+        "level": 1,
+        "actions": [
+          {
+            "action": "prismatic_shift",
+            "count": 1
+          }
+        ],
+        "description": "A Prismatic Shift card: a strike of a random element."
+      },
+      {
+        "name": "Seven Skins",
+        "level": 2,
+        "bonuses": {
+          "damageTypes": {
+            "fire": {
+              "resistance": 0.03
+            },
+            "frost": {
+              "resistance": 0.03
+            },
+            "shock": {
+              "resistance": 0.03
+            },
+            "wind": {
+              "resistance": 0.03
+            },
+            "earth": {
+              "resistance": 0.03
+            },
+            "light": {
+              "resistance": 0.03
+            },
+            "dark": {
+              "resistance": 0.03
+            }
+          }
+        },
+        "description": "3% resistance to every element."
+      },
+      {
+        "name": "Sevenfold Breath",
+        "level": 3,
+        "actions": [
+          {
+            "action": "sevenfold_balance",
+            "count": 1
+          }
+        ],
+        "description": "A Sevenfold Balance card: a stack of every Attunement."
+      },
+      {
+        "name": "Centred",
+        "level": 4,
+        "bonuses": {
+          "attributes": {
+            "wisdom": 1,
+            "constitution": 1
+          },
+          "mp": 3
+        },
+        "description": "+1 WIS, +1 CON and +3 Max MP."
+      },
+      {
+        "name": "Sevenfold Balance",
+        "level": 5,
+        "procs": [
+          {
+            "name": "Sevenfold Balance",
+            "on": "battleStart",
+            "effects": [
+              {
+                "type": "addBuff",
+                "buff": "attuned_fire",
+                "target": "self"
+              },
+              {
+                "type": "addBuff",
+                "buff": "attuned_frost",
+                "target": "self"
+              },
+              {
+                "type": "addBuff",
+                "buff": "attuned_shock",
+                "target": "self"
+              },
+              {
+                "type": "addBuff",
+                "buff": "attuned_wind",
+                "target": "self"
+              },
+              {
+                "type": "addBuff",
+                "buff": "attuned_earth",
+                "target": "self"
+              },
+              {
+                "type": "addBuff",
+                "buff": "attuned_light",
+                "target": "self"
+              },
+              {
+                "type": "addBuff",
+                "buff": "attuned_dark",
+                "target": "self"
+              }
+            ]
+          }
+        ],
+        "description": "Every battle starts with a stack of every element's Attunement."
+      }
+    ],
+    "featRegion": "arcana"
+  },
+  {
+    "id": "pr_sealwarden",
+    "name": "Sealwarden",
+    "icon": "🔏",
+    "maxLevel": 3,
+    "description": "The first Archmage's own art: seals that hold the wall between the worlds. Taught by Ellandra Vey at the Founder's Seal, to those who found her.",
+    "conditions": [
+      {
+        "type": "flag",
+        "flag": "pr_seal_resolved"
+      }
+    ],
+    "attributePoints": [
+      {
+        "attribute": "intelligence",
+        "points": 1
+      },
+      {
+        "from": [
+          "intelligence",
+          "wisdom",
+          "constitution"
+        ],
+        "points": 1
+      }
+    ],
+    "abilities": [
+      {
+        "name": "Binding Seal",
+        "level": 1,
+        "actions": [
+          {
+            "action": "binding_seal",
+            "count": 1
+          }
+        ],
+        "description": "A Binding Seal card."
+      },
+      {
+        "name": "Warden of the Wall",
+        "level": 2,
+        "bonuses": {
+          "damageTypes": {
+            "force": {
+              "resistance": 0.08
+            }
+          },
+          "mp": 3
+        },
+        "description": "8% force resistance and +3 Max MP."
+      },
+      {
+        "name": "Seal Ward",
+        "level": 3,
+        "actions": [
+          {
+            "action": "seal_ward_card",
+            "count": 1
+          }
+        ],
+        "description": "A Seal Ward card: the whole side warded."
+      }
+    ],
+    "featRegion": "arcana"
+  }
+]

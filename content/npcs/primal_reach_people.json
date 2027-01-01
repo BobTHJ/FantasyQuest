@@ -1,0 +1,887 @@
+[
+  {
+    "id": "pr_forge_mother_skarra",
+    "name": "Forge-Mother Skarra",
+    "icon": "⚒️",
+    "race": "reptile",
+    "gender": "female",
+    "level": 27,
+    "faction": "kindred_confluence",
+    "description": "The old salamander who leads the Cinder Forge's clan: huge, scarred, scales dulled to brick-red, with a bone hammer in each foreclaw. She speaks in hisses and the odd outsider word, and expects to be understood.",
+    "greeting": "\"Hsss. Outsider. You want iron? You feed the fires first.\"",
+    "shop": {
+      "sellRate": 0.5,
+      "items": [
+        {
+          "item": "pr_em_ash_veil"
+        },
+        {
+          "item": "pr_em_obsidian_knife"
+        }
+      ]
+    },
+    "choices": [
+      {
+        "label": "The Forge serves the Kindred",
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "pr_ss_who_they_forge_for",
+            "goal": 1
+          }
+        ],
+        "text": "The clan hisses approval. The Kindred will have their charms.",
+        "effects": [
+          {
+            "type": "questProgress",
+            "quest": "pr_ss_who_they_forge_for"
+          },
+          {
+            "type": "reputation",
+            "faction": "kindred_confluence",
+            "amount": 400
+          },
+          {
+            "type": "setFlag",
+            "flag": "pr_forge_kindred"
+          }
+        ]
+      },
+      {
+        "label": "The Forge serves the Conclave",
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "pr_ss_who_they_forge_for",
+            "goal": 1
+          }
+        ],
+        "text": "Ley-forged iron for the blue robes. The Kindred will not forget it.",
+        "effects": [
+          {
+            "type": "questProgress",
+            "quest": "pr_ss_who_they_forge_for"
+          },
+          {
+            "type": "reputation",
+            "faction": "azure_conclave",
+            "amount": 400
+          },
+          {
+            "type": "reputation",
+            "faction": "kindred_confluence",
+            "amount": -200
+          },
+          {
+            "type": "setFlag",
+            "flag": "pr_forge_conclave"
+          }
+        ]
+      },
+      {
+        "label": "The Forge serves {party} alone",
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "pr_ss_who_they_forge_for",
+            "goal": 1
+          }
+        ],
+        "text": "Skarra shows her teeth. \"For gold, then. Every day.\"",
+        "effects": [
+          {
+            "type": "questProgress",
+            "quest": "pr_ss_who_they_forge_for"
+          },
+          {
+            "type": "setFlag",
+            "flag": "pr_forge_party"
+          }
+        ]
+      },
+      {
+        "label": "Commission a forging (150 gold, once a day)",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "pr_forge_party"
+          },
+          {
+            "type": "hasItem",
+            "item": "gold",
+            "count": 150
+          },
+          {
+            "type": "notDoneToday",
+            "key": "pr_forge"
+          }
+        ],
+        "text": "Skarra forges all day. What comes out of the fire is good.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "gold",
+            "count": 150
+          },
+          {
+            "type": "rollLoot",
+            "table": "pr_forge_work"
+          },
+          {
+            "type": "markToday",
+            "key": "pr_forge"
+          }
+        ]
+      },
+      {
+        "label": "Collect the Kindred's forging (once a day)",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "pr_forge_kindred"
+          },
+          {
+            "type": "reputation",
+            "faction": "kindred_confluence",
+            "min": 1000
+          },
+          {
+            "type": "notDoneToday",
+            "key": "pr_forge"
+          }
+        ],
+        "text": "A charm, forged for the Kindred, and a friend of the Kindred may carry one.",
+        "effects": [
+          {
+            "type": "rollLoot",
+            "table": "pr_forge_charms"
+          },
+          {
+            "type": "markToday",
+            "key": "pr_forge"
+          }
+        ]
+      },
+      {
+        "label": "Collect the Conclave's ley-iron (once a day)",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "pr_forge_conclave"
+          },
+          {
+            "type": "reputation",
+            "faction": "azure_conclave",
+            "min": 1000
+          },
+          {
+            "type": "notDoneToday",
+            "key": "pr_forge"
+          }
+        ],
+        "text": "Ley-forged iron, humming blue, set aside for the Conclave's friends.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "ley_crystal",
+            "count": 2
+          },
+          {
+            "type": "giveItem",
+            "item": "iron_bar",
+            "count": 3
+          },
+          {
+            "type": "markToday",
+            "key": "pr_forge"
+          }
+        ]
+      }
+    ],
+    "offersQuests": [
+      "pr_ss_feed_the_fires",
+      "pr_ss_reaver_raid",
+      "pr_ss_the_vent",
+      "pr_ss_who_they_forge_for"
+    ],
+    "completesQuests": [
+      "pr_ss_feed_the_fires",
+      "pr_ss_reaver_raid",
+      "pr_ss_the_vent",
+      "pr_ss_who_they_forge_for"
+    ]
+  },
+  {
+    "id": "pr_cantor_vael",
+    "name": "Cantor Vael",
+    "icon": "🎶",
+    "race": "elemental",
+    "level": 27,
+    "description": "The frost spirit who leads the Frozen Choir, tall and clear as a pillar of ice, singing even while it speaks, so that every word is a note.",
+    "greeting": "\"(a long, low note) ...Listen. The ice is singing. Can you hear what it is afraid of?\"",
+    "choices": [
+      {
+        "label": "Sing the old song: hold the ice and the village forever",
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "pr_fc_choice",
+            "goal": 1
+          }
+        ],
+        "text": "The Choir sings the deep note, and the crack closes. Hearthvale stays where it is, warm under the ice, forever. Hesk nods: it is a kind of peace.",
+        "effects": [
+          {
+            "type": "questProgress",
+            "quest": "pr_fc_choice"
+          },
+          {
+            "type": "reputation",
+            "faction": "kindred_confluence",
+            "amount": 200
+          },
+          {
+            "type": "setFlag",
+            "flag": "pr_choir_song"
+          }
+        ]
+      },
+      {
+        "label": "Dig Hearthvale free, and let the glacier fall",
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "pr_fc_choice",
+            "goal": 1
+          }
+        ],
+        "text": "The Choir stops singing. The glacier groans, and slides, and the village comes up out of the ice into the low sun. Hesk walks into his mother's house. The Choir scatters across the Rimeveil.",
+        "effects": [
+          {
+            "type": "questProgress",
+            "quest": "pr_fc_choice"
+          },
+          {
+            "type": "reputation",
+            "faction": "kindred_confluence",
+            "amount": 400
+          },
+          {
+            "type": "setFlag",
+            "flag": "pr_choir_village"
+          }
+        ]
+      },
+      {
+        "label": "Break the Choir and take its crystals",
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "pr_fc_choice",
+            "goal": 1
+          }
+        ],
+        "text": "The spirits do not go quietly.",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "pr_fc_break_fight"
+          }
+        ]
+      },
+      {
+        "label": "Join the song (once a day)",
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "pr_choir_song"
+          },
+          {
+            "type": "notDoneToday",
+            "key": "pr_choir"
+          }
+        ],
+        "text": "The old song goes into the blood, cold and steady.",
+        "effects": [
+          {
+            "type": "addBuff",
+            "buff": "pr_choir_chill",
+            "party": true
+          },
+          {
+            "type": "heal",
+            "fraction": 0.3
+          },
+          {
+            "type": "markToday",
+            "key": "pr_choir"
+          }
+        ]
+      }
+    ],
+    "offersQuests": [
+      "pr_fc_choice",
+      "pr_fc_the_crack",
+      "pr_fc_the_song"
+    ],
+    "completesQuests": [
+      "pr_fc_choice",
+      "pr_fc_the_crack",
+      "pr_fc_the_song"
+    ]
+  },
+  {
+    "id": "pr_old_hesk",
+    "name": "Old Hesk",
+    "icon": "👴",
+    "race": "human",
+    "gender": "male",
+    "level": 20,
+    "faction": "kindred_confluence",
+    "description": "A Kindred elder with frost-blue skin who sits on the glacier's edge above the Frozen Choir, every day, looking down into the ice. His village is under it.",
+    "greeting": "\"My mother's house is down there. Under the Choir. I was six when the glacier came.\"",
+    "offersQuests": [
+      "pr_fc_old_hesk"
+    ],
+    "completesQuests": [
+      "pr_fc_old_hesk"
+    ]
+  },
+  {
+    "id": "pr_skyward_ama",
+    "name": "Skyward Ama",
+    "icon": "🦅",
+    "race": "human",
+    "gender": "female",
+    "level": 25,
+    "faction": "kindred_confluence",
+    "description": "A Kindred egg-warden of the Thunderhead Aerie, storm-grey and scarred from a hundred thunderbird talons, who guards the nests from everyone, the thunderbirds included.",
+    "greeting": "\"Somebody is stealing eggs. If it's you, I'll throw you off the crag.\"",
+    "choices": [
+      {
+        "label": "Return the eggs to the nests",
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "pr_ta_the_eggs",
+            "goal": 1
+          }
+        ],
+        "text": "Back into the nests, one by one. One egg hatches in {leader}'s hands, and the chick will not be parted from {leader}. Ama laughs. \"It's yours now.\"",
+        "effects": [
+          {
+            "type": "questProgress",
+            "quest": "pr_ta_the_eggs"
+          },
+          {
+            "type": "reputation",
+            "faction": "kindred_confluence",
+            "amount": 400
+          },
+          {
+            "type": "gainPet",
+            "pet": "pr_thunderbird_chick"
+          },
+          {
+            "type": "setFlag",
+            "flag": "pr_eggs_returned"
+          }
+        ]
+      },
+      {
+        "label": "Sell the eggs to the Chamber's agent",
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "pr_ta_the_eggs",
+            "goal": 1
+          }
+        ],
+        "text": "The agent counts out the gold without a word. Ama will never speak to {leader} again.",
+        "effects": [
+          {
+            "type": "questProgress",
+            "quest": "pr_ta_the_eggs"
+          },
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": [
+              200,
+              300
+            ]
+          },
+          {
+            "type": "reputation",
+            "faction": "gilded_chamber",
+            "amount": 400
+          },
+          {
+            "type": "reputation",
+            "faction": "kindred_confluence",
+            "amount": -400
+          },
+          {
+            "type": "setFlag",
+            "flag": "pr_eggs_sold"
+          }
+        ]
+      }
+    ],
+    "offersQuests": [
+      "pr_ta_brood_guard",
+      "pr_ta_missing_eggs",
+      "pr_ta_smugglers_trail",
+      "pr_ta_the_eggs"
+    ],
+    "completesQuests": [
+      "pr_ta_brood_guard",
+      "pr_ta_missing_eggs",
+      "pr_ta_smugglers_trail",
+      "pr_ta_the_eggs"
+    ]
+  },
+  {
+    "id": "pr_keeper_lio",
+    "name": "Orchard-Keeper Lio",
+    "icon": "🍏",
+    "race": "human",
+    "gender": "male",
+    "level": 22,
+    "faction": "kindred_confluence",
+    "description": "A young Kindred orchard-keeper with rubber boots, rubber gloves and hair that stands permanently on end.",
+    "greeting": "\"Mind the fruit. It bites. Well, it zaps.\"",
+    "shop": {
+      "sellRate": 0.5,
+      "items": [
+        {
+          "item": "pr_sc_rubber_boots"
+        },
+        {
+          "item": "pr_sc_storm_cloak"
+        }
+      ]
+    },
+    "offersQuests": [
+      "pr_oo_static_in_the_orchard"
+    ],
+    "completesQuests": [
+      "pr_oo_static_in_the_orchard"
+    ]
+  },
+  {
+    "id": "pr_ropewright_tam",
+    "name": "Ropewright Tam",
+    "icon": "🪢",
+    "race": "human",
+    "gender": "male",
+    "level": 22,
+    "faction": "kindred_confluence",
+    "description": "A wiry Kindred ropewright who lives in a woven hut under the Cloudwalk and has never once looked down.",
+    "greeting": "\"Bridge is a bridge. Rope is rope. The wind is the only thing that changes.\"",
+    "shop": {
+      "sellRate": 0.5,
+      "items": [
+        {
+          "item": "pr_sk_skysilk_scarf"
+        },
+        {
+          "item": "pr_sk_windbreaker"
+        },
+        {
+          "item": "pattern_pr_em_caldera_mantle"
+        },
+        {
+          "item": "pattern_pr_sc_thunderbird_cloak"
+        },
+        {
+          "item": "pattern_pr_sc_orchard_robes"
+        },
+        {
+          "item": "pattern_pr_rv_glacier_mittens"
+        },
+        {
+          "item": "pattern_pr_rv_frost_chanter_robe"
+        },
+        {
+          "item": "pattern_pr_um_shadowstalker_hood"
+        }
+      ]
+    },
+    "offersQuests": [
+      "pr_oo_bridge_over_the_gap"
+    ],
+    "completesQuests": [
+      "pr_oo_bridge_over_the_gap"
+    ]
+  },
+  {
+    "id": "pr_lanternkeeper_oru",
+    "name": "Lantern-Keeper Oru",
+    "icon": "🏮",
+    "race": "human",
+    "gender": "male",
+    "level": 23,
+    "faction": "kindred_confluence",
+    "description": "The Kindred keeper of the Drowned Lanterns, dark-skinned with a lamp-bright smile, who poles a flat boat along the line of posts every night and day.",
+    "greeting": "\"Every light that goes out, the Mire takes a path. Every path it takes, it keeps.\"",
+    "shop": {
+      "sellRate": 0.5,
+      "items": [
+        {
+          "item": "pr_um_lantern_hat"
+        },
+        {
+          "item": "pr_um_gloomweed_wrap"
+        }
+      ]
+    },
+    "offersQuests": [
+      "pr_oo_lanterns_in_the_mire"
+    ],
+    "completesQuests": [
+      "pr_oo_lanterns_in_the_mire"
+    ]
+  },
+  {
+    "id": "pr_burrow_trader_dunn",
+    "name": "Dunn of the Burrows",
+    "icon": "🐛",
+    "race": "human",
+    "gender": "male",
+    "level": 24,
+    "faction": "kindred_confluence",
+    "description": "The Burrow-Halls' trader and strider-breeder: stone-grey, huge-handed and slow-spoken, who sells striders only to friends of the Kindred.",
+    "greeting": "\"Striders, stone, gems. Friends of the Kindred get the good stock.\"",
+    "shop": {
+      "sellRate": 0.5,
+      "items": [
+        {
+          "item": "pr_strider_tether",
+          "conditions": [
+            {
+              "type": "reputation",
+              "faction": "kindred_confluence",
+              "min": 1000
+            }
+          ]
+        },
+        {
+          "item": "pr_rs_moss_poultice_band"
+        },
+        {
+          "item": "pr_rs_gem_cutter_loupe"
+        },
+        {
+          "item": "pattern_pr_em_slag_boots"
+        },
+        {
+          "item": "pattern_pr_em_salamander_jerkin"
+        },
+        {
+          "item": "pattern_pr_sk_rope_gloves"
+        },
+        {
+          "item": "pattern_pr_sk_skystone_sling"
+        },
+        {
+          "item": "pattern_pr_sk_sky_eel_leathers"
+        },
+        {
+          "item": "pattern_pr_rv_sled_boots"
+        },
+        {
+          "item": "pattern_pr_rv_yeti_greaves"
+        },
+        {
+          "item": "pattern_pr_um_fen_waders"
+        },
+        {
+          "item": "pattern_pr_um_mire_boots"
+        },
+        {
+          "item": "pattern_pr_um_lurker_hide_vest"
+        },
+        {
+          "item": "pattern_pr_rs_stonebark_helm"
+        },
+        {
+          "item": "pattern_pr_rs_rootstone_cudgel"
+        },
+        {
+          "item": "pattern_pr_rs_carapace_plate"
+        },
+        {
+          "item": "pattern_pr_rs_burrow_rider_boots"
+        },
+        {
+          "item": "pattern_pr_rs_stonebark_greaves"
+        },
+        {
+          "item": "pattern_pr_sp_sunlion_pelt"
+        },
+        {
+          "item": "pattern_pr_sp_cloister_sandals"
+        }
+      ]
+    }
+  },
+  {
+    "id": "pr_burrow_elder_gann",
+    "name": "Burrow-Elder Gann",
+    "icon": "👴",
+    "race": "human",
+    "gender": "male",
+    "level": 26,
+    "faction": "kindred_confluence",
+    "description": "The elder of the Burrow-Halls' clan, who keeps its burrowers fed and its tithe-books straight.",
+    "greeting": "\"Everyone who digs in the Rootstone pays the tithe. Even outsiders. Especially outsiders.\"",
+    "choices": [
+      {
+        "label": "Pay the tithe (4 Earth Essences)",
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "pr_oo_the_crystal_tithe",
+            "goal": 1
+          },
+          {
+            "type": "hasItem",
+            "item": "pr_earth_essence",
+            "count": 4
+          }
+        ],
+        "text": "Gann nods, and the burrowers rumble.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "pr_earth_essence",
+            "count": 4
+          },
+          {
+            "type": "questProgress",
+            "quest": "pr_oo_the_crystal_tithe"
+          },
+          {
+            "type": "reputation",
+            "faction": "kindred_confluence",
+            "amount": 200
+          }
+        ]
+      },
+      {
+        "label": "Refuse the tithe",
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "pr_oo_the_crystal_tithe",
+            "goal": 1
+          }
+        ],
+        "text": "Gann shrugs. \"The burrow way, then.\"",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "pr_oo_tithe_fight"
+          }
+        ]
+      }
+    ],
+    "offersQuests": [
+      "pr_oo_the_crystal_tithe"
+    ],
+    "completesQuests": [
+      "pr_oo_the_crystal_tithe"
+    ]
+  },
+  {
+    "id": "pr_cloister_keeper_sae",
+    "name": "Cloister-Keeper Sae",
+    "icon": "🗝️",
+    "race": "human",
+    "gender": "female",
+    "level": 23,
+    "faction": "kindred_confluence",
+    "description": "The Kindred keeper of the Glass Cloister, gold-skinned and quiet, who sweeps the crystal floors with a broom of sunpetals.",
+    "greeting": "\"The light prays here. Please be quiet; it is listening.\"",
+    "shop": {
+      "sellRate": 0.5,
+      "items": [
+        {
+          "item": "pr_sp_sun_veil"
+        },
+        {
+          "item": "pr_sp_white_robes"
+        }
+      ]
+    },
+    "choices": [
+      {
+        "label": "Fight the double",
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "pr_oo_mirror_mirror",
+            "goal": 1
+          }
+        ],
+        "text": "The mirror shows {leader}, and then {leader} steps out of it.",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "pr_oo_mirror_fight"
+          }
+        ]
+      },
+      {
+        "label": "Break the mirror",
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "pr_oo_mirror_mirror",
+            "goal": 1
+          }
+        ],
+        "text": "It shatters, and something in the shards screams. Sae turns away.",
+        "effects": [
+          {
+            "type": "questProgress",
+            "quest": "pr_oo_mirror_mirror"
+          },
+          {
+            "type": "giveItem",
+            "item": "pr_mirror_glass",
+            "count": 4
+          },
+          {
+            "type": "reputation",
+            "faction": "kindred_confluence",
+            "amount": -50
+          },
+          {
+            "type": "addBuff",
+            "buff": "unlucky",
+            "party": true
+          }
+        ]
+      }
+    ],
+    "offersQuests": [
+      "pr_oo_mirror_mirror"
+    ],
+    "completesQuests": [
+      "pr_oo_mirror_mirror"
+    ]
+  },
+  {
+    "id": "pr_baker_yenna",
+    "name": "Yenna the Baker",
+    "icon": "🍞",
+    "race": "human",
+    "gender": "female",
+    "level": 18,
+    "faction": "kindred_confluence",
+    "description": "A round, floury Kindred baker at the Waystone whose sevenfold bread is eaten at every Kindred feast.",
+    "greeting": "\"Bread for the journey? For outsiders, I charge double. For friends, I give it away.\"",
+    "shop": {
+      "sellRate": 0.5,
+      "items": [
+        {
+          "item": "trail_rations",
+          "price": 8
+        }
+      ]
+    },
+    "offersQuests": [
+      "pr_oo_kindred_bread"
+    ],
+    "completesQuests": [
+      "pr_oo_kindred_bread"
+    ]
+  },
+  {
+    "id": "pr_astrologer_vesh",
+    "name": "Vesh the Tide-Reader",
+    "icon": "🔭",
+    "race": "human",
+    "gender": "female",
+    "level": 24,
+    "faction": "kindred_confluence",
+    "description": "A Kindred astrologer at the Waystone who reads the Reach's seven Tides in the sky and knows which is coming next.",
+    "greeting": "\"The Tides turn, and turn, and turn. Shall I tell you which comes next?\"",
+    "offersQuests": [
+      "pr_oo_the_tide_reader"
+    ],
+    "completesQuests": [
+      "pr_oo_the_tide_reader"
+    ]
+  },
+  {
+    "id": "pr_kindred_child_pip",
+    "name": "Little Teo",
+    "icon": "🧒",
+    "race": "human",
+    "gender": "male",
+    "level": 4,
+    "faction": "kindred_confluence",
+    "description": "A Kindred boy of about eight, all seven colours at once, who follows outsiders around the Waystone asking questions.",
+    "greeting": "\"Are you from the other side? Is it true you only have one colour? Does it hurt?\"",
+    "offersQuests": [
+      "pr_oo_the_seventh_orb"
+    ],
+    "completesQuests": [
+      "pr_oo_the_seventh_orb"
+    ]
+  },
+  {
+    "id": "pr_ellandra_vey",
+    "name": "Ellandra Vey",
+    "icon": "🔏",
+    "race": "human",
+    "gender": "female",
+    "level": 32,
+    "description": "The first Archmage of Isaborne, who founded the Magisterium six hundred years ago and vanished: a tall, grey-eyed woman in robes of a cut no one has worn for centuries, who bound herself into the wall between the worlds to hold it, and has been holding it ever since.",
+    "greeting": "\"Six hundred years, and the first visitors are adventurers. I suppose it was always going to be.\"",
+    "trains": [
+      "pr_sealwarden"
+    ]
+  },
+  {
+    "id": "pr_milo",
+    "name": "Milo",
+    "icon": "🧒",
+    "race": "human",
+    "gender": "male",
+    "level": 2,
+    "description": "A nine-year-old boy from the Palace kitchens who walked into the Rift on the first night of the Breach, and has been living on berries and courage at the Breachhead ever since.",
+    "greeting": "\"Are you here to take me home? I wasn't scared. Much.\""
+  },
+  {
+    "id": "pr_banner_squire",
+    "name": "Squire Elsbet",
+    "icon": "🚩",
+    "race": "human",
+    "gender": "female",
+    "level": 18,
+    "faction": "radiant_order",
+    "description": "A young squire of the Order carrying a standard to the Glass Cloister, where Hale means to bless it in the light.",
+    "greeting": "\"I'll carry it. You watch for things with teeth.\""
+  },
+  {
+    "id": "pr_elder_ssith",
+    "name": "Elder Ssith",
+    "icon": "🦎",
+    "race": "reptile",
+    "gender": "male",
+    "level": 26,
+    "faction": "kindred_confluence",
+    "description": "An ancient salamander of the Warrens, grey at the gills, who keeps the Kindred's caldera paths open.",
+    "greeting": "\"Hsss. The lava moves. The paths must not.\"",
+    "offersQuests": [
+      "pr_oo_stoking_the_caldera"
+    ],
+    "completesQuests": [
+      "pr_oo_stoking_the_caldera"
+    ]
+  }
+]

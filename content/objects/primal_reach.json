@@ -42,6 +42,32 @@
         "tu": 1
       },
       {
+        "label": "Bank the vent with five salamander scales (wakes Old Cinderback)",
+        "text": "The scales catch, the vent roars, and far under the caldera something huge stirs.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "pr_salamander_scale",
+            "count": 5
+          },
+          {
+            "type": "startEncounter",
+            "encounter": "pr_cinderback_fight"
+          }
+        ],
+        "conditions": [
+          {
+            "type": "hasItem",
+            "item": "pr_slag_eggshell"
+          },
+          {
+            "type": "hasItem",
+            "item": "pr_salamander_scale",
+            "count": 5
+          }
+        ]
+      },
+      {
         "label": "Leave it be"
       }
     ]
@@ -445,6 +471,31 @@
         ]
       },
       {
+        "label": "Break the seal with an Orb of Frost (wakes the Rime Wyrm)",
+        "text": "{Leader} throws the orb at the coiled white shape deep in the ice.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "orb_of_frost",
+            "count": 1
+          },
+          {
+            "type": "startEncounter",
+            "encounter": "pr_rime_wyrm_fight"
+          }
+        ],
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "pr_ice_sings"
+          },
+          {
+            "type": "hasItem",
+            "item": "orb_of_frost"
+          }
+        ]
+      },
+      {
         "label": "Leave the wall alone"
       }
     ]
@@ -737,6 +788,33 @@
           }
         ],
         "tu": 1
+      },
+      {
+        "label": "Ask for a reliquary for the Temple",
+        "text": "The keeper fills a crystal reliquary with a thread of the light, and hands it over with both hands.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "pr_sunspire_relic",
+            "count": 1
+          }
+        ],
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "pr_oo_the_orders_reliquary",
+            "status": "active"
+          },
+          {
+            "type": "not",
+            "conditions": [
+              {
+                "type": "hasItem",
+                "item": "pr_sunspire_relic"
+              }
+            ]
+          }
+        ]
       },
       {
         "label": "Leave the cloister"

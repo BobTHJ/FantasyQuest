@@ -1,0 +1,241 @@
+[
+  {
+    "id": "pr_fsl_archive_door",
+    "name": "A Sealed Door",
+    "icon": "🚪",
+    "description": "A door in the archive, sealed with a tower and seven stars.",
+    "text": "At the back of the archive, behind the oldest shelves, a door of black oak sealed with a tower and seven stars, the same seal as the ring.",
+    "choices": [
+      {
+        "label": "Press the ring to the seal",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "pr_fsl_study"
+          }
+        ],
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "pr_fsl_the_study",
+            "status": "active"
+          }
+        ]
+      },
+      {
+        "label": "Leave it"
+      }
+    ]
+  },
+  {
+    "id": "pr_founders_seal_obj",
+    "name": "The Founder's Seal",
+    "icon": "🔏",
+    "description": "A seal of light on the floor, a tower and seven stars.",
+    "text": "The seal pulses on the floor, and in its heart the woman made of light holds up the wall between the worlds.",
+    "choices": [
+      {
+        "label": "Wake the Warden",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "pr_fsl_warden_fight"
+          }
+        ],
+        "conditions": [
+          {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "quest",
+                "quest": "pr_fsl_the_warden",
+                "status": "active"
+              },
+              {
+                "type": "all",
+                "conditions": [
+                  {
+                    "type": "flag",
+                    "flag": "pr_fsl_warden_beaten"
+                  },
+                  {
+                    "type": "notDoneToday",
+                    "key": "pr_warden"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Free Ellandra: let her walk out of the wall",
+        "text": "Ellandra steps out of the light, and the wall holds, for now, on the three stones alone. She weeps, and laughs, and takes back her ring, whole again, and then presses it into {leader}'s hand. \"Keep it. You'll need it more than I will. And if you want to learn to hold a wall, I will teach you.\"",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "ellandras_seal",
+            "count": 1
+          },
+          {
+            "type": "takeItem",
+            "item": "pr_cracked_seal_ring",
+            "count": 1
+          },
+          {
+            "type": "setFlag",
+            "flag": "pr_seal_resolved"
+          },
+          {
+            "type": "setFlag",
+            "flag": "pr_ellandra_freed"
+          },
+          {
+            "type": "reputation",
+            "faction": "kindred_confluence",
+            "amount": 300
+          },
+          {
+            "type": "reputation",
+            "faction": "azure_conclave",
+            "amount": 300
+          }
+        ],
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "pr_fsl_warden_beaten"
+          },
+          {
+            "type": "notFlag",
+            "flag": "pr_seal_resolved"
+          }
+        ]
+      },
+      {
+        "label": "Take her place for a while",
+        "text": "{Leader} steps into the light, and the wall settles onto {leader}'s shoulders. It is very heavy. Ellandra walks out, and in three days she comes back, and takes it back, and in thanks teaches {leader} her art and gives back her ring, whole.",
+        "effects": [
+          {
+            "type": "giveItem",
+            "item": "ellandras_seal",
+            "count": 1
+          },
+          {
+            "type": "takeItem",
+            "item": "pr_cracked_seal_ring",
+            "count": 1
+          },
+          {
+            "type": "setFlag",
+            "flag": "pr_seal_resolved"
+          },
+          {
+            "type": "setFlag",
+            "flag": "pr_ellandra_rested"
+          },
+          {
+            "type": "addBuff",
+            "buff": "pr_sealbound",
+            "party": true
+          },
+          {
+            "type": "giveItem",
+            "item": "pr_force_shard",
+            "count": 3
+          },
+          {
+            "type": "giveXp",
+            "scale": 3
+          }
+        ],
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "pr_fsl_warden_beaten"
+          },
+          {
+            "type": "notFlag",
+            "flag": "pr_seal_resolved"
+          }
+        ]
+      },
+      {
+        "label": "Leave the Seal"
+      }
+    ]
+  },
+  {
+    "id": "pr_sevenfeast_tables",
+    "name": "The Sevenfeast",
+    "icon": "🎉",
+    "description": "The Kindred's feast of the seven elements.",
+    "text": "Seven tables round the Waystone, one for each element, heaped with food, and seven bonfires in seven colours. The Kindred are singing.",
+    "choices": [
+      {
+        "label": "Feast at the seven tables",
+        "text": "Fire-bread, frost-fruit, storm-honey, and a great deal of singing.",
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 1
+          },
+          {
+            "type": "addBuff",
+            "buff": "feast_fortitude",
+            "party": true
+          },
+          {
+            "type": "reputation",
+            "faction": "kindred_confluence",
+            "amount": 50
+          },
+          {
+            "type": "markToday",
+            "key": "pr_feast"
+          }
+        ],
+        "conditions": [
+          {
+            "type": "notDoneToday",
+            "key": "pr_feast"
+          }
+        ]
+      },
+      {
+        "label": "Join the games",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "pr_feast_games"
+          }
+        ],
+        "conditions": [
+          {
+            "type": "notDoneToday",
+            "key": "pr_feast_games"
+          }
+        ]
+      },
+      {
+        "label": "Enter a bout",
+        "text": "A friendly bout with the Kindred's champions.",
+        "effects": [
+          {
+            "type": "startEncounter",
+            "encounter": "pr_feast_bout"
+          }
+        ],
+        "conditions": [
+          {
+            "type": "notDoneToday",
+            "key": "pr_feast_bout"
+          }
+        ]
+      },
+      {
+        "label": "Watch"
+      }
+    ]
+  }
+]

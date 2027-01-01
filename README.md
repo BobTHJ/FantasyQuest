@@ -2132,6 +2132,52 @@ market, smugglers; Balance: Sovereigns' gifts, Kindred festivals, the courts res
 next Breach opens in Isaborne (force storms in the Confluence; the Throne quests, the Heart-Well, the ways and the
 bargains start over; the chains' own ways stay open).
 
+## The Primal Reach — phase 4: people, side stories and gear (`content/*/primal_reach_people.json`, `primal_reach_gear*.json`, `tests/primal_people.test.mjs`)
+
+- **Classes:** Leyweaver (10; Magister Aldane; Conclave Honored + Four Anchors; Ley Tap, random attunements, signature
+  **Ley Surge**: spend a stack of every attunement for a blast of each element), Banner Templar (10; Knight-Captain Hale;
+  Order Honored + Heretics at the Waystone; Dawn Strike, signature **Banner of the Dawn**), Riftblade (5; Cassia Moray;
+  Chamber Honored + A Sovereign for Sale; signature **Step Through**), Confluence Adept (5; Elder Thessaly; Kindred
+  Honored; signature **Sevenfold Balance**: a stack of every attunement at battle start), Sealwarden (3; Ellandra Vey;
+  the hidden chain).
+- **Pets:** Ember Salamander (the Salamander Smiths), Thunderbird Chick (return the Aerie's eggs), Ley-Wisp (Aldane at
+  Conclave Close Ally), Sun-Hound (Hale at Order Close Ally), Stone-Strider (a mount for two; Dunn of the Burrows at
+  Kindred Friendly). **Companions:** Tavi Sevenfold (the Waystone; free at Kindred Honored after the Waystone's
+  Warning), Brother Aldous Venn (the Bannerhold; free at Order Honored), "Wren" (the Velvet Tent, once shielded from
+  Cassia for 100 gold after Double Agent; free at Chamber Close Ally). **Recruits:** a Breach survivor (Palace District,
+  after Lost in the Breach) and a Kindred wanderer (Breachhead, Kindred Friendly).
+- **The Kindred race:** seven bloodlines (Ember, Rime, Storm, Gale, Stone, Dawn, Night), unlocked together at Kindred
+  Champion: 3% resistance to every element, 12% to the bloodline's own, and a stack of its attunement each battle.
+- **Side chains:** *The Salamander Smiths* (Forge-Mother Skarra, the Cinder Forge; 4 quests; the Forge serves the
+  Kindred, the Conclave or the party: a daily forging), *The Frozen Choir* (Cantor Vael and Old Hesk; 4+1 quests; sing
+  the old song for a daily buff, dig Hearthvale free for a salvage site, or break the Choir), *The Thunderhead Aerie*
+  (Skyward Ama; 4 quests; return the eggs for the chick, or sell them to the Chamber), *The First Survey* (Silla Vane;
+  5 quests; the Conclave's secret rift sixty years ago: tell the Conclave, the Order or the Chamber).
+- **Hidden chain, The Founder's Seal:** a Cracked Seal-Ring (1% from Confluence horrors and servants) → the
+  Magisterium Tower's archive → Ellandra's study (a sealed door) → three sealed stones (Rimeveil, Mire, Sunspire) → the
+  Founder's Seal under the Confluence → the Warden of the Seal (boss 30) → free Ellandra or take her place (three days
+  Sealbound); either way **Ellandra's Seal** (legendary) and the Sealwarden class.
+- **Rare bosses:** Old Cinderback (27; find the Slag-Crusted Eggshell in Emberdeep, then bank the Forge Vent with five
+  salamander scales), the Rime Wyrm (28; hear the ice sing in the Rimeveil, then break the Vault wall with an Orb of
+  Frost), the Chimera of the Confluence (29; after the Unbound first falls, pour an essence of each element into the
+  Heart-Well).
+- **24 one-off quests**, three during the Breach (Cinders in the Bakery, The Magisterium Bell, Lost in the Breach),
+  the rest across the Reach and its camps, five reaching other zones' people (Smith Kesh in the Hellscar, Keeper
+  Brannoc in the Tidewrack, Crystalcutter Vimble in the Underdeep, Odalric Venn of the Steppe, the Isaborne contacts).
+- **Events:** the Confluence Storm (random, 3 days, after the Unbound first falls: horrors on every road, a rare
+  Chimera-spawn) and the Kindred Sevenfeast (Hearthmoon, 3 days at the Waystone: feast, games and bouts).
+- **Gear (117 pieces at gear level 6–8):** 84 realm pieces (12 per realm, resisting its element), four sets
+  (Leyweaver's Regalia, Dawnbanner Panoply, Riftwalker's Leathers, the Kindred's Sevenfold Raiment), the 7 Breach and
+  7 Sovereign epics, three Champion epics (Leymaster's Focus, the Banner of Ozius, the Gilded Charter), the Seventh
+  Orb, and three legendaries (The Unmaker, Heart of the Reach, Ellandra's Seal). Sources: realm drop tables
+  (`pr_gear_<realm>`, from each realm's elites), `pr_zone_gear` and `pr_zone_patterns`, shops (Tobin, Silla, Orrun,
+  Dunn, the faction camps by standing), patterns, and quests. Ward Draught recipes (alchemy) from Orrun.
+- **Isaborne tie-in:** while Isaborne is ruled by a court faction (the Gilded Throne, the Azure Regency, the Radiant
+  Theocracy), that faction's camp at the Breachhead sells extra supplies.
+- **Achievements (29) and talents (10):** the Breach, the realms, each chain, the Thrones, the Unbound, each ending,
+  each rare and hidden boss, kill counts, standing; titles *Breachwarden* and *of the Seven Thrones*. Talents: one per
+  element, Riftwalker, Ley-Touched, Balanced.
+
 ## Ships, Sailing and errand mishaps — Tidewrack phase 2a (`src/engine/ships.js`, `src/engine/mishaps.js`)
 
 - **Content kinds:** `content/ships/` (hulls: `speed`, `durability`, `slots` of deck / hold / below, `crew`, `crewOnly`,

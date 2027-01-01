@@ -22,7 +22,13 @@
           "item": "hunters_stew"
         }
       ]
-    }
+    },
+    "offersQuests": [
+      "pr_oo_riftside_rations"
+    ],
+    "completesQuests": [
+      "pr_oo_riftside_rations"
+    ]
   },
   {
     "id": "pr_tobin_harrow",
@@ -50,6 +56,33 @@
         },
         {
           "item": "trail_rations"
+        },
+        {
+          "item": "pr_rv_rimefur_hood"
+        },
+        {
+          "item": "pr_rv_ice_pick"
+        },
+        {
+          "item": "pattern_pr_sc_copper_circlet"
+        },
+        {
+          "item": "pattern_pr_sc_lightning_rod_staff"
+        },
+        {
+          "item": "pattern_pr_sc_arc_gauntlets"
+        },
+        {
+          "item": "pattern_pr_sk_gale_blade"
+        },
+        {
+          "item": "pattern_pr_rv_rime_iron_mail"
+        },
+        {
+          "item": "pattern_pr_sp_mirror_bracers"
+        },
+        {
+          "item": "pattern_pr_sp_dawn_mace"
         }
       ]
     }
@@ -71,9 +104,191 @@
         },
         {
           "item": "primal_ley_essence"
+        },
+        {
+          "item": "pr_em_forge_apron"
+        },
+        {
+          "item": "pr_sc_stormglass_pendant"
+        },
+        {
+          "item": "pr_sk_kite_harness"
+        },
+        {
+          "item": "pr_rv_wolfpelt_cloak"
+        },
+        {
+          "item": "pr_um_gloomfang_dagger"
+        },
+        {
+          "item": "pr_rs_geode_shield"
+        },
+        {
+          "item": "pr_sp_prism_circlet"
+        },
+        {
+          "item": "pattern_pr_em_ember_bead"
+        },
+        {
+          "item": "pattern_pr_em_obsidian_axe"
+        },
+        {
+          "item": "pattern_pr_sk_chime_earring"
+        },
+        {
+          "item": "pattern_pr_um_nightstone_sling"
+        },
+        {
+          "item": "pattern_pr_sp_glass_deer_charm"
         }
       ]
-    }
+    },
+    "choices": [
+      {
+        "label": "Give the journal to the Conclave (for its silence)",
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "pr_fs_who_to_tell",
+            "goal": 1
+          },
+          {
+            "type": "hasItem",
+            "item": "pr_fs_last_journal"
+          }
+        ],
+        "text": "A Conclave courier takes the journal with a sealed purse in exchange, and it is never mentioned again.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "pr_fs_last_journal",
+            "count": 1
+          },
+          {
+            "type": "questProgress",
+            "quest": "pr_fs_who_to_tell"
+          },
+          {
+            "type": "reputation",
+            "faction": "azure_conclave",
+            "amount": 400
+          },
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": [
+              80,
+              120
+            ]
+          },
+          {
+            "type": "setFlag",
+            "flag": "pr_fs_conclave"
+          }
+        ]
+      },
+      {
+        "label": "Give the journal to the Order (a scandal)",
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "pr_fs_who_to_tell",
+            "goal": 1
+          },
+          {
+            "type": "hasItem",
+            "item": "pr_fs_last_journal"
+          }
+        ],
+        "text": "Prelate Maudra reads it from the Temple steps, and the city is in uproar for a week.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "pr_fs_last_journal",
+            "count": 1
+          },
+          {
+            "type": "questProgress",
+            "quest": "pr_fs_who_to_tell"
+          },
+          {
+            "type": "reputation",
+            "faction": "radiant_order",
+            "amount": 300
+          },
+          {
+            "type": "reputation",
+            "faction": "azure_conclave",
+            "amount": -300
+          },
+          {
+            "type": "factionStat",
+            "faction": "azure_conclave",
+            "stat": "suspicion",
+            "amount": 30
+          },
+          {
+            "type": "setFlag",
+            "flag": "pr_fs_order"
+          }
+        ]
+      },
+      {
+        "label": "Sell the journal to the Chamber (blackmail)",
+        "conditions": [
+          {
+            "type": "questGoal",
+            "quest": "pr_fs_who_to_tell",
+            "goal": 1
+          },
+          {
+            "type": "hasItem",
+            "item": "pr_fs_last_journal"
+          }
+        ],
+        "text": "Cassia pays a fortune for it, and smiles at the Conclave from then on.",
+        "effects": [
+          {
+            "type": "takeItem",
+            "item": "pr_fs_last_journal",
+            "count": 1
+          },
+          {
+            "type": "questProgress",
+            "quest": "pr_fs_who_to_tell"
+          },
+          {
+            "type": "reputation",
+            "faction": "gilded_chamber",
+            "amount": 300
+          },
+          {
+            "type": "giveItem",
+            "item": "gold",
+            "count": [
+              150,
+              220
+            ]
+          },
+          {
+            "type": "setFlag",
+            "flag": "pr_fs_chamber"
+          }
+        ]
+      }
+    ],
+    "offersQuests": [
+      "pr_fs_old_journal",
+      "pr_fs_second_camp",
+      "pr_fs_their_fate",
+      "pr_fs_who_to_tell"
+    ],
+    "completesQuests": [
+      "pr_fs_old_journal",
+      "pr_fs_second_camp",
+      "pr_fs_their_fate",
+      "pr_fs_who_to_tell"
+    ]
   },
   {
     "id": "pr_elder_thessaly",
@@ -85,6 +300,9 @@
     "faction": "kindred_confluence",
     "description": "The eldest of the Kindred elders at the Waystone, tiny and ancient, her skin banded in all seven colours of the Reach like the stone behind her. She speaks slowly, in the outsiders' tongue, and listens to the answer as though it will be written in stone.",
     "greeting": "\"You came through with the terrors. We have not decided what you are. Sit, and we will see.\"",
+    "trains": [
+      "pr_confluence_adept"
+    ],
     "offersQuests": [
       "pr_hw_heart_well",
       "pr_hw_the_unbound",
@@ -185,6 +403,176 @@
         },
         {
           "item": "pr_ward_draught_dark",
+          "conditions": [
+            {
+              "type": "reputation",
+              "faction": "kindred_confluence",
+              "min": 1000
+            }
+          ]
+        },
+        {
+          "item": "pr_em_emberheart_ring",
+          "conditions": [
+            {
+              "type": "reputation",
+              "faction": "kindred_confluence",
+              "min": 3000
+            }
+          ]
+        },
+        {
+          "item": "pr_sc_spark_charm",
+          "conditions": [
+            {
+              "type": "reputation",
+              "faction": "kindred_confluence",
+              "min": 3000
+            }
+          ]
+        },
+        {
+          "item": "pr_sk_zephyr_mantle",
+          "conditions": [
+            {
+              "type": "reputation",
+              "faction": "kindred_confluence",
+              "min": 3000
+            }
+          ]
+        },
+        {
+          "item": "pr_rv_choir_pendant",
+          "conditions": [
+            {
+              "type": "reputation",
+              "faction": "kindred_confluence",
+              "min": 3000
+            }
+          ]
+        },
+        {
+          "item": "pr_um_night_warden_shield",
+          "conditions": [
+            {
+              "type": "reputation",
+              "faction": "kindred_confluence",
+              "min": 3000
+            }
+          ]
+        },
+        {
+          "item": "pr_rs_heartstone_amulet",
+          "conditions": [
+            {
+              "type": "reputation",
+              "faction": "kindred_confluence",
+              "min": 3000
+            }
+          ]
+        },
+        {
+          "item": "pr_sp_halo_ring",
+          "conditions": [
+            {
+              "type": "reputation",
+              "faction": "kindred_confluence",
+              "min": 3000
+            }
+          ]
+        },
+        {
+          "item": "pr_sevenfold_robe",
+          "conditions": [
+            {
+              "type": "reputation",
+              "faction": "kindred_confluence",
+              "min": 3000
+            }
+          ]
+        },
+        {
+          "item": "pr_sevenfold_sash",
+          "conditions": [
+            {
+              "type": "reputation",
+              "faction": "kindred_confluence",
+              "min": 1000
+            }
+          ]
+        },
+        {
+          "item": "pr_sevenfold_wraps",
+          "conditions": [
+            {
+              "type": "reputation",
+              "faction": "kindred_confluence",
+              "min": 1000
+            }
+          ]
+        },
+        {
+          "item": "pattern_pr_ward_draught_fire",
+          "conditions": [
+            {
+              "type": "reputation",
+              "faction": "kindred_confluence",
+              "min": 1000
+            }
+          ]
+        },
+        {
+          "item": "pattern_pr_ward_draught_frost",
+          "conditions": [
+            {
+              "type": "reputation",
+              "faction": "kindred_confluence",
+              "min": 1000
+            }
+          ]
+        },
+        {
+          "item": "pattern_pr_ward_draught_shock",
+          "conditions": [
+            {
+              "type": "reputation",
+              "faction": "kindred_confluence",
+              "min": 1000
+            }
+          ]
+        },
+        {
+          "item": "pattern_pr_ward_draught_wind",
+          "conditions": [
+            {
+              "type": "reputation",
+              "faction": "kindred_confluence",
+              "min": 1000
+            }
+          ]
+        },
+        {
+          "item": "pattern_pr_ward_draught_earth",
+          "conditions": [
+            {
+              "type": "reputation",
+              "faction": "kindred_confluence",
+              "min": 1000
+            }
+          ]
+        },
+        {
+          "item": "pattern_pr_ward_draught_light",
+          "conditions": [
+            {
+              "type": "reputation",
+              "faction": "kindred_confluence",
+              "min": 1000
+            }
+          ]
+        },
+        {
+          "item": "pattern_pr_ward_draught_dark",
           "conditions": [
             {
               "type": "reputation",
