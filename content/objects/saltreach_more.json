@@ -6,7 +6,7 @@
     "description": "Tamir's salt-block kiln, roaring.",
     "choices": [
       {
-        "label": "Trade glass with Tamir (once a day)",
+        "label": "Look at the kiln",
         "conditions": [
           {
             "type": "quest",
@@ -14,75 +14,44 @@
             "status": "done"
           },
           {
-            "type": "notDoneToday",
-            "key": "sr_cistern_kiln"
+            "type": "flag",
+            "flag": "sr_tamir_home"
           }
         ],
-        "effects": [
+        "text": "The kiln is cold now. A few green offcuts glint in the ash; Tamir works at the bazaar these days.",
+        "effects": []
+      },
+      {
+        "label": "Look at the kiln",
+        "conditions": [
           {
-            "type": "markToday",
-            "key": "sr_cistern_kiln"
+            "type": "quest",
+            "quest": "sr_ia_the_choice",
+            "status": "done"
           },
           {
-            "type": "if",
-            "conditions": [
-              {
-                "type": "flag",
-                "flag": "sr_tamir_home"
-              }
-            ],
-            "then": [
-              {
-                "type": "text",
-                "text": "The kiln is cold now; Tamir works at the bazaar. His old offcuts are still here."
-              },
-              {
-                "type": "giveItem",
-                "item": "desert_glass",
-                "count": 2
-              }
-            ],
-            "else": [
-              {
-                "type": "if",
-                "conditions": [
-                  {
-                    "type": "flag",
-                    "flag": "sr_tamir_backed"
-                  }
-                ],
-                "then": [
-                  {
-                    "type": "text",
-                    "text": "Tamir sells his green glass at a friend's price."
-                  },
-                  {
-                    "type": "giveItem",
-                    "item": "sr_apprentices_glass_charm",
-                    "count": 1
-                  }
-                ],
-                "else": [
-                  {
-                    "type": "text",
-                    "text": "Tamir and Ishaq's shared kiln has glass to spare."
-                  },
-                  {
-                    "type": "giveItem",
-                    "item": "glass_vial",
-                    "count": 2
-                  },
-                  {
-                    "type": "giveItem",
-                    "item": "desert_glass",
-                    "count": 1
-                  }
-                ]
-              }
-            ]
+            "type": "flag",
+            "flag": "sr_tamir_backed"
           }
         ],
-        "text": "Tamir wraps something in straw."
+        "text": "The kiln roars. A row of green glass cools along the cistern wall, every piece a little better than the last.",
+        "effects": []
+      },
+      {
+        "label": "Look at the kiln",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "sr_ia_the_choice",
+            "status": "done"
+          },
+          {
+            "type": "flag",
+            "flag": "sr_tamir_partner"
+          }
+        ],
+        "text": "Two kilns now, one clear and one green, and a chalk line on the floor between them that both glassblowers ignore.",
+        "effects": []
       }
     ]
   },

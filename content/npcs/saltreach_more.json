@@ -45,7 +45,141 @@
           }
         ],
         "next": "sr_ia_decision"
+      },
+      {
+        "label": "\"You said you had something for me?\"",
+        "conditions": [
+          {
+            "type": "quest",
+            "quest": "sr_ia_the_choice",
+            "status": "done"
+          },
+          {
+            "type": "flag",
+            "flag": "sr_tamir_backed"
+          },
+          {
+            "type": "notFlag",
+            "flag": "sr_tamir_gift"
+          }
+        ],
+        "text": "Tamir presses a page of scrawled notes on you: his green-glass lantern, worked out the hard way.",
+        "effects": [
+          {
+            "type": "setFlag",
+            "flag": "sr_tamir_gift"
+          },
+          {
+            "type": "giveItem",
+            "item": "pattern_sr_sand_glass_lantern",
+            "count": 1
+          }
+        ]
       }
-    ]
+    ],
+    "conditions": [
+      {
+        "type": "notFlag",
+        "flag": "sr_tamir_home"
+      }
+    ],
+    "greetings": [
+      {
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "sr_tamir_backed"
+          }
+        ],
+        "text": "\"Green glass, friend's price. Tell the bazaar where you got it.\""
+      },
+      {
+        "conditions": [
+          {
+            "type": "flag",
+            "flag": "sr_tamir_partner"
+          }
+        ],
+        "text": "\"He still says my furnace runs too hot. It doesn't. Well. It does a bit.\""
+      }
+    ],
+    "shop": {
+      "currency": "gold",
+      "sellRate": 0.5,
+      "items": [
+        {
+          "item": "sr_apprentices_glass_charm",
+          "price": 40,
+          "conditions": [
+            {
+              "type": "quest",
+              "quest": "sr_ia_the_choice",
+              "status": "done"
+            },
+            {
+              "type": "flag",
+              "flag": "sr_tamir_backed"
+            }
+          ]
+        },
+        {
+          "item": "desert_glass",
+          "price": 13,
+          "conditions": [
+            {
+              "type": "quest",
+              "quest": "sr_ia_the_choice",
+              "status": "done"
+            }
+          ]
+        },
+        {
+          "item": "glass_vial",
+          "price": 6,
+          "conditions": [
+            {
+              "type": "quest",
+              "quest": "sr_ia_the_choice",
+              "status": "done"
+            },
+            {
+              "type": "flag",
+              "flag": "sr_tamir_partner"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "sr_tamir_furnace",
+    "name": "Tamir the Glassblower",
+    "icon": "🔥",
+    "race": "human",
+    "gender": "male",
+    "level": 7,
+    "faction": "well_council",
+    "description": "Ishaq's apprentice again, back at the bazaar furnace on clear glass, and still slipping a little green into the offcuts when he thinks no one is looking.",
+    "greeting": "\"Clear glass. Clear glass. Clear glass.\" He sighs. \"He says I'll thank him. I probably will. Don't tell him.\"",
+    "conditions": [
+      {
+        "type": "flag",
+        "flag": "sr_tamir_home"
+      }
+    ],
+    "shop": {
+      "currency": "gold",
+      "sellRate": 0.5,
+      "items": [
+        {
+          "item": "glass_vial",
+          "price": 7
+        },
+        {
+          "item": "desert_glass",
+          "price": 14
+        }
+      ]
+    }
   }
 ]
