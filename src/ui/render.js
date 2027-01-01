@@ -4416,10 +4416,25 @@ function errandForm(g, pc, key, f) {
   let spec = { type: f.type, count: Number(f.count) || defaultCount };
   let counted = true;
   switch (f.type) {
-    case 'train':
-      parts.push(sel('pick', ch.train.map((o, i) => ({ value: i, text: `${label(db.skills[o.skill], o.skill)} with ${label(db.npcs[o.npc], o.npc)} · ${place(o.location)}` })), ch.train.length ? 'Choose a trainer and skill' : 'No skill trainers met yet'));
-      if (f.pick !== undefined && ch.train[f.pick]) spec = { type: 'train', npc: ch.train[f.pick].npc, skill: ch.train[f.pick].skill };
+    case 'train': { // first the skill, then (when more than one teaches it) the trainer
+      const skills = [...new Set(ch.train.map((o) => o.skill))].sort((a, b) => label(db.skills[a], a).localeCompare(label(db.skills[b], b)));
+      const skillSel = el('select', { onchange: (ev) => { delete f.pick; set('skill', ev.target.value); } },
+        el('option', { value: '', selected: !f.skill }, skills.length ? 'Choose a skill' : 'No skill trainers met yet'),
+        skills.map((id) => el('option', { value: id, selected: f.skill === id },
+          `${label(db.skills[id], id)} (Lv ${skillLevel(db, pc, id).total})`)));
+      parts.push(el('label', {}, 'Skill: ', skillSel));
+      const trainers = f.skill ? ch.train.map((o, i) => ({ o, i })).filter(({ o }) => o.skill === f.skill) : [];
+      const text = (o) => `${label(db.npcs[o.npc], o.npc)} · ${place(o.location)}`;
+      if (trainers.length > 1) {
+        parts.push(el('label', {}, 'Trainer: ', sel('pick', trainers.map(({ o, i }) => ({ value: i, text: text(o) })), `Choose a trainer (${trainers.length})`)));
+      } else if (trainers.length === 1) {
+        f.pick = trainers[0].i;
+        parts.push(el('div', { class: 'small-text' }, `Trainer: ${text(trainers[0].o)}`));
+      }
+      const o = trainers.find((t) => String(t.i) === String(f.pick))?.o;
+      if (o) spec = { type: 'train', npc: o.npc, skill: o.skill };
       counted = false; break;
+    }
     case 'trainClass':
       parts.push(sel('pick', ch.trainClass.map((o, i) => ({ value: i, text: `${label(db.classes[o.class], o.class)} ${o.level} → ${o.level + 1} with ${label(db.npcs[o.npc], o.npc)} · ${place(o.location)}` })),
         ch.trainClass.length ? 'Choose a trainer and class' : 'No class trainers met who teach anything now'));
