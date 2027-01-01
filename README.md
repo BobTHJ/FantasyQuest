@@ -3557,6 +3557,8 @@ sub-tables that loop back on themselves.
     gear-set tables do.
   - its **extra loot**: `"extraLoot": [{ "table": "pristine_wolf_pelt", "chance": 0.5 }]`, further loot calls each rolled on its own
     (Old Greymaw: a guaranteed trophy in `"loot"` plus a chance at a Pristine Wolf Pelt)
+  - the **battle location's extra loot**: a location's `"extraLoot"` (same loot calls) is rolled for every monster killed
+    there, whatever it is (the Blackroot Mire's areas: a 2% Dragon Sign)
   - Per-monster overrides: `"typeLootChance"`, `"raceLootChance"`, `"zoneLootChance"`, `"globalLootChance"` (0 = never).
 Defaults and the rules are in `src/engine/loot.js`.
 
@@ -3574,7 +3576,8 @@ plus `"startsQuest": id`. A quest item that no quest uses shows under 📦 Other
   for it, so the quest finishes on its own when the item is handed over. No NPC is needed to turn it in.
 - **Removal:** when a quest is turned in, its quest items leave the inventory ("…it's no longer needed"), unless a
   repeatable quest uses them (phylactery shards), another linked quest isn't finished yet (the Seal Texts for The Sleeper's
-  Hold), or the goal says `"keep": true` (the Bone Key still opens the Sealed Door).
+  Hold), the goal says `"keep": true` (the Bone Key still opens the Sealed Door), or the item says `"keepAfterQuest": true`
+  (extra Dragon Signs, which Sergeant Aldric buys afterwards).
 - On the Inventory screen a quest item's card says which quests it is for ("📜 For …"); hover or tap a quest's name for
   the quest: where it stands, its description, its goals with progress, and who takes the turn-in.
 - Tooltips open below their item. One that would be cut off (by the window, or by a scrolling panel such as the log or
@@ -4435,8 +4438,10 @@ essences, give a daily quest and train the elemental classes).
   1. **The Dragon's Shadow** (a mire encounter) starts **Here Be Dragons**: gather **6 Dragon Signs** (a quest item) and
      take them to **Sergeant Aldric** (the Millwheel Inn, Derrick's Mill). Signs: **following the kobold cultists**
      (repeatable; a Sneak check), **cultists killed in a fight** (8% each: kobold cultists, dragon-priests, trappers,
-     dragonguard, wyrmpriests, drake-riders; attacking them gives nothing else), and **the Silk Caravan's wreck** (once,
-     on The Lost Silk Caravan).
+     dragonguard, wyrmpriests, drake-riders; attacking them gives nothing else), **any creature killed in the Mire** (2%:
+     the `extraLoot` of the Blackroot Mire, its dragon cave, sunken ruins, Gloam's hut and the Mire Circle), and **the Silk Caravan's wreck** (once,
+     on The Lost Silk Caravan). Signs past the six stay in the pack (the item's `"keepAfterQuest": true`): once the quest is
+     done, Aldric's talk choice **Sell him your Dragon Signs** buys them all at 15 gold each (`convertItems` to gold).
   2. Aldric then offers **Where the Dragon Sleeps**: only now can **Track the Dragon** turn up in the mire (weight 5): a
      hard challenge (3 successes before 2 setbacks, difficult PER / CON / AGI / WIS checks). Success opens the Dragon's
      Cave; turn the quest in to Aldric.

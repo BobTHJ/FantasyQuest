@@ -12,7 +12,7 @@
 //
 // When a quest is turned in (completeQuest, before its rewards), its quest items leave the inventory, unless another of
 // their quests can still use them: one that is active, not yet done, or repeatable (the Thornfang Patch stays for the
-// next turn-in). A quest with "autoComplete": true completes by itself as soon as its goals are done (no NPC to see).
+// next turn-in), or the item has "keepAfterQuest": true (the Dragon Signs Sergeant Aldric buys afterwards). A quest with "autoComplete": true completes by itself as soon as its goals are done (no NPC to see).
 
 
 let cache = null;
@@ -61,6 +61,8 @@ export function dropFinishedQuestItems(ctx, questId) {
     if (item?.type !== 'quest' || !(state.inventory[id] > 0)) continue;
     const qs = itemQuests(db, id);
     if (!qs.includes(questId)) continue;
+    // an item with "keepAfterQuest": true stays (someone buys the extras afterwards, like Aldric's Dragon Signs)
+    if (item.keepAfterQuest) continue;
     // a goal with "keep": true hands the item back: something after this quest still needs it (a door, a later step)
     if ((db.quests?.[questId]?.goals ?? []).some((g) => g.keep && g.item === id)) continue;
     const stillUseful = qs.some((q) => {

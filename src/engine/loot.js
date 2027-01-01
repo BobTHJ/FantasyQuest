@@ -29,6 +29,7 @@
 //     "chance" (default DEFAULT_RACE_LOOT_CHANCE); a monster can override with "raceLootChance".
 //     Rolled as well as the mob type's table, so beasts share fangs and wolves add pelts.
 //   - The mob type's "extraLoot": more loot calls for every monster of that type (like a monster's own extraLoot).
+//   - The battle location's "extraLoot": loot calls for every monster killed there (the Blackroot Mire's 2% Dragon Sign).
 //   - The zone's table: the battle location's "zone" -> content/zones/<zone>.json "loot".
 //     Rolled with the zone's "chance" (default DEFAULT_ZONE_LOOT_CHANCE); override with "zoneLootChance".
 //   - GLOBAL tables: any loot table with "global": { "chance": 0.01 } (optional "rolls", "extraRollChance", "conditions")
@@ -96,6 +97,7 @@ export function monsterLootCalls(db, monster, location, state = null, level = mo
   if (type?.loot && !noTypeLoot) calls.push({ ...type.loot, chance: monster.typeLootChance ?? type.loot.chance ?? DEFAULT_TYPE_LOOT_CHANCE });
   for (const call of noTypeLoot ? [] : type?.extraLoot ?? []) if (call?.table || call?.entries?.length) calls.push(call); // e.g. humanoids' patterns
   if (race?.loot) calls.push({ ...race.loot, chance: monster.raceLootChance ?? race.loot.chance ?? DEFAULT_RACE_LOOT_CHANCE });
+  for (const call of location?.extraLoot ?? []) if (call?.table || call?.entries?.length) calls.push(call);
   const zone = db.zones?.[location?.zone];
   if (zone?.loot) calls.push({ ...zone.loot, chance: monster.zoneLootChance ?? zone.loot.chance ?? DEFAULT_ZONE_LOOT_CHANCE });
   for (const table of globalTables(db)) {

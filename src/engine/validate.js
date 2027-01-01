@@ -711,6 +711,10 @@ export function validate(db, { onRef = null } = {}) {
       for (const k of Object.keys(pet.mount?.bonuses?.attributes ?? {})) if (!ATTRIBUTES[k]) errors.push(`${at} › mount bonuses: unknown attribute "${k}"`);
     }
   }
+  for (const loc of Object.values(db.locations ?? {})) { // loot for every monster killed there (loot.js)
+    if (loc.extraLoot !== undefined && !Array.isArray(loc.extraLoot)) errors.push(`${where(loc)}: "extraLoot" should be a list of loot calls`);
+    (Array.isArray(loc.extraLoot) ? loc.extraLoot : []).forEach((c, i) => checkCall(`${where(loc)} › extraLoot ${i + 1}`, c));
+  }
   for (const loc of Object.values(db.locations ?? {})) {
     if (loc.tavern === undefined) continue;
     const at = `${where(loc)} › tavern`;
