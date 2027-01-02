@@ -2209,7 +2209,8 @@ bargains start over; the chains' own ways stay open).
   can sail to once visited: the Isaborne Docks' South Quay, Saltfang Landing, Tidewrack Harbour), `shipyard`
   `{ port, hulls, upgrades }` (buy or launch hulls, fit upgrades, cheaper repairs), `raisesShips` `{ port, base,
   conditions }` (raising a sunk ship: base × times raised + 1), `voyage: true` (the open sea), `hideout: true`.
-- **Owning ships:** Menu → ⛵ Ships lists each ship (christened and renamed freely), where she is (she stays at the port
+- **Owning ships:** Ships stays out of the menu until the party owns a ship (or has someone stranded or held captive at
+  sea); before that, a shipyard shows a **⚓ Shipyard** button on the story screen to buy the first one. Menu → ⛵ Ships lists each ship (christened and renamed freely), where she is (she stays at the port
   she last reached), her stats, crew, fittings, repairs (2 gold a point, 25% off at her shipyard) and Set sail. Hulls:
   Sloop (2,000; buy or craft; no crew; the first ship), Cutter (craft only, pattern after 50 crossings), Brigantine
   (6,000; buy or craft; Free Captains Honored), Galleon (15,000; buy or craft; Close Ally), Black Wind Xebec (20,000; buy

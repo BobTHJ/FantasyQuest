@@ -84,8 +84,10 @@ const PANELS = [
   {
     id: 'ships',
     title: '⛵ Ships',
-    // Once the party owns a ship, is standing in a shipyard, or has someone stranded or held captive.
+    // In the menu once the party owns a ship (or has someone stranded or held captive). Before that, a shipyard opens it
+    // from the story screen's ⚓ Shipyard button, so the first ship can be bought.
     visible: (g) => g.ships().length > 0 || Boolean(g.shipyardHere()) || g.strandedPcs().length > 0 || g.captivePcs().length > 0,
+    inMenu: (g) => g.ships().length > 0 || g.strandedPcs().length > 0 || g.captivePcs().length > 0,
     render: (g, edit, nav) => shipsPanel(g, edit, nav),
   },
   {
@@ -492,6 +494,7 @@ export function mountUI(root, game, { problems = { errors: [], warnings: [] }, a
         shop: () => show({ type: 'shop', npc: game.state.scene?.npc, tab: 'buy' }),
         auction: () => { show({ type: 'auction', tab: 'browse' }); auction.refresh(); },
         party: () => show({ type: 'panel', id: 'party' }),
+        ships: () => show({ type: 'panel', id: 'ships' }),
         fastTravel: () => show({ type: 'fastTravel' }),
       });
       main = story.node;
@@ -586,7 +589,7 @@ export function mountUI(root, game, { problems = { errors: [], warnings: [] }, a
         onclick: () => { menuOpen = !menuOpen; render(); },
       }, menuOpen ? '✕ Menu' : '☰ Menu'),
       menuOpen && el('div', { class: 'menu', role: 'menu' },
-        panels.map((p) => el('button', {
+        panels.filter((p) => !p.inMenu || p.inMenu(game)).map((p) => el('button', {
           class: view.type === 'panel' && view.id === p.id ? 'menu-item active' : 'menu-item',
           role: 'menuitem',
           onclick: () => show({ type: 'panel', id: p.id }),
@@ -1279,6 +1282,8 @@ function explorationButtons(game, open = {}) {
 
     // Home: change who is in the party. Mounts: ride anywhere you've been. (Companions for hire are in the sidebar.)
     atHome && el('button', { class: 'party-btn', onclick: open.party }, '👥 Party', el('span', { class: 'cost' }, 'Home')),
+    // A shipyard, before the party owns a ship: the way in to buying the first one (Ships isn't in the menu yet).
+    open.ships && game.shipyardHere() && !game.ships().length && el('button', { onclick: open.ships, title: 'Buy a ship here' }, '⚓ Shipyard'),
     mounts.capacity > 0 && el('button', {
       class: 'fast-btn', onclick: open.fastTravel, disabled: !mounts.ok || (state.lostIn && state.lostIn === state.location),
       title: mounts.ok ? `Ride to any discovered place: 1 TU each per ${FAST_TRAVEL_EXPLORES} Explores of travel` : `The mounts carry ${mounts.capacity}; the party needs room for ${mounts.riders}.`,
