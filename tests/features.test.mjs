@@ -305,4 +305,21 @@ for (const f of ['radiant_order', 'azure_conclave', 'gilded_chamber']) {
   ok(Qm.goalProgress(db, g.state, 'necro_deeper')[0] === 16, 'and is met once the count reaches 16');
 }
 
+// ---- Optional components: extra gem sockets on gear, a lower AP cost on battle items ----
+{
+  const S = await import(new URL('../src/engine/skills.js', import.meta.url));
+  const GI = await import(new URL('../src/engine/gearInstances.js', import.meta.url));
+  const blade = db.items.rift_iron_blade;
+  const v = S.craftedVariant(db, mk().state, 'rift_iron_blade', [{ item: 'wolf_fang', name: 'Geode-Set', sockets: 2 }], false, {});
+  ok(db.items[v].extraSockets === 2 && db.items[v].name.startsWith('Geode-Set'), 'an optional with "sockets" makes a variant with extra sockets');
+  const st = mk().state; const rng = () => 0.5;
+  const a = GI.createPiece(db, st, 'rift_iron_blade', rng); const b = GI.createPiece(db, st, v, rng);
+  const plain = st.gear[a].sockets.length; const more = st.gear[b].sockets.length;
+  ok(more === plain + 2, `each piece made has 2 more sockets (${plain} → ${more})`);
+  const potion = Object.values(db.items).find((i) => i.use && i.type === 'consumable' && (i.use.cost ?? 5) >= 3);
+  const q = S.craftedVariant(db, mk().state, potion.id, [{ item: 'herb', name: 'Quick', useCost: -2 }], false, {});
+  ok(db.items[q].use.cost === (potion.use.cost ?? 5) - 2 && db.items[q].name.startsWith('Quick'), `an optional with "useCost" lowers the AP to use it (${potion.use.cost ?? 5} → ${db.items[q].use.cost})`);
+  ok(blade.extraSockets === undefined, 'the base item is unchanged');
+}
+
 done();

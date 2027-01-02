@@ -32,7 +32,9 @@
 //   "pattern": { "skill": "alchemy", "level": 1, "result": "healing_draught", "count": 1,
 //                "components": [{ "item": "herb", "count": 3 }],
 //                "optional":   [{ "item": "honeycomb", "count": 1, "name": "Honeyed", "charges": 1, "bonuses": { … } },
-//                               { "item": "fine_whetstone", "count": 1, "success": 0.1, "loss": -0.02 }],  (odds only)
+//                               { "item": "fine_whetstone", "count": 1, "success": 0.1, "loss": -0.02 },  (odds only)
+//                               { "item": "geode_shell", "count": 1, "name": "Geode-Set", "sockets": 1 },  (gear: +1 gem socket)
+//                               { "item": "quickpowder", "count": 1, "name": "Quick", "useCost": -1 }],  (battle items: −1 AP to use, at least 1)
 //                "successChance": 0.7, "masterwork": { "bonuses": { … }, "charges": 1 } }
 //   ONE ROLL, four outcomes (craftOdds). At the pattern's level, with the default "successChance" 0.7:
 //     5% fail and LOSE the components · 25% fail and KEEP them · 69% success · 1% masterwork (part of the 70% success)
@@ -61,7 +63,7 @@ import { noteLuck, luckOf, rollLucky } from './luck.js';
 import { RARITIES } from './rarity.js';
 import { accrueTime, spendTu } from './time.js';
 import { freeText, skillTuCost, spendFreeUse } from './freeUses.js';
-import { trimCharges } from './itemUse.js';
+import { trimCharges, USE_COST } from './itemUse.js';
 import { creatureSheet, derive, rankOf } from './combat/rules.js';
 import { monsterList } from './encounters.js';
 import { random } from './rng.js';
@@ -446,7 +448,7 @@ export function patternsFor(db, state, skillId, pc = null) {
 /** Odds keys that perks, worn gear and optional components can add to (craftOdds, plus "extra"). */
 export const ODDS_KEYS = ['success', 'masterwork', 'loss', 'extra'];
 /** Does an optional component change the item made (a variant), or only the odds? */
-export const changesResult = (o) => Boolean(o?.name || o?.bonuses || o?.charges || o?.modifier);
+export const changesResult = (o) => Boolean(o?.name || o?.bonuses || o?.charges || o?.modifier || o?.sockets || o?.useCost);
 
 /** Crafting perks for a skill: class perks (Potionmaker…), buffs (Forge-Kindled…) and worn gear, each
  *  "craft": { "<skill>" or "all": { success, masterwork, loss, extra } }, added together. */
@@ -601,9 +603,13 @@ export function craftedVariant(db, state, baseId, extras, masterwork, pattern) {
   let bonuses = base.bonuses;
   let charges = Number(base.charges ?? 1);
   const parts = [];
+  let extraSockets = Number(base.extraSockets ?? 0);
+  let useCost = base.use ? Number(base.use.cost ?? USE_COST) : null;
   for (const o of extras) {
     if (o.bonuses) bonuses = mergeBonuses(bonuses, o.bonuses);
     if (o.charges) charges += Number(o.charges);
+    if (o.sockets) extraSockets += Number(o.sockets); // gear: more gem sockets on each piece made (gearInstances.js)
+    if (o.useCost && useCost != null) useCost = Math.max(1, useCost + Number(o.useCost)); // battle items: fewer AP to use
     if (o.name) parts.push(o.name);
   }
   let rarity = base.rarity ?? 'common';
@@ -624,6 +630,8 @@ export function craftedVariant(db, state, baseId, extras, masterwork, pattern) {
     value: Math.round(Number(base.value ?? 0) * (named ? MASTERWORK_SCALE : kind === 'charge' ? charges / Math.max(1, baseCharges) : 1)
       + extras.reduce((s, o) => s + Number(db.items?.[o.item]?.value ?? 0) * Number(o.count ?? 1), 0)),
     crafted: { base: baseId, extras: extras.map((o) => o.item), masterwork: Boolean(masterwork) },
+    ...(extraSockets ? { extraSockets } : {}),
+    ...(base.use && useCost !== Number(base.use.cost ?? USE_COST) ? { use: { ...base.use, cost: useCost } } : {}),
   };
   if (kind === 'gear') def = masterworkStats(def); // after the optional components, so they're improved too
   if (kind === 'gem') def.gem = masterworkGem(def.gem);

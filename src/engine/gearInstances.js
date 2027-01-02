@@ -73,17 +73,15 @@ export function gemFits(gemColor, socketColor) {
 // ---- Making pieces ----
 
 function rollSockets(base, rng) {
-  if (Array.isArray(base.sockets)) return base.sockets.filter((c) => GEM_COLORS[c]).map((color) => ({ color, gem: null }));
-  const range = SOCKETS_BY_RARITY[base.rarity];
-  if (!range) return [];
-  const n = range[0] + Math.floor(rng() * (range[1] - range[0] + 1));
+  const more = Math.max(0, Number(base.extraSockets ?? 0));
   const colors = Object.entries(SOCKET_COLOR_WEIGHTS);
   const total = colors.reduce((s, [, w]) => s + w, 0);
-  return Array.from({ length: n }, () => {
-    let r = rng() * total;
-    for (const [color, w] of colors) { r -= w; if (r < 0) return { color, gem: null }; }
-    return { color: 'red', gem: null };
-  });
+  const pick = () => { let r = rng() * total; for (const [color, w] of colors) { r -= w; if (r < 0) return { color, gem: null }; } return { color: 'red', gem: null }; };
+  if (Array.isArray(base.sockets)) return [...base.sockets.filter((c) => GEM_COLORS[c]).map((color) => ({ color, gem: null })), ...Array.from({ length: more }, pick)];
+  const range = SOCKETS_BY_RARITY[base.rarity] ?? [0, 0];
+  // "extraSockets": crafted with an optional component that adds sockets (skills.js craftedVariant)
+  const n = range[0] + Math.floor(rng() * (range[1] - range[0] + 1)) + more;
+  return Array.from({ length: n }, pick);
 }
 
 /** Make a new unique piece of a gear item. Returns its id. */

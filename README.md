@@ -2631,6 +2631,9 @@ These rolls use the same level scaling as gathering.
   `"craft": { "<skill>" or "all": { "success": 0.05, "masterwork": 0.02, "loss": -0.03, "extra": 0.25 } }`
   (`loss` = the lose-the-components chance; `extra` = one more from the same materials after a success).
 - **Optional components** are ticked on the pattern's row and add their `bonuses` and/or `charges` (e.g. a *Honeyed Healing Draught* with 2 charges).
+- **More optional kinds:** `"sockets": 1` (or 2) gives every piece made that many extra gem sockets (the variant's
+  `extraSockets`, random colours); `"useCost": -1` lowers the AP to use the item in battle (at least 1). The crafting
+  screen lists what each optional does, modifiers included.
 - **Coverage:** the zone patterns of the Saltreach, the Spice Road, Tidewrack, the Steppe, the Underdeep and the Primal Reach
   have optional items on about 65% of them (1–3 each, from the zone's own materials and monster parts), added by a
   content script (the Primal Reach generator runs it as part of its build). Each material has a theme (fire, frost, storm, light, dark,
