@@ -52,6 +52,7 @@ import { random } from './rng.js';
 import { keyOf, leaderOf, livingPcs, memberByKey } from './party.js';
 import { recordWin } from './quests.js';
 import { statValue } from './factionStats.js';
+import { inDungeon } from './dungeon.js';
 
 export const DICE = 5;
 export const SIDES = 20;
@@ -117,6 +118,17 @@ const goalOf = (enc) => enc?.goal ?? {};
 /** A new run of a story challenge encounter (kept in state.scene.challenge). */
 /** The change to every step's difficulty from a challenge's "difficultyByStat" (0 without one). */
 export function statDifficulty(db, state, enc) {
+  return byStat(db, state, enc) + dungeonDifficulty(db, state);
+}
+
+/** The Endless Dungeon: every check is 1 harder per floor below the first (DUNGEON_CHECK_PER_FLOOR). */
+export const DUNGEON_CHECK_PER_FLOOR = 1;
+export function dungeonDifficulty(db, state) {
+  if (!db || !state || !inDungeon(db, state)) return 0;
+  return Math.max(0, (Number(state.dungeon?.floor ?? 1) - 1) * DUNGEON_CHECK_PER_FLOOR);
+}
+
+function byStat(db, state, enc) {
   const d = enc?.difficultyByStat;
   if (!d || !db || !state) return 0;
   const v = statValue(db, state, d.faction, d.stat);

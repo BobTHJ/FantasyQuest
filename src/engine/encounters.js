@@ -78,7 +78,7 @@ export const encounterTypes = {
     ],
     start(ctx, enc) {
       const eased = statDifficulty(ctx.db, ctx.state, enc);
-      const note = eased ? ` (${enc.difficultyByStat?.text ?? (eased < 0 ? 'Every step is easier' : 'Every step is harder')}: ${eased > 0 ? '+' : '−'}${Math.abs(eased)} on every check.)` : '';
+      const note = eased ? ` (${enc.difficultyByStat?.text ?? (ctx.state.dungeon && !enc.difficultyByStat ? `Floor ${ctx.state.dungeon.floor} of the dungeon` : eased < 0 ? 'Every step is easier' : 'Every step is harder')}: ${eased > 0 ? '+' : '−'}${Math.abs(eased)} on every check.)` : '';
       return {
         text: (enc.text ?? `${enc.name ?? 'A challenge'} begins.`) + note,
         icon: enc.icon ? null : { kind: 'encounters', id: enc.id },

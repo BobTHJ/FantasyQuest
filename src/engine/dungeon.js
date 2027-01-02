@@ -12,6 +12,8 @@
 // Records (state.records, see the "record" effect/condition) keep the party's best:
 //   dungeon_depth       the deepest floor reached
 //   dungeon_checkpoint  the floor later runs may start from (1 until a guardian falls)
+//   dungeon_floor_<location>  1 once the way down has been taken from a floor of that kind
+//   dungeon_boss_<location>   guardians of that floor beaten (its guardian encounter's onVictory)
 //
 // Effects: dungeonStart { "from": "start" | "checkpoint" }, dungeonStairs, dungeonDescend, dungeonCheckpoint, dungeonLeave { "to" }.
 // Conditions: inDungeon, dungeonFloor { min?, max?, every?, notEvery? }, dungeonStairs { "found": true|false }.
@@ -64,6 +66,7 @@ export function foundStairs(ctx) {
 export function descend(ctx) {
   const { state } = ctx;
   if (!state.dungeon) return;
+  record(state, `dungeon_floor_${state.location}`, 1, 'max'); // a floor of this kind done (the "Every Floor a Stranger" achievement)
   const floor = state.dungeon.floor + 1;
   const tickets = descentTickets(floor);
   state.inventory.prize_ticket = (state.inventory.prize_ticket ?? 0) + tickets;
