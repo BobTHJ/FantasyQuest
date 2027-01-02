@@ -3667,7 +3667,7 @@ function skillButtons(game, only = null) {
       rows.set(`r:${o.skill}`, r);
     }
   }
-  return [...rows.values()].map((r) => {
+  return [...rows.values()].flatMap((r) => {
     if (r.who.length <= 1) {
       const o = r.odds?.get(r.who[0]);
       const first = r.opt.get(r.who[0]) ?? [...r.opt.values()][0];
@@ -3675,10 +3675,14 @@ function skillButtons(game, only = null) {
       if (r.who.length) b.title = `${r.who[0].name} does it (${tuPhrase(first, r.who[0].name)})${o != null ? `. Spot level ${r.spot}: each find roll succeeds ${pct(o)} of the time.` : ''}`;
       return b;
     }
-    // Several can: a button per character.
-    return el('span', { class: 'skill-choice' },
-      btn(r.skill, r.label, null, 'Pick who does it →', () => {}),
-      r.who.map((pc) => el('button', { class: `small${r.opt.get(pc)?.free ? ' free-use' : ''}`, title: `${pc.name} does it (${tuPhrase(r.opt.get(pc), pc.name)})${r.odds?.has(pc) ? (r.opt.get(pc)?.lock ? `. Lock level ${r.spot}: ${pct(r.odds.get(pc))} to open it.` : `. Spot level ${r.spot}: ${pct(r.odds.get(pc))} a find roll.`) : ''}`, onclick: () => act(() => r.run(pc)) }, `${r.odds?.has(pc) ? `${pc.name} ${pct(r.odds.get(pc))}` : pc.name}${r.opt.get(pc)?.free ? ' 🎁' : ''}`)));
+    // Several can: one full button each (skill, who, their odds, their cost).
+    return r.who.map((pc) => {
+      const o = r.opt.get(pc);
+      const odds = r.odds?.get(pc);
+      const b = btn(r.skill, `${r.label} · ${pc.name}${odds != null ? ` · ${pct(odds)}` : ''}`, o, null, () => act(() => r.run(pc)));
+      b.title = `${pc.name} does it (${tuPhrase(o, pc.name)})${odds != null ? (o?.lock ? `. Lock level ${r.spot}: ${pct(odds)} to open it.` : `. Spot level ${r.spot}: each find roll succeeds ${pct(odds)} of the time.`) : ''}`;
+      return b;
+    });
   });
 }
 
