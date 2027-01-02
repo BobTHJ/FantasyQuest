@@ -20,6 +20,9 @@
 // ARCANA = the magical part of the score (magic damage/resistances, MP, INT, spell cards, magical procs) in load levels.
 //   A character's limit is ½ × (CHA + WIS), rounded down, + their level (+1 per Arcane Mastery level).
 // Equipping something that would put a character over either limit is refused (gear.js).
+// BONUSES DON'T WEIGH: level, encumbrance and arcana come from the plain base item. A piece's gear modifiers, socketed
+//   gems, a crafted variant's optional components and a masterwork are bonuses on top (the sought-after versions of
+//   basic gear), so they never raise them (baseGear).
 
 import { DAMAGE_TYPES } from './combat/damageTypes.js';
 import { RARITIES } from './rarity.js';
@@ -132,8 +135,17 @@ function scoreProc(proc) {
  * Everything about a gear item's level: { score, magicScore, level, encumbrance, arcana, material }.
  * Works on base items and on gear pieces (with their modifiers, gems and masterwork already in their stats).
  */
-export function gearStats(db, item) {
-  if (item?.type !== 'gear') return null;
+/** The plain item a piece or crafted variant was made from: no modifiers, gems, optional components or masterwork. */
+export function baseGear(db, item) {
+  let root = item;
+  if (root?._baseId && db.items?.[root._baseId]) root = db.items[root._baseId]; // a gear piece → its item
+  for (let i = 0; i < 5 && root?.crafted?.base && db.items?.[root.crafted.base]; i++) root = db.items[root.crafted.base]; // a crafted variant → its base
+  return root?.type === 'gear' ? root : item;
+}
+
+export function gearStats(db, gear) {
+  if (gear?.type !== 'gear') return null;
+  const item = baseGear(db, gear);
   const mat = materialOf(item);
   const s = scoreBonuses(item.bonuses);
   let other = s.other, defense = s.defense, magic = s.magic;

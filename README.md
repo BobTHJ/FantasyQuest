@@ -2896,8 +2896,9 @@ Every piece of gear has a **level**, worked out from what it gives (`src/engine/
 (chance × what they do), cards, stances and granted buffs add points. Level = points ÷ (3 × rarity factor), rounded up. The
 rarity factor is triangular: Common 1, Uncommon 2, Rare 3, Epic 6, Legendary 10, Mythical 15 (`RARITY_FACTORS`), so a level 1
 Uncommon piece gives twice what a level 1 Common one does, and a level 1 Legendary ten times. Starting gear is about level 1–10; mid-to-late game gear should reach 100–300. Level is
-information only: it's shown on the gear and sets its encumbrance, with no level needed to equip it. Gear modifiers, gems
-and masterwork raise a piece's level.
+information only: it's shown on the gear and sets its encumbrance, with no level needed to equip it. **Bonuses don't weigh:**
+level, encumbrance and arcana always come from the plain base item (`baseGear`), so a piece's gear modifiers, socketed gems,
+a crafted variant's optional components and a masterwork never raise them; they're the sought-after versions of basic gear.
 
 **Zone gear** sits at about a quarter of the zone's level: round(zone level ÷ 4), at least 1. Greenwood and Isaborne gear is
 level 1, Kedric and Saltreach 2, the Elderwild 3, Boar's Teeth, Hellscar and the Steppe 4, the Underdeep 5. Global tables

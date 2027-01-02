@@ -168,7 +168,7 @@ export function registerPiece(db, state, id) {
   const piece = state.gear?.[id];
   const base = db.items?.[piece?.base];
   if (!piece || !base) return;
-  const def = { ...base, id, _file: '(gear piece)', _crafted: true, _piece: true };
+  const def = { ...base, id, _baseId: piece.base, _file: '(gear piece)', _crafted: true, _piece: true };
   delete def._changed;
   def.sockets = piece.sockets.map((s) => s.color);
   const name = modifiedName(db, base.name ?? piece.base, piece.mods);

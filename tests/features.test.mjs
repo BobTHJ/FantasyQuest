@@ -355,4 +355,18 @@ for (const f of ['radiant_order', 'azure_conclave', 'gilded_chamber']) {
   pat.optional = saved;
 }
 
+// ---- Bonuses don't weigh: modifiers, gems, optional components and masterworks keep the base item's level, encumbrance and arcana ----
+{
+  const S = await import(new URL('../src/engine/skills.js', import.meta.url));
+  const GL = await import(new URL('../src/engine/gearLevel.js', import.meta.url));
+  const GI = await import(new URL('../src/engine/gearInstances.js', import.meta.url));
+  const st = mk().state; const base = 'rift_iron_blade';
+  const v = S.craftedVariant(db, st, base, [{ item: 'raw_meat', name: 'Heavy', bonuses: { hp: 20, mp: 20, spellPower: 5 } }], true, db.items.pattern_rift_iron_blade.pattern);
+  const p = GI.createPiece(db, st, v, () => 0.1, { mods: ['flaming', 'of_the_magi'] });
+  const gem = Object.values(db.items).find((i) => i.gem?.bonuses?.mp || i.gem?.bonuses?.attributes);
+  if (gem) { st.gear[p].sockets[0] = { color: 'white', gem: gem.id }; GI.registerPiece(db, st, p); }
+  const [a, b, c] = [base, v, p].map((id) => GL.gearStats(db, db.items[id]));
+  ok(['level', 'encumbrance', 'arcana'].every((k) => a[k] === b[k] && a[k] === c[k]), `a masterwork variant with extras, modifiers and a gem keeps level ${a.level}, encumbrance ${a.encumbrance}, arcana ${a.arcana}`);
+}
+
 done();
