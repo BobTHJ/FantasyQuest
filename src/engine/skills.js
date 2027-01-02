@@ -34,7 +34,10 @@
 //                "optional":   [{ "item": "honeycomb", "count": 1, "name": "Honeyed", "charges": 1, "bonuses": { … } },
 //                               { "item": "fine_whetstone", "count": 1, "success": 0.1, "loss": -0.02 },  (odds only)
 //                               { "item": "geode_shell", "count": 1, "name": "Geode-Set", "sockets": 1 },  (gear: +1 gem socket)
-//                               { "item": "quickpowder", "count": 1, "name": "Quick", "useCost": -1 }],  (battle items: −1 AP to use, at least 1)
+//                               { "item": "quickpowder", "count": 1, "name": "Quick", "useCost": -1 },  (battle items: −1 AP to use, at least 1)
+//                               { "item": "glowcap", "count": 2, "name": "Strong", "potency": 0.25 }],  (potions: heal / restore MP 25% more)
+//                Bonuses can be anything gear gives: skills ({ "skills": { "fishing": 1 } } on a tool), Light (lightFloor,
+//                lightSave on a lamp), spellPower, threat, initiative…
 //                "successChance": 0.7, "masterwork": { "bonuses": { … }, "charges": 1 } }
 //   ONE ROLL, four outcomes (craftOdds). At the pattern's level, with the default "successChance" 0.7:
 //     5% fail and LOSE the components · 25% fail and KEEP them · 69% success · 1% masterwork (part of the 70% success)
@@ -448,7 +451,7 @@ export function patternsFor(db, state, skillId, pc = null) {
 /** Odds keys that perks, worn gear and optional components can add to (craftOdds, plus "extra"). */
 export const ODDS_KEYS = ['success', 'masterwork', 'loss', 'extra'];
 /** Does an optional component change the item made (a variant), or only the odds? */
-export const changesResult = (o) => Boolean(o?.name || o?.bonuses || o?.charges || o?.modifier || o?.sockets || o?.useCost);
+export const changesResult = (o) => Boolean(o?.name || o?.bonuses || o?.charges || o?.modifier || o?.sockets || o?.useCost || o?.potency);
 
 /** Crafting perks for a skill: class perks (Potionmaker…), buffs (Forge-Kindled…) and worn gear, each
  *  "craft": { "<skill>" or "all": { success, masterwork, loss, extra } }, added together. */
@@ -553,10 +556,9 @@ const nextRarity = (r) => RARITY_ORDER[Math.min(RARITY_ORDER.length - 1, RARITY_
 export function mergeBonuses(a = {}, b = {}) {
   const out = { ...(a ?? {}) };
   for (const [k, v] of Object.entries(b ?? {})) {
-    if (k === 'attributes') {
-      out.attributes = { ...(out.attributes ?? {}) };
-      for (const [ak, av] of Object.entries(v ?? {})) out.attributes[ak] = Number(out.attributes[ak] ?? 0) + Number(av);
-    } else out[k] = Number(out[k] ?? 0) + Number(v);
+    if (v && typeof v === 'object' && !Array.isArray(v)) out[k] = mergeBonuses(out[k] && typeof out[k] === 'object' ? out[k] : {}, v); // attributes, skills, damageTypes.fire…
+    else if (typeof v === 'number' || typeof out[k] === 'number') out[k] = Number(out[k] ?? 0) + Number(v ?? 0);
+    else out[k] = v;
   }
   return out;
 }
@@ -605,11 +607,13 @@ export function craftedVariant(db, state, baseId, extras, masterwork, pattern) {
   const parts = [];
   let extraSockets = Number(base.extraSockets ?? 0);
   let useCost = base.use ? Number(base.use.cost ?? USE_COST) : null;
+  let potency = 0;
   for (const o of extras) {
     if (o.bonuses) bonuses = mergeBonuses(bonuses, o.bonuses);
     if (o.charges) charges += Number(o.charges);
     if (o.sockets) extraSockets += Number(o.sockets); // gear: more gem sockets on each piece made (gearInstances.js)
     if (o.useCost && useCost != null) useCost = Math.max(1, useCost + Number(o.useCost)); // battle items: fewer AP to use
+    if (o.potency) potency += Number(o.potency); // potions: heal / restore MP this share more
     if (o.name) parts.push(o.name);
   }
   let rarity = base.rarity ?? 'common';
@@ -631,7 +635,12 @@ export function craftedVariant(db, state, baseId, extras, masterwork, pattern) {
       + extras.reduce((s, o) => s + Number(db.items?.[o.item]?.value ?? 0) * Number(o.count ?? 1), 0)),
     crafted: { base: baseId, extras: extras.map((o) => o.item), masterwork: Boolean(masterwork) },
     ...(extraSockets ? { extraSockets } : {}),
-    ...(base.use && useCost !== Number(base.use.cost ?? USE_COST) ? { use: { ...base.use, cost: useCost } } : {}),
+    ...(base.use && (useCost !== Number(base.use.cost ?? USE_COST) || potency) ? { use: {
+      ...base.use,
+      ...(useCost !== Number(base.use.cost ?? USE_COST) ? { cost: useCost } : {}),
+      ...(potency ? { effects: (base.use.effects ?? []).map((e) => (['heal', 'restoreMp'].includes(e?.type) && e.amount != null
+        ? { ...e, amount: Array.isArray(e.amount) ? e.amount.map((n) => Math.ceil(Number(n) * (1 + potency))) : Math.ceil(Number(e.amount) * (1 + potency)) } : e)) } : {}),
+    } } : {}),
   };
   if (kind === 'gear') def = masterworkStats(def); // after the optional components, so they're improved too
   if (kind === 'gem') def.gem = masterworkGem(def.gem);
@@ -647,6 +656,20 @@ export function craftedVariant(db, state, baseId, extras, masterwork, pattern) {
 export function masterworkOf(db, state, baseId) {
   const pattern = Object.values(db.items ?? {}).find((i) => i?.type === 'pattern' && i.pattern?.result === baseId)?.pattern ?? {};
   return craftedVariant(db, state, baseId, [], true, pattern);
+}
+
+/** Older saves: crafted variants whose optional bonuses were merged badly (a resistance or skill bonus came out empty) are rebuilt from their pattern. */
+export function repairCrafted(db, state) {
+  const broken = (o) => o && typeof o === 'object' && Object.values(o).some((v) => v === null || broken(v));
+  for (const [id, def] of Object.entries(state.craftedItems ?? {})) {
+    if (!broken(def.bonuses) || !def.crafted?.base || !db.items[def.crafted.base]) continue;
+    const pattern = Object.values(db.items).find((i) => i?.type === 'pattern' && i.pattern?.result === def.crafted.base)?.pattern;
+    if (!pattern) continue;
+    const extras = (pattern.optional ?? []).filter((o) => (def.crafted.extras ?? []).includes(o.item));
+    delete state.craftedItems[id];
+    delete db.items[id];
+    craftedVariant(db, state, def.crafted.base, extras, def.crafted.masterwork, pattern);
+  }
 }
 
 export function registerCrafted(db, items = {}) {

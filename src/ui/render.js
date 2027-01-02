@@ -3913,6 +3913,7 @@ function optionalEffect(db, o) {
   if (mod) parts.unshift(`${mod.icon ?? ''} ${mod.name}: ${mod.description ?? ''}`.trim());
   if (o.sockets) parts.push(`+${o.sockets} gem socket${o.sockets === 1 ? '' : 's'}`);
   if (o.useCost) parts.push(`${o.useCost} AP to use`);
+  if (o.potency) parts.push(`+${Math.round(o.potency * 100)}% healing / MP`);
   const pct = (x) => `${x > 0 ? '+' : '−'}${Math.round(Math.abs(x) * 1000) / 10}%`;
   if (o.success) parts.push(`${pct(o.success)} success`);
   if (o.masterwork) parts.push(`${pct(o.masterwork)} masterwork`);

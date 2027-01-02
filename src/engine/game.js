@@ -42,7 +42,7 @@ import { isHostile, RANK_VALUES } from './reputation.js';
 import { checkRaceUnlocks, choosableRaces } from './raceUnlocks.js';
 import { buyItem, junkSales, mainCurrency, sellAllJunk, sellItem, shopInfo } from './shop.js';
 import { gemsForSocket, insertGem, normalizeGear, pieceOf, registerAllPieces, removeGem, repairInfo, repairPiece } from './gearInstances.js';
-import { craft as craftItem, craftInfo, learnBlocker, learnRecipe, gather, gatheringOptions, gatherRemains, knownSkills, patternsFor, registerCrafted, remainsOptions, skillLevel, skillUseInfo, useSkill as runSkill } from './skills.js';
+import { craft as craftItem, craftInfo, learnBlocker, learnRecipe, gather, gatheringOptions, gatherRemains, knownSkills, patternsFor, registerCrafted, repairCrafted, remainsOptions, skillLevel, skillUseInfo, useSkill as runSkill } from './skills.js';
 import { encounterTypes } from './encounters.js';
 import { random, weightedPick } from './rng.js';
 import { deleteCharacter, isDiscovered, listCharacters, newCharacterSlot, newState, save, selectCharacter } from './state.js';
@@ -1665,6 +1665,7 @@ export function createGame(db, initialState, { onChange } = {}) {
     delete state.party.tuUpdatedAt;
     state.player.skills ??= {};
     registerCrafted(db, state.craftedItems); // crafted item variants (masterworks, optional components)
+    repairCrafted(db, state);                // …rebuilt if an older version merged their bonuses badly
     registerCraftedModifiers(db, state.craftedModifiers); // masterwork enchantments ("Flaming+")
     state.gear ??= {};
     registerAllPieces(db, state);            // unique gear pieces (sockets, gems, taint, broken)

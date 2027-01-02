@@ -320,6 +320,13 @@ for (const f of ['radiant_order', 'azure_conclave', 'gilded_chamber']) {
   const q = S.craftedVariant(db, mk().state, potion.id, [{ item: 'herb', name: 'Quick', useCost: -2 }], false, {});
   ok(db.items[q].use.cost === (potion.use.cost ?? 5) - 2 && db.items[q].name.startsWith('Quick'), `an optional with "useCost" lowers the AP to use it (${potion.use.cost ?? 5} → ${db.items[q].use.cost})`);
   ok(blade.extraSockets === undefined, 'the base item is unchanged');
+  const heal = Object.values(db.items).find((i) => i.use?.effects?.some((e) => e.type === 'heal' && Array.isArray(e.amount)));
+  const h0 = heal.use.effects.find((e) => e.type === 'heal').amount;
+  const sv = S.craftedVariant(db, mk().state, heal.id, [{ item: 'herb', name: 'Strong', potency: 0.5 }], false, {});
+  const h1 = db.items[sv].use.effects.find((e) => e.type === 'heal').amount;
+  ok(h1[0] === Math.ceil(h0[0] * 1.5) && h1[1] === Math.ceil(h0[1] * 1.5), `an optional with "potency" heals more (${h0} → ${h1})`);
+  const S2 = S.mergeBonuses({ damageTypes: { fire: { resistance: 0.1 } } }, { damageTypes: { fire: { resistance: 0.05 } }, skills: { fishing: 1 } });
+  ok(Math.abs(S2.damageTypes.fire.resistance - 0.15) < 1e-9 && S2.skills.fishing === 1, 'optional bonuses merge resistances and skills (not lost)');
 }
 
 done();
