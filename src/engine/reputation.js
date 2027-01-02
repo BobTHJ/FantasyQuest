@@ -1,4 +1,5 @@
-// Reputation: the party's standing with each faction, from -10000 to +10000.
+// Reputation: the party's standing with each faction, from -10000 to +11000 (Champion starts at 10000; the last 1000
+// are a cushion, so a small loss doesn't drop a Champion a rank).
 //
 // Factions are content (content/factions/*.json):
 //   { "id": "greenwood_village", "name": "Greenwood Village", "icon": "🏘️", "description": "…", "startingReputation": 0 }
@@ -19,7 +20,7 @@ import { discover, label } from './effects.js';
 import { diplomacyFactor } from './partySkills.js';
 
 export const REP_MIN = -10000;
-export const REP_MAX = 10000;
+export const REP_MAX = 11000; // Champion (10000) plus a 1000-point cushion
 
 // Ranks from the top down. A value has the first rank whose test it passes. Negative ranks start at their
 // threshold and go down (-3000 or lower = Hated); positive ranks start at theirs and go up (1000 or higher = Friendly).

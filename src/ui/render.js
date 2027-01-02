@@ -3291,6 +3291,7 @@ function repBar(db, state, factionId) {
       el('b', { style: `color: ${p.rank.color}` }, p.rank.label),
       el('span', { class: 'muted' }, ` · ${value > 0 ? '+' : value < 0 ? '−' : ''}${fmt(Math.abs(value))}`),
       p.next && el('span', { class: 'muted small-text' }, ` — ${fmt(p.to - value)} to ${p.next.label}`),
+      !p.next && value >= p.rank.min && p.rank.min > 0 && el('span', { class: 'muted small-text', title: 'Reputation past Champion: losses come out of this before the rank drops.' }, ` — cushion ${fmt(value - p.rank.min)} / ${fmt(p.to - p.rank.min)}`),
       value <= -3000 && el('span', { class: 'rep-hostile' }, ' ⚔ hostile')),
     el('div', { class: 'meter rep-meter' }, el('div', { class: 'fill', style: `width: ${Math.round(Math.max(0, Math.min(1, p.share)) * 100)}%; background: ${p.rank.color}` })));
 }

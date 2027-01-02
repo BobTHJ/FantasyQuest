@@ -3880,14 +3880,14 @@ closed, and searching opens every zone with a match. On phones each faction card
 
 
 Factions are content (`content/factions/`, **Content → Factions**): name, icon, description and `startingReputation`
-(default 0). The party has one reputation value per faction, from **−10000 to +10000**:
+(default 0). The party has one reputation value per faction, from **−10000 to +11000**:
 
 | Value | Rank | | Value | Rank |
 |---|---|---|---|---|
 | −10000 | Arch-nemesis | | 1000+ | Friendly |
 | −5000 or lower | Enemy | | 3000+ | Honored |
 | −3000 or lower | **Hated**: members attack | | 5000+ | Close Ally |
-| −1000 or lower | Disliked | | 10000 | Champion |
+| −1000 or lower | Disliked | | 10000–11000 | Champion (the 1000 past 10000 are a cushion: a small loss doesn't drop the rank; the bar shows it) |
 | −999 … 999 | Neutral | | | |
 
 - **Belonging:** NPCs (and monsters) can have `"faction"`. If the party is **Hated or worse** with an NPC's faction, talking to

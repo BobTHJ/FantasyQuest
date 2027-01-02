@@ -18,7 +18,7 @@ export function newState(db, choices = {}) {
     companions: {},        // companion PCs the party has (in the party or at Home), see party.js
     pets: {},              // the party's pets, see party.js
     battle: null,          // the fight in progress, or null
-    reputation: {},   // faction id -> -10000…10000 (see reputation.js)
+    reputation: {},   // faction id -> -10000…11000 (see reputation.js)
     quests: {},
     shops: {},        // npc id -> { item id: number bought } (limited shop stock, see shop.js)       // quest id -> { status: 'active' | 'done', progress, times } (see quests.js)
     flags: {},        // story switches: { met_elder: true }
