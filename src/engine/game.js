@@ -1528,6 +1528,7 @@ export function createGame(db, initialState, { onChange } = {}) {
     if (!pc) return api;
     const view = Object.create(api, { pc: { value: pc, enumerable: true } });
     Object.assign(view, {
+      characterView: true, // a character's own screen (the root API's pc is the leader, so it can't tell)
       pcKey: keyOf(state, pc),
       featInfo: () => api.featInfo(pc),
       lightStar: (id) => api.lightStar(id, pc),

@@ -3641,8 +3641,8 @@ function skillButtons(game, only = null) {
     b.querySelector('.icon')?.classList.add('half');
     return b;
   };
-  // On a character's own page: that character does it.
-  if (game.pc) return [
+  // On a character's own page: that character does it. (Not `game.pc`: the main screen's API has one too, the leader.)
+  if (game.characterView) return [
     ...game.gatheringOptions().filter((o) => !only || o.skill === only).map((o) => { const b = btn(o.skill, `${o.point.label ?? skillName(db, o.skill)} · ${pct(o.odds)}`, o, o.reason, () => act(() => game.gather(o.key))); if (!o.reason) b.title = oddsTip(o); return b; }),
     ...game.remainsOptions().filter((o) => !only || o.skill === only).map((o) => btn(o.skill, `${skillName(db, o.skill)} (${o.count})`, o, o.reason, () => act(() => game.gatherRemains(o.skill)))),
   ];

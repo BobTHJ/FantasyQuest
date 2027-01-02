@@ -2578,7 +2578,7 @@ Skills are content (`content/skills/`, **Content → Skills**). They're used **o
 | Type | How it works |
 |---|---|
 | **Gathering** (Archaeology, Fishing, Foraging, Herbalism, Ley Draining, Lumberjacking, Mining) | Locations and story encounters can be **gathering points**: `"gathering": [{ "skill": "foraging", "table": "forest_forage" }]`. A button (🌿 Foraging · 1 TU) shows when a character knows the skill. Each use rolls the loot table. |
-| **Combat gathering** (Butchering, Skinning, Essence Collecting) | After winning a battle, buttons appear for skills that fit what was killed (🔪 Skinning (2) = 2 bodies), until the next Explore, travel or encounter. Each skill can be used once per battle. |
+| **Combat gathering** (Butchering, Skinning, Essence Collecting) | After winning a battle, buttons appear for skills that fit what was killed (🔪 Skinning (2) = 2 bodies), until the next Explore, travel or encounter. Each skill can be used once per battle, by anyone in the party who knows it: the button names who ("· Fenwick"), or asks when several can. |
 | **Crafting** (Alchemy, Blacksmithing, Carpentry, Cooking, Jewelcrafting, Leatherworking, Tailoring) | Made from **recipes** a PC has learned (pattern items, item type **Patterns**: 📖 Learn from the pack uses one up), on the skill's crafting page. |
 | **Other** (e.g. **Call of the Wild**, **Resurrection**) | Used from the Skills tab: `"use": { "mp": 0, "chance": 0.5, "chancePerLevel": 0.1, "effects": [...] }`. |
 | **Passive** (e.g. **Leadership**) | Always on; nothing to use. Leadership: the first character is free, plus one per Leadership level; beyond that everyone is Disorganized. |
@@ -4245,7 +4245,7 @@ Bosses are hard to reach, and every one can be fought again, whether you win or 
 | **The Briar Queen** (L5 fae) | Faeday at the Mushroom Ring, offering a Dryad Blossom and 3 Dream Essence | Any Faeday, with a new offering |
 | **Grimbark** (L5 treant) | Fell 25 loads of old-growth timber at the Woodcutters' Camp (record `old_growth_felled`); Ashgrove warns you at 20 | Losing leaves **Grimbark's Trail** at the camp. Winning resets the count, so another 25 loads wakes him again |
 | **Old Gnasher** (L4 pike) | Cast a **Glowing Lure** (carpentry pattern) at the village pond with Fishing 4+, win the haul challenge, then fight | Every lure is another try; the Jawbone trophy comes with the first catch |
-| **The Bone Shepherd** (L6 undead) | **The Oldest Graves** at the Woodland Cemetery, after the Body Road, a Bone Circle or delivery-list clue, and 5+ necromancer clues; Soldays only | Every Solday; the first win gives +2 clues and a Hollow Crown lead |
+| **The Bone Shepherd** (L6 undead) | **The Oldest Graves** at the Woodland Cemetery, after the Body Road, a Bone Circle or delivery-list clue, and 5+ necromancer clues; Soldays only | Once each Solday (`notDoneToday` / `markToday` key `bone_shepherd`); the first win gives +2 clues and a Hollow Crown lead |
 | **Fezzin Crispblade** (L5 duelist) | Random encounter in Thornfang's Cave once you've met the captain | Once a day; you can turn him down |
 
 Engine hooks added for them:
