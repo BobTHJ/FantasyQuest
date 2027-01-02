@@ -207,13 +207,24 @@ const daysText = (n) => (n <= 1 ? 'within the day' : `in about ${Math.round(n)} 
  */
 export function eventNotices(db, state, zones, { now = Date.now(), horizonDays = 45 } = {}) {
   const lines = [];
+  // "noticeGroup": events that take turns (the Primal Reach's tides) post as one: the one running now, and only the
+  // next one coming ("next: …"), not every one of them.
+  const groups = {};
+  const coming = (ev, when, text) => {
+    if (!ev.noticeGroup) { lines.push(text); return; }
+    const g = (groups[ev.noticeGroup] ??= { now: false, next: null });
+    if (!g.next || when < g.next.when) g.next = { when, ev, text };
+  };
   for (const ev of Object.values(db.events ?? {})) {
     if (ev.secret || !(ev.zones ?? []).some((z) => zones.includes(z))) continue;
+    // "noticeConditions": the board only posts it for parties that pass them (a zone they haven't unlocked yet stays quiet)
+    if (ev.noticeConditions?.length && !passes(db, state, ev.noticeConditions)) continue;
     const where = whereText(db, ev, zones);
     if (eventActive(db, state, ev.id, now)) {
       const r = recOf(state, ev.id);
       const left = r?.end != null ? (r.end - now) / GAME_DAY_MS : null;
       lines.push(`📌 ${ev.icon ?? '🎉'} NOW: ${ev.name} (${where})${left != null ? `, ending ${daysText(left)}` : ''}.${ev.notice ? ` ${ev.notice}` : ''}`);
+      if (ev.noticeGroup) { (groups[ev.noticeGroup] ??= { now: false, next: null }).now = lines.length - 1; }
       continue;
     }
     if (eventRunning(db, state, ev.id, now)) continue; // happening, but not for this party
@@ -224,7 +235,7 @@ export function eventNotices(db, state, zones, { now = Date.now(), horizonDays =
         const w = scheduleWindow(t, ev.id, now);
         const when = (w.start - now) / GAME_DAY_MS;
         if (w.running || when > horizonDays) continue;
-        lines.push(`📌 ${ev.icon ?? '🎉'} COMING: ${ev.name} (${where}), expected ${daysText(Math.max(1, Math.floor(when)))}.${ev.notice ? ` ${ev.notice}` : ''}`);
+        coming(ev, when, `📌 ${ev.icon ?? '🎉'} COMING: ${ev.name} (${where}), expected ${daysText(Math.max(1, Math.floor(when)))}.${ev.notice ? ` ${ev.notice}` : ''}`);
         break;
       }
       if (t.type !== 'season') continue;
@@ -232,9 +243,14 @@ export function eventNotices(db, state, zones, { now = Date.now(), horizonDays =
       for (let d = 1; d <= horizonDays; d++) { const x = now + d * GAME_DAY_MS; if (inMonths(t, x) && !inMonths(t, x - GAME_DAY_MS)) { at = x; break; } }
       if (at == null) continue;
       const when = Math.max(1, Math.floor((at - now) / GAME_DAY_MS));
-      lines.push(`📌 ${ev.icon ?? '🎉'} COMING: ${ev.name} (${where}), expected ${daysText(when)}${t.weather ? ', when the weather turns' : ''}.${ev.notice ? ` ${ev.notice}` : ''}`);
+      coming(ev, when, `📌 ${ev.icon ?? '🎉'} COMING: ${ev.name} (${where}), expected ${daysText(when)}${t.weather ? ', when the weather turns' : ''}.${ev.notice ? ` ${ev.notice}` : ''}`);
       break;
     }
+  }
+  for (const g of Object.values(groups)) {
+    if (!g.next) continue;
+    if (g.now === false) lines.push(g.next.text);
+    else lines[g.now] += ` Next: ${g.next.ev.name}, expected ${daysText(Math.max(1, Math.floor(g.next.when)))}.`;
   }
   return lines;
 }

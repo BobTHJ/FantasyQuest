@@ -1,5 +1,5 @@
 // The Primal Reach: places, encounters, the way in, the Tides.
-import { db, ok, done, at2, ctxOf } from './lib.mjs';
+import { db, ok, done, at2, ctxOf, mk } from './lib.mjs';
 const T = await import('../src/engine/travel.js');
 const EV = await import('../src/engine/events.js');
 const { GAME_DAY_MS, CALENDAR_EPOCH } = await import('../src/engine/calendar.js');
@@ -51,4 +51,17 @@ ok(db.npcs.pr_orrun_emberhand.shop.items.every((i) => i.conditions?.[0]?.min >= 
   EV.tickEvents(ctx, fireDay);
   ok(EV.eventRunning(db, g.state, 'pr_tide_fire', fireDay), 'the Fire Tide comes round again after 35 days');
 }
+// ---- Notice boards: the Reach's events only once the way in is open; the tides as one line (now + next) ----
+{
+  const { eventNotices } = await import('../src/engine/events.js');
+  const st = mk(30).state; const zones = ['isaborne', 'primal_reach'];
+  const reach = (l) => /The Primal Reach/.test(l);
+  for (let d = 0; d < 60; d += 7) ok(!eventNotices(db, st, zones, { now: Date.UTC(2027, 0, 2) + d * 864e5 }).some(reach), `day ${d}: no Reach events posted before the way in is open`);
+  st.flags = { ...(st.flags ?? {}), reach_opened: true };
+  for (let d = 0; d < 60; d += 7) {
+    const tides = eventNotices(db, st, zones, { now: Date.UTC(2027, 0, 2) + d * 864e5 }).filter((l) => /Tide \(The Primal Reach/.test(l));
+    ok(tides.length <= 1, `day ${d}: the tides post as one line (${tides.length})`);
+  }
+}
+
 done();

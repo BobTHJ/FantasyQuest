@@ -2115,6 +2115,10 @@ District), open once the party has first bound all seven elements (`reach_opened
 
 **Three court chains** (7 quests each; first quest from the faction's Isaborne contact once `reach_opened` and Friendly;
 each step raises the other two factions' Suspicion):
+- **Notice boards:** the Reach's events (the Tides, the Confluence Storm, the Sevenfeast) have `"noticeConditions"`
+  (flag `reach_opened`), so a board next door (Isaborne's) only posts them once the party has opened the way in. The
+  Tides share a `"noticeGroup"`: the board posts the tide running now with "Next: …", or just the next one, not all
+  seven. Both fields work on any event (events.js `eventNotices`).
 - **The Ley Harvest** (Azure Conclave): Magister Selwyn Ash → *Through the Tear* (escort Surveyor Pell; opens the
   **Leyward Observatory** at the Breachhead, Magister Corvin Aldane) → *Reading the Lines* (3 ley readings, Breachhead
   and Emberdeep) → *Anchor the First Line* (hold an anchor in Emberdeep) → *Four Anchors* (Stormcrown, Skyshear,
