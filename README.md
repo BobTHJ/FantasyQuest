@@ -2647,6 +2647,15 @@ These rolls use the same level scaling as gathering.
   venom, fang, hide, feather, wealth, mind, cloth, metal, wood, herb): on gear it adds a modifier from that theme that fits
   the slot (Sunglass → Flaming on a blade), or else a named variant with a small bonus ("Scale-Backed", +3 HP); on
   consumables, +1 charge ("Salted"). Sell-only items a pattern now uses became crafting materials.
+- **Older zones (a sweep):** 38 of the core patterns (`items/skills.json`) got one optional each using the newer effects,
+  mostly from items that used to be sell-only (now crafting materials): potency (a Sunbloom Greater Healing Draught,
+  Glittering mana tonics), longer buffs (Slow-Cooked chowder, broth and feast with Hollowmere peat; Marrow-Steeped
+  Elixir of Strength…), one more made (peat-smoked herring, bog-cotton bandages, pottery-shard caltrops, acid flasks),
+  −1 AP (Pressurised Firebottle, Clockwork Smoke Bottle, Demon-Etched Rune of Fire), +1 socket (Signet-Set Silver Ring,
+  Bell-Iron Runed Greatsword…), a random enchantment (Frostsilver Blade with a bronze figurine, Archmage's Mantle, Signet
+  of the Mountain King), sturdier or taint-proof gear (Collar-Riveted Frostsilver Hauberk, Sealed Sigil of Warding…) and
+  tool, light and role bonuses (Old-Boot fishing rod +1 Fishing, Twilit and Candle-Lit lanterns, a Grey-Hearted focus,
+  a Goblin-Faced shield +1 threat, the Big-Boss Rallying Horn +2 initiative).
   An optional can instead (or as well) **help the odds**: `"success": 0.1` (+10%), `"masterwork"`, `"loss": -0.02` (less
   likely to lose the components), `"extra"`. One with only odds makes the plain item, no variant. It is used up with the
   rest, and the row shows its effect ("+10% success").
