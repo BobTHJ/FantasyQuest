@@ -2304,8 +2304,10 @@ families in `monsterFamilies/core.json` and tables in `mobTables/core.json`).
 1. **The Huntswarden's Dream:** Old Fenwick (`huntswarden_fenwick`, the Millwheel Inn, Derrick's Mill) sends the party to
    Tobin. Tobin's quest scene (`gw_v_tobin_hunt`, Greenwood Village, `"pacing": "immediate"`) turns it in.
 2. **Tracks Too Large** (Tobin): a 2-success story challenge in the Forest (`gw_hunt_tracks_ch`).
-3. **What the Stone Remembers** (Ezroth): a 3-success challenge at the Singing Stone (`gw_hunt_stone_ch`).
-4. **The Road Under the Leaves** (Ezroth): find the **Old Hunt Road** (`forest_path_old_hunt_road`), win the waystone vigil
+3. **Ask the Wizard** (`gw_hunt_ezroth`, from Tobin, turned in to Ezroth; no goals): carries the news to Ezroth, so the chain
+   never leaves the quest log. Not offered to saves that already took the next step.
+4. **What the Stone Remembers** (Ezroth): a 3-success challenge at the Singing Stone (`gw_hunt_stone_ch`).
+5. **The Road Under the Leaves** (Ezroth): find the **Old Hunt Road** (`forest_path_old_hunt_road`), win the waystone vigil
    (`ohr_waystone_vigil`, the Wild Hunt's outriders) and report to **Huntswarden Fenwick** at the **Huntsman's Lodge**. This
    sets `gw_hunt_unlocked`, which opens the expansion's encounters in the old areas; old Fenwick leaves the inn.
 

@@ -6,13 +6,17 @@ const wh = Object.values(db.quests).filter((q) => q.category === 'The Wild Hunt'
 // ---- The lead-in ----
 ok(placesOf('npcs', 'huntswarden_fenwick').includes('derricks_millwheel_inn'), 'the Wild Hunt starts from Huntswarden Fenwick in Derrick\'s Mill');
 ok(!JSON.stringify(wh.map((q) => q.conditions ?? [])).match(/"type":"(level|partyLevel|minLevel)"/), 'no Wild Hunt quest is gated on party level');
-for (const [a, b] of [['gw_hunt_dream', 'gw_hunt_tracks'], ['gw_hunt_tracks', 'gw_hunt_stone'], ['gw_hunt_stone', 'gw_hunt_road'], ['gw_bk_diggers', 'gw_bk_barrow_door'], ['gw_bk_barrow_door', 'gw_bk_halls'], ['gw_bk_halls', 'gw_bk_kingmound'], ['gw_ak_waystones', 'gw_ak_ride'], ['gw_ak_ride', 'gw_ak_king'], ['gw_ak_king', 'gw_ak_choice']])
+for (const [a, b] of [['gw_hunt_dream', 'gw_hunt_tracks'], ['gw_hunt_tracks', 'gw_hunt_ezroth'], ['gw_hunt_ezroth', 'gw_hunt_stone'], ['gw_hunt_stone', 'gw_hunt_road'], ['gw_bk_diggers', 'gw_bk_barrow_door'], ['gw_bk_barrow_door', 'gw_bk_halls'], ['gw_bk_halls', 'gw_bk_kingmound'], ['gw_ak_waystones', 'gw_ak_ride'], ['gw_ak_ride', 'gw_ak_king'], ['gw_ak_king', 'gw_ak_choice']])
   ok((db.quests[b].conditions ?? []).some((c) => c.type === 'quest' && c.quest === a && c.status === 'done'), `${db.quests[b].name} follows ${db.quests[a].name}`);
 { // the chain is offered in order: only the first link, then the next once it's done
   const g = at2('derricks_millwheel_inn');
   ok(Q.isAvailable(db, g.state, 'gw_hunt_dream') && !Q.isAvailable(db, g.state, 'gw_hunt_tracks'), 'only the first link is offered at the start');
   g.state.quests.gw_hunt_dream = { status: 'done', times: 1 };
   ok(Q.isAvailable(db, g.state, 'gw_hunt_tracks'), 'the next link is offered once the first is done');
+  g.state.quests.gw_hunt_tracks = { status: 'done', times: 1 };
+  ok(Q.isAvailable(db, g.state, 'gw_hunt_ezroth') && !Q.isAvailable(db, g.state, 'gw_hunt_stone'), 'Tobin sends the party to Ezroth with a quest');
+  g.state.quests.gw_hunt_stone = { status: 'active' };
+  ok(!Q.isAvailable(db, g.state, 'gw_hunt_ezroth'), "a save that already took the stone step isn't sent back to Ezroth");
 }
 
 // ---- Events ----
