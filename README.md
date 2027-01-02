@@ -2631,6 +2631,12 @@ These rolls use the same level scaling as gathering.
   `"craft": { "<skill>" or "all": { "success": 0.05, "masterwork": 0.02, "loss": -0.03, "extra": 0.25 } }`
   (`loss` = the lose-the-components chance; `extra` = one more from the same materials after a success).
 - **Optional components** are ticked on the pattern's row and add their `bonuses` and/or `charges` (e.g. a *Honeyed Healing Draught* with 2 charges).
+- **Coverage:** the zone patterns of the Saltreach, the Spice Road, Tidewrack, the Steppe, the Underdeep and the Primal Reach
+  have optional items on about 65% of them (1–3 each, from the zone's own materials and monster parts), added by a
+  content script (the Primal Reach generator runs it as part of its build). Each material has a theme (fire, frost, storm, light, dark,
+  venom, fang, hide, feather, wealth, mind, cloth, metal, wood, herb): on gear it adds a modifier from that theme that fits
+  the slot (Sunglass → Flaming on a blade), or else a named variant with a small bonus ("Scale-Backed", +3 HP); on
+  consumables, +1 charge ("Salted"). Sell-only items a pattern now uses became crafting materials.
   An optional can instead (or as well) **help the odds**: `"success": 0.1` (+10%), `"masterwork"`, `"loss": -0.02` (less
   likely to lose the components), `"extra"`. One with only odds makes the plain item, no variant. It is used up with the
   rest, and the row shows its effect ("+10% success").
