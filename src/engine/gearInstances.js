@@ -158,7 +158,8 @@ export function registerAllPieces(db, state) {
 
 /** Taint after gem reductions. */
 export function effectiveTaint(db, piece) {
-  const reduce = (piece.sockets ?? []).reduce((s, so) => s + Number(db.items?.[so.gem]?.gem?.taintReduction ?? 0), 0);
+  const reduce = (piece.sockets ?? []).reduce((s, so) => s + Number(db.items?.[so.gem]?.gem?.taintReduction ?? 0), 0)
+    + Number(db.items?.[piece.base]?.taintReduction ?? 0); // crafted with a taint-resisting optional component
   return Math.max(0, Number(piece.taint ?? 0) - reduce);
 }
 

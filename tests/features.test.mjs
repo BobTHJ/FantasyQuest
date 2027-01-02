@@ -327,6 +327,32 @@ for (const f of ['radiant_order', 'azure_conclave', 'gilded_chamber']) {
   ok(h1[0] === Math.ceil(h0[0] * 1.5) && h1[1] === Math.ceil(h0[1] * 1.5), `an optional with "potency" heals more (${h0} → ${h1})`);
   const S2 = S.mergeBonuses({ damageTypes: { fire: { resistance: 0.1 } } }, { damageTypes: { fire: { resistance: 0.05 } }, skills: { fishing: 1 } });
   ok(Math.abs(S2.damageTypes.fire.resistance - 0.15) < 1e-9 && S2.skills.fishing === 1, 'optional bonuses merge resistances and skills (not lost)');
+  // Longer buffs, sturdier gear, taint resistance
+  const meal = Object.values(db.items).find((i) => i.use?.effects?.some((e) => e.type === 'addBuff' && db.buffs[e.buff]?.duration?.type === 'time'));
+  const slow = S.craftedVariant(db, mk().state, meal.id, [{ item: 'bone_fragments', name: 'Slow-Cooked', buffDuration: 0.5 }], false, {});
+  ok(db.items[slow].use.effects.find((e) => e.type === 'addBuff').durationScale === 1.5, 'an optional with "buffDuration" stretches the buff (×1.5)');
+  const B = await import(new URL('../src/engine/buffs.js', import.meta.url));
+  const bid = meal.use.effects.find((e) => e.type === 'addBuff').buff; const mins = db.buffs[bid].duration.amount;
+  const l1 = []; B.addBuff(db, l1, bid, 1, { now: 0 }); const l2 = []; B.addBuff(db, l2, bid, 1, { now: 0, durationScale: 1.5 });
+  ok(l2[0].expiresAt === l1[0].expiresAt * 1.5, `the buff lasts 50% longer (${mins} → ${mins * 1.5} min)`);
+  const tough = S.craftedVariant(db, mk().state, 'rift_iron_blade', [{ item: 'raw_meat', name: 'Tempered', breakResist: 0.5, taintResist: 1 }], false, {});
+  ok(Math.abs(db.items[tough].breakChance - GI.BREAK_CHANCE * 0.5) < 1e-12 && db.items[tough].taintReduction === 1, 'an optional with "breakResist" / "taintResist" makes sturdier gear');
+  ok(GI.effectiveTaint(db, { base: tough, taint: 3, sockets: [] }) === 2, 'its own taint resistance lowers effective Taint');
+}
+// ---- Optional components at the bench: one more made, a random enchantment ----
+{
+  const S = await import(new URL('../src/engine/skills.js', import.meta.url));
+  const pid = 'pattern_rift_iron_blade'; const pat = db.items[pid].pattern;
+  const saved = pat.optional;
+  pat.optional = [{ item: 'herb', count: 1, extraCount: 1 }, { item: 'wolf_fang', count: 1, randomModifier: true }];
+  const g = mk(); const pc = g.state.player; pc.recipes = [pid]; pc.skills = { ...(pc.skills ?? {}), blacksmithing: 30 };
+  for (const c of [...pat.components, ...pat.optional]) g.state.inventory[c.item] = (g.state.inventory[c.item] ?? 0) + c.count;
+  const seq = [0.5, 0.3]; let n = 0;
+  g.withSave((ctx) => S.craft(ctx, pc, pid, [0, 1], () => seq[n++] ?? 0.5));
+  const made = Object.keys(g.state.gear ?? {}).filter((k) => k.startsWith('rift_iron_blade'));
+  ok(made.length === 2, `"extraCount" makes one more (${made.length} made)`);
+  ok(made.every((k) => g.state.gear[k].mods?.length === 1), `"randomModifier" enchants each piece (${made.map((k) => g.state.gear[k].mods).join(', ')})`);
+  pat.optional = saved;
 }
 
 done();

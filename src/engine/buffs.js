@@ -45,19 +45,19 @@ export const buffKind = (def) => (BUFF_KINDS[def?.kind] ? def.kind : 'neutral');
 export const stackLimitOf = (def) => Math.max(0, Math.floor(Number(def?.stackLimit ?? 1)));
 
 /** Start (or restart) an active buff's timer from its definition. */
-function startTimer(def, active, now) {
+function startTimer(def, active, now, scale = 1) {
   const d = def?.duration ?? { type: 'ongoing' };
   delete active.remaining;
   delete active.expiresAt;
-  if (d.type === 'rounds' || d.type === 'combats') active.remaining = Math.max(1, Math.floor(Number(d.amount ?? 1)));
-  else if (d.type === 'time') active.expiresAt = now + Math.max(0, Number(d.amount ?? 1)) * MINUTE;
+  if (d.type === 'rounds' || d.type === 'combats') active.remaining = Math.max(1, Math.floor(Number(d.amount ?? 1) * scale));
+  else if (d.type === 'time') active.expiresAt = now + Math.max(0, Number(d.amount ?? 1)) * scale * MINUTE;
 }
 
 /**
  * Add stacks of a buff to a creature's active list (mutates it).
  * Returns { stacks, added } — added is how many stacks were actually gained (0 if at the limit; the timer still restarts).
  */
-export function addBuff(db, list, buffId, stacks = 1, { now = Date.now(), source } = {}) {
+export function addBuff(db, list, buffId, stacks = 1, { now = Date.now(), source, durationScale = 1 } = {}) { // durationScale: a crafted item's longer buff
   const def = db.buffs?.[buffId];
   if (!def) return { stacks: 0, added: 0 };
   const limit = stackLimitOf(def);
@@ -68,7 +68,7 @@ export function addBuff(db, list, buffId, stacks = 1, { now = Date.now(), source
   }
   const before = active.stacks;
   active.stacks = limit === 0 ? before + stacks : Math.min(limit, before + stacks);
-  startTimer(def, active, now);
+  startTimer(def, active, now, Math.max(0.1, Number(durationScale) || 1));
   return { stacks: active.stacks, added: active.stacks - before };
 }
 

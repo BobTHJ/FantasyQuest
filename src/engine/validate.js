@@ -578,10 +578,17 @@ export function validate(db, { onRef = null } = {}) {
     }
     for (const o of p.optional ?? []) {
       for (const k of ['success', 'masterwork', 'loss', 'extra']) if (o?.[k] !== undefined && !(typeof o[k] === 'number' && Math.abs(o[k]) <= 1)) errors.push(`${at} › optional "${o.item}": "${k}" should be a number from −1 to 1 (0.1 = 10%)`);
-      if (!o?.name && !o?.bonuses && !o?.charges && !o?.modifier && !o?.sockets && !o?.useCost && !o?.potency && !['success', 'masterwork', 'loss', 'extra'].some((k) => o?.[k])) warnings.push(`${at} › optional "${o?.item}": it does nothing (give it bonuses, charges, a modifier, sockets, a lower AP cost or better odds)`);
+      if (!o?.name && !o?.bonuses && !o?.charges && !o?.modifier && !o?.sockets && !o?.useCost && !o?.potency && !o?.buffDuration && !o?.extraCount && !o?.breakResist && !o?.taintResist && !o?.randomModifier && !['success', 'masterwork', 'loss', 'extra'].some((k) => o?.[k])) warnings.push(`${at} › optional "${o?.item}": it does nothing (give it bonuses, charges, a modifier, sockets, a lower AP cost or better odds)`);
       if (o?.sockets !== undefined && !(Number.isInteger(o.sockets) && o.sockets >= 1 && o.sockets <= 2)) errors.push(`${at} › optional "${o.item}": "sockets" should be 1 or 2`);
       if (o?.sockets && db.items?.[p.result] && db.items[p.result].type !== 'gear') warnings.push(`${at}: optional "${o.item}" adds sockets, but the result isn't gear`);
       if (o?.useCost !== undefined && !(Number.isInteger(o.useCost) && o.useCost < 0)) errors.push(`${at} › optional "${o.item}": "useCost" should be a negative whole number (AP saved)`);
+      for (const [k, lo, hi, what] of [['buffDuration', 0, 2, '0.5 = buffs last 50% longer'], ['breakResist', 0, 1, '0.5 = half as likely to break']])
+        if (o?.[k] !== undefined && !(typeof o[k] === 'number' && o[k] > lo && o[k] <= hi)) errors.push(`${at} › optional "${o.item}": "${k}" should be a number above ${lo}, up to ${hi} (${what})`);
+      for (const k of ['extraCount', 'taintResist']) if (o?.[k] !== undefined && !(Number.isInteger(o[k]) && o[k] >= 1 && o[k] <= 3)) errors.push(`${at} › optional "${o.item}": "${k}" should be a whole number from 1 to 3`);
+      if (o?.randomModifier !== undefined && o.randomModifier !== true) errors.push(`${at} › optional "${o.item}": "randomModifier" should be true`);
+      const res = db.items?.[p.result];
+      if (res && (o?.breakResist || o?.taintResist || o?.randomModifier) && res.type !== 'gear') warnings.push(`${at}: optional "${o.item}" is for gear, but the result isn't gear`);
+      if (res && o?.buffDuration && !(res.use?.effects ?? []).some((e) => e?.type === 'addBuff') && !res.food) warnings.push(`${at}: optional "${o.item}" makes buffs last longer, but the result gives no buff`);
       if (o?.potency !== undefined && !(typeof o.potency === 'number' && o.potency > 0 && o.potency <= 1)) errors.push(`${at} › optional "${o.item}": "potency" should be a number from 0 to 1 (0.25 = 25% more healing)`);
       if (o?.potency && db.items?.[p.result] && !(db.items[p.result].use?.effects ?? []).some((e) => ['heal', 'restoreMp'].includes(e?.type))) warnings.push(`${at}: optional "${o.item}" adds potency, but the result doesn't heal or restore MP`);
       if (o?.useCost && db.items?.[p.result] && !db.items[p.result].use) warnings.push(`${at}: optional "${o.item}" lowers the AP cost, but the result has no use`);

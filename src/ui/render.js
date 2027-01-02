@@ -3918,6 +3918,11 @@ function optionalEffect(db, o) {
   if (o.sockets) parts.push(`+${o.sockets} gem socket${o.sockets === 1 ? '' : 's'}`);
   if (o.useCost) parts.push(`${o.useCost} AP to use`);
   if (o.potency) parts.push(`+${Math.round(o.potency * 100)}% healing / MP`);
+  if (o.buffDuration) parts.push(`its buffs last ${Math.round(o.buffDuration * 100)}% longer`);
+  if (o.extraCount) parts.push(`makes ${o.extraCount} more`);
+  if (o.breakResist) parts.push(`${Math.round(o.breakResist * 100)}% less likely to break`);
+  if (o.taintResist) parts.push(`ignores ${o.taintResist} Taint`);
+  if (o.randomModifier) parts.push('✨ a random enchantment');
   const pct = (x) => `${x > 0 ? '+' : '−'}${Math.round(Math.abs(x) * 1000) / 10}%`;
   if (o.success) parts.push(`${pct(o.success)} success`);
   if (o.masterwork) parts.push(`${pct(o.masterwork)} masterwork`);

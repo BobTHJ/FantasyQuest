@@ -229,7 +229,7 @@ export const PROC_EFFECTS = {
       // "perEnemy": true → stacks × the living enemies of the owner (feats: "+1 STR for each enemy")
       const foes = e.perEnemy ? battle.combatants.filter((c) => c.side !== owner.side && c.hp > 0 && !c.fled).length : 1;
       if (!foes) return;
-      const r = addBuff(ctx.db, (who.buffs ??= []), e.buff, Math.max(1, Number(e.stacks ?? 1) * foes));
+      const r = addBuff(ctx.db, (who.buffs ??= []), e.buff, Math.max(1, Number(e.stacks ?? 1) * foes), { durationScale: e.durationScale ?? 1 });
       if (!r.stacks) return;
       refreshCombatant(ctx.db, who);
       const name = ctx.db.buffs?.[e.buff]?.name ?? e.buff;

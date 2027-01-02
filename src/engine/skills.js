@@ -35,7 +35,12 @@
 //                               { "item": "fine_whetstone", "count": 1, "success": 0.1, "loss": -0.02 },  (odds only)
 //                               { "item": "geode_shell", "count": 1, "name": "Geode-Set", "sockets": 1 },  (gear: +1 gem socket)
 //                               { "item": "quickpowder", "count": 1, "name": "Quick", "useCost": -1 },  (battle items: −1 AP to use, at least 1)
-//                               { "item": "glowcap", "count": 2, "name": "Strong", "potency": 0.25 }],  (potions: heal / restore MP 25% more)
+//                               { "item": "glowcap", "count": 2, "name": "Strong", "potency": 0.25 },  (potions: heal / restore MP 25% more)
+//                               { "item": "thyme", "count": 2, "name": "Slow-Cooked", "buffDuration": 0.5 },  (its buffs last 50% longer)
+//                               { "item": "saltpeter", "count": 1, "extraCount": 1 },  (one more made; no variant)
+//                               { "item": "tyrant_iron", "count": 1, "name": "Tempered", "breakResist": 0.5, "taintResist": 1 },  (gear:
+//                                 half as likely to break; ignores 1 Taint)
+//                               { "item": "rift_phosphor", "count": 1, "randomModifier": true }],  (gear: a random modifier that fits)
 //                Bonuses can be anything gear gives: skills ({ "skills": { "fishing": 1 } } on a tool), Light (lightFloor,
 //                lightSave on a lamp), spellPower, threat, initiative…
 //                "successChance": 0.7, "masterwork": { "bonuses": { … }, "charges": 1 } }
@@ -76,7 +81,8 @@ import { deadMembers, partyMembers } from './party.js';
 import { playerSheet } from './gear.js';
 import { isGranted, removeBuff } from './buffs.js';
 import { FIRST_AID_BANDAGE, FIRST_AID_HEAL_PER_LEVEL, firstAidCure, lockOdds, trackOdds } from './partySkills.js';
-import { modifiedName, queueModifiers } from './gearModifiers.js';
+import { eligibleModifiers, modifiedName, modifierWeight, queueModifiers } from './gearModifiers.js';
+import { BREAK_CHANCE } from './gearInstances.js';
 import { activeSetTiers } from './itemSets.js';
 
 export const SKILL_TYPES = {
@@ -451,7 +457,7 @@ export function patternsFor(db, state, skillId, pc = null) {
 /** Odds keys that perks, worn gear and optional components can add to (craftOdds, plus "extra"). */
 export const ODDS_KEYS = ['success', 'masterwork', 'loss', 'extra'];
 /** Does an optional component change the item made (a variant), or only the odds? */
-export const changesResult = (o) => Boolean(o?.name || o?.bonuses || o?.charges || o?.modifier || o?.sockets || o?.useCost || o?.potency);
+export const changesResult = (o) => Boolean(o?.name || o?.bonuses || o?.charges || o?.modifier || o?.sockets || o?.useCost || o?.potency || o?.buffDuration || o?.breakResist || o?.taintResist || o?.randomModifier);
 
 /** Crafting perks for a skill: class perks (Potionmaker…), buffs (Forge-Kindled…) and worn gear, each
  *  "craft": { "<skill>" or "all": { success, masterwork, loss, extra } }, added together. */
@@ -608,12 +614,18 @@ export function craftedVariant(db, state, baseId, extras, masterwork, pattern) {
   let extraSockets = Number(base.extraSockets ?? 0);
   let useCost = base.use ? Number(base.use.cost ?? USE_COST) : null;
   let potency = 0;
+  let buffScale = 1;
+  let breakResist = 0;
+  let taintResist = 0;
   for (const o of extras) {
     if (o.bonuses) bonuses = mergeBonuses(bonuses, o.bonuses);
     if (o.charges) charges += Number(o.charges);
     if (o.sockets) extraSockets += Number(o.sockets); // gear: more gem sockets on each piece made (gearInstances.js)
     if (o.useCost && useCost != null) useCost = Math.max(1, useCost + Number(o.useCost)); // battle items: fewer AP to use
     if (o.potency) potency += Number(o.potency); // potions: heal / restore MP this share more
+    if (o.buffDuration) buffScale += Number(o.buffDuration); // meals, elixirs: their buffs last this share longer
+    if (o.breakResist) breakResist += Number(o.breakResist); // gear: this share less likely to break
+    if (o.taintResist) taintResist += Number(o.taintResist); // gear: ignores this much Taint (like a gem's)
     if (o.name) parts.push(o.name);
   }
   let rarity = base.rarity ?? 'common';
@@ -635,12 +647,15 @@ export function craftedVariant(db, state, baseId, extras, masterwork, pattern) {
       + extras.reduce((s, o) => s + Number(db.items?.[o.item]?.value ?? 0) * Number(o.count ?? 1), 0)),
     crafted: { base: baseId, extras: extras.map((o) => o.item), masterwork: Boolean(masterwork) },
     ...(extraSockets ? { extraSockets } : {}),
-    ...(base.use && (useCost !== Number(base.use.cost ?? USE_COST) || potency) ? { use: {
+    ...(base.use && (useCost !== Number(base.use.cost ?? USE_COST) || potency || buffScale !== 1) ? { use: {
       ...base.use,
       ...(useCost !== Number(base.use.cost ?? USE_COST) ? { cost: useCost } : {}),
-      ...(potency ? { effects: (base.use.effects ?? []).map((e) => (['heal', 'restoreMp'].includes(e?.type) && e.amount != null
-        ? { ...e, amount: Array.isArray(e.amount) ? e.amount.map((n) => Math.ceil(Number(n) * (1 + potency))) : Math.ceil(Number(e.amount) * (1 + potency)) } : e)) } : {}),
+      ...(potency || buffScale !== 1 ? { effects: (base.use.effects ?? []).map((e) => (potency && ['heal', 'restoreMp'].includes(e?.type) && e.amount != null
+        ? { ...e, amount: Array.isArray(e.amount) ? e.amount.map((n) => Math.ceil(Number(n) * (1 + potency))) : Math.ceil(Number(e.amount) * (1 + potency)) }
+        : buffScale !== 1 && e?.type === 'addBuff' ? { ...e, durationScale: Number(e.durationScale ?? 1) * buffScale } : e)) } : {}),
     } } : {}),
+    ...(breakResist ? { breakChance: Number(base.breakChance ?? BREAK_CHANCE) * Math.max(0, 1 - breakResist) } : {}),
+    ...(taintResist ? { taintReduction: Number(base.taintReduction ?? 0) + taintResist } : {}),
   };
   if (kind === 'gear') def = masterworkStats(def); // after the optional components, so they're improved too
   if (kind === 'gem') def.gem = masterworkGem(def.gem);
@@ -713,10 +728,20 @@ export function craft(ctx, pc, patternId, chosen = [], rng = random) {
   const id = craftedVariant(db, state, info.pattern.result, used.filter(changesResult), masterwork, info.pattern); // odds-only extras make the plain item
   const extra = info.extraChance > 0 && rng() < info.extraChance; // a class perk: one more from the same materials
   if (masterwork && info.mwKind !== 'charge') record(state, 'masterworks_crafted', 1); // a true masterwork (not just a charge): the Masterworker achievement
-  const count = Math.max(1, Math.floor(Number(info.pattern.count ?? 1))) + (extra ? 1 : 0);
+  const more = used.reduce((s, o) => s + Math.max(0, Math.floor(Number(o.extraCount ?? 0))), 0); // optional components: one more made
+  const count = Math.max(1, Math.floor(Number(info.pattern.count ?? 1))) + (extra ? 1 : 0) + more;
   state.inventory[id] = (state.inventory[id] ?? 0) + count;
   // Optional components with "modifier" give gear that modifier ("Leather Cap of the Wolf").
   const mods = db.items[id]?.type === 'gear' ? [...new Set(used.map((o) => o.modifier).filter((m) => db.gearModifiers?.[m]))] : [];
+  // "randomModifier": a random enchantment that fits the piece (and isn't in a place another modifier already took)
+  if (db.items[id]?.type === 'gear' && used.some((o) => o.randomModifier)) {
+    const taken = new Set(mods.map((m) => (db.gearModifiers[m].position === 'suffix' ? 'suffix' : 'prefix')));
+    const pool = eligibleModifiers(db, db.items[id]).filter((m) => !taken.has(m.position === 'suffix' ? 'suffix' : 'prefix'));
+    const total = pool.reduce((s, m) => s + modifierWeight(m, db.items[id]), 0);
+    let r = rng() * total;
+    const pick = pool.find((m) => (r -= modifierWeight(m, db.items[id])) < 0) ?? pool.at(-1);
+    if (pick) mods.push(pick.id);
+  }
   queueModifiers(state, id, mods, count);
   discover(ctx, 'items', id, { quiet: true });
   const made = mods.length ? modifiedName(db, label(db.items[id], id), mods) : label(db.items[id], id);

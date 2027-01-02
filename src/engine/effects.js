@@ -255,7 +255,7 @@ export const effectTypes = {
         ctx.log(`${you(ctx, 'You resist', '{name} resists')} ${def?.name ?? e.buff}!`, 'resist', { kind: 'buffs', id: e.buff });
         return;
       }
-      const r = addBuff(ctx.db, (me(ctx).buffs ??= []), e.buff, Math.max(1, Number(e.stacks ?? 1)));
+      const r = addBuff(ctx.db, (me(ctx).buffs ??= []), e.buff, Math.max(1, Number(e.stacks ?? 1)), { durationScale: e.durationScale ?? 1 });
       if (!r.stacks) return;
       ctx.log(`${you(ctx, 'You are', '{name} is')} affected by ${def?.name ?? e.buff}${r.stacks > 1 ? ` (×${r.stacks})` : ''}.`, 'buff', { kind: 'buffs', id: e.buff });
     },

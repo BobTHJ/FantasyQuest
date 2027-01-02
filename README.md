@@ -2636,6 +2636,10 @@ These rolls use the same level scaling as gathering.
   makes a potion's heal / restore-MP amounts 25% bigger. `bonuses` take anything gear gives: a tool's `skills`
   (`{ "fishing": 1 }`) or `luck`, a lamp's `lightFloor` / `lightSave`, `spellPower`, `threat`, `initiative`. Nested bonuses
   (skills, damage-type resistances) merge properly; variants an older version saved with them lost are rebuilt on load.
+  Also: `"buffDuration": 0.5` (the item's buffs last 50% longer: meals, elixirs), `"extraCount": 1` (one more made:
+  bombs, arrows, torches, bandages), `"breakResist": 0.5` (the piece is half as likely to break), `"taintResist": 1`
+  (ignores 1 Taint, like a gem's taint reduction) and `"randomModifier": true` (each piece made gets a random modifier
+  that fits it, in a place another optional's modifier hasn't taken).
   The crafting screen lists what each optional does, modifiers included.
 - **Coverage:** the zone patterns of the Saltreach, the Spice Road, Tidewrack, the Steppe, the Underdeep and the Primal Reach
   have optional items on about 65% of them (1–3 each, from the zone's own materials and monster parts), added by a
